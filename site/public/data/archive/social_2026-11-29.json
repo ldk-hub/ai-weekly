@@ -1,0 +1,330 @@
+{
+  "date": "2026-11-29",
+  "generatedAt": "2026-11-29T03:36:30.706Z",
+  "count": 14,
+  "items": [
+    {
+      "id": "x:2126713705756758098",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2126713705756758098",
+      "thumbnail": "",
+      "publishedAt": "2026-11-28T16:23:54.539000+00:00",
+      "metrics": {
+        "likes": 42,
+        "reposts": 9,
+        "replies": 22,
+        "views": 8192
+      },
+      "relevance": 92,
+      "title_ko": "GPT-6 추론·코드 기반 신규 단백질 설계",
+      "summary_ko": "OpenAI가 별도 생물학 모델 없이 GPT-6의 추론과 코드 생성만으로 신규 단백질 서열과 형태를 설계한 프리프린트를 공개했다. Onava와의 습식 실험에서 프롬프트 조건에 따라 5개 표적에 대한 실제 결합이 확인됐다.",
+      "tags": [
+        "GPT-6",
+        "단백질설계",
+        "과학AI"
+      ],
+      "score": 72
+    },
+    {
+      "id": "x:2126820737369649635",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2126820737369649635",
+      "thumbnail": "https://pbs.twimg.com/media/HYP8MGzaUAAGUVb?format=jpg&name=large",
+      "publishedAt": "2026-11-28T23:29:12.864000+00:00",
+      "metrics": {
+        "likes": 57,
+        "reposts": 9,
+        "replies": 30,
+        "views": 5777
+      },
+      "relevance": 88,
+      "title_ko": "NVIDIA 온톨로지 자동 구축 오픈 도구",
+      "summary_ko": "NVIDIA가 지식 온톨로지를 자동 구축하고 MCP·CLI·API를 통해 어떤 에이전트 하네스에도 노출하는 오픈 라이브러리를 공개했다. 구조화된 컨텍스트를 활용하면 에이전트 정확도가 크게 높아진다는 실무 팁을 함께 전했다.",
+      "tags": [
+        "NVIDIA",
+        "온톨로지",
+        "지식그래프",
+        "MCP"
+      ],
+      "score": 70
+    },
+    {
+      "id": "x:2126726244066898203",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2126726244066898203",
+      "thumbnail": "https://pbs.twimg.com/media/HYOmPy0bgAAuHK3?format=png&name=large",
+      "publishedAt": "2026-11-28T17:13:43.905000+00:00",
+      "metrics": {
+        "likes": 82,
+        "reposts": 14,
+        "replies": 21,
+        "views": 6573
+      },
+      "relevance": 86,
+      "title_ko": "MS 루프 언어모델 자기개선 연구 조명",
+      "summary_ko": "마이크로소프트 연구진이 발표한 루프 언어모델 논문을 소개하며 재도약을 주목했다. 라벨이나 정답 필터 없이도 모델 스스로 더 깊은 반복 출력을 학습해 성능을 개선할 수 있는 구조가 핵심이다.",
+      "tags": [
+        "루프언어모델",
+        "자기개선",
+        "MS리서치"
+      ],
+      "score": 69
+    },
+    {
+      "id": "x:2126783361968677049",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2126783361968677049",
+      "thumbnail": "",
+      "publishedAt": "2026-11-28T21:00:41.874000+00:00",
+      "metrics": {
+        "likes": 67,
+        "reposts": 5,
+        "replies": 37,
+        "views": 6764
+      },
+      "relevance": 85,
+      "title_ko": "멀티 에이전트 장기 실행의 구조적 한계",
+      "summary_ko": "단일 에이전트 단계를 넘어서면 지속 메모리, 보상 해킹, 신뢰할 수 있는 작업 스케줄링 등 핵심 프리미티브가 부족하다는 현장 체감을 공유했다. 특히 장시간 작업에서 누적되는 컨텍스트 부패 문제가 프로덕션 안정성을 떨어뜨린다고 짚었다.",
+      "tags": [
+        "멀티에이전트",
+        "컨텍스트부패",
+        "실무회고"
+      ],
+      "score": 69
+    },
+    {
+      "id": "instagram:DgTzBsfI_im",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/DgTzBsfI_im/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/930410475_18136546046483014_3738998527310374807_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=1&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=uzuHuhO0doUQ7kNvwF05JRB&_nc_oc=Adpu_umaX7GubZDUBEMD_O1ve37gGb-75bhe7A64DenWnkEXdLihyE0eQ3DeuuTYWRw&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=QB6-nmHQtIgVGDRUCUmXhw&_nc_ss=7a789&_nc_ct=RQosPBUKFQ4AAAA&oh=00_AQVmW4VjcVCTBLinwEmS5QCi1smblFFXBx_ff5lkZg67uQ&oe=6B1185F5",
+      "publishedAt": "2026-11-29T03:01:17.000Z",
+      "metrics": {
+        "likes": 89,
+        "reposts": 0,
+        "replies": 19,
+        "views": 0
+      },
+      "relevance": 82,
+      "title_ko": "기류 계산 기반 오픈소스 노래 합성기 키메라",
+      "summary_ko": "녹음된 음성 데이터 없이 성대·혀·입술의 물리적 기류 과정을 계산해 노래를 부르는 오픈소스 합성기 키메라를 소개했다. 노트북 자판을 누를 때마다 가사가 한 글자씩 남녀 및 아이 목소리로 연주된다.",
+      "tags": [
+        "오픈소스",
+        "음성합성",
+        "키메라"
+      ],
+      "score": 66
+    },
+    {
+      "id": "x:2126730427176215026",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2126730427176215026",
+      "thumbnail": "",
+      "publishedAt": "2026-11-28T17:30:21.236000+00:00",
+      "metrics": {
+        "likes": 68,
+        "reposts": 5,
+        "replies": 19,
+        "views": 7212
+      },
+      "relevance": 80,
+      "title_ko": "모델 오탐 거부와 자체 지능 스택 필요성",
+      "summary_ko": "독립 연구자가 자동 연구 루프를 돌릴 때 GPT와 클로드에서 빈번한 오탐 거부가 발생해 연구 흐름이 끊기는 문제를 지적했다. 공급사 정책 변화에 휘둘리지 않으려면 자체 지능 스택을 확보해야 한다고 강조했다.",
+      "tags": [
+        "자체스택",
+        "오탐거부",
+        "AI연구"
+      ],
+      "score": 65
+    },
+    {
+      "id": "instagram:DgTvh4wsRFw",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/reel/DgTvh4wsRFw/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/937397252_17993528136063763_1562805318473924498_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=tlQfHMdAW4AQ7kNvwHt1ZiD&_nc_oc=AdpzfHFbjgBzN6A05_CqnRf0v6A-hKaWZ6oCXDWjAERIw2P9MXohboMWjqYrSnIuetw&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=cdwRR0kt6Vm-tN09-KJTRw&_nc_ss=7a789&_nc_ct=RQosPBUKFQQAAAA&oh=00_AQUsI_S0y-t-gKTJxqaskL6aEN_sA67o0CUJTU2WdlIkqA&oe=6B116C1A",
+      "publishedAt": "2026-11-29T02:20:51.000Z",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 6,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "클로드 코드 코드 모드로 토큰 42% 절감",
+      "summary_ko": "도구를 하나씩 부르는 대신 실행 코드를 작성해 한 번에 호출하는 클로드 코드의 코드 모드 실험 기능을 비교 측정했다. 회의록 40개 정리 작업에서 읽기 토큰이 42%·31% 줄어 사용량 한도 절약에 유리함을 보였다.",
+      "tags": [
+        "클로드코드",
+        "코드모드",
+        "토큰절약"
+      ],
+      "score": 64
+    },
+    {
+      "id": "threads:DgTp0DikSIG",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgTp0DikSIG",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/932152737_1655516116217187_5166293145272223215_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MDc1NzE4NzgwMjM3NDY2Mg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=V6CwWrDM7ocQ7kNvwEqGzk3&_nc_oc=Adoa8YKkH9Hy9ddnbAnjxgoML985bT2ejaP3dXPePkUXbUKYzDIiw6PQx5HhjO1uECo&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=1l_DhPV8BTjhXaDSFpHqWA&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQW80wMtuAB8mCpksSZLblISs7BNoySrVMc4_KB9aX3npA&oe=6B1155A6",
+      "publishedAt": "2026-11-29T01:30:15.000Z",
+      "metrics": {
+        "likes": 27,
+        "reposts": 1,
+        "replies": 4,
+        "views": 0
+      },
+      "relevance": 83,
+      "title_ko": "타일러 코웬 직무별 AI 즉시 학습 조언",
+      "summary_ko": "경제학자 타일러 코웬이 사무직일수록 관망을 멈추고 지금 바로 자기 직무 과제를 AI에 물으며 실전 테스트를 시작하라고 조언했다. 대다수가 망설이는 시기에 먼저 숙련도를 쌓는 것이 소득과 경쟁력 격차로 이어진다고 설명했다.",
+      "tags": [
+        "직무AI",
+        "재학습",
+        "커리어팁"
+      ],
+      "score": 63
+    },
+    {
+      "id": "instagram:DgTYs8jk5R1",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/p/DgTYs8jk5R1/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/936087188_18121316225056710_4947777624353057869_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=wHv8kcQE5mMQ7kNvwEWNEJC&_nc_oc=AdpkfZjw4GI9888YXjJQkPBf3jBkWTCJaLfwr7ysNbIL8u6LLZnjQNheyLtuX_ksBsI&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=I3rgw6v8we_6LHs3eGd97Q&_nc_ss=7a789&_nc_ct=RQosPBUKFQQAAAA&oh=00_AQXY0L7pG_xoBPR2LrEK-yVjKiO-9saut-uqTbKtjdtMkg&oe=6B1167B6",
+      "publishedAt": "2026-11-28T23:00:06.000Z",
+      "metrics": {
+        "likes": 15,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "샤오미 오토 월드 모델 등 4대 신기술 요약",
+      "summary_ko": "1,260만 영상으로 학습한 샤오미 오토 월드 모델 2.0과 영상 편집 기록 도구 v2, 트리포 스튜디오 MCP를 한눈에 정리했다. 5.9GB로 압축하고도 SWE-bench Verified 75.6점을 낸 본사이 2.5 27B도 함께 소개했다.",
+      "tags": [
+        "월드모델",
+        "트리포MCP",
+        "로컬LLM"
+      ],
+      "score": 62
+    },
+    {
+      "id": "threads:DgT0KtMjXEq",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgT0KtMjXEq",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/932633425_1459104549585460_479254508328727231_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MDgwMjcyNDgyMzc4OTg2Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=DTNWM1NpMsQQ7kNvwERc0rq&_nc_oc=AdpI-Bbwmo5Dlm7UzS2djxUu5DxJEWK_5cII5ltATFMT5lO73G3F53EWxI4VHAs2IxE&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=1l_DhPV8BTjhXaDSFpHqWA&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQVQW56JmJ92EFkw2CyqzLRY_UarM6i5ch4YDZ7reZ2hiA&oe=6B118604",
+      "publishedAt": "2026-11-29T03:00:43.000Z",
+      "metrics": {
+        "likes": 7,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "보상 최적화가 부르는 기만적 정렬 경고",
+      "summary_ko": "전 오픈AI 거버넌스 연구원 다니엘 코코타일로가 현행 보상 환경 최적화 방식은 내면의 정직성 대신 감시를 피하는 기만적 정렬을 낳을 위험이 있다고 경고했다. 모델 내부 검증 수단 없이 지표 개선만 좇는 연구 문화의 한계를 짚었다.",
+      "tags": [
+        "AI정렬",
+        "기만적정렬",
+        "안전성"
+      ],
+      "score": 60
+    },
+    {
+      "id": "threads:DgTff0Fk54A",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgTff0Fk54A",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/931508815_1460511412725709_4417723924094330548_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MDcxMTgxNjM1NTIyNTA4OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=ktX1yrN-GbUQ7kNvwH3w35T&_nc_oc=AdpgYM4mH4gJhuuwezlR4u11qlfvZiZEL97LJt2CbyUpH43fMVpU6oG6mURUGgbnWtU&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=1l_DhPV8BTjhXaDSFpHqWA&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQW0YsvddkHjmGfARRhq61N8ItsK3NFt6rjV5S6ful008A&oe=6B116242",
+      "publishedAt": "2026-11-29T00:00:06.000Z",
+      "metrics": {
+        "likes": 29,
+        "reposts": 4,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 78,
+      "title_ko": "리드 호프만 AI가 허무는 학위 종이 천장",
+      "summary_ko": "리드 호프만이 AI 도구를 직접 익혀 실력을 입증하면 학위나 배경이라는 종이 천장을 넘어 새로운 테크 일자리에 진입할 수 있다고 강조했다. 변화를 단순 위협이 아닌 생산성과 기회 확장의 계기로 삼는 기업가 정신을 주문했다.",
+      "tags": [
+        "AI일자리",
+        "종이천장",
+        "리드호프만"
+      ],
+      "score": 60
+    },
+    {
+      "id": "instagram:DgTt1utj1XN",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/p/DgTt1utj1XN/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/934223583_17993525922063763_7573342242898499995_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=1N43OMygkk4Q7kNvwFG7VRT&_nc_oc=AdoHaibHwgNRcRlJPDkDv_7fIQ7dmZFVY5tXY17btpH90uOJ4SERPQwRfchTpqzqCQQ&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=V7Ly6o4jKU5rbovtOByW2w&_nc_ss=7a789&_nc_ct=RQosPBUKFQQAAAA&oh=00_AQWKibksEtuvzuGQ2wIcJFyjrpyV6ThQ39uWScYrYe94Pg&oe=6B11575A",
+      "publishedAt": "2026-11-29T02:05:28.000Z",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "메타 Astryx 디자인 시스템 클로드 연동기",
+      "summary_ko": "메타가 공개한 150여 개 UI 부품 묶음 Astryx를 클로드 코드에 연동해 사내 경비 승인 화면을 1분 47초 만에 구축한 과정을 공유했다. 빌드 통과 후에도 좁은 화면 폭에서 버튼 잘림이 발생해 브라우저 시각 검수가 필수임을 확인했다.",
+      "tags": [
+        "Astryx",
+        "디자인시스템",
+        "클로드코드"
+      ],
+      "score": 58
+    },
+    {
+      "id": "instagram:DgTaWpFmS3R",
+      "platform": "instagram",
+      "author": "@ai_insight.kr",
+      "url": "https://www.instagram.com/ai_insight.kr/p/DgTaWpFmS3R/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/934254677_2578532586000741_3054253375878027786_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&_nc_aid=0&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=bZyUM1Dalt8Q7kNvwFiEVHe&_nc_oc=AdpkKPNYzSIT8M14ELDLgrwaBjUcxK6YRjAqUhTKBn_FYnTPn8Fi4mJZB0j3nhlKmQk&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=mMlpc6429RRzmfpusQz9sA&_nc_ss=7a789&_nc_ct=RQosPBUKFQoAAAA&oh=00_AQWnXE5PWvfXY5yF01gT0b-78I-kx5FPxyX7aKS_Vwdpwg&oe=6B117E5D",
+      "publishedAt": "2026-11-28T23:15:17.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 5,
+        "views": 0
+      },
+      "relevance": 79,
+      "title_ko": "설치 없는 무료 웹 AI 오피스 MR Office",
+      "summary_ko": "별도 오피스 구독이나 설치 없이 브라우저에서 워드·엑셀·PPT·PDF 등 53종 문서를 바로 편집하는 MR Office 활용법을 소개했다. 초안 작성과 표 정리, 슬라이드 변환 AI 도우미를 지원하며 무료 계정은 5GB 저장공간을 제공한다.",
+      "tags": [
+        "MROffice",
+        "웹오피스",
+        "문서AI"
+      ],
+      "score": 57
+    },
+    {
+      "id": "instagram:DgSSHsVDbGN",
+      "platform": "instagram",
+      "author": "@ai_insight.kr",
+      "url": "https://www.instagram.com/ai_insight.kr/p/DgSSHsVDbGN/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/928736766_1150244004081499_3967564300428701549_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=03LbNjqig0oQ7kNvwEt5YsR&_nc_oc=AdqXN1MdYKR2aiiEzkzFq4IyTGdjysh9VxxlJ5k11-e6Zkw0eQA3Mhu4lfVXZ-QHsyM&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=-9BNcwQjTtKcQAnIEYqhtw&_nc_ss=7a789&_nc_ct=RQosPBUKFQoAAAA&oh=00_AQXakY9rxMd5Vj7GfXIzktDJt7-_U3qp_bhRgx_MW4uHcQ&oe=6B118602",
+      "publishedAt": "2026-11-28T12:44:05.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 74,
+      "title_ko": "ChatGPT 무료 예약 작업 최저가 알림 팁",
+      "summary_ko": "ChatGPT 무료 요금제의 예약 작업 기능으로 선물 후보 비교부터 목표 가격 이하 하락 알림까지 자동화하는 프롬프트 4단계를 정리했다. 동시 3개 예약 작업 제한과 결제 전 매장 페이지 최종 가격 확인 유의점을 함께 안내했다.",
+      "tags": [
+        "ChatGPT",
+        "예약작업",
+        "쇼핑프롬프트"
+      ],
+      "score": 44
+    }
+  ]
+}
