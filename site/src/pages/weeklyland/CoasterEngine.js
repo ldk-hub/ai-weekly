@@ -222,6 +222,7 @@ export class CoasterEngine {
     this.scene.add(this.group);
 
     this.instances = new Map(); // coasterId -> runtime record
+    this.boostMultipliers = new Map(); // coasterId -> speed multiplier [1.0..1.5]
     this.nodeHandleMeshes = [];
     this.architectVisible = false;
     this.selectedCoasterId = null;
@@ -727,6 +728,12 @@ export class CoasterEngine {
     return { pos, tangent, up, right, speed, vertG, latG, segment: a.segment };
   }
 
+  setRideBoost(coasterId, multiplier = 1.0) {
+    if (!coasterId) return;
+    const safe = THREE.MathUtils.clamp(Number(multiplier) || 1.0, 1.0, 1.5);
+    this.boostMultipliers.set(coasterId, safe);
+  }
+
   /**
    * Returns world transform & live telemetry for a passenger sitting in a coaster car.
    */
@@ -736,36 +743,40 @@ export class CoasterEngine {
     const train = rec.trains[trainIndex % rec.trains.length];
     const carS = train.s - carIndex * 2.25;
     const sample = this._sampleAtArc(rec, carS);
+    const boost = this.boostMultipliers.get(coasterId) || 1.0;
+    const boostedSpeed = sample.speed * boost;
     const seatPos = sample.pos.clone().addScaledVector(sample.up, 1.05);
     return {
       position: seatPos,
       tangent: sample.tangent,
       up: sample.up,
       right: sample.right,
-      speedKmh: Math.round(sample.speed * 3.6),
-      speedMs: sample.speed,
+      speedKmh: Math.round(boostedSpeed * 3.6),
+      speedMs: boostedSpeed,
       altitudeM: Number(sample.pos.y.toFixed(1)),
       vertG: Number(sample.vertG.toFixed(1)),
       latG: Number(sample.latG.toFixed(1)),
       segment: sample.segment,
       coasterName: rec.def.name,
+      boosted: boost > 1.05,
     };
   }
 
   update(dt, isNight) {
     const stepDt = Math.min(dt, 0.05);
-    for (const rec of this.instances.values()) {
+    for (const [id, rec] of this.instances.entries()) {
       for (const mat of rec.emissiveLights) {
         mat.emissiveIntensity = isNight ? 1.8 : 0.25;
       }
+      const boost = this.boostMultipliers.get(id) || 1.0;
 
       for (const train of rec.trains) {
         const head = this._sampleAtArc(rec, train.s);
-        train.speed = head.speed;
+        train.speed = head.speed * boost;
         train.vertG = head.vertG;
         train.latG = head.latG;
         train.segment = head.segment;
-        train.s = (train.s + head.speed * stepDt) % rec.totalLength;
+        train.s = (train.s + train.speed * stepDt) % rec.totalLength;
 
         for (let c = 0; c < train.cars.length; c++) {
           const cs = train.s - c * 2.25;

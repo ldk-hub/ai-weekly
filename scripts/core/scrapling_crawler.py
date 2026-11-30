@@ -234,6 +234,15 @@ def handle_instagram(users: list[str], limit_per_user: int = 2) -> dict:
                 if h and h not in post_hrefs:
                     post_hrefs.append(h)
 
+            if len(post_hrefs) < limit_per_user:
+                try:
+                    reels_page = StealthyFetcher.fetch(f"https://www.instagram.com/{u}/reels/", **fetch_kwargs)
+                    for h in reels_page.css("a[href*='/reel/']::attr(href), a[href*='/p/']::attr(href)").getall():
+                        if h and h not in post_hrefs:
+                            post_hrefs.append(h)
+                except Exception:
+                    pass
+
             count = 0
             for href in post_hrefs[:limit_per_user]:
                 post_url = f"https://www.instagram.com{href}" if href.startswith("/") else href
@@ -334,7 +343,8 @@ def main():
 
     elif args.mode == "instagram":
         default_users = load_seed_users("instagram", [
-            "joshproductletter", "prompt_what", "aiscene.kr", "vibe.trender", "sebia.ai", "ai_insight.kr", "pollo.ai_official"
+            "joshproductletter", "prompt_what", "aiscene.kr", "vibe.trender", "sebia.ai", "ai_insight.kr",
+            "youtubejocoding", "ai.trend.kr", "ai_freaks.kr", "every._ai", "pollo.ai_official"
         ])
         users = [u.strip() for u in args.users.split(",") if u.strip()] or default_users
         res = handle_instagram(users, limit_per_user=args.limit)

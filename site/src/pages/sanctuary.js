@@ -20,6 +20,7 @@ import { GuestHudController } from "./weeklyland/GuestHudController.js";
 import { PavilionDashboard } from "./weeklyland/PavilionDashboard.js";
 import { CartoonSkyDecor, getPoolStats } from "./weeklyland/ToonMaterials.js";
 import { STAGE_LIST, STAGE_PALETTES, buildUnifiedParkWorld, getDominantZoneAt } from "./weeklyland/ParkThemeStages.js";
+import { OpenGameCraftEngine, MISSIONS } from "./weeklyland/OpenGameCraftEngine.js";
 
 const THEME_KEY = "aiw-theme";
 
@@ -175,6 +176,43 @@ class WeeklyLandApp {
       this.audio.playCoinChime();
       this._updateFinanceUi();
     };
+    this.crowd.setSolidColliders(
+      (snap.pavilions || []).map((p) => ({ x: Number(p.x), z: Number(p.z), radius: 3.8 }))
+    );
+    this.crowd.onPlayerJump = (pos, isDouble) => {
+      this.audio.playJump(isDouble);
+      this.craft?.feedback("small", pos, isDouble ? "AIR HOP!" : "");
+    };
+    this.crowd.onPlayerLand = (pos) => {
+      this.audio.playLand();
+      this.craft?.spawnDustPuff(pos, 4);
+    };
+    this.crowd.onPlayerStep = (pos) => {
+      this.craft?.spawnDustPuff(pos, 2);
+    };
+
+    this.craft = new OpenGameCraftEngine(this.scene, this.terrain, this.overlayLayer, {
+      onCameraTrauma: (amount) => this.cameraRig.addTrauma(amount),
+      onCoinSound: (combo) => this.audio.playCoinCombo(combo),
+      onTurboSound: () => this.audio.playTurboBoost(),
+      onRewardWon: (won) => {
+        this.crowd.economy.balance += won;
+        this.crowd.economy.totalRevenue += won;
+        this._updateFinanceUi();
+      },
+      onMissionComplete: (mDef) => {
+        this.audio.playMissionFanfare();
+        this.hud?.showToast(`미션 달성 [${mDef.title}]! +₩${mDef.rewardWon.toLocaleString("ko-KR")}`, 3600);
+      },
+      onVipUnlocked: () => {
+        this.crowd.setPlayerVipCrown(true);
+        this.hud?.showToast("위클리랜드 6대 미션 올클리어! 황금 VIP 왕관이 장착되었습니다!", 4500);
+      },
+      onQuestChange: (stats) => this._updateQuestUi(stats),
+    });
+    if (this.craft.getStats().vipUnlocked) {
+      this.crowd.setPlayerVipCrown(true);
+    }
     this.cameraRig.focus.set(entrance.x, 3.0, entrance.z - 6);
     this.cameraRig.targetFocus.set(entrance.x, 3.0, entrance.z - 6);
     this.cameraRig.distance = 22;
@@ -197,6 +235,7 @@ class WeeklyLandApp {
       onToggleArchitect: () => this.toggleArchitectMode(),
       onChangeAvatar: (key) => this.crowd.setPlayerClass(key),
       onToggleAudio: () => this.audio.toggle(),
+      onTurboBoost: () => this._triggerCoasterTurbo(),
     });
 
     this.architect = new ArchitectBuilder({
@@ -249,6 +288,7 @@ class WeeklyLandApp {
     this._bindInteractPrompt();
     this._bindStageSelector();
     this._bindFinancePanel();
+    this._bindQuestPanel();
     this._bindWelcomeGate();
     this._bindGuestCard();
     this._bindMobileControls();
@@ -256,6 +296,8 @@ class WeeklyLandApp {
     this._bindResize();
 
     this._updateFinanceUi();
+    this._updateQuestUi();
+    this._installOpenGameHarness();
     this.hud.updateParkStat(1, this.crowd.getGuestCount());
 
     this.crowd.preloadCharacterModels();
@@ -362,6 +404,109 @@ class WeeklyLandApp {
     this._onEnterRealm(zoneId, { fromFastTravel: true, silent });
   }
 
+  _bindQuestPanel() {
+    const pop = document.getElementById("wl-quest-popover");
+    document.getElementById("btn-wl-quest")?.addEventListener("click", () => {
+      const fin = document.getElementById("wl-finance-popover");
+      if (fin) fin.hidden = true;
+      if (!pop) return;
+      pop.hidden = !pop.hidden;
+      if (!pop.hidden) this._updateQuestUi();
+    });
+    document.getElementById("btn-quest-close")?.addEventListener("click", () => {
+      if (pop) pop.hidden = true;
+    });
+  }
+
+  _updateQuestUi(statsArg = null) {
+    if (!this.craft) return;
+    const st = statsArg || this.craft.getStats();
+    const badge = document.getElementById("wl-quest-badge");
+    if (badge) badge.textContent = `★ ${st.score.toLocaleString("ko-KR")} · ${st.missionsCompleted}/${st.totalMissions}`;
+
+    const pop = document.getElementById("wl-quest-popover");
+    if (!pop || pop.hidden) return;
+    const setT = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setT("wl-quest-score", st.score.toLocaleString("ko-KR"));
+    setT("wl-quest-combo", `x${Math.max(st.combo, st.maxCombo)}`);
+    setT("wl-quest-coins", `${st.coinsCollected} / ${st.totalCoins}`);
+    setT("wl-quest-emblems", `${st.emblemsCollected} / ${st.totalEmblems}`);
+
+    const listEl = document.getElementById("wl-quest-missions");
+    if (listEl) {
+      const done = new Set(st.completedMissionIds || []);
+      listEl.innerHTML = MISSIONS.map((m) => {
+        const isDone = done.has(m.id);
+        return `
+          <div class="wl-quest-item ${isDone ? "is-done" : ""}">
+            <span class="wl-quest-check">${isDone ? "✓" : "○"}</span>
+            <div>
+              <div class="wl-quest-title">${m.title} (+₩${m.rewardWon.toLocaleString("ko-KR")})</div>
+              <div class="wl-quest-desc">${m.desc}</div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+    const vipEl = document.getElementById("wl-quest-vip");
+    if (vipEl) {
+      vipEl.classList.toggle("is-unlocked", Boolean(st.vipUnlocked));
+      vipEl.textContent = st.vipUnlocked
+        ? "★ VIP 달성 완료! 아바타 황금 왕관이 장착되었습니다."
+        : "미션 6종 모두 완료 시 아바타 황금 VIP 왕관 해제!";
+    }
+  }
+
+  _triggerCoasterTurbo() {
+    if (!this.craft || !this.crowd?.player?.riding) return false;
+    if (this.crowd.player.riding.kind !== "coaster") return false;
+    const seat = this.coaster.getSeatState(this.crowd.player.riding.id, 0, this.crowd.player.riding.carIndex || 0);
+    const ok = this.craft.triggerCoasterBoost(seat?.position || this.crowd.player.position);
+    if (ok) {
+      this.hud.showToast("LSM 터보 부스트 가동! 코스터가 최고 속도로 질주합니다!", 2200);
+    }
+    return ok;
+  }
+
+  _installOpenGameHarness() {
+    const app = this;
+    window.__omGame = {
+      getStats() {
+        const info = app.renderer?.info?.render || {};
+        const craftStats = app.craft?.getStats() || {};
+        return {
+          fps: app.perf?.currentFps || 60,
+          drawCalls: info.calls || 0,
+          triangles: info.triangles || 0,
+          activeStageId: app.activeStageId,
+          coasterCount: app.coaster?.instances?.size || 0,
+          guestCount: app.crowd?.getGuestCount?.() || 0,
+          audioEnabled: Boolean(app.audio?.enabled),
+          kinematics: app.crowd?.getKinematicsTelemetry?.() || { finiteCoords: true },
+          ...craftStats,
+        };
+      },
+      runSelfTests() {
+        const kin = app.crowd?.getKinematicsTelemetry?.() || { finiteCoords: false };
+        const camPos = app.cameraRig?.camera?.position;
+        const craftStats = app.craft?.getStats() || {};
+        const overflowX = Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        const checks = [
+          { name: "player_finite_coords", pass: Boolean(kin.finiteCoords) },
+          { name: "camera_finite_coords", pass: Boolean(camPos && Number.isFinite(camPos.x) && Number.isFinite(camPos.y) && Number.isFinite(camPos.z)) },
+          { name: "coasters_active", pass: (app.coaster?.instances?.size || 0) >= 4 },
+          { name: "collectibles_finite", pass: Boolean(craftStats.collectiblesFinite) },
+          { name: "collectibles_count", pass: (craftStats.totalCoins || 0) === 24 && (craftStats.totalEmblems || 0) === 4 },
+          { name: "missions_count", pass: (craftStats.totalMissions || 0) === 6 },
+          { name: "no_horizontal_overflow", pass: overflowX <= 1, overflowX },
+        ];
+        return {
+          ok: checks.every((c) => c.pass),
+          checks,
+        };
+      },
+    };
+  }
+
   /**
    * Triggered automatically when walking, riding, or flying across a biome border (or via fast travel).
    */
@@ -372,6 +517,7 @@ class WeeklyLandApp {
     this.activeStageId = zoneId;
     this._syncRealmUi(zoneId);
     this._syncAtmoLabels();
+    this.craft?.recordRealmVisit(zoneId, this.crowd?.player?.position);
 
     if (silent) return;
     if (changed || fromFastTravel) {
@@ -614,6 +760,7 @@ class WeeklyLandApp {
     if (!snap) return;
     this.activeGuestId = guestId;
     this.audio.playClick(680);
+    this.craft?.recordGuestSocial(this.crowd.player.position);
     this._renderGuestCard(snap);
     const card = document.getElementById("wl-guest-card");
     if (card) card.hidden = false;
@@ -891,10 +1038,12 @@ class WeeklyLandApp {
     if (spot.action === "firework") {
       this.atmosphere.launchManualFirework(pos.x, pos.z, 4);
       this.crowd.celebratePlayer();
+      this.craft?.recordFireworkShow(pos);
       this.hud.showToast("불꽃 발사대에서 화려한 카툰 폭죽 4발이 터졌습니다!");
     } else if (spot.action === "castle") {
       this.atmosphere.launchManualFirework(pos.x, pos.z, 5);
       this.crowd.celebratePlayer();
+      this.craft?.recordFireworkShow(pos);
       const snap = this.worldState.getSnapshot();
       this.hud.showToast(`위클리 동화 성 도착! 현재 어트랙션 ${snap.rides.length}종 · 코스터 ${snap.coasters.length}기 운영 중!`);
     } else if (spot.action === "balloon") {
@@ -979,6 +1128,9 @@ class WeeklyLandApp {
   leaveAttraction() {
     const prev = this.crowd.player.riding;
     if (!prev) return;
+    if (prev.kind === "coaster") {
+      this.coaster.setRideBoost(prev.id, 1.0);
+    }
     const dropPos =
       prev.kind === "coaster"
         ? this.coaster.getStationPosition(prev.id)
@@ -992,6 +1144,7 @@ class WeeklyLandApp {
 
   openPavilion(archiveKey) {
     this.dashboard.open(archiveKey);
+    this.craft?.recordPavilionVisit(this.crowd?.player?.position);
     const pos = this.pavilion.getPavilionPosition(archiveKey);
     if (!this.crowd.player.riding && this.worldState.mode === "guest") {
       this.cameraRig.focusOn(pos, 38);
@@ -1027,30 +1180,66 @@ class WeeklyLandApp {
   }
 
   _bindKeyboardAndPick() {
-    const mapKey = (code, down) => {
+    const clearMotionKeys = () => {
+      this.keys.forward = false;
+      this.keys.backward = false;
+      this.keys.left = false;
+      this.keys.right = false;
+      this.keys.jump = false;
+      this.keys.analogX = 0;
+      this.keys.analogY = 0;
+    };
+
+    const mapKey = (code, down, ev) => {
       if (!this.hasEntered) return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
-      if (code === "KeyW" || code === "ArrowUp") this.keys.forward = down;
-      else if (code === "KeyS" || code === "ArrowDown") this.keys.backward = down;
-      else if (code === "KeyA" || code === "ArrowLeft") this.keys.left = down;
-      else if (code === "KeyD" || code === "ArrowRight") this.keys.right = down;
-      else if (code === "ShiftLeft" || code === "ShiftRight") this.keys.sprint = down;
-      else if (code === "Space") this.keys.jump = down;
-      else if (down && code === "KeyE" && this.worldState.mode === "guest" && this.nearbySpot) {
+      if (down && (ev?.metaKey || ev?.ctrlKey || ev?.altKey)) {
+        // Modifier chord: release directional keys without disturbing Shift sprint!
+        clearMotionKeys();
+        return;
+      }
+      if (code === "KeyW" || code === "ArrowUp") {
+        this.keys.forward = down;
+        if (down) this.keys.backward = false;
+      } else if (code === "KeyS" || code === "ArrowDown") {
+        this.keys.backward = down;
+        if (down) this.keys.forward = false;
+      } else if (code === "KeyA" || code === "ArrowLeft") {
+        this.keys.left = down;
+        if (down) this.keys.right = false;
+      } else if (code === "KeyD" || code === "ArrowRight") {
+        this.keys.right = down;
+        if (down) this.keys.left = false;
+      } else if (code === "ShiftLeft" || code === "ShiftRight") {
+        this.keys.sprint = down;
+      } else if (code === "Space") {
+        if (down && this.crowd.player.riding?.kind === "coaster") {
+          ev?.preventDefault();
+          this._triggerCoasterTurbo();
+          return;
+        }
+        this.keys.jump = down;
+      } else if (down && code === "KeyE" && this.worldState.mode === "guest" && this.nearbySpot) {
         this._triggerInteraction(this.nearbySpot);
       } else if (down && code === "Escape") {
         const stageModal = document.getElementById("wl-stage-modal");
         const finPop = document.getElementById("wl-finance-popover");
+        const questPop = document.getElementById("wl-quest-popover");
         if (stageModal && !stageModal.hidden) stageModal.hidden = true;
         else if (finPop && !finPop.hidden) finPop.hidden = true;
+        else if (questPop && !questPop.hidden) questPop.hidden = true;
         else if (this.activeGuestId) this._closeGuestCard();
         else if (this.dashboard.isOpen()) this.dashboard.close();
         else if (this.crowd.player.riding) this.leaveAttraction();
       }
     };
 
-    window.addEventListener("keydown", (ev) => mapKey(ev.code, true));
-    window.addEventListener("keyup", (ev) => mapKey(ev.code, false));
+    window.addEventListener("keydown", (ev) => mapKey(ev.code, true, ev));
+    window.addEventListener("keyup", (ev) => mapKey(ev.code, false, ev));
+    window.addEventListener("blur", clearMotionKeys);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearMotionKeys();
+    });
 
     this.canvas.addEventListener("click", (ev) => {
       if (!this.hasEntered || this.worldState.mode === "architect" || ev.button !== 0) return;
@@ -1235,11 +1424,34 @@ class WeeklyLandApp {
     }
 
     const riding = this.crowd.player.riding;
+    const preStats = this.craft?.getStats() || { boostFactor: 1, boostActive: false };
+    if (riding?.kind === "coaster") {
+      this.coaster.setRideBoost(riding.id, preStats.boostFactor);
+    }
+
     const rideSeat = riding
       ? riding.kind === "coaster"
         ? this.coaster.getSeatState(riding.id, 0, riding.carIndex || 0)
         : this.flatRide.getRideSeatState(riding.id)
       : null;
+
+    this.craft?.update(dt, {
+      playerPos: this.crowd.player.position,
+      ridingCoasterId: riding?.kind === "coaster" ? riding.id : null,
+      rideSeat,
+      camera: this.cameraRig.camera,
+      viewportW: w,
+      viewportH: h,
+    });
+    const craftStats = this.craft?.getStats() || preStats;
+    const boostFov01 = craftStats.boostActive
+      ? 1.0
+      : riding?.kind === "coaster" && rideSeat
+        ? Math.max(0, Math.min(0.6, (rideSeat.speedKmh - 65) / 80))
+        : this.keys.sprint && !riding && this.hasEntered
+          ? 0.65
+          : 0;
+    this.cameraRig.setSpeedBoostFactor(boostFov01);
 
     this.cameraRig.update(dt, {
       playerPos: this.crowd.player.position,
@@ -1247,7 +1459,7 @@ class WeeklyLandApp {
       panInput: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect" ? this.keys : null,
     });
 
-    this.hud.updateRideTelemetry(rideSeat);
+    this.hud.updateRideTelemetry(rideSeat, craftStats);
     this.audio.updateRideSound(dt, rideSeat, {
       listenerPos: this.cameraRig.camera.position,
       flatRideEngine: this.flatRide,

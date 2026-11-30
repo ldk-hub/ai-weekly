@@ -37,7 +37,26 @@ export class ParkCameraRig {
     this._touchStartPos = null;
     this._justDragged = false;
 
+    this.trauma = 0;
+    this.boostFovFactor = 0;
+    this._baseFov = 52;
+    this._shakeTime = 0;
+    this._reducedMotion = typeof window !== "undefined"
+      ? window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || false
+      : false;
+
     this._bindEvents();
+  }
+
+  addTrauma(amount = 0.25) {
+    if (this._reducedMotion) return;
+    const safe = Number.isFinite(amount) ? amount : 0;
+    this.trauma = Math.max(0, Math.min(1, this.trauma + safe));
+  }
+
+  setSpeedBoostFactor(factor01 = 0) {
+    const clamped = Number.isFinite(factor01) ? Math.max(0, Math.min(1, factor01)) : 0;
+    this.boostFovFactor = clamped;
   }
 
   consumeJustDragged() {
@@ -61,17 +80,21 @@ export class ParkCameraRig {
     if (nextMode === "drone" || nextMode === "architect") {
       this.targetPitch = Math.max(0.45, Math.min(1.22, this.targetPitch));
       this.targetDistance = THREE.MathUtils.clamp(this.targetDistance, 22, 95);
+      this._baseFov = 48;
       this.camera.fov = 48;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "ride_pov") {
+      this._baseFov = 70;
       this.camera.fov = 70;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "ride_chase") {
+      this._baseFov = 58;
       this.camera.fov = 58;
       this.camera.updateProjectionMatrix();
     } else {
       this.targetDistance = 15.5;
       this.targetPitch = 0.38;
+      this._baseFov = 52;
       this.camera.fov = 52;
       this.camera.updateProjectionMatrix();
     }
@@ -88,6 +111,26 @@ export class ParkCameraRig {
     return { forward: this._forward, right: this._right };
   }
 
+  _applyDynamicFovAndTrauma(stepDt) {
+    this._shakeTime += stepDt;
+    if (this.trauma > 0) {
+      this.trauma = Math.max(0, this.trauma - stepDt * 1.9);
+      const shake = this.trauma * this.trauma;
+      if (shake > 0.001 && !this._reducedMotion) {
+        const amp = this.mode === "ride_pov" ? 0.14 : 0.28;
+        this.camera.position.x += Math.sin(this._shakeTime * 47.0) * amp * shake;
+        this.camera.position.y += Math.cos(this._shakeTime * 53.0) * amp * 0.75 * shake;
+        this.camera.position.z += Math.sin(this._shakeTime * 41.0) * amp * 0.6 * shake;
+      }
+    }
+    const extraFov = this.mode === "ride_pov" ? 14 : this.mode === "ride_chase" ? 10 : this.mode === "guest_third" ? 6 : 0;
+    const targetFov = this._baseFov + extraFov * this.boostFovFactor;
+    if (Math.abs(this.camera.fov - targetFov) > 0.05) {
+      this.camera.fov += (targetFov - this.camera.fov) * Math.min(1, stepDt * 8.5);
+      this.camera.updateProjectionMatrix();
+    }
+  }
+
   update(dt, { playerPos, rideSeat, panInput }) {
     const stepDt = Math.min(dt, 0.05);
     const damp = 1 - Math.exp(-10 * stepDt);
@@ -99,6 +142,7 @@ export class ParkCameraRig {
       this.camera.up.copy(this._smoothedUp);
       this._lookTarget.copy(eyePos).addScaledVector(rideSeat.tangent, 18);
       this.camera.lookAt(this._lookTarget);
+      this._applyDynamicFovAndTrauma(stepDt);
       return;
     }
 
@@ -130,12 +174,13 @@ export class ParkCameraRig {
       this.camera.up.set(0, 1, 0);
       this._lookTarget.copy(rideSeat.position).addScaledVector(up, 0.08);
       this.camera.lookAt(this._lookTarget);
+      this._applyDynamicFovAndTrauma(stepDt);
       return;
     }
 
     this.camera.up.set(0, 1, 0);
 
-    if (this.mode === "guest_third" && playerPos) {
+    if (this.mode === "guest_third" && playerPos && Number.isFinite(playerPos.x) && Number.isFinite(playerPos.z)) {
       this.targetFocus.set(playerPos.x, playerPos.y + 1.5, playerPos.z);
     } else if ((this.mode === "drone" || this.mode === "architect") && panInput) {
       const moveX = (panInput.right ? 1 : 0) - (panInput.left ? 1 : 0);
@@ -163,6 +208,7 @@ export class ParkCameraRig {
       this.focus.z + Math.cos(this.azimuth) * horiz
     );
     this.camera.lookAt(this.focus);
+    this._applyDynamicFovAndTrauma(stepDt);
   }
 
   _bindEvents() {
