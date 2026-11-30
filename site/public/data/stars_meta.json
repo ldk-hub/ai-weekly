@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T23:51:11.492Z",
+  "generated_at": "2026-11-30T03:48:55.969Z",
   "repos": {
     "santifer/career-ops": {
       "pushed_at": "2026-08-31T21:40:42Z",
@@ -12,7 +12,7 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/256850418?v=4"
     },
     "garrytan/gstack": {
-      "pushed_at": "2026-11-29T23:23:04Z",
+      "pushed_at": "2026-11-30T03:48:19Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -29,7 +29,7 @@
       ]
     },
     "JuliusBrussee/caveman": {
-      "pushed_at": "2026-11-29T23:24:55Z",
+      "pushed_at": "2026-11-30T03:08:07Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -233,7 +233,7 @@
       ]
     },
     "openclaw/openclaw": {
-      "pushed_at": "2026-11-29T23:48:28Z",
+      "pushed_at": "2026-11-30T03:48:45Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -318,7 +318,7 @@
       "topics": []
     },
     "hesreallyhim/awesome-claude-code": {
-      "pushed_at": "2026-11-29T21:05:40Z",
+      "pushed_at": "2026-11-30T03:09:22Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -461,7 +461,7 @@
       ]
     },
     "thedotmack/claude-mem": {
-      "pushed_at": "2026-11-29T23:21:59Z",
+      "pushed_at": "2026-11-30T00:44:01Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -827,7 +827,7 @@
       ]
     },
     "browser-use/browser-harness": {
-      "pushed_at": "2026-11-28T07:15:44Z",
+      "pushed_at": "2026-11-30T01:22:10Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -920,7 +920,7 @@
       ]
     },
     "farion1231/cc-switch": {
-      "pushed_at": "2026-11-29T16:44:09Z",
+      "pushed_at": "2026-11-30T01:01:15Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -952,7 +952,7 @@
       ]
     },
     "shanraisshan/claude-code-best-practice": {
-      "pushed_at": "2026-11-29T06:33:59Z",
+      "pushed_at": "2026-11-30T03:42:15Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1010,7 +1010,7 @@
       ]
     },
     "HKUDS/nanobot": {
-      "pushed_at": "2026-11-29T16:29:08Z",
+      "pushed_at": "2026-11-30T02:46:08Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1055,7 +1055,7 @@
       "topics": []
     },
     "NousResearch/hermes-agent": {
-      "pushed_at": "2026-11-29T23:22:05Z",
+      "pushed_at": "2026-11-30T02:11:47Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1104,7 +1104,7 @@
       ]
     },
     "wshobson/agents": {
-      "pushed_at": "2026-11-24T14:32:25Z",
+      "pushed_at": "2026-11-30T01:08:36Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1154,7 +1154,7 @@
       ]
     },
     "different-ai/openwork": {
-      "pushed_at": "2026-11-29T23:24:08Z",
+      "pushed_at": "2026-11-30T01:45:34Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1166,7 +1166,7 @@
       "topics": []
     },
     "anomalyco/opencode": {
-      "pushed_at": "2026-11-29T23:43:11Z",
+      "pushed_at": "2026-11-30T03:44:42Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1199,7 +1199,7 @@
       ]
     },
     "nexu-io/open-design": {
-      "pushed_at": "2026-11-29T18:04:47Z",
+      "pushed_at": "2026-11-30T03:46:47Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1265,7 +1265,7 @@
       ]
     },
     "github/github-mcp-server": {
-      "pushed_at": "2026-11-27T13:10:50Z",
+      "pushed_at": "2026-11-30T03:37:00Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1281,7 +1281,7 @@
       ]
     },
     "code-yeongyu/oh-my-openagent": {
-      "pushed_at": "2026-11-29T23:48:29Z",
+      "pushed_at": "2026-11-30T03:48:07Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1584,7 +1584,7 @@
       ]
     },
     "colbymchenry/codegraph": {
-      "pushed_at": "2026-11-29T23:08:20Z",
+      "pushed_at": "2026-11-30T03:09:57Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1596,7 +1596,7 @@
       "topics": []
     },
     "ruvnet/ruflo": {
-      "pushed_at": "2026-11-29T23:24:46Z",
+      "pushed_at": "2026-11-29T23:50:04Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1629,7 +1629,7 @@
       ]
     },
     "zhayujie/CowAgent": {
-      "pushed_at": "2026-11-29T13:07:15Z",
+      "pushed_at": "2026-11-30T03:10:07Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1726,7 +1726,7 @@
       ]
     },
     "Imbad0202/academic-research-skills": {
-      "pushed_at": "2026-11-28T15:05:01Z",
+      "pushed_at": "2026-11-30T02:08:40Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1773,7 +1773,7 @@
       ]
     },
     "can1357/oh-my-pi": {
-      "pushed_at": "2026-11-29T23:34:59Z",
+      "pushed_at": "2026-11-30T03:34:16Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1801,7 +1801,7 @@
       ]
     },
     "cobusgreyling/loop-engineering": {
-      "pushed_at": "2026-11-29T19:37:42Z",
+      "pushed_at": "2026-11-30T02:27:13Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1831,7 +1831,7 @@
       ]
     },
     "Chachamaru127/claude-code-harness": {
-      "pushed_at": "2026-11-16T01:25:00Z",
+      "pushed_at": "2026-11-30T01:24:57Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1867,7 +1867,7 @@
       ]
     },
     "multica-ai/multica": {
-      "pushed_at": "2026-11-29T11:07:36Z",
+      "pushed_at": "2026-11-30T02:26:03Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -1879,7 +1879,7 @@
       "topics": []
     },
     "Frisher1/ClaudeCode-Workflow-Lab": {
-      "pushed_at": "2026-11-29T18:28:44Z",
+      "pushed_at": "2026-11-30T01:03:52Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -2171,7 +2171,7 @@
       ]
     },
     "PDFMathTranslate/PDFMathTranslate": {
-      "pushed_at": "2026-11-29T18:46:03Z",
+      "pushed_at": "2026-11-30T03:47:04Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -2215,7 +2215,7 @@
       "topics": []
     },
     "Wei-Shaw/sub2api": {
-      "pushed_at": "2026-11-28T17:20:16Z",
+      "pushed_at": "2026-11-30T02:42:21Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -2237,7 +2237,7 @@
       ]
     },
     "Yeachan-Heo/oh-my-claudecode": {
-      "pushed_at": "2026-11-29T14:17:29Z",
+      "pushed_at": "2026-11-30T03:40:31Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -2354,7 +2354,7 @@
       ]
     },
     "router-for-me/CLIProxyAPI": {
-      "pushed_at": "2026-11-29T12:15:14Z",
+      "pushed_at": "2026-11-30T03:20:32Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -2942,7 +2942,7 @@
       "topics": []
     },
     "makecindy/cindy": {
-      "pushed_at": "2026-11-29T23:48:17Z",
+      "pushed_at": "2026-11-30T03:47:19Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -3062,7 +3062,7 @@
       ]
     },
     "DannylydST/sorftime-seller-agent": {
-      "pushed_at": "2026-11-21T01:12:31Z",
+      "pushed_at": "2026-11-30T01:42:39Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -3133,7 +3133,7 @@
       ]
     },
     "MemTensor/memmy-agent": {
-      "pushed_at": "2026-11-29T14:16:57Z",
+      "pushed_at": "2026-11-30T03:17:30Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -3208,7 +3208,7 @@
       "topics": []
     },
     "n8n-io/n8n": {
-      "pushed_at": "2026-11-29T22:29:38Z",
+      "pushed_at": "2026-11-30T02:37:23Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -3269,7 +3269,7 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/17802178?v=4"
     },
     "Prism-Shadow/penguin-harness": {
-      "pushed_at": "2026-11-29T21:40:25Z",
+      "pushed_at": "2026-11-30T03:34:57Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -3293,7 +3293,7 @@
       ]
     },
     "omnigent-ai/omnigent": {
-      "pushed_at": "2026-11-29T23:44:41Z",
+      "pushed_at": "2026-11-30T03:45:29Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -3385,7 +3385,7 @@
       ]
     },
     "koala73/worldmonitor": {
-      "pushed_at": "2026-11-29T19:09:25Z",
+      "pushed_at": "2026-11-30T03:47:33Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -3513,7 +3513,7 @@
       ]
     },
     "google-gemini/gemini-cli": {
-      "pushed_at": "2026-11-29T01:16:33Z",
+      "pushed_at": "2026-11-30T01:14:00Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -3564,7 +3564,7 @@
       ]
     },
     "ccch1mneyyy/dsh-TUI": {
-      "pushed_at": "2026-11-29T22:37:31Z",
+      "pushed_at": "2026-11-30T03:25:49Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -3876,7 +3876,7 @@
       "topics": []
     },
     "CodySwannGT/lisa": {
-      "pushed_at": "2026-11-29T23:25:42Z",
+      "pushed_at": "2026-11-30T03:05:15Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -3901,7 +3901,7 @@
       "topics": []
     },
     "reyamira/models": {
-      "pushed_at": "2026-11-29T18:18:34Z",
+      "pushed_at": "2026-11-30T03:48:35Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -4059,7 +4059,7 @@
       ]
     },
     "bennyjo/phil": {
-      "pushed_at": "2026-11-29T22:22:01Z",
+      "pushed_at": "2026-11-30T02:20:06Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -4101,7 +4101,7 @@
       ]
     },
     "liamdarmody/rundock": {
-      "pushed_at": "2026-11-29T23:47:18Z",
+      "pushed_at": "2026-11-30T02:15:22Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -4112,7 +4112,7 @@
       "topics": []
     },
     "jarrodwatts/claude-hud": {
-      "pushed_at": "2026-11-29T21:22:48Z",
+      "pushed_at": "2026-11-30T00:46:56Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -4239,7 +4239,7 @@
       ]
     },
     "promptfoo/promptfoo": {
-      "pushed_at": "2026-11-29T22:52:43Z",
+      "pushed_at": "2026-11-30T03:17:29Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -4300,7 +4300,7 @@
       ]
     },
     "cipher982/longhouse": {
-      "pushed_at": "2026-11-29T23:25:13Z",
+      "pushed_at": "2026-11-30T03:47:06Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -4687,7 +4687,7 @@
       ]
     },
     "kevinbadi/higgsfield-supercomputer": {
-      "pushed_at": "2026-11-29T18:06:55Z",
+      "pushed_at": "2026-11-30T00:06:04Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -5450,7 +5450,7 @@
       ]
     },
     "amirfish1/claude-command-center": {
-      "pushed_at": "2026-11-29T22:32:45Z",
+      "pushed_at": "2026-11-30T03:22:16Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -5550,7 +5550,7 @@
       "topics": []
     },
     "broomva/skills": {
-      "pushed_at": "2026-11-29T15:40:35Z",
+      "pushed_at": "2026-11-30T00:01:35Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -6087,7 +6087,7 @@
       "topics": []
     },
     "anzy-renlab-ai/pronounce": {
-      "pushed_at": "2026-11-27T11:17:21Z",
+      "pushed_at": "2026-11-30T01:45:33Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -6484,7 +6484,7 @@
       ]
     },
     "sifxprime/kodelyth-ecc": {
-      "pushed_at": "2026-11-26T07:53:51Z",
+      "pushed_at": "2026-11-30T02:09:11Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -6620,7 +6620,7 @@
       ]
     },
     "ashfordeOU/kshana": {
-      "pushed_at": "2026-11-29T23:30:10Z",
+      "pushed_at": "2026-11-30T00:52:14Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -7081,7 +7081,7 @@
       ]
     },
     "0xnyn/airship": {
-      "pushed_at": "2026-11-16T02:02:32Z",
+      "pushed_at": "2026-11-30T02:03:27Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -7284,7 +7284,7 @@
       "topics": []
     },
     "cristicretu/diri": {
-      "pushed_at": "2026-11-24T11:02:28Z",
+      "pushed_at": "2026-11-30T01:59:29Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -7859,7 +7859,7 @@
       ]
     },
     "zhitongblog/unterm": {
-      "pushed_at": "2026-11-29T14:10:57Z",
+      "pushed_at": "2026-11-30T03:28:06Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -7891,7 +7891,7 @@
       ]
     },
     "kunickiaj/codemem": {
-      "pushed_at": "2026-11-29T23:46:54Z",
+      "pushed_at": "2026-11-30T02:12:35Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -8014,7 +8014,7 @@
       ]
     },
     "stablyai/orca": {
-      "pushed_at": "2026-11-29T23:49:17Z",
+      "pushed_at": "2026-11-30T03:48:27Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -8226,7 +8226,7 @@
       ]
     },
     "gtrabanco/agentic-workflow": {
-      "pushed_at": "2026-11-29T20:27:47Z",
+      "pushed_at": "2026-11-30T01:11:57Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -8245,7 +8245,7 @@
       ]
     },
     "agentskillexchange/skills": {
-      "pushed_at": "2026-11-29T19:27:28Z",
+      "pushed_at": "2026-11-30T01:29:09Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -8354,7 +8354,7 @@
       ]
     },
     "onlymuneeb38-glitch/ios-agent-skills-evaluator": {
-      "pushed_at": "2026-11-29T19:23:25Z",
+      "pushed_at": "2026-11-30T01:59:25Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -8471,7 +8471,7 @@
       ]
     },
     "mittalananya2006/Obsidian-Workflow-Atelier": {
-      "pushed_at": "2026-11-29T17:36:02Z",
+      "pushed_at": "2026-11-29T23:54:27Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -8599,7 +8599,7 @@
       "topics": []
     },
     "dreamide/dream": {
-      "pushed_at": "2026-11-29T21:58:44Z",
+      "pushed_at": "2026-11-30T03:43:26Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -8799,7 +8799,7 @@
       ]
     },
     "KCNyu/clawock": {
-      "pushed_at": "2026-11-29T23:40:24Z",
+      "pushed_at": "2026-11-30T03:40:25Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -8840,7 +8840,7 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/66041952?v=4"
     },
     "chnlich/charlie-bot": {
-      "pushed_at": "2026-11-29T23:44:58Z",
+      "pushed_at": "2026-11-30T03:41:09Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -9385,7 +9385,7 @@
       ]
     },
     "randyfajar/inbox-watcher-cli": {
-      "pushed_at": "2026-11-29T17:37:02Z",
+      "pushed_at": "2026-11-29T23:54:48Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -9409,7 +9409,7 @@
       ]
     },
     "sjh9714/dsh-movein": {
-      "pushed_at": "2026-11-23T01:37:11Z",
+      "pushed_at": "2026-11-30T00:14:23Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -9467,7 +9467,7 @@
       ]
     },
     "manaflow-ai/cmux": {
-      "pushed_at": "2026-11-29T23:49:24Z",
+      "pushed_at": "2026-11-30T03:49:09Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -9497,7 +9497,7 @@
       ]
     },
     "rome-os/rome": {
-      "pushed_at": "2026-11-29T22:41:11Z",
+      "pushed_at": "2026-11-30T03:33:09Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -9522,7 +9522,7 @@
       ]
     },
     "24bsc244-svg/pdlc-forge": {
-      "pushed_at": "2026-11-29T19:47:31Z",
+      "pushed_at": "2026-11-30T01:44:32Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -9710,7 +9710,7 @@
       ]
     },
     "the911fund/skill-of-skills": {
-      "pushed_at": "2026-11-29T21:25:04Z",
+      "pushed_at": "2026-11-30T03:25:04Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -9864,7 +9864,7 @@
       ]
     },
     "777genius/agent-teams-ai": {
-      "pushed_at": "2026-11-29T23:25:25Z",
+      "pushed_at": "2026-11-30T03:39:36Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -10101,7 +10101,7 @@
       ]
     },
     "leanprover/lean-beam": {
-      "pushed_at": "2026-11-29T18:45:05Z",
+      "pushed_at": "2026-11-30T00:14:25Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -10112,7 +10112,7 @@
       "topics": []
     },
     "sleep2agi/agent-network": {
-      "pushed_at": "2026-11-29T22:18:45Z",
+      "pushed_at": "2026-11-30T03:48:26Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -10746,7 +10746,7 @@
       ]
     },
     "lennney/stop-that-shit": {
-      "pushed_at": "2026-11-26T01:31:22Z",
+      "pushed_at": "2026-11-30T01:40:59Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -10947,7 +10947,7 @@
       ]
     },
     "leopard627/fire-your-seo-agency": {
-      "pushed_at": "2026-11-03T12:12:16Z",
+      "pushed_at": "2026-11-30T02:06:46Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -11453,7 +11453,7 @@
       "aliases": [
         "Nowely/codex-delegate"
       ],
-      "pushed_at": "2026-11-29T22:22:46Z",
+      "pushed_at": "2026-11-29T23:58:21Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -11666,7 +11666,7 @@
       "aliases": [
         "vm0-ai/okou"
       ],
-      "pushed_at": "2026-11-29T23:48:20Z",
+      "pushed_at": "2026-11-30T03:48:06Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -11695,7 +11695,7 @@
       "topics": []
     },
     "yetone/magpie": {
-      "pushed_at": "2026-11-29T23:41:49Z",
+      "pushed_at": "2026-11-30T03:45:07Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -11722,7 +11722,7 @@
       ]
     },
     "Louis-CFM/coucou": {
-      "pushed_at": "2026-11-29T23:47:07Z",
+      "pushed_at": "2026-11-30T03:00:59Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -11776,7 +11776,7 @@
       "topics": []
     },
     "rehan-remade/universal-modder": {
-      "pushed_at": "2026-11-29T18:21:12Z",
+      "pushed_at": "2026-11-30T00:42:55Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -11932,7 +11932,7 @@
       ]
     },
     "Edwardxlai/easyread": {
-      "pushed_at": "2026-11-29T13:31:37Z",
+      "pushed_at": "2026-11-30T03:06:27Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -12056,7 +12056,7 @@
       "aliases": [
         "7xuanlu/wenlan"
       ],
-      "pushed_at": "2026-11-29T23:27:56Z",
+      "pushed_at": "2026-11-30T03:40:17Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -12078,7 +12078,7 @@
       ]
     },
     "morluto/rea": {
-      "pushed_at": "2026-11-29T22:56:41Z",
+      "pushed_at": "2026-11-30T03:30:08Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -12272,7 +12272,7 @@
       "aliases": [
         "autonomous-ai/Physical-AI-Operating-System"
       ],
-      "pushed_at": "2026-11-29T23:49:09Z",
+      "pushed_at": "2026-11-30T03:43:55Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -12440,7 +12440,7 @@
       "aliases": [
         "Aquaticat/Monochromatic"
       ],
-      "pushed_at": "2026-11-29T23:48:08Z",
+      "pushed_at": "2026-11-30T03:49:12Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -12465,7 +12465,7 @@
       "aliases": [
         "diegosouzapw/OmniRoute"
       ],
-      "pushed_at": "2026-11-29T23:47:58Z",
+      "pushed_at": "2026-11-30T03:35:43Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -12500,7 +12500,7 @@
       "aliases": [
         "devswha/herdr-web-ui"
       ],
-      "pushed_at": "2026-11-29T23:32:41Z",
+      "pushed_at": "2026-11-30T03:49:00Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -12551,7 +12551,7 @@
       ]
     },
     "juliobsz/skills": {
-      "pushed_at": "2026-10-26T15:35:41Z",
+      "pushed_at": "2026-11-30T03:21:33Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -12575,7 +12575,7 @@
       ]
     },
     "openfilm/openfilm": {
-      "pushed_at": "2026-11-29T23:23:33Z",
+      "pushed_at": "2026-11-30T03:01:08Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -12595,7 +12595,7 @@
       ]
     },
     "oil-oil/oil-ui": {
-      "pushed_at": "2026-11-29T19:19:21Z",
+      "pushed_at": "2026-11-30T03:27:15Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -12948,7 +12948,7 @@
       "aliases": [
         "gakonst/nanocode"
       ],
-      "pushed_at": "2026-11-29T20:27:17Z",
+      "pushed_at": "2026-11-30T02:33:46Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13013,7 +13013,7 @@
       ]
     },
     "JuneYaooo/rea-video": {
-      "pushed_at": "2026-11-29T16:51:27Z",
+      "pushed_at": "2026-11-30T02:22:34Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13043,7 +13043,7 @@
       ]
     },
     "KKKKhazix/agent-autoloop": {
-      "pushed_at": "2026-11-29T20:21:57Z",
+      "pushed_at": "2026-11-30T01:08:31Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13077,7 +13077,7 @@
       "topics": []
     },
     "ruvnet/RuView": {
-      "pushed_at": "2026-11-29T18:11:21Z",
+      "pushed_at": "2026-11-30T00:28:19Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13111,7 +13111,7 @@
       "aliases": [
         "fluttersdk/wind"
       ],
-      "pushed_at": "2026-11-26T10:03:55Z",
+      "pushed_at": "2026-11-30T03:15:05Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13160,7 +13160,7 @@
       ]
     },
     "DIYgod/pinky": {
-      "pushed_at": "2026-11-29T10:10:52Z",
+      "pushed_at": "2026-11-30T03:20:29Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13180,7 +13180,7 @@
       ]
     },
     "emanuele-em/kanzo": {
-      "pushed_at": "2026-11-29T17:37:01Z",
+      "pushed_at": "2026-11-30T03:01:48Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13209,7 +13209,7 @@
       ]
     },
     "mdiri-ai/SoduWork": {
-      "pushed_at": "2026-11-28T13:56:02Z",
+      "pushed_at": "2026-11-30T03:40:59Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13241,7 +13241,7 @@
       ]
     },
     "ersinkoc/phonebox": {
-      "pushed_at": "2026-11-29T23:49:37Z",
+      "pushed_at": "2026-11-30T02:00:19Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13270,7 +13270,7 @@
       ]
     },
     "JosssphZhou/poki": {
-      "pushed_at": "2026-11-29T18:12:08Z",
+      "pushed_at": "2026-11-30T03:29:56Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13365,7 +13365,7 @@
       ]
     },
     "erkamyaman/rust-anything": {
-      "pushed_at": "2026-11-29T22:46:39Z",
+      "pushed_at": "2026-11-30T00:51:50Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13534,7 +13534,7 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/166897461?v=4"
     },
     "agentes-chat/agentes-chat": {
-      "pushed_at": "2026-11-29T22:33:51Z",
+      "pushed_at": "2026-11-30T02:46:55Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -13585,7 +13585,7 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/258454528?v=4"
     },
     "Seagey/couch-tv": {
-      "pushed_at": "2026-11-29T23:31:04Z",
+      "pushed_at": "2026-11-30T00:23:22Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -14016,7 +14016,7 @@
       "aliases": [
         "qianyiai/kurocat"
       ],
-      "pushed_at": "2026-11-29T14:54:42Z",
+      "pushed_at": "2026-11-30T00:46:46Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -14127,7 +14127,7 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/350477596?v=4"
     },
     "nexu-io/opengame": {
-      "pushed_at": "2026-11-29T20:28:37Z",
+      "pushed_at": "2026-11-30T03:44:00Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
@@ -14191,7 +14191,7 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/88717125?v=4"
     },
     "JimLiu/open-artifact": {
-      "pushed_at": "2026-11-29T17:34:00Z",
+      "pushed_at": "2026-11-30T03:19:58Z",
       "archived": false,
       "checked_at": "2026-11-30",
       "gone": false,
