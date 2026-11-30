@@ -1,7 +1,7 @@
 {
-  "generated": "2026-11-26",
-  "generated_at": "2026-11-26",
-  "version": "v2026.11.26",
+  "generated": "2026-11-30",
+  "generated_at": "2026-11-30",
+  "version": "v2026.11.30",
   "rising": [
     {
       "id": "juliobsz/skills",
@@ -11,12 +11,12 @@
       "official_url": "https://github.com/juliobsz/skills",
       "repo_url": "https://github.com/juliobsz/skills",
       "category": "skill",
-      "score": 75,
-      "trend_score": 75,
-      "stars": 1421,
-      "velocity_7d": 48,
-      "velocity_score": 61.9,
-      "growth_rate": 0.0338,
+      "score": 81,
+      "trend_score": 81,
+      "stars": 1460,
+      "velocity_7d": 61,
+      "velocity_score": 78.7,
+      "growth_rate": 0.0418,
       "v7d_estimated": false,
       "source_count": 3,
       "sources": [
@@ -28,7 +28,12 @@
         {
           "source": "github",
           "url": "https://github.com/juliobsz/skills",
-          "label": "최근 7일 +48 stars"
+          "label": "최근 7일 +61 stars"
+        },
+        {
+          "source": "hn",
+          "url": "https://news.ycombinator.com/item?id=50670184",
+          "label": "HN 11p · Claude Code Skills Now Sharable Across Teams"
         },
         {
           "source": "hn",
@@ -36,14 +41,9 @@
           "label": "HN 9p · Claude Code Mode Internals"
         },
         {
-          "source": "hn",
-          "url": "https://news.ycombinator.com/item?id=50632503",
-          "label": "HN 5p · MCP servers can now ship skills, run tasks, and more with Claude"
-        },
-        {
           "source": "instagram",
           "url": "https://www.instagram.com/p/DgKX-Qdo5m6/",
-          "label": "Instagram 언급 · 클로드로 블렌더 3D 모델링 제어하는 'MCP for Blender'(별 3.5만) 실전 워크플로우·보안 가이드"
+          "label": "Instagram 언급 · 가게 마스코트나 발표용 제품 그림, 3D로 있으면 좋겠다 싶었던 적 있나요? 🤔"
         }
       ],
       "status": "rising",
@@ -74,218 +74,6 @@
       "rank_delta": 0
     },
     {
-      "id": "mdiri-ai/SoduWork",
-      "name": "SoduWork",
-      "owner": "mdiri-ai",
-      "title_ko": "SoduWork — 팀과 다중 하네스 에이전트의 승인 기반 협업을 통합하는 AI 네이티브 엔진",
-      "official_url": "https://github.com/mdiri-ai/SoduWork",
-      "repo_url": "https://github.com/mdiri-ai/SoduWork",
-      "category": "harness",
-      "score": 70,
-      "trend_score": 70,
-      "stars": 8123,
-      "velocity_7d": 5148,
-      "velocity_score": 100,
-      "growth_rate": 0.6338,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/mdiri-ai/SoduWork",
-          "label": "최근 7일 +5,148 stars"
-        }
-      ],
-      "status": "rising",
-      "catchphrase": "Claude Code·Codex·OpenCode·DeepSeek·Qwen 하네스를 하나로 묶어 요청자 승인까지 완결",
-      "summary_ko": "단순 채팅 응답으로 끝나는 대신 작업 요청자가 최종 승인(Sign-off)할 때까지 팀과 AI 에이전트 워크플로우를 관리하는 셀프호스팅 멀티 하네스 엔진입니다. Claude Code, Codex, OpenCode, Pi, DeepSeek Harness, Qwen Code, Kimi Code 등 다양한 에이전트 런타임을 플러그인 아키텍처로 통합 오케스트레이션합니다. macOS·Windows·Linux 데스크톱 클라이언트와 FastAPI 백엔드로 구성됩니다.",
-      "key_features": [
-        "Claude Code·Codex·OpenCode 등 이기종 에이전트 하네스 멀티 오케스트레이션",
-        "결과물 생성부터 요청자 최종 승인(Sign-off)까지 이어지는 Human-in-the-loop",
-        "Electron 데스크톱 + FastAPI 기반 셀프호스팅 및 플러그인 확장 구조"
-      ],
-      "use_case": "팀 환경에서 여러 코딩 에이전트 하네스를 통합하고 승인 절차가 있는 AI 워크플로우를 구축할 때",
-      "install_hint": "README 참고",
-      "badge": "🔥 Rising",
-      "badges": [
-        "🔥 Rising"
-      ],
-      "tags": [
-        "agent-harness",
-        "multi-agent",
-        "self-hosted",
-        "human-in-the-loop",
-        "orchestration"
-      ],
-      "thumbnail_url": "https://github.com/mdiri-ai.png",
-      "rank": 2,
-      "prev_rank": 2,
-      "is_new": false,
-      "rank_delta": 0
-    },
-    {
-      "id": "EL4CTEO/fast-anything",
-      "name": "fast-anything",
-      "owner": "EL4CTEO",
-      "title_ko": "fast-anything — 전체 재작성 대신 가장 느린 5% 핫스팟 함수만 Rust로 가속하는 스킬",
-      "official_url": "https://github.com/EL4CTEO/fast-anything",
-      "repo_url": "https://github.com/EL4CTEO/fast-anything",
-      "category": "skill",
-      "score": 70,
-      "trend_score": 70,
-      "stars": 4002,
-      "velocity_7d": 4583,
-      "velocity_score": 100,
-      "growth_rate": 1,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/EL4CTEO/fast-anything",
-          "label": "최근 7일 +4,583 stars"
-        }
-      ],
-      "status": "rising",
-      "catchphrase": "Python·Node·Ruby 앱을 프로파일링해 병목 함수만 FFI/PyO3/NAPI-RS로 이식하고 동등성 증명",
-      "summary_ko": "애플리케이션 전체를 무리하게 Rust로 새로 짜는 대신, 실행 시간의 대부분을 차지하는 상위 5% 병목 구간만 프로파일러로 찾아내 코딩 에이전트로 Rust(PyO3, NAPI-RS, FFI) 이식 및 동작 동등성 검증까지 완료하는 성능 최적화 스킬입니다. 최소한의 코드 변경으로 기존 Python, Node.js, Ruby 서비스의 처리 성능을 극대화합니다.",
-      "key_features": [
-        "실시간 프로파일링 기반 상위 5% 핫스팟 병목 함수 정밀 식별",
-        "PyO3·NAPI-RS·FFI 바인딩을 통한 핫 함수 자동 Rust 포팅",
-        "원본 함수와의 입출력 및 엣지 케이스 동작 동등성 자동 검증"
-      ],
-      "use_case": "운영 중인 Python·Node·Ruby 서비스에서 전체 재작성 없이 느린 병목 구간만 빠르게 가속할 때",
-      "install_hint": "README 참고",
-      "badge": "🔥 Rising",
-      "badges": [
-        "🔥 Rising"
-      ],
-      "tags": [
-        "performance",
-        "profiler",
-        "rust-ffi",
-        "pyo3",
-        "napi-rs"
-      ],
-      "thumbnail_url": "https://github.com/EL4CTEO.png",
-      "rank": 3,
-      "prev_rank": 3,
-      "is_new": false,
-      "rank_delta": 0
-    },
-    {
-      "id": "XinaTian/MROffice",
-      "name": "MROffice",
-      "owner": "XinaTian",
-      "title_ko": "MROffice — 실제 Word·Excel·PPT·PDF 파일을 AI와 함께 편집하는 오픈소스 오피스 스위트 및 MCP 서버",
-      "official_url": "https://github.com/XinaTian/MROffice",
-      "repo_url": "https://github.com/XinaTian/MROffice",
-      "category": "mcp",
-      "score": 70,
-      "trend_score": 70,
-      "stars": 4765,
-      "velocity_7d": 3934,
-      "velocity_score": 100,
-      "growth_rate": 0.8256,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/XinaTian/MROffice",
-          "label": "최근 7일 +3,934 stars"
-        }
-      ],
-      "status": "rising",
-      "catchphrase": "브라우저 기반 5종 오피스 에디터와 MCP 서버로 에이전트가 실제 .docx·.xlsx·.pptx 문서를 직접 생성·편집",
-      "summary_ko": "Microsoft Office에 가장 가까운 브라우저 기반 오픈소스(AGPL-3.0) AI 오피스 스위트 에디터 5종(문서·스프레드시트·프레젠테이션·PDF·코드)과 전용 MCP 서버를 제공하는 프로젝트입니다. 에디터 내장 Copilot으로 실제 Word(.docx)·Excel(.xlsx)·PowerPoint(.pptx)·PDF 파일을 공동 편집할 수 있으며, 원격/로컬 MCP 서버(`mroffice-mcp`)를 통해 Claude·Cursor·Codex·ChatGPT 등 AI 에이전트가 문서를 열고 수식·서식·슬라이드를 직접 편집·내보내기 할 수 있습니다. 또한 `mroffice-embed` SDK나 React 패키지로 자체 웹 앱에 한 줄로 오피스 에디터를 임베드할 수 있습니다.",
-      "key_features": [
-        "문서·스프레드시트·프레젠테이션·PDF·코드 5종 브라우저 에디터 및 실제 .docx/.xlsx/.pptx 호환",
-        "MCP 서버(`mcp.mroffice.ai` / `npx mroffice-mcp`)로 AI 에이전트의 문서 조회·편집·내보내기 자동화",
-        "한 줄 임베드 SDK(`mroffice-embed`) 및 React 컴포넌트 패키지로 웹 서비스 통합 지원"
-      ],
-      "use_case": "AI 에이전트에게 실제 Word 보고서, Excel 수식 시트, PowerPoint 발표 자료 생성·편집을 맡기거나 웹 앱에 AI 오피스 에디터를 임베드할 때",
-      "install_hint": "README 참고",
-      "badge": "🔥 Rising",
-      "badges": [
-        "🔥 Rising"
-      ],
-      "tags": [
-        "mcp-server",
-        "office-suite",
-        "docx",
-        "xlsx",
-        "pptx"
-      ],
-      "thumbnail_url": "https://github.com/XinaTian.png",
-      "rank": 4,
-      "prev_rank": 9,
-      "is_new": false,
-      "rank_delta": 5
-    },
-    {
-      "id": "erkamyaman/rust-anything",
-      "name": "rust-anything",
-      "owner": "erkamyaman",
-      "title_ko": "rust-anything — 기존 애플리케이션을 동작 검증과 함께 점진적으로 Rust로 포팅하는 스킬",
-      "official_url": "https://github.com/erkamyaman/rust-anything",
-      "repo_url": "https://github.com/erkamyaman/rust-anything",
-      "category": "skill",
-      "score": 70,
-      "trend_score": 70,
-      "stars": 9651,
-      "velocity_7d": 3687,
-      "velocity_score": 100,
-      "growth_rate": 0.382,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/erkamyaman/rust-anything",
-          "label": "최근 7일 +3,687 stars"
-        }
-      ],
-      "status": "rising",
-      "catchphrase": "TypeScript·Python·C·Go·Ruby·Java 앱을 원본 동작 기록과 단계별로 대조하며 Rust로 재작성",
-      "summary_ko": "TypeScript, Python, C, Go, Ruby, Java로 작성된 CLI, HTTP 서버, 라이브러리를 한 번에 한 조각씩 안전하게 Rust로 마이그레이션하도록 돕는 코딩 에이전트 스킬입니다. 원본 애플리케이션의 실행 동작을 먼저 기록한 뒤 매 포팅 단계마다 동일한 입출력 및 동작 정합성을 자동 검증하여 회귀 없는 Rust 재작성을 보장합니다.",
-      "key_features": [
-        "TypeScript·Python·C·Go·Ruby·Java 6대 언어의 점진적 Rust 포팅 파이프라인",
-        "원본 애플리케이션의 기록된 동작(Recorded Behavior) 기반 단계별 정합성 검증",
-        "CLI·HTTP 서버·FFI/NAPI/PyO3 라이브러리 마이그레이션 자동화"
-      ],
-      "use_case": "기존 다언어 백엔드나 CLI 도구를 기능 회귀 없이 점진적으로 고성능 Rust 코드로 전환할 때",
-      "install_hint": "README 참고",
-      "badge": "🔥 Rising",
-      "badges": [
-        "🔥 Rising"
-      ],
-      "tags": [
-        "rust",
-        "code-migration",
-        "claude-skills",
-        "ffi",
-        "pyo3"
-      ],
-      "thumbnail_url": "https://github.com/erkamyaman.png",
-      "rank": 5,
-      "prev_rank": 4,
-      "is_new": false,
-      "rank_delta": -1
-    },
-    {
       "id": "ersinkoc/phonebox",
       "name": "phonebox",
       "owner": "ersinkoc",
@@ -295,10 +83,10 @@
       "category": "mcp",
       "score": 70,
       "trend_score": 70,
-      "stars": 6558,
-      "velocity_7d": 3254,
+      "stars": 8952,
+      "velocity_7d": 3854,
       "velocity_score": 100,
-      "growth_rate": 0.4962,
+      "growth_rate": 0.4305,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -308,7 +96,7 @@
         {
           "source": "github",
           "url": "https://github.com/ersinkoc/phonebox",
-          "label": "최근 7일 +3,254 stars"
+          "label": "최근 7일 +3,854 stars"
         }
       ],
       "status": "rising",
@@ -333,25 +121,78 @@
         "local-first"
       ],
       "thumbnail_url": "https://github.com/ersinkoc.png",
-      "rank": 6,
-      "prev_rank": 5,
+      "rank": 2,
+      "prev_rank": 6,
       "is_new": false,
-      "rank_delta": -1
+      "rank_delta": 4
     },
     {
-      "id": "JuneYaooo/rea-video",
-      "name": "rea-video",
-      "owner": "JuneYaooo",
-      "title_ko": "rea-video — 영상의 각 샷을 분석해 촬영·AI 생성·코드 여부를 판별하고 복제 프롬프트를 역설계하는 도구",
-      "official_url": "https://github.com/JuneYaooo/rea-video",
-      "repo_url": "https://github.com/JuneYaooo/rea-video",
+      "id": "nexu-io/opengame",
+      "name": "opengame",
+      "owner": "nexu-io",
+      "title_ko": "opengame — 코딩 에이전트를 풀스택 AI 게임 스튜디오로 전환하는 슈퍼 게임 에이전트",
+      "official_url": "https://github.com/nexu-io/opengame",
+      "repo_url": "https://github.com/nexu-io/opengame",
+      "category": "mcp",
+      "score": 70,
+      "trend_score": 70,
+      "stars": 3531,
+      "velocity_7d": 3531,
+      "velocity_score": 100,
+      "growth_rate": 1,
+      "v7d_estimated": true,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/nexu-io/opengame",
+          "label": "최근 7일 +3,531 stars"
+        }
+      ],
+      "status": "rising",
+      "catchphrase": "Claude Code·Codex·DeepSeek 등 20개 이상의 에이전트와 25개+ 플레이 템플릿으로 3D·미니게임을 제작 및 배포",
+      "summary_ko": "Claude Code, Codex, DeepSeek(DSH) 등 20여 종의 로컬 코딩 에이전트를 Unity·Unreal 스타일의 풀스택 AI 게임 개발 스튜디오로 전환해 주는 오픈소스 슈퍼 게임 에이전트입니다. Three.js 및 내장 플레이 가능한 게임 템플릿을 리믹스·리스타일링하고 자동 테스트한 뒤, WeChat·Douyin·TikTok·Telegram·itch.io 등 다양한 플랫폼용 3D 및 9:16 미니게임으로 즉시 빌드하고 배포할 수 있습니다.",
+      "key_features": [
+        "Claude Code·Codex·DeepSeek 등 22개 이상 로컬 코딩 에이전트 연동 풀스택 게임 제작 파이프라인",
+        "25개 이상 내장 플레이 가능 템플릿 및 100+ 바이럴 게임 리믹스·리스타일링 지원",
+        "Three.js 기반 3D·픽셀·애니메·9:16 미니게임 빌드 및 Telegram·itch.io·WeChat 등 멀티 플랫폼 배포"
+      ],
+      "use_case": "코딩 에이전트와 MCP 환경을 활용해 3D 웹 게임이나 숏폼 미니게임을 빠르게 프로토타이핑·리믹스하고 배포하고 싶을 때",
+      "install_hint": "README 참고",
+      "badge": "🔥 Rising",
+      "badges": [
+        "🔥 Rising"
+      ],
+      "tags": [
+        "game-agent",
+        "mcp",
+        "claude-code",
+        "threejs",
+        "mini-games"
+      ],
+      "thumbnail_url": "https://github.com/nexu-io.png",
+      "rank": 3,
+      "prev_rank": null,
+      "is_new": true,
+      "rank_delta": null
+    },
+    {
+      "id": "erkamyaman/rust-anything",
+      "name": "rust-anything",
+      "owner": "erkamyaman",
+      "title_ko": "rust-anything — 기존 애플리케이션을 동작 검증과 함께 점진적으로 Rust로 포팅하는 스킬",
+      "official_url": "https://github.com/erkamyaman/rust-anything",
+      "repo_url": "https://github.com/erkamyaman/rust-anything",
       "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 13407,
-      "velocity_7d": 2654,
+      "stars": 11554,
+      "velocity_7d": 3483,
       "velocity_score": 100,
-      "growth_rate": 0.198,
+      "growth_rate": 0.3015,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -360,50 +201,157 @@
       "evidence": [
         {
           "source": "github",
-          "url": "https://github.com/JuneYaooo/rea-video",
-          "label": "최근 7일 +2,654 stars"
+          "url": "https://github.com/erkamyaman/rust-anything",
+          "label": "최근 7일 +3,483 stars"
         }
       ],
       "status": "rising",
-      "catchphrase": "실사 촬영, AI 비디오, 코드 생성 여부를 샷 단위로 감지하고 복제 파이프라인을 제시하는 에이전트 스킬",
-      "summary_ko": "모든 종류의 비디오를 샷(Shot) 단위로 정밀 분해하여 실사 촬영본인지, AI 생성 모델의 결과물인지, Remotion 같은 코드 기반 애니메이션인지 판별해 주는 리버스 엔지니어링 도구입니다. VLM과 프롬프트 엔지니어링 기술을 결합하여 각 장면의 구성 원리를 밝혀내고 동일한 영상을 다시 제작할 수 있는 생성 프롬프트와 편집 워크플로우를 자동 생성합니다. 숏폼 비디오 분석과 벤치마킹 제작에 최적화되어 있습니다.",
+      "catchphrase": "TypeScript·Python·C·Go·Ruby·Java 앱을 원본 동작 기록과 단계별로 대조하며 Rust로 재작성",
+      "summary_ko": "TypeScript, Python, C, Go, Ruby, Java로 작성된 CLI, HTTP 서버, 라이브러리를 한 번에 한 조각씩 안전하게 Rust로 마이그레이션하도록 돕는 코딩 에이전트 스킬입니다. 원본 애플리케이션의 실행 동작을 먼저 기록한 뒤 매 포팅 단계마다 동일한 입출력 및 동작 정합성을 자동 검증하여 회귀 없는 Rust 재작성을 보장합니다.",
       "key_features": [
-        "샷 단위 비디오 분해 및 촬영/AI/코드 생성 유형 자동 분류",
-        "VLM 기반 비주얼 프롬프트 및 비디오 재생성 가이드라인 도출",
-        "Claude Code 및 Codex 연동 자동화 영상 분석 파이프라인"
+        "TypeScript·Python·C·Go·Ruby·Java 6대 언어의 점진적 Rust 포팅 파이프라인",
+        "원본 애플리케이션의 기록된 동작(Recorded Behavior) 기반 단계별 정합성 검증",
+        "CLI·HTTP 서버·FFI/NAPI/PyO3 라이브러리 마이그레이션 자동화"
       ],
-      "use_case": "인기 숏폼 영상이나 AI 비디오의 연출 방식을 샷 단위로 분석하고 재현하고 싶을 때",
+      "use_case": "기존 다언어 백엔드나 CLI 도구를 기능 회귀 없이 점진적으로 고성능 Rust 코드로 전환할 때",
       "install_hint": "README 참고",
       "badge": "🔥 Rising",
       "badges": [
         "🔥 Rising"
       ],
       "tags": [
-        "video-analysis",
-        "ai-video",
-        "reverse-engineering",
-        "claude-code"
+        "rust",
+        "code-migration",
+        "claude-skills",
+        "ffi",
+        "pyo3"
       ],
-      "thumbnail_url": "https://github.com/JuneYaooo.png",
-      "rank": 7,
-      "prev_rank": 6,
+      "thumbnail_url": "https://github.com/erkamyaman.png",
+      "rank": 4,
+      "prev_rank": 5,
       "is_new": false,
-      "rank_delta": -1
+      "rank_delta": 1
     },
     {
-      "id": "haydenschmitty/floorplan",
-      "name": "floorplan",
-      "owner": "haydenschmitty",
-      "title_ko": "floorplan — Claude와 Codex가 그려주는 인터랙티브 코드베이스 아키텍처 청사진",
-      "official_url": "https://github.com/haydenschmitty/floorplan",
-      "repo_url": "https://github.com/haydenschmitty/floorplan",
+      "id": "EL4CTEO/fast-anything",
+      "name": "fast-anything",
+      "owner": "EL4CTEO",
+      "title_ko": "fast-anything — 전체 재작성 대신 가장 느린 5% 핫스팟 함수만 Rust로 가속하는 스킬",
+      "official_url": "https://github.com/EL4CTEO/fast-anything",
+      "repo_url": "https://github.com/EL4CTEO/fast-anything",
+      "category": "skill",
+      "score": 70,
+      "trend_score": 70,
+      "stars": 4900,
+      "velocity_7d": 2862,
+      "velocity_score": 100,
+      "growth_rate": 0.5841,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/EL4CTEO/fast-anything",
+          "label": "최근 7일 +2,862 stars"
+        }
+      ],
+      "status": "rising",
+      "catchphrase": "Python·Node·Ruby 앱을 프로파일링해 병목 함수만 FFI/PyO3/NAPI-RS로 이식하고 동등성 증명",
+      "summary_ko": "애플리케이션 전체를 무리하게 Rust로 새로 짜는 대신, 실행 시간의 대부분을 차지하는 상위 5% 병목 구간만 프로파일러로 찾아내 코딩 에이전트로 Rust(PyO3, NAPI-RS, FFI) 이식 및 동작 동등성 검증까지 완료하는 성능 최적화 스킬입니다. 최소한의 코드 변경으로 기존 Python, Node.js, Ruby 서비스의 처리 성능을 극대화합니다.",
+      "key_features": [
+        "실시간 프로파일링 기반 상위 5% 핫스팟 병목 함수 정밀 식별",
+        "PyO3·NAPI-RS·FFI 바인딩을 통한 핫 함수 자동 Rust 포팅",
+        "원본 함수와의 입출력 및 엣지 케이스 동작 동등성 자동 검증"
+      ],
+      "use_case": "운영 중인 Python·Node·Ruby 서비스에서 전체 재작성 없이 느린 병목 구간만 빠르게 가속할 때",
+      "install_hint": "README 참고",
+      "badge": "🔥 Rising",
+      "badges": [
+        "🔥 Rising"
+      ],
+      "tags": [
+        "performance",
+        "profiler",
+        "rust-ffi",
+        "pyo3",
+        "napi-rs"
+      ],
+      "thumbnail_url": "https://github.com/EL4CTEO.png",
+      "rank": 5,
+      "prev_rank": 3,
+      "is_new": false,
+      "rank_delta": -2
+    },
+    {
+      "id": "DeadInternetStudios/100x-engineer-skill",
+      "name": "100x-engineer-skill",
+      "owner": "DeadInternetStudios",
+      "title_ko": "100x-engineer-skill — 프롬프트를 정형 검증(Formal Verification) 기반 프로덕션 코드로 변환하는 엔지니어링 스킬",
+      "official_url": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+      "repo_url": "https://github.com/DeadInternetStudios/100x-engineer-skill",
       "category": "agent",
       "score": 70,
       "trend_score": 70,
-      "stars": 6866,
-      "velocity_7d": 2003,
+      "stars": 2302,
+      "velocity_7d": 2302,
       "velocity_score": 100,
-      "growth_rate": 0.2917,
+      "growth_rate": 1,
+      "v7d_estimated": true,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+          "label": "최근 7일 +2,302 stars"
+        }
+      ],
+      "status": "rising",
+      "catchphrase": "전직 Cursor 엔지니어가 설계한 정형 검증 기반의 고신뢰 에이전트 코딩 스킬",
+      "summary_ko": "전직 Cursor 엔지니어가 월 1,000건 이상의 프로덕션 PR을 롤백률 2% 미만으로 배포하기 위해 구축한 정형 검증(Formal Verification) 중심 에이전트 스킬입니다. '거의 동작하는(almost works)' 수준의 AI 생성 코드 한계를 극복하기 위해 명세 검증, 불변식 체크, 엄격한 테스트 게이트를 에이전트 워크플로우에 강제하여 Claude Code·Codex·Cursor에서 즉시 투입 가능한 프로덕션 코드를 도출합니다.",
+      "key_features": [
+        "자연어 프롬프트를 정형 검증(Formal Verification)과 엄격한 계약 기반 프로덕션 코드로 변환",
+        "Claude Code·Codex·Cursor 등 주요 AI 코딩 에이전트 환경에 즉시 적용 가능한 범용 스킬 규격",
+        "롤백률 2% 미만 달성을 목표로 설계된 자동 검증 루프 및 CI/CD 품질 게이트 통합"
+      ],
+      "use_case": "에이전트가 작성한 코드의 '거의 동작하는' 버그를 줄이고 정형 검증을 거친 프로덕션 수준의 PR을 안전하게 생성하고 싶을 때",
+      "install_hint": "README 참고",
+      "badge": "🔥 Rising",
+      "badges": [
+        "🔥 Rising"
+      ],
+      "tags": [
+        "agent-skills",
+        "formal-verification",
+        "claude-code",
+        "cursor",
+        "production-code"
+      ],
+      "thumbnail_url": "https://github.com/DeadInternetStudios.png",
+      "rank": 6,
+      "prev_rank": null,
+      "is_new": true,
+      "rank_delta": null
+    },
+    {
+      "id": "XinaTian/MROffice",
+      "name": "MROffice",
+      "owner": "XinaTian",
+      "title_ko": "MROffice — 실제 Word·Excel·PPT·PDF 파일을 AI와 함께 편집하는 오픈소스 오피스 스위트 및 MCP 서버",
+      "official_url": "https://github.com/XinaTian/MROffice",
+      "repo_url": "https://github.com/XinaTian/MROffice",
+      "category": "mcp",
+      "score": 70,
+      "trend_score": 70,
+      "stars": 5822,
+      "velocity_7d": 2267,
+      "velocity_score": 100,
+      "growth_rate": 0.3894,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -412,36 +360,89 @@
       "evidence": [
         {
           "source": "github",
-          "url": "https://github.com/haydenschmitty/floorplan",
-          "label": "최근 7일 +2,003 stars"
+          "url": "https://github.com/XinaTian/MROffice",
+          "label": "최근 7일 +2,267 stars"
         }
       ],
       "status": "rising",
-      "catchphrase": "복잡한 전체 코드베이스 구조와 컴포넌트 연결 관계를 쉬운 설명과 대화형 지도로 시각화",
-      "summary_ko": "Claude Code나 Codex가 전체 코드베이스를 분석하여 애플리케이션의 내부 구조와 파일 간 연결 관계를 쉬운 자연어와 대화형 평면도(Floorplan)로 시각화해주는 개발자 도구입니다. 신규 프로젝트 온보딩 시 거대한 리포지토리의 핵심 흐름과 의존성을 빠르게 파악할 수 있도록 돕습니다.",
+      "catchphrase": "브라우저 기반 5종 오피스 에디터와 MCP 서버로 에이전트가 실제 .docx·.xlsx·.pptx 문서를 직접 생성·편집",
+      "summary_ko": "Microsoft Office에 가장 가까운 브라우저 기반 오픈소스(AGPL-3.0) AI 오피스 스위트 에디터 5종(문서·스프레드시트·프레젠테이션·PDF·코드)과 전용 MCP 서버를 제공하는 프로젝트입니다. 에디터 내장 Copilot으로 실제 Word(.docx)·Excel(.xlsx)·PowerPoint(.pptx)·PDF 파일을 공동 편집할 수 있으며, 원격/로컬 MCP 서버(`mroffice-mcp`)를 통해 Claude·Cursor·Codex·ChatGPT 등 AI 에이전트가 문서를 열고 수식·서식·슬라이드를 직접 편집·내보내기 할 수 있습니다. 또한 `mroffice-embed` SDK나 React 패키지로 자체 웹 앱에 한 줄로 오피스 에디터를 임베드할 수 있습니다.",
       "key_features": [
-        "전체 코드베이스의 모듈 및 파일 연결망 인터랙티브 맵 자동 생성",
-        "개발자가 이해하기 쉬운 자연어 구조 설명 및 온보딩 가이드 제공",
-        "Claude Code 및 Codex 플러그인 생태계와 자연스러운 통합"
+        "문서·스프레드시트·프레젠테이션·PDF·코드 5종 브라우저 에디터 및 실제 .docx/.xlsx/.pptx 호환",
+        "MCP 서버(`mcp.mroffice.ai` / `npx mroffice-mcp`)로 AI 에이전트의 문서 조회·편집·내보내기 자동화",
+        "한 줄 임베드 SDK(`mroffice-embed`) 및 React 컴포넌트 패키지로 웹 서비스 통합 지원"
       ],
-      "use_case": "낯설거나 거대한 레거시 코드베이스의 전체 구조와 데이터 흐름을 한눈에 파악하고 싶을 때",
+      "use_case": "AI 에이전트에게 실제 Word 보고서, Excel 수식 시트, PowerPoint 발표 자료 생성·편집을 맡기거나 웹 앱에 AI 오피스 에디터를 임베드할 때",
       "install_hint": "README 참고",
       "badge": "🔥 Rising",
       "badges": [
         "🔥 Rising"
       ],
       "tags": [
-        "codebase-map",
-        "architecture-visualization",
-        "claude-code",
-        "codex",
-        "onboarding"
+        "mcp-server",
+        "office-suite",
+        "docx",
+        "xlsx",
+        "pptx"
       ],
-      "thumbnail_url": "https://github.com/haydenschmitty.png",
-      "rank": 8,
-      "prev_rank": 8,
+      "thumbnail_url": "https://github.com/XinaTian.png",
+      "rank": 7,
+      "prev_rank": 4,
       "is_new": false,
-      "rank_delta": 0
+      "rank_delta": -3
+    },
+    {
+      "id": "pierridotite/mobile-agent-testers",
+      "name": "mobile-agent-testers",
+      "owner": "pierridotite",
+      "title_ko": "mobile-agent-testers — GitHub 무료 러너에서 20개 모바일 에뮬레이터를 병렬 탐색 테스트하는 AI QA 에이전트",
+      "official_url": "https://github.com/pierridotite/mobile-agent-testers",
+      "repo_url": "https://github.com/pierridotite/mobile-agent-testers",
+      "category": "agent",
+      "score": 70,
+      "trend_score": 70,
+      "stars": 2820,
+      "velocity_7d": 1219,
+      "velocity_score": 100,
+      "growth_rate": 0.4323,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/pierridotite/mobile-agent-testers",
+          "label": "최근 7일 +1,219 stars"
+        }
+      ],
+      "status": "rising",
+      "catchphrase": "iOS 시뮬레이터와 Android 에뮬레이터 20대를 병렬 구동해 깨진 플로우·번역·레이아웃·접근성 버그를 자동 탐지",
+      "summary_ko": "GitHub Actions 무료 러너 환경에서 Claude Code 에이전트 20개가 서로 다른 iOS 시뮬레이터와 Android 에뮬레이터를 병렬로 조작하며 모바일 앱을 탐색적으로 테스트하는 오픈소스 QA 자동화 플러그인입니다. 사전에 짠 깨지기 쉬운 UI 테스트 스크립트 없이도 React Native·Expo·Flutter·네이티브 앱의 깨진 화면 흐름, 번역 누락, 레이아웃 붕괴 및 접근성(a11y) 결함을 자동으로 찾아 리포트합니다.",
+      "key_features": [
+        "GitHub Actions 무료 러너 기반 최대 20개 iOS/Android 디바이스 환경 병렬 AI 탐색 테스트",
+        "깨진 사용자 플로우, 다국어 번역 오류, UI 레이아웃 깨짐 및 접근성 결함 자동 탐지",
+        "React Native·Expo·Flutter·네이티브 iOS/Android 앱을 지원하는 Claude Code 플러그인 및 대시보드 리포트"
+      ],
+      "use_case": "수동 모바일 QA나 깨지기 쉬운 E2E 스크립트 없이 다양한 화면 크기와 OS에서 앱의 UX·번역·접근성 결함을 자동 점검할 때",
+      "install_hint": "README 참고",
+      "badge": "🔥 Rising",
+      "badges": [
+        "🔥 Rising"
+      ],
+      "tags": [
+        "mobile-testing",
+        "claude-code-plugin",
+        "ios-simulator",
+        "android-emulator",
+        "qa-automation"
+      ],
+      "thumbnail_url": "https://github.com/pierridotite.png",
+      "rank": 8,
+      "prev_rank": null,
+      "is_new": true,
+      "rank_delta": null
     },
     {
       "id": "sybil-solutions/inference-optimisation-skill",
@@ -453,10 +454,10 @@
       "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 2712,
-      "velocity_7d": 1734,
+      "stars": 2973,
+      "velocity_7d": 1004,
       "velocity_score": 100,
-      "growth_rate": 0.6394,
+      "growth_rate": 0.3377,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -466,7 +467,7 @@
         {
           "source": "github",
           "url": "https://github.com/sybil-solutions/inference-optimisation-skill",
-          "label": "최근 7일 +1,734 stars"
+          "label": "최근 7일 +1,004 stars"
         }
       ],
       "status": "rising",
@@ -492,115 +493,9 @@
       ],
       "thumbnail_url": "https://github.com/sybil-solutions.png",
       "rank": 9,
-      "prev_rank": 7,
-      "is_new": false,
-      "rank_delta": -2
-    },
-    {
-      "id": "patch-gg/pixelfx",
-      "name": "pixelfx",
-      "owner": "patch-gg",
-      "title_ko": "pixelfx — 244종의 픽셀 아트 VFX 코드 및 커스텀 이펙트 제작 Claude Code 스킬",
-      "official_url": "https://github.com/patch-gg/pixelfx",
-      "repo_url": "https://github.com/patch-gg/pixelfx",
-      "category": "skill",
-      "score": 70,
-      "trend_score": 70,
-      "stars": 9273,
-      "velocity_7d": 1104,
-      "velocity_score": 100,
-      "growth_rate": 0.1191,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/patch-gg/pixelfx",
-          "label": "최근 7일 +1,104 stars"
-        }
-      ],
-      "status": "rising",
-      "catchphrase": "경량 코드로 구현된 244개 레트로 픽셀 효과와 에이전트 기반 커스텀 VFX 생성기",
-      "summary_ko": "244가지 다양한 레트로 게임 스타일의 픽셀 아트 시각 효과(VFX)를 순수 코드로 제공하는 라이브러리이자 에이전트 스킬입니다. 폭발, 마법, 반짝임 등 각 효과가 독립적인 가벼운 스니펫으로 작성되어 있으며, Claude Code 스킬을 통해 원하는 스타일의 새로운 픽셀 이펙트를 프롬프트로 즉시 생성할 수 있습니다.",
-      "key_features": [
-        "244개 독립형 픽셀 아트 이펙트 코드 스니펫 및 스프라이트 시트 지원",
-        "웹 캔버스 및 2D 게임 엔진에 가볍게 바로 붙여넣는 순수 코드 구현",
-        "Claude Code와 연동하여 프롬프트로 커스텀 픽셀 VFX를 창작하는 전용 스킬"
-      ],
-      "use_case": "레트로 웹 게임이나 크리에이티브 프론트엔드에 화려한 픽셀 그래픽 효과를 빠르게 삽입하고 싶을 때",
-      "install_hint": "README 참고",
-      "badge": "🔥 Rising",
-      "badges": [
-        "🔥 Rising"
-      ],
-      "tags": [
-        "pixel-art",
-        "vfx",
-        "game-dev",
-        "canvas-animation",
-        "claude-skills"
-      ],
-      "thumbnail_url": "https://github.com/patch-gg.png",
-      "rank": 10,
-      "prev_rank": 10,
+      "prev_rank": 9,
       "is_new": false,
       "rank_delta": 0
-    },
-    {
-      "id": "qianyiai/kurocat",
-      "name": "kurocat",
-      "owner": "qianyiai",
-      "title_ko": "kurocat — 내장 MCP 서버로 AI가 맞춤 고양이 캐릭터를 생성하는 데스크톱 타이핑 펫 앱",
-      "official_url": "https://github.com/qianyiai/kurocat",
-      "repo_url": "https://github.com/qianyiai/kurocat",
-      "category": "mcp",
-      "score": 70,
-      "trend_score": 70,
-      "stars": 1025,
-      "velocity_7d": 1025,
-      "velocity_score": 100,
-      "growth_rate": 1,
-      "v7d_estimated": true,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/qianyiai/kurocat",
-          "label": "최근 7일 +1,025 stars"
-        }
-      ],
-      "status": "rising",
-      "catchphrase": "Tauri v2·Rust 기반 경량 데스크톱 타이핑 고양이 동반자이자 로컬 Stdio/HTTP 내장 MCP 서버",
-      "summary_ko": "Windows·macOS·Linux·Android를 지원하는 Tauri v2 + Rust + HTML5 Canvas 2D 기반의 오픈소스 데스크톱 타이핑 고양이 동반자(Bongo Cat 대안)입니다. 6종의 손그림 고양이 스킨과 고래소녀 캐릭터, 65%/108키 기계식 키보드·마우스 실시간 반응, OBS 투명 브라우저 소스, 비밀번호 입력 자동 감지 눈 가리기 프라이버시 모드를 제공합니다. 특히 Node.js나 Python 없이 단파일에 내장된 Stdio·Streamable HTTP 이중 모드 MCP 서버를 통해 Claude Desktop·Cursor·Antigravity 등에서 자연어나 사진으로 나만의 고양이 펫을 생성하고 0.4초 만에 실시간 핫 리로드할 수 있습니다.",
-      "key_features": [
-        "별도 런타임 없는 Stdio·Streamable HTTP 내장 MCP 서버로 AI 기반 맞춤 캐릭터 실시간 생성 및 0.4초 핫 리로드",
-        "Windows UI Automation 및 macOS SecureEventInput 연동 비밀번호 입력 자동 감지·눈 가리기 프라이버시 보호",
-        "65%/108키 기계식 키보드·마우스 좌우클릭 독립 반응과 OBS 투명 브라우저 소스 기본 내장"
-      ],
-      "use_case": "코딩·방송 화면에 가벼운 데스크톱 타이핑 고양이 동반자를 띄우고 MCP로 AI에게 나만의 반려묘 캐릭터를 직접 커스터마이징시킬 때",
-      "install_hint": "README 참고",
-      "badge": "🔥 Rising",
-      "badges": [
-        "🔥 Rising"
-      ],
-      "tags": [
-        "mcp-server",
-        "desktop-pet",
-        "tauri",
-        "rust",
-        "coding-companion"
-      ],
-      "thumbnail_url": "https://github.com/qianyiai.png",
-      "rank": 11,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
     },
     {
       "id": "KKKKhazix/agent-autoloop",
@@ -612,10 +507,10 @@
       "category": "agent",
       "score": 70,
       "trend_score": 70,
-      "stars": 6565,
-      "velocity_7d": 633,
+      "stars": 6841,
+      "velocity_7d": 531,
       "velocity_score": 100,
-      "growth_rate": 0.0964,
+      "growth_rate": 0.0776,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -625,7 +520,7 @@
         {
           "source": "github",
           "url": "https://github.com/KKKKhazix/agent-autoloop",
-          "label": "최근 7일 +633 stars"
+          "label": "최근 7일 +531 stars"
         }
       ],
       "status": "rising",
@@ -650,63 +545,10 @@
         "background-agent"
       ],
       "thumbnail_url": "https://github.com/KKKKhazix.png",
-      "rank": 12,
-      "prev_rank": 11,
-      "is_new": false,
-      "rank_delta": -1
-    },
-    {
-      "id": "caru-ini/stack-diagram",
-      "name": "stack-diagram",
-      "owner": "caru-ini",
-      "title_ko": "stack-diagram — 기술 스택 한 문장으로 공식 로고 포함 아키텍처 다이어그램을 생성하는 스킬",
-      "official_url": "https://github.com/caru-ini/stack-diagram",
-      "repo_url": "https://github.com/caru-ini/stack-diagram",
-      "category": "skill",
-      "score": 70,
-      "trend_score": 70,
-      "stars": 2926,
-      "velocity_7d": 506,
-      "velocity_score": 100,
-      "growth_rate": 0.1729,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/caru-ini/stack-diagram",
-          "label": "최근 7일 +506 stars"
-        }
-      ],
-      "status": "rising",
-      "catchphrase": "자연어로 기술 스택과 호출 흐름을 적으면 공식 브랜드 로고가 들어간 시스템 구성도를 자동 생성",
-      "summary_ko": "사용자가 프로젝트의 기술 스택과 서비스 간 연결 구조를 한 문장으로 설명하면 공식 브랜드 로고가 포함된 깔끔한 아키텍처 다이어그램을 자동으로 그려주는 에이전트 스킬입니다. 클라우드 인프라뿐만 아니라 Turborepo·Biome·Vitest·Lefthook 같은 모노레포 개발 툴링 파이프라인까지 다크/라이트 테마 대응으로 시각화합니다. Claude Code, Codex, Cursor 등 skills 규격 지원 에이전트에서 즉시 설치해 활용할 수 있습니다.",
-      "key_features": [
-        "자연어 한 문장 설명만으로 공식 로고 기반 아키텍처 다이어그램 자동 생성",
-        "클라우드·DB·결제 연동부터 CI/CD·모노레포 툴링 구성도까지 폭넓은 표현 지원",
-        "Claude Code·Codex·Cursor 등 Agent Skills 표준 호환 및 다크/라이트 대응"
-      ],
-      "use_case": "문서나 발표 자료에 넣을 깔끔한 시스템 아키텍처·개발 툴링 다이어그램을 빠르게 만들고 싶을 때",
-      "install_hint": "README 참고",
-      "badge": "🔥 Rising",
-      "badges": [
-        "🔥 Rising"
-      ],
-      "tags": [
-        "architecture-diagram",
-        "agent-skills",
-        "claude-skills",
-        "tech-stack",
-        "visualization"
-      ],
-      "thumbnail_url": "https://github.com/caru-ini.png",
-      "rank": 13,
+      "rank": 10,
       "prev_rank": 12,
       "is_new": false,
-      "rank_delta": -1
+      "rank_delta": 2
     },
     {
       "id": "JosssphZhou/poki",
@@ -718,10 +560,10 @@
       "category": "mcp",
       "score": 70,
       "trend_score": 70,
-      "stars": 2087,
-      "velocity_7d": 482,
+      "stars": 2307,
+      "velocity_7d": 460,
       "velocity_score": 100,
-      "growth_rate": 0.231,
+      "growth_rate": 0.1994,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -731,7 +573,7 @@
         {
           "source": "github",
           "url": "https://github.com/JosssphZhou/poki",
-          "label": "최근 7일 +482 stars"
+          "label": "최근 7일 +460 stars"
         }
       ],
       "status": "rising",
@@ -756,25 +598,25 @@
         "ai-agents"
       ],
       "thumbnail_url": "https://github.com/JosssphZhou.png",
-      "rank": 14,
-      "prev_rank": 15,
+      "rank": 11,
+      "prev_rank": 14,
       "is_new": false,
-      "rank_delta": 1
+      "rank_delta": 3
     },
     {
-      "id": "elvarofficial/teardown",
-      "name": "teardown",
-      "owner": "elvarofficial",
-      "title_ko": "teardown — 물리 기계나 장치를 브라우저에서 분해·조립 가능한 3D 시뮬레이터로 변환하는 스킬",
-      "official_url": "https://github.com/elvarofficial/teardown",
-      "repo_url": "https://github.com/elvarofficial/teardown",
+      "id": "artemnovitckii/claude-animation-skills",
+      "name": "claude-animation-skills",
+      "owner": "artemnovitckii",
+      "title_ko": "claude-animation-skills — 촬영 원본 없이 11가지 스타일의 릴스 영상을 코딩하는 스킬 모음",
+      "official_url": "https://github.com/artemnovitckii/claude-animation-skills",
+      "repo_url": "https://github.com/artemnovitckii/claude-animation-skills",
       "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 4177,
-      "velocity_7d": 384,
+      "stars": 1510,
+      "velocity_7d": 408,
       "velocity_score": 100,
-      "growth_rate": 0.0919,
+      "growth_rate": 0.2702,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -783,36 +625,142 @@
       "evidence": [
         {
           "source": "github",
-          "url": "https://github.com/elvarofficial/teardown",
-          "label": "최근 7일 +384 stars"
+          "url": "https://github.com/artemnovitckii/claude-animation-skills",
+          "label": "최근 7일 +408 stars"
         }
       ],
       "status": "rising",
-      "catchphrase": "코드와 설계 설명만으로 임의의 기계를 직접 부품 단위로 분해하고 탐색하는 인터랙티브 3D 뷰어 생성",
-      "summary_ko": "Claude Code를 통해 복잡한 기계 장치나 하드웨어 구조를 사용자가 마우스로 직접 분해하고 조작할 수 있는 3D 인터랙티브 시뮬레이터로 자동 변환해주는 스킬입니다. WebGL/Three.js 기반으로 부품 간의 결합 관계와 동작 메커니즘을 3차원으로 시각화합니다. 엔지니어링 학습, 하드웨어 분해 분석, 인터랙티브 제품 설명서 제작에 강력한 직관을 제공합니다.",
+      "catchphrase": "로우폴리, 복셀, 3D 카툰, Kurzgesagt 우주풍, 라인아트 등 11종 애니메이션 자동 생성",
+      "summary_ko": "별도의 촬영 영상 소재 없이 순수 코드만으로 인스타그램 릴스나 쇼츠용 고품질 애니메이션을 제작하는 11종의 Claude Code 스킬 패키지입니다. 로우폴리(Low-poly), 마인크래프트 스타일 복셀, 3D 카툰 해설, Kurzgesagt 스타일 우주 그래픽, Dan Koe풍 라인아트, 3D 지도 경로, 분해도(Exploded view) 등을 지원합니다.",
       "key_features": [
-        "임의의 기계 장치 사양을 인터랙티브 3D 분해 시뮬레이터로 즉시 렌더링",
-        "WebGL 및 Three.js 기반의 부품별 결합 구조 및 기구학적 시각화",
-        "Claude Code 명령 한 줄로 시뮬레이션 환경 생성 및 브라우저 프리뷰"
+        "로우폴리·복셀·Kurzgesagt풍·3D 지도·분해도 등 11종 전용 애니메이션 스킬",
+        "촬영 영상 없이 Three.js 및 코드 렌더링만으로 완결된 숏폼 비디오 제작",
+        "해설 영상(Explainer) 및 테크 스토리텔링에 최적화된 시각 템플릿 내장"
       ],
-      "use_case": "복잡한 하드웨어나 기계의 내부 구조를 3D로 직접 분해하며 원리를 이해하고 공유하고 싶을 때",
+      "use_case": "기술 설명이나 스토리텔링 쇼츠 영상을 3D 복셀이나 인포그래픽 애니메이션으로 제작할 때",
       "install_hint": "README 참고",
       "badge": "🔥 Rising",
       "badges": [
         "🔥 Rising"
       ],
       "tags": [
-        "3d-simulator",
-        "teardown",
-        "claude-skills",
         "threejs",
-        "webgl"
+        "motion-graphics",
+        "reels",
+        "voxel",
+        "claude-skills"
       ],
-      "thumbnail_url": "https://github.com/elvarofficial.png",
-      "rank": 15,
+      "thumbnail_url": "https://github.com/artemnovitckii.png",
+      "rank": 12,
+      "prev_rank": null,
+      "is_new": true,
+      "rank_delta": null
+    },
+    {
+      "id": "kubai087/kubai-icons",
+      "name": "kubai-icons",
+      "owner": "kubai087",
+      "title_ko": "kubai-icons — 일관된 디자인 스타일의 애니메이션 아이콘을 생성하는 에이전트 스킬",
+      "official_url": "https://github.com/kubai087/kubai-icons",
+      "repo_url": "https://github.com/kubai087/kubai-icons",
+      "category": "skill",
+      "score": 70,
+      "trend_score": 70,
+      "stars": 1470,
+      "velocity_7d": 302,
+      "velocity_score": 100,
+      "growth_rate": 0.2054,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/kubai087/kubai-icons",
+          "label": "최근 7일 +302 stars"
+        }
+      ],
+      "status": "rising",
+      "catchphrase": "React·Vue·SVG용 2,600개 이상의 오픈소스 아이콘과 커스텀 애니메이션 아이콘 생성 지원",
+      "summary_ko": "Claude Code, Codex 등 코딩 에이전트가 단일 디자인 시스템에 맞춘 일관된 스타일의 애니메이션 아이콘을 직접 그리거나 조합할 수 있게 해주는 스킬입니다. React, Vue, 순수 SVG에서 즉시 사용할 수 있는 2,600개 이상의 오픈소스 아이콘 라이브러리와 웹 브라우저 탐색기를 함께 제공합니다.",
+      "key_features": [
+        "2,600개 이상의 React·Vue·SVG 호환 오픈소스 애니메이션 아이콘 제공",
+        "일관된 선 굵기와 모션 규칙을 따르는 커스텀 아이콘 자동 드로잉",
+        "호버 이펙트 및 인터랙티브 상태 전환 내장 디자인 시스템 연동"
+      ],
+      "use_case": "웹 프론트엔드에 통일감 있는 고품질 애니메이션 SVG 아이콘 세트를 빠르게 적용하고 싶을 때",
+      "install_hint": "README 참고",
+      "badge": "🔥 Rising",
+      "badges": [
+        "🔥 Rising"
+      ],
+      "tags": [
+        "animated-icons",
+        "svg",
+        "design-system",
+        "react",
+        "claude-skills"
+      ],
+      "thumbnail_url": "https://github.com/kubai087.png",
+      "rank": 13,
+      "prev_rank": null,
+      "is_new": true,
+      "rank_delta": null
+    },
+    {
+      "id": "caru-ini/stack-diagram",
+      "name": "stack-diagram",
+      "owner": "caru-ini",
+      "title_ko": "stack-diagram — 기술 스택 한 문장으로 공식 로고 포함 아키텍처 다이어그램을 생성하는 스킬",
+      "official_url": "https://github.com/caru-ini/stack-diagram",
+      "repo_url": "https://github.com/caru-ini/stack-diagram",
+      "category": "skill",
+      "score": 70,
+      "trend_score": 70,
+      "stars": 2999,
+      "velocity_7d": 290,
+      "velocity_score": 100,
+      "growth_rate": 0.0967,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/caru-ini/stack-diagram",
+          "label": "최근 7일 +290 stars"
+        }
+      ],
+      "status": "rising",
+      "catchphrase": "자연어로 기술 스택과 호출 흐름을 적으면 공식 브랜드 로고가 들어간 시스템 구성도를 자동 생성",
+      "summary_ko": "사용자가 프로젝트의 기술 스택과 서비스 간 연결 구조를 한 문장으로 설명하면 공식 브랜드 로고가 포함된 깔끔한 아키텍처 다이어그램을 자동으로 그려주는 에이전트 스킬입니다. 클라우드 인프라뿐만 아니라 Turborepo·Biome·Vitest·Lefthook 같은 모노레포 개발 툴링 파이프라인까지 다크/라이트 테마 대응으로 시각화합니다. Claude Code, Codex, Cursor 등 skills 규격 지원 에이전트에서 즉시 설치해 활용할 수 있습니다.",
+      "key_features": [
+        "자연어 한 문장 설명만으로 공식 로고 기반 아키텍처 다이어그램 자동 생성",
+        "클라우드·DB·결제 연동부터 CI/CD·모노레포 툴링 구성도까지 폭넓은 표현 지원",
+        "Claude Code·Codex·Cursor 등 Agent Skills 표준 호환 및 다크/라이트 대응"
+      ],
+      "use_case": "문서나 발표 자료에 넣을 깔끔한 시스템 아키텍처·개발 툴링 다이어그램을 빠르게 만들고 싶을 때",
+      "install_hint": "README 참고",
+      "badge": "🔥 Rising",
+      "badges": [
+        "🔥 Rising"
+      ],
+      "tags": [
+        "architecture-diagram",
+        "agent-skills",
+        "claude-skills",
+        "tech-stack",
+        "visualization"
+      ],
+      "thumbnail_url": "https://github.com/caru-ini.png",
+      "rank": 14,
       "prev_rank": 13,
       "is_new": false,
-      "rank_delta": -2
+      "rank_delta": -1
     },
     {
       "id": "DIYgod/pinky",
@@ -824,10 +772,10 @@
       "category": "mcp",
       "score": 70,
       "trend_score": 70,
-      "stars": 2784,
-      "velocity_7d": 302,
+      "stars": 2889,
+      "velocity_7d": 209,
       "velocity_score": 100,
-      "growth_rate": 0.1085,
+      "growth_rate": 0.0723,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -837,7 +785,7 @@
         {
           "source": "github",
           "url": "https://github.com/DIYgod/pinky",
-          "label": "최근 7일 +302 stars"
+          "label": "최근 7일 +209 stars"
         }
       ],
       "status": "rising",
@@ -862,10 +810,10 @@
         "ios"
       ],
       "thumbnail_url": "https://github.com/DIYgod.png",
-      "rank": 16,
-      "prev_rank": 14,
+      "rank": 15,
+      "prev_rank": 16,
       "is_new": false,
-      "rank_delta": -2
+      "rank_delta": 1
     },
     {
       "id": "agentes-chat/agentes-chat",
@@ -877,10 +825,10 @@
       "category": "agent",
       "score": 70,
       "trend_score": 70,
-      "stars": 2053,
-      "velocity_7d": 226,
+      "stars": 2115,
+      "velocity_7d": 159,
       "velocity_score": 100,
-      "growth_rate": 0.1101,
+      "growth_rate": 0.0752,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -890,7 +838,7 @@
         {
           "source": "github",
           "url": "https://github.com/agentes-chat/agentes-chat",
-          "label": "최근 7일 +226 stars"
+          "label": "최근 7일 +159 stars"
         }
       ],
       "status": "rising",
@@ -915,25 +863,25 @@
         "slack-alternative"
       ],
       "thumbnail_url": "https://github.com/agentes-chat.png",
-      "rank": 17,
+      "rank": 16,
       "prev_rank": 17,
       "is_new": false,
-      "rank_delta": 0
+      "rank_delta": 1
     },
     {
-      "id": "N1nEmAn/sapper-v2",
-      "name": "sapper-v2",
-      "owner": "N1nEmAn",
-      "title_ko": "sapper-v2 — 634팀 대회 우승을 기록한 자율 AI 모의해킹 멀티 에이전트 하네스",
-      "official_url": "https://github.com/N1nEmAn/sapper-v2",
-      "repo_url": "https://github.com/N1nEmAn/sapper-v2",
-      "category": "agent",
+      "id": "Dodaios/ste80-humanizer",
+      "name": "ste80-humanizer",
+      "owner": "Dodaios",
+      "title_ko": "ste80-humanizer — ASD-STE100 기술 영어 표준으로 AI 특유의 문체를 정제하는 스킬",
+      "official_url": "https://github.com/Dodaios/ste80-humanizer",
+      "repo_url": "https://github.com/Dodaios/ste80-humanizer",
+      "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 2648,
-      "velocity_7d": 191,
+      "stars": 1182,
+      "velocity_7d": 94,
       "velocity_score": 100,
-      "growth_rate": 0.0721,
+      "growth_rate": 0.0795,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -942,36 +890,36 @@
       "evidence": [
         {
           "source": "github",
-          "url": "https://github.com/N1nEmAn/sapper-v2",
-          "label": "최근 7일 +191 stars"
+          "url": "https://github.com/Dodaios/ste80-humanizer",
+          "label": "최근 7일 +94 stars"
         }
       ],
       "status": "rising",
-      "catchphrase": "8시간 무인 운용과 1B 토큰 효율로 4.5B 토큰 경쟁자를 앞선 자율 보안 공격·방어 에이전트 군단",
-      "summary_ko": "제3회 텐센트 클라우드 지능형 공방 챌린지 예선에서 634개 팀 중 1위(80.18점)를 기록하고 GeekCon 2026 AI 챌린지에서 1등상을 수상한 자율 AI 모의해킹 멀티 에이전트 오케스트레이션 하네스입니다. Claude Code, Codex, DeepSeek 등 다양한 CLI 에이전트와 모델을 지휘관·병사·정찰병 역할별로 자유롭게 조합해 사실 그래프(Fact Graph) 기반의 군집 탐색을 수행합니다. 인가된 보안 테스트 및 CTF 자동화 워크플로우에 최적화되어 있습니다.",
+      "catchphrase": "안드레이 카파시가 공유한 Simplified Technical English 기법을 적용해 명확한 문장으로 재작성",
+      "summary_ko": "텍스트에서 AI 생성물 특유의 상투적 어투(AI tells)를 제거하고, 안드레이 카파시(Andrej Karpathy)가 소개한 항공우주 표준 기술 영어(ASD-STE100, Simplified Technical English) 수준에 80% 부합하도록 명료하고 간결하게 재작성해 주는 에이전트 스킬입니다.",
       "key_features": [
-        "지휘관·병사·정찰병 역할별로 CLI 에이전트와 LLM 모델을 자유롭게 교체 가능",
-        "사실 그래프(Fact Graph)와 군집 지능을 결합한 8시간 무인 공방 자동화",
-        "동일 플래그 85개 기준 경쟁 대비 토큰 소모량 4.5배 절감(1B vs 4.5B) 달성"
+        "ASD-STE100(Simplified Technical English) 규격 기반의 명확한 문장 정제",
+        "AI 특유의 과장된 수식어와 모호한 표현 자동 탐지 및 제거",
+        "Claude Code·Codex·Cursor 환경 호환 기술 문서 및 블로그 교정"
       ],
-      "use_case": "인가된 보안 진단 환경이나 CTF 대회에서 멀티 에이전트 기반 자율 모의해킹 파이프라인을 구축할 때",
+      "use_case": "AI가 작성한 영문 기술 문서나 아티클에서 상투적 표현을 걷어내고 명쾌한 엔지니어링 문체로 다듬을 때",
       "install_hint": "README 참고",
       "badge": "🔥 Rising",
       "badges": [
         "🔥 Rising"
       ],
       "tags": [
-        "pentest",
-        "multi-agent",
-        "ai-security",
-        "swarm-intelligence",
-        "agent-harness"
+        "asd-ste100",
+        "humanizer",
+        "technical-writing",
+        "claude-skills",
+        "plain-language"
       ],
-      "thumbnail_url": "https://github.com/N1nEmAn.png",
-      "rank": 18,
-      "prev_rank": 16,
-      "is_new": false,
-      "rank_delta": -2
+      "thumbnail_url": "https://github.com/Dodaios.png",
+      "rank": 17,
+      "prev_rank": null,
+      "is_new": true,
+      "rank_delta": null
     },
     {
       "id": "alexeyw/lot-map",
@@ -983,10 +931,10 @@
       "category": "mcp",
       "score": 70,
       "trend_score": 70,
-      "stars": 1171,
-      "velocity_7d": 98,
+      "stars": 1216,
+      "velocity_7d": 87,
       "velocity_score": 100,
-      "growth_rate": 0.0837,
+      "growth_rate": 0.0715,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -996,7 +944,7 @@
         {
           "source": "github",
           "url": "https://github.com/alexeyw/lot-map",
-          "label": "최근 7일 +98 stars"
+          "label": "최근 7일 +87 stars"
         }
       ],
       "status": "rising",
@@ -1021,10 +969,63 @@
         "local-first"
       ],
       "thumbnail_url": "https://github.com/alexeyw.png",
-      "rank": 19,
-      "prev_rank": 18,
+      "rank": 18,
+      "prev_rank": 19,
       "is_new": false,
-      "rank_delta": -1
+      "rank_delta": 1
+    },
+    {
+      "id": "mdiri-ai/SoduWork",
+      "name": "SoduWork",
+      "owner": "mdiri-ai",
+      "title_ko": "SoduWork — 팀과 다중 하네스 에이전트의 승인 기반 협업을 통합하는 AI 네이티브 엔진",
+      "official_url": "https://github.com/mdiri-ai/SoduWork",
+      "repo_url": "https://github.com/mdiri-ai/SoduWork",
+      "category": "harness",
+      "score": 60,
+      "trend_score": 60,
+      "stars": 9094,
+      "velocity_7d": 2270,
+      "velocity_score": 100,
+      "growth_rate": 0.2496,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/mdiri-ai/SoduWork",
+          "label": "최근 7일 +2,270 stars"
+        }
+      ],
+      "status": "rising",
+      "catchphrase": "Claude Code·Codex·OpenCode·DeepSeek·Qwen 하네스를 하나로 묶어 요청자 승인까지 완결",
+      "summary_ko": "단순 채팅 응답으로 끝나는 대신 작업 요청자가 최종 승인(Sign-off)할 때까지 팀과 AI 에이전트 워크플로우를 관리하는 셀프호스팅 멀티 하네스 엔진입니다. Claude Code, Codex, OpenCode, Pi, DeepSeek Harness, Qwen Code, Kimi Code 등 다양한 에이전트 런타임을 플러그인 아키텍처로 통합 오케스트레이션합니다. macOS·Windows·Linux 데스크톱 클라이언트와 FastAPI 백엔드로 구성됩니다.",
+      "key_features": [
+        "Claude Code·Codex·OpenCode 등 이기종 에이전트 하네스 멀티 오케스트레이션",
+        "결과물 생성부터 요청자 최종 승인(Sign-off)까지 이어지는 Human-in-the-loop",
+        "Electron 데스크톱 + FastAPI 기반 셀프호스팅 및 플러그인 확장 구조"
+      ],
+      "use_case": "팀 환경에서 여러 코딩 에이전트 하네스를 통합하고 승인 절차가 있는 AI 워크플로우를 구축할 때",
+      "install_hint": "README 참고",
+      "badge": "🔥 Rising",
+      "badges": [
+        "🔥 Rising"
+      ],
+      "tags": [
+        "agent-harness",
+        "multi-agent",
+        "self-hosted",
+        "human-in-the-loop",
+        "orchestration"
+      ],
+      "thumbnail_url": "https://github.com/mdiri-ai.png",
+      "rank": 19,
+      "prev_rank": 2,
+      "is_new": false,
+      "rank_delta": -17
     },
     {
       "id": "ZiChuanLan/agent-purge",
@@ -1036,10 +1037,10 @@
       "category": "harness",
       "score": 60,
       "trend_score": 60,
-      "stars": 2165,
-      "velocity_7d": 215,
+      "stars": 2235,
+      "velocity_7d": 179,
       "velocity_score": 100,
-      "growth_rate": 0.0993,
+      "growth_rate": 0.0801,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1049,7 +1050,7 @@
         {
           "source": "github",
           "url": "https://github.com/ZiChuanLan/agent-purge",
-          "label": "최근 7일 +215 stars"
+          "label": "최근 7일 +179 stars"
         }
       ],
       "status": "rising",
@@ -1091,10 +1092,10 @@
       "category": "skill",
       "score": 44,
       "trend_score": 44,
-      "stars": 120445,
-      "velocity_7d": 1461,
-      "velocity_score": 22.2,
-      "growth_rate": 0.0121,
+      "stars": 121352,
+      "velocity_7d": 1552,
+      "velocity_score": 24.1,
+      "growth_rate": 0.0128,
       "v7d_estimated": false,
       "source_count": 2,
       "sources": [
@@ -1105,7 +1106,7 @@
         {
           "source": "github",
           "url": "https://github.com/addyosmani/agent-skills",
-          "label": "최근 7일 +1,461 stars"
+          "label": "최근 7일 +1,552 stars"
         },
         {
           "source": "hn",
@@ -1152,12 +1153,12 @@
       "official_url": "https://github.com/Leonxlnx/taste-skill",
       "repo_url": "https://github.com/Leonxlnx/taste-skill",
       "category": "skill",
-      "score": 39,
-      "trend_score": 39,
-      "stars": 121604,
-      "velocity_7d": 3085,
-      "velocity_score": 46.5,
-      "growth_rate": 0.0254,
+      "score": 38,
+      "trend_score": 38,
+      "stars": 123051,
+      "velocity_7d": 2863,
+      "velocity_score": 43.9,
+      "growth_rate": 0.0233,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1167,7 +1168,7 @@
         {
           "source": "github",
           "url": "https://github.com/Leonxlnx/taste-skill",
-          "label": "최근 7일 +3,085 stars"
+          "label": "최근 7일 +2,863 stars"
         }
       ],
       "status": "classic",
@@ -1192,9 +1193,9 @@
       ],
       "thumbnail_url": "https://github.com/Leonxlnx.png",
       "rank": 2,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
+      "prev_rank": 2,
+      "is_new": false,
+      "rank_delta": 0
     },
     {
       "id": "DietrichGebert/ponytail",
@@ -1206,10 +1207,10 @@
       "category": "skill",
       "score": 37,
       "trend_score": 37,
-      "stars": 198774,
-      "velocity_7d": 4624,
-      "velocity_score": 42.6,
-      "growth_rate": 0.0233,
+      "stars": 201439,
+      "velocity_7d": 4465,
+      "velocity_score": 41.8,
+      "growth_rate": 0.0222,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1219,7 +1220,7 @@
         {
           "source": "github",
           "url": "https://github.com/DietrichGebert/ponytail",
-          "label": "최근 7일 +4,624 stars"
+          "label": "최근 7일 +4,465 stars"
         }
       ],
       "status": "classic",
@@ -1244,72 +1245,165 @@
       ],
       "thumbnail_url": "https://github.com/DietrichGebert.png",
       "rank": 3,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
+      "prev_rank": 3,
+      "is_new": false,
+      "rank_delta": 0
     },
     {
-      "id": "anthropics/claude-code",
-      "name": "claude-code",
-      "owner": "anthropics",
-      "title_ko": "claude-code — 터미널에서 동작하는 Anthropic의 공식 AI 에이전트 코딩 어시스턴트",
-      "official_url": "https://github.com/anthropics/claude-code",
-      "repo_url": "https://github.com/anthropics/claude-code",
-      "category": "agent",
-      "score": 37,
-      "trend_score": 37,
-      "stars": 157099,
-      "velocity_7d": 906,
-      "velocity_score": 10.6,
-      "growth_rate": 0.0058,
+      "id": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "name": "ui-ux-pro-max-skill",
+      "owner": "nextlevelbuilder",
+      "title_ko": "ui-ux-pro-max-skill — 전문가 수준의 디자인 지능을 제공하는 종합 UI/UX 스킬",
+      "official_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "repo_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "category": "skill",
+      "score": 35,
+      "trend_score": 35,
+      "stars": 155935,
+      "velocity_7d": 3026,
+      "velocity_score": 36.6,
+      "growth_rate": 0.0194,
       "v7d_estimated": false,
-      "source_count": 2,
+      "source_count": 1,
       "sources": [
-        "github",
-        "hn"
+        "github"
       ],
       "evidence": [
         {
           "source": "github",
-          "url": "https://github.com/anthropics/claude-code",
-          "label": "최근 7일 +906 stars"
-        },
-        {
-          "source": "hn",
-          "url": "https://news.ycombinator.com/item?id=50605057",
-          "label": "HN 5p · \"IDEs kind of faded away\" – Nadella on VS Studio, as Claude Code takes the lead"
-        },
-        {
-          "source": "hn",
-          "url": "https://news.ycombinator.com/item?id=50628193",
-          "label": "HN 5p · Claude Code said done. We checked with hidden tests"
+          "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+          "label": "최근 7일 +3,026 stars"
         }
       ],
       "status": "classic",
-      "catchphrase": "코드베이스를 완벽히 이해하고 터미널에서 직접 편집, 실행, 디버깅을 수행하는 에이전트",
-      "summary_ko": "Anthropic이 공식 개발한 터미널 기반 에이전트형 코딩 도구입니다. 자연어 지시를 바탕으로 로컬 파일 시스템을 탐색하고, 복잡한 코드베이스의 아키텍처를 파악하며, 직접 빌드 및 테스트를 실행하고 버그를 수정합니다.",
+      "catchphrase": "84개 디자인 스타일, 192개 색상 팔레트, 74개 폰트 페어링을 아우르는 UI 가이드",
+      "summary_ko": "AI 에이전트가 단순한 MVP 수준을 넘어 감탄을 자아내는 프리미엄 웹/앱 인터페이스를 제작할 수 있도록 돕는 방대한 UI/UX 지능 데이터베이스입니다. 모던 글래스모피즘, 네오 브루탈리즘 등 84가지 스타일과 디자인 토큰, 접근성(a11y) 가이드라인을 제공합니다.",
       "key_features": [
-        "터미널 기반의 완벽한 코드베이스 탐색 및 편집 자동화",
-        "도구 실행·테스트 실행·깃 커밋 등 개발 전 과정 네이티브 지원",
-        "Anthropic Claude 최신 추론 모델의 강력한 코딩 성능"
+        "84개 디자인 스타일 및 192개 하모니 색상 팔레트 내장",
+        "Tailwind, shadcn/ui, GSAP 등 22개 주요 프론트엔드 스택 대응",
+        "WCAG 접근성 기준 및 마이크로 인터랙션 모범 가이드 제공"
       ],
-      "use_case": "터미널 CLI 환경에서 AI 에이전트와 완벽하게 페어 프로그래밍을 진행할 때",
+      "use_case": "밋밋한 웹 앱 UI를 트렌디하고 세련된 프리미엄 디자인으로 즉각 업그레이드할 때",
       "install_hint": "README 참고",
       "badge": "⭐ Classic",
       "badges": [
         "⭐ Classic"
       ],
       "tags": [
-        "claude-code",
-        "official-agent",
-        "anthropic",
-        "terminal-tool"
+        "ui-ux",
+        "design-system",
+        "claude-skills",
+        "tailwind"
       ],
-      "thumbnail_url": "https://github.com/anthropics.png",
+      "thumbnail_url": "https://github.com/nextlevelbuilder.png",
       "rank": 4,
       "prev_rank": 7,
       "is_new": false,
       "rank_delta": 3
+    },
+    {
+      "id": "Graphify-Labs/graphify",
+      "name": "graphify",
+      "owner": "Graphify-Labs",
+      "title_ko": "graphify — 모든 코드베이스와 문서를 탐색 가능한 지식 그래프로 변환하는 도구",
+      "official_url": "https://github.com/Graphify-Labs/graphify",
+      "repo_url": "https://github.com/Graphify-Labs/graphify",
+      "category": "agent",
+      "score": 34,
+      "trend_score": 34,
+      "stars": 154990,
+      "velocity_7d": 2887,
+      "velocity_score": 35.1,
+      "growth_rate": 0.0186,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/Graphify-Labs/graphify",
+          "label": "최근 7일 +2,887 stars"
+        }
+      ],
+      "status": "classic",
+      "catchphrase": "코드, DB 스키마, 기술 문서, PDF를 연결하여 영구적 코드 지능을 제공하는 그래프 엔진",
+      "summary_ko": "방대한 코드베이스와 설정 파일, SQL 스키마, 기술 문서를 유기적으로 연결된 지식 그래프로 변환해주는 지능형 분석 도구입니다. 커뮤니티 탐지 및 중심 노드 분석을 통해 복잡한 프로젝트의 아키텍처와 호출 관계를 직관적으로 탐색할 수 있습니다.",
+      "key_features": [
+        "코드베이스 및 문서의 자동 지식 그래프 모델링",
+        "심볼 관계·의존성 경로·아키텍처 영향도 실시간 질의",
+        "에이전트 세션 간 지식 유지 및 영구 컨텍스트 제공"
+      ],
+      "use_case": "처음 접하는 복잡한 대형 코드베이스의 구조와 데이터 흐름을 빠르게 파악할 때",
+      "install_hint": "README 참고",
+      "badge": "⭐ Classic",
+      "badges": [
+        "⭐ Classic"
+      ],
+      "tags": [
+        "knowledge-graph",
+        "code-intelligence",
+        "architecture",
+        "graphify"
+      ],
+      "thumbnail_url": "https://github.com/Graphify-Labs.png",
+      "rank": 5,
+      "prev_rank": 6,
+      "is_new": false,
+      "rank_delta": 1
+    },
+    {
+      "id": "D4Vinci/Scrapling",
+      "name": "Scrapling",
+      "owner": "D4Vinci",
+      "title_ko": "Scrapling — 차단 우회와 핑거프린트 위장을 지원하는 차세대 적응형 웹 스크래핑 프레임워크",
+      "official_url": "https://github.com/D4Vinci/Scrapling",
+      "repo_url": "https://github.com/D4Vinci/Scrapling",
+      "category": "skill",
+      "score": 34,
+      "trend_score": 34,
+      "stars": 107060,
+      "velocity_7d": 1993,
+      "velocity_score": 35.1,
+      "growth_rate": 0.0186,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/D4Vinci/Scrapling",
+          "label": "최근 7일 +1,993 stars"
+        }
+      ],
+      "status": "classic",
+      "catchphrase": "봇 탐지 회피, 동적 JS 렌더링, 구조화된 데이터 추출을 한 번에 해결하는 스크래퍼",
+      "summary_ko": "현대적인 웹 환경의 복잡한 봇 탐지 시스템(Cloudflare, Akamai 등)을 스마트하게 우회하고 동적 페이지에서 안정적으로 데이터를 긁어올 수 있는 적응형 웹 스크래핑 라이브러리입니다. 에이전트가 웹 리서치를 수행할 때 필수적인 고신뢰도 데이터 추출 파이프라인을 제공합니다.",
+      "key_features": [
+        "고급 브라우저 핑거프린트 위장 및 안티봇 방어벽 우회",
+        "초고속 HTML 파싱 및 동적 JavaScript 렌더링 지원",
+        "에이전트 맞춤형 클린 텍스트 및 JSON 추출 API"
+      ],
+      "use_case": "차단이 심한 최신 웹사이트나 동적 SPA 페이지의 데이터를 에이전트가 수집할 때",
+      "install_hint": "README 참고",
+      "badge": "⭐ Classic",
+      "badges": [
+        "⭐ Classic"
+      ],
+      "tags": [
+        "web-scraping",
+        "anti-bot-bypass",
+        "data-extraction",
+        "python"
+      ],
+      "thumbnail_url": "https://github.com/D4Vinci.png",
+      "rank": 6,
+      "prev_rank": 8,
+      "is_new": false,
+      "rank_delta": 2
     },
     {
       "id": "paperclipai/paperclip",
@@ -1319,12 +1413,12 @@
       "official_url": "https://github.com/paperclipai/paperclip",
       "repo_url": "https://github.com/paperclipai/paperclip",
       "category": "harness",
-      "score": 36,
-      "trend_score": 36,
-      "stars": 117076,
-      "velocity_7d": 2478,
-      "velocity_score": 38.8,
-      "growth_rate": 0.0212,
+      "score": 34,
+      "trend_score": 34,
+      "stars": 118201,
+      "velocity_7d": 2187,
+      "velocity_score": 34.9,
+      "growth_rate": 0.0185,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1334,7 +1428,7 @@
         {
           "source": "github",
           "url": "https://github.com/paperclipai/paperclip",
-          "label": "최근 7일 +2,478 stars"
+          "label": "최근 7일 +2,187 stars"
         }
       ],
       "status": "classic",
@@ -1359,166 +1453,10 @@
         "claude-code"
       ],
       "thumbnail_url": "https://github.com/paperclipai.png",
-      "rank": 5,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
-    },
-    {
-      "id": "Graphify-Labs/graphify",
-      "name": "graphify",
-      "owner": "Graphify-Labs",
-      "title_ko": "graphify — 모든 코드베이스와 문서를 탐색 가능한 지식 그래프로 변환하는 도구",
-      "official_url": "https://github.com/Graphify-Labs/graphify",
-      "repo_url": "https://github.com/Graphify-Labs/graphify",
-      "category": "agent",
-      "score": 35,
-      "trend_score": 35,
-      "stars": 153415,
-      "velocity_7d": 3187,
-      "velocity_score": 38.1,
-      "growth_rate": 0.0208,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/Graphify-Labs/graphify",
-          "label": "최근 7일 +3,187 stars"
-        }
-      ],
-      "status": "classic",
-      "catchphrase": "코드, DB 스키마, 기술 문서, PDF를 연결하여 영구적 코드 지능을 제공하는 그래프 엔진",
-      "summary_ko": "방대한 코드베이스와 설정 파일, SQL 스키마, 기술 문서를 유기적으로 연결된 지식 그래프로 변환해주는 지능형 분석 도구입니다. 커뮤니티 탐지 및 중심 노드 분석을 통해 복잡한 프로젝트의 아키텍처와 호출 관계를 직관적으로 탐색할 수 있습니다.",
-      "key_features": [
-        "코드베이스 및 문서의 자동 지식 그래프 모델링",
-        "심볼 관계·의존성 경로·아키텍처 영향도 실시간 질의",
-        "에이전트 세션 간 지식 유지 및 영구 컨텍스트 제공"
-      ],
-      "use_case": "처음 접하는 복잡한 대형 코드베이스의 구조와 데이터 흐름을 빠르게 파악할 때",
-      "install_hint": "README 참고",
-      "badge": "⭐ Classic",
-      "badges": [
-        "⭐ Classic"
-      ],
-      "tags": [
-        "knowledge-graph",
-        "code-intelligence",
-        "architecture",
-        "graphify"
-      ],
-      "thumbnail_url": "https://github.com/Graphify-Labs.png",
-      "rank": 6,
-      "prev_rank": 2,
-      "is_new": false,
-      "rank_delta": -4
-    },
-    {
-      "id": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "name": "ui-ux-pro-max-skill",
-      "owner": "nextlevelbuilder",
-      "title_ko": "ui-ux-pro-max-skill — 전문가 수준의 디자인 지능을 제공하는 종합 UI/UX 스킬",
-      "official_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "repo_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "category": "skill",
-      "score": 33,
-      "trend_score": 33,
-      "stars": 154239,
-      "velocity_7d": 2820,
-      "velocity_score": 33.5,
-      "growth_rate": 0.0183,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-          "label": "최근 7일 +2,820 stars"
-        }
-      ],
-      "status": "classic",
-      "catchphrase": "84개 디자인 스타일, 192개 색상 팔레트, 74개 폰트 페어링을 아우르는 UI 가이드",
-      "summary_ko": "AI 에이전트가 단순한 MVP 수준을 넘어 감탄을 자아내는 프리미엄 웹/앱 인터페이스를 제작할 수 있도록 돕는 방대한 UI/UX 지능 데이터베이스입니다. 모던 글래스모피즘, 네오 브루탈리즘 등 84가지 스타일과 디자인 토큰, 접근성(a11y) 가이드라인을 제공합니다.",
-      "key_features": [
-        "84개 디자인 스타일 및 192개 하모니 색상 팔레트 내장",
-        "Tailwind, shadcn/ui, GSAP 등 22개 주요 프론트엔드 스택 대응",
-        "WCAG 접근성 기준 및 마이크로 인터랙션 모범 가이드 제공"
-      ],
-      "use_case": "밋밋한 웹 앱 UI를 트렌디하고 세련된 프리미엄 디자인으로 즉각 업그레이드할 때",
-      "install_hint": "README 참고",
-      "badge": "⭐ Classic",
-      "badges": [
-        "⭐ Classic"
-      ],
-      "tags": [
-        "ui-ux",
-        "design-system",
-        "claude-skills",
-        "tailwind"
-      ],
-      "thumbnail_url": "https://github.com/nextlevelbuilder.png",
       "rank": 7,
-      "prev_rank": 3,
+      "prev_rank": 5,
       "is_new": false,
-      "rank_delta": -4
-    },
-    {
-      "id": "D4Vinci/Scrapling",
-      "name": "Scrapling",
-      "owner": "D4Vinci",
-      "title_ko": "Scrapling — 차단 우회와 핑거프린트 위장을 지원하는 차세대 적응형 웹 스크래핑 프레임워크",
-      "official_url": "https://github.com/D4Vinci/Scrapling",
-      "repo_url": "https://github.com/D4Vinci/Scrapling",
-      "category": "skill",
-      "score": 31,
-      "trend_score": 31,
-      "stars": 105809,
-      "velocity_7d": 1566,
-      "velocity_score": 27.1,
-      "growth_rate": 0.0148,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/D4Vinci/Scrapling",
-          "label": "최근 7일 +1,566 stars"
-        }
-      ],
-      "status": "classic",
-      "catchphrase": "봇 탐지 회피, 동적 JS 렌더링, 구조화된 데이터 추출을 한 번에 해결하는 스크래퍼",
-      "summary_ko": "현대적인 웹 환경의 복잡한 봇 탐지 시스템(Cloudflare, Akamai 등)을 스마트하게 우회하고 동적 페이지에서 안정적으로 데이터를 긁어올 수 있는 적응형 웹 스크래핑 라이브러리입니다. 에이전트가 웹 리서치를 수행할 때 필수적인 고신뢰도 데이터 추출 파이프라인을 제공합니다.",
-      "key_features": [
-        "고급 브라우저 핑거프린트 위장 및 안티봇 방어벽 우회",
-        "초고속 HTML 파싱 및 동적 JavaScript 렌더링 지원",
-        "에이전트 맞춤형 클린 텍스트 및 JSON 추출 API"
-      ],
-      "use_case": "차단이 심한 최신 웹사이트나 동적 SPA 페이지의 데이터를 에이전트가 수집할 때",
-      "install_hint": "README 참고",
-      "badge": "⭐ Classic",
-      "badges": [
-        "⭐ Classic"
-      ],
-      "tags": [
-        "web-scraping",
-        "anti-bot-bypass",
-        "data-extraction",
-        "python"
-      ],
-      "thumbnail_url": "https://github.com/D4Vinci.png",
-      "rank": 8,
-      "prev_rank": 4,
-      "is_new": false,
-      "rank_delta": -4
+      "rank_delta": -2
     },
     {
       "id": "Panniantong/Agent-Reach",
@@ -1528,12 +1466,12 @@
       "official_url": "https://github.com/Panniantong/Agent-Reach",
       "repo_url": "https://github.com/Panniantong/Agent-Reach",
       "category": "mcp",
-      "score": 31,
-      "trend_score": 31,
-      "stars": 114755,
-      "velocity_7d": 1654,
-      "velocity_score": 26.4,
-      "growth_rate": 0.0144,
+      "score": 32,
+      "trend_score": 32,
+      "stars": 115909,
+      "velocity_7d": 1869,
+      "velocity_score": 30.4,
+      "growth_rate": 0.0161,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1543,7 +1481,7 @@
         {
           "source": "github",
           "url": "https://github.com/Panniantong/Agent-Reach",
-          "label": "최근 7일 +1,654 stars"
+          "label": "최근 7일 +1,869 stars"
         }
       ],
       "status": "classic",
@@ -1567,10 +1505,10 @@
         "open-data"
       ],
       "thumbnail_url": "https://github.com/Panniantong.png",
-      "rank": 9,
-      "prev_rank": 5,
+      "rank": 8,
+      "prev_rank": 9,
       "is_new": false,
-      "rank_delta": -4
+      "rank_delta": 1
     },
     {
       "id": "Egonex-AI/Understand-Anything",
@@ -1582,10 +1520,10 @@
       "category": "agent",
       "score": 30,
       "trend_score": 30,
-      "stars": 94470,
-      "velocity_7d": 1271,
-      "velocity_score": 24.7,
-      "growth_rate": 0.0135,
+      "stars": 94915,
+      "velocity_7d": 1220,
+      "velocity_score": 24.2,
+      "growth_rate": 0.0129,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1595,7 +1533,7 @@
         {
           "source": "github",
           "url": "https://github.com/Egonex-AI/Understand-Anything",
-          "label": "최근 7일 +1,271 stars"
+          "label": "최근 7일 +1,220 stars"
         }
       ],
       "status": "classic",
@@ -1619,10 +1557,62 @@
         "architecture"
       ],
       "thumbnail_url": "https://github.com/Egonex-AI.png",
-      "rank": 10,
+      "rank": 9,
       "prev_rank": 10,
       "is_new": false,
-      "rank_delta": 0
+      "rank_delta": 1
+    },
+    {
+      "id": "thedotmack/claude-mem",
+      "name": "claude-mem",
+      "owner": "thedotmack",
+      "title_ko": "claude-mem — 세션이 바뀌어도 작업 맥락을 기억하는 에이전트 영구 메모리 MCP",
+      "official_url": "https://github.com/thedotmack/claude-mem",
+      "repo_url": "https://github.com/thedotmack/claude-mem",
+      "category": "mcp",
+      "score": 30,
+      "trend_score": 30,
+      "stars": 120659,
+      "velocity_7d": 1546,
+      "velocity_score": 24.1,
+      "growth_rate": 0.0128,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/thedotmack/claude-mem",
+          "label": "최근 7일 +1,546 stars"
+        }
+      ],
+      "status": "classic",
+      "catchphrase": "이전 세션의 대화, 결정 사항, 프로젝트 히스토리를 캡처하여 연속성을 보장하는 메모리",
+      "summary_ko": "Claude Code 세션이 종료되거나 새로 시작되어도 이전의 작업 내역, 해결했던 이슈, 아키텍처 결정 사항을 잊지 않고 기억하도록 지원하는 영구 메모리 MCP 서버입니다. 매번 컨텍스트를 다시 설명할 필요 없이 이전 작업의 연속선상에서 곧바로 개발을 이어갈 수 있습니다.",
+      "key_features": [
+        "세션 간 자동 맥락 저장 및 관련 지식 인덱싱",
+        "프로젝트별 핵심 결정 사항 및 트러블슈팅 이력 관리",
+        "MCP 기반의 간편한 연동 및 지연 없는 질의"
+      ],
+      "use_case": "새 세션을 시작할 때마다 프로젝트 배경을 다시 설명하는 번거로움을 없애고 싶을 때",
+      "install_hint": "README 참고",
+      "badge": "⭐ Classic",
+      "badges": [
+        "⭐ Classic"
+      ],
+      "tags": [
+        "persistent-memory",
+        "mcp-server",
+        "context-management",
+        "claude-code"
+      ],
+      "thumbnail_url": "https://github.com/thedotmack.png",
+      "rank": 10,
+      "prev_rank": 12,
+      "is_new": false,
+      "rank_delta": 2
     },
     {
       "id": "affaan-m/ECC",
@@ -1632,12 +1622,12 @@
       "official_url": "https://github.com/affaan-m/ECC",
       "repo_url": "https://github.com/affaan-m/ECC",
       "category": "harness",
-      "score": 30,
-      "trend_score": 30,
-      "stars": 310771,
-      "velocity_7d": 4129,
-      "velocity_score": 24.4,
-      "growth_rate": 0.0133,
+      "score": 29,
+      "trend_score": 29,
+      "stars": 312988,
+      "velocity_7d": 3911,
+      "velocity_score": 23.6,
+      "growth_rate": 0.0125,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1647,7 +1637,7 @@
         {
           "source": "github",
           "url": "https://github.com/affaan-m/ECC",
-          "label": "최근 7일 +4,129 stars"
+          "label": "최근 7일 +3,911 stars"
         }
       ],
       "status": "classic",
@@ -1672,61 +1662,9 @@
       ],
       "thumbnail_url": "https://github.com/affaan-m.png",
       "rank": 11,
-      "prev_rank": 6,
+      "prev_rank": 11,
       "is_new": false,
-      "rank_delta": -5
-    },
-    {
-      "id": "thedotmack/claude-mem",
-      "name": "claude-mem",
-      "owner": "thedotmack",
-      "title_ko": "claude-mem — 세션이 바뀌어도 작업 맥락을 기억하는 에이전트 영구 메모리 MCP",
-      "official_url": "https://github.com/thedotmack/claude-mem",
-      "repo_url": "https://github.com/thedotmack/claude-mem",
-      "category": "mcp",
-      "score": 29,
-      "trend_score": 29,
-      "stars": 119791,
-      "velocity_7d": 1514,
-      "velocity_score": 23.2,
-      "growth_rate": 0.0126,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/thedotmack/claude-mem",
-          "label": "최근 7일 +1,514 stars"
-        }
-      ],
-      "status": "classic",
-      "catchphrase": "이전 세션의 대화, 결정 사항, 프로젝트 히스토리를 캡처하여 연속성을 보장하는 메모리",
-      "summary_ko": "Claude Code 세션이 종료되거나 새로 시작되어도 이전의 작업 내역, 해결했던 이슈, 아키텍처 결정 사항을 잊지 않고 기억하도록 지원하는 영구 메모리 MCP 서버입니다. 매번 컨텍스트를 다시 설명할 필요 없이 이전 작업의 연속선상에서 곧바로 개발을 이어갈 수 있습니다.",
-      "key_features": [
-        "세션 간 자동 맥락 저장 및 관련 지식 인덱싱",
-        "프로젝트별 핵심 결정 사항 및 트러블슈팅 이력 관리",
-        "MCP 기반의 간편한 연동 및 지연 없는 질의"
-      ],
-      "use_case": "새 세션을 시작할 때마다 프로젝트 배경을 다시 설명하는 번거로움을 없애고 싶을 때",
-      "install_hint": "README 참고",
-      "badge": "⭐ Classic",
-      "badges": [
-        "⭐ Classic"
-      ],
-      "tags": [
-        "persistent-memory",
-        "mcp-server",
-        "context-management",
-        "claude-code"
-      ],
-      "thumbnail_url": "https://github.com/thedotmack.png",
-      "rank": 12,
-      "prev_rank": 8,
-      "is_new": false,
-      "rank_delta": -4
+      "rank_delta": 0
     },
     {
       "id": "JuliusBrussee/caveman",
@@ -1738,10 +1676,10 @@
       "category": "skill",
       "score": 29,
       "trend_score": 29,
-      "stars": 122887,
-      "velocity_7d": 1541,
-      "velocity_score": 23,
-      "growth_rate": 0.0125,
+      "stars": 123715,
+      "velocity_7d": 1520,
+      "velocity_score": 23.2,
+      "growth_rate": 0.0123,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1751,7 +1689,7 @@
         {
           "source": "github",
           "url": "https://github.com/JuliusBrussee/caveman",
-          "label": "최근 7일 +1,541 stars"
+          "label": "최근 7일 +1,520 stars"
         }
       ],
       "status": "classic",
@@ -1775,10 +1713,10 @@
         "efficiency"
       ],
       "thumbnail_url": "https://github.com/JuliusBrussee.png",
-      "rank": 13,
-      "prev_rank": 9,
+      "rank": 12,
+      "prev_rank": 13,
       "is_new": false,
-      "rank_delta": -4
+      "rank_delta": 1
     },
     {
       "id": "nexu-io/open-design",
@@ -1790,10 +1728,10 @@
       "category": "mcp",
       "score": 28,
       "trend_score": 28,
-      "stars": 109514,
-      "velocity_7d": 1145,
-      "velocity_score": 19.2,
-      "growth_rate": 0.0105,
+      "stars": 110212,
+      "velocity_7d": 1208,
+      "velocity_score": 20.7,
+      "growth_rate": 0.011,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1803,7 +1741,7 @@
         {
           "source": "github",
           "url": "https://github.com/nexu-io/open-design",
-          "label": "최근 7일 +1,145 stars"
+          "label": "최근 7일 +1,208 stars"
         }
       ],
       "status": "classic",
@@ -1827,10 +1765,10 @@
         "ui-ux"
       ],
       "thumbnail_url": "https://github.com/nexu-io.png",
-      "rank": 14,
-      "prev_rank": 11,
+      "rank": 13,
+      "prev_rank": 14,
       "is_new": false,
-      "rank_delta": -3
+      "rank_delta": 1
     },
     {
       "id": "farion1231/cc-switch",
@@ -1842,10 +1780,10 @@
       "category": "mcp",
       "score": 27,
       "trend_score": 27,
-      "stars": 157198,
-      "velocity_7d": 1607,
-      "velocity_score": 18.7,
-      "growth_rate": 0.0102,
+      "stars": 157976,
+      "velocity_7d": 1539,
+      "velocity_score": 18.4,
+      "growth_rate": 0.0097,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1855,7 +1793,7 @@
         {
           "source": "github",
           "url": "https://github.com/farion1231/cc-switch",
-          "label": "최근 7일 +1,607 stars"
+          "label": "최근 7일 +1,539 stars"
         }
       ],
       "status": "classic",
@@ -1879,10 +1817,10 @@
         "desktop-utility"
       ],
       "thumbnail_url": "https://github.com/farion1231.png",
-      "rank": 15,
-      "prev_rank": 12,
+      "rank": 14,
+      "prev_rank": 15,
       "is_new": false,
-      "rank_delta": -3
+      "rank_delta": 1
     },
     {
       "id": "NousResearch/hermes-agent",
@@ -1894,10 +1832,10 @@
       "category": "agent",
       "score": 24,
       "trend_score": 24,
-      "stars": 266139,
-      "velocity_7d": 1607,
-      "velocity_score": 11.1,
-      "growth_rate": 0.006,
+      "stars": 267011,
+      "velocity_7d": 1550,
+      "velocity_score": 10.9,
+      "growth_rate": 0.0058,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1907,7 +1845,7 @@
         {
           "source": "github",
           "url": "https://github.com/NousResearch/hermes-agent",
-          "label": "최근 7일 +1,607 stars"
+          "label": "최근 7일 +1,550 stars"
         }
       ],
       "status": "classic",
@@ -1931,10 +1869,62 @@
         "reasoning"
       ],
       "thumbnail_url": "https://github.com/NousResearch.png",
-      "rank": 16,
-      "prev_rank": 14,
+      "rank": 15,
+      "prev_rank": 16,
       "is_new": false,
-      "rank_delta": -2
+      "rank_delta": 1
+    },
+    {
+      "id": "google-gemini/gemini-cli",
+      "name": "gemini-cli",
+      "owner": "google-gemini",
+      "title_ko": "gemini-cli — Google Gemini 모델의 초고속 추론 성능을 터미널로 가져오는 오픈 에이전트",
+      "official_url": "https://github.com/google-gemini/gemini-cli",
+      "repo_url": "https://github.com/google-gemini/gemini-cli",
+      "category": "agent",
+      "score": 23,
+      "trend_score": 23,
+      "stars": 109381,
+      "velocity_7d": 375,
+      "velocity_score": 6.5,
+      "growth_rate": 0.0034,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/google-gemini/gemini-cli",
+          "label": "최근 7일 +375 stars"
+        }
+      ],
+      "status": "classic",
+      "catchphrase": "대용량 컨텍스트 윈도우와 빠른 속도를 바탕으로 터미널에서 코딩 및 리서치를 수행",
+      "summary_ko": "Google의 최신 Gemini 모델들을 터미널 CLI 환경에서 직접 활용할 수 있도록 지원하는 오픈소스 AI 에이전트 도구입니다. 수백만 토큰에 달하는 방대한 컨텍스트 윈도우를 활용해 대형 문서와 코드베이스를 즉각 분석하고 작업을 수행합니다.",
+      "key_features": [
+        "Gemini 2.5 Flash/Pro 모델의 대용량 컨텍스트 활용",
+        "초고속 스트리밍 응답 및 터미널 네이티브 인터페이스",
+        "로컬 파일 분석 및 멀티모달 프롬프트 지원"
+      ],
+      "use_case": "방대한 문서나 대용량 코드베이스를 대규모 컨텍스트 윈도우로 한 번에 분석할 때",
+      "install_hint": "README 참고",
+      "badge": "⭐ Classic",
+      "badges": [
+        "⭐ Classic"
+      ],
+      "tags": [
+        "gemini-cli",
+        "google-gemini",
+        "terminal-agent",
+        "large-context"
+      ],
+      "thumbnail_url": "https://github.com/google-gemini.png",
+      "rank": 16,
+      "prev_rank": null,
+      "is_new": true,
+      "rank_delta": null
     }
   ]
 }

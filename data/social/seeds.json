@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-26T02:58:16.329Z",
-  "lastDiscoveryAt": "2026-11-26T02:58:16.329Z",
+  "updatedAt": "2026-11-30T00:05:40.189Z",
+  "lastDiscoveryAt": "2026-11-30T00:05:40.189Z",
   "core": {
     "x": [
       "rowancheung",
@@ -36,10 +36,26 @@
   "discovered": {
     "x": [
       {
+        "handle": "anthropicai",
+        "verifiedAt": "2026-11-30T00:05:40.189Z",
+        "discoveredFrom": "corpus:2026-11-25.json",
+        "verifyScore": 91,
+        "aiRatio": 1,
+        "sampleCount": 4
+      },
+      {
         "handle": "claudedevs",
         "verifiedAt": "2026-11-26T02:58:16.329Z",
         "discoveredFrom": "x_graph:@minchoi",
         "verifyScore": 89,
+        "aiRatio": 1,
+        "sampleCount": 4
+      },
+      {
+        "handle": "karpathy",
+        "verifiedAt": "2026-11-30T00:05:40.189Z",
+        "discoveredFrom": "x_graph:@godofprompt",
+        "verifyScore": 85,
         "aiRatio": 1,
         "sampleCount": 4
       },
@@ -56,22 +72,6 @@
         "verifiedAt": "2026-11-16T00:40:13.706Z",
         "discoveredFrom": "corpus:news_latest.json, corpus:news_2026-11-10.json, corpus:news_2026-11-11.json",
         "verifyScore": 82,
-        "aiRatio": 1,
-        "sampleCount": 4
-      },
-      {
-        "handle": "googledeepmind",
-        "verifiedAt": "2026-11-22T23:55:51.878Z",
-        "discoveredFrom": "corpus:news_2026-11-12.json, corpus:news_2026-11-16.json",
-        "verifyScore": 80,
-        "aiRatio": 1,
-        "sampleCount": 4
-      },
-      {
-        "handle": "thinkymachines",
-        "verifiedAt": "2026-11-22T23:55:51.878Z",
-        "discoveredFrom": "x_graph:@minchoi",
-        "verifyScore": 80,
         "aiRatio": 1,
         "sampleCount": 4
       }
@@ -122,11 +122,11 @@
     "godofprompt",
     "heybarsee",
     "omarsar0",
+    "anthropicai",
     "claudedevs",
+    "karpathy",
     "therundownai",
-    "openai",
-    "googledeepmind",
-    "thinkymachines"
+    "openai"
   ],
   "threads": [
     "prompt_what",

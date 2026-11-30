@@ -1,0 +1,375 @@
+{
+  "date": "2026-11-30",
+  "generatedAt": "2026-11-30T00:18:53.464Z",
+  "count": 16,
+  "items": [
+    {
+      "id": "instagram:DgUfpApoybu",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/p/DgUfpApoybu/",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/937224009_18136582835483014_8993815015686879535_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=1&ig_cache_key=NDA0MDk5MzU2NjUzMjA5NDUyNQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMjE1OS5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=HdnrJj6z5WgQ7kNvwGinxBB&_nc_oc=Adouef95ahGdin5di_7H_K6R3cTMsHGTSVkz0cnfTLAk7kSeCAS9MxqxKLuMI-HENWs&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=4IJBI-LShjQrnLLuevycMw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQVtW6AxRyxrz1v0XBCSUYbY3BzEhD3fun66ExG5D_0kIg&oe=6B127B31",
+      "publishedAt": "2026-11-29T09:20:39.000Z",
+      "metrics": {
+        "likes": 7259,
+        "reposts": 0,
+        "replies": 1150,
+        "views": 0
+      },
+      "relevance": 85,
+      "title_ko": "EBS AI이솦, 유료 AI 5종 무료 학습 개방",
+      "summary_ko": "EBS가 개설한 교육 플랫폼 AI이솦에서 본인인증 후 ChatGPT·Gemini·Claude 및 국내 모델 EXAONE·Solar 5종을 무료로 사용할 수 있다. 강의 화면 옆 학습 창에서 즉시 질문할 수 있으며 동일 프롬프트에 대한 모델별 응답 비교 사례도 함께 정리됐다.",
+      "tags": [
+        "EBS AI이솦",
+        "무료 AI",
+        "모델 비교"
+      ],
+      "score": 83
+    },
+    {
+      "id": "instagram:DgUSSOPkRGK",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/p/DgUSSOPkRGK/",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/933179672_18136571279483014_7297490782404992415_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MDkzNDczNTQ1NDA2NjE2Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=4NhW1aMXd8IQ7kNvwEX5ENW&_nc_oc=AdqNMFq4i2udpwCbk3GI9scEASvum1mn-RZoJCRDb8ZKRTT9knvfBo9n2CtG3xW720A&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=4IJBI-LShjQrnLLuevycMw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQVV8bSjJbp7Fg78IqBG9_55vzDBRvYPTS3CyegqIyfbZg&oe=6B12A8A3",
+      "publishedAt": "2026-11-29T07:51:36.000Z",
+      "metrics": {
+        "likes": 625,
+        "reposts": 0,
+        "replies": 48,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "Gemini 4 Neon 실전 활용 사례 7가지",
+      "summary_ko": "구글 Gemini 4 Neon 출시 이후 리눅스 부팅 시간 단축, 실제 지도 기반 시부야 3D 게임 등 개발자 실사용 후기가 X에서 화제를 모으고 있다. GPT에서 전환할 만한 성능을 체감한 7가지 핵심 활용 패턴을 한눈에 정리했다.",
+      "tags": [
+        "Gemini 4 Neon",
+        "활용 사례",
+        "실무 후기"
+      ],
+      "score": 76
+    },
+    {
+      "id": "x:2126903266453979311",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2126903266453979311",
+      "thumbnail": "",
+      "publishedAt": "2026-11-29T04:57:09.331000+00:00",
+      "metrics": {
+        "likes": 156,
+        "reposts": 10,
+        "replies": 46,
+        "views": 25902
+      },
+      "relevance": 90,
+      "title_ko": "Gemini 4 Neon 1인 풀스택 개발 사례 10선",
+      "summary_ko": "과거 여러 팀이 수개월간 개발하던 OS, CPU 에뮬레이터, 3D 타운 프로젝트를 Gemini 4 Neon으로 1인이 주말 만에 구현하는 사례가 늘고 있다. 프론티어 코딩 모델의 장기 컨텍스트와 아키텍처 일관성이 1인 시스템 개발의 임계점을 높였다는 평가다.",
+      "tags": [
+        "Gemini 4 Neon",
+        "1인 개발",
+        "코딩 에이전트"
+      ],
+      "score": 74
+    },
+    {
+      "id": "x:2127074843183194613",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2127074843183194613",
+      "thumbnail": "",
+      "publishedAt": "2026-11-29T16:18:56.411000+00:00",
+      "metrics": {
+        "likes": 102,
+        "reposts": 14,
+        "replies": 26,
+        "views": 18682
+      },
+      "relevance": 88,
+      "title_ko": "Seedance 2.5 네이티브 4K·30초 영상 생성",
+      "summary_ko": "Video Studio의 Seedance 2.5가 샷당 최대 30초 분량의 네이티브 4K 해상도 영상 출력을 지원하기 시작했다. 가벼운 480p 초안으로 움직임을 테스트한 뒤 동일 테이크를 곧바로 4K로 렌더링하는 2단계 워크플로우가 특징이다.",
+      "tags": [
+        "Seedance 2.5",
+        "4K 비디오",
+        "영상 생성"
+      ],
+      "score": 71
+    },
+    {
+      "id": "instagram:DgU5uWUI14Y",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/p/DgU5uWUI14Y/",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/935203733_18136608395483014_5741952322573844216_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTEwNzAzMTUxNTEzNTE3Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=sDpv9xS17JcQ7kNvwHgxHG4&_nc_oc=AdqCJdKzX40bcWlS57YYefLzQZwvnbifDeCre5mxH1HdnyX6PJqV9i6VuUmn7FtFSf0&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=4IJBI-LShjQrnLLuevycMw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQXWcWUlZ2tKl_Onh0V7Ka6thr9y0FUwBxy2fr34WBDiMQ&oe=6B1295DF",
+      "publishedAt": "2026-11-29T13:08:35.000Z",
+      "metrics": {
+        "likes": 216,
+        "reposts": 0,
+        "replies": 16,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "주간 AI 핵심 브리핑: Rust API·Claude Ship",
+      "summary_ko": "클로드의 Messages API Rust 재작성(요청당 CPU 70% 절감)과 PR 리뷰·병합 에이전트 Claude Ship 베타 등 주간 핵심 소식 15건을 모았다. GPT-6의 단백질 설계 실험 결과와 1Password 보안 이슈까지 공식 출처와 함께 점검한다.",
+      "tags": [
+        "주간 AI",
+        "Claude Ship",
+        "Rust 전환"
+      ],
+      "score": 71
+    },
+    {
+      "id": "threads:DgV6DZ6E79f",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgV6DZ6E79f",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/934479101_2562909237536928_5278572654758165175_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTM5MTU2MTMwODg4MDczNQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=W0HnV01jy4sQ7kNvwEGtur8&_nc_oc=AdpF4_8vmUU_Ed21m77LhSWDOTm1KQFw_vEjfpXCFCno2WD9e7Bp2H0AUwCrwcGb2a8&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=2AYrwjDyOOOMqKOS7BiEAw&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQVV3Ko14Le8UKXz8mn1AV4LKkSz6EOqNgCdguLBbajNFA&oe=6B128E50",
+      "publishedAt": "2026-11-29T22:30:38.000Z",
+      "metrics": {
+        "likes": 74,
+        "reposts": 15,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "Astra 6.2·Three.js 코드 기반 3D 게임·스킬",
+      "summary_ko": "디자이너 Meng To가 Astra 6.2로 3일 만에 사이버펑크 3D 운전 게임을 완성하며 차량과 도시 전체를 외부 3D 에셋 없이 Three.js 코드로만 구현했다. 제작에 쓰인 캐릭터·자동차·3D 월드용 Agent Skill 3종도 GitHub에 오픈소스로 공유됐다.",
+      "tags": [
+        "Three.js",
+        "Agent Skill",
+        "게임 개발"
+      ],
+      "score": 70
+    },
+    {
+      "id": "instagram:DgUJVrZjzd-",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/p/DgUJVrZjzd-/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/931882965_17993549481063763_8218902767714384433_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MDg5NTcyNTAxNzI1Nzc0MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=OW4CDLF9FD0Q7kNvwFyrUXx&_nc_oc=AdrcAW1tM5qgdIieHHDT12RTmrNSv7gJx3vVLcSiZevJQxprpDmwTPLxoYnJlvAgvlA&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=xjoMMf3NN4OhXMcvEeGdyQ&_nc_ss=7a3a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQUDIUnpSw3JgHtP-_eQDp8sQpg3FlbKS7946sYg-wQ1EA&oe=6B1292CB",
+      "publishedAt": "2026-11-29T06:05:46.000Z",
+      "metrics": {
+        "likes": 9,
+        "reposts": 0,
+        "replies": 10,
+        "views": 0
+      },
+      "relevance": 93,
+      "title_ko": "클로드 코드 첫 업무 에이전트 10단계 구축기",
+      "summary_ko": "가상 마케팅팀 폴더에서 CLAUDE.md 규칙집 작성, 발송 도구 차단 설정, 작업 분류와 /monday 스킬화까지 비개발자도 따라 할 수 있는 10단계를 시연했다. 서브에이전트 병렬 실행 후 검사 에이전트가 메일 오류를 교정하고 최종 전송은 사람이 승인하는 안전 흐름을 보여준다.",
+      "tags": [
+        "클로드 코드",
+        "업무 자동화",
+        "CLAUDE.md"
+      ],
+      "score": 68
+    },
+    {
+      "id": "threads:DgVvs2LCK98",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgVvs2LCK98",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/938271173_1974665767273038_857617944417436796_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTM0NjAzMDY0NTA2MzU0OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=alwS5pE7H6wQ7kNvwGp7rqr&_nc_oc=AdomGnGxy233pyoHV03aNswahj748bhkbt8RVogb7zP6xWaCYdh6gv1I0fxzPtaLFTY&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=2AYrwjDyOOOMqKOS7BiEAw&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQW7wXNWnSfSr9tgT5OySyuE50RQPEeEl0NjxMKqFV4yjw&oe=6B129CD2",
+      "publishedAt": "2026-11-29T21:00:10.000Z",
+      "metrics": {
+        "likes": 47,
+        "reposts": 10,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "앤드류 응이 짚은 AI 네이티브 팀 전환의 핵심",
+      "summary_ko": "앤드류 응은 AI 시대의 진짜 격차가 단순 기술 지식이 아니라 은행·의료·제조 현장에 안착시키는 실무 구현 노하우에서 나온다고 강조했다. AI 활용 능력이 뛰어난 개인을 모으는 것만으로는 부족하며 AI 중심의 팀 협업 구조를 재편해야 한다고 지적했다.",
+      "tags": [
+        "앤드류 응",
+        "AI 네이티브",
+        "조직 전환"
+      ],
+      "score": 67
+    },
+    {
+      "id": "instagram:DgUkxmljxUV",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/p/DgUkxmljxUV/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/931299437_17993566233063763_34102589455049068_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTAxNjM5NjM0MjkzODIxMQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=0ybSOSqslFQQ7kNvwErgFaA&_nc_oc=AdrH-Pnucyro4OPgNjzvLLNOPdKFw3Dd6bS2sYWsq8sqcix3W0bwQ7BJ0NU-9HYqrfI&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=xjoMMf3NN4OhXMcvEeGdyQ&_nc_ss=7a3a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQUOJ46d64lHNUUXNFd3flWvBaeK23kjs0iXzTq8VV4zSQ&oe=6B12A398",
+      "publishedAt": "2026-11-29T10:05:30.000Z",
+      "metrics": {
+        "likes": 9,
+        "reposts": 0,
+        "replies": 14,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "로컬 음성 AI VoiceStudio 맥미니 M4 실측기",
+      "summary_ko": "GitHub 스타 약 12만 개를 기록한 오픈소스 음성 앱 VoiceStudio를 맥미니 M4에 설치해 오프라인 회의록 받아쓰기를 검증했다. Whisper large-v3 Turbo로 37초 녹음을 15초 만에 전사하고 SRT 자막까지 뽑았으나, 기본 TTS 모델 OmniVoice의 비상업(CC-BY-NC) 라이선스 주의점을 함께 짚었다.",
+      "tags": [
+        "VoiceStudio",
+        "로컬 STT",
+        "회의록 자동화"
+      ],
+      "score": 67
+    },
+    {
+      "id": "instagram:DgUVmK5EghG",
+      "platform": "instagram",
+      "author": "@vibe.trender",
+      "url": "https://www.instagram.com/p/DgUVmK5EghG/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/936868629_18105589487414285_8914602875122133539_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MDk0OTIxNzQ1OTU5OTU4MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=5n0ain8UGKUQ7kNvwFpG6gh&_nc_oc=AdoF7AxTwJFbbcXoQcafy6czULXC4oXudN3_ogy9Axbbr4KOOSDrPZKDsvhUGcXYJg4&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=SLKASjKoBGRPP78mWNNJxQ&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQUGcJ0216PeiYwY6i_FzqhzvrJHSBM_bwQFrzMFCjsLHw&oe=6B129E9C",
+      "publishedAt": "2026-11-29T07:53:25.000Z",
+      "metrics": {
+        "likes": 9,
+        "reposts": 0,
+        "replies": 14,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "원격 MCP Handlus로 로그인 웹페이지 자동화",
+      "summary_ko": "클로드 코드의 기본 WebFetch 도구가 로그인 뒤 회원 글에서 막히는 한계를 크롬 확장과 원격 MCP 연결로 푸는 Handlus 사용법을 검증했다. 비밀번호 공유 없이 활성 브라우저 세션을 연결하되 결제·삭제 같은 비가역 작업은 수동 승인하는 6단계 운영 수칙을 제시한다.",
+      "tags": [
+        "Handlus",
+        "원격 MCP",
+        "브라우저 자동화"
+      ],
+      "score": 67
+    },
+    {
+      "id": "threads:DgWEXCaAYR-",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgWEXCaAYR-",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.71878-15/933017313_29252117494450531_1694582341361981867_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTQzNjg5MDkyOTM5ODkxMA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=SWdDaNskV54Q7kNvwH9cXEo&_nc_oc=AdojQpJFQ83o98fmfyEjzC2RpNXRanI-2FtDs2TcnkTnl9ovuHdMdwUtdKlF5cbXqV0&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=2AYrwjDyOOOMqKOS7BiEAw&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQXUKP5JipNfw5g_YJRqIIDUvYQg3lfw7kuBd_h5oTn38g&oe=6B12A0CE",
+      "publishedAt": "2026-11-30T00:00:42.000Z",
+      "metrics": {
+        "likes": 11,
+        "reposts": 4,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "AI 영상 편집 버전 관리 오픈소스 v2 공개",
+      "summary_ko": "Riley Brown이 영상 편집 버전과 프롬프트, 파일, 피드백을 Git처럼 기록하는 무료 오픈소스 플랫폼 v2를 공개했다. Claude Code·Codex·Antigravity와 연동해 AI 에이전트가 편집 취향을 학습하고 프롬프트로 스타일을 복제·수정할 수 있다.",
+      "tags": [
+        "영상 편집",
+        "오픈소스",
+        "버전 관리"
+      ],
+      "score": 66
+    },
+    {
+      "id": "instagram:DgUrPlwkd7Z",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DgUrPlwkd7Z/",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/935956729_18121200725056710_9218000066458050135_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MDIxNzk0MDI0Njc2MzA2MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=YwG4T7tmLZEQ7kNvwGhz7xG&_nc_oc=AdqXfO9dblC2d2wLGLx4uCCsPUiI3ZvZynQFLu-4Qq9abW27pWUqQiF2XskFbcXNyQ4&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=pPrZHszsA4qSjCjlpu9Ffw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQWOeUqZEbmQ0DyWe4XqrPqgIPEDtvDsbTBfIJlz4teT6Q&oe=6B12A5D6",
+      "publishedAt": "2026-11-29T11:01:05.000Z",
+      "metrics": {
+        "likes": 19,
+        "reposts": 0,
+        "replies": 4,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "23MB 초경량 맥용 AI 영상 편집기 Editroom",
+      "summary_ko": "전직 애플 디자이너가 MIT 라이선스로 공개한 23MB 맥 전용 편집기 Editroom은 자연어 지시만으로 음악 박자 맞춤 컷편집과 색보정을 처리한다. 로컬 음성 전사로 특정 장면을 즉시 검색할 수 있으며 애플 실리콘 맥OS 14 이상에서 클로드·챗GPT 계정을 연결해 동작한다.",
+      "tags": [
+        "Editroom",
+        "AI 영상편집",
+        "맥 오픈소스"
+      ],
+      "score": 65
+    },
+    {
+      "id": "instagram:DgUtJLrMEI8",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/reel/DgUtJLrMEI8/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/932719141_17993579670063763_1803336537370640863_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTA1MzMwODc2MjIxMDg3NjE3OTkzNTc5NjY0MDYzNzYz.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRzLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMifQ%3D%3D&_nc_ohc=ISxih7WqtkwQ7kNvwH70S2C&_nc_oc=AdrtjM_bHPX0ALo2uTtQ031z0M5_9g4h991KH3nUxoXBDih5aoJlbvdG_RD_XwPmSfA&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=xjoMMf3NN4OhXMcvEeGdyQ&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQVx2Oolr88tNVZ3lAxcO2yDatAbptZd6lrwXQjgozq_gw&oe=6B12854E",
+      "publishedAt": "2026-11-29T12:00:00.000Z",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "손그림 한 장을 3분 만에 플레이 게임으로 변환",
+      "summary_ko": "고양이·생선·돌과 간단한 점수 규칙만 적은 스케치 이미지를 클로드 코드(페이블 5.2)에 입력해 3분 25초 만에 실행 가능한 HTML 게임을 구현했다. 난이도 가속과 최고 점수 저장 기능까지 자동 추가되며 시각적 설계도를 즉시 코드로 옮기는 바이브 코딩 사례를 보여준다.",
+      "tags": [
+        "바이브 코딩",
+        "클로드 코드",
+        "게임 제작"
+      ],
+      "score": 58
+    },
+    {
+      "id": "instagram:DgV9fpBo8dZ",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DgV9fpBo8dZ/",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/935986765_18121455881056710_5124594038373356067_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTIwMjI3MzM4NTQyNTAzNg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=TqFDZt2eRI8Q7kNvwFdMTXB&_nc_oc=AdpG2uqsQECpXaWAakMhhoDiIkXaYIo_CH2q5s4O7qqzJJz52HP0qmB44e-DnGZtpjQ&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=pPrZHszsA4qSjCjlpu9Ffw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQX55QbUTA7yrECYjsIt-ofTOKTrzF9F56M93t3rxAcWuw&oe=6B1298AE",
+      "publishedAt": "2026-11-29T23:00:07.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "퍼플렉시티 8848·안티그래비티 오케스트레이터",
+      "summary_ko": "퍼플렉시티가 클로드 페이블 5.2와 제미나이 네온 멀티 에이전트로 제작한 에베레스트 게임 8848과 구글 안티그래비티의 이중 모델 오케스트레이터 설정을 소개했다. 알리바바 아맵의 아파치 2.0 월드 모델 ABot-World 0.5 소식까지 원문 출처를 기반으로 정리했다.",
+      "tags": [
+        "멀티 에이전트",
+        "안티그래비티",
+        "월드 모델"
+      ],
+      "score": 56
+    },
+    {
+      "id": "instagram:DgU3ywvEZOd",
+      "platform": "instagram",
+      "author": "@ai_insight.kr",
+      "url": "https://www.instagram.com/p/DgU3ywvEZOd/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/936709647_18120759224143378_3759701190836778040_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTA5OTczMTA1Njg4NDIyNQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=cw_TcgKqr0MQ7kNvwGS2E2a&_nc_oc=AdpuIINqcMllUpfZf0Q7b_C-JgmvQuVeBM4q-RzFnq6lnyb-Lfsgr6UMqF2UchfNjHU&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=1tUV7kCEw6WupHmlJLfjpw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQVPdOqfHA6vnClgmjI5wtmEjc8KlcBM4KhVqFxZphzhhA&oe=6B129892",
+      "publishedAt": "2026-11-29T12:52:02.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 80,
+      "title_ko": "캔바 크래프트 무료 계정 연말 포스터 프롬프트",
+      "summary_ko": "캔바 드림랩에 통합된 자체 이미지 모델 캔바 크래프트를 활용해 무료 계정에서도 연말 공지와 포스터 시안을 4장씩 뽑는 방법을 정리했다. 세로·가로·정사각 비율별 프롬프트 팁과 한글 텍스트를 편집기에서 후처리하는 실무 요령을 담았다.",
+      "tags": [
+        "캔바 크래프트",
+        "이미지 AI",
+        "디자인 팁"
+      ],
+      "score": 52
+    },
+    {
+      "id": "instagram:DgWAKtYkjHr",
+      "platform": "instagram",
+      "author": "@ai_insight.kr",
+      "url": "https://www.instagram.com/p/DgWAKtYkjHr/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/938827647_18120832625143378_7883588246887569271_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTQxODA2Nzg1ODg1OTAyNQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=ptqNmUo-eLkQ7kNvwGGv8fZ&_nc_oc=AdqHBbsfThdbhUsVMdXkYgpHkLcJYG5e5_Z1nf6Kv9dKHrnDFzDVpYZoOLgEtDq_pbw&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=1tUV7kCEw6WupHmlJLfjpw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQUMWpTFBs0b9ubYvkvXHIKh64y3YQCWcPBh4uZpfRFoBw&oe=6B127E47",
+      "publishedAt": "2026-11-29T23:24:15.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 85,
+      "title_ko": "ChatGPT·클로드 학습 차단 설정 4곳 체크",
+      "summary_ko": "개인 계정에서 새 대화가 모델 학습에 쓰이지 않도록 ChatGPT 데이터 제어, 메모리 관리, 클로드 개인정보 설정을 끄는 4단계 절차를 정리했다. 이미 저장된 대화 삭제와 좋아요·싫어요 피드백 시 학습 활용 예외 규정까지 모바일·PC 기준 안내한다.",
+      "tags": [
+        "개인정보 보호",
+        "ChatGPT 설정",
+        "클로드 설정"
+      ],
+      "score": 51
+    }
+  ]
+}

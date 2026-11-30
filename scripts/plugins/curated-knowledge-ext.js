@@ -1366,6 +1366,45 @@ module.exports = {
     ],
     use_case: "코딩·방송 화면에 가벼운 데스크톱 타이핑 고양이 동반자를 띄우고 MCP로 AI에게 나만의 반려묘 캐릭터를 직접 커스터마이징시킬 때",
     tags: ["mcp-server", "desktop-pet", "tauri", "rust", "coding-companion"]
+  },
+  "nexu-io/opengame": {
+    category: "mcp",
+    title_ko: "opengame — 코딩 에이전트를 풀스택 AI 게임 스튜디오로 전환하는 슈퍼 게임 에이전트",
+    catchphrase: "Claude Code·Codex·DeepSeek 등 20개 이상의 에이전트와 25개+ 플레이 템플릿으로 3D·미니게임을 제작 및 배포",
+    summary_ko: "Claude Code, Codex, DeepSeek(DSH) 등 20여 종의 로컬 코딩 에이전트를 Unity·Unreal 스타일의 풀스택 AI 게임 개발 스튜디오로 전환해 주는 오픈소스 슈퍼 게임 에이전트입니다. Three.js 및 내장 플레이 가능한 게임 템플릿을 리믹스·리스타일링하고 자동 테스트한 뒤, WeChat·Douyin·TikTok·Telegram·itch.io 등 다양한 플랫폼용 3D 및 9:16 미니게임으로 즉시 빌드하고 배포할 수 있습니다.",
+    key_features: [
+      "Claude Code·Codex·DeepSeek 등 22개 이상 로컬 코딩 에이전트 연동 풀스택 게임 제작 파이프라인",
+      "25개 이상 내장 플레이 가능 템플릿 및 100+ 바이럴 게임 리믹스·리스타일링 지원",
+      "Three.js 기반 3D·픽셀·애니메·9:16 미니게임 빌드 및 Telegram·itch.io·WeChat 등 멀티 플랫폼 배포"
+    ],
+    use_case: "코딩 에이전트와 MCP 환경을 활용해 3D 웹 게임이나 숏폼 미니게임을 빠르게 프로토타이핑·리믹스하고 배포하고 싶을 때",
+    tags: ["game-agent", "mcp", "claude-code", "threejs", "mini-games"]
+  },
+  "DeadInternetStudios/100x-engineer-skill": {
+    category: "agent",
+    title_ko: "100x-engineer-skill — 프롬프트를 정형 검증(Formal Verification) 기반 프로덕션 코드로 변환하는 엔지니어링 스킬",
+    catchphrase: "전직 Cursor 엔지니어가 설계한 정형 검증 기반의 고신뢰 에이전트 코딩 스킬",
+    summary_ko: "전직 Cursor 엔지니어가 월 1,000건 이상의 프로덕션 PR을 롤백률 2% 미만으로 배포하기 위해 구축한 정형 검증(Formal Verification) 중심 에이전트 스킬입니다. '거의 동작하는(almost works)' 수준의 AI 생성 코드 한계를 극복하기 위해 명세 검증, 불변식 체크, 엄격한 테스트 게이트를 에이전트 워크플로우에 강제하여 Claude Code·Codex·Cursor에서 즉시 투입 가능한 프로덕션 코드를 도출합니다.",
+    key_features: [
+      "자연어 프롬프트를 정형 검증(Formal Verification)과 엄격한 계약 기반 프로덕션 코드로 변환",
+      "Claude Code·Codex·Cursor 등 주요 AI 코딩 에이전트 환경에 즉시 적용 가능한 범용 스킬 규격",
+      "롤백률 2% 미만 달성을 목표로 설계된 자동 검증 루프 및 CI/CD 품질 게이트 통합"
+    ],
+    use_case: "에이전트가 작성한 코드의 '거의 동작하는' 버그를 줄이고 정형 검증을 거친 프로덕션 수준의 PR을 안전하게 생성하고 싶을 때",
+    tags: ["agent-skills", "formal-verification", "claude-code", "cursor", "production-code"]
+  },
+  "pierridotite/mobile-agent-testers": {
+    category: "agent",
+    title_ko: "mobile-agent-testers — GitHub 무료 러너에서 20개 모바일 에뮬레이터를 병렬 탐색 테스트하는 AI QA 에이전트",
+    catchphrase: "iOS 시뮬레이터와 Android 에뮬레이터 20대를 병렬 구동해 깨진 플로우·번역·레이아웃·접근성 버그를 자동 탐지",
+    summary_ko: "GitHub Actions 무료 러너 환경에서 Claude Code 에이전트 20개가 서로 다른 iOS 시뮬레이터와 Android 에뮬레이터를 병렬로 조작하며 모바일 앱을 탐색적으로 테스트하는 오픈소스 QA 자동화 플러그인입니다. 사전에 짠 깨지기 쉬운 UI 테스트 스크립트 없이도 React Native·Expo·Flutter·네이티브 앱의 깨진 화면 흐름, 번역 누락, 레이아웃 붕괴 및 접근성(a11y) 결함을 자동으로 찾아 리포트합니다.",
+    key_features: [
+      "GitHub Actions 무료 러너 기반 최대 20개 iOS/Android 디바이스 환경 병렬 AI 탐색 테스트",
+      "깨진 사용자 플로우, 다국어 번역 오류, UI 레이아웃 깨짐 및 접근성 결함 자동 탐지",
+      "React Native·Expo·Flutter·네이티브 iOS/Android 앱을 지원하는 Claude Code 플러그인 및 대시보드 리포트"
+    ],
+    use_case: "수동 모바일 QA나 깨지기 쉬운 E2E 스크립트 없이 다양한 화면 크기와 OS에서 앱의 UX·번역·접근성 결함을 자동 점검할 때",
+    tags: ["mobile-testing", "claude-code-plugin", "ios-simulator", "android-emulator", "qa-automation"]
   }
 };
 
