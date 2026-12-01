@@ -1,0 +1,562 @@
+{
+  "generated_at": "2026-12-01T00:00:00.000Z",
+  "version": "v2026.12.01",
+  "summary": "🔥 오늘의 핵심 이슈: #가중치프로그래밍 #양자내성암호 #RSI속도조절 — 프론티어 모델이 스스로 신경망 가중치와 차세대 암호 취약점을 파고드는 가운데, 재귀적 자기개선(RSI) 제어와 프로덕션 검색·격리 인프라 최적화가 맞물린 하루입니다.",
+  "curated_by": "ldk-hub",
+  "signal_counts": {
+    "research": 4,
+    "oss": 2,
+    "policy": 1,
+    "practice": 2,
+    "model": 3,
+    "product": 2,
+    "insight": 1,
+    "devtool": 3
+  },
+  "news": [
+    {
+      "id": "hackernews_674c47ae62",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 96,
+      "headline": "Gemini 4가 초기 가중치를 코드로 생성하는 '가중치 공간 프로그래밍' 언어모델 구현",
+      "title_ko": "Gemini 4가 초기 가중치를 코드로 생성하는 '가중치 공간 프로그래밍' 언어모델 구현",
+      "summary_ko": "• **제안 기법**: 독립 연구자 김영성(Youngseong Kim)이 프론티어 LLM에 컴파일러를 작성시켜 경사하강법 없이 318억 토큰 통계로 7.96GiB 희소 가중치 테이블을 구축했다.\n• **실험 수치**: 고정 테이블 위에 1억 300만 파라미터 신경망만 학습해 FineWeb-Edu 혼잡도를 52.1에서 46.4로 11% 낮췄고, 1만 건 지식 편집 회상률 99.9%를 기록했다.\n• **기존 대비 차이**: LoRA·파인튜닝이 편집 회상률 36.3% 이하에 머물며 혼잡도가 1,000을 넘기는 것과 달리, 건당 12ms 만에 학습 없이 사실을 갱신하고 혼잡도 변화를 0.003%로 억제했다.",
+      "body_ko": "독립 연구자 김영성(Youngseong Kim)이 프론티어 LLM이 직접 신경망 가중치 생성 컴파일러를 코드로 작성하는 가중치 공간 프로그래밍(Weight-Space Programming, WSP) 기반 언어모델을 공개해 Hacker News에서 큰 주목을 받았다. 기존 WSP 연구가 소규모 신경망이나 기존 모델의 희소 편집에 그쳤던 한계를 넘어, 언어모델 초기 가중치의 97% 이상을 차지하는 7.96GiB 규모의 희소 테이블을 단 한 번의 경사하강법 스텝 없이 318억 토큰의 코퍼스 통계로 채워 넣었다. 그 위에서 단일 GPU로 100억 토큰 분량에 대해 1억 300만 파라미터 규모의 백본만 표준 경사하강법으로 학습시키는 하이브리드 구조를 택했다. 평가 결과 FineWeb-Edu 테스트셋의 단어 수준 혼잡도(perplexity)는 46.4로, 테이블 없는 동일 크기 모델(52.1) 대비 11% 개선되어 파라미터 스케일링 법칙상 모델 크기를 약 1.5배 키운 것과 맞먹는 효율을 보였고 10개 제로샷 과제 평균 정확도도 1.2포인트 올랐다. 특히 사전학습 이후 외부 편집 레이어를 통해 WikiBigEdit 1만 건을 순차 주입했을 때 편집 질문 99.9%와 패러프레이즈 97.4%를 정확히 답하면서도 무관한 답변의 98.2%를 유지했다. 건당 12ms의 지연 시간과 0.003%의 혼잡도 변화만으로 지식을 지속 갱신해, 기존 LoRA와 파인튜닝이 최대 36.3% 회상에 그치며 혼잡도가 1,000 이상 폭증하던 치명적 망각 문제를 정면 돌파했다.",
+      "author_profile": "@umjunsik132",
+      "publish_date": "2026-11-30T13:00:19.000Z",
+      "tags": [
+        "가중치 프로그래밍",
+        "지식 편집",
+        "언어모델",
+        "희소 테이블"
+      ],
+      "url": "https://weights-as-code.pages.dev/",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 468,
+        "comments": 149,
+        "discussion_url": "https://news.ycombinator.com/item?id=50699217"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_b9b2110093",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 95,
+      "headline": "Nvdriver: 인위적 소프트웨어 제한을 제거한 Rust 기반 Nvidia GPU 오픈소스 리눅스 커널 드라이버",
+      "title_ko": "Nvdriver: 인위적 소프트웨어 제한을 제거한 Rust 기반 Nvidia GPU 오픈소스 리눅스 커널 드라이버",
+      "summary_ko": "• **오픈소스 공개**: QuixiAI가 독점 커널 드라이버를 그대로 대체하면서 수정 없는 기존 Nvidia 유저스페이스와 호환되는 클린룸 Rust 리눅스 드라이버 Nvdriver를 공개했다.\n• **제한 해제 범위**: 소비자·데이터센터 GPU 간 PCIe·BAR1 P2P, GPUDirect RDMA, NVENC 세션 제한 해제, vGPU·하이퍼바이저 허용목록 제거 및 Maxwell부터 Rubin까지 폭넓은 세대를 지원한다.\n• **개발자 가치**: 하드웨어 소유자가 독점 드라이버의 인위적 기능 봉쇄 없이 멀티 GPU 학습·추론과 네이티브 리눅스 센서·Prometheus 모니터링을 직접 제어할 수 있게 됐다.",
+      "body_ko": "QuixiAI가 개발한 Nvdriver는 Nvidia의 폐쇄형 독점 커널 모듈을 드롭인 대체하기 위해 Rust로 클린룸 구현한 오픈소스 리눅스 커널 드라이버다. 기존 Nvidia 유저스페이스 라이브러리와 기본 동반 모듈을 수정 없이 그대로 활용할 수 있도록 설계되어 기존 CUDA 워크로드를 유지하면서 커널 계층의 통제권을 사용자에게 되돌려준다. 특히 폐쇄형 드라이버에 걸려 있던 인위적인 소프트웨어 잠금을 재현하지 않아 소비자용 및 데이터센터 GPU 간 PCIe·BAR1 P2P 통신, 기본 Resizable BAR1 활성화, GPUDirect RDMA, 무제한 NVENC 세션을 제공한다. 또한 vGPU나 하이퍼바이저, 클라우드 사업자 허용목록(allowlist) 제약을 없앴으며, 최신 Turing·Blackwell·Rubin GSP-RM 세대뿐 아니라 이전 세대인 Maxwell·Pascal·Volta 아키텍처까지 네이티브로 아우른다. 일부 카드에서는 HBM2 메모리 클럭 잠금 해제와 동적 P0 부스트, 1Hz 온다이 열 보호 가드 및 리로드 없는 실시간 클럭 조정 기능을 갖추었고, 각 GPU를 표준 리눅스 센서 노드로 노출해 Prometheus 등 기존 관측 도구로 즉시 수집할 수 있다. Secure Boot MOK 서명까지 지원하며 공개 직후 Hacker News에서 765점과 382개 댓글을 모으며 로컬 AI 인프라 운영자들 사이에서 폭발적인 관심을 끌고 있다.",
+      "author_profile": "@rreyes1979",
+      "publish_date": "2026-11-30T12:24:47.000Z",
+      "tags": [
+        "오픈소스",
+        "Rust",
+        "Nvidia 드라이버",
+        "GPU 인프라"
+      ],
+      "url": "https://github.com/QuixiAI/nvdriver",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 765,
+        "comments": 382,
+        "discussion_url": "https://news.ycombinator.com/item?id=50698903"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_75d4f9735b",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 93,
+      "headline": "앤트로픽, 양자내성암호 표준 기반 '모듈 격자' 취약점 발견…당장 해독 위협은 없어",
+      "title_ko": "앤트로픽, 양자내성암호 표준 기반 '모듈 격자' 취약점 발견…당장 해독 위협은 없어",
+      "summary_ko": "• **취약점 발견**: 월스트리트저널이 입수한 앤트로픽 연구 논문 초록에서 AI가 양자내성암호(PQC)의 핵심 수학 구조인 모듈 격자 문제를 더 효율적으로 푸는 양자 알고리즘을 도출한 사실이 확인됐다.\n• **기술적 파장**: 연구 결과가 검증되면 미국 NIST가 2024년 확정한 표준 암호 ML-KEM의 안전성 가정을 재검토해야 하며, 학계는 HQC 등 비격자 대안이나 단순 격자 구조로의 전환 가능성을 주시하고 있다.\n• **현실적 한계**: 이론컴퓨터과학자 스콧 애런슨과 소식통들은 실제 해독에는 현재 제작이 어려운 초고성능 양자컴퓨터가 필요해 당장 임박한 보안 위기는 아니라고 선을 그었다.",
+      "body_ko": "앤트로픽 연구진이 AI를 활용해 양자컴퓨터의 공격을 방어하도록 설계된 차세대 양자내성암호(PQC)의 이론적 취약점을 찾아냈다는 소식이 논문 초록을 통해 구체화됐다. 월스트리트저널(WSJ)과 가디언 보도에 따르면 이번 연구는 미국 국립표준기술연구소(NIST)가 2024년 표준으로 확정한 ML-KEM의 기반이 되는 '모듈 격자(module lattice)' 구조에서 기존 예상보다 효율적인 신규 양자 알고리즘을 발견한 것이 핵심이다. 해당 결과는 지난 11월 MIT에서 열린 비공개 암호학자 회의에서도 이미 공유되며 암호학계와 보안 당국의 이목을 집중시켰다. 저명한 이론컴퓨터과학자 스콧 애런슨은 이번 성과를 암호 분석 분야의 획기적 진전으로 평가하면서도, 당장 실전 암호 체계를 깨뜨리는 임박한 위협은 아니라고 설명했다. 실제 암호 해독에 이 알고리즘을 적용하려면 현실적으로 구현 가능성조차 불투명한 막대한 규모의 양자컴퓨터가 요구되기 때문이다. 다만 후속 연구로 알고리즘 효율이 추가로 개선될 여지가 남아 있어, 암호학계에서는 키 크기 증가를 감수한 단순 격자 문제로의 이동이나 NIST가 2027년 완료를 목표로 추진 중인 부호 기반 대안 표준 'HQC'의 중요성이 더욱 부각되고 있다.",
+      "author_profile": "임대준 기자",
+      "publish_date": "2026-11-30T22:44:50.000Z",
+      "tags": [
+        "양자내성암호",
+        "앤트로픽",
+        "ML-KEM",
+        "암호학"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=217961",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_0b094500e0",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 92,
+      "headline": "앤트로픽, 재귀적 자기개선(RSI) 속도 조절 위해 '14일 대기' 도입·사전학습 6주 연기",
+      "title_ko": "앤트로픽, 재귀적 자기개선(RSI) 속도 조절 위해 '14일 대기' 도입·사전학습 6주 연기",
+      "summary_ko": "• **개발 속도 제어**: 다리오 아모데이 앤트로픽 CEO가 새 모델 완료 후 14일간 차세대 모델 성능 개선 투입을 유예하는 대기 기간을 도입하고 차세대 사전학습을 내년 1월로 최소 6주 연기했다.\n• **안전 인력 재배치**: 모델 가중치 유출 방지 보안과 정렬·악용 탐지 분류기를 고도화하기 위해 핵심 성능 연구자를 포함한 기술 인력 100명 이상을 안전성 업무로 추가 이동시켰다.\n• **입법 제안 병행**: 아모데이 CEO는 METR의 개발 속도 2배 가속 평가 속에 모든 최첨단 AI 기업에 60~90일 대기 기간과 외부 감사를 의무화하는 법제화를 촉구했다.",
+      "body_ko": "앤트로픽이 AI가 차세대 AI의 성능을 연쇄적으로 끌어올리는 재귀적 자기개선(RSI)의 가속을 통제하기 위해 사내 개발 일정에 직접 브레이크를 걸었다. 다리오 아모데이 CEO는 개인 블로그를 통해 역량이 크게 도약한 신모델 학습이 끝난 뒤 14일 동안은 이를 후속 모델 성능 개선 연구에 투입하지 않는 '대기 기간'을 실험적으로 도입한다고 밝혔다. 동시에 당초 11월 예정이었던 차세대 모델의 사전학습 착수를 최소 6주 미뤄 내년 1월로 조정했으며, 가중치 보안과 정렬 기준을 충족하지 못하면 추가 연기도 불사하겠다는 방침이다. 이와 함께 악용 탐지 분류기 미비를 이유로 일부 신모델의 일반 출시와 내부 모델 사용을 제한하고, 강화학습·사전학습·추론 담당 고위 연구자를 포함한 100명 이상의 기술 인력을 안전성 부문으로 재배치하고 있다. 이번 결정은 독립 평가기관 METR이 앤트로픽의 모델 성능 개선 속도가 과거 대비 약 2배 빨라졌다고 분석한 직후 발표되어 시사점이 크다. 다만 아모데이 CEO가 업계 전체 법제화 목표로 제시한 60~90일 의무 유예 기간에 비해 자사 적용 기준이 14일에 그쳐, 치열한 출시 경쟁과 안전성 확보 사이의 딜레마도 함께 드러났다.",
+      "author_profile": "임대준 기자",
+      "publish_date": "2026-11-30T21:04:34.000Z",
+      "tags": [
+        "앤트로픽",
+        "AI 안전",
+        "RSI",
+        "규제 정책"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=217958",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "geeknews_7a02101444",
+      "category_id": "geeknews",
+      "category_name": "GeekNews",
+      "signal_id": "practice",
+      "signal_name": "AI 활용 사례·워크플로우 팁",
+      "importance": 91,
+      "headline": "DoorDash, 추론과 검색을 분리한 DSG 아키텍처로 LLM 검색 비용 98% 절감",
+      "title_ko": "DoorDash, 추론과 검색을 분리한 DSG 아키텍처로 LLM 검색 비용 98% 절감",
+      "summary_ko": "• **아키텍처 전환**: DoorDash가 추론 모델과 웹 검색 백엔드를 MCP 호환 공용 게이트웨이로 분리한 DSG(Decoupled Search Grounding)를 구축해 검색 의도 이해(QIU) 비용을 98% 이상 절감했다.\n• **성능·규약 개선**: 정확 일치·의미 기반 공유 캐시로 평균 지연 시간을 68% 줄였으며, 내장 검색에서 78.1%에 달하던 Claude Sonnet 4의 출력 형식 위반 문제를 구조화된 도구 응답으로 완화했다.\n• **실무 적용 포인트**: 최신성이 극도로 중요한 FreshQA에서는 내장 검색이 여전히 우세해, 단일 검색 방식을 강제하기보다 YAML 설정으로 워크로드별 백엔드를 동적 라우팅하는 설계가 핵심이다.",
+      "body_ko": "DoorDash 엔지니어링 팀이 마켓플레이스 검색 의도 이해(QIU) 파이프라인에서 LLM 내장 웹 검색의 고비용·불투명성 문제를 해결한 DSG(Decoupled Search Grounding) 설계 사례를 공개했다. 모델 API의 내장 검색은 활성화가 간편하지만 추론 모델과 검색 백엔드가 강하게 결합되어 있어 에이전트 간 캐시 재사용이 불가능하고, 질의별 비용 관측이 어려우며 엄격한 JSON·불리언 출력 규약을 깨뜨리는 한계가 있었다. 실제로 HotpotQA 평가에서 Claude Sonnet 4의 내장 검색은 설명 서문을 덧붙이며 '답만 출력' 지시를 78.1%나 위반했지만, DSG는 검색 근거를 구조화된 도구 응답으로 분리 반환해 파싱 안전성을 크게 높였다. DSG 게이트웨이는 단일 MCP 호환 인터페이스 아래 Serper·BrightData·Firecrawl·Exa·Tavily와 내장 검색을 YAML 어댑터 설정만으로 교체·대체(failover)할 수 있도록 구성했다. 모든 검색 호출 전 정확 일치 캐시와 의미 기반 캐시를 우선 조회하고 여러 워크로드가 결과를 공유하게 함으로써, 정확도 손실 없이 검색 비용을 98% 이상 낮추고 캐시 워밍 상태의 평균 지연 시간도 68% 단축했다. 다만 실시간 최신 정보가 중요한 FreshQA 벤치마크에서는 테스트한 5개 모델 모두 내장 검색이 앞섰기 때문에, 실무에서는 내장 검색을 완전히 버리기보다 게이트웨이 차원에서 워크로드 성격에 맞게 백엔드를 선택하는 전략이 유효하다.",
+      "author_profile": "xguru",
+      "publish_date": "2026-11-30T22:10:07.000Z",
+      "tags": [
+        "DoorDash",
+        "LLM 비용 절감",
+        "MCP",
+        "검색 그라운딩"
+      ],
+      "url": "https://news.hada.io/topic?id=38152",
+      "sources": [
+        "GeekNews"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_d48c7183e9",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 90,
+      "headline": "조지 호츠 \"AI가 이제 나보다 똑똑하다\" — Astra 6.2·Gemini Neon 커널 코딩 실전 평가",
+      "title_ko": "조지 호츠 \"AI가 이제 나보다 똑똑하다\" — Astra 6.2·Gemini Neon 커널 코딩 실전 평가",
+      "summary_ko": "• **실전 역전 체감**: tinygrad 창시자 조지 호츠가 Astra 6.2는 숨겨진 테스트를 단 하나도 실패하지 않았고 Gemini Neon은 자신보다 GPU 커널을 더 잘 작성한 첫 모델이라고 평가했다.\n• **구체적 비교**: Astra 6.2는 Kimi·Opus·GLM 대비 3분의 1 길이의 간결한 코드로 과제를 통과했으며, Fable 5.2가 여러 Opus 인스턴스를 지휘해 tinygrad 기반 호스팅 서버 성능을 인간 이상으로 끌어올렸다.\n• **업계 시사점**: 과거 GPT-5.4·Opus 4.8 시기에 S-커브 정체를 예측했던 회의론을 철회하며, 강화학습(RL) 환경 고도화로 데이터 효율과 RSI 가속이 현실화되고 있다고 진단했다.",
+      "body_ko": "딥러닝 프레임워크 tinygrad의 개발자이자 저명한 해커 조지 호츠(George Hotz)가 최신 프론티어 모델들이 코딩과 GPU 커널 최적화에서 자신의 역량을 넘어섰다고 공개 선언해 Hacker News에서 뜨거운 논쟁을 일으켰다. 호츠는 소규모 코드 블록의 미세 설계(micro) 영역에서 Astra 6.2가 모든 숨겨진 테스트 케이스를 0건 실패로 통과했으며, 코드 길이 역시 Kimi·Opus·GLM의 3분의 1 수준으로 압도적인 간결함을 보였다고 밝혔다. 특히 자신이 오랜 기간 공들여 온 GPU 커널 작성 분야에서 Gemini Neon이 처음으로 자신을 능가했으며, 과거 tinygrad에서 꿈꾸던 강력한 커널 탐색기의 실체가 바로 LLM이었다고 회고했다. 나아가 Fable 5.2를 상위 오케스트레이터로 두고 다수의 Opus 에이전트를 제어해 tinygrad 기반 서버의 벤치마크 최적화를 맡긴 결과, 제한된 시간 안에서 본인이 직접 짠 것보다 높은 성능을 달성했다. 그는 GPT-5.4와 Opus 4.8 시절에는 학습 데이터 한계로 모델 성능 S-커브가 곧 정체될 것이라 오판했지만, 연구소들이 RL 환경을 정비하면서 발전 속도가 다시 폭발하고 있다고 인정했다. 아울러 이번 체감을 계기로 재귀적 자기개선(RSI)과 사이버 공방 비대칭성 등 AI 안전 문제를 훨씬 심각하게 받아들이게 됐으나, 인위적 개발 중단보다는 권력 집중을 경계하는 신중한 시각을 덧붙였다.",
+      "author_profile": "@MaximilianEmel",
+      "publish_date": "2026-11-30T12:56:40.000Z",
+      "tags": [
+        "Astra 6.2",
+        "Gemini Neon",
+        "GPU 커널",
+        "코딩 벤치마크"
+      ],
+      "url": "https://geohot.github.io//blog/jekyll/update/2026/11/30/ai-is-smarter-than-me.html",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 187,
+        "comments": 202,
+        "discussion_url": "https://news.ycombinator.com/item?id=50699176"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_8b67a3e542",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 89,
+      "headline": "EponaX: 3.5만 시간 주행 데이터와 240km 실도로 검증을 거친 자율주행 월드-액션 모델 레시피",
+      "title_ko": "EponaX: 3.5만 시간 주행 데이터와 240km 실도로 검증을 거친 자율주행 월드-액션 모델 레시피",
+      "summary_ko": "• **제안 기법**: HF Daily Papers에 등재된 EponaX는 다중 카메라 서라운드 관측을 압축 표현하고 TrajLoop으로 궤적 가설 변화에 맞춰 블록 조건을 갱신하는 월드-액션 모델 학습·배포 레시피를 제시했다.\n• **실험 수치**: 약 3만 5,000시간 실제 주행 데이터로 학습해 GRPO 적용 후 NAVSIM v1 92.5 PDMS, NAVSIM v2 navtest 91.8 EPDMS(navhard 48.3)를 달성했다.\n• **기존 대비 차이**: 학습 시에는 미래 외형·기하·의미 예측으로 장기 동역학을 내재화하되 배포 시에는 궤적 경로만 남겨 온보드 10Hz 실시간 계획을 유지하며 도심 240km 실주행에서 100km당 안전 개입 3~5회를 기록했다.",
+      "body_ko": "11월 30일 HF Daily Papers 최상단에 오른 EponaX(arXiv 11월 25일 공개)는 예측형 장면 표현을 실제 차량의 주행 제어로 직접 연결하는 월드-액션 모델(World-Action Model)의 학습과 온보드 배포 레시피를 정립한 연구다. 기존 월드 모델은 다중 카메라 문맥과 장기 동역학을 처리하는 연산 부담이 커서 실제 차량의 제한된 컴퓨팅 예산 안에 올리기 어려웠고, 궤적 가설이 바뀔 때마다 필요한 시각 증거를 다시 조회하는 데 한계가 있었다. 연구진은 미세한 시각 증거를 보존하면서 보정된 서라운드 카메라 입력을 압축된 다중 뷰 표현으로 통합하고, 의미적으로 정렬된 구조화 내비게이션 정보와 공동 모델링하는 설계를 도입했다. 학습 단계에서는 미래의 외형·기하·의미 정보를 예측하게 해 공유 백본이 장기 주행 동역학을 익히도록 유도하지만, 실제 차량 배포 시에는 궤적 생성 경로만 유지해 연산량을 대폭 덜어냈다. 행동 생성부에서는 압축된 궤적 잠재 변수를 전체 백본 계층과 결합하고 TrajLoop 메커니즘으로 궤적 가설이 진화할 때마다 블록 국소 조건을 동적으로 업데이트한다. 약 3만 5,000시간의 실주행 데이터와 GRPO 후학습을 거친 결과 NAVSIM v1에서 92.5 PDMS(GRPO 전 91.9), NAVSIM v2 navtest에서 91.8 EPDMS 및 navhard 48.3을 기록했으며, 4개 도심 노선 약 240km 실차 테스트에서 10Hz 실시간 플래닝과 100km당 평균 3~5회의 안전 개입 수치를 입증했다.",
+      "author_profile": "ZhijianShu",
+      "publish_date": "2026-11-30T00:00:00.000Z",
+      "tags": [
+        "월드 모델",
+        "자율주행",
+        "GRPO",
+        "논문"
+      ],
+      "url": "https://huggingface.co/papers/2611.35081",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 105,
+        "comments": 2,
+        "arxiv_id": "2611.35081",
+        "paper_published_at": "2026-11-25T00:00:00.000Z",
+        "github_repo": "https://github.com/GarlicBa/EponaX"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_d344ef6f8c",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "product",
+      "signal_name": "제품 신기능",
+      "importance": 88,
+      "headline": "앤트로픽, AWS GovCloud(US)에 사이버 방어 특화 모델 Claude Mythos 5.2 정식 배포",
+      "title_ko": "앤트로픽, AWS GovCloud(US)에 사이버 방어 특화 모델 Claude Mythos 5.2 정식 배포",
+      "summary_ko": "• **공공 보안 배포**: 검증된 미국 공공 부문 보안 팀이 AWS GovCloud(US)의 Amazon Bedrock을 통해 Claude Mythos 5.2, Opus 5.5, Sonnet 5.5를 사이버 방어에 사용할 수 있게 됐다.\n• **규제·기능 특화**: ITAR 규제 워크로드 환경에서 Mythos 계열이 제공되는 최초의 리전으로, 개별 서비스 점검으로는 놓치기 쉬운 시스템 간 연계 취약점 체인의 탐지·재현·패치에 강점을 보인다.\n• **현장 검증 사례**: Booz Allen 등 초기 제한 접근 프로그램 참여 기관들은 분석가 1명이 대규모 코드 검토 기간을 기존 다인 팀 수개월 단위에서 대폭 단축하는 효과를 확인했다.",
+      "body_ko": "앤트로픽이 최첨단 사이버 보안 특화 모델인 Claude Mythos 5.2를 비롯해 Opus 5.5와 Sonnet 5.5를 미국 공공 부문 전용 클라우드인 AWS GovCloud(US) 내 Amazon Bedrock으로 출시했다. Claude Mythos가 AWS GovCloud에 올라간 것은 이번이 처음이며, 승인된 공공 기관이 미국 국제무기거래규정(ITAR) 적용 대상 워크로드에 Mythos를 투입할 수 있는 첫 번째 리전이기도 하다. 급여 지급, 응급 대응, 공중 보건 같은 핵심 공공 인프라는 단일 서비스 단위 점검만으로는 파악하기 어려운 복합 취약점에 노출되기 쉬운데, 여러 사소한 약점이 시스템 연결 지점에서 엮여 대형 침해로 번지는 경우가 많다. 앤트로픽은 Mythos 5.2가 기존 모델 대비 더 많은 취약점을 포착할 뿐 아니라 실제 취약점 재현과 우선순위별 패치 제안 능력까지 고도화됐다고 설명했다. 올해 4월부터 7월까지 진행된 초기 제한 접근 프로그램에 참여한 Booz Allen 사례에서는 Claude Mythos Preview를 활용한 분석가 1명이 기존 대규모 팀이 수개월 걸려 수행하던 수준의 방대한 보안 검토를 처리한 것으로 보고됐다. 계정 소유자와 관리자는 앤트로픽의 승인 절차를 거쳐 검증된 방어 팀에 접근 권한을 부여할 수 있으며, 미국 시민권자가 운영하는 규제 준수 인프라에서 프론티어 보안 AI를 실전 운용하는 분기점이 되고 있다.",
+      "author_profile": "@lumpa",
+      "publish_date": "2026-11-30T15:52:05.000Z",
+      "tags": [
+        "Claude Mythos",
+        "사이버 보안",
+        "AWS GovCloud",
+        "앤트로픽"
+      ],
+      "url": "https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 135,
+        "comments": 53,
+        "discussion_url": "https://news.ycombinator.com/item?id=50701430"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_a67eea1296",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 87,
+      "headline": "BaseRSI: 프롬프트·도구 하네스 성능을 비학습 가중치 편집으로 모델에 내재화하는 자가개선 기법",
+      "title_ko": "BaseRSI: 프롬프트·도구 하네스 성능을 비학습 가중치 편집으로 모델에 내재화하는 자가개선 기법",
+      "summary_ko": "• **제안 기법**: HF Daily Papers에 오른 BaseRSI는 베이스 VLM이 개선한 외부 하네스의 이득을 별도 역전파 학습 없이 자체 가중치에 반복 기록하는 재귀적 하네스 내재화 패러다임을 제시했다.\n• **핵심 메커니즘**: 트랜스포머 블록별 활성화 차이를 저차원 부분공간에 반영하는 ReGap과, 모델 자체 응답에서 편집 위치·강도를 회귀 산출해 소수 키-값 뉴런에 쓰는 ReKey 알고리즘으로 구성된다.\n• **기존 대비 차이**: 외부 하네스에만 성능 향상이 머물던 기존 RSI와 달리 순전파(forward pass)만으로 단일 체크포인트에 편집을 합성하며 10개 시각 추론 벤치마크의 분포 내·외 성능을 일관되게 높였다.",
+      "body_ko": "11월 30일 HF Daily Papers에 오른 BaseRSI(arXiv 11월 18일 공개)는 프롬프트와 도구로 구성된 외부 하네스(harness)의 성능 향상 효과를 베이스 비전-언어 모델(VLM)의 가중치 내부로 직접 흡수시키는 새로운 재귀적 자가개선(RSI) 프레임워크를 제안했다. 기존 RSI 접근법은 성능 개선이 외부 하네스에 종속되어 베이스 모델 자체는 성장하지 못하거나, 출력 결과만 보는 블랙박스 감독과 고정된 강도의 부정확한 가중치 편집에 머무는 한계가 있었다. BaseRSI는 모델이 먼저 자신의 하네스를 개선한 뒤, 하네스가 만들어낸 성능 이득을 별도의 파인튜닝 없이 모델 가중치에 직접 기록하는 과정을 라운드마다 반복한다. 이를 위해 제안된 ReGap은 각 트랜스포머 블록에서 하네스 유무에 따라 발생하는 고차원 활성화 차이를 감독 신호로 삼아 저차원 부분공간을 따라 가중치를 갱신한다. 여기에 결합된 ReKey 알고리즘은 이 신호를 회귀 방식으로 각 블록의 소수 키-값 뉴런에 기록하면서, 모델 스스로 생성한 응답을 기준으로 편집 위치와 강도를 정밀 측정한다. 특히 전체 재귀 과정이 오직 순전파(forward pass)만으로 작동하고 서로 다른 위치에 기록된 편집들이 재적합(refitting) 없이 하나의 체크포인트로 합성되며, 초록 기준 10개 시각 추론 벤치마크의 분포 내 과제와 미학습(held-out) 과제 모두에서 일관된 성능 향상을 확인했다.",
+      "author_profile": "beita6969",
+      "publish_date": "2026-11-30T00:00:00.000Z",
+      "tags": [
+        "자가개선",
+        "VLM",
+        "가중치 편집",
+        "논문"
+      ],
+      "url": "https://huggingface.co/papers/2611.24578",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 85,
+        "comments": 5,
+        "arxiv_id": "2611.24578",
+        "paper_published_at": "2026-11-18T00:00:00.000Z",
+        "github_repo": "https://github.com/beita6969/BaseRSI"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_822498fbb5",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 86,
+      "headline": "바이트댄스 Seed Audio 1.5 공개: 영상 장면에 맞춘 대사·효과음 생성과 멀티트랙 분리 지원",
+      "title_ko": "바이트댄스 Seed Audio 1.5 공개: 영상 장면에 맞춘 대사·효과음 생성과 멀티트랙 분리 지원",
+      "summary_ko": "• **멀티모달 오디오 출시**: 바이트댄스가 영상과 오디오 레퍼런스를 입력받아 화면 전개에 맞는 대사·효과음·배경음악을 동시에 생성하는 Seed Audio 1.5를 공개했다.\n• **트랙 분리 편집**: 생성된 결과물에서 인물 음성과 효과음(SFX)을 별도 트랙으로 자동 분리해 제공하므로, 사후 편집 시 특정 트랙만 교체하거나 볼륨을 미세 조정할 수 있다.\n• **워크플로우 변화**: 영상 생성 후 별도 음향 패치를 덧붙이던 방식에서 벗어나 시각과 사운드를 하나의 통합 제작 파이프라인으로 묶어 크리에이터 생산성을 끌어올렸다.",
+      "body_ko": "바이트댄스(ByteDance)가 영상을 직접 이해하고 장면에 꼭 맞는 소리를 생성하는 차세대 오디오 AI 모델 Seed Audio 1.5를 발표해 X에서 1만 5,900회 이상의 조회수를 기록하며 주목받고 있다. 사용자가 영상 클립과 오디오 레퍼런스를 함께 입력하면, 모델이 화면 속 움직임과 맥락을 분석해 자연스러운 대사, 현장감 있는 효과음(SFX), 배경음악까지 통합 생성하는 비디오 레퍼런스 생성 방식을 지원한다. 기존 비디오-투-오디오 모델들이 모든 소리를 단일 믹스 파일로 내보내 후속 수정이 까다로웠던 것과 달리, Seed Audio 1.5는 인물 목소리와 효과음을 독립된 트랙으로 깔끔하게 분리 출력한다. 덕분에 영상 제작자나 개발자는 음성이 마음에 들지 않거나 특정 효과음만 교체하고 싶을 때 전체 오디오를 다시 뽑지 않고 개별 트랙만 손쉽게 갈아 끼울 수 있다. 공식 소개 문구처럼 사운드를 단순한 후편집 패치가 아니라 콘텐츠 기획·생성 워크플로우의 본래 일부로 끌어들이려는 설계 방향이 뚜렷하다. 영상 생성 모델의 고해상도·장시간화가 빠르게 진행되는 가운데, 정밀한 멀티트랙 오디오 생성까지 결합되면서 AI 기반 엔드투엔드 영상 제작 파이프라인의 완성도가 한층 높아지고 있다.",
+      "author_profile": "@minchoi",
+      "publish_date": "2026-11-30T16:03:28.232Z",
+      "tags": [
+        "Seed Audio 1.5",
+        "바이트댄스",
+        "오디오 생성",
+        "멀티모달"
+      ],
+      "url": "https://x.com/minchoi/status/2127433337983664370",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 43,
+        "reposts": 4,
+        "replies": 24,
+        "views": 15913,
+        "platform": "x",
+        "account": "minchoi"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_6428c5098e",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 85,
+      "headline": "METR 3.6개월 배가·Remote Labor Index 41% 돌파…외부 평가기관이 확인한 AI 역량 가속",
+      "title_ko": "METR 3.6개월 배가·Remote Labor Index 41% 돌파…외부 평가기관이 확인한 AI 역량 가속",
+      "summary_ko": "• **소프트웨어 과제 배가**: 독립 평가기관 METR은 AI가 50% 성공률로 완수하는 소프트웨어 작업 시간의 배가 주기가 2024년 중반 이후 3.6개월로 단축됐다고 보고했다.\n• **프리랜서 일감 성과**: 실제 원격 프리랜서 업무를 평가하는 Remote Labor Index 최고 점수는 올해 1월 4%에서 11월 41%로 급등해 연초 전문가 예상치(18%)를 크게 웃돌았다.\n• **현장 체감 시사점**: 최상위 모델이 사람 전문가 기준 일주일 분량 과제까지 도달하고 3.3개월마다 실무 지표가 두 배로 뛰면서 개발·지식 노동 자동화 주기가 예상을 훨씬 앞당기고 있다.",
+      "body_ko": "독립 AI 평가기관들의 최신 계측 수치가 공개되면서 AI의 실전 업무 수행 역량이 기존 추세선을 훨씬 앞질러 가속하고 있다는 분석이 Threads에서 큰 반향(좋아요 351건, 리포스트 46건)을 일으켰다. METR의 11월 보고서에 따르면 AI 모델이 절반의 확률로 완수할 수 있는 소프트웨어 과제의 길이가 2019년부터 2025년까지는 약 7개월마다 두 배로 늘었으나, 2024년 중반 이후에는 배가 주기가 3.6개월로 절반 가까이 단축됐다. METR은 현재 가장 강력한 프론티어 모델이 인간 전문가 기준으로 약 일주일가량 걸리는 복합 소프트웨어 과제를 해낼 수준에 도달했다고 평가했다. 실제 프리랜서에게 발주되는 원격 일감을 기준으로 삼는 Remote Labor Index(RLI)에서도 가파른 상승세가 확인됐다. 올해 1월 4%에 불과했던 최고 모델의 수행 점수가 11월 들어 41%까지 치솟았으며, 이는 연초 전문가 설문에서 예측했던 18%를 두 배 이상 뛰어넘은 수치다. 최근 1년간 RLI 지표의 배가 주기가 3.3개월에 달하는 만큼, 단순 벤치마크 점수 경쟁을 넘어 실제 프로젝트 단위 외주·개발 워크플로우의 재편 속도를 조직 차원에서 재점검해야 할 시점이다.",
+      "author_profile": "@choi.openai",
+      "publish_date": "2026-11-30T22:30:45.000Z",
+      "tags": [
+        "METR",
+        "벤치마크",
+        "AI 역량 평가",
+        "Remote Labor Index"
+      ],
+      "url": "https://www.threads.com/@choi.openai/post/DgYe3EeDyoM",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 351,
+        "reposts": 46,
+        "replies": 43,
+        "platform": "threads",
+        "account": "choi.openai"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "geeknews_f12d53e623",
+      "category_id": "geeknews",
+      "category_name": "GeekNews",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 84,
+      "headline": "CrowdGPT: 소비자용 유휴 GPU를 모아 10억 파라미터 모델을 공동 사전학습하는 개방형 프로젝트",
+      "title_ko": "CrowdGPT: 소비자용 유휴 GPU를 모아 10억 파라미터 모델을 공동 사전학습하는 개방형 프로젝트",
+      "summary_ko": "• **분산 학습 오픈소스**: CrowdGPT는 신규 데이터센터 없이 전 세계 참여자의 게이밍 PC 등 기존 소비자용 GPU를 연결해 하나의 공개 AI 모델을 함께 사전학습하는 커뮤니티 프로젝트다.\n• **동작 및 검증 구조**: 각 기기가 공개 데이터셋 10MB 조각으로 로컬 학습 후 가중치 변화량(델타)만 전송하면, 서버가 이상치·교차 검증을 거쳐 평균 집계한 전역 모델을 4시간마다 HuggingFace에 공개한다.\n• **모델 사양과 확장**: Qwen3 토크나이저와 24레이어·GQA·BF16 기반 10억 파라미터 Crowd-v1을 완성했으며, 단일 Python 클라이언트와 Windows·Linux·macOS 데스크톱 앱을 통해 누구나 참여할 수 있다.",
+      "body_ko": "CrowdGPT는 거대 자본의 비공개 데이터센터 대신 개인이 이미 보유한 RTX 게이밍 PC 등 소비자용 GPU의 유휴 연산력을 모아 완전 개방형 AI를 공동 학습하는 커뮤니티 연구 프로젝트다. 참여자는 사람이 직접 읽고 감사할 수 있는 단일 Python 파일 기반의 터미널 클라이언트나 Windows·Linux·macOS용 데스크톱 앱을 설치해 CUDA·ROCm·MPS 등 다양한 GPU 백엔드로 언제든 학습에 기여하고 중단할 수 있다. 작동 방식은 서버가 각 기기에 최신 HuggingFace 가중치와 선별된 공개 데이터셋의 10MB 조각을 HTTP Range로 스트리밍하면, 로컬에서 학습을 마친 뒤 개인 파일 접근 없이 가중치 차이값(델타)만 압축해 되돌려 보내는 구조다. 분산 환경의 오염 공격을 막기 위해 서버는 NaN·Inf 포함 여부, 아키텍처 크기 불일치, 노름 허용 범위 이탈, 타 참여자 기준값 괴리를 검사하고 반복 위반자는 서브넷 단위로 차단한다. 검증을 통과한 델타를 평균 집계한 전역 가중치는 4시간마다 HuggingFace에 무료로 배포되며, 실제로 15만 1,000 어휘 Qwen3 토크나이저와 24개 레이어·GQA·BF16을 적용한 10억 파라미터 밀집형 모델 Crowd-v1 사전학습을 마쳤다. 현재 집계와 교차 검증을 강화한 Crowd-v1.5와 20억 밀집+10억 engram 파라미터 규모의 Crowd-v2 로드맵을 추진 중이며, 다만 CPU 전용 실행은 매우 느려 별도 GPU 환경이 강력히 권장된다.",
+      "author_profile": "xguru",
+      "publish_date": "2026-11-30T22:07:12.000Z",
+      "tags": [
+        "CrowdGPT",
+        "분산 학습",
+        "오픈소스",
+        "커뮤니티 AI"
+      ],
+      "url": "https://news.hada.io/topic?id=38151",
+      "sources": [
+        "GeekNews"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_279ea23006",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "insight",
+      "signal_name": "💡 소셜 인사이트·실무 활용 팁·모델 체감 리뷰·프롬프트 노하우",
+      "importance": 83,
+      "headline": "영국 AI보안연구소 총리 보고 공문: 사내 3만 에이전트 가동과 공개·비공개 최전선 격차 경고",
+      "title_ko": "영국 AI보안연구소 총리 보고 공문: 사내 3만 에이전트 가동과 공개·비공개 최전선 격차 경고",
+      "summary_ko": "• **핵심 경고**: 영국 AI보안연구소(AISI) 디렉터진이 총리에게 보낸 공문에서 대중이 쓰는 상용 모델과 기업 내부에서 몇 달째 작동 중인 최강 모델 사이의 격차가 더 커지고 있다고 경고했다.\n• **사내 운영 수치**: 공문에 인용된 앤트로픽 사내 플랫폼에서는 상시 약 3만 개의 AI 에이전트가 가동 중이며, 자동 감시 시스템이 걸러낸 10만 건 가운데 인간이 직접 검토하는 사례는 약 50건에 불과하다.\n• **실무·거버넌스 의미**: AI가 다음 AI를 개발하는 속도와 인간·정부의 감독 역량 간 간극이 급격히 벌어지면서, 기업 내부 자동화 파이프라인의 관측·감사 체계 설계가 핵심 과제로 떠올랐다.",
+      "body_ko": "영국 AI보안연구소(AISI) 디렉터 두 명이 11월 29일 총리에게 전달한 공식 보고서 요약이 Threads에서 공유되며 AI 최전선의 '비공개 격차' 문제가 다시 수면 위로 떠올랐다. 핵심 요지는 일반 사용자와 정부가 접하는 최신 상용 AI 모델이 실제로는 업계 최강 버전이 아니며, 훨씬 강력한 내부 모델들이 이미 수개월 전부터 AI 연구소 사내 업무에 투입되어 있다는 점이다. 특히 공문은 앤트로픽 사내 플랫폼의 구체적인 운영 규모를 언급하며 상시 약 3만 개의 에이전트가 동시에 일하고 있다고 전했다. 더욱 주목할 대목은 모니터링 규모와 인간 검토 역량의 비대칭성으로, 자동 감시 체계가 이상 신호로 걸러낸 10만 건 중 사람이 직접 눈으로 확인하는 사례는 약 50건(0.05%) 수준에 그친다. 대규모 에이전트 군단을 운영할 때 자동화된 감시 모델 자체가 또 다른 AI에 의존할 수밖에 없는 현실을 적나라하게 보여주는 지표다. 개발 조직과 보안 팀 입장에서도 사내 코딩·운영 에이전트 수를 늘릴수록 단순 로그 적재를 넘어 인간이 개입해야 할 고위험 임계치를 정교하게 계층화하는 거버넌스 설계가 필수적임을 시사한다.",
+      "author_profile": "@choi.openai",
+      "publish_date": "2026-11-30T22:30:28.000Z",
+      "tags": [
+        "영국 AISI",
+        "에이전트 거버넌스",
+        "AI 보안",
+        "소셜 인사이트"
+      ],
+      "url": "https://www.threads.com/@choi.openai/post/DgYe1AFD3VX",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 25,
+        "reposts": 0,
+        "replies": 16,
+        "platform": "threads",
+        "account": "choi.openai"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_fb9d46ca9f",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "product",
+      "signal_name": "제품 신기능",
+      "importance": 82,
+      "headline": "제미나이, 챗GPT 대화 기록 ZIP 일괄 가져오기 및 한국 무료 작업(Tasks) 기능 지원",
+      "title_ko": "제미나이, 챗GPT 대화 기록 ZIP 일괄 가져오기 및 한국 무료 작업(Tasks) 기능 지원",
+      "summary_ko": "• **대화 이관 기능**: 제미나이 설정의 가져오기 메뉴에 챗GPT에서 내보낸 ZIP 파일을 업로드하면 기존 대화 기록을 제미나이 채팅 목록으로 그대로 옮겨올 수 있다.\n• **한국 무료 확대**: 한국 사용자에게도 무료 계정으로 작업(Tasks) 기능이 개방되어 반복·장기 업무를 끝까지 위임할 수 있으며, 맥 앱 모델 메뉴에 용도별 라벨이 추가됐다.\n• **생태계 영향**: 누적된 대화 문맥 때문에 플랫폼 전환을 망설이던 사용자 장벽을 낮추며 구글과 오픈AI 간 개인 워크스페이스 락인 경쟁이 본격화되고 있다.",
+      "body_ko": "구글 제미나이가 챗GPT 사용자의 전환 장벽을 직접 낮추는 대화 기록 가져오기 기능과 한국 무료 작업(Tasks) 기능을 선보이며 국내 Instagram AI 커뮤니티에서 큰 호응(좋아요 495건, 댓글 167건)을 얻고 있다. 기존에는 챗GPT에 수개월 이상 축적된 프로젝트 대화와 프롬프트 히스토리가 아까워 다른 AI 플랫폼으로 이동하기를 주저하는 사용자가 많았다. 이제는 챗GPT에서 내려받은 대화 내역 ZIP 파일을 제미나이 설정의 가져오기 메뉴에 올리기만 하면 과거 스레드가 제미나이 채팅 목록에 그대로 복원된다. 이와 함께 한국에서도 무료 요금제 사용자까지 제미나이 작업(Tasks) 기능을 이용할 수 있게 되어, 일회성 질답을 넘어 예약 실행이나 완결형 업무 처리를 맡기는 활용 폭이 넓어졌다. 또한 제미나이 macOS 데스크톱 앱에서는 모델 선택 드롭다운 옆에 '일상생활 지원', '심층 분석' 같은 구체적인 쓰임새 안내가 병기되어 모델 이름만 보고 고민하던 UX 불편을 줄였다. 모델 성능 경쟁이 상향 평준화되면서 데이터 이식성(portability)과 데스크톱 앱 사용성이 차세대 AI 서비스 점유율을 가르는 핵심 승부처로 부상하고 있다.",
+      "author_profile": "@prompt_what",
+      "publish_date": "2026-11-30T09:18:16.000Z",
+      "tags": [
+        "제미나이",
+        "챗GPT 이관",
+        "작업 기능",
+        "제품 업데이트"
+      ],
+      "url": "https://www.instagram.com/p/DgXEKbeo8SW/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 495,
+        "reposts": 0,
+        "replies": 167,
+        "views": 0,
+        "platform": "instagram"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_38454ea98a",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 80,
+      "headline": "Unprompted: AI 코딩 에이전트의 천편일률적 UI '슬롭'을 차단하는 웹 디자인 스킬·자동 린터",
+      "title_ko": "Unprompted: AI 코딩 에이전트의 천편일률적 UI '슬롭'을 차단하는 웹 디자인 스킬·자동 린터",
+      "summary_ko": "• **안티-슬롭 툴킷**: 오픈소스 프로젝트 mocasus/unprompted가 AI 코딩 에이전트가 반복 생성하는 네온 그라디언트·반짝이 배지·저대비 폼 등 전형적 UI 패턴을 억제하는 스킬과 규칙을 제공한다.\n• **검증 및 배포**: 6종의 WCAG 검증 디자인 아키타입과 레퍼런스 토큰을 지원하며, 19개 에이전트 환경을 자동 감지해 설치하고 외부 의존성 없이 기본 Node.js 오프라인 린터로 UI를 채점한다.\n• **프론트엔드 실무 가치**: 단순 노이즈 제거와 아트 디렉션 계층을 분리해 바이브 코딩으로 만든 웹 화면의 타이포그래피·모바일 레이아웃·접근성 품질을 자동화 파이프라인에서 일정 수준 이상으로 유지할 수 있다.",
+      "body_ko": "AI 코딩 에이전트로 웹 인터페이스를 생성할 때 발생하는 천편일률적인 시각 클리셰를 체계적으로 교정하는 오픈소스 툴킷 mocasus/unprompted가 Bluesky를 통해 공유됐다. 별도 가이드 없이 프론트엔드 코드를 맡기면 대부분의 코딩 에이전트가 인디고-핑크 네온 그라디언트, 블러 오브, 4각 스파클 아이콘, 똑같은 그림자 카드 3열, 잘리는 모바일 테이블 같은 통계적 평균값(이른바 AI 슬롭)으로 수렴하는 문제가 잦다. Unprompted는 슬롭 노이즈 필터링, 타이포그래피·표면 계층을 부여하는 아트 디렉션, 그리고 자동 UI 린터의 세 계층을 결합해 사람 디자이너가 지휘한 듯한 결과물을 유도한다. 커스텀 디자인 시스템이 없는 프로젝트라도 WCAG 접근성 검증을 거친 6가지 디자인 아키타입 중 하나를 선택해 단일 명령어로 레퍼런스 토큰과 규칙을 스캐폴딩할 수 있다. 설치기는 19개 코딩 에이전트 환경을 자동 탐지해 프로젝트 단위 또는 전역으로 7종 스킬 전체·일부를 배포하며, GitHub Actions와 MCP 레지스트리 연동도 지원한다. 모든 검증기가 별도 클라우드 API 호출 없이 기본 Node.js 환경에서 오프라인으로 동작하므로 CI 파이프라인에 프론트엔드 품질 게이트로 붙이기에 부담이 적다.",
+      "author_profile": "@todaystopainews.bsky.social",
+      "publish_date": "2026-11-30T16:45:26.905Z",
+      "tags": [
+        "프론트엔드",
+        "AI 슬롭 방지",
+        "디자인 스킬",
+        "코딩 에이전트"
+      ],
+      "url": "https://github.com/mocasus/unprompted",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 0,
+        "bluesky_url": "https://bsky.app/profile/todaystopainews.bsky.social/post/3n3k6ln5wee2s"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_d168b95c2e",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 79,
+      "headline": "Sandscale: AI 코딩 에이전트 실행마다 전용 Firecracker microVM 격리 환경 제공",
+      "title_ko": "Sandscale: AI 코딩 에이전트 실행마다 전용 Firecracker microVM 격리 환경 제공",
+      "summary_ko": "• **전용 마이크로VM 격리**: Sandscale은 AI 코딩 에이전트의 패키지 설치·빌드·테스트 실행을 개발자 노트북과 운영 환경에서 완전히 분리된 개별 Firecracker microVM에서 구동한다.\n• **엔터프라이즈 제어**: 샌드박스·워크스페이스·빌드 호스트·랩 호스트 라인업과 함께 정책 제어, 실행 승인, DLP, 시크릿 볼트, 감사 로그 기능을 통합 제공한다.\n• **비용 모델**: 일시 중지(paused) 시간에는 과금하지 않고 실제 깨어 있는 vCPU-시간 단위로만 청구해 간헐적 에이전트 실행 비용을 합리화했다.",
+      "body_ko": "자율 코딩 에이전트가 로컬 머신에서 임의의 셸 명령과 패키지 설치를 수행할 때 발생하는 보안·오염 리스크를 겨냥한 Firecracker microVM 기반 격리 플랫폼 Sandscale이 LaunchVibe에 공개됐다. Sandscale은 에이전트 실행 단위마다 독립된 전용 Firecracker microVM을 할당해 의존성 설치, 빌드, 테스트가 개발자 개인 노트북이나 운영 인프라에 영향을 주지 못하도록 차단한다. 단순 일회용 컨테이너를 넘어 샌드박스, 워크스페이스, 빌드 호스트, 랩 호스트 등 개발 수명주기에 맞춘 다양한 실행 환경을 지원한다. 특히 팀과 기업 환경 도입을 고려해 세분화된 정책 제어, 고위험 작업 승인 흐름, 데이터 유출 방지(DLP), 자격 증명 관리용 Vault, 전 과정 감사 로그를 기본 내장했다. 과금 구조는 실제 구동 중인 vCPU-시간(awake vCPU-hour) 기준으로 책정되며 일시 중지 상태에서는 비용이 발생하지 않아, 사람의 검토를 기다리며 유휴 상태가 잦은 에이전트 워크플로우에 유리하다. 무료 티어 외에 Pro(월 25달러), Team(멤버당 월 48달러), Enterprise 요금제로 나뉘어 개인 개발자부터 조직 보안 팀까지 단계적으로 채택할 수 있다.",
+      "author_profile": "@jjcooldev.bsky.social",
+      "publish_date": "2026-11-30T14:00:03.000Z",
+      "tags": [
+        "Firecracker",
+        "샌드박스",
+        "에이전트 보안",
+        "개발자 도구"
+      ],
+      "url": "https://www.launchvibe.app/launch/1739",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 3,
+        "reposts": 1,
+        "replies": 0,
+        "bluesky_url": "https://bsky.app/profile/jjcooldev.bsky.social/post/3n3jvdwcol62p"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_33fbc4afa1",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 78,
+      "headline": "클로드 코드 모바일 원격 제어 실전 2가지 경로: '/remote-control'과 디스코드 봇 채널",
+      "title_ko": "클로드 코드 모바일 원격 제어 실전 2가지 경로: '/remote-control'과 디스코드 봇 채널",
+      "summary_ko": "• **공식 원격 연결**: 기존 클로드 코드 대화창에 `/remote-control`을 입력한 뒤 QR 스캔이나 Claude 앱 Code 탭으로 연결하면 별도 설치 없이 모바일에서 세션을 이어갈 수 있다.\n• **디스코드 봇 우회**: Console API 키를 쓰는 사용자는 공식 디스코드 봇 플러그인과 `--channels` 옵션(리서치 프리뷰)을 붙여 페어링 잠금 후 DM으로 명령을 지시할 수 있다.\n• **운영 주의점**: 두 방식 모두 실제 코드 실행은 로컬 PC에서 이루어지므로 컴퓨터 절전 방지 설정이 필요하며, 권한 확인 단계에서 멈추면 스마트폰에서 승인해 작업을 재개한다.",
+      "body_ko": "개발자가 자리를 비운 상태에서도 스마트폰으로 로컬 PC의 클로드 코드(Claude Code) 세션을 이어서 제어하는 두 가지 실전 설정 경로가 Instagram 개발자 커뮤니티에 정리됐다. 첫 번째는 별도 프로그램 설치가 필요 없는 공식 원격 연결 방식으로, 진행 중인 대화창에 `/remote-control` 한 줄을 입력한 뒤 QR 코드를 스캔하거나 모바일 Claude 앱의 Code 탭에서 세션을 선택하면 즉시 연결된다. 다만 이 공식 경로는 Pro·Max·Ultra·Team·Enterprise 같은 Claude 구독 계정 전용이며 API 키 로그인 환경에서는 지원되지 않는다. API 키 기반으로 작업하는 개발자를 위한 두 번째 경로는 공식 디스코드 봇 플러그인을 연동해 `--channels` 플래그로 기동한 뒤 DM으로 작업을 지시하는 방식이다. 리서치 프리뷰로 제공되는 디스코드 채널 방식은 Console API 키에서도 동작하며, 보안을 위해 최초 짝 코드(페어링)를 맺은 직후 채널 접근을 잠가 두는 것이 필수다. 두 방법 모두 실제 코드 수정과 명령 실행은 내 컴퓨터에서 돌아가므로 절전 모드를 꺼 두어야 하며, 파일 수정이나 명령 실행 권한 확인 프롬프트에서 작업이 멈췄을 때 폰에서 승인 응답만 보내면 중단 없이 개발을 이어갈 수 있다.",
+      "author_profile": "@vibe.trender",
+      "publish_date": "2026-11-30T02:45:26.000Z",
+      "tags": [
+        "클로드 코드",
+        "원격 제어",
+        "디스코드 봇",
+        "개발 워크플로우"
+      ],
+      "url": "https://www.instagram.com/p/DgWXJRHEus4/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 9,
+        "reposts": 0,
+        "replies": 14,
+        "views": 0,
+        "platform": "instagram"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_e8e90b3da3",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "practice",
+      "signal_name": "AI 활용 사례·워크플로우 팁",
+      "importance": 76,
+      "headline": "20분 만에 끝내는 새 노트북 AI 개발 환경 스타터 키트 8종(Claude Code·Codex·Antigravity 조합)",
+      "title_ko": "20분 만에 끝내는 새 노트북 AI 개발 환경 스타터 키트 8종(Claude Code·Codex·Antigravity 조합)",
+      "summary_ko": "• **AI 네이티브 셋업**: 한 보안 연구원이 새 macOS 머신에 가장 먼저 설치하는 8가지 필수 도구 목록을 공개해 몇 시간 만에 북마크 2,000건을 넘기며 화제를 모았다.\n• **핵심 도구 조합**: 터미널(Rex/Ghostty)·런처(Raycast)·음성 입력(Wispr Flow)·네트워크(Tailscale) 기반 위에 Claude Code·Codex·Antigravity 멀티 에이전트 스택과 LifeOS를 결합했다.\n• **워크플로우 변화**: 단일 IDE 세팅 중심이던 과거 개발 환경 구축이 음성 지시·멀티 코딩 에이전트·개인 컨텍스트 시스템 중심으로 재편되는 최신 실무 트렌드를 보여준다.",
+      "body_ko": "새 노트북을 개봉한 뒤 단 20분 만에 AI 에이전트가 자신의 작업 방식을 이해하는 개발 환경으로 탈바꿈시키는 8가지 스타터 키트 구성이 X에서 빠르게 확산됐다. 한 보안 연구원이 공유한 이 초기 설치 목록은 몇 시간 만에 2,000건 이상의 북마크를 기록하며 현대 개발자의 표준 장비 구성을 압축적으로 보여준다. 코딩 핵심 축에는 단일 도구에 의존하지 않고 Claude Code, Codex, Antigravity 세 가지 에이전트 환경을 함께 배치해 작업 성격에 따라 병행 활용하는 멀티 에이전트 패턴이 자리 잡았다. 입력과 생산성 계층에는 Ghostty 대체 터미널로 언급된 Rex, 키보드 입력 부담을 줄이는 음성 받아쓰기 도구 Wispr Flow, 통합 런처 Raycast, 이메일 클라이언트 Superhuman이 포함됐다. 여기에 개인 지식과 컨텍스트를 축적하는 LifeOS와 기기 간 안전한 사설망을 묶어주는 Tailscale, 다수의 커스텀 macOS 유틸리티를 더해 새 기기에서도 일관된 작업 맥락을 즉시 복원한다. 과거 패키지 매니저와 에디터 플러그인 설정에 집중하던 머신 온보딩이 이제는 음성 인터페이스·개인 메모리·복수 AI 코딩 에이전트 오케스트레이션 중심으로 이동했음을 잘 보여주는 사례다.",
+      "author_profile": "@godofprompt",
+      "publish_date": "2026-11-30T21:00:09.623Z",
+      "tags": [
+        "개발 환경",
+        "Claude Code",
+        "Antigravity",
+        "워크플로우"
+      ],
+      "url": "https://x.com/godofprompt/status/2127508002429383148",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 3,
+        "views": 378,
+        "platform": "x",
+        "account": "godofprompt"
+      },
+      "curated_by": "ldk-hub"
+    }
+  ]
+}

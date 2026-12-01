@@ -1,0 +1,439 @@
+{
+  "date": "2026-12-01",
+  "generatedAt": "2026-12-01T00:09:42.259Z",
+  "count": 18,
+  "items": [
+    {
+      "id": "x:2127538548119339339",
+      "platform": "x",
+      "author": "@anthropicai",
+      "url": "https://x.com/anthropicai/status/2127538548119339339",
+      "text": "Today, we released a set of theoretical papers on lattice cryptography—a method of protecting data with extremely complex encryption, using math problems thought to be unsolvable even by quantum computers. This is part of our ongoing work on evaluating our models and on making",
+      "thumbnail": "",
+      "publishedAt": "2026-11-30T23:01:32.283000+00:00",
+      "metrics": {
+        "likes": 7915,
+        "reposts": 2247,
+        "replies": 606,
+        "views": 516545
+      },
+      "relevance": 92,
+      "title_ko": "앤트로픽, 양자내성 격자 암호 이론 논문 공개",
+      "summary_ko": "앤트로픽이 양자컴퓨터도 풀기 어렵다고 여겨온 격자 암호의 안전성을 다룬 이론 논문 묶음을 공식 공개했다. 자사 프론티어 모델의 고난도 수학·보안 역량을 평가하는 지속 연구의 일환으로 발표됐다.",
+      "tags": [
+        "앤트로픽",
+        "격자암호",
+        "양자내성암호"
+      ],
+      "score": 89
+    },
+    {
+      "id": "x:2127487260300079139",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2127487260300079139",
+      "text": "You can now run the Claude Security plugin for Claude Code as a GitHub Action. It reviews your pull requests for vulnerabilities, suggests fixes you can commit, and can block the merge.\n\nYou can also triage scanner findings, reduce your attack surface, and watch scans live.",
+      "thumbnail": "https://pbs.twimg.com/media/HYZaE2XbIAAggSG?format=jpg&name=large",
+      "publishedAt": "2026-11-30T19:37:44.314000+00:00",
+      "metrics": {
+        "likes": 4214,
+        "reposts": 362,
+        "replies": 149,
+        "views": 271325
+      },
+      "relevance": 95,
+      "title_ko": "클로드 시큐리티, GitHub Action으로 PR 보안 자동화",
+      "summary_ko": "Claude Code용 Claude Security 플러그인을 이제 GitHub Action으로 CI 파이프라인에 바로 연결할 수 있다. 풀 리퀘스트의 취약점을 자동 리뷰해 커밋 가능한 패치를 제안하고 위험 변경의 머지를 차단한다.",
+      "tags": [
+        "클로드코드",
+        "GitHub Action",
+        "보안자동화"
+      ],
+      "score": 87
+    },
+    {
+      "id": "x:2127474840118702200",
+      "platform": "x",
+      "author": "@openai",
+      "url": "https://x.com/openai/status/2127474840118702200",
+      "text": "People must remain in control of the future.\n\nWe believe AI should expand human potential, not diminish human agency. That belief is both the reason to keep building smarter AI and the reason to place limits on superintelligence.\n\nWe propose two principles to help chart that path:",
+      "thumbnail": "",
+      "publishedAt": "2026-11-30T18:48:23.112000+00:00",
+      "metrics": {
+        "likes": 3312,
+        "reposts": 630,
+        "replies": 663,
+        "views": 657594
+      },
+      "relevance": 88,
+      "title_ko": "오픈AI, 인간 통제권 보장 위한 초지능 제한 원칙 제안",
+      "summary_ko": "오픈AI가 AI는 인간의 주도권을 약화시키는 것이 아니라 잠재력을 확장해야 한다며 초지능 개발에 상한을 두는 2대 원칙을 공개했다. 안전성 검증과 인류 통제권 유지를 전제로 발전 속도를 설계하자는 입장이다.",
+      "tags": [
+        "오픈AI",
+        "AI안전",
+        "초지능"
+      ],
+      "score": 83
+    },
+    {
+      "id": "x:2127508383783903626",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2127508383783903626",
+      "text": "We've just expanded the Claude Code Projects public beta to Team and Enterprise.\n\nTo get started, an Owner needs to turn it on for your organization. You can find it in Organization settings > Projects and turn on Project coordinator, or go to Today we're rolling out Projects in Claude Code on desktop and web.\n\nA project is one conversation with Claude. It splits the work into threads itself, runs them as parallel cloud sessions, passes context between them, and keeps going when you leave.\n\nIn beta for select users.",
+      "thumbnail": "",
+      "publishedAt": "2026-11-30T21:01:40.545000+00:00",
+      "metrics": {
+        "likes": 1591,
+        "reposts": 119,
+        "replies": 93,
+        "views": 182466
+      },
+      "relevance": 94,
+      "title_ko": "Claude Code Projects, 팀·엔터프라이즈 베타 확대",
+      "summary_ko": "데스크톱과 웹의 Claude Code Projects 공개 베타가 Team 및 Enterprise 요금제로 확대됐다. 하나의 대화를 클로드가 스스로 여러 스레드로 분할해 병렬 클라우드 세션으로 실행하고 문맥을 자동 전달한다.",
+      "tags": [
+        "클로드코드",
+        "병렬세션",
+        "개발생산성"
+      ],
+      "score": 83
+    },
+    {
+      "id": "instagram:DgXGO8JmlMv",
+      "platform": "instagram",
+      "author": "@ai_freaks.kr",
+      "url": "https://www.instagram.com/p/DgXGO8JmlMv/",
+      "text": "“7점짜리 AI 디자인 초안, 10점으로 만들기” 🎨\n\n토스 디자인 시스템 ‘TDS’를 만들던 디자이너가 AI와 함께 3D 통장 그래픽을 만들었어요.\n\n그런데 AI 초안은 6~7점에서 멈췄고, 말로 설명해서는 더 나아지지 않았대요.\n\n그래서 AI에게 슬라이더 같은 조절 도구를 만들게 하고, 레퍼런스 이미지와 캡처 위에 직접 표시하며 마지막 3점을 채웠어요.\n\n이 과정에서 팁 세 가지를 얻었다고 해요.\n\n익숙한 도구 밖으로 나가보기\n- 3D, 코드, 인터랙션처럼 낯선 영역도 일단 시도해보세요. 좋은 결과보다 빠른 탐색이 먼저예요.\n\nAI 결과물은 정답이 아닌 출발점으로 보기\n- 어색한 부분은 직접 판단하고, 때론 처음으로 돌아가는 것도 방법이에요.\n\n말 대신 보여주기\n- 말��� 안 되는 디테일은 레퍼런스 위에 표시하거나, 슬라이더를 만들어 직접 조절했대요.\n\n📌 필요한 분들은 저장하고 내 작업에도 적용해보세요!\n\n👉🏻 AI 소식 놓치지 않으려면? @ai_freaks.kr",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/937444056_17916767202576368_5976866731060172645_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTcyNjA1MzE2ODUxMTczMA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuNzIwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=8Inh-53NhzQQ7kNvwErN_c1&_nc_oc=Adp69gEr1ZfoSTD37aI_awH1_lNBYXsz-EmL3nX3yJfwz6kyl-nfMQZUuea61gXNThI&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=hSMmxx4Bsk5Qblt1m6hUuA&_nc_ss=7a3a8&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQW6RusE0F-MGDcKs-6GBoauSiuvfmIb-CEaUicQwrpzzw&oe=6B13C86A",
+      "publishedAt": "2026-11-30T09:36:21.000Z",
+      "metrics": {
+        "likes": 1495,
+        "reposts": 0,
+        "replies": 68,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "토스 디자이너의 AI 초안 7점→10점 완성 팁 3선",
+      "summary_ko": "토스 TDS 디자이너가 3D 그래픽 작업에서 말로만 수정하던 한계를 깨고 AI로 전용 조절 슬라이더를 직접 만들어 디테일을 끌어올린 경험을 공유했다. AI 결과물을 완성본이 아닌 출발점으로 보고 캡처 표시·시각 도구로 피드백하는 실전 워크플로우를 제안한다.",
+      "tags": [
+        "AI디자인",
+        "워크플로우",
+        "실무팁"
+      ],
+      "score": 81
+    },
+    {
+      "id": "x:2127411837423751468",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2127411837423751468",
+      "text": "Super interesting paper from Meta and colleagues on RSI.\n\nMemory is one of the hardest open problems for AI agents. Can an agent improve how it learns to manage its own memory?\n\nThis work introduces MemRSI, a framework in which a memory manager and the harness that trains it",
+      "thumbnail": "https://pbs.twimg.com/media/HYYVyoma4AA2M8F?format=jpg&name=large",
+      "publishedAt": "2026-11-30T14:38:02.099000+00:00",
+      "metrics": {
+        "likes": 187,
+        "reposts": 127,
+        "replies": 118,
+        "views": 12117
+      },
+      "relevance": 91,
+      "title_ko": "메타 등 MemRSI: 에이전트 메모리 관리 자가개선",
+      "summary_ko": "메타와 공동 연구진이 AI 에이전트의 핵심 난제인 메모리 관리를 스스로 개선하는 MemRSI 프레임워크를 소개했다. 메모리 관리자와 이를 훈련하는 하네스가 함께 발전하는 재귀적 자기개선 구조를 탐구한다.",
+      "tags": [
+        "MemRSI",
+        "에이전트메모리",
+        "자가개선"
+      ],
+      "score": 78
+    },
+    {
+      "id": "instagram:DgXEKbeo8SW",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/p/DgXEKbeo8SW/",
+      "text": "챗GPT에 쌓인 대화가 아까워서 갈아타기를 미뤄 왔다면 📦\n\n제미나이 설정의 가져오기 메뉴에 챗GPT에서 내려받은 ZIP 파일을 올리면\n지난 대화가 제미나이 채팅 목록에 그대로 들어오고,\n한국에서도 무료로 열린 작업 기능으로 일을 끝까지 맡길 수 있어요.\n\n제미나이 맥 앱을 직접 열어 보면\n모델 메뉴에 일상생활 지원·심층 분석 같은 쓰임새가 이름 옆에 적혀 있어서\n무엇을 골라야 할지 헤맬 일이 줄었습니다.\n\n기록 내려받는 메뉴 위치부터 무료로 되는 기능, 바로 맡겨 볼 태스크 문장까지\n댓글에 ’제미나이‘ 남겨주시면 보내드릴게요!\n\nIf you have been putting off the switch because of everything saved in ChatGPT 📦\n\nUpload the ZIP file you exported from ChatGPT to the import menu in Gemini settings\nand your past chats show up right in your Gemini chat list,\nand with the Tasks feature, now free in Korea too, Gemini can finish whole jobs for you.\n\nWhen the editor opened the Gemini Mac app,\nthe model menu listed what each one is for, like everyday help and deep analysis,\nso picking the right one got a lot easier.\n\nFrom where to find the export menu to what works on a free account and task prompts to try today,\ncomment ’제미나이‘ and we will send you the full guide!\n\nEdit: @prompt_what\nSource: Gemini Help Center, Gemini release notes",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/936868620_18136726673483014_2668709959717915713_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTcxNzA1MDY5MDkwNTAzMQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuNzIwLnNkci52aWRlb191c2VyX3NlbGVjdGVkX3RodW1ibmFpbC5DMyJ9&_nc_ohc=vSxZPC_sYPoQ7kNvwFLezWO&_nc_oc=AdoqSIdbKkYZwDPLHa0qhJu43-Ub582tEt0uvVKyWnZDn_ibbcIrwVSWg_diuFGEHow&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=SReWASKKQs3LCtnM-3IOrg&_nc_ss=7a3a8&_nc_ct=RQosPBUIFQ4lBAAAAA&oh=00_AQVXyl5G_OIVALNfbBFoSliWgbYH44T_8CfYPgGd3t98Yw&oe=6B13FA96",
+      "publishedAt": "2026-11-30T09:18:16.000Z",
+      "metrics": {
+        "likes": 496,
+        "reposts": 0,
+        "replies": 167,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "제미나이, 챗GPT 대화 ZIP 이관·한국 무료 작업 개방",
+      "summary_ko": "챗GPT에서 내보낸 대화 ZIP 파일을 제미나이 설정 가져오기 메뉴에 올리면 기존 채팅 내역을 그대로 이어 쓸 수 있다. 한국 무료 사용자에게도 작업(Tasks) 기능이 열렸으며 맥 앱 모델 메뉴에 용도별 설명이 추가돼 선택 편의성이 높아졌다.",
+      "tags": [
+        "제미나이",
+        "챗GPT이관",
+        "무료기능"
+      ],
+      "score": 77
+    },
+    {
+      "id": "threads:DgYe3EeDyoM",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgYe3EeDyoM",
+      "text": "3/ 외부 평가기관이 잰 숫자도 비슷하게 올라갑니다.\nMETR은 11월에 소프트웨어 과제를 절반의 확률로 끝내는 시간이 2024년 중반부터 3.6개월마다 두 배가 됐다고 보고했는데요.\n2019년부터 2025년까지는 약 7개월이었습니다.\nMETR은 지금 가장 강한 모델이 사람 전문가 기준 일주일짜리 과제를 해낸다고 봤고요.\n실제 프리랜서 일감을 맡기는 Remote Labor Index에서는 1월 4%였던 최고 점수가 11월 41%가 됐고, 같은 해 초 전문가 설문의 예상치는 18%였습니다.\n지금 이 지표는 최근 1년 동안 3.3개월마다 두 배로 올랐습니다.\n🚨 속보) 앤트로픽이 Claude Fable 5.2, Claude Mythos 5.2 출시했습니다.",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.71878-15/892810620_2264820720757849_5490194631233467143_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDAyNjc5MDMwMzc0MzM4NTI4Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=tuaeW2bs5BcQ7kNvwE9ZBbd&_nc_oc=Adrf9WJfW5nCbCWNT8z3nTvM_XUfBK0aMxsmeXOPK5POF07K_OubtoieN_PBLVIlt80&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=1UbTDiNQqPIQ39f3FbJdCQ&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQWq2ljOtNiFqfDkyEQ5oVpXbv6jl5F_ZHfJI8gBEGDgng&oe=6B13CFDF",
+      "publishedAt": "2026-11-30T22:30:45.000Z",
+      "metrics": {
+        "likes": 351,
+        "reposts": 46,
+        "replies": 43,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "METR 3.6개월 배가·원격 업무 지표 41% 급등",
+      "summary_ko": "METR 분석에서 AI의 소프트웨어 과제 수행 시간 배가 주기가 3.6개월로 단축돼 인간 전문가 1주일 수준 과제에 도달했다. 실제 프리랜서 업무 지표인 Remote Labor Index 최고점도 1월 4%에서 11월 41%로 연초 전망치(18%)를 크게 웃돌았다.",
+      "tags": [
+        "METR",
+        "벤치마크",
+        "AI역량가속"
+      ],
+      "score": 76
+    },
+    {
+      "id": "instagram:DgXTcgYkcL6",
+      "platform": "instagram",
+      "author": "@every._ai",
+      "url": "https://www.instagram.com/p/DgXTcgYkcL6/",
+      "text": "힉스필드가 너무 비싸다면? 무료 영상 AI 800개\n\n영상 AI를 하나씩 써 보고 싶은데\n사이트마다 따로 구독하긴 부담돼요\n여러 곳에 가입하고 결제하다 보면\n정작 영상 만들기도 전에 지쳐요\n\n깃허브에서 3.7만 명이 별을 누른\nMIT 무료 공개 앱\nOpen-Generative-AI를 활용해 보세요\n\n→ 영상 AI: Kling · Sora · Veo · Runway Gen-3 · Seedance 2.0\n→ 이미지 AI: Midjourney v7 · Flux · Ideogram v3\n→ 800개 넘게 한곳에서 써요\n\n영상 · 립싱크 · 시네마 · 마케팅 · AI 클리핑\n바이브 모션 · 워크플로 등\n스튜디오 14개를 작업에 맞춰 골라요\n\n1️⃣ 깃허브 Releases에서 맥 · 윈도우 · 리눅스용 앱을 받거나\n설치 없이 웹판에서 무료 계정으로 시작해요\n2️⃣ 화면 아래 모델 목록을 열어\n원하는 영상이나 이미지 모델을 골라요\n3️⃣ 만들고 싶은 장면을 글로 적고\nGenerate를 눌러 바로 만들어요\n\n✔️ 영상 만들 일 생길 때 꺼내 보게 '저장'\n✔️ 영상 AI 구독 고민하는 친구에게 '공유'\n✔️ AI 활용 치트키 계속 받고 싶다면 팔로우 @every._ai\n\n#무료영상AI #힉스필드 #AI영상제작 #에브리AI",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/939984781_18114563927239096_8197566306706629050_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTc4MzkwMzI4Mjg5NzIwMw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=9eL7pWqQJkEQ7kNvwFO6OuN&_nc_oc=Ado3ufeN3v4hujJfIBlyEMizgMi4Y4T9sGxBRbKyDiOMAzqwddIaIp73Ehvkcxo0fVU&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=debeUyHOlXwqj7nBOn4cJg&_nc_ss=7a32e&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQWBZIvhvfBotBjktevRTmn8_2XMyjGQ-LgS07N0WVu7mQ&oe=6B13C89F",
+      "publishedAt": "2026-11-30T11:31:57.000Z",
+      "metrics": {
+        "likes": 80,
+        "reposts": 0,
+        "replies": 347,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "오픈소스 Open-Generative-AI로 영상·이미지 800종 통합",
+      "summary_ko": "깃허브 3.7만 스타를 받은 MIT 라이선스 무료 앱 Open-Generative-AI로 Kling·Sora·Veo·Midjourney·Flux 등 800개 이상 모델을 한곳에서 쓰는 방법을 소개했다. 립싱크·시네마·클리핑 등 14개 전용 스튜디오를 데스크톱 앱이나 웹에서 바로 활용할 수 있다.",
+      "tags": [
+        "오픈소스",
+        "영상AI",
+        "생성형툴"
+      ],
+      "score": 75
+    },
+    {
+      "id": "instagram:DgXP95JkcoZ",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DgXP95JkcoZ/",
+      "text": "이번 달 개발자들이 제일 많이 고른 AI 도구, 궁금하지 않았나요? 🤔\n\n11월 깃허브 TOP10을 카드 14장으로 정리했어요(11/29 기준, 이번 달 받은 별 순). 1위는 한 달 만에 별 51,428개 — 그동안 받은 별의 62%가 이달에 들어왔어요.\n\n2장 10위 클로드 멤 — AI가 어제 한 일을 기억해 둠\n3장 9위 앤트로픽 스킬즈 — 앤트로픽이 직접 공개한 스킬 모음\n4장 8위 하이퍼프레임즈 — HTML로 짜면 MP4 영상(AI씬 릴스도 이걸로 렌더)\n5장 7위 딥튜터 — 내 책으로 퀴즈·공부 순서\n6장 6위 맥파이 — 여러 AI 구독을 한 풀로\n7장 5위 오픈 마우스봇 — 봇을 메신저 친구처럼\n8장 4위 홀마크 — AI 티 안 나는 페이지\n9장 3위 임페커블 — AI 티 잡는 규칙 62개\n10장 2위 시큐리티 오딧 스킬 — AI가 찾고 다른 AI가 다시 확인\n11장 1위 티쓰리 코드 — 코딩 AI들을 한 화면에, 허락은 휴대폰으로\n12장 신인 키리 — 가벼운 도커 대신\n13장 이달 TOP10 + 신인 전체 목록 — 저장해 두세요\n\n여러분은 이 중에 뭘 써 보고 싶으세요?\n\n⚠️ 알아 둘 것\n· 순위는 11/29 기준 GitHub 월간 트렌딩의 '이번 달 받은 별' 순이에요. 남의 계정을 추적하는 도구와 공격용 묶음 2개는 안전 기준으로 뺐어요.\n· 6위 맥파이: 여러 회사 구독을 다른 도구에서 쓰는 게 되는지는 각 회사 약관을 먼저 확인하세요. 기능 소개일 뿐 권하는 게 아니에요.\n· 2위 시큐리티 오딧 스킬은 내 코드를 점검하는 방어용 도구예요.\n· 1위 티쓰리 코드는 이미 로그인한 내 구독으로 돌아가요(README 기준).\n· 신인 키리는 11월 2일에 생긴 새 저장소예요.\n\n📋 복사용\n1위 github.com/pingdotgg/t3code\n2위 github.com/cloudflare/security-audit-skill\n3위 github.com/pbakaus/impeccable\n4위 github.com/Nutlope/hallmark\n5�� github.com/milind-soni/OpenMausBot\n6위 github.com/yetone/magpie\n7위 github.com/HKUDS/DeepTutor\n8위 github.com/heygen-com/hyperframes\n9위 github.com/anthropics/skills\n10위 github.com/thedotmack/claude-mem\n신인 github.com/libracoder/kiri\n\n📋 복사용\n1위 github.com/pingdotgg/t3code\n2위 github.com/cloudflare/security-audit-skill\n3위 github.com/pbakaus/impeccable\n4위 github.com/Nutlope/hallmark\n5위 github.com/milind-soni/OpenMausBot\n6위 github.com/yetone/magpie\n7위 github.com/HKUDS/DeepTutor\n8위 github.com/heygen-com/hyperframes\n9위 github.com/anthropics/skills\n10위 github.com/thedotmack/claude-mem\n신인 github.com/libracoder/kiri\n\n출처: github.com/trending(월간, 11/29 수집, 이번 달 받은 별 순) · 각 저장소 README·공식 누리집(직접 녹화) · 신인은 11월에 생긴 저장소 중 별 1위(11/29 기준).\n\n#AI #오픈소스 #깃허브 #개발자 #클로드 #AI씬",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/932632194_18121384814056710_1123987166582048056_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MDk1Mjk1NTE4ODM5NDQyOQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=sjZqekg7wXMQ7kNvwGF1eTE&_nc_oc=AdrKuiareQhF3ijM7ZXiHCuVtS206ZIeQpdjji6re6tzJfDn1NeNg9yOMeV5dmFYuRc&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=ynwyuT719m3bW1qQY9G_Pg&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQUpkjajH0kFWVMiIn8ZI0QoWgQt37UjvNbGzcd3KbLf8Q&oe=6B13DBF3",
+      "publishedAt": "2026-11-30T11:01:04.000Z",
+      "metrics": {
+        "likes": 46,
+        "reposts": 0,
+        "replies": 27,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "11월 깃허브 AI 오픈소스 도구 TOP 10 총정리",
+      "summary_ko": "11월 한 달간 깃허브에서 스타가 급증한 AI 개발 도구 TOP 10을 정리했다. 티쓰리 코드, 시큐리티 오딧 스킬, AI 티를 줄이는 임페커블·홀마크, 하이퍼프레임즈, 앤트로픽 스킬즈 등 실무 인기 리포지토리를 한눈에 비교할 수 있다.",
+      "tags": [
+        "깃허브트렌드",
+        "AI도구",
+        "오픈소스"
+      ],
+      "score": 70
+    },
+    {
+      "id": "x:2127433337983664370",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2127433337983664370",
+      "text": "AI can now WATCH a video and generate the SOUND for it. 🤯\n\nByteDance just dropped Seed Audio 1.5.\n\nGive it your video and it generates the dialogue and sound effects to match what's on screen.\n\nThen it splits voices and sound effects into separate tracks, so you can swap one Introducing video reference generation with Seed Audio 1.5\n\nGive it video and audio references to create dialogue, sound effects, and music that match your visuals.\nSound is no longer a post-edit patch — it's part of the creation workflow.",
+      "thumbnail": "",
+      "publishedAt": "2026-11-30T16:03:28.232000+00:00",
+      "metrics": {
+        "likes": 43,
+        "reposts": 4,
+        "replies": 25,
+        "views": 16043
+      },
+      "relevance": 89,
+      "title_ko": "바이트댄스 Seed Audio 1.5, 영상 기반 사운드 생성",
+      "summary_ko": "바이트댄스가 영상과 오디오 레퍼런스를 받아 장면에 맞는 대사·효과음·음악을 동시에 만드는 Seed Audio 1.5를 출시했다. 인물 음성과 효과음을 개별 트랙으로 분리 출력해 후편집에서 원하는 소리만 손쉽게 교체할 수 있다.",
+      "tags": [
+        "Seed Audio",
+        "오디오AI",
+        "바이트댄스"
+      ],
+      "score": 70
+    },
+    {
+      "id": "instagram:DgWlHRXEuxF",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/DgWlHRXEuxF/",
+      "text": "수상 소감도, 앙코르 무대도 없는 1위였어요 🎤\n\n지난 29일 SBS 인기가요 1위는 ‘꿈꾸던 어른이 되었나요?’였어요. 음악 생성 AI 수노로 멜로디와 보컬을 만든 프로젝트 ‘머무르’의 곡이죠. 기획과 작사는 프로듀싱팀 글로리웨이브가 맡았고요.\n\n음반·SNS·실시간 투표는 0점이었지만, 음원 점수 4,883점으로 아일릿·투모로우바이투게더를 제쳤습니다. 숏폼에서 입소문이 나면서 멜론 톱100 1위까지 오른 곡이거든요.\n\n”좋은 노래면 그만“이라는 반응과 ”실제 가수와 같은 기준으로 세는 게 맞나“라는 반응이 엇갈리고 있죠.\n\n여러분은 AI 노래의 음악방송 1위, 어떻게 보시나요?\n\nEditor ・ kiki\nContent curated by @ai.trend.kr\n\n-\n\nA No. 1 win with no acceptance speech and no encore stage. 🎤\n\nOn November 29, the top spot on SBS Inkigayo went to ”Have I Become the Adult I Dreamed Of?“ It‘s a song by MEOMURU, a project that used the music AI Suno to create its melody and vocals. Producing team Glorywave handled the concept and lyrics.\n\nIt scored zero for album sales, social media, and live voting, but 4,883 points from digital streaming pushed it past ILLIT and TOMORROW X TOGETHER. The song spread by word of mouth on short-form video and even hit No. 1 on Melon’s Top 100.\n\nReactions are split. Some say a good song is all that matters, while others ask whether it‘s fair to rank AI songs by the same standard as real singers.\n\nWhat do you think about an AI song winning a music show?\n\nEditor ・ kiki\nContent curated by @ai.trend.kr",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/936822651_17917094568473538_1865300498018897771_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTU4MDc3MzAwMTE2MDY2Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=RR-K_FClIsUQ7kNvwGzyyjj&_nc_oc=AdqsmcWYhuX0Wg5QsLBIIt3kU5tkcvDUpYfQi0YuN5vLMFQCvILPfy-Onfa5k3IyJk0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=5MaXiizgSHGIzQIFRGRYhA&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQWtU7g7uW_jcmZmLkxeaFnXY7awu7GW90eeHXKQqqAj7A&oe=6B13E702",
+      "publishedAt": "2026-11-30T04:46:56.000Z",
+      "metrics": {
+        "likes": 287,
+        "reposts": 0,
+        "replies": 72,
+        "views": 0
+      },
+      "relevance": 80,
+      "title_ko": "수노 AI 작곡·보컬 프로젝트, SBS 인기가요 1위 논쟁",
+      "summary_ko": "음악 생성 AI 수노로 멜로디와 보컬을 제작한 프로젝트 머무르의 곡이 음원 점수만으로 SBS 인기가요 1위와 멜론 톱100 정상에 올랐다. 음반·투표 0점에도 숏폼 입소문으로 1위를 차지하면서 AI 음원의 음악방송 집계 기준을 두고 찬반 논쟁이 확산 중이다.",
+      "tags": [
+        "Suno",
+        "AI음악",
+        "콘텐츠트렌드"
+      ],
+      "score": 69
+    },
+    {
+      "id": "x:2127500300059824341",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2127500300059824341",
+      "text": "If you are looking to understand how you can better scale with agent swarms, I think this is a great paper on the topic. \n\nIt argues that test-time compute scales better with parallel agents, which, imo, is still largely underexplored.\n\nThere is also a lot of debate about whether",
+      "thumbnail": "https://pbs.twimg.com/media/HYZkrNUXkAAnGwC?format=jpg&name=large",
+      "publishedAt": "2026-11-30T20:29:33.235000+00:00",
+      "metrics": {
+        "likes": 61,
+        "reposts": 8,
+        "replies": 22,
+        "views": 6966
+      },
+      "relevance": 87,
+      "title_ko": "병렬 에이전트 스웜으로 테스트타임 컴퓨트 확장",
+      "summary_ko": "단일 모델 추론 길이를 늘리는 것보다 병렬 에이전트 스웜을 활용할 때 테스트 타임 컴퓨트 확장 효율이 더 높다는 분석 논문이 공유됐다. 멀티 에이전트 협업 구조가 아직 충분히 탐구되지 않은 성능 레버리지임을 짚었다.",
+      "tags": [
+        "에이전트스웜",
+        "테스트타임컴퓨트",
+        "멀티에이전트"
+      ],
+      "score": 69
+    },
+    {
+      "id": "threads:DgYe1AFD3VX",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgYe1AFD3VX",
+      "text": "당신이 지금 쓰는 AI는 업계에서 가장 강한 모델이 아닙니다.\n가장 강한 것들은 회사 안에서 몇 달째 일하고 있습니다.\n영국 AI보안연구소 디렉터 두 명이 11월 29일 총리에게 보낸 공문에서, 정부와 대중이 아는 최전선과 실제 최전선의 거리가 더 벌어질 것이라고 적었는데요.\n앤트로픽 사내 플랫폼에서는 상시 약 3만 개의 에이전트가 일하고, 자동 감시가 걸러 낸 10만 건 가운데 사람이 직접 보는 것은 약 50건입니다.\nAI가 AI를 만드는 속도와 그것을 지켜보는 능력의 간격을 영국 정부에 보고한 공문을 정리했습니다 🧵",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/937932130_17999290593112832_2225880249493369534_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MjExNjI0OTE3NzUxOTQ0Nw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuMjE1MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=exG5zhspX6UQ7kNvwEk6AWF&_nc_oc=AdoQAB2dRsTCel-5TGTx2tDiWm-ah5Dg62W3WayuEuSGSXnnEvOXksGV8rllAMJXvhE&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=1UbTDiNQqPIQ39f3FbJdCQ&_nc_ss=7a30f&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQVcdWfrIR8CfR9VEPltOrVecC9_jb7WS6Q-G_VobZ061g&oe=6B13FB75",
+      "publishedAt": "2026-11-30T22:30:28.000Z",
+      "metrics": {
+        "likes": 27,
+        "reposts": 0,
+        "replies": 16,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "영국 AISI 경고: 사내 3만 에이전트와 비공개 격차",
+      "summary_ko": "영국 AI보안연구소 디렉터진이 총리 공문에서 대중 공개 모델과 연구소 내부 최강 모델 간 격차 확대를 경고했다. 앤트로픽 사내 플랫폼에서 상시 3만 에이전트가 돌고 자동 감시 10만 건 중 사람 검토는 50건에 불과한 현실을 짚었다.",
+      "tags": [
+        "영국AISI",
+        "AI보안",
+        "에이전트운영"
+      ],
+      "score": 67
+    },
+    {
+      "id": "instagram:DgXW9d7xbHP",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/reel/DgXW9d7xbHP/",
+      "text": "인기 키즈 영상 스크립트, 클로드에 붙여 넣으면 애니가 됩니다 🚌\n\nPollo AI(@pollo.ai_official @pollo.ai_kr) MCP를 클로드에 붙이면\n유튜브 키즈 인기 영상의 스크립트 한 장으로 기획과 캐릭터 그림,\n30초 세로 애니까지 같은 채팅창에서 이어져요.\n\nWheels on the Bus 스크립트로 해 보니\n버스와 아이들, 운전석 할머니가 장면이 바뀌어도 같은 얼굴로 나왔고\n원작 그림은 가져오지 않아서 노래 흐름만 빌린 새 애니가 됐습니다.\n\n노래 한 곡으로 캐릭터와 장면을 새로 짜 볼 수 있어서\n키즈 채널에 올릴 애니를 기획할 때 첫 초안으로 활용하기 좋아요.\n\nMCP 연결 순서부터 그대로 붙여 넣는 요청 문장까지\n댓글에 '폴로' 남겨주시면 DM으로 전부 보내드릴게요!\n\nPaste a popular kids video script into Claude and it turns into an anime 🚌\n\nOnce Pollo AI (@pollo.ai_official @pollo.ai_kr) MCP is connected to Claude,\none script from a top YouTube Kids video sorted by popularity\ncarries planning, character art and a 30-second vertical anime in the same chat.\n\nI tried it with the Wheels on the Bus script,\nand the bus, the kids and the grandma driver kept the same faces across scenes,\nwhile only the song's flow was borrowed for a brand-new anime.\n\nSince one song is enough to sketch new characters and scenes,\nit works well as a first draft when you plan anime for a kids channel.\n\nFrom the MCP setup steps to the request you can paste as is,\ncomment '폴로' below and I'll send it all!\n\nEdit: @prompt_what\nTool: Claude, Pollo AI\n\nPollo AI 시작하기 👉 https://cutt.ly/QyFDmZy9\n\n#광고 #협찬 #POLLOAI #PolloMCP #폴로AI #유튜브키즈 #AI애니메이션 #클로드",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/934051433_18136741268483014_3717520510466995291_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTgwMDE3MTY0MDk1OTQzOTE4MTM2NzQxMjY1NDgzMDE0.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRzLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMifQ%3D%3D&_nc_ohc=PunGdoFXfdEQ7kNvwEMb2r0&_nc_oc=AdqQxQKn3WP-BBGuhUsocqyJr6Ckg9fUg8NArEztqlAo7UDthZshS3Py3Ar2TZAJb78&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=SReWASKKQs3LCtnM-3IOrg&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQWLluZ1zjOYrcT9P1-uFmB1Ro5C7x80XreM0vykms7cog&oe=6B13F213",
+      "publishedAt": "2026-11-30T12:00:00.000Z",
+      "metrics": {
+        "likes": 36,
+        "reposts": 0,
+        "replies": 26,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "클로드+Pollo AI MCP로 스크립트→30초 애니 자동화",
+      "summary_ko": "Pollo AI MCP를 클로드에 연동해 유튜브 키즈 영상 스크립트 한 장으로 기획, 일관된 캐릭터 이미지, 30초 세로 애니메이션까지 단일 채팅창에서 제작한 사례를 공유했다. 원작 이미지를 복제하지 않고 노래 흐름만 재해석해 키즈 채널 초안 제작 속도를 높인다.",
+      "tags": [
+        "MCP",
+        "클로드",
+        "AI애니메이션"
+      ],
+      "score": 67
+    },
+    {
+      "id": "instagram:DgWXJRHEus4",
+      "platform": "instagram",
+      "author": "@vibe.trender",
+      "url": "https://www.instagram.com/p/DgWXJRHEus4/",
+      "text": "쓰던 클로드코드를 폰에서 이어 쓰는 길은 두 가지예요.\n댓글에 「원격」 이라고 남기면 두 길의 연결 순서를 담은 PDF 12쪽을 DM 으로 보내 드려요. 팔로우해야 DM이 갑니다.\n\n① 원격 연결\n쓰던 대화창에 /remote-control 한 줄, 그다음 QR 을 찍거나 Claude 앱 「Code」 탭에서 고르면 돼요. 설치할 것이 없어요.\nClaude 구독 계정(Pro · Max · Ultra · Team · Enterprise)이어야 하고, API 키 로그인은 안 돼요.\n\n② 디스코드 봇\n봇을 만들어 공식 플러그인으로 한 번 붙이고, --channels 로 켠 뒤 DM 으로 시켜요. 짝 코드를 맺으면 바로 잠가 두기.\n리서치 프리뷰라 공식 플러그인 안내 2026-11-30 기준이에요. 이쪽은 Console API 키로도 돼요.\n\n공통\n둘 다 실행은 내 컴퓨터예요. 컴퓨터는 켜 두고 잠들지 않게, 뚜껑은 열어 두세요. 닫은 채로 되는지는 확인하지 않았어요.\n권한 확인에서 멈추면 폰에서 답하면 이어서 돌아요.\n\n#클로드코드 #폰으로클로드코드 #원격연결 #디스코드봇 #바이브코딩 #카드뉴스",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/938271172_18105733757414285_2064395062343511021_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTUxODk5OTg1MDMzMjA5NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=tzwmsMpptfMQ7kNvwHpxGK_&_nc_oc=Adqf517iz_paT7lfdR_jzJpNczBhR3dxbNaRg3rxg3uMdm2AyTFXDaevjAd4OYnIFRA&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=M8TUULMORXKCnmtrZZhrsw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQXwPto7GMoDOwfylrqZ_AJ-G1ZqA5aXwTg6H7NZIEP38A&oe=6B13D009",
+      "publishedAt": "2026-11-30T02:45:26.000Z",
+      "metrics": {
+        "likes": 9,
+        "reposts": 0,
+        "replies": 14,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "클로드 코드 모바일 원격 제어 실전 2가지 경로",
+      "summary_ko": "로컬 PC에서 실행 중인 클로드 코드를 스마트폰으로 이어서 다루는 두 가지 설정법(/remote-control 공식 연결과 Console API 키 지원 디스코드 봇 --channels)을 비교 정리했다. 컴퓨터 절전 해제 상태에서 폰으로 권한 승인을 처리해 외출 중에도 코딩 세션을 유지할 수 있다.",
+      "tags": [
+        "클로드코드",
+        "원격제어",
+        "디스코드봇"
+      ],
+      "score": 67
+    },
+    {
+      "id": "x:2127463815587492328",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2127463815587492328",
+      "text": "I like this direction as it focuses heavily on reliability and monitoring. \n\nAs coding agents use more developer tools, teams need to know where they get stuck. says agents failed in 44% of 71,746 runs. It helps teams find those failures and get specific fixes. Your next user isn't human.\n\nWe ran coding agents on developer tools 71,746 times. They failed 44% of the time.\n\nToday we're launching : see where agents fail on your product, and get the exact fix.",
+      "thumbnail": "",
+      "publishedAt": "2026-11-30T18:04:34.659000+00:00",
+      "metrics": {
+        "likes": 21,
+        "reposts": 5,
+        "replies": 12,
+        "views": 4466
+      },
+      "relevance": 88,
+      "title_ko": "코딩 에이전트 7만 회 테스트서 44% 실패 원인 추적",
+      "summary_ko": "개발자 도구에 코딩 에이전트를 71,746회 투입한 실험에서 44%가 실패했다는 실측과 함께 에이전트 실패 지점을 관측하는 도구가 소개됐다. 다음 소프트웨어 사용자는 인간이 아닌 에이전트인 만큼 도구 측 실패 모니터링과 수정이 중요해졌다.",
+      "tags": [
+        "코딩에이전트",
+        "신뢰성",
+        "에이전트모니터링"
+      ],
+      "score": 67
+    },
+    {
+      "id": "threads:DgYe2Ugj6UE",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgYe2Ugj6UE",
+      "text": "2/ 속도부터 숫자로 나옵니다.\nAISI는 2025년 11월에 AI가 혼자 해내는 사이버 과제의 길이가 8개월마다 두 배가 된다고 추정했는데, 2월에는 그 수치가 5개월 아래로 내려갔고 이후 나온 모델들은 그 빨라진 추세마저 넘어섰습니다.\n5월에 공개한 블로그를 보면 2월 추정치는 4.7개월이었고, 여기서 다룬 Mythos Preview와 GPT-5.5가 두 추세선을 모두 웃돌았습니다.\n공문은 총리가 이미 본 최신 사이버 평가에서 또 한 번 큰 폭의 상승이 나왔고 다음 주에 공개한다고 적었고요.\nAI를 평가하는 기관이 반년마다 자기 추세선을 다시 그리고 있습니다.",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/936938301_17999290617112832_6093797775850731155_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MjExNjMzOTgzMzIxODMwOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuMjE1MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=hc2chK3KSFUQ7kNvwF8Grdd&_nc_oc=Adpm06Q6d3LOBNHUkngEGgz8TzeerKzZ7S8Epa1smS3Irgw_A0YRBUxySpPWq7mZQ8Y&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=1UbTDiNQqPIQ39f3FbJdCQ&_nc_ss=7a30f&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQVSTqGH-itpBgnX6kqZP9r3uq79rOIeWCoWr7xvRk9jZQ&oe=6B13EAC0",
+      "publishedAt": "2026-11-30T22:30:38.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "영국 AISI, AI 사이버 과제 배가 주기 4.7개월로 단축",
+      "summary_ko": "영국 AISI가 AI 단독 사이버 과제 수행 길이의 배가 주기를 8개월에서 4.7개월로 하향 수정했음에도 Mythos Preview와 GPT-5.5가 이를 다시 넘어섰다. 반년마다 추세선을 고쳐 써야 할 만큼 사이버 역량 상승 속도가 가팔라졌으며 최신 평가가 다음 주 공개된다.",
+      "tags": [
+        "사이버보안",
+        "AISI",
+        "프론티어모델"
+      ],
+      "score": 57
+    }
+  ]
+}

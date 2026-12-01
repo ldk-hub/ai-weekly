@@ -1,8 +1,19 @@
 {
-  "updated_at": "2026-11-30T00:18:53.464Z",
-  "total_days": 12,
-  "total_items": 220,
+  "updated_at": "2026-12-01T00:09:42.259Z",
+  "total_days": 16,
+  "total_items": 289,
   "days": [
+    {
+      "date": "2026-12-01",
+      "file": "social_2026-12-01.json",
+      "count": 18,
+      "platforms": {
+        "x": 8,
+        "instagram": 7,
+        "threads": 3
+      },
+      "generatedAt": "2026-12-01T00:09:42.259Z"
+    },
     {
       "date": "2026-11-30",
       "file": "social_2026-11-30.json",
@@ -13,6 +24,39 @@
         "threads": 3
       },
       "generatedAt": "2026-11-30T00:18:53.464Z"
+    },
+    {
+      "date": "2026-11-29",
+      "file": "social_2026-11-29.json",
+      "count": 14,
+      "platforms": {
+        "x": 5,
+        "instagram": 6,
+        "threads": 3
+      },
+      "generatedAt": "2026-11-29T03:36:30.706Z"
+    },
+    {
+      "date": "2026-11-28",
+      "file": "social_2026-11-28.json",
+      "count": 18,
+      "platforms": {
+        "x": 7,
+        "instagram": 8,
+        "threads": 3
+      },
+      "generatedAt": "2026-11-28T11:45:00.000Z"
+    },
+    {
+      "date": "2026-11-27",
+      "file": "social_2026-11-27.json",
+      "count": 19,
+      "platforms": {
+        "x": 6,
+        "instagram": 10,
+        "threads": 3
+      },
+      "generatedAt": "2026-11-27T00:16:06.424Z"
     },
     {
       "date": "2026-11-26",

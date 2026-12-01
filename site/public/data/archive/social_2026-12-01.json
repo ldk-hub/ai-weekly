@@ -1,0 +1,421 @@
+{
+  "date": "2026-12-01",
+  "generatedAt": "2026-12-01T00:09:42.259Z",
+  "count": 18,
+  "items": [
+    {
+      "id": "x:2127538548119339339",
+      "platform": "x",
+      "author": "@anthropicai",
+      "url": "https://x.com/anthropicai/status/2127538548119339339",
+      "thumbnail": "",
+      "publishedAt": "2026-11-30T23:01:32.283000+00:00",
+      "metrics": {
+        "likes": 7915,
+        "reposts": 2247,
+        "replies": 606,
+        "views": 516545
+      },
+      "relevance": 92,
+      "title_ko": "앤트로픽, 양자내성 격자 암호 이론 논문 공개",
+      "summary_ko": "앤트로픽이 양자컴퓨터도 풀기 어렵다고 여겨온 격자 암호의 안전성을 다룬 이론 논문 묶음을 공식 공개했다. 자사 프론티어 모델의 고난도 수학·보안 역량을 평가하는 지속 연구의 일환으로 발표됐다.",
+      "tags": [
+        "앤트로픽",
+        "격자암호",
+        "양자내성암호"
+      ],
+      "score": 89
+    },
+    {
+      "id": "x:2127487260300079139",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2127487260300079139",
+      "thumbnail": "https://pbs.twimg.com/media/HYZaE2XbIAAggSG?format=jpg&name=large",
+      "publishedAt": "2026-11-30T19:37:44.314000+00:00",
+      "metrics": {
+        "likes": 4214,
+        "reposts": 362,
+        "replies": 149,
+        "views": 271325
+      },
+      "relevance": 95,
+      "title_ko": "클로드 시큐리티, GitHub Action으로 PR 보안 자동화",
+      "summary_ko": "Claude Code용 Claude Security 플러그인을 이제 GitHub Action으로 CI 파이프라인에 바로 연결할 수 있다. 풀 리퀘스트의 취약점을 자동 리뷰해 커밋 가능한 패치를 제안하고 위험 변경의 머지를 차단한다.",
+      "tags": [
+        "클로드코드",
+        "GitHub Action",
+        "보안자동화"
+      ],
+      "score": 87
+    },
+    {
+      "id": "x:2127474840118702200",
+      "platform": "x",
+      "author": "@openai",
+      "url": "https://x.com/openai/status/2127474840118702200",
+      "thumbnail": "",
+      "publishedAt": "2026-11-30T18:48:23.112000+00:00",
+      "metrics": {
+        "likes": 3312,
+        "reposts": 630,
+        "replies": 663,
+        "views": 657594
+      },
+      "relevance": 88,
+      "title_ko": "오픈AI, 인간 통제권 보장 위한 초지능 제한 원칙 제안",
+      "summary_ko": "오픈AI가 AI는 인간의 주도권을 약화시키는 것이 아니라 잠재력을 확장해야 한다며 초지능 개발에 상한을 두는 2대 원칙을 공개했다. 안전성 검증과 인류 통제권 유지를 전제로 발전 속도를 설계하자는 입장이다.",
+      "tags": [
+        "오픈AI",
+        "AI안전",
+        "초지능"
+      ],
+      "score": 83
+    },
+    {
+      "id": "x:2127508383783903626",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2127508383783903626",
+      "thumbnail": "",
+      "publishedAt": "2026-11-30T21:01:40.545000+00:00",
+      "metrics": {
+        "likes": 1591,
+        "reposts": 119,
+        "replies": 93,
+        "views": 182466
+      },
+      "relevance": 94,
+      "title_ko": "Claude Code Projects, 팀·엔터프라이즈 베타 확대",
+      "summary_ko": "데스크톱과 웹의 Claude Code Projects 공개 베타가 Team 및 Enterprise 요금제로 확대됐다. 하나의 대화를 클로드가 스스로 여러 스레드로 분할해 병렬 클라우드 세션으로 실행하고 문맥을 자동 전달한다.",
+      "tags": [
+        "클로드코드",
+        "병렬세션",
+        "개발생산성"
+      ],
+      "score": 83
+    },
+    {
+      "id": "instagram:DgXGO8JmlMv",
+      "platform": "instagram",
+      "author": "@ai_freaks.kr",
+      "url": "https://www.instagram.com/p/DgXGO8JmlMv/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/937444056_17916767202576368_5976866731060172645_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTcyNjA1MzE2ODUxMTczMA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuNzIwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=8Inh-53NhzQQ7kNvwErN_c1&_nc_oc=Adp69gEr1ZfoSTD37aI_awH1_lNBYXsz-EmL3nX3yJfwz6kyl-nfMQZUuea61gXNThI&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=hSMmxx4Bsk5Qblt1m6hUuA&_nc_ss=7a3a8&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQW6RusE0F-MGDcKs-6GBoauSiuvfmIb-CEaUicQwrpzzw&oe=6B13C86A",
+      "publishedAt": "2026-11-30T09:36:21.000Z",
+      "metrics": {
+        "likes": 1495,
+        "reposts": 0,
+        "replies": 68,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "토스 디자이너의 AI 초안 7점→10점 완성 팁 3선",
+      "summary_ko": "토스 TDS 디자이너가 3D 그래픽 작업에서 말로만 수정하던 한계를 깨고 AI로 전용 조절 슬라이더를 직접 만들어 디테일을 끌어올린 경험을 공유했다. AI 결과물을 완성본이 아닌 출발점으로 보고 캡처 표시·시각 도구로 피드백하는 실전 워크플로우를 제안한다.",
+      "tags": [
+        "AI디자인",
+        "워크플로우",
+        "실무팁"
+      ],
+      "score": 81
+    },
+    {
+      "id": "x:2127411837423751468",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2127411837423751468",
+      "thumbnail": "https://pbs.twimg.com/media/HYYVyoma4AA2M8F?format=jpg&name=large",
+      "publishedAt": "2026-11-30T14:38:02.099000+00:00",
+      "metrics": {
+        "likes": 187,
+        "reposts": 127,
+        "replies": 118,
+        "views": 12117
+      },
+      "relevance": 91,
+      "title_ko": "메타 등 MemRSI: 에이전트 메모리 관리 자가개선",
+      "summary_ko": "메타와 공동 연구진이 AI 에이전트의 핵심 난제인 메모리 관리를 스스로 개선하는 MemRSI 프레임워크를 소개했다. 메모리 관리자와 이를 훈련하는 하네스가 함께 발전하는 재귀적 자기개선 구조를 탐구한다.",
+      "tags": [
+        "MemRSI",
+        "에이전트메모리",
+        "자가개선"
+      ],
+      "score": 78
+    },
+    {
+      "id": "instagram:DgXEKbeo8SW",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/p/DgXEKbeo8SW/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/936868620_18136726673483014_2668709959717915713_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTcxNzA1MDY5MDkwNTAzMQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuNzIwLnNkci52aWRlb191c2VyX3NlbGVjdGVkX3RodW1ibmFpbC5DMyJ9&_nc_ohc=vSxZPC_sYPoQ7kNvwFLezWO&_nc_oc=AdoqSIdbKkYZwDPLHa0qhJu43-Ub582tEt0uvVKyWnZDn_ibbcIrwVSWg_diuFGEHow&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=SReWASKKQs3LCtnM-3IOrg&_nc_ss=7a3a8&_nc_ct=RQosPBUIFQ4lBAAAAA&oh=00_AQVXyl5G_OIVALNfbBFoSliWgbYH44T_8CfYPgGd3t98Yw&oe=6B13FA96",
+      "publishedAt": "2026-11-30T09:18:16.000Z",
+      "metrics": {
+        "likes": 496,
+        "reposts": 0,
+        "replies": 167,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "제미나이, 챗GPT 대화 ZIP 이관·한국 무료 작업 개방",
+      "summary_ko": "챗GPT에서 내보낸 대화 ZIP 파일을 제미나이 설정 가져오기 메뉴에 올리면 기존 채팅 내역을 그대로 이어 쓸 수 있다. 한국 무료 사용자에게도 작업(Tasks) 기능이 열렸으며 맥 앱 모델 메뉴에 용도별 설명이 추가돼 선택 편의성이 높아졌다.",
+      "tags": [
+        "제미나이",
+        "챗GPT이관",
+        "무료기능"
+      ],
+      "score": 77
+    },
+    {
+      "id": "threads:DgYe3EeDyoM",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgYe3EeDyoM",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.71878-15/892810620_2264820720757849_5490194631233467143_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDAyNjc5MDMwMzc0MzM4NTI4Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=tuaeW2bs5BcQ7kNvwE9ZBbd&_nc_oc=Adrf9WJfW5nCbCWNT8z3nTvM_XUfBK0aMxsmeXOPK5POF07K_OubtoieN_PBLVIlt80&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=1UbTDiNQqPIQ39f3FbJdCQ&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQWq2ljOtNiFqfDkyEQ5oVpXbv6jl5F_ZHfJI8gBEGDgng&oe=6B13CFDF",
+      "publishedAt": "2026-11-30T22:30:45.000Z",
+      "metrics": {
+        "likes": 351,
+        "reposts": 46,
+        "replies": 43,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "METR 3.6개월 배가·원격 업무 지표 41% 급등",
+      "summary_ko": "METR 분석에서 AI의 소프트웨어 과제 수행 시간 배가 주기가 3.6개월로 단축돼 인간 전문가 1주일 수준 과제에 도달했다. 실제 프리랜서 업무 지표인 Remote Labor Index 최고점도 1월 4%에서 11월 41%로 연초 전망치(18%)를 크게 웃돌았다.",
+      "tags": [
+        "METR",
+        "벤치마크",
+        "AI역량가속"
+      ],
+      "score": 76
+    },
+    {
+      "id": "instagram:DgXTcgYkcL6",
+      "platform": "instagram",
+      "author": "@every._ai",
+      "url": "https://www.instagram.com/p/DgXTcgYkcL6/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/939984781_18114563927239096_8197566306706629050_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTc4MzkwMzI4Mjg5NzIwMw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=9eL7pWqQJkEQ7kNvwFO6OuN&_nc_oc=Ado3ufeN3v4hujJfIBlyEMizgMi4Y4T9sGxBRbKyDiOMAzqwddIaIp73Ehvkcxo0fVU&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=debeUyHOlXwqj7nBOn4cJg&_nc_ss=7a32e&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQWBZIvhvfBotBjktevRTmn8_2XMyjGQ-LgS07N0WVu7mQ&oe=6B13C89F",
+      "publishedAt": "2026-11-30T11:31:57.000Z",
+      "metrics": {
+        "likes": 80,
+        "reposts": 0,
+        "replies": 347,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "오픈소스 Open-Generative-AI로 영상·이미지 800종 통합",
+      "summary_ko": "깃허브 3.7만 스타를 받은 MIT 라이선스 무료 앱 Open-Generative-AI로 Kling·Sora·Veo·Midjourney·Flux 등 800개 이상 모델을 한곳에서 쓰는 방법을 소개했다. 립싱크·시네마·클리핑 등 14개 전용 스튜디오를 데스크톱 앱이나 웹에서 바로 활용할 수 있다.",
+      "tags": [
+        "오픈소스",
+        "영상AI",
+        "생성형툴"
+      ],
+      "score": 75
+    },
+    {
+      "id": "instagram:DgXP95JkcoZ",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DgXP95JkcoZ/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/932632194_18121384814056710_1123987166582048056_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MDk1Mjk1NTE4ODM5NDQyOQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=sjZqekg7wXMQ7kNvwGF1eTE&_nc_oc=AdrKuiareQhF3ijM7ZXiHCuVtS206ZIeQpdjji6re6tzJfDn1NeNg9yOMeV5dmFYuRc&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=ynwyuT719m3bW1qQY9G_Pg&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQUpkjajH0kFWVMiIn8ZI0QoWgQt37UjvNbGzcd3KbLf8Q&oe=6B13DBF3",
+      "publishedAt": "2026-11-30T11:01:04.000Z",
+      "metrics": {
+        "likes": 46,
+        "reposts": 0,
+        "replies": 27,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "11월 깃허브 AI 오픈소스 도구 TOP 10 총정리",
+      "summary_ko": "11월 한 달간 깃허브에서 스타가 급증한 AI 개발 도구 TOP 10을 정리했다. 티쓰리 코드, 시큐리티 오딧 스킬, AI 티를 줄이는 임페커블·홀마크, 하이퍼프레임즈, 앤트로픽 스킬즈 등 실무 인기 리포지토리를 한눈에 비교할 수 있다.",
+      "tags": [
+        "깃허브트렌드",
+        "AI도구",
+        "오픈소스"
+      ],
+      "score": 70
+    },
+    {
+      "id": "x:2127433337983664370",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2127433337983664370",
+      "thumbnail": "",
+      "publishedAt": "2026-11-30T16:03:28.232000+00:00",
+      "metrics": {
+        "likes": 43,
+        "reposts": 4,
+        "replies": 25,
+        "views": 16043
+      },
+      "relevance": 89,
+      "title_ko": "바이트댄스 Seed Audio 1.5, 영상 기반 사운드 생성",
+      "summary_ko": "바이트댄스가 영상과 오디오 레퍼런스를 받아 장면에 맞는 대사·효과음·음악을 동시에 만드는 Seed Audio 1.5를 출시했다. 인물 음성과 효과음을 개별 트랙으로 분리 출력해 후편집에서 원하는 소리만 손쉽게 교체할 수 있다.",
+      "tags": [
+        "Seed Audio",
+        "오디오AI",
+        "바이트댄스"
+      ],
+      "score": 70
+    },
+    {
+      "id": "instagram:DgWlHRXEuxF",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/DgWlHRXEuxF/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/936822651_17917094568473538_1865300498018897771_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTU4MDc3MzAwMTE2MDY2Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=RR-K_FClIsUQ7kNvwGzyyjj&_nc_oc=AdqsmcWYhuX0Wg5QsLBIIt3kU5tkcvDUpYfQi0YuN5vLMFQCvILPfy-Onfa5k3IyJk0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=5MaXiizgSHGIzQIFRGRYhA&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQWtU7g7uW_jcmZmLkxeaFnXY7awu7GW90eeHXKQqqAj7A&oe=6B13E702",
+      "publishedAt": "2026-11-30T04:46:56.000Z",
+      "metrics": {
+        "likes": 287,
+        "reposts": 0,
+        "replies": 72,
+        "views": 0
+      },
+      "relevance": 80,
+      "title_ko": "수노 AI 작곡·보컬 프로젝트, SBS 인기가요 1위 논쟁",
+      "summary_ko": "음악 생성 AI 수노로 멜로디와 보컬을 제작한 프로젝트 머무르의 곡이 음원 점수만으로 SBS 인기가요 1위와 멜론 톱100 정상에 올랐다. 음반·투표 0점에도 숏폼 입소문으로 1위를 차지하면서 AI 음원의 음악방송 집계 기준을 두고 찬반 논쟁이 확산 중이다.",
+      "tags": [
+        "Suno",
+        "AI음악",
+        "콘텐츠트렌드"
+      ],
+      "score": 69
+    },
+    {
+      "id": "x:2127500300059824341",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2127500300059824341",
+      "thumbnail": "https://pbs.twimg.com/media/HYZkrNUXkAAnGwC?format=jpg&name=large",
+      "publishedAt": "2026-11-30T20:29:33.235000+00:00",
+      "metrics": {
+        "likes": 61,
+        "reposts": 8,
+        "replies": 22,
+        "views": 6966
+      },
+      "relevance": 87,
+      "title_ko": "병렬 에이전트 스웜으로 테스트타임 컴퓨트 확장",
+      "summary_ko": "단일 모델 추론 길이를 늘리는 것보다 병렬 에이전트 스웜을 활용할 때 테스트 타임 컴퓨트 확장 효율이 더 높다는 분석 논문이 공유됐다. 멀티 에이전트 협업 구조가 아직 충분히 탐구되지 않은 성능 레버리지임을 짚었다.",
+      "tags": [
+        "에이전트스웜",
+        "테스트타임컴퓨트",
+        "멀티에이전트"
+      ],
+      "score": 69
+    },
+    {
+      "id": "threads:DgYe1AFD3VX",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgYe1AFD3VX",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/937932130_17999290593112832_2225880249493369534_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MjExNjI0OTE3NzUxOTQ0Nw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuMjE1MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=exG5zhspX6UQ7kNvwEk6AWF&_nc_oc=AdoQAB2dRsTCel-5TGTx2tDiWm-ah5Dg62W3WayuEuSGSXnnEvOXksGV8rllAMJXvhE&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=1UbTDiNQqPIQ39f3FbJdCQ&_nc_ss=7a30f&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQVcdWfrIR8CfR9VEPltOrVecC9_jb7WS6Q-G_VobZ061g&oe=6B13FB75",
+      "publishedAt": "2026-11-30T22:30:28.000Z",
+      "metrics": {
+        "likes": 27,
+        "reposts": 0,
+        "replies": 16,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "영국 AISI 경고: 사내 3만 에이전트와 비공개 격차",
+      "summary_ko": "영국 AI보안연구소 디렉터진이 총리 공문에서 대중 공개 모델과 연구소 내부 최강 모델 간 격차 확대를 경고했다. 앤트로픽 사내 플랫폼에서 상시 3만 에이전트가 돌고 자동 감시 10만 건 중 사람 검토는 50건에 불과한 현실을 짚었다.",
+      "tags": [
+        "영국AISI",
+        "AI보안",
+        "에이전트운영"
+      ],
+      "score": 67
+    },
+    {
+      "id": "instagram:DgXW9d7xbHP",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/reel/DgXW9d7xbHP/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/934051433_18136741268483014_3717520510466995291_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTgwMDE3MTY0MDk1OTQzOTE4MTM2NzQxMjY1NDgzMDE0.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRzLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMifQ%3D%3D&_nc_ohc=PunGdoFXfdEQ7kNvwEMb2r0&_nc_oc=AdqQxQKn3WP-BBGuhUsocqyJr6Ckg9fUg8NArEztqlAo7UDthZshS3Py3Ar2TZAJb78&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=SReWASKKQs3LCtnM-3IOrg&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQWLluZ1zjOYrcT9P1-uFmB1Ro5C7x80XreM0vykms7cog&oe=6B13F213",
+      "publishedAt": "2026-11-30T12:00:00.000Z",
+      "metrics": {
+        "likes": 36,
+        "reposts": 0,
+        "replies": 26,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "클로드+Pollo AI MCP로 스크립트→30초 애니 자동화",
+      "summary_ko": "Pollo AI MCP를 클로드에 연동해 유튜브 키즈 영상 스크립트 한 장으로 기획, 일관된 캐릭터 이미지, 30초 세로 애니메이션까지 단일 채팅창에서 제작한 사례를 공유했다. 원작 이미지를 복제하지 않고 노래 흐름만 재해석해 키즈 채널 초안 제작 속도를 높인다.",
+      "tags": [
+        "MCP",
+        "클로드",
+        "AI애니메이션"
+      ],
+      "score": 67
+    },
+    {
+      "id": "instagram:DgWXJRHEus4",
+      "platform": "instagram",
+      "author": "@vibe.trender",
+      "url": "https://www.instagram.com/p/DgWXJRHEus4/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/938271172_18105733757414285_2064395062343511021_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MTUxODk5OTg1MDMzMjA5NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=tzwmsMpptfMQ7kNvwHpxGK_&_nc_oc=Adqf517iz_paT7lfdR_jzJpNczBhR3dxbNaRg3rxg3uMdm2AyTFXDaevjAd4OYnIFRA&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=M8TUULMORXKCnmtrZZhrsw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQXwPto7GMoDOwfylrqZ_AJ-G1ZqA5aXwTg6H7NZIEP38A&oe=6B13D009",
+      "publishedAt": "2026-11-30T02:45:26.000Z",
+      "metrics": {
+        "likes": 9,
+        "reposts": 0,
+        "replies": 14,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "클로드 코드 모바일 원격 제어 실전 2가지 경로",
+      "summary_ko": "로컬 PC에서 실행 중인 클로드 코드를 스마트폰으로 이어서 다루는 두 가지 설정법(/remote-control 공식 연결과 Console API 키 지원 디스코드 봇 --channels)을 비교 정리했다. 컴퓨터 절전 해제 상태에서 폰으로 권한 승인을 처리해 외출 중에도 코딩 세션을 유지할 수 있다.",
+      "tags": [
+        "클로드코드",
+        "원격제어",
+        "디스코드봇"
+      ],
+      "score": 67
+    },
+    {
+      "id": "x:2127463815587492328",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2127463815587492328",
+      "thumbnail": "",
+      "publishedAt": "2026-11-30T18:04:34.659000+00:00",
+      "metrics": {
+        "likes": 21,
+        "reposts": 5,
+        "replies": 12,
+        "views": 4466
+      },
+      "relevance": 88,
+      "title_ko": "코딩 에이전트 7만 회 테스트서 44% 실패 원인 추적",
+      "summary_ko": "개발자 도구에 코딩 에이전트를 71,746회 투입한 실험에서 44%가 실패했다는 실측과 함께 에이전트 실패 지점을 관측하는 도구가 소개됐다. 다음 소프트웨어 사용자는 인간이 아닌 에이전트인 만큼 도구 측 실패 모니터링과 수정이 중요해졌다.",
+      "tags": [
+        "코딩에이전트",
+        "신뢰성",
+        "에이전트모니터링"
+      ],
+      "score": 67
+    },
+    {
+      "id": "threads:DgYe2Ugj6UE",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgYe2Ugj6UE",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/936938301_17999290617112832_6093797775850731155_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MjExNjMzOTgzMzIxODMwOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuMjE1MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=hc2chK3KSFUQ7kNvwF8Grdd&_nc_oc=Adpm06Q6d3LOBNHUkngEGgz8TzeerKzZ7S8Epa1smS3Irgw_A0YRBUxySpPWq7mZQ8Y&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=1UbTDiNQqPIQ39f3FbJdCQ&_nc_ss=7a30f&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQVSTqGH-itpBgnX6kqZP9r3uq79rOIeWCoWr7xvRk9jZQ&oe=6B13EAC0",
+      "publishedAt": "2026-11-30T22:30:38.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "영국 AISI, AI 사이버 과제 배가 주기 4.7개월로 단축",
+      "summary_ko": "영국 AISI가 AI 단독 사이버 과제 수행 길이의 배가 주기를 8개월에서 4.7개월로 하향 수정했음에도 Mythos Preview와 GPT-5.5가 이를 다시 넘어섰다. 반년마다 추세선을 고쳐 써야 할 만큼 사이버 역량 상승 속도가 가팔라졌으며 최신 평가가 다음 주 공개된다.",
+      "tags": [
+        "사이버보안",
+        "AISI",
+        "프론티어모델"
+      ],
+      "score": 57
+    }
+  ]
+}
