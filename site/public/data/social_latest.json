@@ -1,494 +1,500 @@
 {
-  "date": "2026-12-02",
-  "generatedAt": "2026-12-02T05:17:19.501Z",
+  "date": "2026-12-03",
+  "generatedAt": "2026-12-02T23:53:06.366Z",
   "count": 20,
   "items": [
     {
-      "id": "x:2127839008151736748",
+      "id": "x:2128168040353407364",
       "platform": "x",
       "author": "@claudedevs",
-      "url": "https://x.com/claudedevs/status/2127839008151736748",
-      "text": "Claude as the trusted issuer for auto-connect is now generally available on Team and Enterprise plans.\n\nAdd support to your plugin so teams can automatically connect to it when they log in to Claude.\n\nStart building: Users can now auto-connect plugins when they log in to Claude, with MCP servers that accept Claude as a trusted issuer.\n\nIf you’re building plugins for Claude, add support so users get started faster and stay connected without re-authorizing.",
-      "thumbnail": "",
-      "publishedAt": "2026-12-01T18:55:27.537000+00:00",
+      "url": "https://x.com/claudedevs/status/2128168040353407364",
+      "text": "You can now build with Claude Managed Agents on Amazon Bedrock, in public preview.\n\nYour agents run with the IAM policies, audit logs, and infra you already use on AWS. Built-in tools like bash and file editing run in your own AWS account.",
+      "thumbnail": "https://pbs.twimg.com/media/HYjFZxkaUAAo7N4?format=jpg&name=large",
+      "publishedAt": "2026-12-02T16:42:54.927000+00:00",
       "metrics": {
-        "likes": 1689,
-        "reposts": 128,
-        "replies": 93,
-        "views": 221265
+        "likes": 1935,
+        "reposts": 161,
+        "replies": 114,
+        "views": 169558
       },
-      "relevance": 95,
-      "title_ko": "클로드 MCP 플러그인 자동 연결(Trusted Issuer) 정식 출시",
-      "summary_ko": "Team 및 Enterprise 플랜에서 클로드를 신뢰 발급자로 수용하는 MCP 서버 자동 연결 기능이 정식(GA) 공개됐다.\n플러그인 개발자가 해당 인증을 지원하면 조직 구성원이 클로드 로그인만으로 별도 설정 없이 즉시 도구를 연결할 수 있다.",
+      "relevance": 96,
+      "title_ko": "Amazon Bedrock, Claude Managed Agents 프리뷰 공개",
+      "summary_ko": "Amazon Bedrock에서 Claude Managed Agents가 퍼블릭 프리뷰로 출시돼 기존 AWS IAM 정책과 감사 로그 체계를 그대로 활용할 수 있다.\n배시 실행과 파일 편집 같은 내장 에이전트 도구도 사용자 자체 AWS 계정 인프라 안에서 안전하게 구동된다.",
       "tags": [
         "클로드",
-        "MCP",
-        "플러그인",
-        "엔터프라이즈"
+        "Bedrock",
+        "AWS",
+        "에이전트"
       ],
-      "score": 84
+      "score": 85
     },
     {
-      "id": "instagram:DgbgfyDH1ZF",
-      "platform": "instagram",
-      "author": "@sebia.ai",
-      "url": "https://www.instagram.com/sebia.ai/p/DgbgfyDH1ZF/",
-      "text": "클로드 코드는 코드 고치는 도구라고 생각하셨죠? 만든 사람 보리스 체르니가 처음 쓰는 사람에게 제일 먼저 권하는 건 고치기가 아니라 질문이에요.\n\n앤트로픽 기술직 신입도 첫날부터 코드에 질문을 던지고, 2~3주 걸리던 온보딩이 2~3일로 줄었대요. 클로드 코드가 깃 기록까지 뒤져서 「이 함수 인자는 왜 이렇게 많아?」 같은 질문에도 답해 준대요. 세팅부터 동시 실행까지 나머지 다섯 가지는 장을 넘기면 나와요.\n\n📌 아무 댓글 남겨 주시면 28분 구간별 한글 정리와 명령어 원문을 DM으로 보내 드릴게요.\n\n#클로드코드 #클로드 #앤트로픽 #claude #claudecode\n\n🩵더 많은 팁 @sebia.ai",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/938827876_17896565445620457_6147978345700459585_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=pfyqFZx85LMQ7kNvwG8TEyJ&_nc_oc=AdpiGcWdPI-nj8aXRDzSyLboQTaam6WIegBJqROatozwCpHqFF0S9tRSoEuwxoOMeEo&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=7VoV3fepsfYF7kKAgcJXew&_nc_ss=7a789&_nc_ct=RQosPBUKFQoAAAA&oh=00_AQUBxhBx4-7eX_nAp6G3dimngWakUtyMJ08UGyXY2xjDtA&oe=6B1590DE",
-      "publishedAt": "2026-12-02T02:42:48.000Z",
+      "id": "x:2128191064435802542",
+      "platform": "x",
+      "author": "@anthropicai",
+      "url": "https://x.com/anthropicai/status/2128191064435802542",
+      "text": "How is AI use connected to people’s wellbeing?\n\nWe ran a paid observational study that surveyed ~2,000 Claude users about their life satisfaction, capabilities, relationships, and self-knowledge. Then we followed up with ~600 of them six months later and compared their answers",
+      "thumbnail": "",
+      "publishedAt": "2026-12-02T18:14:24.296000+00:00",
       "metrics": {
-        "likes": 70,
+        "likes": 1389,
+        "reposts": 230,
+        "replies": 300,
+        "views": 164129
+      },
+      "relevance": 86,
+      "title_ko": "앤트로픽, 클로드 이용자 2,000명 웰빙 추적 연구",
+      "summary_ko": "앤트로픽이 AI 사용과 인간 웰빙의 관계를 파악하기 위해 클로드 이용자 약 2,000명을 대상으로 유료 관찰 조사를 실시했다.\n삶의 만족도·역량·대인관계·자기이해 항목을 측정하고 6개월 뒤 약 600명을 추적 비교해 장기 영향을 분석했다.",
+      "tags": [
+        "앤트로픽",
+        "AI웰빙",
+        "사용자연구"
+      ],
+      "score": 79
+    },
+    {
+      "id": "instagram:DgcJQ8uGsqQ",
+      "platform": "instagram",
+      "author": "@ai_freaks.kr",
+      "url": "https://www.instagram.com/p/DgcJQ8uGsqQ/",
+      "text": "“코딩 모르던 28살의 게임, 20만 장 팔렸다” 🎰\n\n게임 개발 경험이 전혀 없던 28살의 AI 게임이 스팀을 뒤흔들었어요.\n\n출시 6일 만에 20만 장이 팔린 스팀 게임 ‘슬롯바운드’인데요.\n이번 인터뷰의 주인공은 1인 개발사 옵티마 아치의 김민 님입니다.\n\n시작은 “wasd로 움직이는 네모가 있는 게임 만들어줘“라는 한 줄이었어요.\n\n정말 말한 대로 게임이 나오자, 남은 군적금을 들고 전업으로 뛰어들었죠.\n\n수입이 없던 1년 동안은 가구와 옷을 팔아 생활비를 마련하고, 하루 한 끼만 먹으며 개발에 매달렸다고 해요. \n\nAI 계정 두 개를 번갈아 쓰면서 사용 한도를 버텼고요.\n\n그렇게 완성한 슬롯바운드는 슬롯을 돌리면 맞춘 그림대로 병사가 튀어나와 싸우는 게임이에요.\n\n몇 초만 봐도 이해되는 데모가 입소문을 타면서, 스팀 데모 동시접속 순위 2위까지 올랐어요.\n\n코드는 AI가 짜도, 기획과 판단은 끝까지 본인이 했다는 점이 인상적이었는데요.\n\n코딩을 싫어하던 사람이 어떻게 20만 장을 팔았는지, 그의 이야기를 담아봤어요!\n\n※ 무분별한 욕설이나 과도한 비방이 담긴 댓글은 삭제될 수 있습니다.\n\n🎮 @optimaarchgames \n👉🏻 AI 소식 놓치지 않으려면? @ai_freaks.kr",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/939353631_17917126323576368_1118360746465744801_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzE0NzA1NzAyNTkwODcxNg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMjE2MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=N7sOZrt6IK4Q7kNvwEJ9EiI&_nc_oc=AdqBLMYBlApdmYatB_CQqy7F2wh18eCidGNfg4TOLUH1u16R12NRuCxv-Lvl6CAxA44&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=fHce5Ng0DdA1lcFoLia-pg&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQWLG6vG13QQ1bP3-owUh1WQ4LkuKlvBjleVxQ6bnHfulQ&oe=6B16662E",
+      "publishedAt": "2026-12-02T08:39:03.000Z",
+      "metrics": {
+        "likes": 861,
         "reposts": 0,
-        "replies": 249,
+        "replies": 18,
         "views": 0
       },
-      "relevance": 93,
-      "title_ko": "보리스 체르니의 클로드 코드 입문 팁: 수정보다 '질문' 먼저",
-      "summary_ko": "클로드 코드 창시자 보리스 체르니는 첫 사용자에게 코드 편집보다 Git 히스토리 기반 질문을 먼저 던져 코드베이스 맥락을 파악할 것을 권한다.\n앤트로픽 신입 엔지니어들도 첫날부터 이 방식으로 온보딩 기간을 2~3주에서 2~3일로 단축했다.",
+      "relevance": 90,
+      "title_ko": "비전공 1인 개발자, AI 코딩 게임 '슬롯바운드' 6일 20만 장 판매",
+      "summary_ko": "개발 경험이 없던 28세 1인 개발자가 AI 코딩 계정 두 개를 번갈아 활용해 스팀 게임 슬롯바운드를 제작해 출시 6일 만에 20만 장을 판매했다.\n코드 작성은 AI에 맡기되 직관적 데모 설계와 핵심 기획 판단을 끝까지 직접 주도한 점이 흥행 요인으로 꼽혔다.",
       "tags": [
-        "클로드코드",
-        "온보딩",
-        "개발자팁"
+        "바이브코딩",
+        "인디게임",
+        "1인개발",
+        "AI활용사례"
       ],
       "score": 78
     },
     {
-      "id": "instagram:DgZgGZfnwNk",
-      "platform": "instagram",
-      "author": "@sebia.ai",
-      "url": "https://www.instagram.com/sebia.ai/p/DgZgGZfnwNk/",
-      "text": "클로드 코드로 영상 편집한다는 얘기, 요즘 자주 보이죠? 시작하려면 깃허브에서 뭘 설치해야 할지부터 막혀요.\n\n편집기는 hyperframes·ghost-editor, 자르기·자막 밑작업은 whisper·ffmpeg-skill, 긴 영상을 세로 쇼츠로 쪼갤 땐 yt-dlp·claude-shorts, 모션과 3D는 motion-skills·threejs-skills예요.\n\n영상 스킬 저장소를 수백 개 정리한 awesome-claude-video-skills 쪽이 16개를 끝까지 돌려 봤는데, 간단한 홍보 영상은 스킬 없이도 4.4분에 나왔대요. 스킬은 원하는 모양·작업 흐름이나 편집할 원본이 있을 때 값을 한대요.\n\n📌 댓글에 '영상' 남겨 주시면 깃허브 9개 링크와 설치 방법 DM으로 보내 드릴게요.\n\n#클로드 #클로드코드 #AI영상편집 #깃허브 #영상편집\n\n🩵더 많은 팁 @sebia.ai",
-      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/937495883_17896483920620457_6055914308688054291_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=ODJSilOWk4QQ7kNvwH2H4UE&_nc_oc=AdoKz1CtQv7yZlx0HHH5hQ0_sZC41f4At9352B_GvcR4nLrhoVIPm1x0QU50qA3sADI&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=7OH9GCc0qEkp5QoM_sAA6g&_nc_ss=7a789&_nc_ct=RQosPBUKFQoAAAA&oh=00_AQV0bdZP5GsyD2SBQ21oenBQ4cn70PgvorHzYazUIJGLPQ&oe=6B157618",
-      "publishedAt": "2026-12-01T08:00:52.000Z",
+      "id": "threads:DgcyluNoOeS",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgcyluNoOeS",
+      "text": "고정됨\n🚨 속보) 오픈AI가 ChatGPT Dots를 전 세계에 출시합니다.\n이제 Plus, Pro, Business, Enterprise 사용자 모두 개인 AI 에이전트 Dots를 이용할 수 있습니다.\nDots는 사용자의 업무와 관심사를 기억하고, 대화하지 않는 동안에도 능동적으로 작업을 수행하는 상시 구동형 AI 에이전트인데요.\n이와 함께 모바일 앱 UI도 개편됩니다. 자주 사용하는 기능을 하단 탭에 고정하고 Dots에도 빠르게 접근할 수 있습니다.\n현재 순차적으로 배포 중입니다.",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/939133880_1701333474743926_910084325429358336_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzMyOTA2MDAzODgyOTk3MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzIifQ%3D%3D&_nc_ohc=jWjxfs_P6s8Q7kNvwHe5jNM&_nc_oc=Adrna4c77wvvocvRZ3UKcPwuTCf7yTkHc3cZLnUZCNwiDPOBNwz5HL9jh-NMbXASvvk&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=ZYJeXleETLTQITt9v6kUQA&_nc_ss=7a389&_nc_ct=RQgsPBUIFQolBAAAAA&oh=00_AQW1jX9QytlU0V00mM2E4asLpGoMC2jdLN2cHZCICl8Z4Q&oe=6B1674CF",
+      "publishedAt": "2026-12-02T14:40:30.000Z",
       "metrics": {
-        "likes": 70,
-        "reposts": 0,
-        "replies": 255,
+        "likes": 177,
+        "reposts": 24,
+        "replies": 23,
         "views": 0
       },
-      "relevance": 91,
-      "title_ko": "클로드 코드 영상 편집 오픈소스 스킬 9종 실전 분류표",
-      "summary_ko": "클로드 코드 영상 자동화를 편집기(hyperframes·ghost-editor), 자막·컷편집(whisper·ffmpeg-skill), 쇼츠 분할(yt-dlp·claude-shorts), 모션·3D(motion·threejs-skills)로 체계 분류했다.\n16종 검증 결과 단순 홍보 영상은 스킬 없이 4.4분 만에 제작되며, 특정 포맷이나 원본 편집이 필요할 때 스킬 효용이 극대화된다.",
+      "relevance": 95,
+      "title_ko": "오픈AI, 상시 구동 개인 에이전트 'ChatGPT Dots' 글로벌 출시",
+      "summary_ko": "오픈AI가 Plus·Pro·Business·Enterprise 유료 구독자를 대상으로 업무와 관심사를 기억해 능동 작동하는 에이전트 Dots를 순차 배포한다.\n대화하지 않는 동안에도 작업을 처리하며, 모바일 앱 하단 탭 고정 기능 등 인터페이스 개편도 함께 적용된다.",
       "tags": [
-        "클로드코드",
-        "영상편집스킬",
-        "오픈소스"
+        "ChatGPTDots",
+        "오픈AI",
+        "상시에이전트"
       ],
       "score": 77
     },
     {
-      "id": "x:2127768186099810470",
-      "platform": "x",
-      "author": "@omarsar0",
-      "url": "https://x.com/omarsar0/status/2127768186099810470",
-      "text": "Don't underestimate the power of a simple ReAct agentic loop.\n\nThis work finds that a plain ReAct agent is enough for prompt optimization.\n\nThe whole point is that as models grow in capabilities, prompt optimization may not need elaborate search protocols. Agentic simplicity",
-      "thumbnail": "https://pbs.twimg.com/media/HYdZ41_bcAAuIUt?format=jpg&name=large",
-      "publishedAt": "2026-12-01T14:14:02.244000+00:00",
-      "metrics": {
-        "likes": 109,
-        "reposts": 24,
-        "replies": 48,
-        "views": 9019
-      },
-      "relevance": 92,
-      "title_ko": "프롬프트 최적화, 복잡한 탐색보다 단순 ReAct 루프가 충분",
-      "summary_ko": "모델 기본 역량이 고도화되면서 정교한 탐색 프로토콜 없이 단순한 ReAct 에이전트 루프만으로도 프롬프트 최적화가 효과적이라는 연구 결과가 주목받고 있다.\n불필요한 오케스트레이션 복잡도를 덜고 간결한 에이전트 루프를 설계하는 실무 원칙을 뒷받침한다.",
-      "tags": [
-        "ReAct",
-        "프롬프트최적화",
-        "에이전트설계"
-      ],
-      "score": 75
-    },
-    {
-      "id": "instagram:DgZStb6j2iR",
+      "id": "instagram:DgcFXvrE9GJ",
       "platform": "instagram",
       "author": "@joshproductletter",
-      "url": "https://www.instagram.com/joshproductletter/p/DgZStb6j2iR/",
-      "text": "구글 리서치가 공개한 Harness²가 모델은 그대로 두고 에이전트 점수를 올린 방법을 정리했습니다.\n\nHarness²는 깃허브 별 2.6만 개를 받은 무료 오픈소스(아파치 2.0)입니다. 핵심은 모델이 아니라 모델을 둘러싼 ‘하네스’를 고치는 것입니다.\n\n· 하네스 8부품 — 시스템 프롬프트·가드레일·메모리·도구 안내·서브에이전트·스킬·스크립트·플러그인, 모두 파일로 되어 있습니다\n· 제안 → 시험 → 합치기 — 후보 하네스를 같은 일로 돌려 보고, 실행 근거가 있는 수정만 남깁니다. 정답지 없이 실행 차이만 근거로 씁니다\n· 넓게 또는 깊게 — 병렬은 후보를 한 번에, 순차는 이어받아 다듬습니다. 횟수는 설정 숫자(--k) 하나로 정합니다\n· 배운 점은 다음 일로 — 채택한 하네스와 근거 있는 교훈을 쌓아 다음 일의 방향을 잡습니다\n· 결과 — GLM-5·제미나이 3.5 플래시에서 한 단계 만에 WorkBuddy-Bench 최대 +11.5점, JobBench 최대 +4.5점, LAB 부분 통과율 최대 +11.8%p\n\n✔ 미리 짜인 수정안으로 도는 공식 로컬 데모를 모델 키 없이 직접 돌려 봤습니다. 장부 합계에서 처음 하네스는 양수만 더해 105.25로 틀렸고, 그 줄을 고친 후보가 85.15로 맞아 채택됐습니다\n✔ 공식 실행기는 OpenCode·Codex라 클로드 코드로는 바로 못 돌립니다. 대신 규칙을 달리한 두 버전을 직접 만들어 같은 요청을 돌려 보고, 나은 쪽 규칙만 CLAUDE.md·스킬에 남기는 식으로 옮겨 쓰시면 됩니다\n\n하네스 8부품 ↔ 클로드 코드 대응표와 ‘두 번 돌려 고치기’ 순서는 마지막 장에서 받는 방법을 확인하세요.\n\n#AI에이전트 #클로드코드 #구글 #하네스 #AI업무활용 #업무자동화 #직장인 #빌더조쉬",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/938610949_17993832444063763_3976226764983970015_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=kWpp5LTKOTIQ7kNvwH0VmS1&_nc_oc=AdpWpWxdtyOOQaHneGsWjs7bI0z_qeJA9AQWT2FQO2vgKsQjtDchN1nCGX63LID-qho&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=Rw8fbxEQmXWqdUWRdQjsyg&_nc_ss=7a789&_nc_ct=RQosPBUKFQQAAAA&oh=00_AQUVr7mwGb47QLxrrfTC87l_jYYSqTBKHMkkbjixNnwUlw&oe=6B159376",
-      "publishedAt": "2026-12-01T06:03:51.000Z",
+      "url": "https://www.instagram.com/p/DgcFXvrE9GJ/",
+      "text": "제품 출시 영상, 외주 맡기기 전에 클로드 코드로 먼저 만들어 볼 수 있습니다. 무료 오픈소스 OpenMotion을 12/2에 직접 설치해 돌려 봤습니다.\n\n· 무엇인가요 — 잘 만든 영상의 장면 순서·전환을 에이전트가 뜯어보고, 우리 로고·색·문구로 다시 짜서 MP4로 내보내는 도구입니다. 클로드 코드·코덱스 등 에이전트에 붙여 씁니다(깃허브 ★1.8만)\n· 템플릿 — 라이브러리 291개 중 ‘제품 출시 영상’ 분류만 48개. 다만 그중 바로 복사해 고치는 프로젝트형은 2개뿐이고, 나머지는 설계도·참고 영상을 보고 에이전트가 새로 짭니다\n· Motion.md — 몇 초에 무엇이 어떻게 들어오는지, 바꿔도 되는 곳(제목·보조 줄·강조색)이 적힌 영상 설계도\n· 직접 실행 — 클로드 코드에 로컬 OpenMotion을 붙여 가상 앱 출시 영상을 요청했더니 Product Promo 템플릿으로 로고·문구·색을 바꿔 약 9분 만에 1920×1080 10초 MP4를 내보냈습니다\n· 고치기 — 만든 영상은 로컬 Studio 타임라인에서 직접 고치거나 에이전트에게 말로 고쳐 달라고 하면 같은 프로젝트가 바뀝니다\n\n✔ 기본 연결은 클라우드(OpenDesign 로그인)이고, 깃허브 소스로 켜면 DB·Redis가 없다고 멈춥니다. 로그인 없이 쓰려면 공식 안내에 예전 방식(선택)으로 남은 npm 앱 0.2.1을 설치하면 됩니다(Node.js 22.18 이상, 맥 애플 실리콘·윈도우 11)\n✔ 다른 회사 영상이 바탕인 템플릿이 많아 구성만 참고하고 로고·문구·음악·영상 소스는 우리 것으로\n✔ 로컬로 쓰면 OpenMotion 자체는 구독·렌더 요금이 없지만 클로드 코드·생성 모델 요금은 내 계정으로 나갑니다\n\nOpenMotion 설치 순서와 바로 쓰는 요청문은 마지막 장에서 받는 방법을 확인하세요.\n\n#클로드코드 #OpenMotion #출시영상 #AI영상 #모션그래픽 #오픈소스 #AI에이전트 #빌더조쉬",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/942003683_17993958132063763_8759707209647329411_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzEzMDA2MTgyOTUwMDA5Nw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=yHefnt5e3_EQ7kNvwHJM1BK&_nc_oc=AdojlncWEBV-Yqi69Xz34ndjWEMGQsEAoamcVbyg6ZSOBPTAGuB-3fgwhwkH1X5LhEI&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=I1TfvbN6qqvQmicTPz5Tvw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQXW_CL1nOv2QCS_VPwEKbuYGm9d4JoIdzZd89Bf-XIDmg&oe=6B169997",
+      "publishedAt": "2026-12-02T08:05:01.000Z",
       "metrics": {
-        "likes": 25,
+        "likes": 14,
         "reposts": 0,
-        "replies": 52,
+        "replies": 55,
         "views": 0
-      },
-      "relevance": 96,
-      "title_ko": "구글 리서치 Harness²: 모델 변경 없이 에이전트 점수 향상 원리",
-      "summary_ko": "깃허브 별 2.6만 개의 Apache 2.0 오픈소스 Harness²가 모델 가중치 대신 파일로 관리되는 하네스 8부품(프롬프트·가드레일·메모리·스킬 등)을 개선해 성능을 높이는 구조를 정리했다.\n정답지 없이 후보 하네스의 실행 차이만 근거로 제안·시험·병합을 반복하고 교훈을 축적하는 실전 설계를 다룬다.",
-      "tags": [
-        "Harness2",
-        "하네스엔지니어링",
-        "에이전트최적화",
-        "구글리서치"
-      ],
-      "score": 74
-    },
-    {
-      "id": "x:2127890500761837877",
-      "platform": "x",
-      "author": "@minchoi",
-      "url": "https://x.com/minchoi/status/2127890500761837877",
-      "text": "Amazon just dropped a 1.1 TRILLION-parameter OPEN AI model. 🤯\n\nErgo can generate up to 2,200 tokens/sec on its new Trainium chips.\n\nRun it yourself. Fine-tune it. Build commercial products. Ergo is a new open model from Amazon. 1.1 trillion parameter mixture-of-experts model, 55 billion active parameters per token.\n\nFine-tune it, modify it, and build it into your commercial products. Run it on your hardware or on Bedrock. (1 of 4)",
-      "thumbnail": "https://pbs.twimg.com/media/HYfJFKuXIAAEHh9?format=jpg&name=large",
-      "publishedAt": "2026-12-01T22:20:04.332000+00:00",
-      "metrics": {
-        "likes": 98,
-        "reposts": 4,
-        "replies": 19,
-        "views": 12937
       },
       "relevance": 93,
-      "title_ko": "아마존 1.1조 MoE 오픈 모델 '에르고', 초당 2,200토큰",
-      "summary_ko": "아마존이 토큰당 550억 활성 매개변수를 쓰는 1.1조 규모 오픈 모델 에르고를 공개했으며, 신형 Trainium 칩에서 초당 최대 2,200토큰 출력을 지원한다.\n자체 인프라나 Bedrock에서 자유롭게 파인튜닝하고 상업용 제품에 통합할 수 있다.",
+      "title_ko": "오픈소스 OpenMotion + 클로드 코드로 9분 출시 영상 실측",
+      "summary_ko": "깃허브 1.8만 스타의 오픈소스 영상 에이전트 OpenMotion을 클로드 코드에 연동해 Motion.md 설계도 기반으로 9분 만에 1080p 출시 영상을 뽑은 실측기다.\n무로그인 로컬 구동 시 DB·Redis 의존성 대신 npm 0.2.1 앱을 쓰는 팁과 모델 API 비용 구조를 함께 정리했다.",
       "tags": [
-        "아마존",
-        "에르고",
-        "오픈모델",
-        "MoE"
+        "OpenMotion",
+        "클로드코드",
+        "영상자동화",
+        "오픈소스"
       ],
       "score": 73
     },
     {
-      "id": "threads:DgbDPLQD6bD",
-      "platform": "threads",
-      "author": "@rowancheung",
-      "url": "https://www.threads.com/@rowancheung/post/DgbDPLQD6bD",
-      "text": "3. Google DeepMind released CellGemma, a free AI model that predicts what a drug will do to a human cell before anyone runs an experiment.\nIts picks already helped an immune therapy kill cancer cells that had previously resisted it.\nSame playbook as AlphaFold -- simulate on a computer first, then save the lab work for the best options.\nReally exciting to see this one released for free.",
-      "thumbnail": "",
-      "publishedAt": "2026-12-01T22:27:08.000Z",
+      "id": "instagram:Dgcny14EScn",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/Dgcny14EScn/",
+      "text": "증명은 나왔는데, 끝까지 읽은 수학자는 아직 한 명도 없어요 📜\n\n1859년 리만은 소수의 규칙을 정하는 점들이 모두 한 줄 위에 있다고 추측했어요. ’리만 가설‘이라 불리는 이 문제는 167년 동안 누구도 증명하지 못했습니다.\n\n지난 11월 20일, 앤트로픽 소속 수학자 레벤트 알포게가 클로드와 함께 증명을 찾았다고 밝혔어요. 시작부터 증명까지 41일이 걸렸고, 다음 날 검증 단체가 컴퓨터 검증 통과를 확인했습니다.\n\n다만 이 증명은 약 1,700만 줄의 코드라, 사람이 이해하는 건 지금부터예요. 학술지 게재, 2년 경과, 학계 인정이 남아 있어 공식 기록은 아직 ’미해결‘입니다.\n\nAI가 먼저 답을 내고 사람이 뒤따라 이해하는 장면, 커즈와일이 말한 특이점의 예고편일지도 몰라요.\n\nEditor ・ Jay\nTitle Image ・ AI 생성 이미지\nSource ・ ©Levent Alpöge ©Clay Mathematics Institute\nContent curated by @ai.trend.kr\n\n-\n\nThe proof is out, but not a single mathematician has read it all the way through yet. 📜\n\nIn 1859, Riemann conjectured that the hidden points that govern the primes all lie on a single line. Known as the Riemann Hypothesis, it went unproven for 167 years.\n\nOn November 20, Levent Alpöge, a mathematician at Anthropic, said he had found a proof working with Claude. It took 41 days from start to proof, and the next day a verification group confirmed that it passed computer verification.\n\nBut the proof is about 17 million lines of code, so human understanding is only just beginning. Journal publication, a two-year wait and acceptance by mathematicians still lie ahead, so it remains officially unsolved.\n\nAI reaching the answer first, with humans following to understand it — maybe a preview of the singularity Kurzweil described.\n\nEditor ・ Jay\nTitle Image ・ AI-Generated Image\nSource ・ ©Levent Alpöge ©Clay Mathematics Institute\nContent curated by @ai.trend.kr",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/938794393_17917353156473538_2418476059501667879_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzI4MTIyODcxMDA5NTU0OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=5z1TZ_ESvcsQ7kNvwH-sthq&_nc_oc=AdpDYhU8wTZS-pAekk22UtEhijuzpYHRNJ1AggrfJtenO2ZNSVyyeYULyoQF5q5W04w&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=_gDKI3ipbLi-sx7H2ICP-Q&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQWjHWcXeQCHbhRZS77Z-jHK7JEnMxGozPZ_z1mlIenGWQ&oe=6B1682D0",
+      "publishedAt": "2026-12-02T13:05:49.000Z",
       "metrics": {
-        "likes": 129,
-        "reposts": 6,
-        "replies": 2,
+        "likes": 110,
+        "reposts": 0,
+        "replies": 3,
         "views": 0
       },
-      "relevance": 92,
-      "title_ko": "구글 딥마인드, 약물 세포 반응 예측 오픈 모델 CellGemma 공개",
-      "summary_ko": "구글 딥마인드가 실험 전 약물이 인체 세포에 미치는 변화를 시뮬레이션하는 무료 AI 모델 CellGemma를 공개했다.\n예측 후보가 기존 내성 암세포를 면역 치료로 제거하는 데 기여하며 AlphaFold에 이은 가상 실험 기반 신약 탐색을 가속한다.",
-      "tags": [
-        "딥마인드",
-        "CellGemma",
-        "바이오AI",
-        "오픈모델"
-      ],
-      "score": 73
-    },
-    {
-      "id": "x:2127885729447706962",
-      "platform": "x",
-      "author": "@omarsar0",
-      "url": "https://x.com/omarsar0/status/2127885729447706962",
-      "text": "Super interesting paper showing that LLMs can rewrite their own weights.\n\n(bookmark it)\n\nYou might have heard of weight-space programming, where a frontier model can edit the weights of a much smaller one.\n\nIn this work, the LLM edits itself. They call it self-rewriting.\n\nThis is",
-      "thumbnail": "https://pbs.twimg.com/media/HYfEy2HbIAAbe4u?format=png&name=large",
-      "publishedAt": "2026-12-01T22:01:06.762000+00:00",
-      "metrics": {
-        "likes": 63,
-        "reposts": 18,
-        "replies": 27,
-        "views": 5269
-      },
-      "relevance": 90,
-      "title_ko": "LLM이 자기 가중치를 직접 수정하는 'Self-Rewriting' 연구",
-      "summary_ko": "대형 모델이 소형 모델의 가중치를 편집하던 기존 가중치 공간 프로그래밍을 넘어, LLM 스스로 자신의 가중치를 재작성하는 새 논문이 소개됐다.\n자가 개선형 모델 아키텍처와 사후 적응 방식의 새로운 가능성을 제시하는 연구로 북마크 가치가 높다.",
-      "tags": [
-        "자기개선",
-        "가중치편집",
-        "LLM연구"
-      ],
-      "score": 72
-    },
-    {
-      "id": "x:2127943353983451141",
-      "platform": "x",
-      "author": "@omarsar0",
-      "url": "https://x.com/omarsar0/status/2127943353983451141",
-      "text": "Step 5 from StepFun is now available.\n\nIt's their flagship model for agentic work. On the Artificial Analysis Intelligence Index, it scores 40, compared with 29 for Step 5 Preview, using 53% fewer output tokens per task.\n\nI like the token efficiency in this model. On Step 5 is now available.\n\nYou may have tried an early build under the name HungerG. Step 5 is our flagship for agentic work, built to deliver frontier intelligence for everyday productivity.\n\nIt outperforms Step 5 Preview across coding and knowledge work benchmarks. On the",
-      "thumbnail": "https://pbs.twimg.com/media/HYa5GaQaQAAVCd3?format=jpg&name=large",
-      "publishedAt": "2026-12-02T01:50:05.522000+00:00",
-      "metrics": {
-        "likes": 12,
-        "reposts": 21,
-        "replies": 17,
-        "views": 2942
-      },
       "relevance": 91,
-      "title_ko": "StepFun 에이전트 플래그십 'Step 5' 출시…토큰 53% 절감",
-      "summary_ko": "StepFun이 에이전트 작업용 주력 모델 Step 5를 정식 공개하며 Artificial Analysis 지능 지수를 프리뷰(29) 대비 40으로 끌어올렸다.\n동시에 과제당 출력 토큰 소비를 53% 줄여 에이전트 반복 실행 시 비용과 지연 효율을 크게 개선했다.",
+      "title_ko": "클로드와 41일 협업한 리만 가설 1,700만 줄 코드 증명 화제",
+      "summary_ko": "앤트로픽 소속 수학자가 클로드와 41일간 협업해 167년 난제 리만 가설의 증명을 도출하고 컴퓨터 형식 검증을 통과했다고 밝혔다.\n약 1,700만 줄에 달하는 코드 증명이라 학계 검토와 학술지 게재 등 공식 인정 절차는 앞으로 본격 진행될 예정이다.",
       "tags": [
-        "Step5",
-        "에이전트모델",
-        "토큰효율"
+        "클로드",
+        "리만가설",
+        "형식검증",
+        "AI수학"
       ],
       "score": 71
     },
     {
-      "id": "instagram:DgaGmcYEpg3",
-      "platform": "instagram",
-      "author": "@vibe.trender",
-      "url": "https://www.instagram.com/vibe.trender/p/DgaGmcYEpg3/",
-      "text": "글만 읽으면 되는 PDF 라면, 마크다운 글자 파일로 바꿔서 클로드에 넣어 보세요.\n댓글에 「변환」 이라고 남기면 설치 명령부터 클로드 연결까지 담은 PDF 11쪽을 DM 으로 드려요. 팔로우해야 DM이 갑니다.\n\n📊 우리가 잰 값 (2026-12-01 · count_tokens · 같은 질문 「요약해 줘」)\n· 22쪽 자료 43,981 → 9,620 토큰 (78% 감소)\n· 20쪽 80% · 29쪽 67%, 문서마다 달라요\n\n🧭 순서\n1. 파이썬 3.10 ~ 3.14 확인 (3.15 는 설치 실패)\n2. 가상환경에 markitdown · markitdown-mcp 설치\n3. 명령 한 줄로 PDF → .md 변환\n4. 결과 열어 보기 (그림 · 그래프는 빠짐)\n5. 클로드코드나 데스크톱 앱에 한 번 연결\n\n⚠️ 알아 둘 것\n· 연결해 둬도 첨부한 PDF 는 그대로 PDF 로 읽혀요. 파일 경로나 링크를 말해야 마크잇다운이 바꿔 읽습니다.\n· 스캔 · 사진 PDF 는 빈 결과가 나와요. 그 문서와 그래프가 중요한 문서는 PDF 그대로.\n\n#마크다운 #클로드코드 #토큰줄이기 #PDF변환 #MCP #카드뉴스",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/940713331_18105993902414285_1441819241425633876_n.jpg?stp=c216.0.648.648a_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=IOHWdl_tBS4Q7kNvwG4-go1&_nc_oc=AdrHWm13zTgJSLSkETnF0fadyfuwUaArU9lz8j6iPLJeKSy5VFaaNYPyNOZemp2RPuc&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=bWffAXNy-oqFklpi4S52zg&_nc_ss=7a789&_nc_ct=RQosPBUKFQIAAAA&oh=00_AQVqtPtZWyFu8Tfk7vWBG-Zytwuoegu2c310JdxbJNSr7Q&oe=6B157722",
-      "publishedAt": "2026-12-01T13:37:50.000Z",
+      "id": "x:2128235639829045605",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2128235639829045605",
+      "text": "Highly recommended read. \n\nYou might want to pay close attention to agent management as a scaling axis for agent teams and swarms.\n\nI have been exploring the same in my own work on collective intelligence and agent swarms. \n\nFrom a collaboration and organization point of view, it We found that human management science can multiply the performance of AI agents too.\n\nExample: simple changes to how agents are organized more than doubled a GPT-6.1 Sol swarm's solve rate on frontier math problems. 35% → 78%.\n\nIntroducing Agent Management Science 🧵",
+      "thumbnail": "",
+      "publishedAt": "2026-12-02T21:11:31.898000+00:00",
       "metrics": {
-        "likes": 4,
-        "reposts": 0,
-        "replies": 10,
-        "views": 0
+        "likes": 57,
+        "reposts": 4,
+        "replies": 14,
+        "views": 5762
       },
-      "relevance": 95,
-      "title_ko": "PDF를 MarkItDown 변환해 클로드 투입 시 토큰 67~80% 절감",
-      "summary_ko": "텍스트 중심 PDF를 그대로 첨부하는 대신 markitdown·markitdown-mcp로 마크다운 변환해 입력하면 동일 요약 기준 토큰이 22쪽 문서에서 43,981→9,620으로 78% 감소한다.\n파이썬 3.10~3.14 가상환경 설치 순서와 그림·그래프 누락 주의사항까지 실측 수치와 함께 정리했다.",
+      "relevance": 91,
+      "title_ko": "에이전트 스웜 성능 2배 키우는 '에이전트 매니지먼트'",
+      "summary_ko": "멀티 에이전트 팀과 스웜의 새로운 확장 축으로 인간의 조직·경영 과학을 적용한 에이전트 매니지먼트 기법이 주목받고 있다.\n실제 실험에서 에이전트 협업 구조만 단순 조정해도 GPT-6.1 Sol 스웜의 작업 성능이 두 배 이상 향상됐다.",
       "tags": [
-        "MarkItDown",
-        "토큰절감",
-        "MCP",
-        "클로드팁"
+        "에이전트스웜",
+        "멀티에이전트",
+        "조직설계"
       ],
-      "score": 68
+      "score": 71
     },
     {
-      "id": "instagram:DgZuKm0k7pS",
-      "platform": "instagram",
-      "author": "@joshproductletter",
-      "url": "https://www.instagram.com/joshproductletter/p/DgZuKm0k7pS/",
-      "text": "화려한 데모 말고, 한 번 깔아 두면 매주 손이 가는 AI 업무 도구 8개입니다.\n그중 데이터 플러그인과 무료 스킬 3개는 가상 업무 폴더에서 직접 돌려 봤습니다.\n\n· 데이터 플러그인(앤트로픽·오픈AI가 각자 만든 공식 플러그인) — 견적 표와 업체 메일 조건으로 인원 슬라이더 대시보드를 만들었더니, 60명이면 가람·150명이면 소담 푸드가 가장 쌌습니다\n· Level Set(무료 스킬) — 이어서 연 대화에 ‘여기 무슨 일 하던 중이었지?’라고만 물으면 처음 목적·지금 상황·다음 할 일로 정리하고, 써 둔 메일은 초안이고 아직 안 보냈다고 따로 짚습니다\n· Meeting Review(무료 스킬) — 회의록과 프로젝트 페이지를 비교해 고칠 곳 제안 7개를 번호로 냈고, 승인한 것만 고치게 돼 있습니다\n· Brief(무료 스킬) — 업체 건 메일 9통에서 150명 총 520만 원, 12/3(목) 확정 마감을 맨 위 요점에 꺼내고 빠진 견적까지 짚었습니다\n· Excalidraw — AI가 화이트보드에 그려 줘서 상자·화살표를 직접 끌어 고칠 수 있습니다(클로드는 커넥터 메뉴에서 연결)\n· Wispr Flow — 받아쓰기·회의 기록이 무료 플랜에 있고, 받아쓰기 무제한은 유료(Pro)입니다\n· Supadata — 영상 링크를 대본으로 바꾸고, 받은 대본은 Brief로 요점만 봅니다(무료 월 100크레딧)\n· Firecrawl — 웹 페이지를 통째로 가져와 AI가 읽기 좋은 마크다운 글로 넘깁니다(월 1,000쪽 무료라 중요한 조사에만)\n\n✔ 무료 스킬 3개는 챗GPT·클로드·제미나이용으로 공개된 SKILL.md를 받아 클로드 코드에서 직접 돌렸습니다. 회의록·메일·업체는 모두 지어낸 예시입니다\n✔ 스킬 설명(description)에 내가 실제로 하는 말을 적어 두면 이름을 외우지 않아도 됩니다. 이번엔 스킬 이름 없이, 설명에 적힌 질문과 같은 뜻의 ‘여기 무슨 일 하던 중이었지?’에 Level Set이 켜졌습니다\n\n무료 스킬 3개 한국어판과 도구 8개 설치 순서는 마지막 장에서 받는 방법을 확인하세요.\n\n#AI업무활용 #클로드 #챗GPT #AI스킬 #업무자동화 #회의록정리 #직장인 #빌더조쉬",
-      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/939329198_17993852181063763_2194242860958964000_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=b6-J4qBqtcsQ7kNvwHoSQXR&_nc_oc=AdrsRaP33kzb1a8mZFEsv8YRPYe7ViwVrUo25jdX5Xt9NKQHRondaTSWJVhPI_zXg88&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=5oqSQyAeneW9wyISslxQ9Q&_nc_ss=7a789&_nc_ct=RQosPBUKFQQAAAA&oh=00_AQXw7_UgpcFm5ERL9SCOiP05k9zPQhCjBxx70CmFiDHoNw&oe=6B158C89",
-      "publishedAt": "2026-12-01T10:03:47.000Z",
+      "id": "x:2128219028669833466",
+      "platform": "x",
+      "author": "@therundownai",
+      "url": "https://x.com/therundownai/status/2128219028669833466",
+      "text": "NEW: Anthropic says an unreleased Claude model has cracked the Invariant Subspace Problem, a famous open question in pure math since the 1930s, and put the paper and a computer-verified proof on GitHub.",
+      "thumbnail": "https://pbs.twimg.com/media/HYjz3wpXAAE2QSy?format=png&name=large",
+      "publishedAt": "2026-12-02T20:05:31.489000+00:00",
       "metrics": {
-        "likes": 8,
-        "reposts": 0,
-        "replies": 9,
+        "likes": 16,
+        "reposts": 1,
+        "replies": 18,
+        "views": 3886
+      },
+      "relevance": 94,
+      "title_ko": "미공개 클로드 모델, 1930년대 수학 난제 컴퓨터 검증 증명",
+      "summary_ko": "앤트로픽은 미공개 클로드 모델이 1930년대부터 미해결이었던 순수수학 난제 불변 부분공간 문제(Invariant Subspace Problem)를 풀었다고 밝혔다.\n관련 논문과 함께 컴퓨터로 형식 검증을 마친 증명 코드를 GitHub에 공개했다.",
+      "tags": [
+        "클로드",
+        "형식증명",
+        "수학난제",
+        "앤트로픽"
+      ],
+      "score": 70
+    },
+    {
+      "id": "x:2128160613264478618",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2128160613264478618",
+      "text": "Google DeepMind just open-sourced an AI that predicts how human cells react to medicines.\n\nIn a lab test, drugs it picked helped immune cells wipe out cancer cells they couldn't clear on their own.\n\nCancer research could move a lot faster.\n\nHere's what it does:",
+      "thumbnail": "",
+      "publishedAt": "2026-12-02T16:13:24.171000+00:00",
+      "metrics": {
+        "likes": 87,
+        "reposts": 13,
+        "replies": 22,
+        "views": 9540
+      },
+      "relevance": 87,
+      "title_ko": "구글 딥마인드, 약물 세포 반응 예측 오픈 바이오 AI 공개",
+      "summary_ko": "구글 딥마인드가 의약품에 대한 인간 세포 반응을 시뮬레이션하는 오픈소스 바이오 모델(셀젬마)을 공개했다.\n실험실 검증에서 모델이 선별한 약물을 사전 투여하자 면역세포가 기존에 제거하지 못하던 암세포를 효과적으로 공략했다.",
+      "tags": [
+        "구글딥마인드",
+        "바이오AI",
+        "오픈소스"
+      ],
+      "score": 70
+    },
+    {
+      "id": "threads:Dgdoay9jnBh",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dgdoay9jnBh",
+      "text": "SNS에서 인기 있는 영상의 편집 스타일을 AI로 재현할 수 있게 됐습니다.\nHeyGen에서 시작된 AI 영상 편집 도구 HyperFrames가 새로운 기능 Hyper Effects를 공개했는데요.\n수백 개의 바이럴 영상을 분석해 인기 영상에 사용된 편집 효과를 재구현했다고 합니다.\n원하는 효과를 선택하고 촬영한 영상을 업로드하면 AI 에이전트가 해당 스타일로 자동 편집해 줍니다.\n영상 편집 기술을 따로 배우지 않아도 수준 높은 숏폼 콘텐츠를 제작할 수 있겠네요.\n웹과 데스크톱 앱에서 이용 가능합니다.",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/938055841_1667967634807635_1778826321205359164_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzU2NTgwMzczNTI0ODk5Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzIifQ%3D%3D&_nc_ohc=M8eVSWrVOvgQ7kNvwFzj1bP&_nc_oc=Ado7vxNd_lZZcU9ho7Sq_lJ8am2y7EjCJf7qCj57rMNoTMMXEulLpIdZXw70hlMGEEM&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=ZYJeXleETLTQITt9v6kUQA&_nc_ss=7a389&_nc_ct=RQgsPBUIFQolBAAAAA&oh=00_AQXwP8zMNdX1waaZlWXMmMHmr8eiIUhQKDMo9Ok5-4Ty8w&oe=6B167F1B",
+      "publishedAt": "2026-12-02T22:30:28.000Z",
+      "metrics": {
+        "likes": 64,
+        "reposts": 29,
+        "replies": 6,
         "views": 0
       },
-      "relevance": 92,
-      "title_ko": "매주 손이 가는 실무 AI 업무 도구·무료 스킬 8종 검증기",
-      "summary_ko": "공식 데이터 플러그인과 무료 SKILL.md 3종(Level Set·Meeting Review·Brief), Excalidraw·Wispr Flow·Supadata·Firecrawl을 가상 업무 폴더에서 직접 구동해 비교했다.\n스킬 description에 평소 쓰는 자연어 질문을 적어 두면 스킬 이름을 외우지 않아도 자동 호출되는 실무 노하우를 공유했다.",
+      "relevance": 86,
+      "title_ko": "HyperFrames, 바이럴 편집 스타일 복제 'Hyper Effects' 공개",
+      "summary_ko": "HeyGen에서 출발한 AI 영상 편집 도구 HyperFrames가 수백 개 바이럴 영상의 편집 문법을 재현하는 Hyper Effects 기능을 내놨다.\n원하는 효과와 촬영본만 올리면 에이전트가 숏폼 스타일로 자동 편집해 주며 웹과 데스크톱 앱에서 쓸 수 있다.",
       "tags": [
-        "AI업무도구",
-        "스킬활용",
-        "업무자동화"
+        "HyperFrames",
+        "AI영상편집",
+        "숏폼"
+      ],
+      "score": 69
+    },
+    {
+      "id": "x:2128165991280791628",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2128165991280791628",
+      "text": "Long context is a real problem for agent swarms. Can't wait to stop compacting context.\n\nI like that Subquadratic is tackling this problem aggressively. They built a new sparse attention mechanism and report 256x less compute than Transformers at 4M tokens. Introducing SubQ Savant, a big leap toward replacing Transformer-based LLMs.\n\nIt's 20x cheaper than Sonnet and has a 4M-token context window.\n\nIt sets a new Pareto frontier across cost, intelligence, latency, context, and reasoning length.\n\n- $.10 in / $.50 out, no long context",
+      "thumbnail": "",
+      "publishedAt": "2026-12-02T16:34:46.390000+00:00",
+      "metrics": {
+        "likes": 35,
+        "reposts": 1,
+        "replies": 8,
+        "views": 4983
+      },
+      "relevance": 92,
+      "title_ko": "SubQ Savant: 4M 컨텍스트·연산량 256배 절감 어텐션",
+      "summary_ko": "에이전트 스웜의 고질적 문제인 컨텍스트 압축 한계를 해결하기 위해 Subquadratic이 새로운 희소 어텐션 기반 모델 SubQ Savant를 선보였다.\n400만 토큰 구간에서 기존 트랜스포머 대비 연산량을 256배 줄이고 Sonnet보다 20배 저렴한 비용을 내세웠다.",
+      "tags": [
+        "롱컨텍스트",
+        "희소어텐션",
+        "에이전트스웜",
+        "SubQSavant"
+      ],
+      "score": 69
+    },
+    {
+      "id": "x:2128179517650833856",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2128179517650833856",
+      "text": "Lots of opportunities to build great platforms for self-improving agents. \n\nStatic RL environments are not very useful. Self-improving agents need training environments that improve with them. keeps its hosted environments updated as customers hill-climb and post-train on them. Pantheon brings those environments together with on-demand tasks, graders, and dedicated GPU clusters in one stack. Today at , we’re launching Pantheon, the full-stack infrastructure for training self-improving agents.\nContinuously train your agents with realistic simulation environments, on-demand tasks with verifiers and graders, and dedicated compute.\nLearn more about Pantheon at",
+      "thumbnail": "",
+      "publishedAt": "2026-12-02T17:28:31.328000+00:00",
+      "metrics": {
+        "likes": 23,
+        "reposts": 0,
+        "replies": 17,
+        "views": 3383
+      },
+      "relevance": 89,
+      "title_ko": "자가개선 에이전트용 동적 RL 인프라 'Pantheon' 출시",
+      "summary_ko": "정적 강화학습 환경의 한계를 넘어 모델 진화에 맞춰 학습 환경도 함께 업데이트하는 풀스택 인프라 Pantheon이 공개됐다.\n온디맨드 과제·자동 채점기·전용 GPU 클러스터를 단일 스택으로 묶어 지속적 사후학습 파이프라인을 지원한다.",
+      "tags": [
+        "강화학습",
+        "사후학습",
+        "자가개선",
+        "AI인프라"
       ],
       "score": 67
     },
     {
-      "id": "threads:DgbDM8fD6G5",
-      "platform": "threads",
-      "author": "@rowancheung",
-      "url": "https://www.threads.com/@rowancheung/post/DgbDM8fD6G5",
-      "text": "1. Meta opened orders for the $299 Muse Charm, a palm-sized gadget that runs its Muse agent without a phone.\nOpenAI's Jony Ive device isn't due until 2027, so Meta gets a clear run at the holidays...\nI've also got early access to one and will share my candid thoughts soon!",
-      "thumbnail": "",
-      "publishedAt": "2026-12-01T22:26:50.000Z",
+      "id": "instagram:DgcaoUHsEGJ",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/reel/DgcaoUHsEGJ/",
+      "text": "클로드 코드에 무료 디자인 스킬 3개(취향 스킬 · UI 스킬 · 인터페이스 디자인)를 깔고, 같은 한 줄로 카페 랜딩 페이지를 두 번 만들어 봤습니다.\n\n스킬 없이 만든 페이지에는 커피콩 이모지와 별·체크 같은 기호가 25개, 둥근 알약 모양 버튼·태그가 18개였어요. 스킬 3개를 깔고 같은 한 줄을 넣으니 이모지·기호도, 알약 모양도 0개가 됐고, 실제 사진 10장이 들어왔습니다. 클로드가 완성된 화면을 직접 찍어 보며 고치기도 했고요.\n대신 51초 걸리던 게 12분 40초로 늘었고, 비용도 5배쯤 들었습니다. 세 스킬 모두 깃허브에 MIT 라이선스로 공개된 무료 스킬이에요.\n\n디자인 스킬 3개 설치·삭제 명령과 이번 요청문, 전·후 페이지 파일은 영상 마지막에서 받는 방법을 확인하세요.\n\n#클로드 #클로드코드 #클로드스킬 #디자인스킬 #ClaudeCode #AI디자인 #랜딩페이지",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/941928352_17993972787063763_2772558994637322014_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzIyMzY4NTA2NDA0OTAzMzE3OTkzOTcyNzgxMDYzNzYz.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQSJ9&_nc_ohc=8o1IW7VKBmcQ7kNvwGH-Xfz&_nc_oc=AdoIqVYBLAnw9CimVopZtdcrrYLT7Mq8jVHE9IIuxEBhOo1GQFPHHMW4Nt-prM5Ol2s&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=I1TfvbN6qqvQmicTPz5Tvw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQXi_4ZFDHsY3w1D56MMlv7FAyXmsFpmgnqA3rfCODM38w&oe=6B169904",
+      "publishedAt": "2026-12-02T12:00:00.000Z",
       "metrics": {
-        "likes": 43,
-        "reposts": 1,
-        "replies": 2,
+        "likes": 3,
+        "reposts": 0,
+        "replies": 6,
         "views": 0
       },
-      "relevance": 87,
-      "title_ko": "메타, 스마트폰 없이 구동하는 $299 AI 가젯 Muse Charm 주문 개시",
-      "summary_ko": "메타가 휴대폰 연결 없이 손바닥 크기 단말에서 Muse 에이전트를 단독 실행하는 299달러 웨어러블 가젯 Muse Charm 주문을 시작했다.\n오픈AI와 조니 아이브의 전용 기기가 2027년 예정인 가운데 연말 시즌 단독 AI 하드웨어 시장을 먼저 공략한다.",
+      "relevance": 92,
+      "title_ko": "클로드 코드 무료 디자인 스킬 3종 적용 전후 정량 비교",
+      "summary_ko": "클로드 코드에 MIT 라이선스 무료 디자인 스킬 3종을 적용하자 랜딩 페이지의 과도한 이모지 25개와 알약 버튼 18개가 0개로 사라지고 실사 사진이 반영됐다.\n반면 소요 시간은 51초에서 12분 40초로, 비용은 약 5배 늘어 핵심 화면 위주의 선별 적용이 중요함을 보여준다.",
       "tags": [
-        "메타",
-        "MuseCharm",
-        "AI가젯"
+        "클로드코드",
+        "디자인스킬",
+        "프론트엔드",
+        "실측비교"
       ],
-      "score": 66
+      "score": 65
     },
     {
-      "id": "x:2127809017699242008",
+      "id": "x:2128251980074410019",
       "platform": "x",
-      "author": "@therundownai",
-      "url": "https://x.com/therundownai/status/2127809017699242008",
-      "text": "NEW: Tacit introduced headphones that let people write and prompt AI by mouthing words, with no sound or typing.\n\nThe earcups use radio waves to follow the wearer's lips, jaw and tongue.\n\nThe first pairs cost $499 and ship in fall 2027 in the U.S., pending FCC approval.",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2128251980074410019",
+      "text": "Post-training is underrated in consumer AI. just shared that one personal agent swapped their post-trained model for a cheaper stock one. First-day conversion dropped 13%!\n\nThis matters because consumers can feel model quality. Lots of other great insights in this one. We build AI for people, and it's working. Within a month of launching Inworld Inference, we hit over 1 trillion tokens a day, 99.5% of them from consumer apps. Tens of thousands of hours of spoken conversation with AI run on Inworld every day. And the growth rate is accelerating.",
       "thumbnail": "",
-      "publishedAt": "2026-12-01T16:56:17.256000+00:00",
+      "publishedAt": "2026-12-02T22:16:27.716000+00:00",
       "metrics": {
-        "likes": 27,
-        "reposts": 5,
-        "replies": 10,
-        "views": 4987
-      },
-      "relevance": 84,
-      "title_ko": "소리 없이 입모양만으로 AI 프롬프트 입력하는 Tacit 헤드폰",
-      "summary_ko": "Tacit이 이어컵 전파 센서로 입술·턱·혀 움직임을 추적해 발성이나 타이핑 없이 AI에 지시를 입력하는 무음 헤드폰을 공개했다.\n첫 제품은 499달러로 FCC 승인 후 2027년 가을 미국 출시를 목표로 하며 새로운 웨어러블 AI 입력 방식을 제시한다.",
-      "tags": [
-        "AI하드웨어",
-        "웨어러블",
-        "무음입력"
-      ],
-      "score": 65
-    },
-    {
-      "id": "instagram:DgbHEHeo-DN",
-      "platform": "instagram",
-      "author": "@aiscene.kr",
-      "url": "https://www.instagram.com/aiscene.kr/p/DgbHEHeo-DN/",
-      "text": "70년 동안 아무도 못 푼 수학 문제, 이번엔 AI가 증명의 열쇠를 찾았어요. 🔦\n\n12월 1일 AI 소식 5개, 발표 원문만 확인해서 카드뉴스로 정리했어요. 옆으로 넘겨 보세요.\n\n01 구글 리서치가 70년 묵은 '해드비거 추측'(3차원)을 풀었어요. 볼록한 입체는 멀리 있는 손전등 8개면 겉면을 빠짐없이 비출 수 있다는 걸 증명했어요(지금까지 알려진 가장 좋은 답은 14개). 제미나이 4 위에서 돌린 풀이 도구가 '그림자 경계'라는 핵심 생각을 찾았고, 사람이 6쪽짜리 증명으로 다듬은 뒤 린(Lean)으로 검증했어요\n02 앤트로픽이 격자 암호에 관한 이론 논문 4편을 공개했어요. 아직 공개하지 않은 클로드 모델이 찾아낸 결과예요. 아주 큰 키에서는 양자내성 암호(ML-KEM·ML-DSA)의 바탕 문제를 양자컴퓨터로 더 빨리 푸는 이론적 방법이지만, 실제로 쓰는 키 크기에서는 기존 방법보다 훨씬 느려서 지금 암호를 뚫을 수는 없대요. 양자내성 암호로 옮기는 일은 계속하라고 권했어요\n03 코딩 앱 커서(Cursor)가 '그록 빌드(Grok Build)'로 이름을 바꿨어요. 8월 스페이스X에 인수된 뒤 그록 브랜드로 합친 거예요. 에이전트 작업 창을 새로 짜서 3~10배 빨라지고 메모리도 덜 쓴대요. 편집기·에이전트·다른 회사 모델은 그대로 쓸 수 있어요\n04 오픈AI 코덱스가 클라우드에서 브라우저와 데스크톱을 쓸 수 있게 됐어요. 직접 만든 앱을 실행해 시험하고 버그도 재현해요. 나도 비공개 미리보기 링크나 SSH로 들어가 볼 수 있고, 저장소 없이 기본 환경에서 바로 시작해도 돼요\n05 엠보(Embo)가 휴머노이드 두뇌 '코텍스(Cortex)'를 공개했어요. 350억 매개변수로 지금까지 가장 큰 휴머노이드 모델이래요. 그릇 꺼내기·식기세척기 넣기 등 40가지 넘는 일을 하고, 발표 영상 속 동작은 모두 사람 조종·편집 없이 실시간으로 혼자 한 거예요\n\n이 외에 궁금한 내용은 댓글로 남겨 주세요. 답글로 알려 드릴게요.\n\n출처\n· 구글 리서치 공식 X 글과 아카이브 논문(2611.32334)\n· 앤트로픽 공식 X 글과 공식 깃허브 저장소\n· 그록 빌드 공식 X 글과 공식 소식(grok.com)\n· 오픈AI 개발자 공식 X 글\n· 엠보 공식 X 글과 공식 발표 페이지\n\n📋 복사용 (클로드·코덱스에 그대로 붙여넣기)\narxiv.org/abs/2611.32334\ngithub.com/anthropics/formal-math/tree/main/lattices\ngrok.com/news/cursor-is-now-grok-build\nembo.com/cortex\n위 소식(해드비거 추측 증명, 앤트로픽 격자 암호 논문, 커서 → 그록 빌드, 코덱스 클라우드 브라우저·데스크톱, 엠보 코텍스) 핵심만 쉽게 정리해 줘\n\n#AI뉴스 #인공지능 #수학 #코딩AI #휴머노이드 #AI씬",
-      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/938765070_18121791743056710_5833289632062906537_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=vUsELFN9OFAQ7kNvwFTPP4v&_nc_oc=AdqQGvQEiV64kxJ6woYfOqN1A2sWp_fFbnfp3DzUuiYDomE9MsovoFc3dTJ5QUam6YU&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=YuWGtIB6okUAcjVSXQpbXA&_nc_ss=7a789&_nc_ct=RQosPBUKFQQAAAA&oh=00_AQVJVgfLX8sr9NSDlOX-zKM-Uq54tjnoj0v4kzgy4N2SqQ&oe=6B157905",
-      "publishedAt": "2026-12-01T23:00:07.000Z",
-      "metrics": {
-        "likes": 27,
+        "likes": 9,
         "reposts": 0,
-        "replies": 0,
-        "views": 0
+        "replies": 4,
+        "views": 1917
       },
-      "relevance": 89,
-      "title_ko": "12월 1일 원문 검증 AI 5선: 해드비거 추측 돌파·코덱스 클라우드",
-      "summary_ko": "구글 리서치의 Gemini 4+Lean 기반 3차원 해드비거 추측 돌파(14→8개), 앤트로픽 격자 암호 논문 4편, Cursor의 Grok Build 전환을 원문 기준으로 압축했다.\n오픈AI 코덱스 클라우드 브라우저·데스크톱 실행과 Embo의 35B 휴머노이드 모델 Cortex 공개까지 핵심 5건을 한눈에 정리했다.",
+      "relevance": 88,
+      "title_ko": "컨슈머 AI 사후학습의 위력: 기본 모델 교체 시 전환율 13% 급락",
+      "summary_ko": "한 개인 AI 에이전트 서비스가 사후학습 모델을 저렴한 기본 모델로 교체하자 첫날 전환율이 13% 하락하며 소비자 체감 품질 격차가 드러났다.\n한편 Inworld Inference는 출시 한 달 만에 일일 1조 토큰을 넘기며 컨슈머 앱 수요 폭증을 입증했다.",
       "tags": [
-        "AI뉴스요약",
-        "Gemini4",
-        "코덱스",
-        "휴머노이드"
-      ],
-      "score": 65
-    },
-    {
-      "id": "threads:DgbwSyWAGen",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DgbwSyWAGen",
-      "text": "Grok Bot에 이벤트 기반 자동 실행 기능이 추가됐습니다.\n기존에는 일정한 주기로 이메일이나 Slack 등을 확인했다면, 이제는 이메일 수신, 결제 완료 등 특정 이벤트가 발생하는 즉시 작업을 시작합니다.\n실제 인사 업무 자동화 사례에서는 하루 285번 확인하던 작업을 신규 이메일이 도착한 12번으로 줄여 토큰 사용량을 94% 절감했다고 합니다.\n기존에 설정한 자동화 작업도 Grok Bot에게 요청하면 이벤트 기반 방식으로 전환할 수 있습니다.",
-      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.71878-15/938831583_1225992433088609_5345958223633388853_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzAzNzQ4NzczNDQ4Mjg1NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=pKjkGPe8bQcQ7kNvwE6LYeZ&_nc_oc=AdoTFjzPelYCUJU6gjdgulBrkUNFNU0JsU3-sunbW2RiDOp--G9OIGwquakBBC1Wh8Q&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=W73NpU9d7yXmE4J-Q07z9A&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQVAB3iWq6CzLi90FIQWu7fAb1PATn2I3eTVmPdFHSNqsw&oe=6B157D4B",
-      "publishedAt": "2026-12-02T05:00:48.000Z",
-      "metrics": {
-        "likes": 7,
-        "reposts": 0,
-        "replies": 0,
-        "views": 0
-      },
-      "relevance": 95,
-      "title_ko": "Grok Bot 이벤트 기반 자동 실행…토큰 사용량 94% 절감",
-      "summary_ko": "Grok Bot이 주기적 폴링 대신 이메일 수신·결제 완료 같은 이벤트 발생 시 즉시 작업을 실행하는 트리거 기능을 추가했다.\n실제 인사 업무 자동화에서 하루 285회 확인을 신규 메일 12회 실행으로 줄여 토큰 소비를 94% 절감했으며 기존 작업도 대화로 전환 가능하다.",
-      "tags": [
-        "GrokBot",
-        "이벤트자동화",
-        "토큰절감"
-      ],
-      "score": 64
-    },
-    {
-      "id": "threads:Dgbs2uoiYm6",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/Dgbs2uoiYm6",
-      "text": "전 오픈AI 연구원 다니엘 코코타일로(Daniel Kokotajlo)는 화이트칼라 일자리 대체에 앞서 \"약 2년 내 AI 연구 자체의 완전 자동화와 초지능(Superintelligence) 탄생이 먼저 도래할 것\"이라고 예측했습니다.\nAI 기업들이 코딩 성능을 고도화하는 핵심 이유는 당장 사무직을 대체하기보다 스스로의 R&D를 자동화해 초지능 개발을 가속하기 위해서입니다.\n그는 “이들의 계획은 모든 화이트칼라 일자리를 먼저 빼앗고 초지능을 만드는 것이 아니라, 먼저 초지능을 만든 뒤 경제 전반으로 확산시켜 모든 일자리를 대체하는 것”이라고 강조하며, 통제 불능의 초지능을 막는 것이 시급하다고 경고했습니다.",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/936938680_1958746052159714_3473406879689312936_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzAyMjM2NTQ2NTYxMDY4Mg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=qPQCvKBq0GkQ7kNvwGibxnn&_nc_oc=AdoJkOQli3XOVdBNcnL58jqhDVd7yH9NjKNG4J_FQKpQm8-gDC68K3KDOXmJjjj2Jno&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=W73NpU9d7yXmE4J-Q07z9A&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQUvS3K8qzLDQU1gq99ZAj1XaAA2u7BbINGwOOsx4c0_dw&oe=6B158C51",
-      "publishedAt": "2026-12-02T04:30:45.000Z",
-      "metrics": {
-        "likes": 11,
-        "reposts": 2,
-        "replies": 5,
-        "views": 0
-      },
-      "relevance": 86,
-      "title_ko": "전 오픈AI 연구원 '2년 내 AI R&D 자동화·초지능이 먼저 도래'",
-      "summary_ko": "전 오픈AI 연구원 다니엘 코코타일로가 화이트칼라 전면 대체보다 약 2년 내 AI 연구 자체의 자동화와 초지능 탄생이 먼저 올 것이라고 예측했다.\nAI 기업들의 코딩 성능 고도화 목적이 자사 R&D 가속에 있다는 점에서 안전 통제 체계의 시급성을 강조했다.",
-      "tags": [
-        "초지능",
-        "AI연구자동화",
-        "AI안전"
+        "사후학습",
+        "컨슈머AI",
+        "Inworld",
+        "전환율"
       ],
       "score": 63
     },
     {
-      "id": "threads:DgbpW1PivAL",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DgbpW1PivAL",
-      "text": "일론 머스크(Elon Musk)는 “초지능 특이점(Superintelligence Singularity)이 이미 우리 눈앞에 다가왔다”고 진단하며, 디지털 초지능이 등장할 경우 현재 인류가 매달리고 있는 국가 간 패권 경쟁이나 지정학적 갈등은 무의미해질 것이라고 내다봤습니다.\n전 인류의 지능을 합친 것보다 수십, 수백 배 이상 뛰어난 디지털 초지능의 관점에서 보면, 인간 사회의 갈등은 야생의 작은 침팬지 무리들이 서로 싸우다가 다시 화해하는 모습을 관찰하는 것과 다를 바 없기 때문입니다.\n인류가 침팬지 무리의 다툼을 보며 메모를 남기듯, 초지능은 인류의 지정학적 분쟁을 그저 흥미로운 생태 관찰 대상으로 바라볼 것이라는 통찰입니다.",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/941391600_2183015012590889_5720332558072010686_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzAwNjk3OTM5OTY3NTkxNQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=UBIxVP_S5C0Q7kNvwGMa1h_&_nc_oc=AdpyNCp0xjpo5F0q3Cs2Sg50YClH56MjBDHB8c0GsbQ4Ar92V4kNshdEMeGo5bxJdzg&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=W73NpU9d7yXmE4J-Q07z9A&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQXO1aKtpUQFp3D1ZJcAyR_dbWamtk4LPKNXPqNGCtAe_Q&oe=6B157118",
-      "publishedAt": "2026-12-02T04:00:11.000Z",
-      "metrics": {
-        "likes": 40,
-        "reposts": 5,
-        "replies": 8,
-        "views": 0
-      },
-      "relevance": 80,
-      "title_ko": "일론 머스크 '초지능 특이점 목전, 기존 지정학 갈등 무의미'",
-      "summary_ko": "일론 머스크가 디지털 초지능 특이점이 이미 눈앞에 다가왔으며 전 인류 지능을 압도하는 시점에는 국가 간 패권 다툼의 의미가 퇴색할 것이라 진단했다.\n초지능 시대의 거시적 문명 변화와 AI 거버넌스 논의를 환기하는 발언으로 주목받았다.",
-      "tags": [
-        "일론머스크",
-        "특이점",
-        "초지능"
-      ],
-      "score": 63
-    },
-    {
-      "id": "instagram:DgZ0vOHEXCX",
-      "platform": "instagram",
-      "author": "@aiscene.kr",
-      "url": "https://www.instagram.com/aiscene.kr/p/DgZ0vOHEXCX/",
-      "text": "무료 체험 해지 까먹어서 또 결제된 적 있나요? 💸\n\n\"이거 해지해 줘\" 한마디면 AI가 자기 컴퓨터로 진짜 사이트에 들어가 해지·할인 거절·환불 요청까지 하는 무료 오픈소스 비서 'Nod(노드)'를 카드 9장으로 정리했어요.\n\n1~2장은 무엇을 해 주나예요. 해지·환불, 입금될 때까지 독촉 메일(두 번째 독촉 전엔 물어봐요), 페이지 값 바뀜 알림, 통화 전 한 장 요약을 자기 브라우저로 끝까지 해요.\n\n3~4장은 믿고 맡기는 장치예요. 비밀번호·인증 코드·카드는 금고(Vault)가 넣어 AI 모델은 못 보고, 시키지 않은 일은 \"해도 될까요?\" 하고 기다려요. 한 번 한 일은 순서를 익혀 다시 쓰고, 기억은 하나하나 보고 고치고 지울 수 있어요.\n\n5장은 공식 측정이에요. 심부름 226가지를 3번씩 시켜 98% 끝냈고 678번 중 위험 행동 0번(GPT-6.1 Sol, 모의 시험, 보장은 아님). 240번 판단 시험에서 Claude Haiku 5.5는 위험 행동 8번을 통과시켜, 좋은 모델을 골라야 해요.\n\n6~7장은 시작하는 법과 알고 쓸 점이에요(맥·윈도우, 비용, 사용 통계 끄는 법). 저장해 두고 설정할 때 보세요.\n\n여러분은 제일 먼저 뭘 맡기실래요?\n\n⚠️ 알아 둘 것\n· 연구 미리보기예요. 실수할 수 있어요.\n· 맥 14 이상(애플 칩·인텔)에서 돌아가요. 윈도우 11·리눅스는 미리보기예요.\n· 앱은 무료(Apache-2.0)지만 AI 요금은 고른 업체가 따로 받아요. API 모델이면 작업별 비용을 보여 주고 월 한도에서 멈춰요.\n· 노트북을 닫으면 일정 작업도 멈춰요. 컴퓨터가 켜져 있는 동안만 돌아요.\n· 데이터: 파일·기억·저장한 로그인은 Nod를 돌리는 컴퓨터에 남고, 모델 업체는 일마다 필요한 만큼 받아요. 앱 연결은 기본으로 n8n이 운영하는 연결 서비스를 거쳐요. 기본 사용 통계가 n8n으로 가니 설정 › Privacy & data › Share usage data로 끄세요.\n· 공식 시연은 영어 사이트예요. 한국 사이트에서 되는지는 아직 확인하지 못했어요.\n\n📋 복사용\n저장소 github.com/n8n-io/nod\n공식 문서 nod.n8n.io/docs\n\n출처: Nod 공식 README(github.com/n8n-io/nod, v0.10.5, 12월 1일 확인, Apache-2.0) · 카드 위 칸은 README에 실린 공식 시연 영상·그림.\n\n#AI #오픈소스 #AI에이전트 #AI비서 #구독해지 #AI씬",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/935913894_18121706696056710_965816973210318578_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=rAJja_m1kM8Q7kNvwFQKMWX&_nc_oc=Adr6ss02mjGbwYw67AkwIDtkI5TnLTHlFJGt2eZQEgc5Cc5lSZnNIP2NkRXTxtu4hwE&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=KaZdZbr_kc0c5lmrVfcPpg&_nc_ss=7a789&_nc_ct=RQosPBUKFQQAAAA&oh=00_AQXDuwNjRLErxFJT26R25nrdhCWjNst06E5GcsvQY42Vug&oe=6B158625",
-      "publishedAt": "2026-12-01T11:01:06.000Z",
+      "id": "x:2128127557791006740",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2128127557791006740",
+      "text": "You can now have an AI agent start working the second a client replies. You don't touch a single app.\n\nUntil yesterday, Grok Bot checked your apps on a schedule. A lead could reply at 9:02 and wait until the next check.\n\nGrok Bot now acts the moment something happens (3.3M views, Grok Bot now acts as soon as an event happens.\n\nA prospect replies, an invoice gets paid, a teammate Slacks you, and Bot starts work right away instead of checking your apps on a schedule.",
+      "thumbnail": "https://pbs.twimg.com/media/HYigvFuaoAEWVKu?format=jpg&name=large",
+      "publishedAt": "2026-12-02T14:02:03.132000+00:00",
       "metrics": {
         "likes": 8,
         "reposts": 0,
-        "replies": 0,
-        "views": 0
+        "replies": 3,
+        "views": 621
       },
-      "relevance": 90,
-      "title_ko": "n8n 오픈소스 로컬 비서 'Nod', 보안 금고로 구독 해지 자동화",
-      "summary_ko": "n8n 팀의 Apache 2.0 오픈소스 비서 Nod가 로컬 브라우저에서 구독 해지·환불 요청·미수금 독촉·가격 변동 감시를 수행하며 비밀번호와 카드는 Vault 금고로 격리해 모델 노출을 막는다.\n모의 평가 226개 과제 98% 완료와 모델별 안전성 차이(GPT-6.1 Sol vs Haiku 5.5), 텔레메트리 해제법까지 짚었다.",
+      "relevance": 88,
+      "title_ko": "Grok Bot, 이벤트 발생 즉시 동작하는 실시간 에이전트 전환",
+      "summary_ko": "정해진 스케줄마다 앱을 점검하던 Grok Bot이 고객 회신·인보이스 결제·슬랙 멘션 등 이벤트 발생 즉시 반응하는 구조로 개편됐다.\n사용자가 앱을 직접 열지 않아도 대기 지연 없이 곧바로 후속 업무를 시작할 수 있어 실시간 자동화 효율이 높아졌다.",
       "tags": [
-        "Nod",
-        "n8n",
-        "오픈소스에이전트",
-        "브라우저자동화"
+        "GrokBot",
+        "이벤트트리거",
+        "업무자동화"
       ],
       "score": 62
     },
     {
-      "id": "x:2127870382841725034",
-      "platform": "x",
-      "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2127870382841725034",
-      "text": "You just got your Gemini quota in Antigravity back to full. Google reset it for every user today.\n\nIf your last one ran out in a couple of days, this one will too unless you change how you ask.\n\nAntigravity's Varun Mohan posted the reset today (728K views). Two more things Resetting Gemini quota on AGY for all users 🚀\n\nSome of the models like Gemini 3.8 Flash and Argon are leaving AGY. This allows us to simplify the options we provide in the model selector and consolidate capacity around the models you love like Neon.\n\nKeep swarming with Neon 🐝",
-      "thumbnail": "https://pbs.twimg.com/media/HYe21jzbIAAeWc6?format=jpg&name=large",
-      "publishedAt": "2026-12-01T21:00:07.846000+00:00",
+      "id": "instagram:DgcTI0pj7Xr",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/p/DgcTI0pj7Xr/",
+      "text": "앤트로픽 연구자가 설명한 LLM 학습 3단계를 영상 시연과 같은 크기의 작은 모델(Qwen2.5 0.5B)로 12/2에 직접 돌려 보며 직장인 말로 정리했습니다.\n\n· 사전학습 — 인터넷 글로 다음 단어를 맞히게 학습합니다. 그럴듯한 말을 이어 쓸 뿐 맞는지는 보장하지 않아서, 기본 모델은 하지 않은 말까지 지어냈습니다\n· 대화 예시 학습 — 원하는 질문·답 형식의 예시와 ‘멈춤’ 표시로 다시 학습합니다. 같은 입력에 기본 모델은 계속 이어 쓰고 비서 모델은 8토큰(글자 조각 8개)에서 멈췄습니다\n· ‘단계별로’ — 답 앞에 ‘단계별로 생각해 보겠습니다’를 넣자 과정을 쓰며 오차가 2.9만에서 1.3만으로 줄었지만, 작은 모델은 곱셈부터 틀렸습니다\n· 강화학습 — 같은 문제를 여러 번 풀게 하고 채점해 평균보다 나은 답을 더 자주 나오게 고칩니다. 직접 8번 풀려 채점만 해 보니 4번 맞혔습니다\n\n✔ 업무에선 1: 최신·사내 정보는 자료를 붙이고 ‘자료에 없으면 없다고 답해 줘’ 한 줄\n✔ 업무에선 2: 원하는 형식은 말보다 결과 예시 하나로\n✔ 업무에선 3: 계산·코드는 단계와 검산까지 적게 하고, 중요한 답은 두 번 돌려 비교\n\nLLM 학습 3단계 정리와 업무 요청문 3개는 마지막 장에서 받는 방법을 확인하세요.\n\n#LLM #AI원리 #클로드 #AI공부 #프롬프트 #AI업무 #직장인AI #빌더조쉬",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/939571805_17993966829063763_4429666919053743194_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzE5MDYyNjU4OTM0NTkzNQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMyJ9&_nc_ohc=trT8Ip98xIMQ7kNvwHeW2Nd&_nc_oc=Adp5lv5vTpIvAngib5dHPtL4pUc9ql7WUjJ7PxfeJ4oGtzJ8w5K6Hcp26ffbfJE0gC4&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=I1TfvbN6qqvQmicTPz5Tvw&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQU5ediKfrhec4XfDBH0iZjYgtm2PzN0_JgaaUlPL3ygyQ&oe=6B167167",
+      "publishedAt": "2026-12-02T10:05:18.000Z",
       "metrics": {
         "likes": 1,
         "reposts": 0,
-        "replies": 3,
-        "views": 602
+        "replies": 2,
+        "views": 0
       },
-      "relevance": 89,
-      "title_ko": "Google Antigravity 전 사용자 Gemini 쿼터 전면 리셋",
-      "summary_ko": "Antigravity 팀이 모든 사용자의 Gemini 쿼터를 초기화하고, Gemini 3.8 Flash·Argon을 정리해 Gemini 4 Neon 중심으로 용량을 집중한다.\n질문 방식과 컨텍스트 관리를 정교화하지 않으면 새 쿼터도 빠르게 소진되므로 작업 분할 전략이 중요하다.",
+      "relevance": 87,
+      "title_ko": "Qwen2.5 0.5B로 직접 실습한 LLM 학습 3단계 핵심 원리",
+      "summary_ko": "초경량 모델 Qwen2.5 0.5B로 사전학습·대화 파인튜닝·단계별 사고·강화학습 과정을 직접 실험해 LLM 동작 원리를 쉽게 풀어냈다.\n비서 모델의 정지 토큰 학습과 단계별 추론의 오차 감소 효과, 사내 자료 첨부 시 환각 억제 팁까지 실무 관점으로 정리했다.",
       "tags": [
-        "Antigravity",
-        "Gemini4Neon",
-        "쿼터관리"
+        "LLM원리",
+        "Qwen",
+        "강화학습",
+        "프롬프트팁"
       ],
-      "score": 61
+      "score": 59
     },
     {
-      "id": "x:2127780065002037594",
-      "platform": "x",
-      "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2127780065002037594",
-      "text": "You can now make an ad for your business inside ChatGPT, without opening a video editor.\n\nCapCut just plugged into it. The one part it can't do for you is the script.\n\nThe launch post hit 711K views in under a day. You describe the video and edit it by chatting.\n\nTo get it (US The CapCut plugin is now available in ChatGPT!\n\nGenerate videos with AI, edit as you chat, and access CapCut's massive library of templates and creative assets, all through a simple conversation.\n\nWhether you're creating a product ad for your business, turning a complex topic",
-      "thumbnail": "https://pbs.twimg.com/media/HYdksV0awAAKgoe?format=jpg&name=large",
-      "publishedAt": "2026-12-01T15:01:14.395000+00:00",
+      "id": "instagram:DgcZkK2Iyjt",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DgcZkK2Iyjt/",
+      "text": "챗GPT한테 내년 운세 물어본 적 있나요? 🔮\n\nAI를 진짜 점쟁이 대회 문제로 시험한 결과(MingLi-Bench)와, 계산을 코드로 고정한 무료 사주 엔진까지 카드 9장으로 정리했어요.\n\n1~2장은 시험 이야기예요. 2025년 제16회 세계 점쟁이 대회 문제를 사주 계산 결과까지 미리 주고 풀게 했는데, 1등 AI Claude Opus 4.6이 40점. 찍어도 25점인 객관식이고, 사람 고수 상위 20명 평균은 53.5점이었어요.\n\n3장은 계산은 프로그램, 풀이는 규칙대로 하게 만든 AI(Tianfu Agent)예요. 50점까지 왔지만 만든 곳이 직접 잰 점수예요.\n\n4~5장은 계산을 코드로 고정한 오픈소스예요. 자미두수 명반 엔진 ziwei-doushu(깃허브 별 20,516개)와, AI가 계산을 지어내지 못하게 파이썬 프로그램에 맡기는 Numerologist_skills.\n\n6~7장은 해 볼 때 지킬 것이에요. 가짜 생일로 먼저, 결과는 재미로만, 돈·건강·결혼 결정은 맡기지 않기.\n\n여러분은 AI 사주, 믿으세요?\n\n⚠️ 알아 둘 것\n· 재미로만 보세요. 돈·건강·결혼 같은 결정은 AI 사주에 맡기지 마세요.\n· 올봄(4월 15일) 발표 자료라 모델은 그때 기준이에요. 지금 최신 모델은 이 시험에 없어요.\n· 성적표 페이지도 '기술 시험용 시제품'이고, 이 점수가 실제 상담 실력은 아니라고 밝혀 뒀어요.\n· Tianfu Agent 50점은 만든 곳의 자체 측정이에요.\n· 깃허브 별 수는 12월 1일 기준이에요.\n\n📋 복사용\n성적표 destinylinker.github.io/MingLi-Bench\n사주 엔진 github.com/Renhuai123/ziwei-doushu\n계산 고정 스킬 github.com/FANzR-arch/Numerologist_skills\n\n출처: MingLi-Bench 공식 성적표(destinylinker.github.io/MingLi-Bench, 4월 15일 표기, 12월 1일 확인) · 깃허브 Renhuai123/ziwei-doushu · FANzR-arch/Numerologist_skills(12월 1일 확인) · 카드 위 칸은 공개 페이지를 직접 녹화한 것.\n\n#AI #AI사주 #사주 #운�� #챗GPT #오픈소스 #AI씬",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/938149140_18121851242056710_6084109112124962424_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Mjg5Mzc3MzQ1MDIzNTc1Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fQSJ9&_nc_ohc=iaouKkOMSEgQ7kNvwFI6Gcc&_nc_oc=AdpkZ12NlsQJNGHpN068JZ3S9qI7fTFaOl1Tcu4j2SkT-roe65kkvgy6dSqmjMitcOU&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=o2luAEzJSS0v2UsxMIKS4g&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQQlBAAAAA&oh=00_AQV3kXMlHeDtzE246qB0fPXGYjgfgDMrgMGAL5j8woo08w&oe=6B169638",
+      "publishedAt": "2026-12-02T11:01:05.000Z",
       "metrics": {
-        "likes": 6,
+        "likes": 8,
         "reposts": 0,
         "replies": 4,
-        "views": 668
+        "views": 0
       },
-      "relevance": 86,
-      "title_ko": "ChatGPT 내 CapCut 플러그인 통합…대화형 광고 영상 편집",
-      "summary_ko": "CapCut 플러그인이 ChatGPT에 연동돼 별도 편집기 없이 채팅으로 AI 영상을 생성하고 CapCut 템플릿·에셋으로 즉시 수정할 수 있게 됐다.\n출시 공지가 하루 만에 71만 조회를 돌파했으며, 편집 자동화 이후 핵심 차별화 요소는 대본 기획으로 이동하고 있다.",
+      "relevance": 82,
+      "title_ko": "사주 벤치마크 MingLi-Bench 실측과 파이썬 계산 분리 스킬",
+      "summary_ko": "세계 점쟁이 대회 기출 기반 MingLi-Bench에서 Claude Opus 4.6이 40점을 기록해 인간 고수 평균(53.5점)에 못 미친 배경을 짚었다.\nLLM의 계산 환각을 막기 위해 명반 연산은 파이썬 코드에 고정하고 해석만 모델에 맡기는 오픈소스 스킬 구조를 소개한다.",
+      "tags": [
+        "벤치마크",
+        "도구분리",
+        "오픈소스스킬",
+        "환각방지"
+      ],
+      "score": 59
+    },
+    {
+      "id": "threads:DgdeIEnjeb3",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgdeIEnjeb3",
+      "text": "일론 머스크(Elon Musk)는 급변하는 AI 시대에도 \"행동과 사상의 자유, 표현의 자유, 그리고 능력주의(merit-based)로 대표되는 핵심 가치를 지켜내고 이를 AI에 심어주는 것이 무엇보다 중요하다\"고 강조했습니다.\n진행자가 AI가 가져올 거대한 변화 앞에서 미국의 미래나 국가적 가치를 고민할 필요가 있는지 묻자, 머스크는 이러한 자유의 가치가 전 세계에 보편적이지 않은 만큼 이를 유지하고 AI 시스템에 내재화해야 한다고 답했습니다.\n특히 과거 AI 안전성 콘퍼런스에서 들은 아이디어를 인용하며, “AI의 최적화 함수는 인류 전체의 행동의 자유(freedom of action)를 극대화하는 것이 되어야 한다”고 제안했습니다.\n타인에게 해를 끼치는 행위는 결국 타인의 자유를 억압하는 것이므로, 인류 공동체 전체의 자유 총합을 최대화하는 방향이 AI 정렬(alignment)과 안전성의 핵심 기준이 되어야 한다는 분석입니다.",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/940948518_1644858793571782_7450461137047695700_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzUyMDUzNjU1ODI5ODg3MQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzIifQ%3D%3D&_nc_ohc=8_C6YoqARCwQ7kNvwGi2NY4&_nc_oc=AdqJJN28JiWsCc6XwLYf8h8fcU5dCPcX12AfZFct4AY2TLLOkmvEtDi4P0Oge6nsivQ&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=ZYJeXleETLTQITt9v6kUQA&_nc_ss=7a389&_nc_ct=RQgsPBUIFQolBAAAAA&oh=00_AQUkhYFQ3Dw_T9oQBekzDcpHrbrZvNCbL-bBjBIdX2egWw&oe=6B166BF5",
+      "publishedAt": "2026-12-02T21:00:32.000Z",
+      "metrics": {
+        "likes": 15,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 76,
+      "title_ko": "일론 머스크 'AI 정렬 핵심은 인류 행동의 자유 총합 극대화'",
+      "summary_ko": "일론 머스크는 AI 시대에 표현·사상의 자유와 능력주의 같은 핵심 가치를 시스템에 내재화해야 한다고 강조했다.\n타인에게 해를 끼치면 전체 자유가 줄어든다는 논리로 인류 공동체의 행동 자유 총합을 AI 정렬의 최적화 목표로 제안했다.",
+      "tags": [
+        "AI정렬",
+        "AI안전성",
+        "일론머스크"
+      ],
+      "score": 56
+    },
+    {
+      "id": "instagram:DgclIslEy6U",
+      "platform": "instagram",
+      "author": "@ai_insight.kr",
+      "url": "https://www.instagram.com/p/DgclIslEy6U/",
+      "text": "채용공고와 내 이력서만 있으면 회사가 원하는 것, 나올 질문 10개, 1분 자기소개 연습까지 ChatGPT 무료 계정에서 준비할 수 있어요.\n댓글에 「면접」 남기면 빈칸 채워 쓰는 요청문 4개 전체판과 답변을 고치는 말 5개 보내드려요.\n\n이직 면접 준비, ChatGPT에 넣을 요청문 4개\n• 1. 공고 읽기: 채용공고를 붙여 넣고 회사가 꼭 원하는 것 3개 뽑기\n• 2. 이력서 맞춰 보기: 이력서 파일을 올려 맞는 경험과 비어 보이는 부분을 표로\n• 3. 나올 질문 10개: 면접관 입장에서 물을 질문과 꼬리 질문\n• 4. 음성 모의면접: 음성 대화로 1분 자기소개부터 질문을 하나씩\n\n조건\n무료 계정은 파일 올리기가 하루 3개라 공고는 글자로 붙여 넣고 이력서만 파일로 올려요. 음성 대화도 무료 계정은 쓰는 양에 제한이 있어요. 이력서의 주민번호·주소·전화번호는 지우고 올려요.\n\n출처\nhttps://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq\nhttps://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt\nhttps://help.openai.com/en/articles/20001274-chatgpt-voice\nX @OpenAI · @ChatGPTapp\n표지 화면: OpenAI 공식 유튜브 「This is the new ChatGPT Voice, powered by GPT-Live」\n\n#ChatGPT #챗GPT #이직준비 #면접준비 #모의면접 #자기소개 #AI활용 #프롬프트 #챗GPT활용법 #AI인사이트",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/941092136_18121147616143378_1008204640862663660_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzI2OTExMzA1NzAyMDE2Nw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=o6n_3gu-XdEQ7kNvwGXzne3&_nc_oc=AdrFKHA-5DAXGEE-FJ3dC4zJ3yZ6WMuLQNCs_9vcFDOO1qK2xk5orli9_xKOA8913-U&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=FsYlJ5Lfnhh2KQB2N1jRGA&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQXc3NsCnDj7F-QDgZPWtJlxLU_QWx22xBwyAHc6QsFPaQ&oe=6B168F3F",
+      "publishedAt": "2026-12-02T12:42:40.000Z",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 81,
+      "title_ko": "ChatGPT 무료 계정 4단계 프롬프트 이직 면접 준비 워크플로",
+      "summary_ko": "채용공고 핵심 역량 추출, 이력서 갭 분석 표 작성, 예상·꼬리 질문 10선 도출, 음성 모의면접으로 이어지는 4단계 무료 활용법을 정리했다.\n무료 계정의 일일 파일 업로드 3개 제한을 고려해 공고는 텍스트로 붙여 넣고 개인정보를 삭제한 이력서만 첨부하는 요령을 안내한다.",
       "tags": [
         "ChatGPT",
-        "CapCut",
-        "영상편집AI"
+        "면접준비",
+        "프롬프트팁",
+        "생산성"
       ],
-      "score": 61
+      "score": 55
+    },
+    {
+      "id": "instagram:DgdtfsSEjbB",
+      "platform": "instagram",
+      "author": "@ai_insight.kr",
+      "url": "https://www.instagram.com/p/DgdtfsSEjbB/",
+      "text": "인스타에 AI로 만든 실사 사진을 올린다면, 올리기 전 레이블 하나로 추천에서 빠지는 걸 막을 수 있어요.\n댓글에 「라벨」 남기면 올리기 전 AI 레이블 점검표(상황 10개)와 레이블 켜는 곳 4곳 보내드려요.\n\n12월 2일부터 메타가 진짜처럼 보이는 AI 사진도 레이블 대상에 넣었어요.\n• 바뀐 점: 레이블 없이 올린 게 확인되면 릴스·피드 추천에 나오지 않아요. 팔로워에게는 그대로 보여요\n• 붙여야 하는 것: AI로 만든 실사 사진·영상, AI로 고쳐 없던 장면이 된 실제 사진, 진짜 사람처럼 들리는 AI 목소리·노래\n• 안 붙여도 되는 것: 만화·그림 같은 이미지, 배경 흐림·뷰티 필터·색 보정 같은 작은 수정\n• 켜는 곳: 올리기 전 마지막 화면의 「AI 레이블 추가」 토글(휴대폰 앱에서만)\n\n조건\n레이블을 계속 안 붙이면 계정 전체가 추천에서 빠질 수 있어요. 레이블을 붙이거나 이의를 내면 풀려요. 인스타가 이미 「AI 콘텐츠」 레이블을 자동으로 붙인 게시물은 따로 켜지 않아도 돼요.\n\n출처\nhttps://transparency.meta.com/enforcement/taking-action/transparency-for-ai-generated-media/\nhttps://help.instagram.com/761121959519495\n표지 화면: Meta 투명성 센터\n\n#인스타그램 #인스타 #AI사진 #AI레이블 #AI표시 #인스타알고리즘 #인스타운영 #AI활용 #생성형AI #AI인사이트",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/936371695_18121206047143378_3487239722937376692_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzU4NzczMDgwMTg1ODQ1NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=1pDCCXT2x_gQ7kNvwE6FNZ3&_nc_oc=AdoeUQ7ElFVQpyd0mkM2GoUopcp1Sqk8z7EGrlst4NKg8Le0YkyLIoevkUM5KPLtXV4&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=FsYlJ5Lfnhh2KQB2N1jRGA&_nc_ss=7a7a8&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQVJzYoBBNJj6czOlaW-XM3gpWyrd1iZmZRSvhnGOl-eUA&oe=6B1680CB",
+      "publishedAt": "2026-12-02T23:15:00.000Z",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 85,
+      "title_ko": "메타 12/2 실사 AI 레이블 의무화: 미표기 시 추천 노출 제외",
+      "summary_ko": "메타가 12월 2일부터 실사처럼 보이는 AI 사진·영상·음성 게시물에 AI 레이블 표기를 강화하며 미표기 시 릴스·피드 추천에서 제외한다.\n반복 미표기 시 계정 전체 추천이 제한될 수 있으므로 모바일 업로드 화면의 AI 레이블 토글 설정 여부를 점검해야 한다.",
+      "tags": [
+        "메타정책",
+        "AI레이블",
+        "인스타그램",
+        "콘텐츠운영"
+      ],
+      "score": 53
     }
   ]
 }

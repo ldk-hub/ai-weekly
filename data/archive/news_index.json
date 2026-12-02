@@ -2,6 +2,11 @@
   "updated_at": "2026-11-16T00:00:00.000Z",
   "archives": [
     {
+      "file": "news_2026-12-03.json",
+      "version": "v2026.12.03",
+      "generated_at": "2026-12-02T23:48:51.348Z"
+    },
+    {
       "file": "news_2026-12-02.json",
       "version": "v2026.12.02",
       "generated_at": "2026-12-02T05:07:38.078Z"
