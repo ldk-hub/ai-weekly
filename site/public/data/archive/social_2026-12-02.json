@@ -1,0 +1,474 @@
+{
+  "date": "2026-12-02",
+  "generatedAt": "2026-12-02T05:17:19.501Z",
+  "count": 20,
+  "items": [
+    {
+      "id": "x:2127839008151736748",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2127839008151736748",
+      "thumbnail": "",
+      "publishedAt": "2026-12-01T18:55:27.537000+00:00",
+      "metrics": {
+        "likes": 1689,
+        "reposts": 128,
+        "replies": 93,
+        "views": 221265
+      },
+      "relevance": 95,
+      "title_ko": "클로드 MCP 플러그인 자동 연결(Trusted Issuer) 정식 출시",
+      "summary_ko": "Team 및 Enterprise 플랜에서 클로드를 신뢰 발급자로 수용하는 MCP 서버 자동 연결 기능이 정식(GA) 공개됐다.\n플러그인 개발자가 해당 인증을 지원하면 조직 구성원이 클로드 로그인만으로 별도 설정 없이 즉시 도구를 연결할 수 있다.",
+      "tags": [
+        "클로드",
+        "MCP",
+        "플러그인",
+        "엔터프라이즈"
+      ],
+      "score": 84
+    },
+    {
+      "id": "instagram:DgbgfyDH1ZF",
+      "platform": "instagram",
+      "author": "@sebia.ai",
+      "url": "https://www.instagram.com/sebia.ai/p/DgbgfyDH1ZF/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/938827876_17896565445620457_6147978345700459585_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=pfyqFZx85LMQ7kNvwG8TEyJ&_nc_oc=AdpiGcWdPI-nj8aXRDzSyLboQTaam6WIegBJqROatozwCpHqFF0S9tRSoEuwxoOMeEo&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=7VoV3fepsfYF7kKAgcJXew&_nc_ss=7a789&_nc_ct=RQosPBUKFQoAAAA&oh=00_AQUBxhBx4-7eX_nAp6G3dimngWakUtyMJ08UGyXY2xjDtA&oe=6B1590DE",
+      "publishedAt": "2026-12-02T02:42:48.000Z",
+      "metrics": {
+        "likes": 70,
+        "reposts": 0,
+        "replies": 249,
+        "views": 0
+      },
+      "relevance": 93,
+      "title_ko": "보리스 체르니의 클로드 코드 입문 팁: 수정보다 '질문' 먼저",
+      "summary_ko": "클로드 코드 창시자 보리스 체르니는 첫 사용자에게 코드 편집보다 Git 히스토리 기반 질문을 먼저 던져 코드베이스 맥락을 파악할 것을 권한다.\n앤트로픽 신입 엔지니어들도 첫날부터 이 방식으로 온보딩 기간을 2~3주에서 2~3일로 단축했다.",
+      "tags": [
+        "클로드코드",
+        "온보딩",
+        "개발자팁"
+      ],
+      "score": 78
+    },
+    {
+      "id": "instagram:DgZgGZfnwNk",
+      "platform": "instagram",
+      "author": "@sebia.ai",
+      "url": "https://www.instagram.com/sebia.ai/p/DgZgGZfnwNk/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/937495883_17896483920620457_6055914308688054291_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=ODJSilOWk4QQ7kNvwH2H4UE&_nc_oc=AdoKz1CtQv7yZlx0HHH5hQ0_sZC41f4At9352B_GvcR4nLrhoVIPm1x0QU50qA3sADI&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=7OH9GCc0qEkp5QoM_sAA6g&_nc_ss=7a789&_nc_ct=RQosPBUKFQoAAAA&oh=00_AQV0bdZP5GsyD2SBQ21oenBQ4cn70PgvorHzYazUIJGLPQ&oe=6B157618",
+      "publishedAt": "2026-12-01T08:00:52.000Z",
+      "metrics": {
+        "likes": 70,
+        "reposts": 0,
+        "replies": 255,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "클로드 코드 영상 편집 오픈소스 스킬 9종 실전 분류표",
+      "summary_ko": "클로드 코드 영상 자동화를 편집기(hyperframes·ghost-editor), 자막·컷편집(whisper·ffmpeg-skill), 쇼츠 분할(yt-dlp·claude-shorts), 모션·3D(motion·threejs-skills)로 체계 분류했다.\n16종 검증 결과 단순 홍보 영상은 스킬 없이 4.4분 만에 제작되며, 특정 포맷이나 원본 편집이 필요할 때 스킬 효용이 극대화된다.",
+      "tags": [
+        "클로드코드",
+        "영상편집스킬",
+        "오픈소스"
+      ],
+      "score": 77
+    },
+    {
+      "id": "x:2127768186099810470",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2127768186099810470",
+      "thumbnail": "https://pbs.twimg.com/media/HYdZ41_bcAAuIUt?format=jpg&name=large",
+      "publishedAt": "2026-12-01T14:14:02.244000+00:00",
+      "metrics": {
+        "likes": 109,
+        "reposts": 24,
+        "replies": 48,
+        "views": 9019
+      },
+      "relevance": 92,
+      "title_ko": "프롬프트 최적화, 복잡한 탐색보다 단순 ReAct 루프가 충분",
+      "summary_ko": "모델 기본 역량이 고도화되면서 정교한 탐색 프로토콜 없이 단순한 ReAct 에이전트 루프만으로도 프롬프트 최적화가 효과적이라는 연구 결과가 주목받고 있다.\n불필요한 오케스트레이션 복잡도를 덜고 간결한 에이전트 루프를 설계하는 실무 원칙을 뒷받침한다.",
+      "tags": [
+        "ReAct",
+        "프롬프트최적화",
+        "에이전트설계"
+      ],
+      "score": 75
+    },
+    {
+      "id": "instagram:DgZStb6j2iR",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/p/DgZStb6j2iR/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/938610949_17993832444063763_3976226764983970015_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=kWpp5LTKOTIQ7kNvwH0VmS1&_nc_oc=AdpWpWxdtyOOQaHneGsWjs7bI0z_qeJA9AQWT2FQO2vgKsQjtDchN1nCGX63LID-qho&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=Rw8fbxEQmXWqdUWRdQjsyg&_nc_ss=7a789&_nc_ct=RQosPBUKFQQAAAA&oh=00_AQUVr7mwGb47QLxrrfTC87l_jYYSqTBKHMkkbjixNnwUlw&oe=6B159376",
+      "publishedAt": "2026-12-01T06:03:51.000Z",
+      "metrics": {
+        "likes": 25,
+        "reposts": 0,
+        "replies": 52,
+        "views": 0
+      },
+      "relevance": 96,
+      "title_ko": "구글 리서치 Harness²: 모델 변경 없이 에이전트 점수 향상 원리",
+      "summary_ko": "깃허브 별 2.6만 개의 Apache 2.0 오픈소스 Harness²가 모델 가중치 대신 파일로 관리되는 하네스 8부품(프롬프트·가드레일·메모리·스킬 등)을 개선해 성능을 높이는 구조를 정리했다.\n정답지 없이 후보 하네스의 실행 차이만 근거로 제안·시험·병합을 반복하고 교훈을 축적하는 실전 설계를 다룬다.",
+      "tags": [
+        "Harness2",
+        "하네스엔지니어링",
+        "에이전트최적화",
+        "구글리서치"
+      ],
+      "score": 74
+    },
+    {
+      "id": "x:2127890500761837877",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2127890500761837877",
+      "thumbnail": "https://pbs.twimg.com/media/HYfJFKuXIAAEHh9?format=jpg&name=large",
+      "publishedAt": "2026-12-01T22:20:04.332000+00:00",
+      "metrics": {
+        "likes": 98,
+        "reposts": 4,
+        "replies": 19,
+        "views": 12937
+      },
+      "relevance": 93,
+      "title_ko": "아마존 1.1조 MoE 오픈 모델 '에르고', 초당 2,200토큰",
+      "summary_ko": "아마존이 토큰당 550억 활성 매개변수를 쓰는 1.1조 규모 오픈 모델 에르고를 공개했으며, 신형 Trainium 칩에서 초당 최대 2,200토큰 출력을 지원한다.\n자체 인프라나 Bedrock에서 자유롭게 파인튜닝하고 상업용 제품에 통합할 수 있다.",
+      "tags": [
+        "아마존",
+        "에르고",
+        "오픈모델",
+        "MoE"
+      ],
+      "score": 73
+    },
+    {
+      "id": "threads:DgbDPLQD6bD",
+      "platform": "threads",
+      "author": "@rowancheung",
+      "url": "https://www.threads.com/@rowancheung/post/DgbDPLQD6bD",
+      "thumbnail": "",
+      "publishedAt": "2026-12-01T22:27:08.000Z",
+      "metrics": {
+        "likes": 129,
+        "reposts": 6,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "구글 딥마인드, 약물 세포 반응 예측 오픈 모델 CellGemma 공개",
+      "summary_ko": "구글 딥마인드가 실험 전 약물이 인체 세포에 미치는 변화를 시뮬레이션하는 무료 AI 모델 CellGemma를 공개했다.\n예측 후보가 기존 내성 암세포를 면역 치료로 제거하는 데 기여하며 AlphaFold에 이은 가상 실험 기반 신약 탐색을 가속한다.",
+      "tags": [
+        "딥마인드",
+        "CellGemma",
+        "바이오AI",
+        "오픈모델"
+      ],
+      "score": 73
+    },
+    {
+      "id": "x:2127885729447706962",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2127885729447706962",
+      "thumbnail": "https://pbs.twimg.com/media/HYfEy2HbIAAbe4u?format=png&name=large",
+      "publishedAt": "2026-12-01T22:01:06.762000+00:00",
+      "metrics": {
+        "likes": 63,
+        "reposts": 18,
+        "replies": 27,
+        "views": 5269
+      },
+      "relevance": 90,
+      "title_ko": "LLM이 자기 가중치를 직접 수정하는 'Self-Rewriting' 연구",
+      "summary_ko": "대형 모델이 소형 모델의 가중치를 편집하던 기존 가중치 공간 프로그래밍을 넘어, LLM 스스로 자신의 가중치를 재작성하는 새 논문이 소개됐다.\n자가 개선형 모델 아키텍처와 사후 적응 방식의 새로운 가능성을 제시하는 연구로 북마크 가치가 높다.",
+      "tags": [
+        "자기개선",
+        "가중치편집",
+        "LLM연구"
+      ],
+      "score": 72
+    },
+    {
+      "id": "x:2127943353983451141",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2127943353983451141",
+      "thumbnail": "https://pbs.twimg.com/media/HYa5GaQaQAAVCd3?format=jpg&name=large",
+      "publishedAt": "2026-12-02T01:50:05.522000+00:00",
+      "metrics": {
+        "likes": 12,
+        "reposts": 21,
+        "replies": 17,
+        "views": 2942
+      },
+      "relevance": 91,
+      "title_ko": "StepFun 에이전트 플래그십 'Step 5' 출시…토큰 53% 절감",
+      "summary_ko": "StepFun이 에이전트 작업용 주력 모델 Step 5를 정식 공개하며 Artificial Analysis 지능 지수를 프리뷰(29) 대비 40으로 끌어올렸다.\n동시에 과제당 출력 토큰 소비를 53% 줄여 에이전트 반복 실행 시 비용과 지연 효율을 크게 개선했다.",
+      "tags": [
+        "Step5",
+        "에이전트모델",
+        "토큰효율"
+      ],
+      "score": 71
+    },
+    {
+      "id": "instagram:DgaGmcYEpg3",
+      "platform": "instagram",
+      "author": "@vibe.trender",
+      "url": "https://www.instagram.com/vibe.trender/p/DgaGmcYEpg3/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/940713331_18105993902414285_1441819241425633876_n.jpg?stp=c216.0.648.648a_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=IOHWdl_tBS4Q7kNvwG4-go1&_nc_oc=AdrHWm13zTgJSLSkETnF0fadyfuwUaArU9lz8j6iPLJeKSy5VFaaNYPyNOZemp2RPuc&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=bWffAXNy-oqFklpi4S52zg&_nc_ss=7a789&_nc_ct=RQosPBUKFQIAAAA&oh=00_AQVqtPtZWyFu8Tfk7vWBG-Zytwuoegu2c310JdxbJNSr7Q&oe=6B157722",
+      "publishedAt": "2026-12-01T13:37:50.000Z",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 10,
+        "views": 0
+      },
+      "relevance": 95,
+      "title_ko": "PDF를 MarkItDown 변환해 클로드 투입 시 토큰 67~80% 절감",
+      "summary_ko": "텍스트 중심 PDF를 그대로 첨부하는 대신 markitdown·markitdown-mcp로 마크다운 변환해 입력하면 동일 요약 기준 토큰이 22쪽 문서에서 43,981→9,620으로 78% 감소한다.\n파이썬 3.10~3.14 가상환경 설치 순서와 그림·그래프 누락 주의사항까지 실측 수치와 함께 정리했다.",
+      "tags": [
+        "MarkItDown",
+        "토큰절감",
+        "MCP",
+        "클로드팁"
+      ],
+      "score": 68
+    },
+    {
+      "id": "instagram:DgZuKm0k7pS",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/p/DgZuKm0k7pS/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/939329198_17993852181063763_2194242860958964000_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=b6-J4qBqtcsQ7kNvwHoSQXR&_nc_oc=AdrsRaP33kzb1a8mZFEsv8YRPYe7ViwVrUo25jdX5Xt9NKQHRondaTSWJVhPI_zXg88&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=5oqSQyAeneW9wyISslxQ9Q&_nc_ss=7a789&_nc_ct=RQosPBUKFQQAAAA&oh=00_AQXw7_UgpcFm5ERL9SCOiP05k9zPQhCjBxx70CmFiDHoNw&oe=6B158C89",
+      "publishedAt": "2026-12-01T10:03:47.000Z",
+      "metrics": {
+        "likes": 8,
+        "reposts": 0,
+        "replies": 9,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "매주 손이 가는 실무 AI 업무 도구·무료 스킬 8종 검증기",
+      "summary_ko": "공식 데이터 플러그인과 무료 SKILL.md 3종(Level Set·Meeting Review·Brief), Excalidraw·Wispr Flow·Supadata·Firecrawl을 가상 업무 폴더에서 직접 구동해 비교했다.\n스킬 description에 평소 쓰는 자연어 질문을 적어 두면 스킬 이름을 외우지 않아도 자동 호출되는 실무 노하우를 공유했다.",
+      "tags": [
+        "AI업무도구",
+        "스킬활용",
+        "업무자동화"
+      ],
+      "score": 67
+    },
+    {
+      "id": "threads:DgbDM8fD6G5",
+      "platform": "threads",
+      "author": "@rowancheung",
+      "url": "https://www.threads.com/@rowancheung/post/DgbDM8fD6G5",
+      "thumbnail": "",
+      "publishedAt": "2026-12-01T22:26:50.000Z",
+      "metrics": {
+        "likes": 43,
+        "reposts": 1,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "메타, 스마트폰 없이 구동하는 $299 AI 가젯 Muse Charm 주문 개시",
+      "summary_ko": "메타가 휴대폰 연결 없이 손바닥 크기 단말에서 Muse 에이전트를 단독 실행하는 299달러 웨어러블 가젯 Muse Charm 주문을 시작했다.\n오픈AI와 조니 아이브의 전용 기기가 2027년 예정인 가운데 연말 시즌 단독 AI 하드웨어 시장을 먼저 공략한다.",
+      "tags": [
+        "메타",
+        "MuseCharm",
+        "AI가젯"
+      ],
+      "score": 66
+    },
+    {
+      "id": "x:2127809017699242008",
+      "platform": "x",
+      "author": "@therundownai",
+      "url": "https://x.com/therundownai/status/2127809017699242008",
+      "thumbnail": "",
+      "publishedAt": "2026-12-01T16:56:17.256000+00:00",
+      "metrics": {
+        "likes": 27,
+        "reposts": 5,
+        "replies": 10,
+        "views": 4987
+      },
+      "relevance": 84,
+      "title_ko": "소리 없이 입모양만으로 AI 프롬프트 입력하는 Tacit 헤드폰",
+      "summary_ko": "Tacit이 이어컵 전파 센서로 입술·턱·혀 움직임을 추적해 발성이나 타이핑 없이 AI에 지시를 입력하는 무음 헤드폰을 공개했다.\n첫 제품은 499달러로 FCC 승인 후 2027년 가을 미국 출시를 목표로 하며 새로운 웨어러블 AI 입력 방식을 제시한다.",
+      "tags": [
+        "AI하드웨어",
+        "웨어러블",
+        "무음입력"
+      ],
+      "score": 65
+    },
+    {
+      "id": "instagram:DgbHEHeo-DN",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/p/DgbHEHeo-DN/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/938765070_18121791743056710_5833289632062906537_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=vUsELFN9OFAQ7kNvwFTPP4v&_nc_oc=AdqQGvQEiV64kxJ6woYfOqN1A2sWp_fFbnfp3DzUuiYDomE9MsovoFc3dTJ5QUam6YU&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=YuWGtIB6okUAcjVSXQpbXA&_nc_ss=7a789&_nc_ct=RQosPBUKFQQAAAA&oh=00_AQVJVgfLX8sr9NSDlOX-zKM-Uq54tjnoj0v4kzgy4N2SqQ&oe=6B157905",
+      "publishedAt": "2026-12-01T23:00:07.000Z",
+      "metrics": {
+        "likes": 27,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "12월 1일 원문 검증 AI 5선: 해드비거 추측 돌파·코덱스 클라우드",
+      "summary_ko": "구글 리서치의 Gemini 4+Lean 기반 3차원 해드비거 추측 돌파(14→8개), 앤트로픽 격자 암호 논문 4편, Cursor의 Grok Build 전환을 원문 기준으로 압축했다.\n오픈AI 코덱스 클라우드 브라우저·데스크톱 실행과 Embo의 35B 휴머노이드 모델 Cortex 공개까지 핵심 5건을 한눈에 정리했다.",
+      "tags": [
+        "AI뉴스요약",
+        "Gemini4",
+        "코덱스",
+        "휴머노이드"
+      ],
+      "score": 65
+    },
+    {
+      "id": "threads:DgbwSyWAGen",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgbwSyWAGen",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.71878-15/938831583_1225992433088609_5345958223633388853_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzAzNzQ4NzczNDQ4Mjg1NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=pKjkGPe8bQcQ7kNvwE6LYeZ&_nc_oc=AdoTFjzPelYCUJU6gjdgulBrkUNFNU0JsU3-sunbW2RiDOp--G9OIGwquakBBC1Wh8Q&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=W73NpU9d7yXmE4J-Q07z9A&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQVAB3iWq6CzLi90FIQWu7fAb1PATn2I3eTVmPdFHSNqsw&oe=6B157D4B",
+      "publishedAt": "2026-12-02T05:00:48.000Z",
+      "metrics": {
+        "likes": 7,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 95,
+      "title_ko": "Grok Bot 이벤트 기반 자동 실행…토큰 사용량 94% 절감",
+      "summary_ko": "Grok Bot이 주기적 폴링 대신 이메일 수신·결제 완료 같은 이벤트 발생 시 즉시 작업을 실행하는 트리거 기능을 추가했다.\n실제 인사 업무 자동화에서 하루 285회 확인을 신규 메일 12회 실행으로 줄여 토큰 소비를 94% 절감했으며 기존 작업도 대화로 전환 가능하다.",
+      "tags": [
+        "GrokBot",
+        "이벤트자동화",
+        "토큰절감"
+      ],
+      "score": 64
+    },
+    {
+      "id": "threads:Dgbs2uoiYm6",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dgbs2uoiYm6",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/936938680_1958746052159714_3473406879689312936_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzAyMjM2NTQ2NTYxMDY4Mg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=qPQCvKBq0GkQ7kNvwGibxnn&_nc_oc=AdoJkOQli3XOVdBNcnL58jqhDVd7yH9NjKNG4J_FQKpQm8-gDC68K3KDOXmJjjj2Jno&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=W73NpU9d7yXmE4J-Q07z9A&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQUvS3K8qzLDQU1gq99ZAj1XaAA2u7BbINGwOOsx4c0_dw&oe=6B158C51",
+      "publishedAt": "2026-12-02T04:30:45.000Z",
+      "metrics": {
+        "likes": 11,
+        "reposts": 2,
+        "replies": 5,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "전 오픈AI 연구원 '2년 내 AI R&D 자동화·초지능이 먼저 도래'",
+      "summary_ko": "전 오픈AI 연구원 다니엘 코코타일로가 화이트칼라 전면 대체보다 약 2년 내 AI 연구 자체의 자동화와 초지능 탄생이 먼저 올 것이라고 예측했다.\nAI 기업들의 코딩 성능 고도화 목적이 자사 R&D 가속에 있다는 점에서 안전 통제 체계의 시급성을 강조했다.",
+      "tags": [
+        "초지능",
+        "AI연구자동화",
+        "AI안전"
+      ],
+      "score": 63
+    },
+    {
+      "id": "threads:DgbpW1PivAL",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgbpW1PivAL",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/941391600_2183015012590889_5720332558072010686_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA0MzAwNjk3OTM5OTY3NTkxNQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMifQ%3D%3D&_nc_ohc=UBIxVP_S5C0Q7kNvwGMa1h_&_nc_oc=AdpyNCp0xjpo5F0q3Cs2Sg50YClH56MjBDHB8c0GsbQ4Ar92V4kNshdEMeGo5bxJdzg&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=W73NpU9d7yXmE4J-Q07z9A&_nc_ss=7a30f&_nc_ct=RQosPBUIFQolBAAAAA&oh=00_AQXO1aKtpUQFp3D1ZJcAyR_dbWamtk4LPKNXPqNGCtAe_Q&oe=6B157118",
+      "publishedAt": "2026-12-02T04:00:11.000Z",
+      "metrics": {
+        "likes": 40,
+        "reposts": 5,
+        "replies": 8,
+        "views": 0
+      },
+      "relevance": 80,
+      "title_ko": "일론 머스크 '초지능 특이점 목전, 기존 지정학 갈등 무의미'",
+      "summary_ko": "일론 머스크가 디지털 초지능 특이점이 이미 눈앞에 다가왔으며 전 인류 지능을 압도하는 시점에는 국가 간 패권 다툼의 의미가 퇴색할 것이라 진단했다.\n초지능 시대의 거시적 문명 변화와 AI 거버넌스 논의를 환기하는 발언으로 주목받았다.",
+      "tags": [
+        "일론머스크",
+        "특이점",
+        "초지능"
+      ],
+      "score": 63
+    },
+    {
+      "id": "instagram:DgZ0vOHEXCX",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/p/DgZ0vOHEXCX/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/935913894_18121706696056710_965816973210318578_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=rAJja_m1kM8Q7kNvwFQKMWX&_nc_oc=Adr6ss02mjGbwYw67AkwIDtkI5TnLTHlFJGt2eZQEgc5Cc5lSZnNIP2NkRXTxtu4hwE&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=KaZdZbr_kc0c5lmrVfcPpg&_nc_ss=7a789&_nc_ct=RQosPBUKFQQAAAA&oh=00_AQXDuwNjRLErxFJT26R25nrdhCWjNst06E5GcsvQY42Vug&oe=6B158625",
+      "publishedAt": "2026-12-01T11:01:06.000Z",
+      "metrics": {
+        "likes": 8,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "n8n 오픈소스 로컬 비서 'Nod', 보안 금고로 구독 해지 자동화",
+      "summary_ko": "n8n 팀의 Apache 2.0 오픈소스 비서 Nod가 로컬 브라우저에서 구독 해지·환불 요청·미수금 독촉·가격 변동 감시를 수행하며 비밀번호와 카드는 Vault 금고로 격리해 모델 노출을 막는다.\n모의 평가 226개 과제 98% 완료와 모델별 안전성 차이(GPT-6.1 Sol vs Haiku 5.5), 텔레메트리 해제법까지 짚었다.",
+      "tags": [
+        "Nod",
+        "n8n",
+        "오픈소스에이전트",
+        "브라우저자동화"
+      ],
+      "score": 62
+    },
+    {
+      "id": "x:2127870382841725034",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2127870382841725034",
+      "thumbnail": "https://pbs.twimg.com/media/HYe21jzbIAAeWc6?format=jpg&name=large",
+      "publishedAt": "2026-12-01T21:00:07.846000+00:00",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 3,
+        "views": 602
+      },
+      "relevance": 89,
+      "title_ko": "Google Antigravity 전 사용자 Gemini 쿼터 전면 리셋",
+      "summary_ko": "Antigravity 팀이 모든 사용자의 Gemini 쿼터를 초기화하고, Gemini 3.8 Flash·Argon을 정리해 Gemini 4 Neon 중심으로 용량을 집중한다.\n질문 방식과 컨텍스트 관리를 정교화하지 않으면 새 쿼터도 빠르게 소진되므로 작업 분할 전략이 중요하다.",
+      "tags": [
+        "Antigravity",
+        "Gemini4Neon",
+        "쿼터관리"
+      ],
+      "score": 61
+    },
+    {
+      "id": "x:2127780065002037594",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2127780065002037594",
+      "thumbnail": "https://pbs.twimg.com/media/HYdksV0awAAKgoe?format=jpg&name=large",
+      "publishedAt": "2026-12-01T15:01:14.395000+00:00",
+      "metrics": {
+        "likes": 6,
+        "reposts": 0,
+        "replies": 4,
+        "views": 668
+      },
+      "relevance": 86,
+      "title_ko": "ChatGPT 내 CapCut 플러그인 통합…대화형 광고 영상 편집",
+      "summary_ko": "CapCut 플러그인이 ChatGPT에 연동돼 별도 편집기 없이 채팅으로 AI 영상을 생성하고 CapCut 템플릿·에셋으로 즉시 수정할 수 있게 됐다.\n출시 공지가 하루 만에 71만 조회를 돌파했으며, 편집 자동화 이후 핵심 차별화 요소는 대본 기획으로 이동하고 있다.",
+      "tags": [
+        "ChatGPT",
+        "CapCut",
+        "영상편집AI"
+      ],
+      "score": 61
+    }
+  ]
+}

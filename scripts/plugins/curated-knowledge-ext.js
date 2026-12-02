@@ -1405,6 +1405,32 @@ module.exports = {
     ],
     use_case: "수동 모바일 QA나 깨지기 쉬운 E2E 스크립트 없이 다양한 화면 크기와 OS에서 앱의 UX·번역·접근성 결함을 자동 점검할 때",
     tags: ["mobile-testing", "claude-code-plugin", "ios-simulator", "android-emulator", "qa-automation"]
+  },
+  "fengyiqicoder/awesome-fable-5.2": {
+    category: "skill",
+    title_ko: "awesome-fable-5.2 — Claude Fable 5.2로 만든 라이브 게임·3D 월드·웹앱 276선 큐레이션 디렉토리",
+    catchphrase: "직접 열어 플레이할 수 있는 276개 라이브 작품과 163개 영상 데모를 GIF 미리보기·프롬프트와 함께 매일 갱신",
+    summary_ko: "Claude Fable 5.2로 제작된 웹 게임, Three.js 3D 월드, 인터랙티브 웹 도구, 소스 포함 애니메이션 등 실제로 열어 플레이할 수 있는 276개의 라이브 작품과 163개의 영상 데모를 체계적으로 모은 오픈소스 디렉토리입니다. 모든 작품마다 GIF 미리보기, 원작자 크레딧, 프롬프트 링크를 제공하며 매일 링크 유효성을 자동 검증해 관리합니다. 전용 웹 검색 사이트와 10개 국어 README를 함께 지원해 바이브 코딩과 크리에이티브 코딩 레퍼런스로 활용하기 좋습니다.",
+    key_features: [
+      "직접 실행 가능한 276개 라이브 작품(게임·3D 씬·웹앱·애니메이션)과 163개 비디오 데모 수록",
+      "모든 항목에 GIF 미리보기·원작자 크레딧·재현 프롬프트 연결 및 일일 링크 상태 자동 점검",
+      "검색 가능한 웹 디렉토리(fablelist.000ooo.ooo)와 한국어 포함 10개 국어 다국어 문서 제공"
+    ],
+    use_case: "Claude Fable 5.2의 웹 게임·3D·인터랙티브 프론트엔드 제작 역량과 실전 프롬프트 레퍼런스를 한눈에 탐색할 때",
+    tags: ["awesome-list", "claude-fable", "vibe-coding", "threejs", "browser-games"]
+  },
+  "sybil-solutions/skill-distill": {
+    category: "skill",
+    title_ko: "skill-distill — 프론티어 에이전트 세션을 오픈웨이트 모델용 재현 스킬로 증류하는 오퍼레이터 스킬",
+    catchphrase: "Claude Code·Codex 세션을 분석해 오픈 모델 하네스가 3회 반복 검증으로 동일 품질을 재현하도록 스킬을 자동 정제",
+    summary_ko: "Claude Code나 Codex 같은 프론티어 교사(Teacher) 모델이 성공적으로 마친 작업 세션을 분석해, DeepSeek-V4.1-Flash 등 오픈웨이트 학생(Student) 모델과 하네스(omp·pi·Codex·opencode)가 동일한 과제를 재현할 수 있는 스킬로 증류하는 도구입니다. 교사 에이전트가 tmux 격리 환경에서 학생을 버전당 3회씩 실행하고 레퍼런스 결과물과 대조해 실패 지점을 찾아 스킬을 반복 수정합니다. 완성된 정답을 복사하지 않고 단계·함정·검증 규칙만 담아내어 재사용 가능한 스킬과 실행 원장을 산출합니다.",
+    key_features: [
+      "Claude Code·Codex 세션 로그에서 시스템 프롬프트를 제외한 순수 작업 레퍼런스 자동 추출",
+      "tmux 기반 클린 스타트 격리 실행 및 버전당 3회 트라이얼 비교·자동 스킬 수정 루프",
+      "omp·pi·Codex·Claude Code·opencode 학생 하네스 어댑터와 웹 앱 스크린샷 검증 스크립트 내장"
+    ],
+    use_case: "프론티어 모델로 성공한 고난도 코딩·웹 작업 워크플로우를 비용 효율적인 로컬 오픈 모델용 스킬로 이식할 때",
+    tags: ["skill-distillation", "claude-code", "codex", "open-weight", "agent-skills"]
   }
 };
 
