@@ -2,36 +2,319 @@ import { STATE, syncURLFromState } from "../state.js";
 import { escapeHTML, openModalWithContent } from "../shared/dom.js";
 
 /* ==========================================================================
-   AI 점유율 및 모델별 성능 지표 (Benchmarks) 렌더링 — 3대 공식 출처 평균 & 최신성 검증
+   AI 점유율 및 모델별 성능 지표 (Benchmarks 2.0 — One-Screen Cockpit)
+   - 모델 성능 콕핏: 좌측 파레토 2D 매트릭스 + 우측 실시간 순위 바 + 5축 레이더 동시 연동
+   - 시장 점유율: 좌측 채널 전환 도넛 차트 + 우측 3채널 세부 비교 바
+   - 1:1 모델 비교: 최대 3개 모델 5축 오버레이 레이더 + 항목별 비교 바 + 월간 비용 계산기
    ========================================================================== */
+
+const PROVIDER_COLORS = {
+  Google: "#60a5fa",
+  Anthropic: "#e58262",
+  OpenAI: "#34d399",
+  Meta: "#38bdf8",
+  DeepSeek: "#818cf8",
+  Xiaomi: "#f59e0b",
+  Moonshot: "#a78bfa",
+  Alibaba: "#fb923c",
+  "Z.ai": "#2dd4bf",
+  Tencent: "#22d3ee",
+  xAI: "#f472b6",
+  "Thinking Machines": "#94a3b8",
+  default: "#94a3b8",
+};
+
+const COMPARE_PALETTE = ["#e58262", "#60a5fa", "#34d399"];
+
+const METRIC_INFO = {
+  composite_score: { id: "composite", label: "3대 종합", fmt: (v) => (v == null ? "—" : Number(v).toFixed(1)) },
+  coding_composite_score: { id: "coding", label: "코딩 종합", fmt: (v) => (v == null ? "—" : Number(v).toFixed(1)) },
+  arena_elo: { id: "arena", label: "LMArena Elo", fmt: (v) => (v == null ? "—" : Math.round(Number(v)).toLocaleString("en-US")) },
+  gpqa_diamond: { id: "gpqa", label: "GPQA 추론", fmt: (v) => (v == null ? "—" : `${Number(v).toFixed(1)}%`) },
+  aa_intelligence: { id: "aa", label: "AA 지능", fmt: (v) => (v == null ? "—" : Number(v).toFixed(1)) },
+  livebench_score: { id: "livebench", label: "LiveBench", fmt: (v) => (v == null ? "—" : Number(v).toFixed(1)) },
+};
+
+const SORT_TO_KEY = {
+  composite: "composite_score",
+  coding: "coding_composite_score",
+  gpqa: "gpqa_diamond",
+  arena: "arena_elo",
+  aa: "aa_intelligence",
+  livebench: "livebench_score",
+};
+
+const f1 = (v) => (v == null ? "—" : Number(v).toFixed(1));
+const f2 = (v) => (v == null ? "—" : Number(v).toFixed(2));
+const fInt = (v) => (v == null ? "—" : Number(v).toLocaleString("en-US"));
+const fCtx = (s) => {
+  const n = parseInt(String(s ?? "").replace(/\D/g, ""), 10);
+  if (!n) return "—";
+  return n >= 1000 ? `${+(n / 1000).toFixed(1)}M` : `${n}K`;
+};
+const blendedPrice = (m) => (3 * Number(m.pricing_in_1m ?? 1) + Number(m.pricing_out_1m ?? 1)) / 4;
+const getProviderColor = (p) => PROVIDER_COLORS[p] || PROVIDER_COLORS.default;
 
 function refocus(key) {
   if (key) document.querySelector(`[data-focus-key="${key}"]`)?.focus({ preventScroll: true });
 }
 
-const PROVIDER_COLORS = {
-  "Google": "#4285f4",
-  "Anthropic": "#d97757",
-  "OpenAI": "#10a37f",
-  "Meta": "#0668e1",
-  "DeepSeek": "#4d6bfe",
-  "Xiaomi": "#ff6900",
-  "Moonshot": "#6366f1",
-  "Alibaba": "#ff6a00",
-  "Z.ai": "#3b82f6",
-  "xAI": "#1d9bf0",
-  "default": "#888888"
-};
+function getFilteredModels(models) {
+  let list = [...models];
+  if (STATE.benchmarkDomainFilter === "open") {
+    list = list.filter((m) => m.badge_type === "open-weights");
+  } else if (STATE.benchmarkDomainFilter === "coding") {
+    list = list.filter((m) => m.coding_composite_score != null);
+  } else if (STATE.benchmarkDomainFilter === "reasoning") {
+    list = list.filter((m) => m.gpqa_diamond != null);
+  }
 
-function getProviderColor(provider) {
-  return PROVIDER_COLORS[provider] || PROVIDER_COLORS.default;
+  if (STATE.benchmarkVendor && STATE.benchmarkVendor !== "all") {
+    list = STATE.benchmarkVendor === "Other"
+      ? list.filter((m) => !["Anthropic", "Google", "OpenAI", "DeepSeek"].includes(m.provider))
+      : list.filter((m) => m.provider === STATE.benchmarkVendor);
+  }
+  return list.length ? list : [...models];
+}
+
+function getParetoFrontier(models, metricKey) {
+  const valid = models.filter((m) => Number.isFinite(Number(m[metricKey])));
+  const byPrice = [...valid].sort((a, b) => blendedPrice(a) - blendedPrice(b) || Number(b[metricKey]) - Number(a[metricKey]));
+  const frontier = [];
+  let maxSoFar = -Infinity;
+  for (const m of byPrice) {
+    const val = Number(m[metricKey]);
+    if (val > maxSoFar) {
+      frontier.push(m);
+      maxSoFar = val;
+    }
+  }
+  return frontier;
+}
+
+function shortModelLabel(name) {
+  return String(name || "")
+    .replace(/\s*\(\d+\)$/, "")
+    .replace(/^Claude\s+/i, "")
+    .replace(/^Gemini\s+4\s+/i, "G4 ")
+    .replace(/^DeepSeek\s+/i, "DS ")
+    .replace(/^GPT-/i, "GPT ")
+    .slice(0, 16);
+}
+
+function buildParetoScatterSVG(models, metricKey, selectedModel) {
+  const valid = models.filter((m) => Number.isFinite(Number(m[metricKey])));
+  if (!valid.length) return `<svg viewBox="0 0 640 350" class="bm2-scatter-svg"></svg>`;
+
+  const W = 640, H = 350, pL = 52, pR = 24, pT = 26, pB = 36;
+  const cW = W - pL - pR;
+  const cH = H - pT - pB;
+
+  const prices = valid.map(blendedPrice);
+  const minP = Math.max(0.04, Math.min(...prices) * 0.72);
+  const maxP = Math.max(18, Math.max(...prices) * 1.34);
+  const logMin = Math.log10(minP);
+  const logSpan = Math.log10(maxP) - logMin || 1;
+  const xOf = (p) => pL + ((Math.log10(Math.max(minP, p)) - logMin) / logSpan) * cW;
+
+  const vals = valid.map((m) => Number(m[metricKey]));
+  const vMinRaw = Math.min(...vals);
+  const vMaxRaw = Math.max(...vals);
+  const span = Math.max(2, vMaxRaw - vMinRaw);
+  const minV = vMinRaw - span * 0.12;
+  const maxV = vMaxRaw + span * 0.12;
+  const yOf = (v) => pT + (1 - (v - minV) / (maxV - minV || 1)) * cH;
+
+  const medP = [...prices].sort((a, b) => a - b)[Math.floor(prices.length / 2)] || 2;
+  const medV = [...vals].sort((a, b) => a - b)[Math.floor(vals.length / 2)] || 85;
+  const mx = xOf(medP);
+  const my = yOf(medV);
+
+  const pareto = getParetoFrontier(valid, metricKey);
+  const paretoSet = new Set(pareto.map((m) => m.model));
+  const paretoPath = pareto
+    .map((m, i) => `${i === 0 ? "M" : "L"}${xOf(blendedPrice(m)).toFixed(1)},${yOf(Number(m[metricKey])).toFixed(1)}`)
+    .join(" ");
+
+  const xTicks = [0.1, 0.5, 1, 2, 5, 10, 20].filter((t) => t >= minP && t <= maxP);
+  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((r) => minV + r * (maxV - minV));
+
+  const top3 = new Set([...valid].sort((a, b) => Number(b[metricKey]) - Number(a[metricKey])).slice(0, 3).map((m) => m.model));
+  const labelSet = new Set([...paretoSet, ...top3, selectedModel]);
+  const placed = [];
+
+  const nodes = valid
+    .map((m) => {
+      const cx = xOf(blendedPrice(m));
+      const cy = yOf(Number(m[metricKey]));
+      const isSel = m.model === selectedModel;
+      const isPareto = paretoSet.has(m.model);
+      const col = getProviderColor(m.provider);
+      let labelSvg = "";
+      if (labelSet.has(m.model)) {
+        const short = shortModelLabel(m.model);
+        let lx = cx;
+        let ly = cy - 11;
+        let anchor = "middle";
+        if (cx > W - pR - 62) { anchor = "end"; lx = cx - 9; ly = cy + 3; }
+        else if (cx < pL + 62) { anchor = "start"; lx = cx + 9; ly = cy + 3; }
+        if (placed.some((p) => Math.abs(p.x - lx) < 60 && Math.abs(p.y - ly) < 14)) {
+          ly = cy + 17;
+        }
+        placed.push({ x: lx, y: ly });
+        labelSvg = `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" fill="${isSel ? "var(--ink)" : "var(--ink-2)"}" font-size="${isSel ? 11 : 9.6}" font-weight="${isSel || isPareto ? 700 : 500}" pointer-events="none">${escapeHTML(short)}</text>`;
+      }
+      return `
+        <g style="cursor:pointer" data-bm-select="${escapeHTML(m.model)}" tabindex="0" role="button" aria-label="${escapeHTML(m.model)}">
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="15" fill="transparent"/>
+          ${isSel ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="14" fill="${col}" opacity="0.25"/>` : ""}
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isSel ? 7.4 : isPareto ? 5.9 : 4.7}" fill="${col}" stroke="${isSel ? "var(--ink)" : "var(--bg)"}" stroke-width="${isSel ? 2.2 : 1.4}" opacity="${isSel || isPareto ? 1 : 0.84}">
+            <title>${escapeHTML(m.model)} (${escapeHTML(m.provider)}) · ${METRIC_INFO[metricKey]?.fmt(m[metricKey]) ?? ""} · $${blendedPrice(m).toFixed(2)}/1M</title>
+          </circle>
+          ${labelSvg}
+        </g>`;
+    })
+    .join("");
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" class="bm2-scatter-svg" role="img" aria-label="성능 대비 비용 파레토 사분면 매트릭스">
+      <rect x="${pL}" y="${pT}" width="${Math.max(0, mx - pL).toFixed(1)}" height="${Math.max(0, my - pT).toFixed(1)}" fill="rgba(16,185,129,0.06)" rx="4"/>
+      ${xTicks.map((t) => `<line x1="${xOf(t).toFixed(1)}" y1="${pT}" x2="${xOf(t).toFixed(1)}" y2="${H - pB}" stroke="var(--border)"/><text x="${xOf(t).toFixed(1)}" y="${H - pB + 16}" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">$${t < 1 ? t.toFixed(1) : t}</text>`).join("")}
+      ${yTicks.map((t) => `<line x1="${pL}" y1="${yOf(t).toFixed(1)}" x2="${W - pR}" y2="${yOf(t).toFixed(1)}" stroke="var(--border)"/><text x="${pL - 8}" y="${(yOf(t) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">${metricKey === "arena_elo" ? Math.round(t) : t.toFixed(0)}</text>`).join("")}
+      <line x1="${mx.toFixed(1)}" y1="${pT}" x2="${mx.toFixed(1)}" y2="${H - pB}" stroke="var(--soft)" stroke-dasharray="4 4"/>
+      <line x1="${pL}" y1="${my.toFixed(1)}" x2="${W - pR}" y2="${my.toFixed(1)}" stroke="var(--soft)" stroke-dasharray="4 4"/>
+      <text x="${pL + 10}" y="${pT + 15}" fill="var(--mint)" font-size="10.5" font-weight="700">★ 가성비 스위트 스팟 (고성능 · 저비용)</text>
+      <text x="${W - pR - 8}" y="${pT + 15}" text-anchor="end" fill="var(--accent-text)" font-size="10.5" font-weight="700">프론티어 플래그십</text>
+      <text x="${pL + 10}" y="${H - pB - 8}" fill="var(--muted)" font-size="9.5">초저비용 · 양산형</text>
+      <path d="${paretoPath}" fill="none" stroke="var(--mint)" stroke-width="2" stroke-dasharray="5 3" opacity="0.72"/>
+      ${nodes}
+    </svg>`;
+}
+
+function buildRadarSVG(allModels, selectedModels, large = false) {
+  const W = large ? 320 : 180;
+  const H = large ? 266 : 165;
+  const cx = large ? 160 : 90;
+  const cy = large ? 136 : 84;
+  const R = large ? 94 : 53;
+
+  const axes = [
+    { key: "composite_score", lbl: "종합", min: 65, max: 98 },
+    { key: "coding_composite_score", lbl: "코딩", min: 58, max: 98 },
+    { key: "arena_elo", lbl: "Arena", min: 1400, max: 1540 },
+    { key: "livebench_score", lbl: "LiveBench", min: 81, max: 92 },
+    { key: "gpqa_diamond", lbl: "추론", min: 82, max: 93 },
+  ];
+
+  const pt = (i, r) => {
+    const a = ((-90 + i * 72) * Math.PI) / 180;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  };
+
+  const rings = [0.33, 0.66, 1]
+    .map((f) => `<polygon points="${axes.map((_, i) => pt(i, R * f).map((n) => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--border)" stroke-width="1"/>`)
+    .join("");
+
+  const spokes = axes
+    .map((a, i) => {
+      const [x, y] = pt(i, R);
+      const [lx, ly] = pt(i, R + (large ? 19 : 15));
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--border)"/>
+        <text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="${large ? 11 : 9.5}" font-weight="600">${a.lbl}</text>`;
+    })
+    .join("");
+
+  const avgPts = axes
+    .map((a, i) => {
+      const vals = allModels.map((m) => Number(m[a.key])).filter(Number.isFinite);
+      const avg = vals.length ? vals.reduce((s, n) => s + n, 0) / vals.length : a.min;
+      const norm = Math.max(0.12, Math.min(1, (avg - a.min) / (a.max - a.min)));
+      return pt(i, R * norm).map((n) => n.toFixed(1)).join(",");
+    })
+    .join(" ");
+
+  const polys = selectedModels
+    .map((m, idx) => {
+      const col = large ? COMPARE_PALETTE[idx % COMPARE_PALETTE.length] : getProviderColor(m.provider);
+      const pts = axes
+        .map((a, i) => {
+          const val = Number(m[a.key] ?? a.min);
+          const norm = Math.max(0.12, Math.min(1, (val - a.min) / (a.max - a.min)));
+          return pt(i, R * norm).map((n) => n.toFixed(1)).join(",");
+        })
+        .join(" ");
+      return `<polygon points="${pts}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="2"/>`;
+    })
+    .join("");
+
+  return `<svg viewBox="0 0 ${W} ${H}" class="${large ? "bm2-cmp-radar" : "bm2-radar-svg"}" role="img" aria-label="5축 성능 레이더 차트">${rings}${spokes}<polygon points="${avgPts}" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>${polys}</svg>`;
+}
+
+function getShareChannelValue(s, ch) {
+  if (ch === "share_pct") return Number(s.share_pct ?? 0);
+  const bd = s.sources_breakdown || {};
+  if (ch === "trakkr_referral") return Number(bd.trakkr_referral ?? bd.statcounter_referral ?? 0);
+  return Number(bd[ch] ?? 0);
+}
+
+function buildDonutSVG(shares, channel, selectedShareName) {
+  const sorted = [...shares].sort((a, b) => getShareChannelValue(b, channel) - getShareChannelValue(a, channel));
+  const total = sorted.reduce((acc, s) => acc + getShareChannelValue(s, channel), 0) || 100;
+  const R = 82;
+  const C = 2 * Math.PI * R;
+  let offset = 0;
+
+  const arcs = sorted
+    .map((s) => {
+      const val = getShareChannelValue(s, channel);
+      const len = (val / total) * C;
+      const isSel = s.name === selectedShareName;
+      const seg = `<circle cx="110" cy="110" r="${R}" fill="none" stroke="${escapeHTML(s.color || "#60a5fa")}" stroke-width="${isSel ? 26 : 20}" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 110 110)" style="cursor:pointer;transition:stroke-width 180ms ease" data-bm-share-select="${escapeHTML(s.name)}"/>`;
+      offset += len;
+      return seg;
+    })
+    .join("");
+
+  const cur = sorted.find((s) => s.name === selectedShareName) || sorted[0];
+  const curVal = cur ? getShareChannelValue(cur, channel) : 0;
+
+  return `
+    <svg viewBox="0 0 220 220" class="bm2-donut-svg" role="img" aria-label="채널별 AI 서비스 점유율 도넛 차트">
+      <circle cx="110" cy="110" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="20"/>
+      ${arcs}
+      <text x="110" y="102" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="600">${escapeHTML(cur?.name || "—")}</text>
+      <text x="110" y="128" text-anchor="middle" fill="var(--ink)" font-size="24" font-weight="800" font-family="var(--font-mono)">${curVal.toFixed(1)}%</text>
+    </svg>`;
+}
+
+function openBenchmarkSourcesModal() {
+  const sources = (STATE.data?.sources || []).filter((s) => s.header);
+  const rows = sources
+    .map(
+      (s) => `
+      <a class="bm2-src-row" href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">
+        <span><strong>${escapeHTML(s.label)}</strong> · ${escapeHTML(s.name)}</span>
+        <span class="bm2-mono">${escapeHTML(s.as_of)} ↗</span>
+      </a>`
+    )
+    .join("");
+
+  openModalWithContent(`
+    <div class="bm-scope-modal-body">
+      <div class="m-rank"><span class="accent">✓ 최신성 게이트 검증 완료</span></div>
+      <h2 id="modal-title" class="modal-title" style="margin:8px 0 10px;">공식 검증 출처 (${sources.length}곳)</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+        점유율은 45일(주간 21일), 벤치마크는 30일 이내 공식 데이터만 통과하며 동결된 구버전 리더보드는 자동 배제합니다.
+      </p>
+      <div class="bm2-src-list">${rows}</div>
+      <div class="m-cta-row" style="margin-top:16px">
+        <button type="button" class="m-cta-ghost" id="bm-open-scope-from-src">수집 기준 및 한계 자세히 보기</button>
+      </div>
+    </div>
+  `);
 }
 
 function openBenchmarkScopeModal() {
-  const modal = document.getElementById("modal");
-  const body = document.getElementById("modal-body");
-  if (!modal || !body) return;
-
   const content = `
     <div class="bm-scope-modal-body">
       <div class="m-rank">
@@ -41,319 +324,33 @@ function openBenchmarkScopeModal() {
       </div>
       <h2 id="modal-title" class="modal-title" style="margin: 8px 0 12px;">AI 점유율 및 성능 지표 데이터 수집 기준과 한계</h2>
       <p>
-        AI위클리는 특정 단일 출처의 왜곡을 방지하기 위해 B2C 웹 방문, 검색 리퍼럴, 개발자 오픈 API 소비량, 그리고 3대 블라인드 평가를 산술 평균(Ensemble)하여 제공합니다. 다만 모든 공개 데이터가 그렇듯 태생적인 수집 범위의 한계가 존재합니다.
+        AI위클리는 단일 출처의 편향을 줄이기 위해 B2C 웹 방문, AI 검색 리퍼럴, 개발자 API 소비량, 그리고 3대 블라인드 평가를 산술 평균(Ensemble)하여 제공합니다.
       </p>
-
       <table class="bm-scope-table">
         <thead>
-          <tr>
-            <th>구분 · 출처</th>
-            <th>핵심 강점 (포착 영역)</th>
-            <th>수집 한계 (제외 영역)</th>
-          </tr>
+          <tr><th>구분 · 출처</th><th>핵심 강점 (포착 영역)</th><th>수집 한계 (제외 영역)</th></tr>
         </thead>
         <tbody>
-          <tr>
-            <td><strong>Similarweb</strong> (Web)</td>
-            <td>글로벌 B2C 데스크톱 및 모바일 웹 방문 트래픽</td>
-            <td>iOS/Android 네이티브 앱 및 엔터프라이즈 전용 API 누락</td>
-          </tr>
-          <tr>
-            <td><strong>Trakkr / Statcounter</strong> (Referral)</td>
-            <td>AI 검색 엔진 및 챗봇 외부 유입 리퍼럴 추적 (GA4 세션 기반)</td>
-            <td>실시간 AI 인용 클릭 및 주간 롤링 반영 (최신성 게이트: 21일)</td>
-          </tr>
-          <tr>
-            <td><strong>OpenRouter</strong> (API)</td>
-            <td>개발자 및 스타트업의 실제 프로덕션 API 토큰 소비량</td>
-            <td>클라우드 직접 계약(Azure, Bedrock, Vertex) 미반영</td>
-          </tr>
-          <tr>
-            <td><strong>LMArena · AA · LiveBench</strong></td>
-            <td>블라인드 인간 선호도(Elo), 하드웨어 지연시간 실측, 무오염 동적 평가</td>
-            <td>프롬프트 스타일 편향 존재; 동결된 SWE-bench 등 구형 출처 차단</td>
-          </tr>
+          <tr><td><strong>Similarweb</strong> (Web)</td><td>글로벌 B2C 데스크톱·모바일 웹 방문 트래픽</td><td>네이티브 앱 및 엔터프라이즈 전용 API 미포함</td></tr>
+          <tr><td><strong>Trakkr AI Index</strong> (Referral)</td><td>AI 검색·챗봇 외부 유입 리퍼럴 추적</td><td>실시간 주간 롤링 반영 (최신성 게이트: 21일)</td></tr>
+          <tr><td><strong>OpenRouter</strong> (API)</td><td>개발자·스타트업 실제 API 토큰 소비량</td><td>클라우드 직접 계약(Azure/Bedrock/Vertex) 미반영</td></tr>
+          <tr><td><strong>LMArena · AA · LiveBench</strong></td><td>블라인드 선호도(Elo), 종합 지능, 무오염 동적 평가</td><td>프롬프트 스타일 편향 존재; 동결된 구형 출처 차단</td></tr>
         </tbody>
       </table>
-
       <div class="bm-scope-note">
         <strong>수행 주기 및 최신성 검증 정책:</strong><br />
-        • <strong>점유율 (하이브리드)</strong>: Similarweb(월간, 45일) + Trakkr AI 리퍼럴/OpenRouter(주간·일간, 21일) 앙상블 반영<br />• <strong>성능 벤치마크 (주간)</strong>: OpenRouter 실시간 가격과 3대 리더보드 순위를 <strong>매주 월요일</strong> 동기화 (최신성 게이트: 30일)<br />• <strong>상시 핫픽스</strong>: 주요 프론티어 플래그십 출시 당일 즉시 반영
+        - 점유율: Similarweb(월간 45일) + Trakkr/OpenRouter(주간 21일) 앙상블<br />
+        - 성능 벤치마크: 매주 월요일 OpenRouter 실시간 단가·3대 리더보드 동기화 (30일 게이트)
       </div>
     </div>
   `;
   openModalWithContent(content);
 }
 
-function buildScatterSVG(models, domainFilter) {
-  const width = 880;
-  const height = 440;
-  const padLeft = 66;
-  const padRight = 34;
-  const padTop = 38;
-  const padBottom = 48;
-
-  const chartW = width - padLeft - padRight;
-  const chartH = height - padTop - padBottom;
-
-  const blended = m => (3 * (m.pricing_in_1m ?? 1) + (m.pricing_out_1m ?? 1)) / 4;
-
-  let scoreKey = "composite_score";
-  let scoreLabel = "3대 종합 지능 점수 (0–100)";
-  if (domainFilter === "coding") {
-    scoreKey = "coding_composite_score";
-    scoreLabel = "3대 코딩 종합 점수 (0–100)";
-  } else if (domainFilter === "reasoning") {
-    scoreKey = "gpqa_diamond";
-    scoreLabel = "GPQA Diamond 박사급 과학 추론 (%)";
-  }
-
-  let filtered = [...models];
-  if (domainFilter === "open") {
-    filtered = filtered.filter(m => m.badge_type === "open-weights");
-  } else if (domainFilter === "coding" || domainFilter === "reasoning") {
-    filtered = filtered.filter(m => m[scoreKey] != null);
-  }
-  if (!filtered.length) filtered = [...models];
-
-  const prices = filtered.map(blended);
-  const minP = Math.max(0.05, Math.min(...prices) * 0.72);
-  const maxP = Math.max(10, Math.max(...prices) * 1.35);
-  const logMinP = Math.log10(minP);
-  const logMaxP = Math.log10(maxP);
-
-  const getX = p => {
-    const val = Math.max(minP, Math.min(maxP, p));
-    const ratio = (Math.log10(val) - logMinP) / (logMaxP - logMinP);
-    return padLeft + ratio * chartW;
-  };
-
-  const scores = filtered.map(m => m[scoreKey] ?? 85);
-  const minS = Math.min(...scores) - 1.8;
-  const maxS = Math.max(...scores) + 1.8;
-
-  const getY = s => {
-    const ratio = (s - minS) / (maxS - minS);
-    return padTop + (1 - ratio) * chartH;
-  };
-
-  const sortedP = [...prices].sort((a, b) => a - b);
-  const medianP = sortedP[Math.floor(sortedP.length / 2)] || 2.0;
-  const sortedS = [...scores].sort((a, b) => a - b);
-  const medianS = sortedS[Math.floor(sortedS.length / 2)] || 87.0;
-
-  const midX = getX(medianP);
-  const midY = getY(medianS);
-
-  const quadLabels = `
-    <line x1="${midX}" y1="${padTop}" x2="${midX}" y2="${height - padBottom}" class="bm-scatter-quad-line" />
-    <line x1="${padLeft}" y1="${midY}" x2="${width - padRight}" y2="${midY}" class="bm-scatter-quad-line" />
-    <text x="${padLeft + 12}" y="${padTop + 18}" class="bm-scatter-quadrant-label" style="fill:var(--mint);opacity:0.85;">가성비 챔피언 (고지능 · 저비용)</text>
-    <text x="${width - padRight - 12}" y="${padTop + 18}" text-anchor="end" class="bm-scatter-quadrant-label" style="fill:var(--accent);opacity:0.85;">프론티어 리더 (최상위 플래그십)</text>
-    <text x="${padLeft + 12}" y="${height - padBottom - 10}" class="bm-scatter-quadrant-label">초저비용 · 보편형 (양산/온프레미스)</text>
-    <text x="${width - padRight - 12}" y="${height - padBottom - 10}" text-anchor="end" class="bm-scatter-quadrant-label">특수 목적 · 대용량 컨텍스트</text>
-  `;
-
-  const xTicks = [0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0].filter(t => t >= minP && t <= maxP);
-  const xGrid = xTicks.map(t => {
-    const x = getX(t);
-    return `
-      <line x1="${x}" y1="${padTop}" x2="${x}" y2="${height - padBottom}" class="bm-scatter-grid-line" />
-      <text x="${x}" y="${height - padBottom + 16}" text-anchor="middle" class="bm-scatter-axis-label">$${t < 1 ? t.toFixed(1) : t.toFixed(0)}</text>
-    `;
-  }).join("");
-
-  const yTicks = [Math.ceil(minS), Math.round((minS + maxS) / 2), Math.floor(maxS)];
-  const yGrid = yTicks.map(t => {
-    const y = getY(t);
-    return `
-      <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" class="bm-scatter-grid-line" />
-      <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" class="bm-scatter-axis-label">${t.toFixed(0)}</text>
-    `;
-  }).join("");
-
-  const axisTitles = `
-    <text x="${padLeft + chartW / 2}" y="${height - 8}" text-anchor="middle" class="bm-scatter-axis-label" style="font-weight:700;fill:var(--ink-2);">
-      100만 토큰당 혼합 단가 (로그 스케일: $/1M)
-    </text>
-    <text x="16" y="${padTop + chartH / 2}" text-anchor="middle" transform="rotate(-90 16 ${padTop + chartH / 2})" class="bm-scatter-axis-label" style="font-weight:700;fill:var(--ink-2);">
-      ${scoreLabel}
-    </text>
-  `;
-
-  const pts = filtered.map((m, idx) => {
-    const p = blended(m);
-    const s = m[scoreKey] ?? 85;
-    const shortName = m.model.replace(/\s*\(\d+\)$/, "").replace(/\s*(Argon|Sol|Wonder|Max|Pro|Flash).*/i, " $1");
-    const subText = `${s.toFixed(1)}pt · $${p.toFixed(2)}`;
-    const boxW = Math.ceil(Math.max(shortName.length * 6.6, subText.length * 5.6) + 10);
-    const boxH = 26;
-    return {
-      m,
-      p,
-      s,
-      cx: getX(p),
-      cy: getY(s),
-      color: getProviderColor(m.provider),
-      shortName,
-      subText,
-      boxW,
-      boxH,
-      idx
-    };
-  });
-
-  // 1) 동일하거나 매우 근접한 점(Dot)끼리 완전히 포개지지 않도록 미세 분산
-  for (let pass = 0; pass < 3; pass++) {
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const dx = pts[j].cx - pts[i].cx;
-        const dy = pts[j].cy - pts[i].cy;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 11) {
-          const angle = dist > 0.1 ? Math.atan2(dy, dx) : (j - i) * 1.1;
-          const push = (11 - dist) * 0.55;
-          pts[j].cx += Math.cos(angle) * push;
-          pts[j].cy += Math.sin(angle) * push;
-          pts[i].cx -= Math.cos(angle) * push;
-          pts[i].cy -= Math.sin(angle) * push;
-        }
-      }
-    }
-  }
-
-  // 2) 4분면 워터마크 및 타 모델 점·라벨과의 2D 바운딩 박스 충돌 회피 배치
-  const obstacles = [
-    { x1: padLeft + 8, y1: padTop + 4, x2: padLeft + 210, y2: padTop + 24 },
-    { x1: width - padRight - 220, y1: padTop + 4, x2: width - padRight - 8, y2: padTop + 24 },
-    { x1: padLeft + 8, y1: height - padBottom - 24, x2: padLeft + 230, y2: height - padBottom - 4 },
-    { x1: width - padRight - 200, y1: height - padBottom - 24, x2: width - padRight - 8, y2: height - padBottom - 4 },
-  ];
-
-  const overlapArea = (a, b, pad = 3) => {
-    const ox = Math.max(0, Math.min(a.x2 + pad, b.x2 + pad) - Math.max(a.x1 - pad, b.x1 - pad));
-    const oy = Math.max(0, Math.min(a.y2 + pad, b.y2 + pad) - Math.max(a.y1 - pad, b.y1 - pad));
-    return ox * oy;
-  };
-
-  const candidates = [
-    { dx: 10, dy: -12, anchor: "start" },
-    { dx: -10, dy: -12, anchor: "end" },
-    { dx: 10, dy: -28, anchor: "start" },
-    { dx: 10, dy: 6, anchor: "start" },
-    { dx: -10, dy: -28, anchor: "end" },
-    { dx: -10, dy: 6, anchor: "end" },
-    { dx: 0, dy: -34, anchor: "middle" },
-    { dx: 0, dy: 14, anchor: "middle" },
-    { dx: 22, dy: -38, anchor: "start" },
-    { dx: 22, dy: 16, anchor: "start" },
-    { dx: -22, dy: -38, anchor: "end" },
-    { dx: -22, dy: 16, anchor: "end" },
-    { dx: 14, dy: -52, anchor: "start" },
-    { dx: 14, dy: 30, anchor: "start" },
-    { dx: -14, dy: -52, anchor: "end" },
-    { dx: -14, dy: 30, anchor: "end" },
-    { dx: 36, dy: -24, anchor: "start" },
-    { dx: -36, dy: -24, anchor: "end" },
-    { dx: 26, dy: -66, anchor: "start" },
-    { dx: 26, dy: 44, anchor: "start" },
-    { dx: -26, dy: -66, anchor: "end" },
-    { dx: -26, dy: 44, anchor: "end" },
-  ];
-
-  const placed = [];
-  for (const pt of pts) {
-    let bestBox = null;
-    let bestScore = Infinity;
-
-    for (const c of candidates) {
-      const x1 = c.anchor === "start"
-        ? pt.cx + c.dx
-        : c.anchor === "end"
-        ? pt.cx + c.dx - pt.boxW
-        : pt.cx + c.dx - pt.boxW / 2;
-      const y1 = pt.cy + c.dy;
-      const box = {
-        x1,
-        y1,
-        x2: x1 + pt.boxW,
-        y2: y1 + pt.boxH,
-        anchor: c.anchor,
-        tx: pt.cx + c.dx,
-        ty: y1 + 11
-      };
-
-      let score = Math.hypot(c.dx, c.dy + 12) * 1.2;
-      if (c.anchor === "end" && pt.cx < width - padRight - 150) score += 8;
-
-      if (box.x1 < padLeft + 6 || box.x2 > width - padRight - 6 || box.y1 < padTop + 6 || box.y2 > height - padBottom - 6) {
-        score += 50000;
-      }
-      for (const obs of obstacles) score += overlapArea(box, obs, 2) * 30;
-      for (const other of pts) {
-        const dotBox = { x1: other.cx - 8, y1: other.cy - 8, x2: other.cx + 8, y2: other.cy + 8 };
-        score += overlapArea(box, dotBox, 2) * 80;
-      }
-      for (const pBox of placed) score += overlapArea(box, pBox, 3) * 100;
-
-      if (score < bestScore) {
-        bestScore = score;
-        bestBox = box;
-      }
-    }
-
-    pt.box = bestBox;
-    placed.push(bestBox);
-  }
-
-  const dots = pts.map(pt => {
-    const { m, p, s, cx, cy, color, shortName, subText, box } = pt;
-    const lx = Math.max(box.x1, Math.min(box.x2, cx));
-    const ly = Math.max(box.y1, Math.min(box.y2, cy));
-    const dist = Math.hypot(lx - cx, ly - cy);
-    let leaderHTML = "";
-    if (dist > 13) {
-      const ang = Math.atan2(ly - cy, lx - cx);
-      const x1 = cx + Math.cos(ang) * 7.5;
-      const y1 = cy + Math.sin(ang) * 7.5;
-      leaderHTML = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${color}" class="bm-scatter-leader" />`;
-    }
-
-    return `
-      <g class="bm-scatter-point-group" tabindex="0" role="button" aria-label="${escapeHTML(m.model)}: Score ${s.toFixed(1)}, Price $${p.toFixed(2)}" data-bm-model="${escapeHTML(m.model)}">
-        ${leaderHTML}
-        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6.5" fill="${color}" stroke="var(--card)" stroke-width="2" class="bm-scatter-dot" data-bm-model="${escapeHTML(m.model)}">
-          <title>${escapeHTML(m.model)} (${escapeHTML(m.provider)})\nScore: ${s.toFixed(1)} / 100\nPrice: $${p.toFixed(2)}/1M tokens\nContext: ${escapeHTML(m.context_window || "")}</title>
-        </circle>
-        <text x="${box.tx.toFixed(1)}" y="${box.ty.toFixed(1)}" text-anchor="${box.anchor}" class="bm-scatter-label" data-bm-model="${escapeHTML(m.model)}">${escapeHTML(shortName)}</text>
-        <text x="${box.tx.toFixed(1)}" y="${(box.ty + 11).toFixed(1)}" text-anchor="${box.anchor}" class="bm-scatter-sublabel" data-bm-model="${escapeHTML(m.model)}">${escapeHTML(subText)}</text>
-      </g>
-    `;
-  }).join("");
-
-  return `
-    <svg viewBox="0 0 ${width} ${height}" class="bm-scatter-svg" aria-label="성능 대 가격 2D 가성비 산점도 매트릭스">
-      <rect x="${padLeft}" y="${padTop}" width="${chartW}" height="${chartH}" fill="color-mix(in srgb, var(--card) 60%, transparent)" rx="6" />
-      ${quadLabels}
-      ${xGrid}
-      ${yGrid}
-      ${axisTitles}
-      ${dots}
-    </svg>
-  `;
-}
-
 function openBenchmarkModelModal(modelName) {
   const models = STATE.data?.model_benchmarks || [];
-  const m = models.find(x => x.model === modelName);
+  const m = models.find((x) => x.model === modelName);
   if (!m) return;
-  const modal = document.getElementById("modal");
-  const body = document.getElementById("modal-body");
-  if (!modal || !body) return;
-
-  const f1 = v => v == null ? "—" : Number(v).toFixed(1);
-  const f2 = v => v == null ? "—" : Number(v).toFixed(2);
-  const fInt = v => v == null ? "—" : Number(v).toLocaleString("en-US");
   const orUrl = m.openrouter_id ? `https://openrouter.ai/${escapeHTML(m.openrouter_id)}` : "https://openrouter.ai/rankings";
 
   const content = `
@@ -367,77 +364,79 @@ function openBenchmarkModelModal(modelName) {
         <div class="m-category">${escapeHTML(m.release_date || "2026")} · ${escapeHTML(m.context_window || "")} Context</div>
         <div class="m-repo">${escapeHTML(m.openrouter_id || m.model)}</div>
       </div>
-      <span class="m-score-pill" title="3대 리더보드 종합 평균">
-        3대 종합 <strong>${f1(m.composite_score)}</strong><span class="m-score-max">/100</span>
-      </span>
-      <span class="m-score-pill" style="color:var(--mint);" title="3대 코딩 종합 평균">
-        코딩 종합 <strong>${f1(m.coding_composite_score)}</strong><span class="m-score-max">/100</span>
-      </span>
+      <span class="m-score-pill">3대 종합 <strong>${f1(m.composite_score)}</strong><span class="m-score-max">/100</span></span>
+      <span class="m-score-pill" style="color:var(--mint);">코딩 종합 <strong>${f1(m.coding_composite_score)}</strong><span class="m-score-max">/100</span></span>
     </div>
     <h2 id="modal-title" class="modal-title">${escapeHTML(m.model)}</h2>
     <div class="m-section">
       <div class="m-label">3대 리더보드 원점수 및 세부 벤치마크</div>
       <table class="sb-history-table">
-        <thead>
-          <tr>
-            <th>측정 출처 · 지표</th>
-            <th style="text-align:right;">점수</th>
-            <th style="text-align:right;">비고</th>
-          </tr>
-        </thead>
+        <thead><tr><th>측정 출처 · 지표</th><th style="text-align:right;">점수</th><th style="text-align:right;">비고</th></tr></thead>
         <tbody>
-          <tr>
-            <td><strong>LMArena</strong> Overall Elo</td>
-            <td style="text-align:right; font-weight:700;">${fInt(m.arena_elo)} pts</td>
-            <td style="text-align:right; color:var(--muted);">블라인드 인간 선호도</td>
-          </tr>
-          <tr>
-            <td><strong>LMArena</strong> Coding Elo</td>
-            <td style="text-align:right; font-weight:700;">${fInt(m.arena_coding_elo)} pts</td>
-            <td style="text-align:right; color:var(--muted);">실전 코딩 블라인드 대전</td>
-          </tr>
-          <tr>
-            <td><strong>Artificial Analysis</strong> Intelligence Index</td>
-            <td style="text-align:right; font-weight:700;">${f1(m.aa_intelligence)} / 100</td>
-            <td style="text-align:right; color:var(--muted);">8종 독립 평가 종합</td>
-          </tr>
-          <tr>
-            <td><strong>Artificial Analysis</strong> Coding Index</td>
-            <td style="text-align:right; font-weight:700;">${f1(m.aa_coding)} / 100</td>
-            <td style="text-align:right; color:var(--muted);">코딩/에이전트 평가 지수</td>
-          </tr>
-          <tr>
-            <td><strong>LiveBench</strong> Global Average</td>
-            <td style="text-align:right; font-weight:700;">${f1(m.livebench_score)} / 100</td>
-            <td style="text-align:right; color:var(--muted);">오염 방지 동적 벤치마크</td>
-          </tr>
-          <tr>
-            <td><strong>LiveBench</strong> Coding</td>
-            <td style="text-align:right; font-weight:700;">${f1(m.livebench_coding)} / 100</td>
-            <td style="text-align:right; color:var(--muted);">동적 코딩 과제</td>
-          </tr>
-          <tr>
-            <td><strong>GPQA Diamond</strong> / <strong>MMLU-Pro</strong></td>
-            <td style="text-align:right; font-weight:700;">${f1(m.gpqa_diamond)}% / ${f1(m.mmlu_pro)}%</td>
-            <td style="text-align:right; color:var(--muted);">박사급 과학 추론 · 종합 지식</td>
-          </tr>
-          <tr>
-            <td><strong>OpenRouter API Price</strong> (1M tokens)</td>
-            <td style="text-align:right; font-weight:700;">$${f2(m.pricing_in_1m)} in / $${f2(m.pricing_out_1m)} out</td>
-            <td style="text-align:right; color:var(--muted);">${escapeHTML(m.context_window)} context</td>
-          </tr>
+          <tr><td><strong>LMArena</strong> Overall Elo</td><td style="text-align:right;font-weight:700;">${fInt(m.arena_elo)} pts</td><td style="text-align:right;color:var(--muted);">블라인드 인간 선호도</td></tr>
+          <tr><td><strong>LMArena</strong> Coding Elo</td><td style="text-align:right;font-weight:700;">${fInt(m.arena_coding_elo)} pts</td><td style="text-align:right;color:var(--muted);">실전 코딩 블라인드 대전</td></tr>
+          <tr><td><strong>Artificial Analysis</strong> Intelligence</td><td style="text-align:right;font-weight:700;">${f1(m.aa_intelligence)} / 100</td><td style="text-align:right;color:var(--muted);">독립 평가 종합 지수</td></tr>
+          <tr><td><strong>Artificial Analysis</strong> Coding</td><td style="text-align:right;font-weight:700;">${f1(m.aa_coding)} / 100</td><td style="text-align:right;color:var(--muted);">코딩/에이전트 지수</td></tr>
+          <tr><td><strong>LiveBench</strong> Global Average</td><td style="text-align:right;font-weight:700;">${f1(m.livebench_score)} / 100</td><td style="text-align:right;color:var(--muted);">무오염 동적 평가</td></tr>
+          <tr><td><strong>LiveBench</strong> Coding</td><td style="text-align:right;font-weight:700;">${f1(m.livebench_coding)} / 100</td><td style="text-align:right;color:var(--muted);">동적 코딩 과제</td></tr>
+          <tr><td><strong>GPQA Diamond</strong> / <strong>MMLU-Pro</strong></td><td style="text-align:right;font-weight:700;">${f1(m.gpqa_diamond)}% / ${f1(m.mmlu_pro)}%</td><td style="text-align:right;color:var(--muted);">과학 추론 · 종합 지식</td></tr>
+          <tr><td><strong>OpenRouter API Price</strong> (1M)</td><td style="text-align:right;font-weight:700;">$${f2(m.pricing_in_1m)} in / $${f2(m.pricing_out_1m)} out</td><td style="text-align:right;color:var(--muted);">${escapeHTML(m.context_window)} context</td></tr>
         </tbody>
       </table>
     </div>
     <div class="m-cta-row">
-      <a class="m-cta-ghost" href="https://lmarena.ai/leaderboard" target="_blank" rel="noopener">LMArena ↗</a>
-      <a class="m-cta-ghost" href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener">Artificial Analysis ↗</a>
-      <a class="m-cta" href="${orUrl}" target="_blank" rel="noopener">
-        OpenRouter에서 모델 보기 ↗
-      </a>
+      <a class="m-cta-ghost" href="https://lmarena.ai/leaderboard" target="_blank" rel="noopener noreferrer">LMArena ↗</a>
+      <a class="m-cta-ghost" href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener noreferrer">Artificial Analysis ↗</a>
+      <a class="m-cta" href="${orUrl}" target="_blank" rel="noopener noreferrer">OpenRouter에서 모델 보기 ↗</a>
     </div>
   `;
   openModalWithContent(content);
+}
+
+function ensureBenchmarkDefaults(models, shares) {
+  if (!STATE.benchmarkSelected || !models.some((m) => m.model === STATE.benchmarkSelected)) {
+    STATE.benchmarkSelected = models[1]?.model || models[0]?.model || null;
+  }
+  if (!Array.isArray(STATE.benchmarkPinned) || STATE.benchmarkPinned.length < 2) {
+    const defaults = [models[0]?.model, models[1]?.model, models[6]?.model || models[2]?.model].filter(Boolean);
+    STATE.benchmarkPinned = [...new Set(defaults)];
+  }
+  if (!STATE.benchmarkSelectedShare || !shares.some((s) => s.name === STATE.benchmarkSelectedShare)) {
+    STATE.benchmarkSelectedShare = shares[0]?.name || null;
+  }
+}
+
+function buildCompareBarsHTML(picked) {
+  const cIn = STATE.benchmarkCostIn;
+  const cOut = STATE.benchmarkCostOut;
+  const maxCost = Math.max(...picked.map((m) => cIn * Number(m.pricing_in_1m || 0) + cOut * Number(m.pricing_out_1m || 0)), 10);
+  const metrics = [
+    { lbl: "3대 종합 점수 (/100)", val: (m) => Number(m.composite_score || 0), max: 100, fmt: (v) => v.toFixed(1) },
+    { lbl: "코딩 종합 점수 (/100)", val: (m) => Number(m.coding_composite_score || 0), max: 100, fmt: (v) => v.toFixed(1) },
+    { lbl: "LMArena Elo", val: (m) => Number(m.arena_elo || 0), max: 1550, fmt: (v) => Math.round(v).toLocaleString("en-US") },
+    { lbl: "월간 예상 API 비용 ($)", val: (m) => cIn * Number(m.pricing_in_1m || 0) + cOut * Number(m.pricing_out_1m || 0), max: maxCost, fmt: (v) => `$${v.toFixed(0)}` },
+  ];
+
+  return metrics
+    .map(
+      (r) => `
+      <div class="bm2-cmp-metric">
+        <strong>${r.lbl}</strong>
+        ${picked
+          .map((m, i) => {
+            const v = r.val(m);
+            const w = Math.max(6, Math.min(100, (v / r.max) * 100));
+            return `
+              <div class="bm2-cmp-track">
+                <span class="bm2-cmp-mname">${escapeHTML(shortModelLabel(m.model))}</span>
+                <div class="bm2-bar-bg"><div class="bm2-bar-fg" style="width:${w.toFixed(1)}%;background:${COMPARE_PALETTE[i % 3]}"></div></div>
+                <strong class="bm2-mono" style="text-align:right">${r.fmt(v)}</strong>
+              </div>`;
+          })
+          .join("")}
+      </div>`
+    )
+    .join("");
 }
 
 function renderBenchmarks() {
@@ -445,376 +444,427 @@ function renderBenchmarks() {
   const container = document.getElementById("benchmarks-container");
   if (!container) return;
 
-  // 출처 한 줄 업데이트 (#bm-source) + 최신성 검증 통과 배지
-  const sourceEl = document.getElementById("bm-source");
-  if (sourceEl) {
-    if (STATE.data?.sources?.length) {
-      const hs = STATE.data.sources.filter(s => s.header);
-      const freshBadge = `<span class="bm-freshness-badge" title="모든 출처 최신성 게이트(점유율 45일·벤치마크 30일 이내) 검증 완료">✓ 최신성 검증 통과</span>`;
-      sourceEl.innerHTML = hs.length
-        ? `<div class="bm-sources-wrap">
-             ${freshBadge}
-             ${hs.map(s => `<a class="bm-source-chip" href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHTML(s.label)}</strong> ${escapeHTML(s.name)} <span class="bm-source-date">(${escapeHTML(s.as_of)})</span> ↗</a>`).join("")}
-           </div>`
-        : "출처·기준일 미기재";
-    } else {
-      sourceEl.innerHTML = "";
-    }
-  }
+  // Hide legacy 2-row source wall (replaced by sleek inline '✓ N개 출처 검증됨' trigger)
+  const legacySourceEl = document.getElementById("bm-source");
+  if (legacySourceEl) legacySourceEl.innerHTML = "";
 
   if (!STATE.data) {
-    const errorSuffix = STATE.loadError ? ` (${escapeHTML(STATE.loadError)})` : "";
-    container.innerHTML = `<div style="text-align:center;padding:60px 0;color:var(--muted);font-size:15px;">데이터를 불러오지 못했습니다${errorSuffix}. 잠시 후 새로고침해 주세요.</div>`;
+    const err = STATE.loadError ? ` (${escapeHTML(STATE.loadError)})` : "";
+    container.innerHTML = `<div style="text-align:center;padding:60px 0;color:var(--muted);font-size:15px;">데이터를 불러오지 못했습니다${err}. 잠시 후 새로고침해 주세요.</div>`;
     return;
   }
 
   const shares = STATE.data.market_shares || [];
   const models = STATE.data.model_benchmarks || [];
-  const domainFilter = STATE.benchmarkDomainFilter || "all";
+  const sources = (STATE.data.sources || []).filter((s) => s.header);
+  ensureBenchmarkDefaults(models, shares);
 
-  const f1 = v => v == null ? "—" : Number(v).toFixed(1);
-  const f2 = v => v == null ? "—" : Number(v).toFixed(2);
-  const fInt = v => v == null ? "—" : Number(v).toLocaleString("en-US");
-  const fCtx = s => {
-    const n = parseInt(String(s ?? "").replace(/\D/g, ""), 10);
-    if (!n) return "—";
-    return n >= 1000 ? `${+(n / 1000).toFixed(1)}M` : `${n}K`;
-  };
-  const chg = v => {
-    if (v == null || Math.abs(v) < 0.001) return `<span class="bm-chg flat" aria-label="변화 없음">—</span>`;
-    const cls = v > 0 ? "up" : "down";
-    const arrow = v > 0 ? "▲" : "▼";
-    const word = v > 0 ? "상승" : "하락";
-    return `<span class="bm-chg ${cls}" aria-label="전월 대비 ${word} ${Math.abs(v).toFixed(1)}%p">${arrow} ${Math.abs(v).toFixed(1)}%p</span>`;
-  };
-  const blended = m => (3 * (m.pricing_in_1m ?? 1) + (m.pricing_out_1m ?? 1)) / 4;
+  const filtered = getFilteredModels(models);
+  const metricKey = METRIC_INFO[STATE.benchmarkMetric] ? STATE.benchmarkMetric : "composite_score";
+  const selectedModelObj = models.find((m) => m.model === STATE.benchmarkSelected) || filtered[0] || models[0];
+  if (selectedModelObj) STATE.benchmarkSelected = selectedModelObj.model;
 
-  const METRICS = [
-    { id: "composite", key: "composite_score", label: "3대 종합 평균", sub: "Arena·AA·LiveBench / 100", fmt: f1 },
-    { id: "coding", key: "coding_composite_score", label: "코딩 종합", sub: "3대 코딩 평균 / 100", fmt: f1 },
-    ...(domainFilter === "reasoning" ? [{ id: "gpqa", key: "gpqa_diamond", label: "GPQA Diamond", sub: "과학 추론 · %", fmt: f1 }] : []),
-    { id: "arena", key: "arena_elo", label: "LMArena", sub: "선호도 Elo · 점", fmt: fInt },
-    { id: "aa", key: "aa_intelligence", label: "Artificial Analysis", sub: "지능 지수 · /100", fmt: f1 },
-    { id: "livebench", key: "livebench_score", label: "LiveBench", sub: "무오염 평가 · /100", fmt: f1 },
+  // Top KPI computation
+  const pickTop = (arr, fn, asc = false) =>
+    [...arr].filter((x) => fn(x) != null).sort((a, b) => (asc ? fn(a) - fn(b) : fn(b) - fn(a)))[0];
+  const sTop = pickTop(shares, (x) => x.share_pct);
+  const compTop = pickTop(models, (x) => x.composite_score);
+  const codeTop = pickTop(models, (x) => x.coding_composite_score);
+  const compVals = models.map((m) => m.composite_score).filter((v) => v != null).sort((a, b) => a - b);
+  const medComp = compVals[Math.floor(compVals.length / 2)] ?? 0;
+  const cheapTop = pickTop(models.filter((m) => (m.composite_score ?? 0) >= medComp), blendedPrice, true);
+
+  const activeTab = STATE.benchmarkTab || "bench";
+  const pinnedModels = STATE.benchmarkPinned.map((nm) => models.find((m) => m.model === nm)).filter(Boolean);
+  while (pinnedModels.length < 2 && models[pinnedModels.length]) {
+    pinnedModels.push(models[pinnedModels.length]);
+  }
+
+  // Command Bar + Inline 4-KPI Strip
+  const vendorOpts = [
+    { id: "all", lbl: "전체 벤더", col: null },
+    { id: "Anthropic", lbl: "Anthropic", col: "#e58262" },
+    { id: "Google", lbl: "Google", col: "#60a5fa" },
+    { id: "OpenAI", lbl: "OpenAI", col: "#34d399" },
+    { id: "DeepSeek", lbl: "DeepSeek", col: "#818cf8" },
+    { id: "Other", lbl: "기타 오픈·신흥", col: "#f59e0b" },
   ];
 
-  // 1. 요약 KPI 카드 (비인터랙티브 정보 카드)
-  const isShareTab = STATE.benchmarkTab !== "bench";
-  const top = (arr, f, asc) => arr.filter(x => f(x) != null).sort((a, b) => asc ? f(a) - f(b) : f(b) - f(a))[0];
-  const sTop = top(shares, x => x.share_pct);
-  const compTop = top(models, x => x.composite_score);
-  const codingTop = top(models, x => x.coding_composite_score ?? x.arena_coding_elo);
-  const compVals = models.map(m => m.composite_score ?? m.arena_coding_elo).filter(v => v != null).sort((a, b) => a - b);
-  const median = compVals.length ? compVals[Math.floor(compVals.length / 2)] : null;
-  const cheapTop = median == null ? undefined : top(models.filter(m => (m.composite_score ?? m.arena_coding_elo) >= median), blended, true);
-  const nm = x => x?.model ?? "—";
-
-  const chip = (label, name, num, extra = "") => `
-    <div class="bm-chip">
-      <div class="bm-chip-top">
-        <span class="bm-chip-label">${label}</span>
-        ${extra}
-      </div>
-      <div class="bm-chip-bottom">
-        <span class="bm-chip-main" title="${escapeHTML(name)}">${escapeHTML(name)}</span>
-        <span class="bm-chip-num">${num}</span>
-      </div>
-    </div>`;
-
-  const summaryHTML = `
-    <div class="bm-summary" id="bm-summary">
-      ${chip("3곳 평균 점유율 1위", sTop ? sTop.name : "—", sTop ? `${f2(sTop.share_pct)}%` : "—", sTop && sTop.mom_change != null ? chg(sTop.mom_change) : "")}
-      ${chip("3대 리더보드 종합 1위", nm(compTop), compTop ? `${f1(compTop.composite_score)} / 100` : "—")}
-      ${chip("코딩 종합 1위", nm(codingTop), codingTop ? `${f1(codingTop.coding_composite_score)}점` : "—")}
-      ${chip("가성비 1위", nm(cheapTop), cheapTop ? `$${f2(cheapTop.pricing_in_1m)} / $${f2(cheapTop.pricing_out_1m)}` : "—", `<span class="bm-chip-hint" title="종합 점수 상위 절반 모델 중 최저가">상위 50% 최저가</span>`)}
-    </div>`;
-
-  // 2. 단일 툴바 (좌: 2개 메인 탭 / 우: 분야별 4개 프리셋 필터 + 모바일 정렬)
-  const isChartExpanded = STATE.benchmarkView !== "table";
-
-  const toolbarHTML = `
-    <div class="bm-toolbar">
-      <div class="bm-seg" id="bm-tabs" role="tablist" aria-label="보기 선택">
-        <button type="button" role="tab" id="tab-share" data-tab="share" aria-controls="bm-share" data-focus-key="tab-share" aria-selected="${isShareTab}" tabindex="${isShareTab ? 0 : -1}">시장 점유율</button>
-        <button type="button" role="tab" id="tab-bench" data-tab="bench" aria-controls="bm-bench" data-focus-key="tab-bench" aria-selected="${!isShareTab}" tabindex="${!isShareTab ? 0 : -1}">모델 성능</button>
-      </div>
-
-      <div class="bm-toolbar-right" ${isShareTab ? "hidden" : ""}>
-        <div class="bm-seg bm-preset-group" role="group" aria-label="분야별 프리셋 필터">
-          <button type="button" data-domain-filter="all" data-focus-key="domain-all" aria-pressed="${domainFilter === "all"}">전체</button>
-          <button type="button" data-domain-filter="coding" data-focus-key="domain-coding" aria-pressed="${domainFilter === "coding"}">코딩</button>
-          <button type="button" data-domain-filter="reasoning" data-focus-key="domain-reasoning" aria-pressed="${domainFilter === "reasoning"}">추론·과학</button>
-          <button type="button" data-domain-filter="open" data-focus-key="domain-open" aria-pressed="${domainFilter === "open"}">오픈웨이트</button>
+  const commandBarHTML = `
+    <section class="bm2-glass bm2-cmd-bar">
+      <div class="bm2-kpi-strip">
+        <div class="bm2-kpi-item">
+          <div class="bm2-kpi-left"><span class="bm2-kpi-lbl">3대 종합 1위</span><span class="bm2-kpi-name">${escapeHTML(compTop?.model || "—")}</span></div>
+          <span class="bm2-kpi-val">${compTop ? `${f1(compTop.composite_score)}점` : "—"}</span>
         </div>
-        <label class="src-select-wrap sort-select-wrap bm-mobile-sort" title="정렬 기준">
-          <span class="src-select-label">정렬</span>
-          <select id="bm-mobile-sort-select" aria-label="모델 정렬 기준">
-            <option value="composite" ${STATE.benchmarkSort === "composite" ? "selected" : ""}>3대 종합순</option>
-            <option value="coding" ${STATE.benchmarkSort === "coding" ? "selected" : ""}>코딩 종합순</option>
-            ${domainFilter === "reasoning" ? `<option value="gpqa" ${STATE.benchmarkSort === "gpqa" ? "selected" : ""}>GPQA Diamond순</option>` : ""}
-            <option value="arena" ${STATE.benchmarkSort === "arena" ? "selected" : ""}>LMArena순</option>
-            <option value="aa" ${STATE.benchmarkSort === "aa" ? "selected" : ""}>AA 지수순</option>
-            <option value="livebench" ${STATE.benchmarkSort === "livebench" ? "selected" : ""}>LiveBench순</option>
-            <option value="price" ${STATE.benchmarkSort === "price" ? "selected" : ""}>가격 낮은 순</option>
-          </select>
-        </label>
-      </div>
-    </div>`;
-
-  // 3. 점유율 패널 (3곳 출처 멀티 비교 바)
-  const sortedShares = [...shares].sort((a, b) => b.share_pct - a.share_pct);
-  const maxShare = sortedShares[0]?.share_pct || 1;
-  const hasMomChange = shares.some(s => s.mom_change != null);
-
-  let mainShares, restShares;
-  if (sortedShares.length <= 6) {
-    mainShares = sortedShares;
-    restShares = [];
-  } else {
-    mainShares = sortedShares.slice(0, 5);
-    restShares = sortedShares.slice(5);
-  }
-  const restSum = restShares.reduce((n, s) => n + s.share_pct, 0);
-
-  const shareRow = (s, rank) => {
-    const bd = s.sources_breakdown;
-    const refVal = bd ? (bd.trakkr_referral ?? bd.statcounter_referral ?? bd.referral_traffic ?? 0) : 0;
-    const multiBarHTML = bd
-      ? `
-      <div class="bm-multibar-container" title="웹 방문 ${f1(bd.similarweb_visit)}% · 리퍼럴 ${f1(refVal)}% · 개발자 API ${f1(bd.openrouter_api)}%">
-        <div class="bm-multibar-track" title="종합 평균 상대 비율">
-          <i class="bm-multibar-fill" style="width:${Math.min(100, (s.share_pct / maxShare * 100)).toFixed(1)}%;background:${escapeHTML(s.color)};"></i>
+        <div class="bm2-kpi-item">
+          <div class="bm2-kpi-left"><span class="bm2-kpi-lbl">코딩 종합 1위</span><span class="bm2-kpi-name">${escapeHTML(codeTop?.model || "—")}</span></div>
+          <span class="bm2-kpi-val is-mint">${codeTop ? `${f1(codeTop.coding_composite_score)}점` : "—"}</span>
         </div>
-        <div class="bm-multibar-legend">
-          <span><i class="bm-multibar-mini-dot" style="background:#10a37f;"></i>웹 <strong>${f1(bd.similarweb_visit)}%</strong></span>
-          <span><i class="bm-multibar-mini-dot" style="background:#f59e0b;"></i>리퍼럴 <strong>${f1(refVal)}%</strong></span>
-          <span><i class="bm-multibar-mini-dot" style="background:#8b5cf6;"></i>API <strong>${f1(bd.openrouter_api)}%</strong></span>
+        <div class="bm2-kpi-item">
+          <div class="bm2-kpi-left"><span class="bm2-kpi-lbl">가성비 1위 (상위 50%)</span><span class="bm2-kpi-name">${escapeHTML(cheapTop?.model || "—")}</span></div>
+          <span class="bm2-kpi-val is-mint">${cheapTop ? `$${f2(cheapTop.pricing_in_1m)}/$${f2(cheapTop.pricing_out_1m)}` : "—"}</span>
+        </div>
+        <div class="bm2-kpi-item">
+          <div class="bm2-kpi-left"><span class="bm2-kpi-lbl">3곳 평균 점유율 1위</span><span class="bm2-kpi-name">${escapeHTML(sTop?.name || "—")}</span></div>
+          <span class="bm2-kpi-val">${sTop ? `${Number(sTop.share_pct).toFixed(1)}%` : "—"}</span>
+        </div>
+      </div>
+
+      <div class="bm2-ctrl-row">
+        <div class="bm2-ctrl-left">
+          <div class="bm2-seg is-nav" id="bm-tabs" role="tablist" aria-label="벤치마크 보기 선택">
+            <button type="button" role="tab" id="tab-bench" data-tab="bench" data-focus-key="tab-bench" aria-selected="${activeTab === "bench"}">모델 성능 콕핏</button>
+            <button type="button" role="tab" id="tab-share" data-tab="share" data-focus-key="tab-share" aria-selected="${activeTab === "share"}">시장 점유율</button>
+            <button type="button" role="tab" id="tab-compare" data-tab="compare" data-focus-key="tab-compare" aria-selected="${activeTab === "compare"}">1:1 모델 비교 (${pinnedModels.length})</button>
+          </div>
+          <button type="button" class="bm2-fresh-btn" data-bm-open-sources title="검증된 공식 출처 및 최신성 게이트 확인">✓ ${sources.length}개 출처 검증됨 ▾</button>
+        </div>
+
+        <div class="bm2-ctrl-right" ${activeTab !== "bench" ? "hidden" : ""}>
+          <div class="bm2-seg" role="group" aria-label="분야 필터">
+            <button type="button" data-domain-filter="all" data-focus-key="domain-all" aria-pressed="${STATE.benchmarkDomainFilter === "all"}">전체 ${models.length}</button>
+            <button type="button" data-domain-filter="coding" data-focus-key="domain-coding" aria-pressed="${STATE.benchmarkDomainFilter === "coding"}">코딩</button>
+            <button type="button" data-domain-filter="reasoning" data-focus-key="domain-reasoning" aria-pressed="${STATE.benchmarkDomainFilter === "reasoning"}">추론·과학</button>
+            <button type="button" data-domain-filter="open" data-focus-key="domain-open" aria-pressed="${STATE.benchmarkDomainFilter === "open"}">오픈웨이트</button>
+          </div>
+          <div class="bm2-vendor-pills">
+            ${vendorOpts
+              .map(
+                (v) => `<button type="button" class="bm2-vpill" data-bm-vendor="${v.id}" aria-pressed="${STATE.benchmarkVendor === v.id}">${v.col ? `<i style="background:${v.col}"></i>` : ""}${v.lbl}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </div>
+    </section>`;
+
+  // VIEW 1: MODEL PERFORMANCE COCKPIT
+  const ranked = [...filtered].sort((a, b) => Number(b[metricKey] ?? -Infinity) - Number(a[metricKey] ?? -Infinity));
+  const rankVals = ranked.map((m) => Number(m[metricKey])).filter(Number.isFinite);
+  const rMin = rankVals.length ? Math.min(...rankVals) : 0;
+  const rMax = rankVals.length ? Math.max(...rankVals) : 100;
+
+  const rankRowsHTML = ranked
+    .map((m, idx) => {
+      const val = Number(m[metricKey]);
+      const pct = !Number.isFinite(val) || rMax === rMin ? 100 : 18 + 82 * ((val - rMin) / (rMax - rMin));
+      const isSel = m.model === STATE.benchmarkSelected;
+      const isPin = STATE.benchmarkPinned.includes(m.model);
+      const col = getProviderColor(m.provider);
+      return `
+        <div class="bm2-rrow ${isSel ? "is-active" : ""}" data-bm-select="${escapeHTML(m.model)}" role="button" tabindex="0">
+          <span class="bm2-rrow-idx">${idx + 1}</span>
+          <span class="bm2-rrow-name"><i class="bm2-dot" style="background:${col}"></i><span class="bm2-rrow-txt">${escapeHTML(m.model)}</span></span>
+          <div class="bm2-bar-bg"><div class="bm2-bar-fg" style="width:${pct.toFixed(1)}%;background:${col}"></div></div>
+          <span class="bm2-rrow-val">${METRIC_INFO[metricKey].fmt(m[metricKey])}</span>
+          <span class="bm2-rrow-price">$${blendedPrice(m).toFixed(2)}</span>
+          <button type="button" class="bm2-pin-btn ${isPin ? "is-pinned" : ""}" data-bm-pin="${escapeHTML(m.model)}" title="1:1 비교에 추가/제거">${isPin ? "✓" : "+"}</button>
+        </div>`;
+    })
+    .join("");
+
+  const inspectorHTML = selectedModelObj
+    ? `
+      <div class="bm2-inspector-grid">
+        ${buildRadarSVG(models, [selectedModelObj], false)}
+        <div class="bm2-insp-meta">
+          <div class="bm2-insp-head">
+            <div style="min-width:0">
+              <div class="bm2-insp-model">${escapeHTML(selectedModelObj.model)}${selectedModelObj.badge_type === "open-weights" ? `<span class="bm2-open-tag">오픈</span>` : ""}</div>
+              <div class="bm2-sub">${escapeHTML(selectedModelObj.provider)} · ${fCtx(selectedModelObj.context_window)} · 점선=${models.length}종 평균</div>
+            </div>
+            <button type="button" class="bm2-detail-btn" data-bm-modal="${escapeHTML(selectedModelObj.model)}">8지표 상세 ↗</button>
+          </div>
+          <div class="bm2-insp-metrics">
+            <div class="bm2-im-box"><small>3대 종합 / 코딩</small><strong>${f1(selectedModelObj.composite_score)} / ${f1(selectedModelObj.coding_composite_score)}</strong></div>
+            <div class="bm2-im-box"><small>LMArena / 코딩 Elo</small><strong>${fInt(selectedModelObj.arena_elo)} / ${fInt(selectedModelObj.arena_coding_elo)}</strong></div>
+            <div class="bm2-im-box"><small>AA 지능 / LiveBench</small><strong>${f1(selectedModelObj.aa_intelligence)} / ${f1(selectedModelObj.livebench_score)}</strong></div>
+            <div class="bm2-im-box"><small>입력 / 출력 ($/1M)</small><strong>$${f2(selectedModelObj.pricing_in_1m)} / $${f2(selectedModelObj.pricing_out_1m)}</strong></div>
+          </div>
         </div>
       </div>`
-      : `<span class="bm-bar" aria-hidden="true"><i style="width:${(s.share_pct / maxShare * 100).toFixed(1)}%;background:${escapeHTML(s.color)}"></i></span>`;
+    : "";
 
-    return `
-    <li class="bm-srow" title="${escapeHTML(s.description || "")}">
-      <span class="bm-rank">${rank}</span>
-      <span class="bm-name">
-        <a href="https://${escapeHTML(s.domain)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.name)}</a>
-        <small>${escapeHTML(s.provider)}</small>
-      </span>
-      ${multiBarHTML}
-      <span class="bm-val">${f2(s.share_pct)}%</span>
-      ${hasMomChange ? chg(s.mom_change) : ""}
-    </li>`;
-  };
+  // Full Sortable Spec Table
+  const sortKey = SORT_TO_KEY[STATE.benchmarkSort] || "composite_score";
+  const tableModels = [...filtered].sort((a, b) =>
+    STATE.benchmarkSort === "price" ? blendedPrice(a) - blendedPrice(b) : Number(b[sortKey] ?? -Infinity) - Number(a[sortKey] ?? -Infinity)
+  );
+  const bestOf = (k) => Math.max(...filtered.map((m) => Number(m[k] ?? -Infinity)));
+  const minP = Math.min(...filtered.map(blendedPrice));
 
-  let srowsHTML = mainShares.map((s, i) => shareRow(s, i + 1)).join("");
-  if (restShares.length >= 2) {
-    srowsHTML += `
-    <li class="bm-srow">
-      <span class="bm-rank"></span>
-      <span class="bm-name"><button type="button" class="bm-link-btn" id="bm-others-btn" aria-expanded="${STATE.benchmarkOthersOpen}" data-focus-key="others">기타 ${restShares.length}개 ${STATE.benchmarkOthersOpen ? "접기 ▴" : "펼치기 ▾"}</button><small>${restShares.map(s => escapeHTML(s.name)).join(" · ")}</small></span>
-      <span class="bm-bar" aria-hidden="true"><i style="width:${(restSum / maxShare * 100).toFixed(1)}%;background:var(--soft)"></i></span>
-      <span class="bm-val">${f2(restSum)}%</span>
-      ${hasMomChange ? `<span class="bm-chg flat"></span>` : ""}
-    </li>`;
-    if (STATE.benchmarkOthersOpen) {
-      srowsHTML += restShares.map((s, i) => shareRow(s, mainShares.length + i + 1)).join("");
-    }
-  }
-
-  const momHeaderLabel = hasMomChange ? "▲▼ 전월 대비 %p" : "전월 데이터 없음";
-
-  const sharePanelHTML = `
-    <section id="bm-share" role="tabpanel" aria-labelledby="tab-share" ${!isShareTab ? "hidden" : ""}>
-      <div class="bm-card">
-        <div class="bm-card-head">
-          <div>
-            <strong>AI 서비스 3대 출처 종합 점유율 (평균)</strong>
-            <span class="bm-card-sub">단일 출처 편향 제거를 위해 ① Similarweb(웹 방문) · ② Trakkr(AI 리퍼럴) · ③ OpenRouter(API 호출) 3곳 점유율을 산술 평균</span>
-          </div>
-          <span>${momHeaderLabel}</span>
-        </div>
-        <ol class="bm-srows" id="bm-share-rows">${srowsHTML}</ol>
-      </div>
-    </section>`;
-
-  // 4. 성능 패널
-  let filteredMs = [...models];
-  if (domainFilter === "open") {
-    filteredMs = filteredMs.filter(m => m.badge_type === "open-weights");
-  } else if (domainFilter === "coding") {
-    filteredMs = filteredMs.filter(m => m.coding_composite_score != null);
-  } else if (domainFilter === "reasoning") {
-    filteredMs = filteredMs.filter(m => m.gpqa_diamond != null);
-  }
-  if (!filteredMs.length) filteredMs = [...models];
-
-  const visible = METRICS.filter(x => models.some(m => m[x.key] != null));
-  if (STATE.benchmarkSort !== "price" && !visible.some(x => x.id === STATE.benchmarkSort)) {
-    STATE.benchmarkSort = visible[0]?.id ?? "composite";
-  }
-
-  const sortedMs = [...filteredMs];
-  if (STATE.benchmarkSort === "price") {
-    sortedMs.sort((a, b) => blended(a) - blended(b));
-  } else {
-    const sm = METRICS.find(x => x.id === STATE.benchmarkSort);
-    if (sm) {
-      sortedMs.sort((a, b) => (b[sm.key] ?? -Infinity) - (a[sm.key] ?? -Infinity));
-    }
-  }
-
-  const best = Object.fromEntries(METRICS.map(m => [m.id, Math.max(...models.map(x => x[m.key] ?? -Infinity))]));
-  const minPrice = Math.min(...models.map(blended));
-  const sortMetric = METRICS.find(x => x.id === STATE.benchmarkSort);
-  const vals = sortMetric ? models.map(x => x[sortMetric.key]).filter(v => v != null) : [];
-  const [lo, hi] = [Math.min(...vals), Math.max(...vals)];
-  const mini = v => {
-    const p = hi === lo ? 100 : 15 + 85 * (v - lo) / (hi - lo);
-    return `<span class="bm-mini" aria-hidden="true"><i style="width:${p.toFixed(0)}%"></i></span>`;
-  };
-
-  const th = (id, label, sub) => {
-    const on = STATE.benchmarkSort === id;
-    const asc = id === "price";
-    return `<th class="num ${on ? "is-sorted" : ""}" aria-sort="${on ? (asc ? "ascending" : "descending") : "none"}">
-      <button type="button" data-sort="${id}" data-focus-key="th-${id}">
-        <span class="lbl">${label}${on ? ` <span class="arrow">${asc ? "▲" : "▼"}</span>` : ""}</span><small>${sub}</small>
-      </button></th>`;
-  };
-
-  const head = `
-    <tr>
-      <th class="num">순위</th>
-      <th>모델</th>
-      ${visible.map(m => th(m.id, m.label, m.sub)).join("")}
-      ${th("price", "가격", "OpenRouter · $/1M 입력·출력")}
-      <th class="num">컨텍스트</th>
-    </tr>`;
-
-  const body = sortedMs.map((m, i) => {
-    const cells = visible.map(x => {
-      const v = m[x.key];
-      const on = STATE.benchmarkSort === x.id;
-      return `<td class="num ${on ? "is-sorted" : ""}">${on && v != null ? mini(v) : ""}<span class="bm-v ${v === best[x.id] ? "is-best" : ""}">${x.fmt(v)}</span></td>`;
-    }).join("");
-    return `
-    <tr class="bm-clickable-row" data-bm-model="${escapeHTML(m.model)}" tabindex="0" role="button" aria-label="${escapeHTML(m.model)}">
-      <td class="num"><span class="bm-rank">${i + 1}</span></td>
-      <td><span class="bm-model"><b>${escapeHTML(m.model)}${m.badge_type === "open-weights" ? `<span class="bm-tag">오픈</span>` : ""}</b><small>${escapeHTML(m.provider)}</small></span></td>
-      ${cells}
-      <td class="num ${STATE.benchmarkSort === "price" ? "is-sorted" : ""}"><span class="bm-v ${blended(m) === minPrice ? "is-best" : ""}">${f2(m.pricing_in_1m)} / ${f2(m.pricing_out_1m)}</span></td>
-      <td class="num">${fCtx(m.context_window)}</td>
-    </tr>`;
-  }).join("");
-
-  const mlistHTML = sortedMs.map((m, i) => `
-    <li class="bm-mrow bm-clickable-row" data-bm-model="${escapeHTML(m.model)}" tabindex="0" role="button">
-      <span class="bm-rank">${i + 1}</span>
-      <span class="bm-model"><b>${escapeHTML(m.model)}${m.badge_type === "open-weights" ? `<span class="bm-tag">오픈</span>` : ""}</b><small>${escapeHTML(m.provider)} · $${f2(m.pricing_in_1m)} / $${f2(m.pricing_out_1m)} · ${fCtx(m.context_window)}</small></span>
-      <span class="bm-mval"><b>${sortMetric ? sortMetric.fmt(m[sortMetric.key]) : `$${f2(blended(m))}`}</b><small>${sortMetric ? sortMetric.label : "혼합 단가"}</small></span>
-    </li>`).join("");
-
-  const footNotes = [
-    "3대 종합 평균은 ① LMArena Elo(인간 선호도) · ② Artificial Analysis 지능 지수 · ③ LiveBench(무오염 동적 평가) 3곳 점수를 0~100점으로 정규화해 산술 평균한 값입니다.",
-    "갱신이 중단된 구버전 벤치마크(예: 2026년 2월 이후 동결된 SWE-bench 등)는 30일 최신성 검증 게이트에 의해 자동 배제됩니다.",
-    "가격 정보는 OpenRouter 공개 REST API를 통해 자동 동기화되며, 공급사 직접 계약 조건과 차이가 있을 수 있습니다."
-  ];
-  if (STATE.benchmarkSort === "price") {
-    footNotes.push("가격 정렬은 입력 3 : 출력 1 가중 평균 기준");
-  }
-  const footNoteHTML = `<div class="bm-foot-note" id="bm-foot-note">${footNotes.join("<br />")}</div>`;
-
-  // 2D 산점도 매트릭스 카드 (우측 상단 접기/펼치기 단일 토글)
-  const scatterMatrixCardHTML = `
-    <div class="bm-scatter-card ${isChartExpanded ? "" : "is-collapsed"}" id="bm-scatter-card">
-      <div class="bm-scatter-head">
-        <div class="bm-scatter-title">
-          <strong>2D 성능 vs 가격 가성비 매트릭스 (4분면 분석)</strong>
-          <span>${isChartExpanded ? "지능 점수 대비 토큰 비용 효율성 시각화 · 모델 점을 클릭하면 8대 세부 지표가 열립니다" : "가성비 4분면 산점도 차트가 접혀 있습니다"}</span>
-        </div>
-        <div class="bm-scatter-actions">
-          ${isChartExpanded ? `
-          <div class="bm-scatter-legend">
-            <span class="bm-legend-item"><i class="bm-legend-dot" style="background:#4285f4;"></i>Google</span>
-            <span class="bm-legend-item"><i class="bm-legend-dot" style="background:#d97757;"></i>Anthropic</span>
-            <span class="bm-legend-item"><i class="bm-legend-dot" style="background:#10a37f;"></i>OpenAI</span>
-            <span class="bm-legend-item"><i class="bm-legend-dot" style="background:#0668e1;"></i>Meta</span>
-            <span class="bm-legend-item"><i class="bm-legend-dot" style="background:#4d6bfe;"></i>DeepSeek</span>
-          </div>` : ""}
-          <button type="button" class="bm-chart-toggle" data-bm-toggle-chart data-focus-key="bm-toggle-chart" aria-expanded="${isChartExpanded}">
-            ${isChartExpanded ? "차트 접기 ▴" : "차트 펼치기 ▾"}
-          </button>
-        </div>
-      </div>
-      ${isChartExpanded ? `
-      <div class="bm-scatter-body">
-        <div class="bm-svg-wrap">
-          ${buildScatterSVG(models, domainFilter)}
-        </div>
-      </div>` : ""}
-    </div>`;
+  const tableRowsHTML = tableModels
+    .map(
+      (m, i) => `
+      <tr class="${m.model === STATE.benchmarkSelected ? "is-active" : ""}" data-bm-select="${escapeHTML(m.model)}">
+        <td class="num">${i + 1}</td>
+        <td>
+          <span class="bm2-dot" style="display:inline-block;margin-right:7px;background:${getProviderColor(m.provider)}"></span>
+          <strong>${escapeHTML(m.model)}</strong>${m.badge_type === "open-weights" ? `<span class="bm2-open-tag">오픈</span>` : ""}
+          <span class="bm2-tbl-prov">${escapeHTML(m.provider)}</span>
+        </td>
+        <td class="num ${m.composite_score === bestOf("composite_score") ? "is-best" : ""}">${f1(m.composite_score)}</td>
+        <td class="num ${m.coding_composite_score === bestOf("coding_composite_score") ? "is-best" : ""}">${f1(m.coding_composite_score)}</td>
+        <td class="num ${m.arena_elo === bestOf("arena_elo") ? "is-best" : ""}">${fInt(m.arena_elo)}</td>
+        <td class="num ${m.aa_intelligence === bestOf("aa_intelligence") ? "is-best" : ""}">${f1(m.aa_intelligence)}</td>
+        <td class="num ${m.livebench_score === bestOf("livebench_score") ? "is-best" : ""}">${f1(m.livebench_score)}</td>
+        <td class="num ${m.gpqa_diamond === bestOf("gpqa_diamond") ? "is-best" : ""}">${m.gpqa_diamond != null ? `${f1(m.gpqa_diamond)}%` : "—"}</td>
+        <td class="num ${blendedPrice(m) === minP ? "is-best" : ""}">$${f2(m.pricing_in_1m)} / $${f2(m.pricing_out_1m)}</td>
+        <td class="num">${fCtx(m.context_window)}</td>
+        <td class="num"><button type="button" class="bm2-tbl-detail" data-bm-modal="${escapeHTML(m.model)}">상세</button></td>
+      </tr>`
+    )
+    .join("");
 
   const benchPanelHTML = `
-    <section id="bm-bench" role="tabpanel" aria-labelledby="tab-bench" ${isShareTab ? "hidden" : ""}>
-      ${scatterMatrixCardHTML}
-      <div class="bm-card">
-        <div class="bm-card-head">
-          <div>
-            <strong>글로벌 프론티어 대표 모델 ${filteredMs.length}종 — 3대 리더보드 종합</strong>
-            <span class="bm-card-sub">상위권을 주도하는 벤더별 주요 프론티어 라인업 · LMArena · Artificial Analysis · LiveBench 3곳 교차 검증</span>
+    <section id="bm-bench" class="bm2-view" role="tabpanel" aria-labelledby="tab-bench" ${activeTab !== "bench" ? "hidden" : ""}>
+      <div class="bm2-cockpit">
+        <article class="bm2-glass bm2-panel">
+          <div class="bm2-panel-head">
+            <div>
+              <h2 class="bm2-title">성능 vs 비용 가성비 매트릭스 (파레토 프론티어)</h2>
+              <p class="bm2-sub">버블이나 우측 순위 행을 클릭하면 매트릭스·순위·5축 레이더가 실시간 동기화됩니다</p>
+            </div>
+            <div class="bm2-seg" role="group" aria-label="Y축 지표 선택">
+              <button type="button" data-bm-metric="composite_score" aria-pressed="${metricKey === "composite_score"}">3대 종합</button>
+              <button type="button" data-bm-metric="coding_composite_score" aria-pressed="${metricKey === "coding_composite_score"}">코딩 종합</button>
+              <button type="button" data-bm-metric="arena_elo" aria-pressed="${metricKey === "arena_elo"}">LMArena</button>
+              <button type="button" data-bm-metric="gpqa_diamond" aria-pressed="${metricKey === "gpqa_diamond"}">GPQA</button>
+            </div>
           </div>
+          <div class="bm2-scatter-wrap">
+            ${buildParetoScatterSVG(filtered, metricKey, STATE.benchmarkSelected)}
+          </div>
+          <div class="bm2-scatter-foot">
+            <span class="bm2-pareto-legend"><i class="bm2-pareto-swatch"></i>파레토 효율선 (가격대별 최고 성능 모델 연결)</span>
+            <span>X축: 혼합 단가 ($/1M · 입력3:출력1 로그)</span>
+          </div>
+        </article>
+
+        <div class="bm2-right-stack">
+          <article class="bm2-glass bm2-panel" style="flex:1">
+            <div class="bm2-panel-head">
+              <div>
+                <h2 class="bm2-title">실시간 순위 차트 · ${METRIC_INFO[metricKey].label}</h2>
+                <p class="bm2-sub">행 클릭 → 좌측·하단 동기화 · + 버튼으로 1:1 비교 고정</p>
+              </div>
+              <span class="bm2-mono bm2-sub">${ranked.length}종</span>
+            </div>
+            <div class="bm2-rank-list">${rankRowsHTML}</div>
+          </article>
+
+          <article class="bm2-glass bm2-panel">
+            ${inspectorHTML}
+          </article>
         </div>
-        <div class="bm-table-wrap"><table class="bm-table" id="bm-bench-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>
-        <div class="bm-mobile-hint">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-1px;margin-right:4px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-          <span>모델을 탭하면 3대 리더보드 8개 세부 지표 모달이 열립니다</span>
+      </div>
+
+      <article class="bm2-glass bm2-panel">
+        <div class="bm2-panel-head">
+          <div>
+            <h2 class="bm2-title">전체 세부 스펙 비교표 (${tableModels.length}종 · 열 헤더 클릭 정렬)</h2>
+            <p class="bm2-sub">LMArena · Artificial Analysis · LiveBench · GPQA Diamond · OpenRouter 실시간 단가</p>
+          </div>
+          <button type="button" class="bm2-pill-btn" data-bm-toggle-table>${STATE.benchmarkTableOpen ? "상세 표 접기 ▴" : "상세 표 펼치기 ▾"}</button>
         </div>
-        <ol class="bm-mlist" id="bm-mlist">${mlistHTML}</ol>
-        ${footNoteHTML}
+        <div class="bm2-tbl-wrap" ${STATE.benchmarkTableOpen ? "" : "hidden"}>
+          <table class="bm2-tbl" id="bm-bench-table">
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>모델</th>
+                <th class="num ${STATE.benchmarkSort === "composite" ? "is-sorted" : ""}" data-sort="composite">3대 종합</th>
+                <th class="num ${STATE.benchmarkSort === "coding" ? "is-sorted" : ""}" data-sort="coding">코딩 종합</th>
+                <th class="num ${STATE.benchmarkSort === "arena" ? "is-sorted" : ""}" data-sort="arena">LMArena</th>
+                <th class="num ${STATE.benchmarkSort === "aa" ? "is-sorted" : ""}" data-sort="aa">AA 지능</th>
+                <th class="num ${STATE.benchmarkSort === "livebench" ? "is-sorted" : ""}" data-sort="livebench">LiveBench</th>
+                <th class="num ${STATE.benchmarkSort === "gpqa" ? "is-sorted" : ""}" data-sort="gpqa">GPQA</th>
+                <th class="num ${STATE.benchmarkSort === "price" ? "is-sorted" : ""}" data-sort="price">입력 / 출력 ($/1M)</th>
+                <th class="num">컨텍스트</th>
+                <th class="num">지표</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHTML}</tbody>
+          </table>
+        </div>
+      </article>
+    </section>`;
+
+  // VIEW 2: MARKET SHARE DUAL VIEW
+  const ch = STATE.benchmarkShareChannel || "share_pct";
+  const sortedShares = [...shares].sort((a, b) => getShareChannelValue(b, ch) - getShareChannelValue(a, ch));
+  const chNames = {
+    share_pct: "3곳 종합 평균",
+    similarweb_visit: "Similarweb 웹 방문",
+    trakkr_referral: "Trakkr AI 리퍼럴",
+    openrouter_api: "OpenRouter 개발자 API",
+  };
+
+  const shareRowsHTML = sortedShares
+    .map((s, idx) => {
+      const bd = s.sources_breakdown || {};
+      const refVal = Number(bd.trakkr_referral ?? bd.statcounter_referral ?? 0);
+      const webVal = Number(bd.similarweb_visit ?? 0);
+      const apiVal = Number(bd.openrouter_api ?? 0);
+      const val = getShareChannelValue(s, ch);
+      const mom = s.mom_change;
+      const momHtml =
+        mom == null || Math.abs(mom) < 0.01
+          ? `<span class="bm2-mono bm2-sub">—</span>`
+          : `<span class="bm2-mono" style="font-size:12px;font-weight:700;color:${mom > 0 ? "var(--mint)" : "var(--muted)"}">${mom > 0 ? "▲" : "▼"} ${Math.abs(mom).toFixed(1)}%p</span>`;
+      return `
+        <div class="bm2-sitem ${s.name === STATE.benchmarkSelectedShare ? "is-active" : ""}" data-bm-share-select="${escapeHTML(s.name)}" role="button" tabindex="0">
+          <span class="bm2-mono bm2-sub" style="font-weight:700">${idx + 1}</span>
+          <div style="min-width:0">
+            <a href="https://${escapeHTML(s.domain || "")}" target="_blank" rel="noopener noreferrer" class="bm2-sname">${escapeHTML(s.name)}</a>
+            <div class="bm2-sub">${escapeHTML(s.provider || "")}</div>
+          </div>
+          <div class="bm2-sbars">
+            <div class="bm2-schan"><span>웹</span><div class="bm2-mini-track"><div class="bm2-mini-fill" style="width:${Math.min(100, webVal)}%;background:#10a37f"></div></div><span class="bm2-mono">${webVal.toFixed(1)}%</span></div>
+            <div class="bm2-schan"><span>리퍼럴</span><div class="bm2-mini-track"><div class="bm2-mini-fill" style="width:${Math.min(100, refVal)}%;background:#f59e0b"></div></div><span class="bm2-mono">${refVal.toFixed(1)}%</span></div>
+            <div class="bm2-schan"><span>API</span><div class="bm2-mini-track"><div class="bm2-mini-fill" style="width:${Math.min(100, apiVal * 3.2)}%;background:#8b5cf6"></div></div><span class="bm2-mono">${apiVal.toFixed(1)}%</span></div>
+          </div>
+          <strong class="bm2-mono" style="text-align:right;font-size:14px">${val.toFixed(1)}%</strong>
+          <div style="text-align:right">${momHtml}</div>
+        </div>`;
+    })
+    .join("");
+
+  const sharePanelHTML = `
+    <section id="bm-share" class="bm2-view" role="tabpanel" aria-labelledby="tab-share" ${activeTab !== "share" ? "hidden" : ""}>
+      <div class="bm2-share-cockpit">
+        <article class="bm2-glass bm2-panel">
+          <div class="bm2-panel-head">
+            <div>
+              <h2 class="bm2-title">채널별 점유율 구성 (도넛 차트)</h2>
+              <p class="bm2-sub">웹·리퍼럴·개발자 API 채널을 전환해 서비스별 강점을 비교하세요</p>
+            </div>
+          </div>
+          <div class="bm2-seg" style="align-self:flex-start">
+            <button type="button" data-bm-chan="share_pct" aria-pressed="${ch === "share_pct"}">3곳 평균</button>
+            <button type="button" data-bm-chan="similarweb_visit" aria-pressed="${ch === "similarweb_visit"}">웹 방문</button>
+            <button type="button" data-bm-chan="trakkr_referral" aria-pressed="${ch === "trakkr_referral"}">AI 리퍼럴</button>
+            <button type="button" data-bm-chan="openrouter_api" aria-pressed="${ch === "openrouter_api"}">개발자 API</button>
+          </div>
+          <div class="bm2-donut-wrap">
+            ${buildDonutSVG(shares, ch, STATE.benchmarkSelectedShare)}
+            <div class="bm2-sub" style="text-align:center">
+              <strong>${chNames[ch]}</strong> 기준 · 1위 <strong>${escapeHTML(sortedShares[0]?.name || "—")} (${sortedShares[0] ? getShareChannelValue(sortedShares[0], ch).toFixed(1) : "0"}%)</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="bm2-glass bm2-panel">
+          <div class="bm2-panel-head">
+            <div>
+              <h2 class="bm2-title">AI 서비스 3대 출처 세부 비교 (웹 · 리퍼럴 · API)</h2>
+              <p class="bm2-sub">행을 클릭하면 좌측 도넛 중앙에 해당 서비스 수치가 강조됩니다</p>
+            </div>
+            <span class="bm2-mono bm2-sub">▲▼ 전월 대비 %p</span>
+          </div>
+          <div class="bm2-share-list">${shareRowsHTML}</div>
+        </article>
       </div>
     </section>`;
 
-  container.innerHTML = summaryHTML + toolbarHTML + sharePanelHTML + benchPanelHTML;
+  // VIEW 3: 1:1 MODEL COMPARE + COST SIMULATOR
+  const compareSelectsHTML = [0, 1, 2]
+    .map((slot) => {
+      const cur = pinnedModels[slot]?.model || "";
+      return `
+        <select class="bm2-select" data-bm-cmp-slot="${slot}" aria-label="비교 모델 ${slot + 1}">
+          ${slot === 2 ? `<option value="">(3번째 모델 선택 안 함)</option>` : ""}
+          ${models.map((m) => `<option value="${escapeHTML(m.model)}" ${m.model === cur ? "selected" : ""}>${escapeHTML(m.model)} (${escapeHTML(m.provider)})</option>`).join("")}
+        </select>`;
+    })
+    .join("");
+
+  const comparePanelHTML = `
+    <section id="bm-compare" class="bm2-view" role="tabpanel" aria-labelledby="tab-compare" ${activeTab !== "compare" ? "hidden" : ""}>
+      <article class="bm2-glass bm2-panel">
+        <div class="bm2-panel-head">
+          <div>
+            <h2 class="bm2-title">최대 3개 모델 1:1 성능 레이더 & 월간 비용 시뮬레이터</h2>
+            <p class="bm2-sub">모델을 선택하거나 성능 콕핏에서 + 버튼으로 고정해 나란히 비교하세요</p>
+          </div>
+        </div>
+        <div class="bm2-cmp-selects">${compareSelectsHTML}</div>
+      </article>
+
+      <div class="bm2-cmp-grid">
+        <article class="bm2-glass bm2-panel" style="align-items:center;justify-content:center">
+          <h2 class="bm2-title" style="align-self:flex-start">5축 오버레이 성능 레이더</h2>
+          ${buildRadarSVG(models, pinnedModels, true)}
+          <div class="bm2-cmp-legend">
+            ${pinnedModels.map((m, i) => `<span><i style="background:${COMPARE_PALETTE[i % 3]}"></i>${escapeHTML(m.model)}</span>`).join("")}
+          </div>
+        </article>
+
+        <article class="bm2-glass bm2-panel">
+          <div class="bm2-panel-head">
+            <h2 class="bm2-title">항목별 직접 비교 & 월간 API 비용 계산</h2>
+            <span class="bm2-mono bm2-sub">입력 <strong id="bm2-cin-lbl">${STATE.benchmarkCostIn}M</strong> · 출력 <strong id="bm2-cout-lbl">${STATE.benchmarkCostOut}M</strong></span>
+          </div>
+          <div class="bm2-sliders">
+            <label class="bm2-slider-lbl">월 입력 토큰 (M) <input type="range" id="bm2-cin" min="1" max="100" value="${STATE.benchmarkCostIn}" /></label>
+            <label class="bm2-slider-lbl">월 출력 토큰 (M) <input type="range" id="bm2-cout" min="1" max="50" value="${STATE.benchmarkCostOut}" /></label>
+          </div>
+          <div class="bm2-cmp-bars" id="bm2-cmp-bars">${buildCompareBarsHTML(pinnedModels)}</div>
+        </article>
+      </div>
+    </section>`;
+
+  container.innerHTML = commandBarHTML + benchPanelHTML + sharePanelHTML + comparePanelHTML;
 }
 
-// 이벤트 핸들러 바인딩 (위임)
-document.getElementById("benchmarks-container")?.addEventListener("click", (e) => {
-  const modelRow = e.target.closest("[data-bm-model]");
-  if (modelRow && !e.target.closest("a, button:not([data-bm-model])")) {
-    openBenchmarkModelModal(modelRow.dataset.bmModel);
+// Delegated Event Handlers
+const bmContainer = document.getElementById("benchmarks-container");
+
+bmContainer?.addEventListener("click", (e) => {
+  if (e.target.closest("[data-bm-open-sources]")) {
+    openBenchmarkSourcesModal();
     return;
   }
 
-  const t = e.target.closest("[data-tab],[data-sort],[data-domain-filter],[data-bm-toggle-chart],#bm-others-btn");
-  if (!t) return;
-
-  if (t.id === "bm-others-btn") {
-    STATE.benchmarkOthersOpen = !STATE.benchmarkOthersOpen;
-    renderBenchmarks();
-    refocus("others");
+  const modalBtn = e.target.closest("[data-bm-modal]");
+  if (modalBtn) {
+    e.stopPropagation();
+    openBenchmarkModelModal(modalBtn.dataset.bmModal);
     return;
   }
 
-  if (t.hasAttribute("data-bm-toggle-chart")) {
-    STATE.benchmarkView = STATE.benchmarkView === "table" ? "matrix" : "table";
-    renderBenchmarks();
-    refocus("bm-toggle-chart");
-    return;
-  }
-
-  if (t.dataset.domainFilter) {
-    STATE.benchmarkDomainFilter = t.dataset.domainFilter;
-    if (t.dataset.domainFilter === "coding") {
-      STATE.benchmarkSort = "coding";
-    } else if (t.dataset.domainFilter === "reasoning") {
-      STATE.benchmarkSort = "gpqa";
+  const pinBtn = e.target.closest("[data-bm-pin]");
+  if (pinBtn) {
+    e.stopPropagation();
+    const nm = pinBtn.dataset.bmPin;
+    if (STATE.benchmarkPinned.includes(nm)) {
+      if (STATE.benchmarkPinned.length > 2) {
+        STATE.benchmarkPinned = STATE.benchmarkPinned.filter((x) => x !== nm);
+      }
     } else {
-      STATE.benchmarkSort = "composite";
+      STATE.benchmarkPinned = [...STATE.benchmarkPinned.slice(-2), nm];
     }
     renderBenchmarks();
-    refocus(t.dataset.focusKey);
     return;
   }
+
+  const selectEl = e.target.closest("[data-bm-select]");
+  if (selectEl && !e.target.closest("a, button:not([data-bm-select])")) {
+    STATE.benchmarkSelected = selectEl.dataset.bmSelect;
+    renderBenchmarks();
+    return;
+  }
+
+  const shareEl = e.target.closest("[data-bm-share-select]");
+  if (shareEl && !e.target.closest("a")) {
+    STATE.benchmarkSelectedShare = shareEl.dataset.bmShareSelect;
+    renderBenchmarks();
+    return;
+  }
+
+  const t = e.target.closest("[data-tab],[data-domain-filter],[data-bm-vendor],[data-bm-metric],[data-sort],[data-bm-chan],[data-bm-toggle-table]");
+  if (!t) return;
 
   if (t.dataset.tab) {
     STATE.benchmarkTab = t.dataset.tab;
@@ -822,48 +872,95 @@ document.getElementById("benchmarks-container")?.addEventListener("click", (e) =
     refocus(t.dataset.focusKey);
     return;
   }
-
-  if (t.dataset.sort) {
-    STATE.benchmarkSort = t.dataset.sort;
+  if (t.dataset.domainFilter) {
+    STATE.benchmarkDomainFilter = t.dataset.domainFilter;
+    if (t.dataset.domainFilter === "coding") {
+      STATE.benchmarkSort = "coding";
+      STATE.benchmarkMetric = "coding_composite_score";
+    } else if (t.dataset.domainFilter === "reasoning") {
+      STATE.benchmarkSort = "gpqa";
+      STATE.benchmarkMetric = "gpqa_diamond";
+    } else {
+      STATE.benchmarkSort = "composite";
+      STATE.benchmarkMetric = "composite_score";
+    }
     renderBenchmarks();
     refocus(t.dataset.focusKey);
     return;
   }
-});
-
-document.getElementById("benchmarks-container")?.addEventListener("change", (e) => {
-  if (e.target.id === "bm-mobile-sort-select") {
-    STATE.benchmarkSort = e.target.value;
+  if (t.dataset.bmVendor) {
+    STATE.benchmarkVendor = t.dataset.bmVendor;
     renderBenchmarks();
-    document.getElementById("bm-mobile-sort-select")?.focus();
+    return;
+  }
+  if (t.dataset.bmMetric) {
+    STATE.benchmarkMetric = t.dataset.bmMetric;
+    STATE.benchmarkSort = METRIC_INFO[t.dataset.bmMetric]?.id || "composite";
+    renderBenchmarks();
+    return;
+  }
+  if (t.dataset.sort) {
+    STATE.benchmarkSort = t.dataset.sort;
+    renderBenchmarks();
+    return;
+  }
+  if (t.dataset.bmChan) {
+    STATE.benchmarkShareChannel = t.dataset.bmChan;
+    renderBenchmarks();
+    return;
+  }
+  if (t.hasAttribute("data-bm-toggle-table")) {
+    STATE.benchmarkTableOpen = !STATE.benchmarkTableOpen;
+    renderBenchmarks();
   }
 });
 
-// 상단 데이터 수집 기준 및 한계 버튼 클릭 이벤트 리스너 바인딩
+bmContainer?.addEventListener("change", (e) => {
+  const sel = e.target.closest("[data-bm-cmp-slot]");
+  if (!sel) return;
+  const idx = Number(sel.dataset.bmCmpSlot);
+  const next = [...STATE.benchmarkPinned];
+  if (sel.value) next[idx] = sel.value;
+  else next.splice(idx, 1);
+  STATE.benchmarkPinned = [...new Set(next.filter(Boolean))];
+  renderBenchmarks();
+});
+
+bmContainer?.addEventListener("input", (e) => {
+  if (e.target.id !== "bm2-cin" && e.target.id !== "bm2-cout") return;
+  if (e.target.id === "bm2-cin") STATE.benchmarkCostIn = Number(e.target.value || 20);
+  if (e.target.id === "bm2-cout") STATE.benchmarkCostOut = Number(e.target.value || 5);
+  const inLbl = document.getElementById("bm2-cin-lbl");
+  const outLbl = document.getElementById("bm2-cout-lbl");
+  if (inLbl) inLbl.textContent = `${STATE.benchmarkCostIn}M`;
+  if (outLbl) outLbl.textContent = `${STATE.benchmarkCostOut}M`;
+  const barsEl = document.getElementById("bm2-cmp-bars");
+  const models = STATE.data?.model_benchmarks || [];
+  if (barsEl && models.length) {
+    const picked = STATE.benchmarkPinned.map((nm) => models.find((m) => m.model === nm)).filter(Boolean);
+    barsEl.innerHTML = buildCompareBarsHTML(picked);
+  }
+});
+
+bmContainer?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    const sel = e.target.closest("[data-bm-select]");
+    if (sel) {
+      e.preventDefault();
+      STATE.benchmarkSelected = sel.dataset.bmSelect;
+      renderBenchmarks();
+    }
+  }
+});
+
 document.getElementById("bm-scope-btn")?.addEventListener("click", () => {
   openBenchmarkScopeModal();
 });
 
-// 키보드 ←→ 키로 탭 전환 및 Enter로 모델 상세 모달 열기
-document.getElementById("benchmarks-container")?.addEventListener("keydown", (e) => {
-  const modelRow = e.target.closest("[data-bm-model]");
-  if (modelRow && (e.key === "Enter" || e.key === " ")) {
-    e.preventDefault();
-    openBenchmarkModelModal(modelRow.dataset.bmModel);
-    return;
+document.getElementById("modal-body")?.addEventListener("click", (e) => {
+  if (e.target.closest("#bm-open-scope-from-src")) {
+    openBenchmarkScopeModal();
   }
-  const tabs = e.target.closest("#bm-tabs");
-  if (!tabs) return;
-  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  e.preventDefault();
-  STATE.benchmarkTab = STATE.benchmarkTab === "share" ? "bench" : "share";
-  renderBenchmarks();
-  refocus(`tab-${STATE.benchmarkTab}`);
 });
-
-
-
-
-
 
 export { renderBenchmarks, openBenchmarkScopeModal, openBenchmarkModelModal };

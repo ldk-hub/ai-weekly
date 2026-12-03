@@ -47,11 +47,20 @@ export const STATE = {
   archives: [],
   sbLimit: 50,
   viewMode: localStorage.getItem("aiw-view") || "card",
-  benchmarkTab: "share",      // 'share' | 'bench'
+  benchmarkTab: "bench",      // 'bench' | 'share' | 'compare'
   benchmarkSort: "composite", // 'composite' | 'coding' | 'gpqa' | 'arena' | 'aa' | 'livebench' | 'price'
   benchmarkOthersOpen: false,
   benchmarkDomainFilter: "all", // 'all' | 'coding' | 'reasoning' | 'open'
-  benchmarkView: "matrix"       // 'matrix' (expanded chart+table) | 'table' (collapsed chart)
+  benchmarkVendor: "all",       // 'all' | 'Anthropic' | 'Google' | 'OpenAI' | 'DeepSeek' | 'Other'
+  benchmarkMetric: "composite_score", // Y-axis / rank bar metric
+  benchmarkSelected: null,
+  benchmarkPinned: [],
+  benchmarkShareChannel: "share_pct", // 'share_pct' | 'similarweb_visit' | 'trakkr_referral' | 'openrouter_api'
+  benchmarkSelectedShare: null,
+  benchmarkCostIn: 20,
+  benchmarkCostOut: 5,
+  benchmarkTableOpen: true,
+  benchmarkView: "matrix"       // 'matrix' | 'table'
 };
 
 /**
@@ -74,7 +83,7 @@ export function syncStateFromURL() {
     if (view === "list" || view === "card") STATE.viewMode = view;
 
     if (isBenchmarksPage) {
-      if (tab === "share" || tab === "bench") STATE.benchmarkTab = tab;
+      if (tab === "share" || tab === "bench" || tab === "compare") STATE.benchmarkTab = tab;
       if (domain && ["all", "coding", "reasoning", "open"].includes(domain)) {
         STATE.benchmarkDomainFilter = domain;
       }
@@ -82,8 +91,10 @@ export function syncStateFromURL() {
         STATE.benchmarkSort = sort;
       } else if (STATE.benchmarkDomainFilter === "coding") {
         STATE.benchmarkSort = "coding";
+        STATE.benchmarkMetric = "coding_composite_score";
       } else if (STATE.benchmarkDomainFilter === "reasoning") {
         STATE.benchmarkSort = "gpqa";
+        STATE.benchmarkMetric = "gpqa_diamond";
       }
     } else if (isStarboardPage) {
       if (tab && ["heavy", "middle", "light"].includes(tab)) STATE.tab = tab;
@@ -111,7 +122,7 @@ export function syncURLFromState() {
     if (STATE.query) params.set("q", STATE.query);
 
     if (isBenchmarksPage) {
-      if (STATE.benchmarkTab !== "share") params.set("tab", STATE.benchmarkTab);
+      if (STATE.benchmarkTab !== "bench") params.set("tab", STATE.benchmarkTab);
       if (STATE.benchmarkDomainFilter !== "all") params.set("domain", STATE.benchmarkDomainFilter);
       if (STATE.benchmarkSort !== "composite") params.set("sort", STATE.benchmarkSort);
     } else if (isStarboardPage) {
