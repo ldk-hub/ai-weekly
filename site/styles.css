@@ -5613,8 +5613,6 @@ html[data-theme="dark"] .daily-briefing-panel,
 html:not([data-theme="light"]) .daily-briefing-panel,
 html[data-theme="dark"] .social-day-header,
 html:not([data-theme="light"]) .social-day-header,
-html[data-theme="dark"] .modal-panel,
-html:not([data-theme="light"]) .modal-panel,
 html[data-theme="dark"] .bf-panel,
 html:not([data-theme="light"]) .bf-panel {
   background: linear-gradient(
@@ -5867,7 +5865,6 @@ html[data-theme="light"] .hero-wrapper,
 html[data-theme="light"] .unified-nav-box,
 html[data-theme="light"] .daily-briefing-panel,
 html[data-theme="light"] .social-day-header,
-html[data-theme="light"] .modal-panel,
 html[data-theme="light"] .bf-panel {
   background: linear-gradient(
     160deg,
@@ -6858,4 +6855,57 @@ table.bm2-tbl td.is-best { color: var(--mint); font-weight: 800; }
   .bm2-sitem { grid-template-columns: 22px 1fr 56px 58px; }
   .bm2-sbars { display: none; }
   .bm2-sliders { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   5. MODAL / DIALOG HIGH-LEGIBILITY ELEVATED GLASS (Zero Background Bleed)
+   ========================================================================== */
+html[data-theme="dark"] .modal-backdrop,
+html:not([data-theme="light"]) .modal-backdrop {
+  background: rgba(4, 6, 10, 0.78) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+html[data-theme="dark"] .modal-panel,
+html:not([data-theme="light"]) .modal-panel {
+  background: linear-gradient(170deg, rgba(22, 26, 36, 0.97) 0%, rgba(13, 16, 23, 0.985) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(24px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 32px 84px rgba(0, 0, 0, 0.78) !important;
+}
+html[data-theme="dark"] .modal-close,
+html:not([data-theme="light"]) .modal-close {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f4f5f8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 8px !important;
+}
+html[data-theme="dark"] .modal-close:hover,
+html:not([data-theme="light"]) .modal-close:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(226, 109, 76, 0.55) !important;
+}
+
+html[data-theme="light"] .modal-backdrop {
+  background: rgba(15, 23, 42, 0.48) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+html[data-theme="light"] .modal-panel {
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.985) 0%, rgba(248, 249, 253, 0.99) 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.11) !important;
+  backdrop-filter: blur(24px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 28px 72px rgba(15, 23, 42, 0.22) !important;
+}
+html[data-theme="light"] .modal-close {
+  background: rgba(15, 23, 42, 0.06) !important;
+  color: #14161e !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  border-radius: 8px !important;
 }
