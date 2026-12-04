@@ -1366,6 +1366,71 @@ module.exports = {
     ],
     use_case: "코딩·방송 화면에 가벼운 데스크톱 타이핑 고양이 동반자를 띄우고 MCP로 AI에게 나만의 반려묘 캐릭터를 직접 커스터마이징시킬 때",
     tags: ["mcp-server", "desktop-pet", "tauri", "rust", "coding-companion"]
+  },
+  "nexu-io/opengame": {
+    category: "mcp",
+    title_ko: "opengame — 코딩 에이전트를 풀스택 AI 게임 스튜디오로 전환하는 슈퍼 게임 에이전트",
+    catchphrase: "Claude Code·Codex·DeepSeek 등 20개 이상의 에이전트와 25개+ 플레이 템플릿으로 3D·미니게임을 제작 및 배포",
+    summary_ko: "Claude Code, Codex, DeepSeek(DSH) 등 20여 종의 로컬 코딩 에이전트를 Unity·Unreal 스타일의 풀스택 AI 게임 개발 스튜디오로 전환해 주는 오픈소스 슈퍼 게임 에이전트입니다. Three.js 및 내장 플레이 가능한 게임 템플릿을 리믹스·리스타일링하고 자동 테스트한 뒤, WeChat·Douyin·TikTok·Telegram·itch.io 등 다양한 플랫폼용 3D 및 9:16 미니게임으로 즉시 빌드하고 배포할 수 있습니다.",
+    key_features: [
+      "Claude Code·Codex·DeepSeek 등 22개 이상 로컬 코딩 에이전트 연동 풀스택 게임 제작 파이프라인",
+      "25개 이상 내장 플레이 가능 템플릿 및 100+ 바이럴 게임 리믹스·리스타일링 지원",
+      "Three.js 기반 3D·픽셀·애니메·9:16 미니게임 빌드 및 Telegram·itch.io·WeChat 등 멀티 플랫폼 배포"
+    ],
+    use_case: "코딩 에이전트와 MCP 환경을 활용해 3D 웹 게임이나 숏폼 미니게임을 빠르게 프로토타이핑·리믹스하고 배포하고 싶을 때",
+    tags: ["game-agent", "mcp", "claude-code", "threejs", "mini-games"]
+  },
+  "DeadInternetStudios/100x-engineer-skill": {
+    category: "agent",
+    title_ko: "100x-engineer-skill — 프롬프트를 정형 검증(Formal Verification) 기반 프로덕션 코드로 변환하는 엔지니어링 스킬",
+    catchphrase: "전직 Cursor 엔지니어가 설계한 정형 검증 기반의 고신뢰 에이전트 코딩 스킬",
+    summary_ko: "전직 Cursor 엔지니어가 월 1,000건 이상의 프로덕션 PR을 롤백률 2% 미만으로 배포하기 위해 구축한 정형 검증(Formal Verification) 중심 에이전트 스킬입니다. '거의 동작하는(almost works)' 수준의 AI 생성 코드 한계를 극복하기 위해 명세 검증, 불변식 체크, 엄격한 테스트 게이트를 에이전트 워크플로우에 강제하여 Claude Code·Codex·Cursor에서 즉시 투입 가능한 프로덕션 코드를 도출합니다.",
+    key_features: [
+      "자연어 프롬프트를 정형 검증(Formal Verification)과 엄격한 계약 기반 프로덕션 코드로 변환",
+      "Claude Code·Codex·Cursor 등 주요 AI 코딩 에이전트 환경에 즉시 적용 가능한 범용 스킬 규격",
+      "롤백률 2% 미만 달성을 목표로 설계된 자동 검증 루프 및 CI/CD 품질 게이트 통합"
+    ],
+    use_case: "에이전트가 작성한 코드의 '거의 동작하는' 버그를 줄이고 정형 검증을 거친 프로덕션 수준의 PR을 안전하게 생성하고 싶을 때",
+    tags: ["agent-skills", "formal-verification", "claude-code", "cursor", "production-code"]
+  },
+  "pierridotite/mobile-agent-testers": {
+    category: "agent",
+    title_ko: "mobile-agent-testers — GitHub 무료 러너에서 20개 모바일 에뮬레이터를 병렬 탐색 테스트하는 AI QA 에이전트",
+    catchphrase: "iOS 시뮬레이터와 Android 에뮬레이터 20대를 병렬 구동해 깨진 플로우·번역·레이아웃·접근성 버그를 자동 탐지",
+    summary_ko: "GitHub Actions 무료 러너 환경에서 Claude Code 에이전트 20개가 서로 다른 iOS 시뮬레이터와 Android 에뮬레이터를 병렬로 조작하며 모바일 앱을 탐색적으로 테스트하는 오픈소스 QA 자동화 플러그인입니다. 사전에 짠 깨지기 쉬운 UI 테스트 스크립트 없이도 React Native·Expo·Flutter·네이티브 앱의 깨진 화면 흐름, 번역 누락, 레이아웃 붕괴 및 접근성(a11y) 결함을 자동으로 찾아 리포트합니다.",
+    key_features: [
+      "GitHub Actions 무료 러너 기반 최대 20개 iOS/Android 디바이스 환경 병렬 AI 탐색 테스트",
+      "깨진 사용자 플로우, 다국어 번역 오류, UI 레이아웃 깨짐 및 접근성 결함 자동 탐지",
+      "React Native·Expo·Flutter·네이티브 iOS/Android 앱을 지원하는 Claude Code 플러그인 및 대시보드 리포트"
+    ],
+    use_case: "수동 모바일 QA나 깨지기 쉬운 E2E 스크립트 없이 다양한 화면 크기와 OS에서 앱의 UX·번역·접근성 결함을 자동 점검할 때",
+    tags: ["mobile-testing", "claude-code-plugin", "ios-simulator", "android-emulator", "qa-automation"]
+  },
+  "fengyiqicoder/awesome-fable-5.2": {
+    category: "skill",
+    title_ko: "awesome-fable-5.2 — Claude Fable 5.2로 만든 라이브 게임·3D 월드·웹앱 276선 큐레이션 디렉토리",
+    catchphrase: "직접 열어 플레이할 수 있는 276개 라이브 작품과 163개 영상 데모를 GIF 미리보기·프롬프트와 함께 매일 갱신",
+    summary_ko: "Claude Fable 5.2로 제작된 웹 게임, Three.js 3D 월드, 인터랙티브 웹 도구, 소스 포함 애니메이션 등 실제로 열어 플레이할 수 있는 276개의 라이브 작품과 163개의 영상 데모를 체계적으로 모은 오픈소스 디렉토리입니다. 모든 작품마다 GIF 미리보기, 원작자 크레딧, 프롬프트 링크를 제공하며 매일 링크 유효성을 자동 검증해 관리합니다. 전용 웹 검색 사이트와 10개 국어 README를 함께 지원해 바이브 코딩과 크리에이티브 코딩 레퍼런스로 활용하기 좋습니다.",
+    key_features: [
+      "직접 실행 가능한 276개 라이브 작품(게임·3D 씬·웹앱·애니메이션)과 163개 비디오 데모 수록",
+      "모든 항목에 GIF 미리보기·원작자 크레딧·재현 프롬프트 연결 및 일일 링크 상태 자동 점검",
+      "검색 가능한 웹 디렉토리(fablelist.000ooo.ooo)와 한국어 포함 10개 국어 다국어 문서 제공"
+    ],
+    use_case: "Claude Fable 5.2의 웹 게임·3D·인터랙티브 프론트엔드 제작 역량과 실전 프롬프트 레퍼런스를 한눈에 탐색할 때",
+    tags: ["awesome-list", "claude-fable", "vibe-coding", "threejs", "browser-games"]
+  },
+  "sybil-solutions/skill-distill": {
+    category: "skill",
+    title_ko: "skill-distill — 프론티어 에이전트 세션을 오픈웨이트 모델용 재현 스킬로 증류하는 오퍼레이터 스킬",
+    catchphrase: "Claude Code·Codex 세션을 분석해 오픈 모델 하네스가 3회 반복 검증으로 동일 품질을 재현하도록 스킬을 자동 정제",
+    summary_ko: "Claude Code나 Codex 같은 프론티어 교사(Teacher) 모델이 성공적으로 마친 작업 세션을 분석해, DeepSeek-V4.1-Flash 등 오픈웨이트 학생(Student) 모델과 하네스(omp·pi·Codex·opencode)가 동일한 과제를 재현할 수 있는 스킬로 증류하는 도구입니다. 교사 에이전트가 tmux 격리 환경에서 학생을 버전당 3회씩 실행하고 레퍼런스 결과물과 대조해 실패 지점을 찾아 스킬을 반복 수정합니다. 완성된 정답을 복사하지 않고 단계·함정·검증 규칙만 담아내어 재사용 가능한 스킬과 실행 원장을 산출합니다.",
+    key_features: [
+      "Claude Code·Codex 세션 로그에서 시스템 프롬프트를 제외한 순수 작업 레퍼런스 자동 추출",
+      "tmux 기반 클린 스타트 격리 실행 및 버전당 3회 트라이얼 비교·자동 스킬 수정 루프",
+      "omp·pi·Codex·Claude Code·opencode 학생 하네스 어댑터와 웹 앱 스크린샷 검증 스크립트 내장"
+    ],
+    use_case: "프론티어 모델로 성공한 고난도 코딩·웹 작업 워크플로우를 비용 효율적인 로컬 오픈 모델용 스킬로 이식할 때",
+    tags: ["skill-distillation", "claude-code", "codex", "open-weight", "agent-skills"]
   }
 };
 

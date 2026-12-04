@@ -268,6 +268,31 @@ function seoPrerenderPlugin() {
             .replace('</head>', `${ld}\n</head>`);
         }
 
+        if (page === 'briefing.html') {
+          const news = readPublicJson('news_latest.json');
+          const latest = readPublicJson('latest.json');
+          const bm = readPublicJson('benchmarks_latest.json');
+          const topNews = (news?.news || []).slice(0, 4);
+          const topTools = (latest?.rising || []).slice(0, 3);
+          const listHtml = [
+            ...topNews.map((n) => `<li><a href="${escapeHtml(n.url || '#')}" rel="noopener">${escapeHtml(n.title_ko || n.headline || '')}</a></li>`),
+            ...topTools.map((t) => `<li><a href="${escapeHtml(t.repo_url || t.official_url || `https://github.com/${t.id}`)}" rel="noopener">${escapeHtml(t.title_ko || t.name || t.id)}</a></li>`),
+          ].join('');
+          const snapshot = `<section class="ssr-snapshot" aria-label="오늘의 AI위클리 30초 브리핑"><h2>오늘의 AI 핵심 신호 브리핑 (${escapeHtml((news?.version || '').replace(/^v/, ''))})</h2><ul>${listHtml}</ul></section>`;
+          const ld = safeJsonLd({
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: 'AI위클리 — 오늘의 30초 브리핑',
+            url: 'https://ldk-hub.github.io/ai-weekly/briefing',
+            inLanguage: 'ko-KR',
+            description: news?.summary || '오늘의 AI 뉴스, 프론티어 모델, 급상승 개발 도구 통합 30초 브리핑',
+            numberOfItems: topNews.length + topTools.length + (bm?.model_benchmarks?.length || 0),
+          });
+          return html
+            .replace('<div id="briefing-root">', `<div id="briefing-root">${snapshot}`)
+            .replace('</head>', `${ld}\n</head>`);
+        }
+
         return html;
       },
     },
@@ -286,6 +311,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         main: resolve(__dirname, 'site/index.html'),
+        briefing: resolve(__dirname, 'site/briefing.html'),
         news: resolve(__dirname, 'site/news.html'),
         starboard: resolve(__dirname, 'site/starboard.html'),
         benchmarks: resolve(__dirname, 'site/benchmarks.html'),

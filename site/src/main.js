@@ -1617,7 +1617,7 @@ function updateThemeColorMeta(eff) {
     meta.name = "theme-color";
     document.head.appendChild(meta);
   }
-  meta.content = eff === 'dark' ? '#090d13' : '#fcfaf6';
+  meta.content = eff === 'dark' ? '#08090c' : '#f4f5f9';
 }
 function renderThemeToggle() {
   const eff = getEffectiveTheme();
@@ -1625,7 +1625,7 @@ function renderThemeToggle() {
   const btn = document.getElementById("theme-toggle");
   if (!btn) return;
   btn.textContent = eff === 'dark' ? '라이트' : '다크';
-  btn.title = eff === 'dark' ? '에디토리얼 위클리(라이트)로 전환' : '시그널 터미널(다크)로 전환';
+  btn.title = eff === 'dark' ? '펄 글래스(라이트)로 전환' : '옵시디언 글래스(다크)로 전환';
 }
 document.getElementById("theme-toggle")?.addEventListener("click", () => {
   const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';

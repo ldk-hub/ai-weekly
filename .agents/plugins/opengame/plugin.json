@@ -1,0 +1,13 @@
+{
+  "name": "opengame",
+  "displayName": "OpenGame Super Game Agent & 3D Craft",
+  "description": "nexu-io/opengame 기반 3D/2D 브라우저 게임 크래프트·3C 조작 계약·비례 피드백(Game Feel)·스타일라이제이션·WebAudio·셀프테스트 검증 플러그인",
+  "version": "1.0.0",
+  "homepage": "https://github.com/nexu-io/opengame",
+  "repository": "https://github.com/nexu-io/opengame",
+  "suggestedPrompts": [
+    "OpenGame 3C 계약과 비례 피드백 규칙으로 위클리랜드 3D 게임플레이를 개선해 줘",
+    "위클리랜드 window.__omGame.runSelfTests() 및 모바일 390x844 HUD 검증을 실행해 줘",
+    "OpenGame 크래프트 핸드북 기준으로 Three.js 씬 라이팅과 카메라 트라우마를 점검해 줘"
+  ]
+}

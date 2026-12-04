@@ -18,6 +18,10 @@ export class GuestHudController {
       povAlt: document.getElementById("wl-pov-alt"),
       povG: document.getElementById("wl-pov-g"),
       povSeg: document.getElementById("wl-pov-seg"),
+      povScore: document.getElementById("wl-pov-score"),
+      btnTurbo: document.getElementById("btn-wl-turbo"),
+      turboFill: document.getElementById("wl-turbo-fill"),
+      turboLabel: document.getElementById("wl-turbo-label"),
       btnCamPov: document.getElementById("btn-wl-cam-pov"),
       btnCamChase: document.getElementById("btn-wl-cam-chase"),
       btnLeaveRide: document.getElementById("btn-wl-leave-ride"),
@@ -52,6 +56,7 @@ export class GuestHudController {
     this.els.btnCamPov?.addEventListener("click", () => this.cb.onSetCameraMode?.("ride_pov"));
     this.els.btnCamChase?.addEventListener("click", () => this.cb.onSetCameraMode?.("ride_chase"));
     this.els.btnLeaveRide?.addEventListener("click", () => this.cb.onLeaveRide?.());
+    this.els.btnTurbo?.addEventListener("click", () => this.cb.onTurboBoost?.());
     this.els.btnDrone?.addEventListener("click", () => this.cb.onToggleDrone?.());
     this.els.btnArchitect?.addEventListener("click", () => this.cb.onToggleArchitect?.());
 
@@ -77,7 +82,7 @@ export class GuestHudController {
     this.els.btnCamChase?.classList.toggle("is-active", cameraMode === "ride_chase");
   }
 
-  updateRideTelemetry(seat) {
+  updateRideTelemetry(seat, craftStats = null) {
     if (!this.els.povHud) return;
     if (!seat) {
       this.els.povHud.hidden = true;
@@ -89,6 +94,21 @@ export class GuestHudController {
     if (this.els.povAlt) this.els.povAlt.textContent = `${seat.altitudeM}m`;
     if (this.els.povG) this.els.povG.textContent = `${seat.vertG}G`;
     if (this.els.povSeg) this.els.povSeg.textContent = String(seat.segment || "RIDE").toUpperCase();
+    if (craftStats) {
+      if (this.els.povScore) this.els.povScore.textContent = `★ ${craftStats.score.toLocaleString("ko-KR")}`;
+      if (this.els.turboFill) this.els.turboFill.style.width = `${Math.round((craftStats.boostReady01 ?? 1) * 100)}%`;
+      if (this.els.turboLabel) {
+        this.els.turboLabel.textContent = craftStats.boostActive
+          ? "부스트 가속 중!"
+          : craftStats.boostCooldownSec > 0
+            ? `충전 ${craftStats.boostCooldownSec}s`
+            : "터보 (Space)";
+      }
+      this.els.btnTurbo?.classList.toggle("is-active", Boolean(craftStats.boostActive));
+      if (this.els.btnTurbo) {
+        this.els.btnTurbo.disabled = Boolean(craftStats.boostActive || craftStats.boostCooldownSec > 0);
+      }
+    }
   }
 
   updateParkStat(onlineUsers, aiGuests) {

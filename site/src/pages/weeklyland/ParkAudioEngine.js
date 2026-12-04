@@ -9,6 +9,13 @@
  */
 const CAROUSEL_MELODY = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46, 523.25, 659.25, 783.99, 1046.5];
 
+const BIOME_BGM_SCALES = {
+  "sunlit-meadow": { notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99], stepSec: 0.48, type: "triangle", vol: 0.017 },
+  "tropical-lagoon": { notes: [587.33, 739.99, 880.0, 987.77, 880.0, 739.99, 659.25, 880.0], stepSec: 0.40, type: "sine", vol: 0.019 },
+  "spooky-halloween": { notes: [329.63, 392.0, 493.88, 392.0, 349.23, 440.0, 392.0, 311.13], stepSec: 0.54, type: "triangle", vol: 0.016 },
+  "alpine-winter": { notes: [659.25, 783.99, 987.77, 1174.66, 987.77, 880.0, 783.99, 1046.5], stepSec: 0.52, type: "sine", vol: 0.016 },
+};
+
 export class ParkAudioEngine {
   constructor() {
     this.ctx = null;
@@ -19,6 +26,9 @@ export class ParkAudioEngine {
     this._clackTimer = 0;
     this._melodyTimer = 0;
     this._melodyStep = 0;
+    this._bgmTimer = 0;
+    this._bgmStep = 0;
+    this._duckTimer = 0;
     this._ambientRideTimer = 0;
     this._cheerCooldown = 0;
     this._coinCooldown = 0;
@@ -254,6 +264,116 @@ export class ParkAudioEngine {
     }
   }
 
+  /** Rising pentatonic coin bell chime scaled by combo count */
+  playCoinCombo(combo = 1) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5];
+    const base = pentatonic[Math.min(pentatonic.length - 1, Math.max(0, combo - 1))];
+    const now = ctx.currentTime;
+    [base, base * 1.5].forEach((hz, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      const t0 = now + idx * 0.05;
+      osc.frequency.setValueAtTime(hz, t0);
+      g.gain.setValueAtTime(0.0005, t0);
+      g.gain.linearRampToValueAtTime(0.048, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.24);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.26);
+    });
+  }
+
+  /** Energetic coaster LSM turbo boost sweep + sub punch */
+  playTurboBoost() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    this._duckTimer = 1.4;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sawtooth";
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(280, now);
+    filter.frequency.exponentialRampToValueAtTime(2400, now + 0.35);
+    osc.frequency.setValueAtTime(110, now);
+    osc.frequency.exponentialRampToValueAtTime(440, now + 0.38);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.065, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0004, now + 0.52);
+    osc.connect(filter);
+    filter.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.55);
+  }
+
+  playJump(isDouble = false) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    const f0 = isDouble ? 420 : 280;
+    osc.frequency.setValueAtTime(f0, now);
+    osc.frequency.exponentialRampToValueAtTime(f0 * 1.75, now + 0.14);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.036, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0004, now + 0.16);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.17);
+  }
+
+  playLand() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(150, now);
+    osc.frequency.exponentialRampToValueAtTime(75, now + 0.08);
+    g.gain.setValueAtTime(0.025, now);
+    g.gain.exponentialRampToValueAtTime(0.0004, now + 0.09);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  playMissionFanfare() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    this._duckTimer = 1.8;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((hz, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      const t0 = now + idx * 0.085;
+      osc.frequency.setValueAtTime(hz, t0);
+      g.gain.setValueAtTime(0.0005, t0);
+      g.gain.linearRampToValueAtTime(0.055, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.36);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.38);
+    });
+  }
+
   /** Soft musical 3-note chime tailored to each themed realm on border crossing */
   playZoneTransitionChime(zoneId) {
     if (!this.enabled) return;
@@ -290,9 +410,20 @@ export class ParkAudioEngine {
     const stepDt = Math.min(dt, 0.05);
     this._cheerCooldown = Math.max(0, this._cheerCooldown - stepDt);
     this._coinCooldown = Math.max(0, this._coinCooldown - stepDt);
+    this._duckTimer = Math.max(0, this._duckTimer - stepDt);
 
     if (!this.enabled || !this.ctx || !this.windGain || !this.windFilter) return;
     const now = this.ctx.currentTime;
+
+    // 0. Adaptive Biome Looping BGM Sequencer (auto-ducks during critical SFX or POV speed)
+    const bgm = BIOME_BGM_SCALES[zoneId] || BIOME_BGM_SCALES["sunlit-meadow"];
+    this._bgmTimer += stepDt;
+    if (this._bgmTimer >= bgm.stepSec) {
+      this._bgmTimer = 0;
+      const duckScale = this._duckTimer > 0 ? 0.55 : rideSeat ? 0.65 : 1.0;
+      this._playOrganNote(bgm.notes[this._bgmStep % bgm.notes.length], bgm.vol * duckScale);
+      this._bgmStep++;
+    }
 
     // 1. Soft rain patter ambience when raining
     if (this.rainGain) {

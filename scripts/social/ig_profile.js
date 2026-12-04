@@ -78,7 +78,7 @@ try {
     await page.waitForTimeout(1200);
     if ((await page.url()).includes("/accounts/login")) break;
 
-    const links = await page.evaluate((max) => {
+    const collectLinks = () => page.evaluate((max) => {
       const seen = new Set();
       const out = [];
       for (const a of document.querySelectorAll('a[href*="/p/"], a[href*="/reel/"]')) {
@@ -98,6 +98,24 @@ try {
       }
       return out;
     }, LIMIT);
+
+    const links = await collectLinks();
+    if (links.length < LIMIT) {
+      await page.goto(\`https://www.instagram.com/\${encodeURIComponent(handle)}/reels/\`, { waitUntil: "domcontentloaded", timeout: 25000 }).catch(() => {});
+      await page.waitForSelector('a[href*="/reel/"], a[href*="/p/"]', { state: "visible", timeout: 10000 }).catch(() => {});
+      await page.waitForTimeout(900);
+      if (!(await page.url()).includes("/accounts/login")) {
+        const reelLinks = await collectLinks();
+        const existing = new Set(links.map((l) => l.href));
+        for (const rl of reelLinks) {
+          if (links.length >= LIMIT) break;
+          if (!existing.has(rl.href)) {
+            existing.add(rl.href);
+            links.push(rl);
+          }
+        }
+      }
+    }
 
     for (const link of links) {
       const url = \`https://www.instagram.com\${link.href}\`;

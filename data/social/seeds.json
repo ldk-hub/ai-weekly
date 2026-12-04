@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-26T02:58:16.329Z",
-  "lastDiscoveryAt": "2026-11-26T02:58:16.329Z",
+  "updatedAt": "2026-12-02T05:10:30.525Z",
+  "lastDiscoveryAt": "2026-12-02T05:10:30.525Z",
   "core": {
     "x": [
       "rowancheung",
@@ -23,7 +23,11 @@
       "sebia.ai",
       "vibe.trender",
       "ai_insight.kr",
-      "joshproductletter"
+      "joshproductletter",
+      "youtubejocoding",
+      "ai.trend.kr",
+      "ai_freaks.kr",
+      "every._ai"
     ],
     "reddit": [
       "promptengineering",
@@ -36,10 +40,34 @@
   "discovered": {
     "x": [
       {
+        "handle": "anthropicai",
+        "verifiedAt": "2026-11-30T00:05:40.189Z",
+        "discoveredFrom": "corpus:2026-11-25.json",
+        "verifyScore": 91,
+        "aiRatio": 1,
+        "sampleCount": 4
+      },
+      {
         "handle": "claudedevs",
         "verifiedAt": "2026-11-26T02:58:16.329Z",
         "discoveredFrom": "x_graph:@minchoi",
         "verifyScore": 89,
+        "aiRatio": 1,
+        "sampleCount": 4
+      },
+      {
+        "handle": "karpathy",
+        "verifiedAt": "2026-11-30T00:05:40.189Z",
+        "discoveredFrom": "x_graph:@godofprompt",
+        "verifyScore": 85,
+        "aiRatio": 1,
+        "sampleCount": 4
+      },
+      {
+        "handle": "thinkymachines",
+        "verifiedAt": "2026-12-02T05:10:30.525Z",
+        "discoveredFrom": "corpus:2026-11-25.json, corpus:2026-11-26.json",
+        "verifyScore": 85,
         "aiRatio": 1,
         "sampleCount": 4
       },
@@ -50,43 +78,10 @@
         "verifyScore": 84,
         "aiRatio": 1,
         "sampleCount": 4
-      },
-      {
-        "handle": "openai",
-        "verifiedAt": "2026-11-16T00:40:13.706Z",
-        "discoveredFrom": "corpus:news_latest.json, corpus:news_2026-11-10.json, corpus:news_2026-11-11.json",
-        "verifyScore": 82,
-        "aiRatio": 1,
-        "sampleCount": 4
-      },
-      {
-        "handle": "googledeepmind",
-        "verifiedAt": "2026-11-22T23:55:51.878Z",
-        "discoveredFrom": "corpus:news_2026-11-12.json, corpus:news_2026-11-16.json",
-        "verifyScore": 80,
-        "aiRatio": 1,
-        "sampleCount": 4
-      },
-      {
-        "handle": "thinkymachines",
-        "verifiedAt": "2026-11-22T23:55:51.878Z",
-        "discoveredFrom": "x_graph:@minchoi",
-        "verifyScore": 80,
-        "aiRatio": 1,
-        "sampleCount": 4
       }
     ],
     "threads": [],
-    "instagram": [
-      {
-        "handle": "pollo.ai_official",
-        "verifiedAt": "2026-11-22T23:55:51.878Z",
-        "discoveredFrom": "mention:@prompt_what",
-        "verifyScore": 73,
-        "aiRatio": 1,
-        "sampleCount": 4
-      }
-    ],
+    "instagram": [],
     "reddit": [
       {
         "handle": "ainewsrumors",
@@ -122,11 +117,11 @@
     "godofprompt",
     "heybarsee",
     "omarsar0",
+    "anthropicai",
     "claudedevs",
-    "therundownai",
-    "openai",
-    "googledeepmind",
-    "thinkymachines"
+    "karpathy",
+    "thinkymachines",
+    "therundownai"
   ],
   "threads": [
     "prompt_what",
@@ -140,7 +135,10 @@
     "vibe.trender",
     "ai_insight.kr",
     "joshproductletter",
-    "pollo.ai_official"
+    "youtubejocoding",
+    "ai.trend.kr",
+    "ai_freaks.kr",
+    "every._ai"
   ],
   "reddit": [
     "promptengineering",

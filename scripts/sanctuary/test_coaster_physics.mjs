@@ -5,6 +5,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildCoasterSamples } from "../../site/src/pages/weeklyland/CoasterEngine.js";
 import { buildUnifiedParkWorld, getBiomeWeightsAt, getDominantZoneAt } from "../../site/src/pages/weeklyland/ParkThemeStages.js";
+import {
+  MISSIONS,
+  createDefaultQuestState,
+  computeComboReward,
+  generateParkCollectibles,
+  evaluateMissionProgress,
+  computeBoostFactor,
+} from "../../site/src/pages/weeklyland/OpenGameCraftEngine.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../..");
@@ -71,7 +79,35 @@ assert.ok(
   "Physics lateral-G computation must remain stable across banking adjustments"
 );
 
-console.log("[PASS] Coaster physics & EFN tests passed:", {
+// 4. Validate OpenGameCraftEngine pure gameplay logic (collectibles, combo, missions, turbo boost)
+const collectibles = generateParkCollectibles((x, z) => (x + z) * 0.01);
+const coins = collectibles.filter((c) => c.kind === "coin");
+const emblems = collectibles.filter((c) => c.kind === "emblem");
+assert.equal(coins.length, 24, "Expected 24 star coins across 4 realms");
+assert.equal(emblems.length, 4, "Expected 4 realm emblems across 4 realms");
+for (const col of collectibles) {
+  assert.ok(Number.isFinite(col.x) && Number.isFinite(col.y) && Number.isFinite(col.z), `NaN collectible ${col.id}`);
+}
+assert.equal(computeComboReward(100, 1), 100);
+assert.equal(computeComboReward(100, 4), 400);
+assert.equal(computeComboReward(100, 99), 1200, "Combo multiplier must cap at 12x");
+
+let qState = createDefaultQuestState();
+qState.boostUsedCount = 1;
+qState.visitedRealms = ["sunlit-meadow", "tropical-lagoon", "spooky-halloween", "alpine-winter"];
+qState.collectedIds = coins.slice(0, 10).map((c) => c.id);
+qState.pavilionOpenedCount = 1;
+qState.guestSocialCount = 1;
+qState.fireworkCount = 1;
+const evalRes = evaluateMissionProgress(qState);
+assert.equal(evalRes.newlyCompleted.length, MISSIONS.length, "All 6 missions should complete");
+assert.equal(evalRes.vipJustUnlocked, true, "VIP crown must unlock when all 6 missions finish");
+assert.equal(computeBoostFactor(0), 1.0);
+assert.ok(computeBoostFactor(1.1) > 1.3 && computeBoostFactor(1.1) <= 1.45, "Active turbo boost factor bounded");
+
+console.log("[PASS] Coaster physics, EFN & OpenGame craft tests passed:", {
   mainCoaster: m,
   presetsTested: presets.presets.length,
+  collectibles: collectibles.length,
+  missions: MISSIONS.length,
 });

@@ -655,6 +655,14 @@ export class CrowdAndAvatarEngine {
       facing: Math.PI,
       vy: 0,
       grounded: true,
+      coyoteTimer: 0,
+      jumpBufferTimer: 0,
+      canDoubleJump: true,
+      prevJumpPressed: false,
+      landSquash: 0,
+      stepDustTimer: 0,
+      maxYawRadPerSec: 0,
+      vipCrown: null,
       riding: null,
       umbrellaGroup: null,
       umbrellaOpen: 0,
@@ -701,6 +709,10 @@ export class CrowdAndAvatarEngine {
       rideEarnings: new Map(), // name -> { revenue, riders }
     };
     this.onPayment = null;
+    this.onPlayerJump = null;
+    this.onPlayerLand = null;
+    this.onPlayerStep = null;
+    this.solidColliders = []; // { x, z, radius }
     this.coinPopups = []; // { el, pos, age }
     this._seatCounters = new Map(); // rideId -> next seat slot index
     this.guestLines = [
@@ -722,6 +734,47 @@ export class CrowdAndAvatarEngine {
 
     this._mountFallbackToPlayer();
     this._spawnAIGuests(24);
+  }
+
+  setSolidColliders(colliders = []) {
+    this.solidColliders = Array.isArray(colliders) ? colliders.filter((c) => Number.isFinite(c?.x) && Number.isFinite(c?.z) && c.radius > 0) : [];
+  }
+
+  setPlayerVipCrown(enabled) {
+    if (enabled && !this.player.vipCrown) {
+      const crown = new THREE.Group();
+      const goldMat = createToonMaterial(0xfacc15, { emissive: 0xca8a04, emissiveIntensity: 0.45 });
+      const gemMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, fog: false });
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 6, 14), goldMat);
+      band.rotation.x = Math.PI * 0.5;
+      crown.add(band);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        const spire = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 5), goldMat);
+        spire.position.set(Math.cos(a) * 0.2, 0.11, Math.sin(a) * 0.2);
+        crown.add(spire);
+      }
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), gemMat);
+      gem.position.set(0, 0.14, 0.22);
+      crown.add(gem);
+      crown.position.set(0, 2.28, 0);
+      this.player.root.add(crown);
+      this.player.vipCrown = crown;
+    } else if (!enabled && this.player.vipCrown) {
+      this.player.root.remove(this.player.vipCrown);
+      this.player.vipCrown = null;
+    }
+  }
+
+  getKinematicsTelemetry() {
+    const p = this.player;
+    return {
+      finiteCoords: Number.isFinite(p.position.x) && Number.isFinite(p.position.y) && Number.isFinite(p.position.z) && Number.isFinite(p.facing),
+      maxYawRadPerSec: Number((p.maxYawRadPerSec || 0).toFixed(2)),
+      grounded: Boolean(p.grounded),
+      speed: Number(p.velocity.length().toFixed(2)),
+      coyoteTimer: Number((p.coyoteTimer || 0).toFixed(3)),
+    };
   }
 
   setSpawnPosition(x, z, facing = Math.PI) {
@@ -1859,34 +1912,47 @@ export class CrowdAndAvatarEngine {
       const moveX = (input.right ? 1 : 0) - (input.left ? 1 : 0) + (input.analogX || 0);
       const moveZ = (input.forward ? 1 : 0) - (input.backward ? 1 : 0) + (input.analogY || 0);
       const isManualMove = Math.abs(moveX) > 0.08 || Math.abs(moveZ) > 0.08;
+      const prevFacing = this.player.facing;
+      let moveSpeed = 0;
 
       if (isManualMove) {
         this.clearPlayerMoveTarget();
         const mag = Math.min(1, Math.hypot(moveX, moveZ));
-        const speed = (input.sprint ? 11.2 : 6.4) * Math.max(0.45, mag);
+        moveSpeed = (input.sprint ? 11.4 : 6.6) * Math.max(0.45, mag);
         const dir = this._moveDir
           .set(0, 0, 0)
           .addScaledVector(cameraBasis.forward, moveZ)
           .addScaledVector(cameraBasis.right, moveX)
           .normalize();
         const bound = Math.max(142, (this.terrain?.size || 520) * 0.5 - 10);
-        this.player.position.x = THREE.MathUtils.clamp(this.player.position.x + dir.x * speed * stepDt, -bound, bound);
-        this.player.position.z = THREE.MathUtils.clamp(this.player.position.z + dir.z * speed * stepDt, -bound, bound);
-        this.player.facing = Math.atan2(dir.x, dir.z);
+        this.player.position.x = THREE.MathUtils.clamp(this.player.position.x + dir.x * moveSpeed * stepDt, -bound, bound);
+        this.player.position.z = THREE.MathUtils.clamp(this.player.position.z + dir.z * moveSpeed * stepDt, -bound, bound);
+        this.player.velocity.set(dir.x * moveSpeed, 0, dir.z * moveSpeed);
+        const targetFacing = Math.atan2(dir.x, dir.z);
+        this.player.facing = this._lerpAngle(this.player.facing, targetFacing, Math.min(1, stepDt * 14));
         this._playPlayerAnim(input.sprint ? "run" : "walk");
+        if (input.sprint && this.player.grounded) {
+          this.player.stepDustTimer += stepDt;
+          if (this.player.stepDustTimer >= 0.24) {
+            this.player.stepDustTimer = 0;
+            this.onPlayerStep?.(this.player.position);
+          }
+        }
       } else if (this.player.moveTarget) {
         const dx = this.player.moveTarget.x - this.player.position.x;
         const dz = this.player.moveTarget.z - this.player.position.z;
         const dist = Math.hypot(dx, dz);
         if (dist < 0.72) {
           this.clearPlayerMoveTarget();
+          this.player.velocity.set(0, 0, 0);
           this._playPlayerAnim("idle");
         } else {
           const bound = Math.max(142, (this.terrain?.size || 520) * 0.5 - 10);
-          const speed = dist > 14 ? 9.2 : 6.6;
-          const step = Math.min(dist, speed * stepDt);
+          moveSpeed = dist > 14 ? 9.4 : 6.6;
+          const step = Math.min(dist, moveSpeed * stepDt);
           this.player.position.x = THREE.MathUtils.clamp(this.player.position.x + (dx / dist) * step, -bound, bound);
           this.player.position.z = THREE.MathUtils.clamp(this.player.position.z + (dz / dist) * step, -bound, bound);
+          this.player.velocity.set((dx / dist) * moveSpeed, 0, (dz / dist) * moveSpeed);
           this.player.facing = this._lerpAngle(this.player.facing, Math.atan2(dx, dz), Math.min(1, stepDt * 10));
           this._playPlayerAnim(dist > 14 ? "run" : "walk");
           if (this.moveMarker && this.moveMarker.visible) {
@@ -1895,24 +1961,104 @@ export class CrowdAndAvatarEngine {
           }
         }
       } else {
+        this.player.velocity.multiplyScalar(Math.max(0, 1 - stepDt * 12));
         this._playPlayerAnim("idle");
       }
 
-      const groundY = Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(this.player.position.x, this.player.position.z));
-      if (input.jump && this.player.grounded) {
-        this.player.vy = 6.8;
-        this.player.grounded = false;
+      // Track bounded yaw rate for kinematics verification
+      let dYaw = ((this.player.facing - prevFacing + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (dYaw < -Math.PI) dYaw += Math.PI * 2;
+      const yawRate = Math.abs(dYaw) / Math.max(0.008, stepDt);
+      if (Number.isFinite(yawRate)) {
+        this.player.maxYawRadPerSec = Math.max(this.player.maxYawRadPerSec * 0.96, yawRate);
       }
+
+      // Soft actor separation (prevent player walking straight inside AI guests)
+      for (let i = 0; i < this.aiGuests.length; i++) {
+        const g = this.aiGuests[i];
+        if (!g.mesh.visible || g.state === "RIDING_RIDE") continue;
+        const dx = this.player.position.x - g.pos.x;
+        const dz = this.player.position.z - g.pos.z;
+        const dSq = dx * dx + dz * dz;
+        if (dSq > 0.0001 && dSq < 0.64) {
+          const d = Math.sqrt(dSq);
+          const push = (0.8 - d) * 0.5;
+          this.player.position.x += (dx / d) * push;
+          this.player.position.z += (dz / d) * push;
+        }
+      }
+
+      // Smooth tangential sliding against solid landmark colliders
+      for (let i = 0; i < this.solidColliders.length; i++) {
+        const c = this.solidColliders[i];
+        const dx = this.player.position.x - c.x;
+        const dz = this.player.position.z - c.z;
+        const minR = c.radius + 0.55;
+        const dSq = dx * dx + dz * dz;
+        if (dSq > 0.0001 && dSq < minR * minR) {
+          const d = Math.sqrt(dSq);
+          this.player.position.x = c.x + (dx / d) * minR;
+          this.player.position.z = c.z + (dz / d) * minR;
+        }
+      }
+
+      const groundY = Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(this.player.position.x, this.player.position.z));
+      if (this.player.grounded) {
+        this.player.coyoteTimer = 0.11;
+        this.player.canDoubleJump = true;
+      } else {
+        this.player.coyoteTimer = Math.max(0, this.player.coyoteTimer - stepDt);
+      }
+
+      const jumpPressed = Boolean(input.jump);
+      const jumpEdge = jumpPressed && !this.player.prevJumpPressed;
+      this.player.prevJumpPressed = jumpPressed;
+      if (jumpEdge) {
+        this.player.jumpBufferTimer = 0.12;
+      } else {
+        this.player.jumpBufferTimer = Math.max(0, this.player.jumpBufferTimer - stepDt);
+      }
+
+      if (this.player.jumpBufferTimer > 0 && (this.player.grounded || this.player.coyoteTimer > 0)) {
+        this.player.vy = 7.1;
+        this.player.grounded = false;
+        this.player.coyoteTimer = 0;
+        this.player.jumpBufferTimer = 0;
+        this.onPlayerJump?.(this.player.position, false);
+      } else if (jumpEdge && !this.player.grounded && this.player.canDoubleJump) {
+        this.player.vy = 6.3;
+        this.player.canDoubleJump = false;
+        this.player.jumpBufferTimer = 0;
+        this.onPlayerJump?.(this.player.position, true);
+      }
+
       if (!this.player.grounded) {
         this.player.vy -= 18.5 * stepDt;
         this.player.position.y += this.player.vy * stepDt;
         if (this.player.position.y <= groundY) {
           this.player.position.y = groundY;
+          const impact = Math.abs(this.player.vy);
           this.player.vy = 0;
           this.player.grounded = true;
+          this.player.landSquash = Math.min(0.24, impact * 0.025);
+          this.onPlayerLand?.(this.player.position);
         }
       } else {
         this.player.position.y = groundY;
+      }
+
+      // Gentle landing squash & stretch recovery
+      if (this.player.landSquash > 0.001) {
+        this.player.landSquash = Math.max(0, this.player.landSquash - stepDt * 1.4);
+        const sq = this.player.landSquash;
+        this.player.root.scale.set(1 + sq * 0.65, 1 - sq, 1 + sq * 0.65);
+      } else {
+        this.player.root.scale.set(1, 1, 1);
+      }
+
+      if (this.player.vipCrown) {
+        this.player.vipCrown.rotation.y += stepDt * 1.8;
+        this.player.vipCrown.position.y = 2.28 + Math.sin(this._simTime * 3.2) * 0.05;
       }
 
       this.player.root.position.copy(this.player.position);
