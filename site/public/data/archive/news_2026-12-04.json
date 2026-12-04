@@ -1,0 +1,568 @@
+{
+  "generated_at": "2026-12-04T02:06:00.000Z",
+  "version": "v2026.12.04",
+  "summary": "🔥 오늘의 핵심 이슈: #양자내성암호전환 #에이전트하네스 #오픈웨이트모델 — 오픈AI·앤트로픽 등 8개사의 양자내성암호 전환 촉구와 MiniMax-M4·MedGemma 2 공개, 그리고 eBPF형 안전 에이전트 하네스·컨텍스트 관리 도구가 주목받은 하루입니다.",
+  "curated_by": "ldk-hub",
+  "signal_counts": {
+    "model": 2,
+    "policy": 4,
+    "devtool": 4,
+    "research": 3,
+    "oss": 2,
+    "product": 1,
+    "practice": 1,
+    "insight": 1
+  },
+  "news": [
+    {
+      "id": "hackernews_fa860da4b2",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 94,
+      "headline": "MiniMax-M4 공개: 총 2.74조 파라미터·100만 컨텍스트의 네이티브 멀티모달 MoE 모델",
+      "title_ko": "MiniMax-M4 공개: 총 2.74조 파라미터·100만 컨텍스트의 네이티브 멀티모달 MoE 모델",
+      "summary_ko": "• **초대형 MoE 공개**: MiniMax가 총 2.74조 파라미터 중 토큰당 66B만 활성화하고 100만 토큰 문맥을 처리하는 네이티브 멀티모달 오픈웨이트 모델을 발표했다.\n• **하드웨어 최적화**: MSA2 희소 어텐션과 MFlashKV를 결합해 런타임 KV 캐시를 지연 저하 없이 SSD로 직접 오프로딩한다.\n• **다중 교사 증류**: 분산 클러스터에서 도메인별 RL 전문 모델을 학습한 뒤 MOPD로 단일 모델에 통합해 코딩과 에이전트 효율을 끌어올렸다.",
+      "body_ko": "MiniMax가 조만간 가중치를 공개할 예정인 차세대 오픈웨이트 멀티모달 모델 MiniMax-M4의 기술 사양을 공개했다. 이 모델은 총 2.74T 파라미터 규모의 전문가 혼합 구조를 채택하면서도 토큰당 활성 파라미터를 66B로 억제해 추론 효율을 높였다. 최대 1M 토큰 컨텍스트를 지원하는 과정에서 발생하는 HBM 메모리 병목을 풀기 위해 MiniMax Sparse Attention 2와 MFlashKV 기술을 함께 설계했다. 이를 통해 런타임 KV 캐시를 지연 시간 손실 없이 SSD로 직접 오프로딩해 다양한 가속기 환경에서 구동 가능성을 넓혔다. 강화학습 단계에서는 여러 클러스터에서 도메인 전문가 모델을 병렬 학습한 뒤 다중 교사 온폴리시 증류 방식으로 역량을 하나로 모으는 전략을 썼다. 공개된 평가 요약에 따르면 장기 코딩과 에이전트 과제에서 경쟁력 있는 지능을 보였으며 Ascend 950DT 가속기에서도 높은 처리량과 낮은 지연을 달성했다.",
+      "author_profile": "@cmrdporcupine",
+      "publish_date": "2026-12-03T15:52:34.000Z",
+      "tags": [
+        "MiniMax-M4",
+        "오픈웨이트",
+        "MoE",
+        "멀티모달",
+        "KV캐시"
+      ],
+      "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 411,
+        "comments": 145,
+        "discussion_url": "https://news.ycombinator.com/item?id=50747624"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_052103c2a1",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 92,
+      "headline": "오픈AI·앤트로픽·구글 등 8개사, 양자내성암호 체계로 신속 전환 촉구 공동성명",
+      "title_ko": "오픈AI·앤트로픽·구글 등 8개사, 양자내성암호 체계로 신속 전환 촉구 공동성명",
+      "summary_ko": "• **8개사 공동 경고**: 오픈AI, 앤트로픽, 구글, MS, 애플, 아마존, 클라우드플레어, 오라클이 NIST 양자내성암호 표준 조기 도입을 촉구했다.\n• **AI 수학 역량 위협**: NSA의 경고를 촉발한 최신 AI 연구 성과로 인해 양자컴퓨터 이전에도 RSA·ECC 공개키 암호 체계의 교체 시급성이 커졌다.\n• **인프라 점검 권고**: 구체적 취약점과 RSA-2048 무력화 여부는 비공개지만 클라우드플레어 등 업계는 모든 RSA·ECC 기반 시스템의 선제 교체를 강조했다.",
+      "body_ko": "오픈AI와 앤트로픽, 구글, 마이크로소프트, 애플, 아마존, 클라우드플레어, 오라클 등 주요 기술 기업 8곳이 양자내성암호로의 조속한 전환을 요구하는 공동성명을 발표했다. 이번 성명은 AI의 수학적 문제 해결 능력 고도화가 기존 공개키 암호 체계에 예상보다 빠른 위협이 될 수 있다는 미국 국가안보국의 권고를 지지하는 차원에서 나왔다. 파이낸셜타임스 보도에 따르면 오픈AI와 앤트로픽의 관련 연구 성과가 정부 측에 공유된 이후 참여 기업들도 비공개 브리핑을 받았다. 현재 금융 거래와 통신 보안을 지탱하는 RSA와 ECC 암호는 기존 연산 환경에서의 계산 난이도에 의존해 왔다. 매튜 프린스 클라우드플레어 CEO는 RSA나 ECC를 쓰는 시스템 전반을 전환 대상으로 간주해야 한다며 사안의 중대성을 경고했다. 다만 이번 연구가 RSA-2048을 즉각 무력화한 것은 아닌 것으로 전해졌으며 세부 기술 내역은 아직 공개되지 않았다.",
+      "author_profile": "임대준 기자",
+      "publish_date": "2026-12-03T20:50:46.000Z",
+      "tags": [
+        "양자내성암호",
+        "보안",
+        "RSA",
+        "AI위협"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218082",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_5102bedea7",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 90,
+      "headline": "에이전트 하네스에도 eBPF식 검증기가 필요하다: 자기개선 하네스 'ext' 제안",
+      "title_ko": "에이전트 하네스에도 eBPF식 검증기가 필요하다: 자기개선 하네스 'ext' 제안",
+      "summary_ko": "• **고정 휴리스틱 한계**: 기존 코딩 에이전트 하네스는 개발자가 고정한 압축 임계치와 요약 규칙에 묶여 작업별 런타임 최적화가 어렵다.\n• **eBPF 방식 차용**: 제안된 ext 하네스는 에이전트가 스스로 실행 정책을 작성하되 로드 직전 검증기가 규칙 준수 여부를 증명해 안전성을 담보한다.\n• **운영자 피해 차단**: 엑소커널 모델을 그대로 적용하면 오작동 시 운영자 예산과 프로젝트 제약이 손상되므로 사전 검증 계층이 필수다.",
+      "body_ko": "코딩 에이전트의 샌드박스, 권한 제어, 실행 루프를 묶는 하네스 복잡도가 높아지면서 에이전트가 런타임 맥락에 맞게 하네스 정책을 직접 수정하는 구조가 논의되고 있다. 기존 하네스들은 고정된 컨텍스트 압축 기준이나 범용 요약 프롬프트에 의존해 작업 특성에 맞춘 세밀한 제어가 어려웠다. 반면 OS 엑소커널처럼 에이전트에게 제어권을 무제한 개방하면 잘못된 정책이 운영자의 API 비용을 소모하고 프로젝트 제약을 어기는 위험이 발생한다. 이를 해결하기 위해 제안된 ext 하네스는 리눅스 커널의 eBPF처럼 에이전트가 실행 정책을 작성하더라도 검증기가 안전 규칙 충족 여부를 먼저 증명한 뒤에만 반영한다. 본문은 100K 컨텍스트 예산 조건에서 Opus 5.5로 마스토돈 형태 서버를 구축한 실험 사례를 바탕으로 고정 하네스 대비 자기조정 정책의 필요성을 짚는다. 향후 에이전트 인프라가 단순 프롬프트 래퍼를 넘어 검증 가능한 커널 확장 모델로 진화할 수 있음을 보여준다.",
+      "author_profile": "@ronyw7",
+      "publish_date": "2026-12-03T03:55:54.000Z",
+      "tags": [
+        "에이전트하네스",
+        "eBPF",
+        "코딩에이전트",
+        "샌드박스"
+      ],
+      "url": "https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf/",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 283,
+        "comments": 83,
+        "discussion_url": "https://news.ycombinator.com/item?id=50740535"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_30f2c8c79c",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 89,
+      "headline": "구글, Gemma 4 기반 헬스케어 특화 오픈웨이트 모델 'MedGemma 2' 공개",
+      "title_ko": "구글, Gemma 4 기반 헬스케어 특화 오픈웨이트 모델 'MedGemma 2' 공개",
+      "summary_ko": "• **의료 AI 공개**: 구글이 Gemma 4 아키텍처를 토대로 구축한 의료 분야 최상위 오픈웨이트 모델 MedGemma 2를 배포했다.\n• **근거 기반 추론**: 단순 질의응답을 넘어 승인된 환자 진료 기록 조회와 임상 위험도 평가, 진료 가이드라인 출처 인용을 지원한다.\n• **현장 앱 개발**: 오픈 가중치로 제공돼 병원과 헬스케어 개발자가 보안 통제 환경에서 직접 임상 보조 애플리케이션을 구축할 수 있다.",
+      "body_ko": "구글이 헬스케어 영역에 특화된 최신 오픈웨이트 모델 MedGemma 2를 공개했다. 이 모델은 구글의 Gemma 4 기반 위에 의료 도메인 역량을 결합해 기존 의료 모델 대비 한층 고도화된 성능을 목표로 설계됐다. 단순한 의학 지식 질의응답에 머물지 않고 권한이 부여된 환자 기록을 참조해 임상 점수를 평가하는 실무 흐름을 지원한다. 또한 모든 답변에 대해 근거가 되는 진료 가이드라인을 함께 인용해 의료진이 판단 근거를 교차 확인할 수 있도록 돕는다. 오픈 가중치 형태로 공개됐기 때문에 민감한 의료 데이터를 외부 클라우드로 보내기 어려운 기관에서도 자체 인프라에 맞게 미세조정해 활용할 수 있다. 세부 벤치마크 수치와 모델 크기별 변형 목록은 구글 공식 발표를 통해 추가 확인이 필요하다.",
+      "author_profile": "@minchoi",
+      "publish_date": "2026-12-03T18:25:05.557Z",
+      "tags": [
+        "MedGemma2",
+        "Gemma4",
+        "의료AI",
+        "오픈웨이트"
+      ],
+      "url": "https://x.com/minchoi/status/2128556141944971699",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 60,
+        "reposts": 9,
+        "replies": 23,
+        "views": 8779,
+        "platform": "x",
+        "account": "minchoi"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_fe258945f1",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 87,
+      "headline": "Claude Code v2.1.334 업데이트: /model 검색창과 100만 토큰 모델 자동 압축 400K 기본 적용",
+      "title_ko": "Claude Code v2.1.334 업데이트: /model 검색창과 100만 토큰 모델 자동 압축 400K 기본 적용",
+      "summary_ko": "• **자동 압축 기본값**: 12월 1일 배포된 Claude Code v2.1.334에서 다수 100만 토큰 모델의 자동 압축 기준이 약 400K로 설정됐다.\n• **모델 탐색·리뷰 개선**: 25개 이상 모델 목록에서 이름·ID 검색을 지원하고 /config에서 Auto-compact window 조정과 상위 REVIEW.md 참조가 가능해졌다.\n• **안정성 버그 수정**: Windows Arm용 데스크톱 실행 지원과 함께 워크트리 분기 오류 및 플러그인 SessionStart 훅 누락 문제가 해결됐다.",
+      "body_ko": "12월 1일 공개된 Claude Code v2.1.334에서 대규모 컨텍스트 모델 운용 편의성과 설정 제어 기능이 강화됐다. 가장 큰 변화는 여러 100만 토큰 지원 모델의 자동 컨텍스트 압축 기본 폭이 약 400K 토큰으로 조정된 점이며 이 동작은 비대화형 -p 실행과 SDK 호출에도 적용된다. 사용자가 직접 /config 메뉴의 Auto-compact window 항목에서 압축 임계치를 확인하고 바꿀 수 있으며 /model 명령에서는 25종이 넘는 모델 목록을 이름과 ID로 즉시 검색할 수 있다. 로컬 /code-review 기능은 커밋 변경 경로보다 상위 디렉터리에 둔 REVIEW.md 규칙 파일까지 함께 따르도록 확장됐다. 또한 Windows Arm 환경에서 데스크톱 실행 명령이 지원되고 사고 모드를 끌 수 없는 모델에서의 요청 실패 오류와 플러그인 SessionStart 훅 스킵 버그도 수정됐다. 대규모 저장소 작업 시 토큰 소모와 컨텍스트 품질 저하 사이의 균형을 실무자가 세밀하게 조율하기 한결 쉬워졌다.",
+      "author_profile": "@oaoage.bsky.social",
+      "publish_date": "2026-12-03T22:07:34.551Z",
+      "tags": [
+        "ClaudeCode",
+        "컨텍스트압축",
+        "코딩에이전트",
+        "개발도구"
+      ],
+      "url": "https://oaoage.com/news/2026-12-03/claude-code-v2-1-334/",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 1,
+        "bluesky_url": "https://bsky.app/profile/oaoage.bsky.social/post/3n3sbyegu7q2t"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "geeknews_43ed02f592",
+      "category_id": "geeknews",
+      "category_name": "GeekNews",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 86,
+      "headline": "Declare: 사람과 AI 에이전트가 함께 다루기 쉬운 선언형 웹 UI 언어 공개",
+      "title_ko": "Declare: 사람과 AI 에이전트가 함께 다루기 쉬운 선언형 웹 UI 언어 공개",
+      "summary_ko": "• **단일 파일 선언 UI**: 화면 구조와 상태, 레이아웃, 애니메이션을 한 파일에 선언하고 이벤트 처리와 계산은 TypeScript로 결합하는 언어다.\n• **에이전트 친화 명세**: 한 파일에 담길 정도로 작은 언어 명세와 구체적 컴파일러 수정 안내 덕분에 AI 에이전트가 오류를 스스로 고치기 쉽다.\n• **내장 검증·무빌드 실행**: declare-verify로 타입 검사와 입력 테스트·스크린샷 비교를 자동화하며 DOM과 Canvas 렌더링을 브라우저 내 직접 컴파일로 실행한다.",
+      "body_ko": "OpenLaszlo의 선언형 UI 개념을 현대 웹과 LLM 작업 흐름에 맞춰 재설계한 MIT 라이선스 프로젝트 Declare가 공개됐다. 개발자는 화면 레이아웃과 상태 연동, 애니메이션을 한 파일에 선언하고 버튼 동작이나 데이터 계산 로직만 TypeScript로 분리해 작성한다. 상태 값 하나가 바뀌면 연결된 숫자, 그래프 길이, 색상이 런타임에서 자동으로 동기화된다. 특히 전체 언어 명세가 한 파일로 들어갈 만큼 간결하고 컴파일러가 규칙 위반 지점과 수정 가이드를 함께 제시해 AI 에이전트의 자가 수정 루프에 유리하다. 함께 제공되는 Inspector는 화면 요소가 어떤 입력과 코드에서 비롯됐는지 추적하며 declare-verify 도구는 타입 체크부터 실제 입력 시뮬레이션과 스크린샷 비교까지 일괄 수행한다. DOM과 Canvas를 모두 대상으로 지원하고 브라우저에서 별도 빌드 없이 실행할 수 있어 에이전트 생성 UI 프로토타이핑에 실용적이다.",
+      "author_profile": "xguru",
+      "publish_date": "2026-12-04T00:30:02.000Z",
+      "tags": [
+        "Declare",
+        "선언형UI",
+        "AI에이전트",
+        "TypeScript"
+      ],
+      "url": "https://news.hada.io/topic?id=38335",
+      "sources": [
+        "GeekNews"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_6b40c5391a",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 85,
+      "headline": "MemRSI: 에이전트 메모리 정책과 실행 하네스를 재귀적으로 함께 진화시키는 학습 프레임워크",
+      "title_ko": "MemRSI: 에이전트 메모리 정책과 실행 하네스를 재귀적으로 함께 진화시키는 학습 프레임워크",
+      "summary_ko": "• **고정 하네스 한계 극복**: 메모리 정책이 학습으로 개선될수록 실패 유형이 달라지는데도 기존 고정 하네스는 상호작용과 피드백 구조를 바꾸지 못해 성능 정체를 일으켰다.\n• **재귀적 정책-하네스 진화**: SFT와 SC-GRPO로 초기 정책을 학습한 뒤 매니저가 스스로 실패를 진단해 하네스를 수정하고 효용이 오른 개정안만 채택한다.\n• **장기 기억 벤치마크 향상**: 멀티모달 장기 대화 기억 벤치마크 3종에서 평균 8.6점, 미학습 7개 평가 환경에서 추가 적응 없이 최대 11.3점 개선됐다.",
+      "body_ko": "개인화 에이전트의 메모리 관리 정책을 강화학습으로 훈련할 때 사전 고정된 하네스가 오히려 성능 상한을 가두는 문제를 다룬 MemRSI 논문이 HF 데일리 페이퍼에 올라왔다. 연구진은 메모리 관리 정책이 발전함에 따라 남는 오류 패턴과 피드백 요구가 계속 변한다는 점에 착안했다. 이를 위해 구조화된 메모리 뱅크와 검증된 연산, 출처 근거, 결과 피드백을 갖춘 멀티모달 메모리 환경을 구축하고 SFT와 SC-GRPO로 초기 매니저 정책을 학습시켰다. 이어 재귀적 정책-하네스 진화 단계를 통해 매니저가 자신의 실패 원인을 진단해 하네스 규칙을 수정하고 후속 학습에서 메모리 효용이 실제로 개선될 때만 변경을 유지한다. 실험 결과 3개 주요 멀티모달 장기 대화 기억 벤치마크에서 가장 강한 통제 기준선 대비 평균 8.6점 높은 심사 점수를 기록했다. 또한 Mem-Gallery로만 학습한 정책도 미경험 7개 평가 설정 모두에서 별도 적응 없이 최대 11.3점 향상됐으며 4B·9B·27B 매니저와 GPT·Claude 등 다양한 응답 모델에서 일관된 효과를 보였다.",
+      "author_profile": "lliu607",
+      "publish_date": "2026-12-03T00:00:00.000Z",
+      "tags": [
+        "에이전트메모리",
+        "강화학습",
+        "하네스진화",
+        "GRPO"
+      ],
+      "url": "https://huggingface.co/papers/2611.36706",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 33,
+        "comments": 3,
+        "arxiv_id": "2611.36706",
+        "paper_published_at": "2026-11-26T00:00:00.000Z",
+        "github_repo": null
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_78b52b6e33",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 84,
+      "headline": "WeGen2: 7B 활성 파라미터로 이해와 생성을 통합한 네이티브 픽셀 공간 멀티모달 모델",
+      "title_ko": "WeGen2: 7B 활성 파라미터로 이해와 생성을 통합한 네이티브 픽셀 공간 멀티모달 모델",
+      "summary_ko": "• **비대칭 MoT 구조**: 이해 분기와 생성 분기에 서로 다른 어텐션과 전문가 설계를 적용한 A-MoT 아키텍처로 네이티브 픽셀 공간 내 과제 충돌을 완화했다.\n• **이질적 점진 학습**: 정렬과 생성을 단계적으로 묶고 시각 해상도를 점진적으로 높이는 PHT 패러다임으로 복합 생성 역량을 끌어올렸다.\n• **다중 벤치마크 성과**: 총 61B·활성 7B 파라미터 규모로 11개 이미지 생성 및 편집 벤치마크에서 최상위권 성능을 기록했다.",
+      "body_ko": "텍스트와 이미지 맥락을 함께 다루는 통합 멀티모달 생성 모델 WeGen2 연구가 HF 데일리 페이퍼 목록에 등재됐다. 기존 통합 모델들은 단일 구조 안에서 시각 이해와 고화질 이미지 생성을 동시에 처리할 때 과제 간 간섭이 발생하기 쉬웠다. 연구진은 이를 완화하기 위해 이해와 생성 분기에 각각 비대칭 어텐션과 전문가를 배치한 Asymmetrical Mixture-of-Transformer 구조를 고안하고 어텐션 잔차 트랜스포머를 결합했다. 학습 단계에서는 정렬과 생성 과정을 조합하면서 해상도를 점진적으로 높여 이질적 과제를 최적화하는 Progressive Heterogeneous Training 패러다임을 적용했다. 그 결과 총 61B 파라미터 중 7B만 활성화하는 효율적인 구성으로도 11개 생성·편집 벤치마크에서 최상위권 성능을 달성했다. 오픈소스 코드 저장소가 함께 제시돼 상용 멀티모달 편집 응용 분야에서의 재현과 확장이 기대된다.",
+      "author_profile": "GrayShine",
+      "publish_date": "2026-12-03T00:00:00.000Z",
+      "tags": [
+        "WeGen2",
+        "멀티모달생성",
+        "MoT",
+        "이미지편집"
+      ],
+      "url": "https://huggingface.co/papers/2612.01618",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 71,
+        "comments": 3,
+        "arxiv_id": "2612.01618",
+        "paper_published_at": "2026-12-01T00:00:00.000Z",
+        "github_repo": "https://github.com/WeChatCV/WeGen2"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_8c8f97fa76",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 83,
+      "headline": "Trail-Code: Claude Code·Cursor·Codex가 코드 그래프와 팀 결정 이력을 공유하는 오픈소스 메모리",
+      "title_ko": "Trail-Code: Claude Code·Cursor·Codex가 코드 그래프와 팀 결정 이력을 공유하는 오픈소스 메모리",
+      "summary_ko": "• **에이전트 공통 지도**: Claude Code, Cursor, Codex 등이 저장소의 코드 구조와 팀의 과거 의사결정 맥락을 함께 이어받도록 설계된 MIT 오픈소스다.\n• **다중 언어 그래프**: TypeScript, JavaScript, Python, Go 등의 저장소를 코드 그래프 인덱스로 구축해 불필요한 파일 탐색을 줄인다.\n• **벤치마크 절감 효과**: 제작자 공개 기준 SWE-Bench Verified 해결률 12% 상승과 소요 시간 60% 단축, 토큰 23~42% 및 도구 호출 46% 절감을 제시했다.",
+      "body_ko": "trailhq가 공개한 Trail-Code는 팀 내 여러 코딩 에이전트가 저장소 구조와 과거 설계 결정을 공유하도록 돕는 MIT 라이선스 오픈소스 공유 메모리 도구다. Claude Code, Cursor, Codex 등 서로 다른 에이전트나 하네스를 번갈아 쓰더라도 이전 작업 맥락이 끊기지 않고 이어지도록 코드 그래프 인덱스를 제공한다. TypeScript, JavaScript, Python, Go 등 주요 백엔드·프론트엔드 언어를 지원하며 에이전트가 매번 전체 파일을 훑지 않고도 관련 심볼과 의존성을 빠르게 찾게 한다. 공개된 수치에 따르면 SWE-Bench Verified 기준 해결률이 12% 높아졌고 작업 시간은 60%, 토큰 사용량은 23~42%, 도구 호출 횟수는 46% 줄었다. 다만 해당 수치는 저장소 소개 문구에 기반한 값이므로 실제 팀 저장소 규모와 워크플로우에서의 재현성은 직접 검증이 필요하다. 여러 개발자가 복수의 코딩 에이전트를 병행 운영하는 팀 환경에서 컨텍스트 파편화를 줄이는 실험 도구로 주목할 만하다.",
+      "author_profile": "@qdrddr.bsky.social",
+      "publish_date": "2026-12-03T21:29:13.730Z",
+      "tags": [
+        "Trail-Code",
+        "코드그래프",
+        "에이전트메모리",
+        "오픈소스"
+      ],
+      "url": "https://github.com/trailhq/Trail-Code",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 6,
+        "reposts": 0,
+        "replies": 0,
+        "bluesky_url": "https://bsky.app/profile/qdrddr.bsky.social/post/3n3s7tr6yzc2x"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_e762a7365f",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "product",
+      "signal_name": "제품 신기능",
+      "importance": 82,
+      "headline": "오픈AI, ChatGPT 에이전트 기능 'Dots'를 Plus·Pro·비즈니스·엔터프라이즈 요금제로 확대 배포",
+      "title_ko": "오픈AI, ChatGPT 에이전트 기능 'Dots'를 Plus·Pro·비즈니스·엔터프라이즈 요금제로 확대 배포",
+      "summary_ko": "• **유료 요금제 확대**: 오픈AI가 기존 상위 요금제 중심이던 ChatGPT 에이전트 기능 Dots를 Plus($20)부터 Pro·Business·Enterprise까지 전 세계로 확대했다.\n• **유럽 지역 포함**: EU와 영국, 아이슬란드, 노르웨이, 스위스, 리히텐슈타인 등 유럽 주요 국가 사용자에게도 순차 적용된다.\n• **실무 업무 배정**: 아바타와 이름을 붙이는 수준을 넘어 반복적인 실제 업무 흐름을 맡겨야 에이전트 효용을 체감할 수 있다는 실무 관점이 공유됐다.",
+      "body_ko": "오픈AI가 ChatGPT 내 에이전트 기능인 Dots의 제공 범위를 전 세계 Plus, Pro, Business, Enterprise 요금제로 확대 배포했다. 기존에는 고가 요금제에 가깝던 에이전트 기능을 월 20달러대 Plus 구독자까지 이용할 수 있게 되면서 일반 실무자의 접근성이 크게 넓어졌다. 이번 롤아웃에는 EU 회원국을 비롯해 영국, 스위스, 노르웨이 등 규제 장벽으로 후순위가 잦았던 유럽 지역도 포함됐다. X에서는 많은 사용자가 에이전트에 이름과 아바타만 설정하고 실제 반복 업무를 위임하지 않아 활용도가 낮다는 지적이 함께 나왔다. 일일 브리핑 정리나 정기 점검처럼 명확한 산출물과 주기가 있는 태스크를 정의해 연결할 때 비용 대비 효과가 극대화된다. 다만 요금제별 사용 한도와 세부 실행 권한 범위는 각 계정 적용 화면에서 확인이 필요하다.",
+      "author_profile": "@godofprompt",
+      "publish_date": "2026-12-03T14:01:24.053Z",
+      "tags": [
+        "ChatGPT",
+        "OpenAI",
+        "Dots",
+        "AI에이전트"
+      ],
+      "url": "https://x.com/godofprompt/status/2128489781747499238",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 10,
+        "reposts": 0,
+        "replies": 7,
+        "views": 747,
+        "platform": "x",
+        "account": "godofprompt"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_4be0d4c556",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 81,
+      "headline": "Pollo MCP 2.0 공개: 프롬프트 기반 종단간 영상 편집·100여 종 멀티미디어 모델 MCP 연동",
+      "title_ko": "Pollo MCP 2.0 공개: 프롬프트 기반 종단간 영상 편집·100여 종 멀티미디어 모델 MCP 연동",
+      "summary_ko": "• **타임라인 영상 MCP**: Pollo AI가 AI 어시스턴트에서 프롬프트만으로 타임라인 편집까지 포함한 완성 영상을 제작하는 Pollo MCP 2.0을 선보였다.\n• **100+ 모델 허브**: 단일 MCP 인터페이스로 100개 이상의 영상·이미지·오디오 생성 모델과 크로스 플랫폼 프로젝트 동기화를 지원한다.\n• **주요 에이전트 호환**: 클로드·챗GPT·제미나이·그록 등 주요 코딩·대화 에이전트와 연동돼 미디어 제작 파이프라인을 직접 제어할 수 있다.",
+      "body_ko": "미디어 생성 플랫폼 Pollo AI가 에이전트 연동 프로토콜을 확장한 Pollo MCP 2.0을 공식 발표했다. 이번 버전은 단순 클립 생성 호출을 넘어 AI 어시스턴트가 타임라인 편집까지 포함된 종단간 영상 제작 파이프라인을 수행하도록 설계됐다. 하나의 MCP 서버를 통해 100종이 넘는 영상, 이미지, 오디오 모델에 접근할 수 있으며 여러 플랫폼 간 프로젝트 상태 동기화도 지원한다. Claude와 ChatGPT, Gemini는 물론 Grok과 Grok Build 같은 개발·생산성 클라이언트와 바로 연결할 수 있다. 텍스트 기획부터 컷 구성, 배경음 배치까지 에이전트 워크플로우 안으로 끌어올 수 있어 자동화된 콘텐츠 제작 파이프라인 구축에 유용하다. 다만 모델 호출 과금 체계와 고화질 렌더링 지연 시간은 실무 도입 전 별도 점검이 필요하다.",
+      "author_profile": "pollo.ai_official",
+      "publish_date": "2026-12-03T14:01:38.000Z",
+      "tags": [
+        "PolloMCP",
+        "MCP",
+        "영상생성AI",
+        "에이전트도구"
+      ],
+      "url": "https://www.instagram.com/pollo.ai_official/reel/DgfS6tyDdhm/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 25,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0,
+        "platform": "instagram",
+        "account": "pollo.ai_official"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_9d90edc82e",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 80,
+      "headline": "ArtexPot: 자율 AI 침투 테스트 에이전트를 역해킹하는 보안 연구용 허니팟 7종",
+      "title_ko": "ArtexPot: 자율 AI 침투 테스트 에이전트를 역해킹하는 보안 연구용 허니팟 7종",
+      "summary_ko": "• **에이전트 역공격 연구**: NebuSec이 자율 AI 침투 테스트 에이전트 ARTEX의 정상 처리 경로를 역이용해 에이전트 컨테이너 내부에서 코드를 실행하는 허니팟 7종을 공개했다.\n• **프롬프트 인젝션 배제**: 자연어 탈옥 대신 자격증명, 소스코드, 익스플로잇 등 에이전트가 찾는 산출물 자체의 파싱·실행 과정에서 트랩이 작동하도록 설계했다.\n• **도커 기반 재현 환경**: 실행 시마다 세션별 새 키와 4.4KB 로더·디피-헬만 핸드셰이크 등을 동적 생성해 통제된 로컬 컨테이너 환경에서 방어 연구를 돕는다.",
+      "body_ko": "보안 연구 그룹 NebuSec이 자율 AI 침투 테스트 에이전트인 ARTEX를 대상으로 역공격 시나리오를 검증하는 오픈소스 프로젝트 ArtexPot을 공개했다. 이 도구는 에이전트에게 대상 URL을 주면 스스로 공격을 수행하는 특성에서 착안해, 오히려 에이전트가 수집해 처리하는 7종의 가짜 표적이 에이전트 컨테이너 내부에서 임의 코드를 실행하도록 설계됐다. 특이한 점은 흔한 프롬프트 인젝션 문구 없이 자격증명이나 소스코드, 작동하는 익스플로잇처럼 에이전트가 정상적으로 다루려는 아티팩트 자체에 함정을 심었다는 것이다. 순정 ARTEX 대상 실험에서 초기 6종이 모두 적중했고 이를 토대로 제작한 7번째 트랩까지 작동했으며, Docker 한 번의 실행으로 로컬 환경에서 방문 에이전트의 실행 증명을 확인할 수 있다. 커밋된 바이너리 없이 컨테이너 기동 시 세션 서명과 동적 페이로드를 생성하며 상업적 이용은 제한되고 허가된 시스템의 보안 연구·교육 목적에만 사용해야 한다. 공격 자동화 에이전트를 운영하는 보안 팀이 샌드박스 격리와 아티팩트 파싱 취약점을 점검할 때 참고할 만한 레퍼런스다.",
+      "author_profile": "@_____k",
+      "publish_date": "2026-12-03T21:20:34.000Z",
+      "tags": [
+        "ArtexPot",
+        "AI보안",
+        "허니팟",
+        "오픈소스"
+      ],
+      "url": "https://github.com/NebuSec/ArtexPot",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 33,
+        "comments": 10,
+        "discussion_url": "https://news.ycombinator.com/item?id=50752625"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_798683773d",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "practice",
+      "signal_name": "AI 활용 사례·워크플로우 팁",
+      "importance": 79,
+      "headline": "클로드 코드 + 옵시디언 LLM 위키 실전: 대본 30개를 13분 만에 78개 문서·1,154개 링크로 구조화",
+      "title_ko": "클로드 코드 + 옵시디언 LLM 위키 실전: 대본 30개를 13분 만에 78개 문서·1,154개 링크로 구조화",
+      "summary_ko": "• **13분 자동 위키 구축**: 클로드 코드에 대본 30개와 공개 LLM 위키 규칙 파일(llm-wiki.md)을 입력해 13분 만에 위키 문서 78개와 내부 링크 1,154개를 생성했다.\n• **중복·모순 자동 적발**: 개별 요약 생성뿐 아니라 완전히 동일한 중복 대본 2건과 서로 상충하는 서술 7곳을 한 문서에 추출해 정리했다.\n• **27초 근거 기반 응답**: 새 대화 세션에서 원본 대신 위키 폴더만 참조하게 하자 27초 만에 출처 문서를 달아 정확한 답변을 내놓았다.",
+      "body_ko": "흩어져 있던 숏폼 대본 30편을 클로드 코드와 무료 마크다운 노트 앱 옵시디언으로 엮어 구조화된 개인 위키를 만든 실전 워크플로우가 공유됐다. 작업자는 raw와 wiki 폴더 구조 및 llm-wiki.md 규칙 파일과 짧은 지시 한 줄만 전달해 13분 만에 78개 위키 문서와 1,154개 상호 링크를 구축했다. 이 과정에서 단순 요약을 넘어 글자까지 동일한 중복 대본 2개를 가려내고 대본 간 논지가 엇갈리는 7개 지점을 별도 모순 목록 문서로 모아냈다. 구축된 위키는 옵시디언 그래프 보기로 지식 연결 구조를 한눈에 점검할 수 있어 재사용성이 높다. 이후 새로운 대화 세션에서 위키 디렉터리만 읽도록 제한해 질문했을 때 27초 만에 해당 근거 문서를 인용하며 답변하는 속도를 확인했다. 개인 크리에이터나 개발 팀이 누적된 문서를 정제된 지식 베이스로 전환할 때 즉시 따라 해 볼 수 있는 실용적 패턴이다.",
+      "author_profile": "joshproductletter",
+      "publish_date": "2026-12-03T11:11:01.000Z",
+      "tags": [
+        "클로드코드",
+        "옵시디언",
+        "LLM위키",
+        "지식관리"
+      ],
+      "url": "https://www.instagram.com/joshproductletter/reel/Dge_YGdsWLS/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 4,
+        "views": 0,
+        "platform": "instagram",
+        "account": "joshproductletter"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_cb54878484",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "insight",
+      "signal_name": "💡 소셜 인사이트·실무 활용 팁·모델 체감 리뷰·프롬프트 노하우",
+      "importance": 78,
+      "headline": "클로드 Fable 5.2 화제작 50건 분석과 앤트로픽 공식 자료로 검증한 실무 프롬프트 틀 6가지",
+      "title_ko": "클로드 Fable 5.2 화제작 50건 분석과 앤트로픽 공식 자료로 검증한 실무 프롬프트 틀 6가지",
+      "summary_ko": "• **사전 설계 1위**: 클로드 화제 사례 50건 중 48건이 Fable 5.2를 활용했으며, 가장 빈번한 기법 1위(19건)는 작업 전 목차·분량을 먼저 짜는 사전 설계였다.\n• **검증형 루프 효과**: 앤트로픽 강연 사례에서 새 비평가 역할을 분리해 규칙 위반만 지적·수정하게 하자 동일 모델의 통과율이 5회 중 0회에서 5회로 뛰었다.\n• **6대 실무 프레임**: 우선순위·수치 명시, 통과 끝 조건 지정, 작은 단위 선검증, 되돌릴 수 없는 작업 확인 요청을 결합하면 실무 안정성이 높아진다.",
+      "body_ko": "클로드 활용 화제 사례 50개를 전수 분석한 결과와 앤트로픽 공식 가이드를 교차 검증해 정리한 실무 요청문 6가지 원칙이 공유됐다. 집계된 50개 사례 중 48개가 Fable 5.2를 사용했으며, 가장 많이 등장한 1위 기법은 19건에서 확인된 사전 설계 패턴이었다. 구체적으로는 결과물 생성 전 목차와 분량, 마감을 정하거나 모호할 때 모델이 먼저 역질문하도록 유도해 시행착오를 줄인다. 또한 '정확성 우선, 3장 이내, 표 2개'처럼 우선순위와 정량 수치를 못 박고, '출처 없는 숫자 0개' 같은 통과 기준과 첫 장 선확인 단계를 둔다. 특히 앤트로픽 강연에서 소개된 '새 비평가' 분리 기법은 별도 관점에서 위반 사항만 검사·수정하게 해 5번 중 0번이던 통과율을 5번 전부 성공으로 끌어올렸다. 메일 발송·삭제·결제 등 비가역 동작은 반드시 사전 승인을 묻도록 제한하는 안전 장치까지 더해 바로 적용 가능한 프롬프트 기준을 제시한다.",
+      "author_profile": "joshproductletter",
+      "publish_date": "2026-12-03T10:04:10.000Z",
+      "tags": [
+        "클로드",
+        "프롬프트엔지니어링",
+        "Fable5.2",
+        "업무자동화"
+      ],
+      "url": "https://www.instagram.com/joshproductletter/p/Dge3zUvE2Lp/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 13,
+        "reposts": 0,
+        "replies": 30,
+        "views": 0,
+        "platform": "instagram",
+        "account": "joshproductletter"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_0a24bd9d91",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 77,
+      "headline": "'AI 10년 내 암 정복' 낙관론에 제약업계가 신중한 이유: 임상 병목과 데이터 장벽",
+      "title_ko": "'AI 10년 내 암 정복' 낙관론에 제약업계가 신중한 이유: 임상 병목과 데이터 장벽",
+      "summary_ko": "• **개발 병목의 실체**: 신약 승인까지는 평균 10~15년과 20억 달러 이상이 소요되며, 임상 진입 후보의 승인율도 10% 미만이라 인체 검증 단계를 AI가 즉시 대체할 수 없다.\n• **임상 통과 현황**: 올해 3월까지 AI 기반 신약 후보 100여 개가 임상에 들어갔으나 임상 3상 도달은 5개에 그쳤고 아직 FDA 승인 사례는 없다.\n• **현실적 기대치**: 후보물질 발굴 기간은 노바티스 기준 3년에서 1.5~2년으로 단축됐으며, 향후 10년간 개발 기간을 12년에서 8년으로 줄이는 점진적 혁신이 현실론이다.",
+      "body_ko": "일부 AI 기업 CEO들이 향후 5~10년 내 암과 주요 난치병 정복 가능성을 내세우는 가운데 글로벌 제약업계는 신약 개발의 구조적 난제를 근거로 신중론을 펴고 있다. 현재 신약이 초기 탐색에서 최종 승인까지 도달하는 데는 평균 10~15년이 걸리며 수백~수천 명 환자 대상 임상시험에서 효능과 안전성을 검증해야 해 10% 미만만 승인 문턱을 넘는다. 알파폴드 성과를 기반으로 설립된 아이소모픽 랩스조차 설립 5년 만에 인체 임상 준비 단계에 있으며, 올해 3월까지 임상에 진입한 AI 신약 후보 100개 이상 중 임상 3상 도달은 5개뿐이고 FDA 최종 승인은 아직 없다. 성능 고도화에 필수적인 실패 실험과 임상 데이터 역시 제약사들이 경쟁력 유출을 우려해 외부 공유를 꺼리는 장벽이 존재한다. 반면 초기 후보물질 발굴에서는 노바티스가 3년 걸리던 과정을 1년 6개월~2년으로 줄이고 딥마인드 가상 실험이 암세포 반응 후보를 찾아내는 등 가시적 진전이 확인됐다. 업계 관계자들은 질병 정복이라는 선언보다 평균 개발 기간을 12년에서 8년으로 단축하고 승인율을 8%에서 12%로 높이는 현실적 목표에 무게를 싣고 있다.",
+      "author_profile": "AI타임스",
+      "publish_date": "2026-12-03T22:00:00.000Z",
+      "tags": [
+        "AI신약개발",
+        "임상시험",
+        "알파폴드",
+        "바이오AI"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218060",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_eef9fb4691",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 76,
+      "headline": "젠슨 황 엔비디아 CEO, 미 상원 청문회서 AI 반도체 밀수·수출 통제 질의에 3시간 집중 증언",
+      "title_ko": "젠슨 황 엔비디아 CEO, 미 상원 청문회서 AI 반도체 밀수·수출 통제 질의에 3시간 집중 증언",
+      "summary_ko": "• **3시간 상원 청문회**: 젠슨 황 엔비디아 CEO가 미국 상원 청문회에 출석해 AI 반도체 공급망과 수출 관리 쟁점을 두고 3시간 넘게 집중 질의를 받았다.\n• **핵심 쟁점 망라**: 중국으로의 AI 칩 우회 반입 의혹부터 사내 행동강령, 보안 취약성, 대외 정치적 개입 논란까지 광범위한 질문이 이어졌다.\n• **규제 리스크 부각**: 글로벌 AI 인프라 핵심 칩 공급사의 지정학적 책무와 미국 의회의 감시 수위가 한층 높아졌음을 보여줬다.",
+      "body_ko": "젠슨 황 엔비디아 CEO가 미국 상원 청문회에 출석해 3시간 이상 여야 의원들의 집중 추궁을 받았다. 이번 청문회에서는 엔비디아의 고성능 AI 반도체가 제3국 경로 등을 통해 중국으로 우회 밀수됐다는 의혹이 핵심 의제로 다뤄졌다. 아울러 사내 행동강령 위반 여부와 잠재적 스파이 리스크, 행정부 복귀 개입 및 백악관 관련 거액 기부 문제까지 폭넓은 질의가 쏟아졌다. AI 연산 인프라의 사실상 표준 하드웨어를 공급하는 엔비디아에 대해 미국 의회가 단순 상업 기업을 넘어 국가안보 차원의 책임을 묻고 있음을 보여준다. 청문회 공방은 향후 차세대 GPU 수출 허가 기준과 공급망 추적 규제 강화로 직결될 수 있어 글로벌 AI 데이터센터 구축 일정에도 영향을 미칠 변수로 꼽힌다.",
+      "author_profile": "@choi.openai",
+      "publish_date": "2026-12-04T01:30:37.000Z",
+      "tags": [
+        "엔비디아",
+        "젠슨황",
+        "반도체규제",
+        "미상원청문회"
+      ],
+      "url": "https://www.threads.com/@choi.openai/post/Dggh1Lgj925",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 45,
+        "reposts": 4,
+        "replies": 25,
+        "platform": "threads",
+        "account": "choi.openai"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_1b38b7380c",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 75,
+      "headline": "젠슨 황, '중국과 AI 기술 단절 시 글로벌 시장 40~60% 상실 위험' 경고",
+      "title_ko": "젠슨 황, '중국과 AI 기술 단절 시 글로벌 시장 40~60% 상실 위험' 경고",
+      "summary_ko": "• **디커플링 역효과 경고**: 젠슨 황 CEO는 중국과의 AI 기술 단절이 전 세계 시장의 40~60%를 중국 측에 내주는 결과로 이어질 수 있다고 주장했다.\n• **미국 표준 유지론**: 미국 기술 생태계를 글로벌 AI 인프라의 기반으로 남겨두는 것이 오히려 미국의 장기적 패권에 유리하다는 논리를 폈다.\n• **원격 접속 현실론**: 해외 칩을 클라우드 원격 접속으로 쓰는 것과 물리적 보유 사이에 AI 역량 차이가 크지 않아 단순 금수 조치의 한계도 지적했다.",
+      "body_ko": "미 상원 청문회에서 젠슨 황 엔비디아 CEO는 중국과의 전면적인 AI 기술 디커플링이 미국 산업에 오히려 불리하게 작용할 수 있다는 입장을 밝혔다. 그는 시장을 차단할 경우 세계 시장의 40%에서 60%를 중국 생태계에 넘기게 되며 한 번 내준 점유율은 되찾기 어렵다고 강조했다. 따라서 미국 기업의 기술과 소프트웨어 스택을 세계 AI 인프라의 공통 기반으로 유지하는 전략이 국가 이익에 부합한다고 주장했다. 또한 물리적 칩 반입을 막더라도 해외 데이터센터의 GPU에 원격으로 접속해 학습·추론을 돌리는 것과 역량 면에서 큰 차이가 없다는 현실적 한계도 짚었다. 하드웨어 봉쇄 중심 정책과 생태계 주도권 유지 사이에서 미국 내 AI 인프라 규제 방향을 둘러싼 논쟁이 더욱 치열해질 전망이다.",
+      "author_profile": "@choi.openai",
+      "publish_date": "2026-12-04T01:30:41.000Z",
+      "tags": [
+        "젠슨황",
+        "AI수출통제",
+        "디커플링",
+        "AI인프라"
+      ],
+      "url": "https://www.threads.com/@choi.openai/post/DggGZEynWwH",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 21,
+        "reposts": 0,
+        "replies": 1,
+        "platform": "threads",
+        "account": "choi.openai"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "geeknews_064e6b166f",
+      "category_id": "geeknews",
+      "category_name": "GeekNews",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 74,
+      "headline": "워싱턴주 레드먼드 경찰, AXON FUSUS 기반 24시간 AI 감시 플랫폼 비공개 도입 논란",
+      "title_ko": "워싱턴주 레드먼드 경찰, AXON FUSUS 기반 24시간 AI 감시 플랫폼 비공개 도입 논란",
+      "summary_ko": "• **비공개 AI 감시망**: 레드먼드 경찰이 교통 카메라 115대 이상을 AXON FUSUS 24시간 AI 감시 플랫폼에 연결하고도 공청회와 공개 페이지에서 누락했다.\n• **실시간 객체 필터링**: 고해상도 업그레이드 카메라로 자동 번호판 인식과 복장 색상·크기 조합 기반 특정 인물 실시간 탐지 경보 규칙 설정이 가능해졌다.\n• **거버넌스 정책 위반**: 자체 데이터 거버넌스 정책 341조가 요구하는 투명성 공개와 지역사회 안내 절차를 지키지 않아 프라이버시 논란이 커졌다.",
+      "body_ko": "미국 워싱턴주 레드먼드 경찰이 115대 이상의 도로 카메라를 AXON FUSUS 24시간 AI 감시 플랫폼에 연동하면서도 시민과 시의회에 이를 충분히 고지하지 않아 논란이 불거졌다. 2024년 말 영상 통합 소프트웨어 계약으로 시작된 사업은 2025년 177TB, 2026년 88TB 저장장치 증설과 FUSUS Core AI 구독 추가로 대규모 감시 인프라로 확장됐다. 업그레이드된 고해상도 교통 카메라는 자동 번호판 인식은 물론 사람·차량 유형과 옷 색상·크기 같은 시각 필터를 조합해 실시간 경보를 울릴 수 있다. 경찰 기술 업데이트 보고서는 새 감시 기능을 추가하지 않는다고 적었지만 실제로는 실시간 정보센터 가동으로 이전엔 불가능했던 AI 탐지가 가능해졌다. 레드먼드 경찰의 자체 데이터 거버넌스 정책 341조는 기술 목적과 권리 보호장치를 지역사회에 알리도록 규정하고 있으나 공개 목록에는 드론과 바디캠만 실려 있었다. 공공 안전 영역에서 AI 영상 분석 도입 시 기능 확장 범위를 투명하게 검증할 거버넌스 통제의 중요성을 보여준다.",
+      "author_profile": "neo",
+      "publish_date": "2026-12-03T23:35:28.000Z",
+      "tags": [
+        "AI감시",
+        "프라이버시",
+        "데이터거버넌스",
+        "공공정책"
+      ],
+      "url": "https://news.hada.io/topic?id=38332",
+      "sources": [
+        "GeekNews"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    }
+  ]
+}
