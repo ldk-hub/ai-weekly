@@ -1,0 +1,199 @@
+{
+  "date": "2026-12-07",
+  "generatedAt": "2026-12-07T00:30:00.000Z",
+  "count": 8,
+  "items": [
+    {
+      "id": "x:2129637887700308179",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2129637887700308179",
+      "thumbnail": "",
+      "publishedAt": "2026-12-06T18:03:33.843000+00:00",
+      "metrics": {
+        "likes": 311,
+        "reposts": 30,
+        "replies": 50,
+        "views": 27232
+      },
+      "relevance": 94,
+      "title_ko": "AI 제품 성공의 필수 스택: 자체 평가(Eval) 직접 구축하기",
+      "summary_ko": "프론티어 모델을 개발하거나 이를 활용해 제품을 만들 때 모든 팀이 지능을 직접 측정하는 법을 익혀야 한다.\n비즈니스 목표에 맞춰 측정할 수 없는 것은 최적화할 수 없으며, 평가(Eval) 체계는 이제 AI 기술 스택의 핵심 구성 요소다.",
+      "tags": [
+        "Eval",
+        "AI평가",
+        "프롬프트엔지니어링",
+        "실무팁"
+      ],
+      "score": 78
+    },
+    {
+      "id": "x:2129619038321967368",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2129619038321967368",
+      "thumbnail": "https://pbs.twimg.com/media/HYt8flGa8AAaHvI?format=jpg&name=large",
+      "publishedAt": "2026-12-06T16:48:39.801000+00:00",
+      "metrics": {
+        "likes": 46,
+        "reposts": 9,
+        "replies": 48,
+        "views": 9247
+      },
+      "relevance": 90,
+      "title_ko": "앤트로픽·오픈AI 사전학습 손실 곡선 공개와 내부 모델 격차",
+      "summary_ko": "오픈AI에 이어 앤트로픽 최고과학책임자 재러드 캐플런도 내부 사전학습 손실 추이를 공개하며, 현행 상용 모델보다 훨씬 낮은 손실 구간의 차세대 모델이 이미 존재함을 보여줬다.\n이와 함께 손실 곡선이 프론티어 발전 속도를 가늠하는 지표로서 지닌 장점과 한계도 짚었다.",
+      "tags": [
+        "앤트로픽",
+        "오픈AI",
+        "사전학습",
+        "프론티어모델"
+      ],
+      "score": 72
+    },
+    {
+      "id": "threads:DgoGAyKD_0M",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgoGAyKD_0M",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/948554834_18000067536112832_6437534836492959515_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NjUxMDcwNzMyNzM2ODQ2MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjEzLnNkci5yZWd1bGFyX3Bob3RvLkMzLl8wIn0%3D&_nc_ohc=Mx7ooNM7ACkQ7kNvwGWM4a0&_nc_oc=Adq-KYfpFvDGXVn0UsjTVsvtFxp_krmo_aZ2mKjFghxrFjpxiUWMKv5iHqaDfgOmrac&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=9bid8mxAYjXkc182U0CNmg&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQU-nzZY5dsKmHW-_e5oGYXwdzsQJ-08m8q2DkybiG9Lvw&oe=6B1BD5A8",
+      "publishedAt": "2026-12-07T00:01:28.000Z",
+      "metrics": {
+        "likes": 98,
+        "reposts": 19,
+        "replies": 13,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "사티아 나델라 '지능의 두 프런티어': 생태계 확산이 핵심",
+      "summary_ko": "사티아 나델라가 모델 구축 프런티어와 지능을 활용해 가치를 만드는 확산 프런티어를 구분하며 소수 모델 독점론에 반론을 제기했다.\n다리오 아모데이의 데이터센터 속 천재들 비유에 화답해, 결국 혜택이 널리 퍼지는 경제를 구축해야 지속 가능한 경쟁력이 생긴다고 강조했다.",
+      "tags": [
+        "사티아나델라",
+        "AI전략",
+        "생태계",
+        "프런티어"
+      ],
+      "score": 72
+    },
+    {
+      "id": "threads:DgoGBlkj4dW",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgoGBlkj4dW",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/945400975_18000067587112832_7805909328071484739_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NjUxMDc2MjUzMjc2NzU3NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjEzLnNkci5yZWd1bGFyX3Bob3RvLkMzLl8wIn0%3D&_nc_ohc=QPt_4RBUQ7AQ7kNvwHSz2wO&_nc_oc=AdqDTGDVBdHEKWZ0VVcuyI2PSqu6ohziW6RA15P6mqT0zVMOPhJ_l5PWl1I-3dEm548&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=9bid8mxAYjXkc182U0CNmg&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQUeDpJ5Y0UAHpZbQyaVo1zp9fX1xg53Knu9o_-7ydq8ww&oe=6B1BE6D2",
+      "publishedAt": "2026-12-07T00:01:34.000Z",
+      "metrics": {
+        "likes": 4,
+        "reposts": 1,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "암호 취약점 공동 성명과 프런티어 다중 안전 지표 논쟁",
+      "summary_ko": "오픈AI·앤트로픽이 미공개 모델에서 인터넷 암호의 수학적 약점을 발견한 공동 성명 직후, 재러드 캐플런이 종합 능력(ECI)·감시 회피·AI 연구 가속 배수를 묶은 다중 지표를 제안했다.\n특히 앤트로픽은 새 모델의 차세대 연구 투입을 14일간 늦추는 대기 기간을 도입하며 자사가 가장 먼저 걸릴 수 있는 자기개선 속도(METR 측정 1.9배) 잣대를 꺼내 들었다.",
+      "tags": [
+        "AI안전",
+        "앤트로픽",
+        "METR",
+        "재러드캐플런"
+      ],
+      "score": 63
+    },
+    {
+      "id": "x:2129576868051603655",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2129576868051603655",
+      "thumbnail": "https://pbs.twimg.com/media/HY3G3ilbUAEeO6C?format=jpg&name=large",
+      "publishedAt": "2026-12-06T14:01:05.625000+00:00",
+      "metrics": {
+        "likes": 14,
+        "reposts": 2,
+        "replies": 10,
+        "views": 770
+      },
+      "relevance": 84,
+      "title_ko": "월 200달러 AI를 연 100만 달러 가치로 쓰는 위임법",
+      "summary_ko": "같은 월 200달러 최상위 AI 플랜을 구독해도 검색창처럼 단발 질문만 던지면 효용이 제한적이지만, 완결된 업무를 넘기면 엔지니어 4~5명 이상의 생산성을 낼 수 있다.\n유명 개발자들과 DHH 사례를 통해 AI 활용 성패는 모델 선택보다 위임하는 작업 단위의 설계에 달려 있음을 짚었다.",
+      "tags": [
+        "AI생산성",
+        "에이전트위임",
+        "워크플로우",
+        "개발자팁"
+      ],
+      "score": 63
+    },
+    {
+      "id": "x:2129440088258118035",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2129440088258118035",
+      "thumbnail": "",
+      "publishedAt": "2026-12-06T04:57:34.781000+00:00",
+      "metrics": {
+        "likes": 171,
+        "reposts": 19,
+        "replies": 39,
+        "views": 22128
+      },
+      "relevance": 72,
+      "title_ko": "Grok Imagine 영상 생성 품질 급상승과 프롬프트 공유",
+      "summary_ko": "xAI의 Grok Imagine 비디오 생성 기능이 눈에 띄게 고도화된 데모 영상이 X에서 2만 2천 회 이상 조회되며 화제를 모았다.\n작성자는 해당 연출을 재현할 수 있는 테스트 프롬프트를 함께 공유하며 최신 생성 영상 모델의 체감 발전을 소개했다.",
+      "tags": [
+        "Grok",
+        "영상생성AI",
+        "프롬프트",
+        "xAI"
+      ],
+      "score": 63
+    },
+    {
+      "id": "threads:DgoGAB4D62b",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgoGAB4D62b",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/944947876_18000067560112832_2760321983965938118_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NjUxMDY1NTQ4NTc1MDY4Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjEzLnNkci5yZWd1bGFyX3Bob3RvLkMzLl8wIn0%3D&_nc_ohc=kMpi475kiEQQ7kNvwH1X8Uo&_nc_oc=Adp9BjsU7ctKGyRzmQjDgTTteTKtFSogIOxhqLP27XMOao4--0relUpcGxsgfSGzm18&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=9bid8mxAYjXkc182U0CNmg&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQXGZ3Hcu2oQ94X_cFO7bf5OmlHaRJdOqEji2oygmkeWrA&oe=6B1BC74B",
+      "publishedAt": "2026-12-07T00:01:22.000Z",
+      "metrics": {
+        "likes": 18,
+        "reposts": 1,
+        "replies": 12,
+        "views": 0
+      },
+      "relevance": 80,
+      "title_ko": "기업 AI 경쟁의 승부처: 최고 모델보다 경제적 가치 창출",
+      "summary_ko": "사티아 나델라가 제시한 핵심 메시지는 가장 똑똑한 모델을 보유한 곳이 아니라 AI로 가장 큰 경제적 가치를 창출하는 기업이 승리한다는 점이다.\n실제 기업 도입 사례를 바탕으로 조직이 AI 경쟁력을 어떻게 설계해야 하는지 정리한 해설 스레드의 핵심 요약이다.",
+      "tags": [
+        "기업AI",
+        "사티아나델라",
+        "AI도입",
+        "경쟁전략"
+      ],
+      "score": 61
+    },
+    {
+      "id": "x:2129682317488890076",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2129682317488890076",
+      "thumbnail": "https://pbs.twimg.com/media/HY4mx-qbcAA5-sD?format=jpg&name=large",
+      "publishedAt": "2026-12-06T21:00:06.730000+00:00",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 4,
+        "views": 353
+      },
+      "relevance": 76,
+      "title_ko": "ChatGPT 차대번호(VIN) 조회 팩트체크와 실전 중고차 팁",
+      "summary_ko": "ChatGPT에 차대번호(VIN)를 넣으면 주행 경로를 모두 조회해 준다는 바이럴 주장은 사실이 아니며 모델은 차량 이동 이력에 접근할 수 없다.\n대신 VIN 기반 모델·연식·리콜 및 고질병 체크리스트 분석에 활용하면 중고차 구매 시 수천 달러의 손실을 막는 데 실질적 도움이 된다.",
+      "tags": [
+        "ChatGPT",
+        "팩트체크",
+        "프롬프트팁",
+        "실생활AI"
+      ],
+      "score": 54
+    }
+  ]
+}

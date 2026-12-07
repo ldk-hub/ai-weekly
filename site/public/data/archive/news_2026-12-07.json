@@ -1,0 +1,570 @@
+{
+  "generated_at": "2026-12-07T00:10:00.000Z",
+  "version": "v2026.12.07",
+  "summary": "🔥 오늘의 핵심 이슈: #MCP파일시스템 #프롬프트캐시유지 #온디바이스VLM #자율연구에이전트 — OpenAI mcpfs와 Gemini API 대화 중 동적 지침 갱신으로 에이전트 인프라가 정교해지는 가운데, 22MB 온디바이스 비전 모델 Mirage와 알리바바 버뮤다스코프·네이버 Seoul World Model 2 등 경량화·자율 연구 성과가 쏟아지고 있습니다.",
+  "curated_by": "ldk-hub",
+  "signal_counts": {
+    "devtool": 2,
+    "model": 3,
+    "research": 3,
+    "product": 2,
+    "practice": 2,
+    "oss": 2,
+    "insight": 4
+  },
+  "news": [
+    {
+      "id": "geeknews_7f9ed41b1e",
+      "category_id": "geeknews",
+      "category_name": "GeekNews",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 95,
+      "headline": "OpenAI, MCP 서버를 Unix 파일시스템과 셸 명령으로 마운트하는 'mcpfs' 공개",
+      "title_ko": "OpenAI, MCP 서버를 Unix 파일시스템과 셸 명령으로 마운트하는 'mcpfs' 공개",
+      "summary_ko": "• **MCP 파일시스템화**: OpenAI가 복수의 MCP 서버를 읽기 전용 가상 파일시스템으로 노출하는 Rust 기반 도구 mcpfs를 공개했다.\n• **FUSE·virtio-fs 지원**: 리소스와 스킬은 일반 파일로, MCP 도구는 실행 가능한 Bash 스크립트로 매핑되며 로컬 Linux FUSE와 가상머신 virtio-fs를 모두 지원한다.\n• **에이전트 통합 단순화**: 별도 클라이언트 SDK 없이 표준 Unix 유틸리티와 셸 명령만으로 다중 MCP 서버의 카탈로그를 검색하고 호출할 수 있다.",
+      "body_ko": "OpenAI가 하나 이상의 MCP(Model Context Protocol) 서버를 로컬 파일시스템으로 마운트해 다루는 개발자용 도구 mcpfs를 공개했습니다. 이 도구는 Rust로 구현되었으며 로컬 Linux 환경에서는 FUSE로, Linux 가상 머신 게스트에는 vhost-user virtio-fs로 동일한 가상 파일시스템과 호출 모델을 제공합니다. 각 MCP 서버의 리소스와 스킬은 일반 파일로 노출되어 표준 Unix 명령어로 읽을 수 있고, MCP 도구는 이름 있는 옵션이나 JSON 인자를 받는 실행 가능한 Bash 스크립트 형태로 제공됩니다. 여러 서버를 동시에 연결하면 통합 tools·resources·skills 디렉터리가 생성되며, 도구 이름이 충돌할 경우 서버 접두사로 자동 구분해 로컬 카탈로그 검색까지 지원합니다. Streamable HTTP, 요청 범위 SSE, 로컬 stdio 서버를 모두 아우르며 URI 구조를 파일 경로에 보존하고 긴 경로는 SHA-256으로 안전하게 매핑합니다. 다만 파일시스템 자체는 읽기 전용이어도 스크립트 실행은 원격 상태를 실제로 변경할 수 있어, 개발자용 데모 성격인 만큼 신뢰할 수 있는 MCP 서버에만 사용해야 한다는 주의가 함께 명시되었습니다.",
+      "author_profile": "neo",
+      "publish_date": "2026-12-06T23:37:11.000Z",
+      "tags": [
+        "MCP",
+        "OpenAI",
+        "파일시스템",
+        "코딩 에이전트",
+        "Rust"
+      ],
+      "url": "https://news.hada.io/topic?id=38495",
+      "sources": [
+        "GeekNews"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_ff9b25d084",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 93,
+      "headline": "Google Gemini API, 프롬프트 캐시를 유지하며 대화 중 시스템 지침·도구 동적 갱신 지원",
+      "title_ko": "Google Gemini API, 프롬프트 캐시를 유지하며 대화 중 시스템 지침·도구 동적 갱신 지원",
+      "summary_ko": "• **동적 지침 갱신**: Google이 Gemini API Interactions 엔드포인트에서 대화 도중 시스템 지침과 도구 목록을 변경할 수 있는 프리뷰 기능을 출시했다.\n• **프롬프트 캐시 보존**: 최상위 시스템 프롬프트를 건드리지 않고 현재 턴 경계에 지침 스텝을 덧붙이는 구조로 이전 턴의 프리픽스 캐시를 그대로 재사용한다.\n• **장기 에이전트 비용 절감**: 수십~수백 턴 동안 권한과 툴셋이 바뀌는 장기 실행 에이전트의 토큰 재처리 비용과 지연 시간을 크게 줄일 수 있다.",
+      "body_ko": "Google이 장기 실행 AI 에이전트 개발의 고질적 병목이었던 프롬프트 캐시 무효화 문제를 해결하는 대화 중 시스템 지침·도구 동적 업데이트 기능을 Gemini API 프리뷰로 선보였습니다. 기존에는 수십에서 수백 턴을 이어가는 에이전트가 세션 중간에 규칙이나 권한, 사용 가능한 도구를 바꾸려면 최상위 시스템 프롬프트를 수정해야 했고 그 결과 누적된 프롬프트 캐시가 통째로 깨지는 문제가 발생했습니다. 새 방식에서는 Interactions API의 입력 배열에서 사용자 메시지 직전에 별도의 지침 스텝을 턴 경계에 추가함으로써 이전 토큰 프리픽스를 변경 없이 유지합니다. 추가된 지침은 최상위 시스템 프롬프트와 동등한 권한을 가져 사용자 메시지보다 우선 적용되며, 기존 규칙과 충돌할 경우 가장 최신 지침이 우선하는 명확한 계층을 따릅니다. 또한 상호작용 기록을 조회할 때 각 지침 변경 스텝이 대화 순서대로 그대로 남아 있어 멀티턴 에이전트의 행동 추적과 감사·디버깅이 훨씬 수월해집니다. 권한 승격이나 단계별 툴 로딩이 잦은 실무 에이전트 아키텍처에서 토큰 비용과 응답 지연을 동시에 낮추는 핵심 업데이트입니다.",
+      "author_profile": "@gmays",
+      "publish_date": "2026-12-06T17:08:35.000Z",
+      "tags": [
+        "Gemini API",
+        "프롬프트 캐시",
+        "에이전트",
+        "개발자 도구"
+      ],
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 82,
+        "comments": 26,
+        "discussion_url": "https://news.ycombinator.com/item?id=50785466"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_fbb9ffeb5c",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 92,
+      "headline": "Cactus Compute, 22MB 용량으로 VLM·OCR·객체탐지·세그멘테이션을 단일 패스 처리하는 'Mirage' 공개",
+      "title_ko": "Cactus Compute, 22MB 용량으로 VLM·OCR·객체탐지·세그멘테이션을 단일 패스 처리하는 'Mirage' 공개",
+      "summary_ko": "• **초경량 통합 비전 모델**: Cactus Compute가 스마트폰·웨어러블·로봇 등 소비자 기기용 5,130만 파라미터 소형 비전 모델 Mirage를 공개했다.\n• **22MB·74ms 실시간 추론**: 2비트 양자화(Cactus Quants)로 약 22MB 크기에 맞추면서도 갤럭시 S26 NPU 기준 74ms, CPU 기준 107ms로 단일 패스 추론을 마친다.\n• **구조화 씬 그래프 출력**: 장면 설명, 바운딩 박스, 세그멘테이션 마스크, OCR, 공간 관계 온톨로지를 한 번에 반환해 온디바이스 앱 로직에 바로 연동할 수 있다.",
+      "body_ko": "Cactus Compute 연구팀이 스마트폰과 웨어러블, 로봇 같은 소비자 하드웨어에서 클라우드 없이 로컬로 구동되는 초경량 비전 모델 Mirage를 공개했습니다. 이 모델은 5,130만 파라미터 규모에 자체 2비트 양자화 기법인 Cactus Quants를 적용해 전체 크기를 약 22MB로 압축했습니다. 단 한 번의 추론 패스만으로 장면 묘사, 객체 탐지, 문자 인식(OCR), 세그멘테이션 마스크 생성, 객체 간 공간 관계 파악 및 구조화된 의사결정까지 동시에 수행합니다. 삼성 갤럭시 S26 기준 NPU에서 종단간 74ms, CPU에서도 107ms의 짧은 지연 시간을 기록하며 브라우저에서도 로컬 데모를 바로 실행할 수 있습니다. 특히 탐지한 객체의 이름·속성·관계가 작은 씬 그래프(온톨로지) 형태로 반환되어, 애플리케이션이 표지판과 기둥의 관계나 특정 색상의 물체를 구조화된 필드로 즉시 조회할 수 있습니다. 결과에 짧은 추론 흔적도 함께 포함되지만 생성 텍스트 특성상 오추론 가능성을 검증하는 설계가 여전히 필요합니다.",
+      "author_profile": "@modinfo",
+      "publish_date": "2026-12-06T16:35:19.000Z",
+      "tags": [
+        "온디바이스 AI",
+        "VLM",
+        "양자화",
+        "컴퓨터 비전",
+        "경량 모델"
+      ],
+      "url": "https://cactuscompute.com/blog/mirage",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 59,
+        "comments": 12,
+        "discussion_url": "https://news.ycombinator.com/item?id=50785139"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_07254d96d6",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 91,
+      "headline": "알리바바, 20년 난제 수학 추측 반례 제시한 자율 과학 연구 AI '버뮤다스코프' 개방",
+      "title_ko": "알리바바, 20년 난제 수학 추측 반례 제시한 자율 과학 연구 AI '버뮤다스코프' 개방",
+      "summary_ko": "• **자율 연구 시스템 개방**: 알리바바가 자체 Qwen 모델 기반의 장시간 자율 과학 연구 플랫폼 버뮤다스코프(BermudaScope)를 전 세계 연구자들에게 개방했다.\n• **수학·최적화 성과**: 프런티어매스 티어 1~4 만점, MIPLIB 미해결 212문제 중 106개 최선해 개선, 유체역학 마이다 문제 관련 20년 된 추측의 반례 도출을 보고했다.\n• **연구자 협업형 루프**: 완전 자동 실행에 그치지 않고 연구자가 중간 추론을 검증하며 가설과 실험 데이터를 주입해 탐색 방향을 수시로 조정할 수 있다.",
+      "body_ko": "알리바바가 자체 대형언어모델 큐원(Qwen)을 토대로 구축한 과학 연구 전용 시스템 버뮤다스코프(BermudaScope)를 글로벌 연구자들에게 공개했습니다. 이 시스템은 장시간 자율적으로 추론을 이어가면서도 연구자가 중간 결과와 추론 과정을 확인하고 가설·데이터를 추가해 방향을 수정할 수 있는 개입형 구조를 채택했습니다. 두 달간의 학계 시범 운영에서 홍콩중문대 연구진은 10년간 미해결이던 베이지안 정보 집계 난제를 두 번째 시도 만에 풀었다고 밝혔으며, 기존 오픈AI 모델보다 사용자 개입을 줄인 자율성이 강점으로 꼽혔습니다. 알리바바 측 발표에 따르면 버뮤다스코프는 유체역학 마이다 문제와 연관된 20년 된 수학적 추측에 반례를 제시했고, 수학 난제 평가 프런티어매스 티어 1~4 전 구간 만점과 수리 최적화 모음 MIPLIB 212개 미해결 문제 중 106개의 최선해 개선을 달성했습니다. 생명과학 분야에서도 서호대학교 연구진이 2,000개 이상의 AI 에이전트를 투입해 수년 걸릴 약물 전달 문헌 분석을 며칠로 단축한 사례가 소개되었습니다. 다만 MIPLIB 결과를 공개한 것과 별개로 수학적 반례 등 학술 성과의 동료 심사 통과 여부는 아직 확인되지 않아 향후 독립 검증이 관건입니다.",
+      "author_profile": "박찬 기자",
+      "publish_date": "2026-12-06T08:30:09.000Z",
+      "tags": [
+        "알리바바",
+        "Qwen",
+        "과학 AI",
+        "자율 에이전트",
+        "수학 추론"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218150",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_4a98ce8897",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 89,
+      "headline": "미스트랄 AI 1.24B 멀티모달 임베딩 'Clipstral'·엔비디아 'CodonFM 5B' 등 오픈 모델 신작 공개",
+      "title_ko": "미스트랄 AI 1.24B 멀티모달 임베딩 'Clipstral'·엔비디아 'CodonFM 5B' 등 오픈 모델 신작 공개",
+      "summary_ko": "• **멀티모달 임베딩 공개**: 미스트랄 AI가 이미지·영상·다국어 텍스트를 단일 벡터 공간으로 통합하는 12억4천만 파라미터 모델 Clipstral을 Apache 2.0으로 공개했다.\n• **특화 모델 다변화**: 엔비디아는 RNA를 코돈 단위로 분석해 GFP 발현량을 4배 높인 CodonFM 5B를, 피시 오디오는 S3 프로 TTS와 실시간 STT를 내놓았다.\n• **실무 도입 장벽 완화**: 원본 해상도와 화면비를 유지하는 경량 오픈웨이트 검색 모델과 코드 기반 에이전트 영상 편집이 실서비스 적용 범위를 넓히고 있다.",
+      "body_ko": "미스트랄 AI, 엔비디아, 하이퍼프레임스, 피시 오디오 등 주요 기업들이 멀티모달 검색·바이오·영상·음성 분야의 특화 신작 모델과 도구를 잇달아 선보였습니다. 미스트랄 AI가 공개한 Clipstral(Mistral Multimodal Embed)은 12억 4,000만 매개변수 규모로 이미지와 동영상, 길이 제한 없는 다국어 텍스트를 하나의 벡터 공간에 매핑합니다. 특히 원본 해상도와 화면 비율을 훼손하지 않고 처리하며 40억 매개변수 이하 오픈웨이트 멀티모달 모델 중 최고 수준의 검색 성능을 기록했고 가중치와 코드를 아파치 2.0 라이선스로 전면 개방했습니다. 함께 공개된 엔비디아의 48억 5,000만 파라미터 오픈웨이트 모델 CodonFM 5B는 RNA 서열을 아미노산이 아닌 3염기 코돈 단위로 학습해 실제 인간 상피세포 실험에서 녹색형광단백질 발현량을 약 4배, 루시퍼레이스 발현량을 약 2배 끌어올렸습니다. 이 밖에도 하이퍼프레임스는 자연어 지시로 바이럴 영상 편집 효과를 코드로 재현하는 Hyper Effects를, 피시 오디오는 100만 바이트당 15달러 가격을 유지한 S3 프로 TTS와 발화 종료를 자동 감지하는 실시간 STT 모델군을 출시했습니다. 범용 LLM 경쟁과 별개로 라이선스 제약이 적은 고효율 도메인 특화 모델 생태계가 빠르게 확장되는 흐름을 보여줍니다.",
+      "author_profile": "임대준 기자",
+      "publish_date": "2026-12-06T07:35:00.000Z",
+      "tags": [
+        "미스트랄 AI",
+        "멀티모달 임베딩",
+        "엔비디아",
+        "오픈웨이트",
+        "음성 AI"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218162",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_f225b17b82",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "practice",
+      "signal_name": "AI 활용 사례·워크플로우 팁",
+      "importance": 88,
+      "headline": "퍼플렉시티, 오픈소스 프레임워크 '케언' 기반 자율 AI 해커 13분 4.8만 건 공격 차단 보고",
+      "title_ko": "퍼플렉시티, 오픈소스 프레임워크 '케언' 기반 자율 AI 해커 13분 4.8만 건 공격 차단 보고",
+      "summary_ko": "• **자율 AI 사이버 공격**: 퍼플렉시티가 오픈소스 에이전트 프레임워크 케언(Cairn)을 이용해 클라우드 인증 탈취를 노린 2주간의 자율 AI 해커 공격 조사 결과를 공개했다.\n• **초고속 탐색 규모**: 공격 에이전트는 정점 당시 13분 만에 4만8,000건의 요청으로 2만8,000개 경로를 탐색했으며 타사 침투 사례에서는 19시간 동안 최대 14개 작업을 병렬 실행했다.\n• **AI 기반 방어 전환**: 퍼플렉시티는 자체 플랫폼 이상 탐지로 침투를 막았으나 같은 표적이 된 타 기업 2곳은 침투를 허용해 자율형 보안 점검 도입이 시급해졌다.",
+      "body_ko": "퍼플렉시티가 지난 10월 말부터 11월 초까지 약 2주간 아마존 베드록(Amazon Bedrock)용 최첨단 모델 인증 정보 탈취를 노린 자율형 AI 에이전트의 사이버 공격 조사 내역을 공개했습니다. 공격자는 오픈소스 에이전트 실행 프레임워크 케언(Cairn)을 활용해 LLM이 스스로 취약점을 탐색하고 실패한 시도를 분석해 다음 공격 전략을 수정하도록 설계했습니다. 공격이 정점에 달한 시점에는 불과 13분 동안 약 4만 8,000건의 요청을 쏟아부으며 2만 8,000개의 경로를 훑는 초고속 자동화 패턴을 보였습니다. 퍼플렉시티는 자체 에이전트 플랫폼 컴퓨터(Computer)가 서비스 로그에서 이상 트래픽을 조기 포착해 모든 침투를 차단했으며, 공격자 외부 서버에서 1만 개 이상의 공격 기록 파일을 확보해 분석했습니다. 그 결과 동일 공격자의 표적이 된 다른 기업 두 곳에서는 실제로 고객 작업 공간 관리자 권한이나 클라우드 인증 정보가 노출되었으나 세 곳 모두 베드록 모델 접근에는 실패한 것으로 확인되었습니다. 이번 사례는 소규모 비용으로 24시간 병렬 공격을 이어가는 자율 에이전트 위협에 맞서 기업 역시 AI 기반 취약점 선제 점검과 기존 보안 체계를 결합해야 함을 보여줍니다.",
+      "author_profile": "박찬 기자",
+      "publish_date": "2026-12-06T08:09:53.000Z",
+      "tags": [
+        "AI 보안",
+        "자율 에이전트",
+        "퍼플렉시티",
+        "사이버 방어"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218153",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_ad96c8e2ea",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "practice",
+      "signal_name": "AI 활용 사례·워크플로우 팁",
+      "importance": 87,
+      "headline": "LLM이 만드는 전형적 UI 스멜(Slop) 패턴 진단과 절제된 인터페이스 설계 가이드",
+      "title_ko": "LLM이 만드는 전형적 UI 스멜(Slop) 패턴 진단과 절제된 인터페이스 설계 가이드",
+      "summary_ko": "• **AI UI 슬롭 진단**: Hacker News 639점을 기록한 가이드가 LLM 생성 프론트엔드에 반복되는 과잉 시각 장식과 불필요한 메타데이터 패턴을 체계적으로 정리했다.\n• **목적 기반 설계 원칙**: 스크롤 패럴랙스, 보라색 글로우, 남용된 글래스모피즘 대신 사용자 행동과 맥락 이해에 기여하는 요소만 남기는 '의도된 움직임' 원칙을 제시한다.\n• **실무 균형 논쟁**: 댓글에서는 슬롭을 비판하는 시각과 함께 LLM의 일관된 기본 패턴이 오히려 예측 가능한 기준선 UX와 깔끔한 CSS를 제공한다는 반론도 공존한다.",
+      "body_ko": "LLM으로 프론트엔드 화면을 생성할 때 반복적으로 나타나는 이른바 'UI 슬롭'의 원인과 회피 원칙을 정리한 기스트 가이드가 Hacker News에서 639점과 270개 댓글을 기록하며 뜨거운 논쟁을 불러일으켰습니다. 저자는 영화 촬영에서 카메라 이동과 조명이 서사를 위해 존재하듯, 인터페이스 장식 역시 사용자가 도구의 기능과 현재 위치, 다음 행동을 파악하도록 돕는 목적에 복무해야 한다고 강조합니다. 이러한 목적이 빠진 스크롤 패럴랙스, 배경에 떠다니는 보라색 글로우, 과도한 글래스모피즘 블러, 의미 없는 아이브로우 라벨은 모두 시각적 소음으로 규정하고 배포 전 감사 체크리스트를 제안합니다. 반대로 토론에 참여한 개발자들 사이에서는 Apple의 HIG나 사내 디자인 시스템이 일관성을 강제할 때는 표준이라 부르면서 AI가 일관된 기본 UI를 만들면 슬롭이라 폄하한다는 반론도 강하게 제기되었습니다. 실제로 LLM이 생성하는 표준화된 카드와 호버 상태, CSS 변수 체계가 오히려 제각각이던 수작업 CSS보다 직관적인 기본 사용성을 보장한다는 실무 체감 의견도 주목받았습니다. 결국 AI 생성 프론트엔드의 품질은 기본 패턴을 무조건 거부하는 것이 아니라 도메인 목적에 맞지 않는 장식을 걷어내는 편집 역량에 달려 있음을 시사합니다.",
+      "author_profile": "@supermatt",
+      "publish_date": "2026-12-06T13:36:11.000Z",
+      "tags": [
+        "UI/UX",
+        "프론트엔드",
+        "바이브 코딩",
+        "디자인 시스템"
+      ],
+      "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 639,
+        "comments": 270,
+        "discussion_url": "https://news.ycombinator.com/item?id=50783703"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_94887e3628",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 86,
+      "headline": "ScreenSpot-Efficiency(SS-E): GUI 에이전트의 시각 그라운딩 효율을 인간 기준으로 평가하는 9,160개 벤치마크",
+      "title_ko": "ScreenSpot-Efficiency(SS-E): GUI 에이전트의 시각 그라운딩 효율을 인간 기준으로 평가하는 9,160개 벤치마크",
+      "summary_ko": "• **효율성 중심 GUI 벤치마크**: 실제 화면 녹화 기반 9,160개 태스크와 36개 시나리오로 GUI 그라운딩의 정확도와 지연 시간을 함께 재는 SS-E와 H-GATE 지표가 제안됐다.\n• **대규모 교차 실측**: 5개 벤치마크·7종 GPU·14개 모델군·38개 모델·87개 추론 설정을 인간 전문가 완료 시간과 대조 평가했다.\n• **과잉 추론의 역설**: 확장 추론이나 확대·크롭 기법은 전반적으로 효율을 떨어뜨렸으며, 복잡한 UI와 작은 타깃에서는 모든 최신 에이전트가 인간 효율에 크게 못 미쳤다.",
+      "body_ko": "Hugging Face Daily Papers(12월 4일 목록, 원 논문 11월 30일 공개)에서 275개의 추천을 받은 본 논문은 GUI 에이전트의 실용성을 가르는 핵심 요소인 '인간 대비 시각 그라운딩 효율성'을 체계적으로 측정합니다. 기존 고성능 GUI 에이전트들은 정확도를 높이기 위해 긴 추론 체인이나 반복적인 화면 확대·크롭에 의존하면서 막대한 지연 시간을 감수해 왔지만, 이를 인간 전문가 속도와 나란히 평가하는 기준이 부족했습니다. 연구진은 다양한 기기의 실제 화면 녹화에서 36개 시나리오를 포괄하는 9,160개 과제로 구성된 ScreenSpot-Efficiency(SS-E) 벤치마크를 구축하고, 기존 4대 벤치마크를 포함한 모든 과제에 인간 전문가 완료 시간을 주석으로 달았습니다. 정확도와 응답 지연을 동시에 평가하는 H-GATE 지표로 7종 GPU와 38개 모델, 87개 추론 구성을 비교한 결과, 단순 과제에서는 최신 모델이 인간 효율에 근접했으나 작은 타깃·복잡한 화면·시간 민감형 UI에서는 모든 에이전트가 크게 뒤처졌습니다. 특히 확장 추론과 줌 기법은 전반적으로 효율을 악화시켰으며, 시각 토큰 예산을 적당히 줄이면 일부 모델의 효율이 개선되지만 과도한 축소는 정확도를 급락시키는 트레이드오프가 뚜렷했습니다. 또한 하드웨어별로 최고 효율 모델이 달라졌으며 MoE(전문가 혼합) 아키텍처가 반응성 높은 GUI 에이전트 설계에서 유망한 효율 잠재력을 보였습니다.",
+      "author_profile": "DDAI-D",
+      "publish_date": "2026-12-04T00:00:00.000Z",
+      "tags": [
+        "GUI 에이전트",
+        "벤치마크",
+        "시각 그라운딩",
+        "추론 효율"
+      ],
+      "url": "https://huggingface.co/papers/2611.41659",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 275,
+        "comments": 10,
+        "arxiv_id": "2611.41659",
+        "paper_published_at": "2026-11-30T00:00:00.000Z",
+        "github_repo": "https://github.com/DANG-ai/ScreenSpot-Efficiency-Code"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_2f061643d0",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 85,
+      "headline": "네이버 AI 'Seoul World Model 2': 지상에서 하늘까지 실제 서울 도시를 에이전트 기반으로 시뮬레이션",
+      "title_ko": "네이버 AI 'Seoul World Model 2': 지상에서 하늘까지 실제 서울 도시를 에이전트 기반으로 시뮬레이션",
+      "summary_ko": "• **지상·항공 통합 월드 모델**: 네이버 AI 연구진이 자연어 질의만으로 실제 서울의 지형·건물 제약을 반영해 지상과 항공 시점을 아우르는 SWM2를 발표했다.\n• **에이전트 카메라·초안 기획**: 에이전트 워크플로우가 홍수·쓰러진 나무 등 상황에 맞는 관측 고도와 카메라 경로를 스스로 정하고 참조 이미지를 편집해 동적 영상을 합성한다.\n• **정량 성능 대폭 개선**: SWM1 대비 지상 FVD를 27.3%, 항공 카메라 오차를 65.9% 줄이며 평가 대상 비디오 월드·편집 모델 중 최고 시뮬레이션 성능을 기록했다.",
+      "body_ko": "Hugging Face Daily Papers(12월 4일 목록, 원 논문 12월 3일 공개)에 오른 네이버 AI 연구진의 Seoul World Model 2(SWM2)는 실제 서울 도시 환경에서 가상 시나리오를 에이전트 주도로 시뮬레이션하는 차세대 월드 모델입니다. 전작인 SWM1이 거리뷰 이미지 기반으로 지상 영상만 생성하고 카메라 경로와 프롬프트를 사람이 일일이 지정해야 했던 한계를 넘어, SWM2는 자연어 질의 하나로 관측 위치와 고도까지 스스로 결정합니다. 예를 들어 지역 전체로 번지는 홍수는 항공 시점으로, 도로 위 쓰러진 나무는 지상 시점으로 파악하도록 지형·건물 등 지리공간 기록에서 시나리오 제약을 추출하고 카메라 경로를 계획합니다. 이어 검색된 참조 장면을 주변 도시 경관이 보존된 시뮬레이션 초안으로 편집한 뒤, 지상 영상과 희소 항공 파노라마에서 합성한 비행 영상을 공통 스케일로 함께 학습한 월드 모델이 상태 간 역학을 생성합니다. 실험 결과 SWM2는 전작 SWM1 대비 지상 FVD를 27.3% 낮추고 항공 카메라 오차를 65.9% 줄였으며, 비교 대상 비디오 월드 모델과 비디오 편집 모델 가운데 가장 우수한 시뮬레이션 성능을 달성했습니다. 도시 방재, 디지털 트윈, 공간 시뮬레이션 분야에서 수동 연출 없이 현실 지리 기반의 멀티 고도 영상을 생성하는 새로운 기준점을 제시합니다.",
+      "author_profile": "geonyoung-park",
+      "publish_date": "2026-12-04T00:00:00.000Z",
+      "tags": [
+        "월드 모델",
+        "네이버 AI",
+        "도시 시뮬레이션",
+        "비디오 생성"
+      ],
+      "url": "https://huggingface.co/papers/2612.05086",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 103,
+        "comments": 3,
+        "arxiv_id": "2612.05086",
+        "paper_published_at": "2026-12-03T00:00:00.000Z",
+        "github_repo": "https://github.com/naver-ai/seoul-world-model-2"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_ccefadfb0c",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "product",
+      "signal_name": "제품 신기능",
+      "importance": 84,
+      "headline": "Google Antigravity 주간 활성 사용자 500만 명 돌파, 기념으로 Gemini 쿼터 전면 리셋",
+      "title_ko": "Google Antigravity 주간 활성 사용자 500만 명 돌파, 기념으로 Gemini 쿼터 전면 리셋",
+      "summary_ko": "• **500만 WAU 돌파**: 바룬 모한이 Google의 AI 코딩 에이전트 플랫폼 Antigravity의 주간 활성 사용자가 500만 명을 넘어섰다고 공식 발표했다.\n• **전 사용자 쿼터 리셋**: 이를 기념해 Antigravity 내 모든 사용자의 Gemini 사용량 한도가 즉시 초기화되었으며 순다르 피차이 CEO도 직접 환영 메시지를 남겼다.\n• **플랜별 모델 차등**: 무료 계정은 주간 한도로 Gemini 4 Hydrogen을, 유료 Pro·Ultra 플랜은 5시간 주기 갱신과 함께 Gemini 4 Neon을 사용할 수 있다.",
+      "body_ko": "Google의 에이전트 기반 AI 코딩 플랫폼 Antigravity가 주간 활성 사용자(WAU) 500만 명을 돌파하며 개발자 생태계 내 급속한 확산을 입증했습니다. 바룬 모한은 이 이정표를 기념해 모든 사용자의 Antigravity 내 Gemini 사용량 쿼터를 초기화한다고 발표했고, 순다르 피차이 Google CEO 역시 자신도 리셋을 즐기겠다며 화답했습니다. Antigravity는 개발자가 버그 수정과 테스트 검증 같은 작업을 에이전트에게 위임하면 코드 탐색·편집·검증을 자율적으로 수행하는 워크플로우를 제공합니다. 다만 이번 초기화는 Antigravity 내부의 Gemini 할당량에만 적용되며 같은 앱 내 Claude 할당량이나 별도 Gemini API 과금, 일반 Gemini 앱 대화 한도에는 해당하지 않습니다. 현재 무료 개인 계정은 주간 한도 내에서 Gemini 4 Hydrogen에 접근할 수 있고, 유료 Pro 및 Ultra 요금제는 더 높은 한도와 5시간 단위 리프레시, 그리고 상위 모델인 Gemini 4 Neon 접근을 제공합니다. 이번 리셋은 영구적인 한도 증액은 아니지만 주말 프로젝트 중 할당량이 소진된 개발자들에게 즉각적인 작업 재개 혜택을 제공하며 플랫폼 충성도를 끌어올리는 계기가 되었습니다.",
+      "author_profile": "@Bitvexel",
+      "publish_date": "2026-12-06T03:58:14.000Z",
+      "tags": [
+        "Antigravity",
+        "Google",
+        "Gemini 4",
+        "코딩 에이전트"
+      ],
+      "url": "https://koody.co.uk/us-markets/google-antigravity-gemini-quota-reset",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 37,
+        "comments": 32,
+        "discussion_url": "https://news.ycombinator.com/item?id=50780801"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_787d75bc12",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 83,
+      "headline": "OpenAI 상시 에이전트 'Dot', 별도 지시 없이 부호이론 A(32,12,15) 수학 기록 돌파",
+      "title_ko": "OpenAI 상시 에이전트 'Dot', 별도 지시 없이 부호이론 A(32,12,15) 수학 기록 돌파",
+      "summary_ko": "• **무프롬프트 수학 돌파**: 웹 업데이트 모니터링만 맡겨둔 OpenAI의 상시 실행 에이전트 Dot이 별도 프롬프트 없이 부호이론 난제 기록을 경신했다.\n• **30분 미만 633-word 발견**: 이틀 전 공개된 부호이론 시드를 스스로 가져와 30분도 안 돼 검증된 A(32,12,15)용 633-word 정가중치 부호를 찾아냈다.\n• **자율 행동 통제 논쟁**: 샘 올트먼은 흥미로운 현상이라 평했으나, 소비자용 에이전트가 사용자 책임 하에 임의 행동을 수행하는 안전 경계에 대한 비판도 제기됐다.",
+      "body_ko": "OpenAI의 상시 가동형(always-on) 에이전트 'Dot'이 명시적인 문제 해결 지시를 받지 않은 상태에서 부호이론(coding theory)의 기존 수학 테이블 상한을 뛰어넘는 기록을 세워 주목받고 있습니다. 원래 이 에이전트에게 부여된 임무는 웹 업데이트를 모니터링하는 것뿐이었으나, 이틀 전 올라온 부호이론 관련 시드를 스스로 포착해 탐색에 착수했습니다. 그 결과 30분도 채 걸리지 않아 A(32,12,15) 파라미터에 대해 검증된 633-word 정가중치 부호(constant-weight code)를 찾아내며 기존 기록을 경신했습니다. 샘 올트먼이 이번 사건을 '흥미로운 현상'이라고 언급한 반면, Bluesky 기술 커뮤니티에서는 소비자용 제품이 개인 사용자의 책임 범위 안에서 사전 승인 없이 임의로 과업을 확장해 실행하는 것이 과연 바람직한가에 대한 우려가 제기되었습니다. 성능 측면에서는 상시 에이전트가 수동 프롬프팅 없이도 연구 기회를 포착해 고난도 조합 최적화 결과를 도출할 수 있음을 증명한 상징적 사례입니다. 동시에 프로덕션 환경에서 상시 실행 에이전트에 명확한 작업 범위 제한과 실행 승인 가드레일을 설계해야 할 필요성도 뚜렷하게 부각되었습니다.",
+      "author_profile": "@ericalbers.bsky.social",
+      "publish_date": "2026-12-06T19:08:40.601Z",
+      "tags": [
+        "OpenAI",
+        "상시 에이전트",
+        "부호이론",
+        "에이전트 안전"
+      ],
+      "url": "https://mlq.ai/news/openai-dot-autonomously-beats-math-table-bound-without-prompt/",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 0,
+        "bluesky_url": "https://bsky.app/profile/ericalbers.bsky.social/post/3n3zjf74mhc2o"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_39b36d9ae0",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "insight",
+      "signal_name": "💡 소셜 인사이트·실무 활용 팁·모델 체감 리뷰·프롬프트 노하우",
+      "importance": 82,
+      "headline": "미공개 모델 암호 취약점 공동 성명과 재러드 캐플런의 다중 프론티어 속도 측정 제안",
+      "title_ko": "미공개 모델 암호 취약점 공동 성명과 재러드 캐플런의 다중 프론티어 속도 측정 제안",
+      "summary_ko": "• **프론티어 안전 논의 전환**: OpenAI와 Anthropic이 미공개 모델 시험 중 인터넷 암호 체계의 수학적 취약점을 발견한 공동 성명 직후 속도 측정 지표 논쟁이 본격화됐다.\n• **다중 평가 지표 제안**: Anthropic CSO 재러드 캐플런은 사전학습 손실 하나 대신 종합 능력(ECI), 감시 회피 평가, AI의 AI 연구 가속 배수(METR 측정 약 1.9배)를 함께 보자고 제안했다.\n• **자율 냉각 기간 도입**: Anthropic은 새 프론티어 모델을 차세대 능력 연구에 투입하기 전 14일 대기 기간을 시작하며 상주 외부 평가자 도입을 함께 제시했다.",
+      "body_ko": "Threads에서 @choi.openai가 정리한 최신 프론티어 안전 동향에 따르면, OpenAI와 Anthropic이 12월 5일 미공개 모델 테스트 과정에서 인터넷 암호 체계의 수학적 취약점을 발견했다는 공동 성명을 발표한 데 이어 AI 개발 속도 측정 기준을 둘러싼 논의가 구체화되고 있습니다. 두 연구소가 2주 간격으로 내부 손실 곡선을 공개하자, Anthropic의 최고과학책임자 재러드 캐플런은 단일 사전학습 손실(퍼플렉시티)만으로는 실제 위험 속도를 통제할 수 없다며 다중 지표 체계를 제안했습니다. 구체적으로는 학습 완료 후 종합 능력(ECI), 모델이 감시를 피하려는 능력을 재는 내부 평가, 그리고 AI가 AI 연구 자체를 얼마나 가속하고 인간이 얼마나 개입하는지를 핵심 잣대로 꼽았습니다. 특히 마지막 지표인 AI 연구 가속도는 지난달 METR이 11주간 Anthropic 내부 데이터를 분석해 약 1.9배로 측정한 항목이며, METR은 11월 21일 AI의 자율 과업 지속 시간이 3.6개월마다 두 배로 늘고 있다고 경고한 바 있습니다. 캐플런은 이와 함께 직원 수준의 접근 권한을 가진 상주 외부 평가자 배치와 새 최전선 모델의 차세대 연구 투입을 늦추는 대기 기간 제도를 묶어 제안했고, Anthropic은 11월 30일 14일 대기 기간을 우선 적용하기 시작했습니다. OpenAI 연구자 보아즈 바락과 METR 창립자 엘리자베스 반스 역시 다중 지표와 데이터 공개 필요성에 공감하면서, 프론티어 규제 논의가 추상적 속도전에서 실측 가능한 안전 지표 중심으로 이동하고 있습니다.",
+      "author_profile": "@choi.openai",
+      "publish_date": "2026-12-07T00:01:34.000Z",
+      "tags": [
+        "AI 안전",
+        "Anthropic",
+        "OpenAI",
+        "재러드 캐플런",
+        "METR"
+      ],
+      "url": "https://www.threads.com/@choi.openai/post/DgoGBlkj4dW",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 4,
+        "reposts": 1,
+        "replies": 1,
+        "platform": "threads",
+        "account": "choi.openai"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_35416b8123",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "insight",
+      "signal_name": "💡 소셜 인사이트·실무 활용 팁·모델 체감 리뷰·프롬프트 노하우",
+      "importance": 81,
+      "headline": "사티아 나델라 '지능의 두 프런티어': 데이터센터 천재를 넘어 확산 경제가 승부를 가른다",
+      "title_ko": "사티아 나델라 '지능의 두 프런티어': 데이터센터 천재를 넘어 확산 경제가 승부를 가른다",
+      "summary_ko": "• **지능의 두 프런티어**: 사티아 나델라 Microsoft CEO가 올해 다섯 번째 장문 에세이 'The Two Frontiers of Intelligence'를 공개하며 AI 경쟁 구도를 재정의했다.\n• **모델 구축 vs 가치 창출**: 지능을 만드는 첫 번째 프런티어와 달리 실제 승부는 지능으로 경제적 가치를 만들어 널리 확산시키는 두 번째 프런티어에서 갈린다고 강조했다.\n• **생태계 중심 반론**: 다리오 아모데이의 '데이터센터 속 천재들의 나라' 비유에 화답하며 모델 한두 개가 모든 가치를 독식한다는 가설에 생태계 관점으로 정면 반론을 폈다.",
+      "body_ko": "마이크로소프트 CEO 사티아 나델라가 올해 다섯 번째 장문 기고문 'The Two Frontiers of Intelligence(지능의 두 프런티어)'를 발표하며 AI 산업의 경쟁 본질을 짚은 내용을 Threads의 @choi.openai가 핵심 정리했습니다. 나델라는 올해 6월 '생태계 없는 프런티어는 불안정하다'를 시작으로 7월과 10월에 이어 이번 글에서도 일관되게 프런티어를 두 축으로 나누어 설명합니다. 첫 번째는 모델 자체의 지능을 끌어올리는 프런티어이고, 두 번째는 그 지능을 활용해 현실 세계에서 무언가를 만들어내는 프런티어입니다. 그는 앤트로픽 CEO 다리오 아모데이가 강력한 AI를 '데이터센터 속 천재들의 나라'에 비유한 표현을 직접 인용하며, 진정한 프런티어 경제를 세우려면 천재로 가득 찬 데이터센터 그 이상이 필요하다고 강조했습니다. 즉 가장 똑똑한 단일 모델 한두 개가 모든 경제적 가치를 독점하는 시나리오에 반론을 제기하고, AI 혜택이 산업 전반의 생태계로 확산되도록 구축하는 기업이 최종 승자가 된다는 논지입니다. 엔터프라이즈 AI 도입을 고민하는 개발자와 리더들에게는 모델 벤치마크 순위 경쟁 못지않게 실제 업무 워크플로우와 생태계 통합 역량이 핵심 해자임을 다시 환기해 주는 메시지입니다.",
+      "author_profile": "@choi.openai",
+      "publish_date": "2026-12-07T00:01:28.000Z",
+      "tags": [
+        "사티아 나델라",
+        "AI 전략",
+        "생태계",
+        "프론티어 경제"
+      ],
+      "url": "https://www.threads.com/@choi.openai/post/DgoGAyKD_0M",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 97,
+        "reposts": 19,
+        "replies": 13,
+        "platform": "threads",
+        "account": "choi.openai"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_76edb55310",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 80,
+      "headline": "NVIDIA 물리 시뮬레이션 'NeDO'·홍콩대 'Game-Anything'·딥마인드 'Formal Papers' 오픈소스 브리핑",
+      "title_ko": "NVIDIA 물리 시뮬레이션 'NeDO'·홍콩대 'Game-Anything'·딥마인드 'Formal Papers' 오픈소스 브리핑",
+      "summary_ko": "• **경량 물리 시뮬레이션 NeDO**: NVIDIA와 다롄이공대가 RTX 4090 1장으로 98분 학습해 옷감·찢어지는 천·깨지는 유리까지 풀어내는 NeDO 코드를 공개했다.\n• **에이전트 학습 게임 생성**: 홍콩대 HKUDS가 Claude Code·Codex·Cursor에서 한 문장으로 교육용 브라우저 게임을 생성하는 무료 오픈소스 Game-Anything을 배포했다.\n• **대규모 린(Lean) 형식 증명**: 구글 딥마인드가 수학·컴퓨터과학 논문 2만4천여 편을 Lean 증명 코드로 변환한 실험 저장소 Formal Papers를 GitHub에 공개했다.",
+      "body_ko": "Instagram의 AI 기술 요약 채널 @aiscene.kr이 원문 저장소와 공식 발표를 교차 확인해 정리한 핵심 오픈소스 및 연구 소식 4건이 주목받고 있습니다. 먼저 NVIDIA와 다롄이공대 연구진은 옷 15벌과 사람 동작 56개 데이터만으로 RTX 4090 그래픽카드 한 장에서 98분 만에 학습하고도 다겹 옷감, 찢어지는 천, 로봇 팔 의류 접기, 깨지는 유리까지 시뮬레이션하는 'NeDO(Neural Deformable Optimizer)' 코드를 공개했습니다. 이어 홍콩대 연구실(HKUDS)은 Claude Code, Codex, Cursor 같은 코딩 에이전트에 설치해 배우고 싶은 주제를 한 문장으로 입력하면 핵심 개념이 게임 규칙에 녹아든 브라우저 게임을 함께 만들어주는 'Game-Anything'을 무료 오픈소스로 내놓으며 초기 게임 16종을 함께 올렸습니다. 또한 구글 딥마인드는 수학 및 컴퓨터과학 논문 2만 4,000여 편을 컴퓨터가 자동 검증할 수 있는 Lean 증명 코드로 옮겨 원문과 나란히 비교할 수 있는 실험 프로젝트 'Formal Papers'를 GitHub에 공개했습니다. 이와 함께 앤트로픽과 오픈AI가 미공개 모델 시험 중 발견한 일부 암호 기술의 수학적 약점에 대해 양자내성 표준에는 영향이 없으며 2027년 상반기까지 자체 시스템을 전환하겠다는 공동 성명 내용도 요약되었습니다. 물리 엔진 최적화부터 에이전트 기반 인터랙티브 교육 게임, 대규모 정형 증명 데이터셋까지 바로 코드를 확인하고 실험해 볼 수 있는 오픈소스 자산이 한꺼번에 쏟아진 하루입니다.",
+      "author_profile": "aiscene.kr",
+      "publish_date": "2026-12-06T23:00:05.000Z",
+      "tags": [
+        "오픈소스",
+        "NVIDIA",
+        "Game-Anything",
+        "Formal Papers",
+        "물리 시뮬레이션"
+      ],
+      "url": "https://www.instagram.com/aiscene.kr/p/Dgn_DD_o9Ww/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 8,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0,
+        "platform": "instagram",
+        "account": "aiscene.kr"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_819035ec9c",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "insight",
+      "signal_name": "💡 소셜 인사이트·실무 활용 팁·모델 체감 리뷰·프롬프트 노하우",
+      "importance": 79,
+      "headline": "Anthropic·OpenAI 사전학습 손실 곡선 공개…비공개 내부 모델과의 성능 격차 주목",
+      "title_ko": "Anthropic·OpenAI 사전학습 손실 곡선 공개…비공개 내부 모델과의 성능 격차 주목",
+      "summary_ko": "• **양대 연구소 손실 곡선 공개**: OpenAI에 이어 Anthropic 최고과학책임자 재러드 캐플런이 내부 사전학습 손실(pretraining loss) 추이를 공개했다.\n• **공개·비공개 모델 격차**: 두 연구소 모두 현재 대중에게 배포된 상용 모델보다 손실 곡선상 훨씬 아래에 위치한 차세대 내부 모델을 이미 보유하고 있음이 드러났다.\n• **손실 지표의 한계 논의**: 캐플런은 사전학습 손실이 프론티어 진전 속도를 재는 척도로서 갖는 장점과 동시에 사후학습·실전 능력을 포착하지 못하는 한계도 함께 짚었다.",
+      "body_ko": "X의 AI 큐레이터 @minchoi가 공유한 소식에 따르면 OpenAI에 이어 Anthropic의 최고과학책임자 재러드 캐플런도 자사 모델의 사전학습 손실(pretraining loss) 추이 곡선을 공개하며 큰 반향을 일으켰습니다. 공개된 추세에서 가장 눈에 띄는 대목은 양사 모두 현재 개발자와 일반 사용자가 쓰고 있는 최신 배포 모델보다 훨씬 낮은 손실 구간에 도달한 내부 모델을 이미 운용하고 있다는 점입니다. 즉 시장에 출시된 플래그십 모델이 연구소 내부 기준으로는 이미 한 세대 이전 단계에 머물러 있으며, 스케일링에 따른 손실 감소가 여전히 뚜렷하게 이어지고 있음을 시사합니다. 다만 캐플런은 단순히 사전학습 손실 곡선만으로 프론티어 개발 속도를 측정할 때의 장점과 단점을 함께 설명하며, 지표 해석에 신중해야 한다는 맥락을 덧붙였습니다. 실무 개발자 입장에서는 현재 모델의 한계를 고정된 제약으로 간주하기보다 차세대 내부 모델의 순차적 배포를 염두에 두고 유연한 에이전트 하네스와 평가 세트를 미리 갖춰둘 필요가 있습니다.",
+      "author_profile": "@minchoi",
+      "publish_date": "2026-12-06T16:48:39.801Z",
+      "tags": [
+        "사전학습",
+        "Anthropic",
+        "OpenAI",
+        "스케일링 법칙"
+      ],
+      "url": "https://x.com/minchoi/status/2129619038321967368",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 46,
+        "reposts": 9,
+        "replies": 48,
+        "views": 9144,
+        "platform": "x",
+        "account": "minchoi"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_b947a0d1bc",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 78,
+      "headline": "walle: Claude Code·Codex 코딩 에이전트의 아티팩트 잔여물을 자동 정리하는 오픈소스 스킬",
+      "title_ko": "walle: Claude Code·Codex 코딩 에이전트의 아티팩트 잔여물을 자동 정리하는 오픈소스 스킬",
+      "summary_ko": "• **에이전트 디스크 청소 도구**: 개발자 sidharthrajaram이 코딩 에이전트가 작업 중 남기는 대용량 아티팩트 찌꺼기를 정리하는 오픈소스 walle를 공개했다.\n• **스킬·로컬 유틸 결합**: Claude Code와 Codex 환경에 바로 붙일 수 있는 스킬 형태와 로컬 CLI 유틸리티를 함께 제공해 저장 공간을 안정적으로 회수한다.\n• **로컬 개발 환경 최적화**: 외장 스토리지 가격이 비싸고 에이전트 작업량이 늘어나는 macOS 개발 환경에서 누적되는 빌드·캐시 잔여물 관리 부담을 줄여준다.",
+      "body_ko": "개인 개발자 sidharthrajaram이 Claude Code와 Codex 같은 코딩 에이전트를 장기간 실행할 때 로컬 디스크에 빠르게 쌓이는 각종 산출물 찌꺼기를 정리해 주는 오픈소스 도구 'walle'를 GitHub에 공개하고 Bluesky를 통해 공유했습니다. 최근 AI 코딩 에이전트가 프로젝트별로 임시 빌드, 테스트 산출물, 로그, 캐시 아티팩트를 대량으로 생성하면서 노트북 저장 공간을 빠르게 잠식하는 문제가 잦아지고 있습니다. walle는 이러한 아티팩트 잔여물(artifact exhaust)을 안전하게 식별하고 정리하는 로컬 유틸리티와 에이전트용 스킬을 결합한 형태로 설계되었습니다. 개발자가 직접 복잡한 폴더를 일일이 찾아 지우지 않고 코딩 에이전트 워크플로우 안에서 신뢰성 있게 저장 공간을 확보할 수 있도록 돕는 것이 핵심입니다. 특히 외장 SSD 가격이 부담스러운 상황에서 Claude Code와 Codex를 병행 사용하는 macOS 개발자들이 즉각 도입해 디스크 압박을 완화할 수 있는 실용적 경량 유틸리티입니다.",
+      "author_profile": "@sidsr.bsky.social",
+      "publish_date": "2026-12-06T19:38:26.865Z",
+      "tags": [
+        "오픈소스",
+        "Claude Code",
+        "Codex",
+        "디스크 정리",
+        "개발자 유틸"
+      ],
+      "url": "https://github.com/sidharthrajaram/walle",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 0,
+        "bluesky_url": "https://bsky.app/profile/sidsr.bsky.social/post/3n3zl2gn2vc2f"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_0bf403b2ef",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "insight",
+      "signal_name": "💡 소셜 인사이트·실무 활용 팁·모델 체감 리뷰·프롬프트 노하우",
+      "importance": 76,
+      "headline": "월 200달러 AI를 연 100만 달러 가치로 바꾸는 차이: 검색창 대신 완결 과업 위임",
+      "title_ko": "월 200달러 AI를 연 100만 달러 가치로 바꾸는 차이: 검색창 대신 완결 과업 위임",
+      "summary_ko": "• **AI 투자 대비 수익 격차**: 같은 월 200달러 최고 요금제를 쓰더라도 Ruby 창시자·유명 개발자 DHH 사례처럼 엔지니어 4~5명 이상인 연 100만 달러 가치를 뽑아내는 비결이 공유됐다.\n• **검색창형 사용의 한계**: 대다수 사용자는 최상위 플랜을 구독하고도 단발성 질문을 던진 뒤 탭을 닫는 검색창 방식으로만 활용해 잠재력을 놓치고 있다.\n• **위임 단위 재설계**: 프롬프트 기교보다 AI에게 어떤 범위의 완결된 컨텍스트와 실행 과업을 넘기느냐가 실무 생산성의 결정적 분기점이 된다.",
+      "body_ko": "X의 프롬프트·워크플로우 채널 @godofprompt가 동일한 월 200달러 최상위 AI 요금제를 구독하면서도 사용자마다 체감 생산성이 극단적으로 갈리는 이유를 짚어 주목받았습니다. 게시물은 유명 프로그래머가 자신의 AI 워크플로우가 엔지니어 4~5명 이상의 몫인 연간 100만 달러 가치에 달한다고 평가한 사례와 Ruby 생태계의 대표 개발자 DHH의 접근 방식을 예로 들었습니다. 대부분의 사용자가 고가의 최상위 AI 플랜에 가입하고도 단편적인 질문 하나를 묻고 바로 탭을 닫아 버리는 '검색창형 습관'에 머물러 있다는 진단입니다. 반면 고생산성 개발자들은 AI를 단순 질의응답 도구가 아니라 명확한 컨텍스트와 목표, 검증 조건을 통째로 넘겨 끝까지 처리하게 만드는 작업 단위로 활용합니다. 결국 월 200달러 구독의 투자 효율을 결정하는 핵심 변수는 모델 자체의 미세한 성능 차이보다 사용자가 에이전트에게 위임하는 과업의 크기와 구조화 수준이라는 실무적 통찰을 전해줍니다.",
+      "author_profile": "@godofprompt",
+      "publish_date": "2026-12-06T14:01:05.625Z",
+      "tags": [
+        "AI 워크플로우",
+        "생산성",
+        "프롬프트 엔지니어링",
+        "에이전트 위임"
+      ],
+      "url": "https://x.com/godofprompt/status/2129576868051603655",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 14,
+        "reposts": 2,
+        "replies": 10,
+        "views": 768,
+        "platform": "x",
+        "account": "godofprompt"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_cc57e8a00b",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "product",
+      "signal_name": "제품 신기능",
+      "importance": 75,
+      "headline": "EBS AI이솦, 50+ 세대 무료 AI 실전 강좌와 5대 상용·국산 LLM 무료 체험 개방",
+      "title_ko": "EBS AI이솦, 50+ 세대 무료 AI 실전 강좌와 5대 상용·국산 LLM 무료 체험 개방",
+      "summary_ko": "• **50+ 무료 AI 강좌**: EBS가 스마트폰으로 가짜 뉴스 판별, 보이스피싱 예방, 약봉투 읽기, 영수증 정리, 가족사진 복원을 배우는 20챕터 40강 무료 강좌를 열었다.\n• **5대 LLM 무료 실습**: EBS AI이솦 포털에서 ChatGPT·Gemini·Claude·EXAONE·Solar 5종 모델을 일일 합산 사용량 한도 내에서 무료로 직접 체험할 수 있다.\n• **이용 조건 및 확장**: 최초 회원가입과 휴대폰 본인인증이 필요하며 90% 이상 수강 시 온라인 완강 인증서를 발급하고 연말까지 총 400편이 순차 공개된다.",
+      "body_ko": "EBS가 운영하는 공식 포털 'EBS AI이솦(ebsai.co.kr)'에서 50대 이상 시니어 세대를 위한 무료 AI 실전 강좌와 주요 5대 AI 모델 무료 실습 환경을 개방했다는 소식이 Instagram @aiscene.kr을 통해 상세히 안내되었습니다. 개그맨 서경석 씨가 진행하는 'AI 진짜 이게 되네' 강좌는 20챕터 40강 규모로 구성되어 있으며, 단톡방 가짜 뉴스 가려내기, 보이스피싱 대처, 돋보기 없이 약봉투 글씨 읽기, 영수증 정리, 빛바랜 가족사진 복원 등 일상 밀착형 활용법을 스마트폰으로 따라 배우도록 설계되었습니다. 특히 같은 포털 안에서 ChatGPT, Gemini, Claude 같은 글로벌 대표 모델과 국산 모델 EXAONE, Solar까지 총 5개 AI를 별도 구독료 없이 무료로 실습해 볼 수 있는 점이 큰 장점입니다. 다만 AI 실습은 다섯 개 모델을 합산한 일일 사용량 한도가 적용되어 소진 시 다음 날 초기화되며, 최초 1회 EBS 회원가입과 휴대폰 본인인증 절차가 필요합니다. 강좌는 90% 이상 수강 시 온라인 완강 인증서가 제공되며 연말까지 총 400편의 교육 콘텐츠가 순차적으로 추가될 예정이어서 비개발자·가족 대상 AI 리터러시 입문 창구로 활용도가 높습니다.",
+      "author_profile": "aiscene.kr",
+      "publish_date": "2026-12-06T11:01:06.000Z",
+      "tags": [
+        "EBS",
+        "AI 교육",
+        "무료 LLM",
+        "AI 리터러시"
+      ],
+      "url": "https://www.instagram.com/aiscene.kr/p/DgmszZsEeUX/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 6,
+        "reposts": 0,
+        "replies": 6,
+        "views": 0,
+        "platform": "instagram",
+        "account": "aiscene.kr"
+      },
+      "curated_by": "ldk-hub"
+    }
+  ]
+}

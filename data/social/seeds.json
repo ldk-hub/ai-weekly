@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-02T05:10:30.525Z",
-  "lastDiscoveryAt": "2026-12-02T05:10:30.525Z",
+  "updatedAt": "2026-12-07T00:15:44.073Z",
+  "lastDiscoveryAt": "2026-12-07T00:15:44.073Z",
   "core": {
     "x": [
       "rowancheung",
@@ -72,10 +72,10 @@
         "sampleCount": 4
       },
       {
-        "handle": "therundownai",
-        "verifiedAt": "2026-11-26T02:58:16.329Z",
+        "handle": "openai",
+        "verifiedAt": "2026-12-07T00:15:44.073Z",
         "discoveredFrom": "corpus:2026-11-17.json, corpus:2026-11-18.json, corpus:2026-11-19.json",
-        "verifyScore": 84,
+        "verifyScore": 85,
         "aiRatio": 1,
         "sampleCount": 4
       }
@@ -121,7 +121,7 @@
     "claudedevs",
     "karpathy",
     "thinkymachines",
-    "therundownai"
+    "openai"
   ],
   "threads": [
     "prompt_what",

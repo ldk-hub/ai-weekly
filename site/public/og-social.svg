@@ -10,7 +10,7 @@
   <g transform="translate(910, 58)">
     <rect x="0" y="0" width="230" height="36" rx="18" fill="#162032" stroke="#243044" stroke-width="1"/>
     <circle cx="20" cy="18" r="4.5" fill="#3dd6b5"/>
-    <text x="124" y="23" font-size="13" font-weight="600" fill="#f8fafc" text-anchor="middle">2026-12-03 · 선별 20건</text>
+    <text x="124" y="23" font-size="13" font-weight="600" fill="#f8fafc" text-anchor="middle">2026-12-07 · 선별 8건</text>
   </g>
   <text x="60" y="186" font-size="44" font-weight="700" fill="#f8fafc" letter-spacing="-1.2">AI <tspan fill="#3dd6b5">인플루언서</tspan>의 오늘 <tspan fill="#f8e473">한 수</tspan></text>
   <text x="60" y="230" font-size="17" font-weight="500" fill="#94a3b8">매일 골라 정리하는 실전 프롬프트 · 워크플로우 · AI 활용 팁</text>
@@ -20,15 +20,15 @@
       <g clip-path="url(#socCardClip0)">
         <rect x="22" y="22" width="46" height="24" rx="6" fill="#0284c7"/>
         <text x="45" y="38" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">X</text>
-        <text x="78" y="38" font-size="13" font-weight="600" fill="#94a3b8">@claudedevs</text>
-        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">Amazon Bedrock, Claude</text>
-      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">Managed Agents 프리…</text>
-        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">Amazon Bedrock에서 Claude Managed</text>
-      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">Agents가 퍼블릭 프리뷰로 출시돼</text>
-      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">기존 AWS IAM 정책과 감사 로…</text>
+        <text x="78" y="38" font-size="13" font-weight="600" fill="#94a3b8">@omarsar0</text>
+        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">AI 제품 성공의 필수 스택:</text>
+      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">자체 평가(Eval) 직…</text>
+        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">프론티어 모델을 개발하거나 이를</text>
+      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">활용해 제품을 만들 때 모든 팀이</text>
+      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">지능을 직접 측정하는 법을 익혀…</text>
         <line x1="22" y1="244" x2="325" y2="244" stroke="#243044" stroke-width="1"/>
-        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 85</text>
-        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 1,935</text>
+        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 78</text>
+        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 311</text>
       </g>
     </g>
     <g transform="translate(427, 276)">
@@ -36,31 +36,31 @@
       <g clip-path="url(#socCardClip1)">
         <rect x="22" y="22" width="46" height="24" rx="6" fill="#0284c7"/>
         <text x="45" y="38" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">X</text>
-        <text x="78" y="38" font-size="13" font-weight="600" fill="#94a3b8">@anthropicai</text>
-        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">앤트로픽, 클로드 이용자</text>
-      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">2,000명 웰빙 추적 연구</text>
-        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">앤트로픽이 AI 사용과 인간 웰빙의</text>
-      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">관계를 파악하기 위해 클로드 이용자</text>
-      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">약 2,000명을 대상으로 유료 관…</text>
+        <text x="78" y="38" font-size="13" font-weight="600" fill="#94a3b8">@minchoi</text>
+        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">앤트로픽·오픈AI 사전학습</text>
+      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">손실 곡선 공개와 내…</text>
+        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">오픈AI에 이어 앤트로픽</text>
+      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">최고과학책임자 재러드 캐플런도</text>
+      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">내부 사전학습 손실 추이를 공개하며…</text>
         <line x1="22" y1="244" x2="325" y2="244" stroke="#243044" stroke-width="1"/>
-        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 79</text>
-        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 1,389</text>
+        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 72</text>
+        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 46</text>
       </g>
     </g>
     <g transform="translate(794, 276)">
       <rect x="0" y="0" width="347" height="292" rx="18" fill="#111827" stroke="#243044" stroke-width="1.5"/>
       <g clip-path="url(#socCardClip2)">
-        <rect x="22" y="22" width="103" height="24" rx="6" fill="#db2777"/>
-        <text x="73.5" y="38" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">Instagram</text>
-        <text x="135" y="38" font-size="13" font-weight="600" fill="#94a3b8">@ai_freaks.kr</text>
-        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">비전공 1인 개발자, AI</text>
-      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">코딩 게임 &apos;슬롯바운드…</text>
-        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">개발 경험이 없던 28세 1인 개발자가</text>
-      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">AI 코딩 계정 두 개를 번갈아 활용해</text>
-      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">스팀 게임 슬롯바운드를 제작해 출…</text>
+        <rect x="22" y="22" width="85" height="24" rx="6" fill="#6d28d9"/>
+        <text x="64.5" y="38" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">Threads</text>
+        <text x="117" y="38" font-size="13" font-weight="600" fill="#94a3b8">@choi.openai</text>
+        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">사티아 나델라 &apos;지능의 두</text>
+      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">프런티어&apos;: 생태계 확산…</text>
+        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">사티아 나델라가 모델 구축</text>
+      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">프런티어와 지능을 활용해 가치를</text>
+      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">만드는 확산 프런티어를 구분하…</text>
         <line x1="22" y1="244" x2="325" y2="244" stroke="#243044" stroke-width="1"/>
-        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 78</text>
-        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 861</text>
+        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 72</text>
+        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 98</text>
       </g>
     </g>
   <text x="60" y="602" font-size="12" font-weight="600" fill="#94a3b8">매일 자동 수집 · 한국어 요약 · AI Weekly Social Feed</text>

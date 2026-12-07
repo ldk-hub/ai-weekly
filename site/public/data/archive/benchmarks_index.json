@@ -1,6 +1,12 @@
 {
   "archives": [
     {
+      "file": "benchmarks_2026-12-07.json",
+      "updated_at": "2026-12-06T23:56:38.103Z",
+      "market_shares_count": 6,
+      "models_count": 19
+    },
+    {
       "file": "benchmarks_2026-12-02.json",
       "updated_at": "2026-12-02T04:52:18.725Z",
       "market_shares_count": 6,

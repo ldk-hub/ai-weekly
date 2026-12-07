@@ -1354,17 +1354,17 @@ module.exports = {
     use_case: "AI 에이전트에게 실제 Word 보고서, Excel 수식 시트, PowerPoint 발표 자료 생성·편집을 맡기거나 웹 앱에 AI 오피스 에디터를 임베드할 때",
     tags: ["mcp-server", "office-suite", "docx", "xlsx", "pptx"]
   },
-  "qianyiai/kurocat": {
+  "qianyiai/KuroCat": {
     category: "mcp",
-    title_ko: "kurocat — 내장 MCP 서버로 AI가 맞춤 고양이 캐릭터를 생성하는 데스크톱 타이핑 펫 앱",
-    catchphrase: "Tauri v2·Rust 기반 경량 데스크톱 타이핑 고양이 동반자이자 로컬 Stdio/HTTP 내장 MCP 서버",
-    summary_ko: "Windows·macOS·Linux·Android를 지원하는 Tauri v2 + Rust + HTML5 Canvas 2D 기반의 오픈소스 데스크톱 타이핑 고양이 동반자(Bongo Cat 대안)입니다. 6종의 손그림 고양이 스킨과 고래소녀 캐릭터, 65%/108키 기계식 키보드·마우스 실시간 반응, OBS 투명 브라우저 소스, 비밀번호 입력 자동 감지 눈 가리기 프라이버시 모드를 제공합니다. 특히 Node.js나 Python 없이 단파일에 내장된 Stdio·Streamable HTTP 이중 모드 MCP 서버를 통해 Claude Desktop·Cursor·Antigravity 등에서 자연어나 사진으로 나만의 고양이 펫을 생성하고 0.4초 만에 실시간 핫 리로드할 수 있습니다.",
+    title_ko: "KuroCat — 내장 MCP 서버로 AI가 맞춤 고양이 캐릭터를 생성하는 3D/2D 데스크톱 타이핑 펫 앱",
+    catchphrase: "Tauri v2·Rust 기반 경량 3D/2D 데스크톱 타이핑 검은 고양이 동반자이자 로컬 Stdio/HTTP 내장 MCP 서버",
+    summary_ko: "Windows·macOS·Linux·Android를 지원하는 Tauri v2 + Rust 기반의 오픈소스 3D/2D 투명 최상단 데스크톱 타이핑 고양이 동반자이자 AI 코딩 펫입니다. 손그림 및 3D 고양이 스킨, 65%/108키 기계식 키보드·마우스 실시간 반응, OBS 투명 브라우저 소스, 비밀번호 입력 자동 감지 눈 가리기 프라이버시 모드를 제공합니다. 특히 별도 런타임 없이 단파일에 내장된 Stdio·Streamable HTTP 이중 모드 MCP 서버를 통해 Claude Desktop·Cursor·Antigravity 등에서 사진 한 장이나 자연어로 나만의 반려묘 캐릭터를 생성하고 즉시 핫 리로드할 수 있습니다.",
     key_features: [
-      "별도 런타임 없는 Stdio·Streamable HTTP 내장 MCP 서버로 AI 기반 맞춤 캐릭터 실시간 생성 및 0.4초 핫 리로드",
+      "별도 런타임 없는 Stdio·Streamable HTTP 내장 MCP 서버로 AI 기반 맞춤 캐릭터 실시간 생성 및 핫 리로드",
       "Windows UI Automation 및 macOS SecureEventInput 연동 비밀번호 입력 자동 감지·눈 가리기 프라이버시 보호",
-      "65%/108키 기계식 키보드·마우스 좌우클릭 독립 반응과 OBS 투명 브라우저 소스 기본 내장"
+      "3D/2D 투명 최상단 렌더링, 65%/108키 기계식 키보드·마우스 독립 반응 및 OBS 투명 브라우저 소스 내장"
     ],
-    use_case: "코딩·방송 화면에 가벼운 데스크톱 타이핑 고양이 동반자를 띄우고 MCP로 AI에게 나만의 반려묘 캐릭터를 직접 커스터마이징시킬 때",
+    use_case: "코딩·방송 화면에 가벼운 3D/2D 데스크톱 타이핑 고양이 동반자를 띄우고 MCP로 AI에게 나만의 반려묘 캐릭터를 직접 커스터마이징시킬 때",
     tags: ["mcp-server", "desktop-pet", "tauri", "rust", "coding-companion"]
   },
   "nexu-io/opengame": {
@@ -1431,6 +1431,71 @@ module.exports = {
     ],
     use_case: "프론티어 모델로 성공한 고난도 코딩·웹 작업 워크플로우를 비용 효율적인 로컬 오픈 모델용 스킬로 이식할 때",
     tags: ["skill-distillation", "claude-code", "codex", "open-weight", "agent-skills"]
+  },
+  "microsoft/FreeHand": {
+    category: "harness",
+    title_ko: "FreeHand — 모델에 의사결정과 컨텍스트 제어권을 위임하는 Microsoft 미니멀 에이전트 하네스",
+    catchphrase: "약 200단어 런타임 명세와 단일 bash 도구만으로 5개 벤치마크 최고 점수·최저 비용·최고 속도를 기록한 AgentOpt 하네스",
+    summary_ko: "Microsoft의 AgentOpt 시리즈에서 공개한 프론티어 모델 전용 오픈소스 에이전트 하네스입니다. 복잡한 고정 워크플로우나 다수 툴 스키마 대신 약 200단어 분량의 런타임 설명, 단일 bash 도구, 그리고 모델 스스로 컨텍스트를 관리할 수 있는 제어권만 부여합니다. GPT-6-astra 및 Claude Opus 5.5 등 3개 모델군과 5개 벤치마크에서 Codex·Claude Code·Gemini CLI·OpenCode·Pi·DeepSeek Harness 대비 가장 높은 평균 점수(63.2%)와 최저 작업당 비용($3.23), 가장 빠른 처리 속도를 달성했습니다.",
+    key_features: [
+      "약 200단어 런타임 명세, 단일 bash 도구, 자율 컨텍스트 제어만으로 구성된 초경량 프론티어 에이전트 하네스",
+      "3개 모델군·5개 벤치마크에서 주요 상용·오픈소스 하네스 대비 최고 평균 점수 및 최저 비용·최단 실행 시간 검증",
+      "PyPI 패키지(freehand-ai), CLI, 웹 인터페이스, macOS/Linux 데스크톱 빌드 및 멀티 게이트웨이 지원"
+    ],
+    use_case: "프론티어 모델의 추론 능력을 과도한 하네스 제약 없이 최대치로 끌어내어 고난도 자율 코딩·연구 작업을 저비용으로 실행할 때",
+    tags: ["agent-harness", "microsoft", "agentopt", "bash-agent", "frontier-models"]
+  },
+  "clipy-recorder/clipy": {
+    category: "mcp",
+    title_ko: "Clipy — AI 코딩 에이전트에게 화면과 영상을 직접 보여주는 오픈소스 AI 네이티브 스크린 레코더",
+    catchphrase: "Claude Code·Codex·Cursor 에이전트가 버그 녹화 영상과 화면을 직접 시청하고 분석하도록 연결하는 오픈소스 도구",
+    summary_ko: "Claude Code, Codex, Cursor 같은 AI 코딩 에이전트에게 화면과 동영상을 직접 읽고 분석할 수 있는 '눈'을 달아주는 오픈소스 AI 네이티브 스크린 레코더입니다. 크롬 확장 프로그램이나 로컬 CLI(@clipy/cli)로 버그 재현 화면을 녹화해 링크나 AREC 포맷으로 전달하면, Claude Code 마켓플레이스 플러그인(watch@clipy)을 통해 에이전트가 영상을 해석하고 즉시 원인을 파악해 수정할 수 있습니다. 팀원 간 버그 리포트 공유와 에이전트 기반 UI 디버깅을 30초 만에 연결하는 실전 워크플로우를 제공합니다.",
+    key_features: [
+      "Claude Code(`/plugin install watch@clipy`)·Codex·Cursor에 영상 시청·화면 인지 기능을 즉시 부여하는 AI 네이티브 플러그인",
+      "브라우저 Chrome 확장 프로그램, 로컬 CLI(@clipy/cli), iOS/Android 앱 및 개방형 AREC 녹화 포맷 지원",
+      "버그 재현 영상 녹화 링크를 에이전트와 팀에 바로 공유해 시각적 UI 결함 분석과 코드 수정 자동화"
+    ],
+    use_case: "말로 설명하기 어려운 UI 버그나 애니메이션 깨짐을 화면 녹화로 캡처해 Claude Code·Cursor 에이전트에게 직접 보여주고 수정시킬 때",
+    tags: ["screen-recorder", "claude-code-plugin", "mcp", "visual-debugging", "arec"]
+  },
+  "openartifactsai/open-artifacts": {
+    category: "mcp",
+    title_ko: "Open Artifacts — 모든 코딩 에이전트가 편집·코멘트 가능한 라이브 아티팩트를 생성하는 로컬 워크스페이스",
+    catchphrase: "구 baoyu-design의 진화판으로 슬라이드·디자인·화이트보드·시트·대시보드·모션 9종을 로컬에서 편집하고 에이전트와 협업",
+    summary_ko: "기존 baoyu-design에서 발전한 오픈소스·에이전트 중립 로컬 아티팩트 플랫폼입니다. Claude Code, Codex, Cursor, Copilot 등 어떤 코딩 에이전트든 일반 파일 폴더만 작성하면 로컬 데몬이 이를 슬라이드, UI 디자인 캔버스, 디자인 시스템, 화이트보드, 스프레드시트, 데이터 대시보드, 문서, 모션 필름, 웹 페이지 등 9종의 인터랙티브 에디터로 열어줍니다. 사용자가 직접 텍스트를 고치고 스티커 메모나 핀 코멘트를 남긴 뒤 'Send to agent'를 누르면 해당 피드백이 원래 에이전트 세션으로 즉시 되돌아가 양방향 반복 편집이 가능합니다.",
+    key_features: [
+      "슬라이드·UI 디자인·디자인 시스템·화이트보드·시트·대시보드·문서·모션·웹페이지 9종 라이브 에디터 및 PDF/PPTX/XLSX/MP4 내보내기",
+      "단일 로컬 데몬, `/open-artifacts` 범용 스킬, MCP 도구 및 Node SDK(`@openartifactsai/harness-kit`)·stdio 브리지 제공",
+      "계정·업로드 없이 100% 로컬에서 구동되며 화면 코멘트를 원 세션으로 되보내는 'Send to agent' 양방향 협업 루프"
+    ],
+    use_case: "코딩 에이전트에게 단순 마크다운이나 코드가 아니라 직접 편집·피드백·내보내기가 가능한 슬라이드·디자인·대시보드 산출물을 만들게 할 때",
+    tags: ["artifacts", "mcp", "claude-code", "local-first", "collaborative-editor"]
+  },
+  "BigPizzaV3/ClaudeMom": {
+    category: "skill",
+    title_ko: "ClaudeMom — 공식 계정 없이 자체 API Key로 Claude Desktop 전체 기능을 해금하는 로컬 프록시 런처",
+    catchphrase: "원본 앱 변조 없이 로컬 인증 프록시로 Claude Desktop의 Chat·Code·Cowork·컴퓨터 제어·오프라인 음성을 API Key와 연결",
+    summary_ko: "Claude 공식 구독 계정 없이 사용자가 보유한 Anthropic Messages 또는 OpenAI Responses 호환 API Key와 커스텀 Base URL을 Claude Desktop의 '로그인 모드'로 연결해 주는 오픈소스 데스크톱 도구입니다. 원본 Claude Desktop 앱을 수정하지 않고 로컬 호환 프록시와 로컬 신뢰 인증서만으로 Chat·Code·Cowork 탭, 컴퓨터 제어, 백그라운드 모드, 로컬 오프라인 음성 입력(SenseVoice)을 모두 사용할 수 있게 합니다. cc-switch 공급자 원클릭 가져오기와 CLI 세션(`~/.claude`) 공유를 지원해 서드파티 API 환경에서도 공식 데스크톱 UX를 그대로 활용할 수 있습니다.",
+    key_features: [
+      "원본 Claude Desktop 앱 무변조·자동 업데이트 유지 상태에서 로컬 프록시로 로그인 모드 전 기능(Chat·Code·Cowork) 활성화",
+      "Anthropic Messages·OpenAI Responses 다중 업스트림 전환 및 cc-switch·Magpie 로컬 게이트웨이 원클릭 임포트",
+      "SenseVoice 기반 오프라인 로컬 음성 입력, macOS 백그라운드/컴퓨터 제어 옵션 및 `~/.claude` CLI 세션 공유 지원"
+    ],
+    use_case: "공식 구독 계정 대신 커스텀 API Key나 사내/로컬 게이트웨이를 사용하면서 Claude Desktop의 전체 네이티브 기능과 CLI 세션 연동을 쓰고 싶을 때",
+    tags: ["claude-desktop", "api-proxy", "claude-code", "cowork", "local-gateway"]
+  },
+  "erkamyaman/unslop-anything": {
+    category: "agent",
+    title_ko: "unslop-anything — AI가 만든 티 나는 UI 슬롭을 탐지하고 네이티브 품질로 자동 개선하는 코딩 에이전트 스킬",
+    catchphrase: "보라색 그라데이션·획일적 카드·빈 오류 상태 같은 AI 생성 UI 특유의 어색함을 진단해 브랜드 맞춤 화면으로 리팩토링",
+    summary_ko: "Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot에서 바로 실행(`npx unslop-anything`)하여 모바일 앱·웹 앱·웹사이트의 전형적인 AI 생성 티(슬롭)를 탐지하고 수정해 주는 오픈소스 디자인·UX 개선 스킬입니다. 보라색 그라데이션과 반짝이 아이콘뿐 아니라 흰 카드·회색 테두리·파란 포인트·가짜 KPI 행 같은 최신 모델의 획일적 기본 레이아웃, 누락된 오류 상태와 죽은 버튼까지 자동 진단해 실제 사용자 중심 화면으로 고칩니다. Material 3, iOS HIG, 모노크롬, 에디토리얼 스타일 프리셋을 지원하며 기존 브랜드 컬러는 유지한 채 네이티브 완성도를 끌어올립니다.",
+    key_features: [
+      "Claude Code·Codex·Cursor·Gemini CLI·Copilot 호환 `/unslop-anything` 단일 명령으로 UI 슬롭 자동 진단 및 코드 수정",
+      "획일적 AI 기본 카드 레이아웃·불필요한 배너·미처리 로딩/오류 상태·비네이티브 모바일 패턴 정밀 탐지",
+      "브랜드 컬러를 유지하면서 Material 3·iOS Native·Monochrome·Editorial 등 원하는 디자인 언어로 즉시 리스타일링"
+    ],
+    use_case: "바이브 코딩으로 만든 웹·모바일 앱이 'AI가 대충 만든 템플릿'처럼 보일 때 에이전트에게 실제 제품 수준의 UI/UX로 다듬게 하고 싶을 때",
+    tags: ["ui-polish", "agent-skills", "claude-code", "design-review", "frontend"]
   }
 };
 
