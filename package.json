@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test:unit": "node --test scripts/news/collect_news.test.js scripts/plugins/curate.test.js scripts/plugins/publish-floor.test.js scripts/plugins/scan-install-entry.test.js scripts/social/*.test.js scripts/stars/build-stars-ledger.test.js",
+    "test:unit": "node --test scripts/news/collect_news.test.js scripts/plugins/curate.test.js scripts/plugins/publish-floor.test.js scripts/plugins/scan-install-entry.test.js scripts/social/*.test.js scripts/stars/build-stars-ledger.test.js scripts/analytics/admin-analytics.test.mjs",
     "test:weeklyland": "node scripts/sanctuary/test_coaster_physics.mjs",
     "data:coasters": "python3 scripts/sanctuary/collect_coaster_presets.py",
     "preview": "vite preview",
@@ -18,7 +18,8 @@
     "data:benchmarks": "node scripts/benchmarks/fetch-openrouter.js && node scripts/benchmarks/curate-benchmarks.js",
     "data:plugins": "node scripts/plugins/collect.js && node scripts/plugins/scan-install-entry.js && node scripts/plugins/curate.js && node scripts/stars/collect-stars.js --sync-new",
     "data:publish": "node scripts/plugins/publish-curated.js",
-    "data:scan": "node scripts/plugins/scan-install-entry.js"
+    "data:scan": "node scripts/plugins/scan-install-entry.js",
+    "admin:fetch": "node scripts/analytics/fetch-ga4.mjs"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.2.2",

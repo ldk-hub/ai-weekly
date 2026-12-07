@@ -21,6 +21,9 @@ import { PavilionDashboard } from "./weeklyland/PavilionDashboard.js";
 import { CartoonSkyDecor, getPoolStats } from "./weeklyland/ToonMaterials.js";
 import { STAGE_LIST, STAGE_PALETTES, buildUnifiedParkWorld, getDominantZoneAt } from "./weeklyland/ParkThemeStages.js";
 import { OpenGameCraftEngine, MISSIONS } from "./weeklyland/OpenGameCraftEngine.js";
+import { initAnalytics } from "../shared/analytics.js";
+
+initAnalytics("sanctuary");
 
 const THEME_KEY = "aiw-theme";
 

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI위클리 — Private Admin Analytics</title>
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="theme-color" content="#f4f5f9" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#08090c" media="(prefers-color-scheme: dark)" />
+<script>try{const t=localStorage.getItem('aiw-theme')||'dark';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.removeAttribute('media');m.content=t==='dark'?'#08090c':'#f4f5f9';});}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="claude-code.svg?v=26" />
+<link rel="stylesheet" href="styles.css?v=30" />
+</head>
+<body class="page-admin">
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<div class="adm-shell">
+  <header class="adm-header" role="banner">
+    <div class="adm-brand-row">
+      <a href="./" class="adm-home-link" aria-label="AI위클리 홈으로 돌아가기">← AI위클리</a>
+      <div class="adm-title-group">
+        <span class="adm-lock-badge">PRIVATE · NOINDEX</span>
+        <h1 class="adm-title">관리자 트래픽 · 클릭 대시보드</h1>
+      </div>
+    </div>
+
+    <div class="adm-controls" role="toolbar" aria-label="대시보드 제어">
+      <div class="adm-range-group" role="group" aria-label="조회 기간">
+        <button type="button" class="adm-range-btn" data-days="7">7일</button>
+        <button type="button" class="adm-range-btn is-active" data-days="14">14일</button>
+        <button type="button" class="adm-range-btn" data-days="30">30일</button>
+        <button type="button" class="adm-range-btn" data-days="90">90일</button>
+      </div>
+
+      <button type="button" class="adm-btn adm-btn-primary" id="adm-google-login">Google 로그인 (Live GA4)</button>
+      <button type="button" class="adm-btn" id="adm-load-local" title="로컬 dev 서버 .tmp/admin_analytics.json 불러오기">로컬 스냅샷</button>
+      <label class="adm-btn adm-file-label" title="fetch-ga4.js로 저장한 JSON 파일 로컬 불러오기">
+        JSON 열기
+        <input type="file" id="adm-file-input" accept="application/json,.json" hidden />
+      </label>
+      <button type="button" class="adm-btn" id="adm-open-settings">연동 설정</button>
+      <button type="button" class="adm-btn adm-icon-btn" id="theme-toggle" aria-label="테마 전환" title="다크/라이트 전환">◐</button>
+    </div>
+  </header>
+
+  <section class="adm-status-bar" aria-live="polite">
+    <div class="adm-status-left">
+      <span class="adm-source-pill" id="adm-source-pill">연결 대기</span>
+      <span class="adm-status-msg" id="adm-status-msg">Google 계정 로그인 또는 로컬 스냅샷을 불러와 본인만 데이터를 확인할 수 있습니다.</span>
+    </div>
+    <div class="adm-status-right">
+      <label class="adm-switch" title="켜면 이 브라우저에서 발생하는 내 방문과 클릭은 GA4에 전송되지 않습니다.">
+        <input type="checkbox" id="adm-exclude-me" />
+        <span>내 방문 GA4 제외</span>
+      </label>
+      <button type="button" class="adm-link-btn" id="adm-demo-btn">샘플 미리보기</button>
+      <button type="button" class="adm-link-btn" id="adm-export-btn">현재 JSON 내보내기</button>
+    </div>
+  </section>
+
+  <main id="main" class="adm-main">
+    <section class="adm-kpi-grid" id="adm-kpi-grid" aria-label="핵심 트래픽 지표"></section>
+
+    <section class="adm-panel adm-chart-panel" aria-labelledby="adm-chart-heading">
+      <div class="adm-panel-head">
+        <div>
+          <h2 id="adm-chart-heading">일별 방문자 · 페이지뷰 · 클릭 추이</h2>
+          <p class="adm-panel-sub" id="adm-chart-sub">날짜별 활성 사용자(선)와 페이지뷰(막대) 변화</p>
+        </div>
+        <div class="adm-legend">
+          <span><i class="dot dot-pv"></i>페이지뷰</span>
+          <span><i class="dot dot-users"></i>방문자</span>
+          <span><i class="dot dot-events"></i>총 이벤트</span>
+        </div>
+      </div>
+      <div class="adm-chart-wrap" id="adm-chart-wrap"></div>
+    </section>
+
+    <div class="adm-grid-2">
+      <section class="adm-panel" aria-labelledby="adm-pages-heading">
+        <div class="adm-panel-head">
+          <div>
+            <h2 id="adm-pages-heading">페이지별 조회수 · 사용 지표</h2>
+            <p class="adm-panel-sub">어느 탭에 얼마나 머물고 인터랙션했는지</p>
+          </div>
+        </div>
+        <div class="adm-table-scroll">
+          <table class="adm-table" id="adm-pages-table">
+            <thead>
+              <tr>
+                <th scope="col">페이지</th>
+                <th scope="col" class="num">방문자</th>
+                <th scope="col" class="num">페이지뷰</th>
+                <th scope="col" class="num">이벤트</th>
+                <th scope="col" class="num">평균 체류</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="adm-panel" aria-labelledby="adm-events-heading">
+        <div class="adm-panel-head">
+          <div>
+            <h2 id="adm-events-heading">클릭 · 기능 사용 횟수 (Events)</h2>
+            <p class="adm-panel-sub">외부 링크 클릭, 카드 열기, 명령어 복사, 필터·검색 횟수</p>
+          </div>
+        </div>
+        <div class="adm-table-scroll">
+          <table class="adm-table" id="adm-events-table">
+            <thead>
+              <tr>
+                <th scope="col">이벤트 / 기능</th>
+                <th scope="col" class="num">사용 횟수</th>
+                <th scope="col" class="num">사용자 수</th>
+                <th scope="col">비중</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="adm-grid-3">
+      <section class="adm-panel" aria-labelledby="adm-ref-heading">
+        <div class="adm-panel-head">
+          <h2 id="adm-ref-heading">유입 경로 (Source / Medium)</h2>
+        </div>
+        <div class="adm-bar-list" id="adm-referrers"></div>
+      </section>
+
+      <section class="adm-panel" aria-labelledby="adm-device-heading">
+        <div class="adm-panel-head">
+          <h2 id="adm-device-heading">기기 분포 (Device)</h2>
+        </div>
+        <div class="adm-bar-list" id="adm-devices"></div>
+      </section>
+
+      <section class="adm-panel" aria-labelledby="adm-country-heading">
+        <div class="adm-panel-head">
+          <h2 id="adm-country-heading">국가 분포 (Country)</h2>
+        </div>
+        <div class="adm-bar-list" id="adm-countries"></div>
+      </section>
+    </div>
+
+    <section class="adm-panel" aria-labelledby="adm-selflog-heading">
+      <div class="adm-panel-head">
+        <div>
+          <h2 id="adm-selflog-heading">내 브라우저 실시간 이벤트 검증 로그 (Local Telemetry)</h2>
+          <p class="adm-panel-sub">이 브라우저의 다른 탭에서 클릭·복사·필터를 누르면 GA4로 전송되는 이벤트가 여기에 실시간 기록됩니다.</p>
+        </div>
+        <div class="adm-panel-actions">
+          <button type="button" class="adm-btn adm-btn-sm" id="adm-refresh-local-events">새로고침</button>
+          <button type="button" class="adm-btn adm-btn-sm" id="adm-clear-local-events">로그 비우기</button>
+        </div>
+      </div>
+      <div class="adm-table-scroll">
+        <table class="adm-table" id="adm-local-events-table">
+          <thead>
+            <tr>
+              <th scope="col">시각</th>
+              <th scope="col">페이지</th>
+              <th scope="col">이벤트</th>
+              <th scope="col">세부 파라미터</th>
+              <th scope="col">GA4 전송</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog class="adm-dialog" id="adm-settings-dialog" aria-labelledby="adm-settings-title">
+  <form method="dialog" class="adm-dialog-card" id="adm-settings-form">
+    <div class="adm-dialog-head">
+      <h2 id="adm-settings-title">GA4 관리자 전용 연동 설정</h2>
+      <button type="button" class="adm-close-btn" id="adm-settings-close" aria-label="닫기">✕</button>
+    </div>
+
+    <p class="adm-dialog-desc">
+      이 설정은 <strong>본인 브라우저(localStorage)에만 저장</strong>되며 GitHub에 절대 커밋되지 않습니다.
+      Google 로그인 시 권한이 있는 계정만 GA4 Data API가 응답하므로 타인은 데이터를 볼 수 없습니다.
+    </p>
+
+    <label class="adm-field">
+      <span>GA4 Property ID (숫자 9~10자리 · 측정 ID <code>G-YLKMDP5YKQ</code>의 속성 ID)</span>
+      <input type="text" id="cfg-property-id" inputmode="numeric" placeholder="예: 456789012" autocomplete="off" />
+    </label>
+
+    <label class="adm-field">
+      <span>Google OAuth Web Client ID (웹에서 직접 Google 로그인할 때만 필요)</span>
+      <input type="text" id="cfg-client-id" placeholder="예: 1234567890-xxxx.apps.googleusercontent.com" autocomplete="off" />
+    </label>
+
+    <details class="adm-guide">
+      <summary>3분 설정 가이드 (최초 1회)</summary>
+      <ol>
+        <li><strong>GA4 Property ID 확인</strong>: Google Analytics → 관리(톱니바퀴) → 속성 세부정보 → 우측 상단 <code>속성 ID</code> 숫자 복사.</li>
+        <li><strong>방식 A (웹 어디서나 Google 로그인)</strong>: Google Cloud Console → <em>Google Analytics Data API</em> 사용 설정 → OAuth 클라이언트 ID(웹 앱) 생성 → 승인된 자바스크립트 원본에 <code>https://ldk-hub.github.io</code> 및 <code>http://localhost:5173</code> 등록.</li>
+        <li><strong>방식 B (로컬 CLI 원클릭)</strong>: OAuth 설정 없이 <code>GA4_PROPERTY_ID=속성ID GA4_ACCESS_TOKEN="$(gcloud auth print-access-token)" npm run admin:fetch</code> 실행 후 <code>npm run dev</code> → <code>http://localhost:5173/admin.html</code>에서 <strong>로컬 스냅샷</strong> 클릭.</li>
+      </ol>
+    </details>
+
+    <div class="adm-dialog-actions">
+      <button type="button" class="adm-btn" id="adm-settings-clear">설정 초기화</button>
+      <button type="submit" class="adm-btn adm-btn-primary">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="/src/pages/admin.js"></script>
+</body>
+</html>

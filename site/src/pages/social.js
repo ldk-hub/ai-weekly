@@ -1,3 +1,7 @@
+import { initAnalytics } from "../shared/analytics.js";
+
+initAnalytics("social");
+
 const esc = (s) =>
   String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const PLATFORM = { x: "𝕏", threads: "Threads", reddit: "Reddit", instagram: "Instagram" };

@@ -1,8 +1,10 @@
 import { isNewsPage, isStarboardPage, isBenchmarksPage, STATE, CATEGORIES, NEWS_CATEGORIES, NEWS_SIGNALS, saveBookmarks, savePluginBookmarks, syncStateFromURL, syncURLFromState } from "./state.js";
 import { isSuspiciousVelocity } from "./utils/velocity.js";
 import { escapeHTML, sizedAvatarUrl, formatRepoId, initAvatarFallback, openModalWithContent, closeModal } from "./shared/dom.js";
+import { initAnalytics } from "./shared/analytics.js";
 
 initAvatarFallback();
+initAnalytics(isNewsPage ? "news" : isStarboardPage ? "starboard" : isBenchmarksPage ? "benchmarks" : "trends");
 
 let starboardMod = null;
 let benchmarksMod = null;

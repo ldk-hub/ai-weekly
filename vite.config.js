@@ -54,6 +54,38 @@ function weeklylandDevSavePlugin() {
   };
 }
 
+function adminDevMetricsPlugin() {
+  return {
+    name: 'aiweekly-admin-dev-metrics',
+    configureServer(server) {
+      server.middlewares.use('/__admin/metrics', (req, res) => {
+        if (req.method !== 'GET') {
+          res.statusCode = 405;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: 'Method Not Allowed' }));
+          return;
+        }
+        const filePath = resolve(__dirname, '.tmp/admin_analytics.json');
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        if (!fs.existsSync(filePath)) {
+          res.statusCode = 200;
+          res.end(JSON.stringify({ ok: false, exists: false, message: 'No local snapshot (.tmp/admin_analytics.json)' }));
+          return;
+        }
+        try {
+          const data = fs.readFileSync(filePath, 'utf8');
+          res.statusCode = 200;
+          res.end(data);
+        } catch (err) {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ ok: false, error: String(err?.message || err) }));
+        }
+      });
+    },
+  };
+}
+
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -303,7 +335,7 @@ export default defineConfig({
   base: './',
   root: 'site',
   publicDir: 'public',
-  plugins: [tailwindcss({ optimize: false }), weeklylandDevSavePlugin(), seoPrerenderPlugin()],
+  plugins: [tailwindcss({ optimize: false }), weeklylandDevSavePlugin(), adminDevMetricsPlugin(), seoPrerenderPlugin()],
   build: {
     outDir: '../dist',
     emptyOutDir: true,
@@ -317,6 +349,7 @@ export default defineConfig({
         benchmarks: resolve(__dirname, 'site/benchmarks.html'),
         social: resolve(__dirname, 'site/social.html'),
         sanctuary: resolve(__dirname, 'site/sanctuary.html'),
+        admin: resolve(__dirname, 'site/admin.html'),
       },
       output: {
         codeSplitting: {

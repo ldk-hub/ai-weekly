@@ -1,6 +1,8 @@
 import { escapeHTML, sizedAvatarUrl, initAvatarFallback, openModalWithContent, closeModal } from "../shared/dom.js";
+import { initAnalytics } from "../shared/analytics.js";
 
 initAvatarFallback();
+initAnalytics("briefing");
 
 const PROVIDER_COLORS = {
   Anthropic: "#e58262",
