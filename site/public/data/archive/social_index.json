@@ -1,17 +1,39 @@
 {
   "updated_at": "2026-12-07T00:30:00.000Z",
-  "total_days": 19,
-  "total_items": 337,
+  "total_days": 21,
+  "total_items": 372,
   "days": [
     {
       "date": "2026-12-07",
       "file": "social_2026-12-07.json",
-      "count": 8,
+      "count": 7,
       "platforms": {
-        "x": 5,
+        "x": 4,
         "threads": 3
       },
       "generatedAt": "2026-12-07T00:30:00.000Z"
+    },
+    {
+      "date": "2026-12-06",
+      "file": "social_2026-12-06.json",
+      "count": 18,
+      "platforms": {
+        "x": 6,
+        "instagram": 8,
+        "threads": 4
+      },
+      "generatedAt": "2026-12-06T06:35:14.748Z"
+    },
+    {
+      "date": "2026-12-04",
+      "file": "social_2026-12-04.json",
+      "count": 18,
+      "platforms": {
+        "x": 7,
+        "instagram": 6,
+        "threads": 5
+      },
+      "generatedAt": "2026-12-04T02:14:00.891Z"
     },
     {
       "date": "2026-12-03",

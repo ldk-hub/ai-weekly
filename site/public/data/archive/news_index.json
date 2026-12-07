@@ -1,10 +1,19 @@
 {
-  "updated_at": "2026-11-16T00:00:00.000Z",
   "archives": [
     {
       "file": "news_2026-12-07.json",
       "version": "v2026.12.07",
       "generated_at": "2026-12-07T00:10:00.000Z"
+    },
+    {
+      "file": "news_2026-12-06.json",
+      "version": "v2026.12.06",
+      "generated_at": "2026-12-06T06:28:00.000Z"
+    },
+    {
+      "file": "news_2026-12-04.json",
+      "version": "v2026.12.04",
+      "generated_at": "2026-12-04T02:06:00.000Z"
     },
     {
       "file": "news_2026-12-03.json",

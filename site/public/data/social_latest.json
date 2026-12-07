@@ -1,7 +1,7 @@
 {
   "date": "2026-12-07",
   "generatedAt": "2026-12-07T00:30:00.000Z",
-  "count": 8,
+  "count": 7,
   "items": [
     {
       "id": "x:2129637887700308179",
@@ -125,31 +125,6 @@
         "에이전트위임",
         "워크플로우",
         "개발자팁"
-      ],
-      "score": 63
-    },
-    {
-      "id": "x:2129440088258118035",
-      "platform": "x",
-      "author": "@minchoi",
-      "url": "https://x.com/minchoi/status/2129440088258118035",
-      "text": "What?... when did Grok Imagine video get this insane.\n\nTry this prompt in comment👇",
-      "thumbnail": "",
-      "publishedAt": "2026-12-06T04:57:34.781000+00:00",
-      "metrics": {
-        "likes": 171,
-        "reposts": 19,
-        "replies": 39,
-        "views": 22128
-      },
-      "relevance": 72,
-      "title_ko": "Grok Imagine 영상 생성 품질 급상승과 프롬프트 공유",
-      "summary_ko": "xAI의 Grok Imagine 비디오 생성 기능이 눈에 띄게 고도화된 데모 영상이 X에서 2만 2천 회 이상 조회되며 화제를 모았다.\n작성자는 해당 연출을 재현할 수 있는 테스트 프롬프트를 함께 공유하며 최신 생성 영상 모델의 체감 발전을 소개했다.",
-      "tags": [
-        "Grok",
-        "영상생성AI",
-        "프롬프트",
-        "xAI"
       ],
       "score": 63
     },

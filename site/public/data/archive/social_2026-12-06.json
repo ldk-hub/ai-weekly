@@ -1,0 +1,439 @@
+{
+  "date": "2026-12-06",
+  "generatedAt": "2026-12-06T06:35:14.748Z",
+  "count": 18,
+  "items": [
+    {
+      "id": "x:2129264898932899987",
+      "platform": "x",
+      "author": "@anthropicai",
+      "url": "https://x.com/anthropicai/status/2129264898932899987",
+      "thumbnail": "",
+      "publishedAt": "2026-12-05T17:21:26.391000+00:00",
+      "metrics": {
+        "likes": 21279,
+        "reposts": 6651,
+        "replies": 1955,
+        "views": 7605106
+      },
+      "relevance": 92,
+      "title_ko": "앤트로픽·오픈AI, 암호화 연구 진전 공동 성명",
+      "summary_ko": "앤트로픽과 오픈AI가 최근 암호학 분야의 연구 진전과 보안 영향을 다룬 공동 성명을 발표했다. 760만 회 이상 조회되며 AI 모델 발전이 인터넷 암호화 체계와 PQC 전환에 미치는 파급력이 글로벌 화두로 떠올랐다.",
+      "tags": [
+        "앤트로픽",
+        "오픈AI",
+        "암호화보안",
+        "PQC"
+      ],
+      "score": 92
+    },
+    {
+      "id": "instagram:DglpbswCCPo",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/ai.trend.kr/p/DglpbswCCPo/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/943440872_17917787886473538_7533565852760238385_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=HLa0kW5npKEQ7kNvwEhzAJX&_nc_oc=Adoyhtjc-FGhu6hraRwN1HWME-2E1kfKFMCsgHIN02quNspZIvSmUnLf_swmVIS-R3Y&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=GgqV_vxPXn5WBdLS6F6Mjg&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVCgAAAA&oh=00_AQWLdHiSuJl80MWbJ07NalUCZFB4Yudu6VLjBLZ4X60b9A&oe=6B1AD0E1",
+      "publishedAt": "2026-12-06T01:13:19.000Z",
+      "metrics": {
+        "likes": 386,
+        "reposts": 0,
+        "replies": 527,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "이미지 AI+클로드 코드로 만화 쇼츠 제작하기",
+      "summary_ko": "유튜브 쇼츠에서 인기인 만화 영상을 제작할 때 클로드 코드 단독 생성의 거친 선 한계를 극복하는 분업 팁을 시연했다. 장면 삽화는 이미지 AI로 생성하고 애니메이션 움직임 코드만 클로드 코드에 맡기는 보완 프롬프트로 10초 쇼츠 품질을 끌어올렸다.",
+      "tags": [
+        "클로드코드",
+        "유튜브쇼츠",
+        "이미지AI",
+        "콘텐츠제작"
+      ],
+      "score": 78
+    },
+    {
+      "id": "x:2129327467144061154",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2129327467144061154",
+      "thumbnail": "https://pbs.twimg.com/media/HYzkC_YbQAAvAMW?format=jpg&name=large",
+      "publishedAt": "2026-12-05T21:30:03.815000+00:00",
+      "metrics": {
+        "likes": 332,
+        "reposts": 50,
+        "replies": 68,
+        "views": 23220
+      },
+      "relevance": 90,
+      "title_ko": "딥마인드, 단일 에이전트 대신 서비스 생태계 제안",
+      "summary_ko": "구글 딥마인드가 AI 시스템을 단일 통합 에이전트보다 과제 범위가 명확한 서비스 생태계로 모델링해야 한다는 논문을 공개했다. 지능을 독립 개체가 아닌 활용 가능한 자원으로 다루는 새로운 온톨로지를 제시해 연구자들의 큰 호응을 얻었다.",
+      "tags": [
+        "구글딥마인드",
+        "AI에이전트",
+        "아키텍처",
+        "논문"
+      ],
+      "score": 76
+    },
+    {
+      "id": "threads:DgmDng5DyMk",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgmDng5DyMk",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/945279502_17999965917112832_1893355473232689050_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NTkzNzIyNDc1NTEyNzA3Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTMyOS5zZHIucmVndWxhcl9waG90by5DMy5fMCJ9&_nc_ohc=cyAmQa00hRAQ7kNvwFKl2J9&_nc_oc=AdrNowNDDzCSeigLGda04c0se1kcJSQjXbgZ22boYmCgip3_a9M8Bu3urkq6UCPGO4E&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=jvv-3I4j1aJMWbbvNerM8w&_nc_ss=7a30f&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQWo82nCvNW_5C1XQLSLnGFG8t--PkvNP9Wjmhm6kRW8SA&oe=6B1AC4A2",
+      "publishedAt": "2026-12-06T05:02:03.000Z",
+      "metrics": {
+        "likes": 237,
+        "reposts": 68,
+        "replies": 12,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "클로드 리더: AI는 대필가 아닌 훌륭한 편집자",
+      "summary_ko": "Claude.ai와 Claude Code 데스크톱 앱을 이끄는 펠릭스 리제버그가 블로그에서 AI 생성 글은 엘리베이터 음악 같지만 편집 도구로는 탁월하다고 진단했다. 독일 문학 전공 배경을 살려 2025년 코딩처럼 글쓰기에서도 정교한 지시법이 핵심임을 짚었다.",
+      "tags": [
+        "펠릭스리제버그",
+        "Claude",
+        "AI글쓰기",
+        "편집팁"
+      ],
+      "score": 74
+    },
+    {
+      "id": "threads:DgmDm0KD7Yb",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgmDm0KD7Yb",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/944586134_17999965890112832_6628001985134524087_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NTkzNzE3NjcyMTk5NTI5MQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTE0OS5zZHIucmVndWxhcl9waG90by5DMy5fMCJ9&_nc_ohc=qui-HK-kPlcQ7kNvwHKchwl&_nc_oc=AdoTnkohJxALgONWzAE4eK-xlKupyD7A-1P6VZtPS800AdFc3h5KNkxaQLrVk4oaWIw&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=jvv-3I4j1aJMWbbvNerM8w&_nc_ss=7a30f&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQUbfjrMNTGyeLQWMAqIO3pRxTNIjkcE9KfT1978LZ3tXg&oe=6B1AD93C",
+      "publishedAt": "2026-12-06T05:01:58.000Z",
+      "metrics": {
+        "likes": 204,
+        "reposts": 55,
+        "replies": 18,
+        "views": 0
+      },
+      "relevance": 85,
+      "title_ko": "앤트로픽 엔지니어링 리드의 AI 글쓰기 5단계",
+      "summary_ko": "아직 어떤 AI 연구소도 글쓰기 문제를 완전히 해결하지 못했다는 솔직한 진단과 함께, AI를 편집자로 활용하는 5단계 프롬프트 요약이 공유됐다. 글을 통째로 맡기지 않고 단계별 피드백을 끌어내는 실전 접근법으로 큰 공감을 얻었다.",
+      "tags": [
+        "AI글쓰기",
+        "프롬프트5단계",
+        "앤트로픽",
+        "퇴고"
+      ],
+      "score": 72
+    },
+    {
+      "id": "x:2129248691366048092",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2129248691366048092",
+      "thumbnail": "",
+      "publishedAt": "2026-12-05T16:17:02.206000+00:00",
+      "metrics": {
+        "likes": 86,
+        "reposts": 5,
+        "replies": 32,
+        "views": 13710
+      },
+      "relevance": 85,
+      "title_ko": "구글, 아레나서 미공개 Gemini 모델 테스트 정황",
+      "summary_ko": "구글이 블라인드 평가 플랫폼 아레나에서 미공개 제미나이 모델을 비공개 테스트 중이라는 정황과 10가지 예시가 공유됐다. 커뮤니티에서는 코드명 Krypton 또는 신규 Neon 체크포인트일 가능성에 주목하고 있다.",
+      "tags": [
+        "구글",
+        "Gemini",
+        "Arena",
+        "미공개모델"
+      ],
+      "score": 69
+    },
+    {
+      "id": "instagram:DglwBTSEx4M",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/p/DglwBTSEx4M/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/943302594_17994365835063763_4097291528706008642_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=BbnhigdBtKoQ7kNvwHKLMN2&_nc_oc=AdpJGFhX9ah0fzLTQr7N2jl8vxLwKDc9__RPYaffNfzkrapR-cYtfUEEaIceU3E62dc&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=jWvlV5osEJzH825xm67ZYg&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQU9QxLgdwnvk4i2mr9hms2kOueN2GS-oQGMEHMylBeP-Q&oe=6B1AD77D",
+      "publishedAt": "2026-12-06T02:10:51.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 7,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "클로드 '두 안 고르기'로 회사 AI 지침·스킬 구축",
+      "summary_ko": "동일한 메모로 보고서형 A안과 메신저형 B안을 받아 선호 이유를 5줄 가이드 문장으로 정리하는 실전 워크플로우를 소개했다. 상시 적용할 개인 습관은 Instructions에, 주간 보고 같은 반복 양식은 ZIP 업로드 Skills로 분리하는 설정법을 안내했다.",
+      "tags": [
+        "클로드스킬",
+        "AI지침",
+        "업무자동화",
+        "프롬프트"
+      ],
+      "score": 64
+    },
+    {
+      "id": "x:2129440088258118035",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2129440088258118035",
+      "thumbnail": "",
+      "publishedAt": "2026-12-06T04:57:34.781000+00:00",
+      "metrics": {
+        "likes": 56,
+        "reposts": 6,
+        "replies": 15,
+        "views": 5595
+      },
+      "relevance": 80,
+      "title_ko": "Grok Imagine 영상 생성 품질 급상승 후기",
+      "summary_ko": "xAI의 Grok Imagine 비디오 생성 품질이 눈에 띄게 향상됐다는 실사용 후기와 재현용 프롬프트가 X에서 빠르게 확산됐다. 크리에이터들 사이에서 소셜 기반 영상 생성 툴로서의 활용도가 다시 주목받고 있다.",
+      "tags": [
+        "GrokImagine",
+        "xAI",
+        "AI비디오",
+        "프롬프트"
+      ],
+      "score": 64
+    },
+    {
+      "id": "instagram:Dglc13wjuIs",
+      "platform": "instagram",
+      "author": "@ai_insight.kr",
+      "url": "https://www.instagram.com/ai_insight.kr/p/Dglc13wjuIs/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/946091489_1629760162255184_8796599696600900846_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=VK6QiNwiTqEQ7kNvwGvnxzq&_nc_oc=AdpsafOtTu5mYVgT4HsPYiCh-lt4-lTGHqZTKinwJHsyWdFDOKz-v8i5I9oJ6yI4x5s&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=FlvT9O2We5lX2Op47a80AQ&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVCgAAAA&oh=00_AQXFXXi3n6JFy-3ynV70P0sXIW4Jt-H5yfQRHvWibKIRIA&oe=6B1AE219",
+      "publishedAt": "2026-12-05T23:23:26.000Z",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 7,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "가입 없는 무료 로컬 AI 회의록 앱 Yogurt 세팅",
+      "summary_ko": "월 14달러 유료 구독이나 회의 봇 참여 없이 맥·윈도 로컬에서 줌·팀즈·미트 회의를 한국어로 받아쓰고 요약하는 무료 앱 Yogurt 활용법을 정리했다. 8GB RAM 이상 사양과 고유명사 단어장 등록, 외부 앱 연동 시 데이터 전송 주의사항을 함께 짚었다.",
+      "tags": [
+        "Yogurt",
+        "로컬AI회의록",
+        "무료AI",
+        "업무팁"
+      ],
+      "score": 63
+    },
+    {
+      "id": "threads:DgmDpGejyHU",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgmDpGejyHU",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/944370552_17999966007112832_3118121349614713733_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NTkzMDMzOTY2NjE4OTAxNA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTI0NS5zZHIucmVndWxhcl9waG90by5DMy5CTSJ9&_nc_ohc=THGMmCVoAJMQ7kNvwGfArZO&_nc_oc=Adqtfbc3PCF4C8w9S-Ul7GiweOiGIEH2vsD0cNaURrYU-hQq5cTD4d5CXHJ4otPy_w8&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=jvv-3I4j1aJMWbbvNerM8w&_nc_ss=7a30f&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQU8rhNoHhAKm93Ca3bF6ySopJKLgifr8nlNu-FfB4J0eA&oe=6B1AE525",
+      "publishedAt": "2026-12-06T05:02:16.000Z",
+      "metrics": {
+        "likes": 12,
+        "reposts": 1,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "AI 글쓰기 1단계: 집필 전 사고·논리 검증",
+      "summary_ko": "글을 쓰기 전에 핵심 메시지, 대상 독자, 기대하는 행동 변화를 먼저 확정하는 사고 단계가 최종 글의 품질을 결정짓는다고 강조했다. 놓친 관점과 논리 빈틈을 지치지 않고 되묻는 대화 상대로는 이미 LLM이 인간 수준을 넘어섰다고 평가했다.",
+      "tags": [
+        "글쓰기기획",
+        "논리검증",
+        "AI대화",
+        "프롬프트"
+      ],
+      "score": 62
+    },
+    {
+      "id": "instagram:DgkHzzsALyw",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/reel/DgkHzzsALyw/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/943835120_18122265224056710_8334155723108378518_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=qNp7NfXrhVkQ7kNvwF_Xqhk&_nc_oc=Adq9Wma0p60FUZ1sI5IbwSmKzGnozFPbixOx4N67YsO7FecSAbL3Sho4F8oFNzXCA_M&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=Y9CDzim6nhkN5u7w8sqjhw&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQWeac0Jo5vNrxkP3Y2PX8V2GgI-1ojNhP76CGV6Q9Wcbw&oe=6B1AE0E4",
+      "publishedAt": "2026-12-05T11:00:11.000Z",
+      "metrics": {
+        "likes": 32,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 83,
+      "title_ko": "실시간 통역·배경 제거 등 무료 AI 툴 5종 실측",
+      "summary_ko": "구글 번역 실시간 통역(지연 2초 미만), Kandinsky ImageSR 2.0(4배 화질 개선), WebGPU 로컬 Voice Isolator, BEN3 배경 제거, Soulless AI 노래 판별 등 5가지 무료 도구를 직접 테스트했다. 외부 서버 업로드 기밀 주의와 브라우저 제약 등 실사용 유의점도 함께 정리했다.",
+      "tags": [
+        "무료AI툴",
+        "실시간통역",
+        "WebGPU",
+        "생산성"
+      ],
+      "score": 62
+    },
+    {
+      "id": "x:2129259774537773541",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2129259774537773541",
+      "thumbnail": "https://pbs.twimg.com/media/HYymey4boAAisx5?format=jpg&name=large",
+      "publishedAt": "2026-12-05T17:01:04.640000+00:00",
+      "metrics": {
+        "likes": 11,
+        "reposts": 2,
+        "replies": 5,
+        "views": 619
+      },
+      "relevance": 84,
+      "title_ko": "앤트로픽 엔지니어의 AI 편집자 글쓰기 전략",
+      "summary_ko": "AI에게 글을 대신 쓰게 하면 누구나 비슷한 무미건조한 문장이 나오지만, 직접 쓴 초안의 편집자로 활용하면 고유의 문체를 지킬 수 있다는 팁이 공유됐다. 앤트로픽의 펠릭스 리제버그가 공개한 해당 글쓰기 노하우는 14.8만 조회를 기록했다.",
+      "tags": [
+        "AI글쓰기",
+        "편집프롬프트",
+        "앤트로픽",
+        "생산성"
+      ],
+      "score": 62
+    },
+    {
+      "id": "instagram:DglaQSMkWfk",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/p/DglaQSMkWfk/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/942099560_18122423720056710_7227260690296565067_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=ynctHlr1hIkQ7kNvwEK7FqW&_nc_oc=AdoYyAhxlQan3nqrhjocYn6Kn3FaOyaZ19VEK6AzO3cJO8x5bdQ9p63yrm56PIMehLg&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=_mIkI02kzkqXlYT5Y3osYw&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQWDynBngIpp2vgfI_db88eoLNkPzeA9TT9dAJDYn8ByNA&oe=6B1AD4B6",
+      "publishedAt": "2026-12-05T23:00:06.000Z",
+      "metrics": {
+        "likes": 10,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "서울월드모델2·Juice-1 등 주요 AI 5대 발표 요약",
+      "summary_ko": "네이버 AI 랩·카이스트 등의 '서울월드모델2(최대 17.3km 도시 시뮬레이션)'를 비롯해 앤던 랩스 AI 창업 실험, 27B 디자인 모델 Juice-1, 오픈AI 수학 논문 6편, 클로드 코드 데스크톱 앱 CLAUDE.md 자동 초안 기능까지 발표 원문 기준 핵심 5건을 압축 정리했다.",
+      "tags": [
+        "서울월드모델2",
+        "Juice-1",
+        "클로드코드",
+        "AI브리핑"
+      ],
+      "score": 61
+    },
+    {
+      "id": "instagram:DgmDhrwh7F-",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/reel/DgmDhrwh7F-/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/945455484_18137385719483014_7011625392986862994_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=NwwsovcJdXMQ7kNvwEJzNjq&_nc_oc=AdqtFNIqAy_aLmyvJR67h3KxsjCLSdu191rqy2749gvWzZcSh0twLy8vY1xlOXTSliE&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=n59cl3oveqTCLnXhmMId3g&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQVWFLmhXJVRcTh7dDmFUYjFPj3oIveQrfRL4p94TuE17A&oe=6B1AD4FA",
+      "publishedAt": "2026-12-06T05:02:02.000Z",
+      "metrics": {
+        "likes": 16,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 78,
+      "title_ko": "앤트로픽·구글·IBM·K-MOOC 무료 AI 이수증 4선",
+      "summary_ko": "비용 부담 없이 이력서에 추가할 수 있는 공식 AI 교육 과정으로 앤트로픽 아카데미, 구글 스킬, IBM 스킬즈빌드, 국내 한국어 강좌 K-MOOC 4곳을 추려 소개했다. 각 플랫폼별 평가 통과 시 제공되는 디지털 배지와 이수증 취득 경로를 한눈에 정리했다.",
+      "tags": [
+        "AI수료증",
+        "KMOOC",
+        "무료교육",
+        "링크드인배지"
+      ],
+      "score": 57
+    },
+    {
+      "id": "threads:DgmDoZXD2_q",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgmDoZXD2_q",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/945455493_17999965959112832_2592458654308511860_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NTkzMDI5NTMzNjM5MTAyMg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTI1OC5zZHIucmVndWxhcl9waG90by5DMy5CTSJ9&_nc_ohc=20y5sYKCdFEQ7kNvwEGv51I&_nc_oc=AdqK1bS1xEC1Q2l5Twud9yXvENp2otrpdeeuprm2Sg4sr_le4vWmwmuJFtjs2tWzlRg&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=jvv-3I4j1aJMWbbvNerM8w&_nc_ss=7a30f&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQUxIWO5d1E0NHW8uk4Ty9NnuoHsz6F3jqVjMCLGXp6jmg&oe=6B1AD1D5",
+      "publishedAt": "2026-12-06T05:02:11.000Z",
+      "metrics": {
+        "likes": 6,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 80,
+      "title_ko": "원샷 생성 대신 작업 과정 동료로 Claude 쓰기",
+      "summary_ko": "AI가 수학과 코딩은 혁신했지만 끝까지 읽히는 긴 글을 한 번에 써내지는 못하며, 프로 작가들 역시 영감이 아닌 체계적 퇴고 과정으로 글을 완성한다고 분석했다. Claude를 단발 작성기가 아니라 초안과 수정을 함께 밟는 동료로 배치하라는 조언이다.",
+      "tags": [
+        "Claude활용",
+        "장문작성",
+        "퇴고프로세스",
+        "인사이트"
+      ],
+      "score": 56
+    },
+    {
+      "id": "instagram:DgmK1IlE_bC",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/p/DgmK1IlE_bC/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/947613871_17994385953063763_7913881850323540819_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=ZGPx2wVTLUQQ7kNvwHtXua3&_nc_oc=Ados1OEvurXSApF0x9M6nNdXb5uhpKmU6Zf7yo0Nz6eUyu5dp1MerpU5xmMRRiZRp1g&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=z8oHjCvhr0uEH_tJXPbSrA&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQUhYEAR6XH9g_u12l9Z2yfWAvQ50eoNWYdHyphIIY3vRw&oe=6B1AC7CF",
+      "publishedAt": "2026-12-06T06:05:07.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "빅테크 4곳 무료 AI 수료증·배지 소요시간 비교",
+      "summary_ko": "앤트로픽 Claude 101(2.5시간·한국어 더빙), 오픈AI Foundations(약 4시간), 구글 AI 입문 2강(1시간 45분), IBM AI Fundamentals(10시간+)의 이수 조건과 배지 발급처를 비교했다. 자격증이 아닌 '과정 수료(배지)'로 이력서에 정확히 표기하라는 실무 팁도 담았다.",
+      "tags": [
+        "무료AI강의",
+        "Claude101",
+        "디지털배지",
+        "커리어"
+      ],
+      "score": 56
+    },
+    {
+      "id": "instagram:DglxIP8M4Rt",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/reel/DglxIP8M4Rt/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/945692274_17994367206063763_8727881388975568506_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=3YYdTZX6t_cQ7kNvwGp8IgX&_nc_oc=Ado4Qg2flAD9yMMryDnr-ge6FQEIDSA8B5HD9hM2RoqlTWlA7nM8be8726Gdovm4r3U&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=TnSR0vlD7qykh_DfdXJnqQ&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQVTZHslYJj7ZSMhL-6CKY9D1U1rxytY5FwU6IT1FTJ50Q&oe=6B1AD5E1",
+      "publishedAt": "2026-12-06T02:21:10.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "스펙 킷+클로드 코드 실측: 98초 vs 테스트 48건",
+      "summary_ko": "깃허브 무료 도구 스펙 킷을 클로드 코드에 연동해 팀 점심 투표 웹앱을 만든 결과, 일반 요청(98초)에서 빠졌던 핵심 기능 6개를 모두 구현하고 테스트 48개를 전량 통과했다. 소요 시간이 약 12배(19분 35초) 늘어난 만큼 규칙이 복잡한 협업 기능에 선택 적용할 것을 권했다.",
+      "tags": [
+        "스펙킷",
+        "클로드코드",
+        "명세주도개발",
+        "바이브코딩"
+      ],
+      "score": 55
+    },
+    {
+      "id": "x:2129319938548711665",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2129319938548711665",
+      "thumbnail": "https://pbs.twimg.com/media/HYzdMRQa0AABgA0?format=jpg&name=large",
+      "publishedAt": "2026-12-05T21:00:08.858000+00:00",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 7,
+        "views": 593
+      },
+      "relevance": 72,
+      "title_ko": "AI 에이전트로 소수 정예 팀 운영하는 워크플로우",
+      "summary_ko": "인력을 추가 채용하는 대신 AI 에이전트에게 반복 업무를 위임해 3인 체제로 높은 사업 성과를 낸 창업자의 운영 방식이 소개됐다. 기존 외주·신규 채용 업무를 에이전트 파이프라인으로 대체한 실무 접근법이 화제를 모았다.",
+      "tags": [
+        "AI에이전트",
+        "1인기업",
+        "업무자동화",
+        "워크플로우"
+      ],
+      "score": 53
+    }
+  ]
+}
