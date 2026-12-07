@@ -42,6 +42,7 @@ const state = {
   days: 14,
   accessToken: "",
   snapshot: null,
+  hideExcludedLogs: false,
 };
 
 function readConfig() {
@@ -276,8 +277,34 @@ function renderBarList(elId, items, nameKey, valKey, subSuffix = "") {
     .join("");
 }
 
+function showUnlinkedState(customMsg) {
+  state.snapshot = null;
+  const gate = document.getElementById("adm-connect-gate");
+  const body = document.getElementById("adm-metrics-body");
+  const banner = document.getElementById("adm-demo-banner");
+  const exportBtn = document.getElementById("adm-export-btn");
+  if (gate) gate.hidden = false;
+  if (body) body.hidden = true;
+  if (banner) banner.hidden = true;
+  if (exportBtn) exportBtn.hidden = true;
+  setStatus(
+    "idle",
+    "실제 데이터 미연결",
+    customMsg || "아직 GA4 실제 데이터가 연결되지 않았습니다. Google 로그인 또는 로컬 스냅샷으로 본인만 실제 지표를 조회하세요."
+  );
+}
+
 function renderSnapshot(snap) {
   state.snapshot = snap;
+  const gate = document.getElementById("adm-connect-gate");
+  const body = document.getElementById("adm-metrics-body");
+  const banner = document.getElementById("adm-demo-banner");
+  const exportBtn = document.getElementById("adm-export-btn");
+  if (gate) gate.hidden = true;
+  if (body) body.hidden = false;
+  if (exportBtn) exportBtn.hidden = false;
+  if (banner) banner.hidden = snap.source !== "demo";
+
   renderKpis(snap.summary, snap.days);
   renderDailyChart(snap.daily);
   renderPagesTable(snap.pages);
@@ -288,15 +315,16 @@ function renderSnapshot(snap) {
 
   const updated = snap.generatedAt ? new Date(snap.generatedAt).toLocaleString("ko-KR") : "-";
   if (snap.source === "demo") {
-    setStatus("demo", "DEMO 미리보기", `샘플 데이터 표시 중 (${snap.days}일) — 실제 지표를 보려면 상단 'Google 로그인' 또는 '로컬 스냅샷'을 사용하세요.`);
+    setStatus("demo", "가상 샘플 (실제 아님)", `임의 생성된 샘플 UI 미리보기 중 (${snap.days}일) — 실제 트래픽이 아닙니다.`);
   } else {
-    const label = snap.source === "local-cli" ? "LOCAL CLI" : "LIVE GA4";
-    setStatus("live", label, `속성 ${snap.propertyId || "연결됨"} · 최근 ${snap.days}일 · 기준 시각 ${updated}`);
+    const label = snap.source === "local-cli" ? "LOCAL CLI 실측" : "LIVE GA4 실측";
+    setStatus("live", label, `속성 ${snap.propertyId || "연결됨"} · 최근 ${snap.days}일 실측 데이터 · 기준 시각 ${updated}`);
   }
 }
 
 function renderLocalEvents() {
   const tbody = document.querySelector("#adm-local-events-table tbody");
+  const summaryHost = document.getElementById("adm-local-summary");
   if (!tbody) return;
   let list = [];
   try {
@@ -305,11 +333,32 @@ function renderLocalEvents() {
   } catch {
     list = [];
   }
-  if (!Array.isArray(list) || list.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" class="adm-empty">아직 기록된 브라우저 이벤트가 없습니다. 다른 탭(뉴스·트렌드·벤치마크 등)을 클릭한 뒤 새로고침해 보세요.</td></tr>`;
+  const all = Array.isArray(list) ? list : [];
+  const sentCount = all.filter((ev) => !ev.excluded).length;
+  const excludedCount = all.length - sentCount;
+  const visible = state.hideExcludedLogs ? all.filter((ev) => !ev.excluded) : all;
+
+  if (summaryHost) {
+    const modeBadge = isSelfExcluded()
+      ? `<span class="adm-badge adm-badge-muted">현재 브라우저: GA4 수집 차단 중</span>`
+      : `<span class="adm-badge adm-badge-sent">현재 브라우저: GA4 수집 활성</span>`;
+    summaryHost.innerHTML = `
+      ${modeBadge}
+      <span class="adm-badge">전체 기록 ${fmtNum(all.length)}건</span>
+      <span class="adm-badge adm-badge-sent">GA4 전송됨 ${fmtNum(sentCount)}건</span>
+      <span class="adm-badge adm-badge-muted">제외됨 ${fmtNum(excludedCount)}건</span>
+      ${state.hideExcludedLogs ? `<span class="adm-badge">표시 중 ${fmtNum(visible.length)}건 (제외 숨김)</span>` : ""}
+    `;
+  }
+
+  if (visible.length === 0) {
+    const emptyMsg = all.length > 0 && state.hideExcludedLogs
+      ? "기록된 이벤트가 모두 '제외됨' 상태여서 숨겨졌습니다. ('제외 항목 숨기기'를 끄면 확인할 수 있습니다)"
+      : "아직 기록된 브라우저 이벤트가 없습니다. 다른 탭(뉴스·트렌드·벤치마크 등)을 클릭한 뒤 새로고침해 보세요.";
+    tbody.innerHTML = `<tr><td colspan="5" class="adm-empty">${escapeHTML(emptyMsg)}</td></tr>`;
     return;
   }
-  tbody.innerHTML = list
+  tbody.innerHTML = visible
     .slice(0, 40)
     .map((ev) => {
       const time = ev.ts ? new Date(ev.ts).toLocaleTimeString("ko-KR") : "-";
@@ -490,8 +539,12 @@ function bindEvents() {
   });
 
   document.getElementById("adm-google-login")?.addEventListener("click", handleGoogleLogin);
+  document.getElementById("adm-gate-login")?.addEventListener("click", handleGoogleLogin);
   document.getElementById("adm-load-local")?.addEventListener("click", () => tryLoadLocalDevSnapshot(false));
+  document.getElementById("adm-gate-local")?.addEventListener("click", () => tryLoadLocalDevSnapshot(false));
   document.getElementById("adm-open-settings")?.addEventListener("click", openSettingsDialog);
+  document.getElementById("adm-gate-settings")?.addEventListener("click", openSettingsDialog);
+  document.getElementById("adm-exit-demo-btn")?.addEventListener("click", () => showUnlinkedState());
   document.getElementById("adm-settings-close")?.addEventListener("click", () => {
     document.getElementById("adm-settings-dialog")?.close();
   });
@@ -518,10 +571,30 @@ function bindEvents() {
   });
 
   const excludeCheckbox = document.getElementById("adm-exclude-me");
+  const hideExcludedCheckbox = document.getElementById("adm-hide-excluded-logs");
   if (excludeCheckbox) {
     excludeCheckbox.checked = isSelfExcluded();
     excludeCheckbox.addEventListener("change", () => {
-      setSelfExcluded(excludeCheckbox.checked);
+      const on = excludeCheckbox.checked;
+      setSelfExcluded(on);
+      if (hideExcludedCheckbox) {
+        hideExcludedCheckbox.checked = on;
+        state.hideExcludedLogs = on;
+      }
+      renderLocalEvents();
+      const note = on
+        ? "내 방문 GA4 제외 ON — 지금부터 이 브라우저의 방문·클릭은 GA4로 전송되지 않습니다 (과거 GA4 누적 수치는 소급 차감되지 않음)."
+        : "내 방문 GA4 제외 OFF — 이 브라우저의 방문·클릭도 GA4에 정상 전송됩니다.";
+      setStatus(state.snapshot?.source === "demo" ? "demo" : state.snapshot ? "live" : "idle", on ? "내 방문 차단 중" : "수집 활성", note);
+    });
+  }
+
+  if (hideExcludedCheckbox) {
+    state.hideExcludedLogs = isSelfExcluded();
+    hideExcludedCheckbox.checked = state.hideExcludedLogs;
+    hideExcludedCheckbox.addEventListener("change", () => {
+      state.hideExcludedLogs = hideExcludedCheckbox.checked;
+      renderLocalEvents();
     });
   }
 
@@ -579,7 +652,7 @@ async function boot() {
 
   const loadedLocal = await tryLoadLocalDevSnapshot(true);
   if (!loadedLocal) {
-    renderSnapshot(createDemoSnapshot(state.days));
+    showUnlinkedState();
   }
 }
 
