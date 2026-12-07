@@ -5,7 +5,7 @@
  * - 관리자 본인 제외 플래그(aiw-exclude-me) 지원
  */
 
-export const GA4_MEASUREMENT_ID = "G-YLKMDP5YKQ";
+export const GA4_MEASUREMENT_ID = "G-2YQVF0MN2B";
 export const LOCAL_EVENTS_KEY = "aiw-local-events";
 export const EXCLUDE_ME_KEY = "aiw-exclude-me";
 const MAX_LOCAL_EVENTS = 150;
