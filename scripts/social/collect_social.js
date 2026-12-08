@@ -5,10 +5,10 @@ const { execFile } = require("child_process");
 const { promisify } = require("util");
 const Parser = require("rss-parser");
 const { loadSeeds, loadSeedRegistry } = require("./seeds");
-const { collectInstagramEgo } = require("./ig_profile");
+const { collectInstagramEgo, hasInstagramCookie } = require("./ig_profile");
 const { loadRecentCuratedIds } = require("./curate_social");
 const { searchX } = require("../core/agent_reach");
-const { fetchRawWithScrapling, scrapeSocial } = require("../core/scrapling_fetch");
+const { fetchRawWithScraplingAsync, scrapeSocialAsync } = require("../core/scrapling_fetch");
 const {
   normalizeTweet,
   normalizeScrapedX,
@@ -41,10 +41,10 @@ async function fetchRedditSub(sub) {
   const url = `https://www.reddit.com/r/${encodeURIComponent(sub)}/top/.rss?t=day`;
   const altUrl = `https://old.reddit.com/r/${encodeURIComponent(sub)}/top/.rss?t=day`;
 
-  // 1차 우선 시도: Scrapling (curl-cffi 브라우저 TLS 핑거프린트 위장)
+  // 1차 우선 시도: Scrapling (curl-cffi 브라우저 TLS 핑거프린트 위장, 비동기)
   for (const targetUrl of [url, altUrl]) {
     try {
-      const rawXml = fetchRawWithScrapling(targetUrl, { timeoutMs: 15000, silent: true });
+      const rawXml = await fetchRawWithScraplingAsync(targetUrl, { timeoutMs: 8000, silent: true });
       if (rawXml && rawXml.includes("<")) {
         return await rssParser.parseString(rawXml);
       }
@@ -93,7 +93,7 @@ async function runPythonScraper(scriptPath, handles, limit = 3) {
   const { stdout } = await execFileAsync(
     UV_BIN,
     ["run", "--with", "scrapling[ai]", PYTHON_CMD, scriptPath, "--users", handles.join(","), "--limit", String(limit)],
-    { cwd: ROOT, timeout: 600000, maxBuffer: 15 * 1024 * 1024 },
+    { cwd: ROOT, timeout: 180000, maxBuffer: 15 * 1024 * 1024 },
   );
   const line = stdout.trim().split("\n").reverse().find((l) => l.startsWith("{"));
   return line ? JSON.parse(line).items || [] : [];
@@ -136,22 +136,25 @@ async function collectX(handles, since) {
 
 async function collectInstagram(handles, maxWindow) {
   if (!handles || !handles.length) return [];
-  // 1차 우선 수집: Scrapling Instagram 크롤러
-  console.log("[social:instagram] 1차 Scrapling Instagram 크롤러 우선 실행...");
-  try {
-    const scraped = scrapeSocial("instagram", { users: handles, limit: 4 }).map(normalizeInstagram);
-    const validDated = filterByWindow(scraped, maxWindow);
-    if (validDated.length > 0) {
-      return scraped;
+  // 쿠키가 설정된 경우에만 1차 Scrapling 시도 (비로그인 시 로그인월로 3분 낭비 방지)
+  if (hasInstagramCookie()) {
+    console.log("[social:instagram] 1차 Scrapling Instagram 크롤러 우선 실행...");
+    try {
+      const scraped = (await scrapeSocialAsync("instagram", { users: handles, limit: 4 })).map(normalizeInstagram);
+      const validDated = filterByWindow(scraped, maxWindow);
+      if (validDated.length > 0) {
+        return scraped;
+      }
+    } catch (e) {
+      console.warn(`[social:instagram] 1차 Scrapling 경고 (폴백 진행): ${e.message}`);
     }
-  } catch (e) {
-    console.warn(`[social:instagram] 1차 Scrapling 경고 (폴백 진행): ${e.message}`);
+    console.log("[social:instagram] 1차 Scrapling 유효 게시물 부족 → 2차 ego-browser 로그인 세션 폴백 실행...");
+  } else {
+    console.log("[social:instagram] Instagram 쿠키 미설정 → ego-browser 로그인 세션으로 직접 수집...");
   }
 
-  // 2차 폴백: 기존 ego-browser 로그인 세션
-  console.log("[social:instagram] 1차 Scrapling 유효 게시물 부족 → 2차 ego-browser 로그인 세션 폴백 실행...");
   try {
-    const egoItems = await collectInstagramEgo(handles, 4, maxWindow);
+    const egoItems = await collectInstagramEgo(handles, 3, maxWindow);
     return egoItems.map(normalizeInstagram);
   } catch (e) {
     console.warn(`[social:instagram:fallback] 실패: ${e.message}`);
@@ -242,5 +245,9 @@ if (require.main === module) {
     const posts = await collect();
     fs.writeFileSync(OUT, JSON.stringify({ collectedAt: new Date().toISOString(), posts }, null, 2));
     console.log(`[social] 저장: ${OUT}`);
-  })();
+    process.exit(0);
+  })().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
 }

@@ -1,6 +1,6 @@
 const assert = require("assert");
 const { normalizeTweet, normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram, dedupe, filterByWindow } = require("./collect_social");
-const { parseCountToken, parseMetaCounts, enrichItem } = require("./ig_profile");
+const { parseCountToken, parseMetaCounts, enrichItem, hasInstagramCookie, parseStreamedItems, buildEgoScript } = require("./ig_profile");
 
 const nowIso = new Date().toISOString();
 const oldIso = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
@@ -76,4 +76,15 @@ const enriched = enrichItem({
 assert.ok(enriched.body.includes("클로드 코드 오픈소스 4종"));
 assert.strictEqual(enriched.publish_date, "2026-11-10T12:00:00.000Z");
 assert.strictEqual(dedupe([t, th, rd, ig]).length, 4);
+
+assert.strictEqual(hasInstagramCookie({ INSTAGRAM_SESSIONID: "abc" }, "/nonexistent/ig.json"), true);
+assert.strictEqual(hasInstagramCookie({}, "/nonexistent/ig.json"), false);
+const egoScriptDefault = buildEgoScript({ handles: ["prompt_what"], limit: 2, maxAgeHours: 24 });
+assert.ok(egoScriptDefault.includes("instagram-collect-"), "기본 taskSpace 이름이 고정값이 아닌 실행별 고유값이어야 함");
+assert.ok(egoScriptDefault.includes("claimTaskSpace"), "종료된 taskSpace 재점유 복구 로직 포함 필수");
+assert.ok(egoScriptDefault.includes("task.adopt"), "재점유 후 탭 adopt 처리 필수");
+assert.ok(egoScriptDefault.includes("DEADLINE_MS"), "소프트 데드라인 루프 가드 필수");
+const streamed = parseStreamedItems('noise\n{"__item":{"url":"https://www.instagram.com/p/ABC/","author":"a"}}\n');
+assert.strictEqual(streamed.length, 1);
+assert.strictEqual(streamed[0].author, "a");
 console.log("✅ collect_social.test.js 통과");

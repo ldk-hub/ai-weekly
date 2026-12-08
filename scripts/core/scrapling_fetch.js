@@ -5,8 +5,11 @@
  */
 
 const fs = require("fs");
-const { execFileSync } = require("child_process");
+const { execFile, execFileSync } = require("child_process");
+const { promisify } = require("util");
 const path = require("path");
+
+const execFileAsync = promisify(execFile);
 
 const ROOT = path.join(__dirname, "..", "..");
 const CRAWLER_SCRIPT = path.join(__dirname, "scrapling_crawler.py");
@@ -77,14 +80,7 @@ function fetchRawWithScrapling(url, options = {}) {
   return res && res.ok && res.body ? res.body : null;
 }
 
-/**
- * 소셜 미디어(Threads, X, Instagram) AI 기술 신호 수집
- * @param {'threads'|'x'|'instagram'} platform - 플랫폼 지정
- * @param {object} options - { users, tags, limit }
- * @returns {Array} - 표준 Candidate 객체 배열
- */
-function scrapeSocial(platform, options = {}) {
-  const timeoutMs = options.timeoutMs || 180000;
+function buildSocialArgs(platform, options = {}) {
   const args = [
     "run",
     "--with", "scrapling[ai]",
@@ -100,6 +96,34 @@ function scrapeSocial(platform, options = {}) {
   if (options.tags && options.tags.length) {
     args.push("--tags", options.tags.join(","));
   }
+  return args;
+}
+
+function parseSocialStdout(stdout = "") {
+  const lines = String(stdout).trim().split("\n");
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i].trim();
+    if (line.startsWith("{") && line.endsWith("}")) {
+      try {
+        const res = JSON.parse(line);
+        if (res.ok && Array.isArray(res.items)) {
+          return res.items;
+        }
+      } catch {}
+    }
+  }
+  return [];
+}
+
+/**
+ * 소셜 미디어(Threads, X, Instagram) AI 기술 신호 수집 (동기 — 하위 호환)
+ * @param {'threads'|'x'|'instagram'} platform - 플랫폼 지정
+ * @param {object} options - { users, tags, limit }
+ * @returns {Array} - 표준 Candidate 객체 배열
+ */
+function scrapeSocial(platform, options = {}) {
+  const timeoutMs = options.timeoutMs || 180000;
+  const args = buildSocialArgs(platform, options);
 
   try {
     const stdout = execFileSync(UV_BIN, args, {
@@ -109,19 +133,7 @@ function scrapeSocial(platform, options = {}) {
       maxBuffer: 15 * 1024 * 1024,
       stdio: ["ignore", "pipe", "pipe"]
     });
-
-    const lines = stdout.trim().split("\n");
-    for (let i = lines.length - 1; i >= 0; i--) {
-      const line = lines[i].trim();
-      if (line.startsWith("{") && line.endsWith("}")) {
-        try {
-          const res = JSON.parse(line);
-          if (res.ok && Array.isArray(res.items)) {
-            return res.items;
-          }
-        } catch {}
-      }
-    }
+    return parseSocialStdout(stdout);
   } catch (error) {
     console.warn(`[scrapling-bridge] ${platform} 수집 실패:`, error.message);
   }
@@ -129,10 +141,80 @@ function scrapeSocial(platform, options = {}) {
   return [];
 }
 
+/**
+ * 소셜 미디어(Threads, X, Instagram) AI 기술 신호 비동기 수집 (이벤트 루프 비블로킹)
+ */
+async function scrapeSocialAsync(platform, options = {}) {
+  const timeoutMs = options.timeoutMs || 180000;
+  const args = buildSocialArgs(platform, options);
+
+  try {
+    const { stdout } = await execFileAsync(UV_BIN, args, {
+      cwd: ROOT,
+      encoding: "utf-8",
+      timeout: timeoutMs + 10000,
+      maxBuffer: 15 * 1024 * 1024,
+    });
+    return parseSocialStdout(stdout);
+  } catch (error) {
+    console.warn(`[scrapling-bridge] ${platform} 수집 실패:`, error.message);
+  }
+
+  return [];
+}
+
+async function fetchWithScraplingAsync(url, options = {}) {
+  const timeoutMs = options.timeoutMs || 15000;
+  const args = [
+    "run",
+    "--with", "scrapling[ai]",
+    PYTHON_CMD,
+    CRAWLER_SCRIPT,
+    "--mode", "fetch",
+    "--url", url,
+    "--timeout", String(timeoutMs)
+  ];
+  if (options.forceStealth) args.push("--force-stealth");
+  if (options.raw) args.push("--raw");
+  if (options.cssSelector) args.push("--css-selector", options.cssSelector);
+
+  try {
+    const { stdout } = await execFileAsync(UV_BIN, args, {
+      cwd: ROOT,
+      encoding: "utf-8",
+      timeout: timeoutMs + 10000,
+      maxBuffer: 10 * 1024 * 1024,
+    });
+    const lines = stdout.trim().split("\n");
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const line = lines[i].trim();
+      if (line.startsWith("{") && line.endsWith("}")) {
+        try {
+          const res = JSON.parse(line);
+          if (res.ok && res.body) return res;
+        } catch {}
+      }
+    }
+  } catch (error) {
+    if (!options.silent) {
+      console.warn(`[scrapling-bridge] fetch 실패 (${url}):`, error.message);
+    }
+  }
+  return null;
+}
+
+async function fetchRawWithScraplingAsync(url, options = {}) {
+  const res = await fetchWithScraplingAsync(url, { ...options, raw: true });
+  return res && res.ok && res.body ? res.body : null;
+}
+
 module.exports = {
   fetchWithScrapling,
   fetchRawWithScrapling,
-  scrapeSocial
+  fetchWithScraplingAsync,
+  fetchRawWithScraplingAsync,
+  scrapeSocial,
+  scrapeSocialAsync
 };
 
 if (require.main === module) {

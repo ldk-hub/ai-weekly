@@ -10,7 +10,7 @@ const cheerio = require("cheerio");
 const moment = require("moment-timezone");
 const { execFileSync } = require("child_process");
 const { searchX } = require("../core/agent_reach");
-const { fetchWithScrapling, fetchRawWithScrapling, scrapeSocial } = require("../core/scrapling_fetch");
+const { fetchWithScrapling, fetchRawWithScrapling, scrapeSocial, scrapeSocialAsync } = require("../core/scrapling_fetch");
 
 const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.join(ROOT, ".tmp", "news_candidates.json");
@@ -900,15 +900,22 @@ async function fetchInstagram() {
   console.log("[instagram] 1차 Scrapling 크롤러로 Instagram AI 채널 우선 수집 시작...");
   try {
     const { loadSeeds } = require("../social/seeds");
-    const { collectInstagramEgo, parseMetaCounts } = require("../social/ig_profile");
+    const { collectInstagramEgo, hasInstagramCookie, parseMetaCounts } = require("../social/ig_profile");
     const seeds = loadSeeds();
     const igUsers = seeds.instagram || [];
 
-    let items = scrapeSocial("instagram", { users: igUsers, limit: 3 })
-      .filter((i) => inWindow(i.publish_date, "instagram"));
+    let items = [];
+    if (hasInstagramCookie()) {
+      items = (await scrapeSocialAsync("instagram", { users: igUsers, limit: 3 }))
+        .filter((i) => inWindow(i.publish_date, "instagram"));
+    }
 
     if (!items.length) {
-      console.log("[instagram] 1차 Scrapling 0건 → 2차 ego-browser 로그인 세션 폴백 실행...");
+      console.log(
+        hasInstagramCookie()
+          ? "[instagram] 1차 Scrapling 0건 → 2차 ego-browser 로그인 세션 폴백 실행..."
+          : "[instagram] Instagram 쿠키 미설정 → ego-browser 로그인 세션으로 직접 수집..."
+      );
       const egoItems = await collectInstagramEgo(igUsers, 3, WINDOW_HOURS);
       items = egoItems
         .map((raw) => {

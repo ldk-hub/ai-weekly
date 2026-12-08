@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 import re
 
 try:
-    from scrapling.fetchers import Fetcher, StealthyFetcher
+    from scrapling.fetchers import Fetcher, StealthyFetcher, StealthySession
 except ImportError:
     print(json.dumps({"ok": False, "error": "scrapling package not installed. Run `uvx --from 'scrapling[ai]' scrapling install` first."}))
     sys.exit(1)
@@ -214,71 +214,80 @@ def handle_instagram(users: list[str], limit_per_user: int = 2) -> dict:
             pass
 
     cookies = [{"name": "sessionid", "value": session_cookie, "domain": ".instagram.com", "path": "/"}] if session_cookie else []
+    fetch_kwargs = {
+        "network_idle": True,
+        "timeout": 10000,
+        "block_ads": True,
+    }
+    if cookies:
+        fetch_kwargs["cookies"] = cookies
 
-    for u in users:
-        u = u.lstrip("@")
-        url = f"https://www.instagram.com/{u}/"
-        try:
-            fetch_kwargs = {
-                "headless": True,
-                "network_idle": True,
-                "timeout": 8000,
-                "block_ads": True
-            }
-            if cookies:
-                fetch_kwargs["cookies"] = cookies
+    consecutive_empty = 0
+    with StealthySession(headless=True) as session:
+        for u in users:
+            u = u.lstrip("@")
+            url = f"https://www.instagram.com/{u}/"
+            try:
+                page = session.fetch(url, **fetch_kwargs)
+                final_url = str(getattr(page, "url", "") or "")
+                if "/accounts/login" in final_url:
+                    break
+                post_hrefs = []
+                for h in page.css("a[href*='/p/']::attr(href), a[href*='/reel/']::attr(href)").getall():
+                    if h and h not in post_hrefs:
+                        post_hrefs.append(h)
 
-            page = StealthyFetcher.fetch(url, **fetch_kwargs)
-            post_hrefs = []
-            for h in page.css("a[href*='/p/']::attr(href), a[href*='/reel/']::attr(href)").getall():
-                if h and h not in post_hrefs:
-                    post_hrefs.append(h)
+                if len(post_hrefs) < limit_per_user and cookies:
+                    try:
+                        reels_page = session.fetch(f"https://www.instagram.com/{u}/reels/", **fetch_kwargs)
+                        for h in reels_page.css("a[href*='/reel/']::attr(href), a[href*='/p/']::attr(href)").getall():
+                            if h and h not in post_hrefs:
+                                post_hrefs.append(h)
+                    except Exception:
+                        pass
 
-            if len(post_hrefs) < limit_per_user:
-                try:
-                    reels_page = StealthyFetcher.fetch(f"https://www.instagram.com/{u}/reels/", **fetch_kwargs)
-                    for h in reels_page.css("a[href*='/reel/']::attr(href), a[href*='/p/']::attr(href)").getall():
-                        if h and h not in post_hrefs:
-                            post_hrefs.append(h)
-                except Exception:
-                    pass
-
-            count = 0
-            for href in post_hrefs[:limit_per_user]:
-                post_url = f"https://www.instagram.com{href}" if href.startswith("/") else href
-                try:
-                    p_page = StealthyFetcher.fetch(post_url, **fetch_kwargs)
-                    meta_desc = p_page.css("meta[name='description']::attr(content), meta[property='og:description']::attr(content)").get() or ""
-                    thumb = p_page.css("meta[property='og:image']::attr(content)").get() or ""
-                    pub_dt = p_page.css("time::attr(datetime)").get() or ""
-                    meta_caption, meta_dt, metrics = parse_ig_meta(meta_desc)
-                    if not pub_dt:
-                        pub_dt = meta_dt
-                    spans = [s.strip() for s in p_page.css("main span::text, article span::text").getall() if not is_noise(s)]
-                    body = meta_caption or (spans[0] if spans else "")
-                    if not body or is_noise(body) or body in seen_texts:
-                        continue
-                    seen_texts.add(body)
-                    title_sample = body.split("\n")[0][:80]
-                    candidates.append({
-                        "source": "instagram",
-                        "sourceName": "Instagram",
-                        "url": post_url,
-                        "title": f"[{u}] {title_sample}",
-                        "author": u,
-                        "publish_date": pub_dt,
-                        "thumbnail": thumb,
-                        "metaDesc": meta_desc,
-                        "lang": "en" if not re.search(r'[가-힣]', body) else "ko",
-                        "body": body,
-                        "body_chars": len(body),
-                        "metrics": {**metrics, "platform": "instagram", "account": u}
-                    })
-                    count += 1
-                except Exception:
+                if not post_hrefs:
+                    consecutive_empty += 1
+                    # 비로그인 상태에서 연속 로그인월/빈 응답 시 나머지 계정 낭비 방지
+                    if not cookies and consecutive_empty >= 2:
+                        break
                     continue
-        except Exception:
-            continue
+
+                consecutive_empty = 0
+                for href in post_hrefs[:limit_per_user]:
+                    post_url = f"https://www.instagram.com{href}" if href.startswith("/") else href
+                    try:
+                        p_page = session.fetch(post_url, **fetch_kwargs)
+                        meta_desc = p_page.css("meta[name='description']::attr(content), meta[property='og:description']::attr(content)").get() or ""
+                        thumb = p_page.css("meta[property='og:image']::attr(content)").get() or ""
+                        pub_dt = p_page.css("time::attr(datetime)").get() or ""
+                        meta_caption, meta_dt, metrics = parse_ig_meta(meta_desc)
+                        if not pub_dt:
+                            pub_dt = meta_dt
+                        spans = [s.strip() for s in p_page.css("main span::text, article span::text").getall() if not is_noise(s)]
+                        body = meta_caption or (spans[0] if spans else "")
+                        if not body or is_noise(body) or body in seen_texts:
+                            continue
+                        seen_texts.add(body)
+                        title_sample = body.split("\n")[0][:80]
+                        candidates.append({
+                            "source": "instagram",
+                            "sourceName": "Instagram",
+                            "url": post_url,
+                            "title": f"[{u}] {title_sample}",
+                            "author": u,
+                            "publish_date": pub_dt,
+                            "thumbnail": thumb,
+                            "metaDesc": meta_desc,
+                            "lang": "en" if not re.search(r'[가-힣]', body) else "ko",
+                            "body": body,
+                            "body_chars": len(body),
+                            "metrics": {**metrics, "platform": "instagram", "account": u}
+                        })
+                    except Exception:
+                        continue
+            except Exception:
+                continue
 
     return {"ok": True, "platform": "instagram", "items": candidates}
 

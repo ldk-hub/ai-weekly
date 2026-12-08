@@ -6,9 +6,9 @@ const { promisify } = require("util");
 const Parser = require("rss-parser");
 const { PLATFORMS, normalizeHandle, loadSeedRegistry, saveSeedRegistry } = require("./seeds");
 const { normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram } = require("./normalize");
-const { collectInstagramEgo } = require("./ig_profile");
+const { collectInstagramEgo, hasInstagramCookie } = require("./ig_profile");
 const { searchX } = require("../core/agent_reach");
-const { fetchRawWithScrapling, scrapeSocial } = require("../core/scrapling_fetch");
+const { fetchRawWithScrapling, scrapeSocialAsync } = require("../core/scrapling_fetch");
 
 const ROOT = path.join(__dirname, "..", "..");
 const SEEDS_FILE = path.join(ROOT, "data", "social", "seeds.json");
@@ -382,14 +382,16 @@ async function fetchCandidatePosts(platform, handle) {
     }));
   }
   if (platform === "instagram") {
-    // 1차 우선 시도: Scrapling Instagram 크롤러
-    try {
-      const scraped = scrapeSocial("instagram", { users: [handle], limit: 4 }).map(normalizeInstagram);
-      if (scraped.length >= 2) {
-        return scraped;
+    // 쿠키가 설정된 경우에만 1차 Scrapling 시도
+    if (hasInstagramCookie()) {
+      try {
+        const scraped = (await scrapeSocialAsync("instagram", { users: [handle], limit: 4 })).map(normalizeInstagram);
+        if (scraped.length >= 2) {
+          return scraped;
+        }
+      } catch {
+        // 1차 실패 시 2차 ego-browser 폴백
       }
-    } catch {
-      // 1차 실패 시 2차 ego-browser 폴백
     }
     const items = await collectInstagramEgo([handle], 4, MAX_INACTIVE_DAYS * 24);
     return items.map(normalizeInstagram);

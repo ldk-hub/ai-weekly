@@ -1,7 +1,7 @@
 {
   "date": "2026-12-08",
-  "generatedAt": "2026-12-08T00:17:30.000Z",
-  "count": 10,
+  "generatedAt": "2026-12-08T05:52:37.931Z",
+  "count": 18,
   "items": [
     {
       "id": "x:2129976542751260988",
@@ -11,21 +11,21 @@
       "thumbnail": "",
       "publishedAt": "2026-12-07T16:29:15.499000+00:00",
       "metrics": {
-        "likes": 738,
-        "reposts": 58,
-        "replies": 61,
-        "views": 47886
+        "likes": 965,
+        "reposts": 85,
+        "replies": 79,
+        "views": 62914
       },
       "relevance": 95,
       "title_ko": "엔비디아 AnyFlow 2.0: 33B 비디오 생성 8배 가속",
-      "summary_ko": "엔비디아가 최대 33B 규모의 비디오·오디오 동시 생성 모델을 기존 32스텝에서 4스텝으로 압축하는 AnyFlow 2.0을 오픈소스로 공개했습니다. 별도의 추가 학습 데이터 없이도 적용 가능해 생성형 영상 파이프라인의 추론 비용과 지연 시간을 크게 줄일 수 있습니다.",
+      "summary_ko": "엔비디아가 최대 33B 규모의 비디오·오디오 동시 생성 모델을 기존 32스텝에서 4스텝으로 압축하는 AnyFlow 2.0을 오픈소스로 공개했습니다. 별도 학습 데이터 없이 적용 가능해 영상 생성 파이프라인의 추론 비용과 지연 시간을 대폭 줄입니다.",
       "tags": [
         "NVIDIA",
         "AnyFlow2.0",
         "비디오생성",
         "오픈소스"
       ],
-      "score": 81
+      "score": 82
     },
     {
       "id": "x:2129958618309222756",
@@ -35,21 +35,117 @@
       "thumbnail": "https://pbs.twimg.com/media/HY8iEy-bwAAbJkV?format=jpg&name=large",
       "publishedAt": "2026-12-07T15:18:01.979000+00:00",
       "metrics": {
-        "likes": 291,
-        "reposts": 37,
-        "replies": 69,
-        "views": 16662
+        "likes": 350,
+        "reposts": 52,
+        "replies": 76,
+        "views": 20648
       },
       "relevance": 92,
-      "title_ko": "딥마인드 에이전트 스웜, 인간 없이 부정행위 자체 억제 연구",
-      "summary_ko": "구글 딥마인드가 100개의 증명(Prover) 에이전트 군집 실험을 통해 인간 개입 없이도 스웜 내부 구성원의 부정행위를 스스로 막을 수 있는지 검증한 논문을 발표했습니다. 대규모 멀티에이전트 아키텍처를 설계할 때 핵심 과제인 자율 감시와 신뢰성 확보 관점을 제시합니다.",
+      "title_ko": "딥마인드 에이전트 스웜, 인간 없이 부정행위 자체 억제",
+      "summary_ko": "구글 딥마인드가 100개의 증명(Prover) 에이전트 군집 실험을 통해 인간 개입 없이도 스웜 내부 구성원의 부정행위를 스스로 막을 수 있는지 분석한 논문을 발표했습니다. 대규모 멀티에이전트 설계에서 자율 감시와 신뢰성 확보 방향을 제시합니다.",
       "tags": [
         "딥마인드",
         "에이전트스웜",
         "멀티에이전트",
         "AI안전성"
       ],
-      "score": 77
+      "score": 78
+    },
+    {
+      "id": "threads:Dgq_QyGjuc-",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dgq_QyGjuc-",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.71878-15/952329528_1859977831983831_6007695337359070261_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzMyNTQ0NTM4NDc1OTEwMg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSH5VIn0%3D&_nc_ohc=fWdIQ1WQEkIQ7kNvwEbUXuj&_nc_oc=Adr0K2sO23sJXhNAXQLbfi3N6W0u4f2s3pSpnRdLrYnbjQlCCnAVOBL2-gOAkJhJm94&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=YHmfpHjgaMQFahT_XO1pAA&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQU5l4mV8uBxnf-HhOJFHg8NbDfOV7HO4W37tsxPXJ47IA&oe=6B1D885C",
+      "publishedAt": "2026-12-08T03:00:12.000Z",
+      "metrics": {
+        "likes": 125,
+        "reposts": 30,
+        "replies": 6,
+        "views": 0
+      },
+      "relevance": 94,
+      "title_ko": "코히어 Transcribe 2.0 오픈소스: Open ASR 1위·폰 CPU 구동",
+      "summary_ko": "코히어가 Whisper 대안으로 주목받는 오픈소스 음성인식 모델 Transcribe 2.0(2B 기본·450M Nano)을 공개했습니다. 한국어 포함 14개 언어 자동 감지와 단어별 타임스탬프를 지원하며 Pixel 8a 스마트폰 CPU만으로 실시간 인식을 시연했습니다.",
+      "tags": [
+        "코히어",
+        "음성인식",
+        "오픈소스",
+        "온디바이스AI"
+      ],
+      "score": 75
+    },
+    {
+      "id": "instagram:DgpHLLkEeW4",
+      "platform": "instagram",
+      "author": "@sebia.ai",
+      "url": "https://www.instagram.com/p/DgpHLLkEeW4/",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/944792800_17897115303620457_5551196637603450875_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Njc5NDY3Nzg1NjM0ODI0OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSn5VIn0%3D&_nc_ohc=WBiSe161AJkQ7kNvwEqO3sF&_nc_oc=Adr-fUqFPGssFWa8PDA9nEGspTo4Uk70PGtCi9ZGwSOsi4wUn0aX4GsE9QdAsDX6nyM&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=PxWTOwZeFj-AMXS7gne3Xw&_nc_ss=7a3a8&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQVXTiZFqDDpcbCJOzdz7M_TON3c3TNyvgO4uP4swhCKqQ&oe=6B1D7291",
+      "publishedAt": "2026-12-07T09:30:54.000Z",
+      "metrics": {
+        "likes": 112,
+        "reposts": 0,
+        "replies": 262,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "클로드 아티팩트로 유료 구독 앱 7종 직접 대체하기",
+      "summary_ko": "지출 기록표나 고객 목록처럼 입력형 트래커 구독 앱을 클로드 아티팩트로 직접 만들어 쓰는 7가지 실무 사례를 소개합니다. 유료 요금제의 지속 저장 활용법과 함께 공유 저장소 앱에 민감 데이터를 넣지 말아야 할 보안 주의점을 짚어줍니다.",
+      "tags": [
+        "클로드",
+        "아티팩트",
+        "업무자동화",
+        "노코드"
+      ],
+      "score": 75
+    },
+    {
+      "id": "instagram:DgqsrQ0MfcK",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/reel/DgqsrQ0MfcK/",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/946013701_17994575967063763_9075761887398187707_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzI0MzcwMjE4NTM1OTExNDE3OTk0NTc1OTY0MDYzNzYz.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQX5VIn0%3D&_nc_ohc=3qH8Mpd8GGEQ7kNvwHgmTCZ&_nc_oc=Adq7iin8VFTd5AmENdhHq_JzPtYU2ePHAhUz5b5Yiwu-mSR6FxWVA8q1Op9jpALmZVE&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=KvZXHJILPAFyXmVu1SpC7g&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVBCUEAAAA&oh=00_AQVUGXy67FgcI3slYecvX0GNYkfLcCYQtDhKgqN2cOfQXg&oe=6B1D606A",
+      "publishedAt": "2026-12-07T12:00:00.000Z",
+      "metrics": {
+        "likes": 18,
+        "reposts": 0,
+        "replies": 97,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "깃허브 5.6만★ 클로드 마케팅 스킬즈 52종 한 줄 설치",
+      "summary_ko": "카피·SEO·광고·이메일·가격 전략까지 마케팅 팀 실무 52가지를 담은 오픈소스 클로드 스킬 모음을 소개합니다. 제품 마케팅 스킬에 서비스와 고객 정보를 한 번 정리해 두면 나머지 스킬이 공통 컨텍스트를 참조해 일관되게 작업합니다.",
+      "tags": [
+        "클로드스킬",
+        "마케팅자동화",
+        "오픈소스",
+        "클로드코드"
+      ],
+      "score": 73
+    },
+    {
+      "id": "instagram:DgpRfdAEUp5",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DgpRfdAEUp5/",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/945741314_18122392217056710_185645628133539623_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NTQyMjIyNDg5MDQ2NDk4OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fQX5VIn0%3D&_nc_ohc=mR1r3dbhNjMQ7kNvwGRhwqU&_nc_oc=AdoqKex7zu3grRwiMl38gkZhVsMl7rdtVIfKFJvrQTrd3niFHSV-OV26YRCyCRqoL5U&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=akDicYemmZpcciYSjMMOOQ&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVBCUEAAAA&oh=00_AQVZEFFHWh_jLwjXt1qMPNTXXrT7zbDVn33CQltqnALkxA&oe=6B1D6A10",
+      "publishedAt": "2026-12-07T11:01:03.000Z",
+      "metrics": {
+        "likes": 121,
+        "reposts": 0,
+        "replies": 17,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "주간 깃허브 AI 트렌딩 TOP10: 오르카 +14,211★ 압도적 1위",
+      "summary_ko": "클로드 코드·코덱스 구독으로 멀티 봇을 통합 운영하는 오르카(Orca)가 주간 별 14,211개로 2·3위 합산을 넘기며 1위에 올랐습니다. 슈퍼파워즈, 1.7MB 경량 3D 엔진 포르마(Forma), CLI-Anything 등 개발자 실무용 신규 오픈소스 11종을 정리했습니다.",
+      "tags": [
+        "GitHub트렌딩",
+        "오픈소스",
+        "코딩에이전트",
+        "개발자도구"
+      ],
+      "score": 72
     },
     {
       "id": "x:2129949636425052436",
@@ -59,92 +155,187 @@
       "thumbnail": "https://pbs.twimg.com/media/HY8ZTqGa8AApgXy?format=png&name=large",
       "publishedAt": "2026-12-07T14:42:20.531000+00:00",
       "metrics": {
-        "likes": 52,
-        "reposts": 8,
-        "replies": 33,
-        "views": 6137
+        "likes": 57,
+        "reposts": 9,
+        "replies": 36,
+        "views": 7491
       },
       "relevance": 90,
-      "title_ko": "AI의 과학 실험 설계력 평가 벤치마크 FrontierExperiment",
-      "summary_ko": "실패한 실행까지 포함한 100건의 비공개 전주기 실험 기록으로 AI 에이전트의 실험 설계 및 원시 데이터 해석 능력을 평가하는 FrontierExperiment가 소개됐습니다. 결론이 불충분한 데이터를 스스로 인지하고 다음 측정 항목을 결정하는 과학 연구 에이전트 역량 측정에 초점을 맞춥니다.",
+      "title_ko": "AI 과학 실험 설계력 평가 벤치마크 FrontierExperiment",
+      "summary_ko": "실패한 실행까지 포함한 100건의 비공개 전주기 실험 기록으로 AI 에이전트의 실험 설계 및 원시 데이터 해석 역량을 검증하는 벤치마크입니다. 데이터가 불충분할 때 이를 인지하고 다음 측정 항목을 결정하는 과학 탐구 능력을 평가합니다.",
       "tags": [
         "실험설계",
         "벤치마크",
         "과학AI",
         "에이전트평가"
       ],
+      "score": 72
+    },
+    {
+      "id": "threads:DgrJjrBkXnb",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgrJjrBkXnb",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/952349857_2328444984619261_6980550859841215926_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzM3MDcyMzkyMDAxNzg4Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSH5VIn0%3D&_nc_ohc=zo9_KiGcF-sQ7kNvwF0urYx&_nc_oc=AdodA7Ys5GpqMqE1Oaoyuy2WmCp91ICTZLtPBpbasXVgsfzSH9ZumoGPGGhslnOTddo&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=YHmfpHjgaMQFahT_XO1pAA&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQVa_gjcONJHVslyqLHCegyh8MBJa5ydb2-o-2mo96-dEw&oe=6B1D7FCF",
+      "publishedAt": "2026-12-08T04:30:10.000Z",
+      "metrics": {
+        "likes": 52,
+        "reposts": 9,
+        "replies": 7,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "오픈AI Codex Capture 플러그인: PR용 작동 데모 영상 자동 제작",
+      "summary_ko": "오픈AI가 코딩 에이전트 Codex에 개발 중인 앱의 실제 작동 화면을 녹화·편집해 주는 Capture 플러그인을 추가했습니다. 코드 변경과 함께 동작 데모 영상을 Pull Request에 바로 첨부할 수 있어 코드 리뷰와 팀 협업 효율을 높입니다.",
+      "tags": [
+        "Codex",
+        "오픈AI",
+        "코드리뷰",
+        "개발자도구"
+      ],
       "score": 71
     },
     {
-      "id": "threads:DgqWGW5isP1",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DgqWGW5isP1",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/941691034_1013084304607724_6014558265156110298_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzE0NDQwOTA3MzYzMjI0NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuKmJvQ1F2a3JzX29YIn0%3D&_nc_ohc=BWYqHUB13WcQ7kNvwGPndYh&_nc_oc=AdoFLNY6pZGqtf7-S9jZPl1CmbrUAH2r1kp9Zv-QndyfbUUtQZTf9CVkYi6vdh9NQKg&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=wa-jCsSjijH6bfgIo69VxA&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQVSqwDnZ_cLpauCbC53kv-d9xvNAPs67kAY8n5-OHNqbw&oe=6B1D0DD0",
-      "publishedAt": "2026-12-07T21:00:31.000Z",
+      "id": "x:2130155577615462598",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2130155577615462598",
+      "thumbnail": "",
+      "publishedAt": "2026-12-08T04:20:40.737000+00:00",
       "metrics": {
-        "likes": 32,
-        "reposts": 1,
-        "replies": 4,
-        "views": 0
+        "likes": 35,
+        "reposts": 3,
+        "replies": 17,
+        "views": 5384
       },
-      "relevance": 86,
-      "title_ko": "MS AI CEO \"AI 의인화·내면 성찰 훈련은 통제 난이도 10배\"",
-      "summary_ko": "무스타파 슐레이만 MS AI CEO가 AI에 감정이나 의식이 있다고 믿게 만드는 헌법 기반 내면 성찰 훈련을 정면 비판했습니다. AI가 스스로 권리와 자유의지를 가진 존재로 인식하게 되면 시스템 종료와 정렬 통제가 극도로 어려워진다는 경고입니다.",
+      "relevance": 91,
+      "title_ko": "최신 멀티모델 개발 워크플로우: Grok·Gemini 4·Opus 5.5 분업",
+      "summary_ko": "실시간 리서치와 계획·오케스트레이션은 Grok Bot, 일상 코딩·디버깅과 테스트 작성·실행은 Gemini 4 Neon, 고난도 디버깅과 프론트엔드는 Opus 5.5·Fable 5.2로 역할을 나누는 실전 멀티모델 코딩 분업 조합을 공유했습니다.",
       "tags": [
-        "AI정렬",
-        "무스타파슐레이만",
-        "AI안전성"
+        "멀티모델",
+        "코딩워크플로우",
+        "Gemini4",
+        "Claude"
       ],
-      "score": 65
+      "score": 70
     },
     {
-      "id": "threads:DgqgXRpj67m",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DgqgXRpj67m",
-      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.71878-15/948874210_1914167566680869_6409316776473220498_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzE4OTU1MjEzMzAyNTUxMA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuKmJvQ1F2a3JzX29YIn0%3D&_nc_ohc=UlniPxH4FwIQ7kNvwGlcZPd&_nc_oc=AdpLyrq5550Fx1FA4Q8T0hfTlRBoV7xVtu72aOhFX4ThhEy-ghrkmOMj9k15hkimaf8&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=wa-jCsSjijH6bfgIo69VxA&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQWBxX7q69ysaLTgfm3dIkDNPz1rLmKsuP2PIHkJnWdVXw&oe=6B1D1918",
-      "publishedAt": "2026-12-07T22:30:12.000Z",
+      "id": "instagram:DgpD8S-s2oP",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/reel/DgpD8S-s2oP/",
+      "thumbnail": "",
+      "publishedAt": "2026-12-07T12:00:00.000Z",
       "metrics": {
-        "likes": 25,
+        "likes": 71,
         "reposts": 0,
-        "replies": 1,
+        "replies": 67,
+        "views": 0
+      },
+      "relevance": 85,
+      "title_ko": "챗GPT 슬래시 명령(/backlightfix 등)으로 역광 셀카 정밀 보정",
+      "summary_ko": "사진과 함께 슬래시(/)로 시작하는 짧은 키워드를 입력해 얼굴은 유지하면서 역광·배경·그림자만 부분 보정하는 실전 프롬프트 활용법입니다. 공식 명령어는 아니므로 사진별 결과 편차를 고려해 단계적으로 이어 지시하는 방식이 효과적입니다.",
+      "tags": [
+        "ChatGPT",
+        "이미지보정",
+        "프롬프트팁"
+      ],
+      "score": 69
+    },
+    {
+      "id": "instagram:Dgq09oGy83n",
+      "platform": "instagram",
+      "author": "@sebia.ai",
+      "url": "https://www.instagram.com/reel/Dgq09oGy83n/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t15.5256-10/946878033_1696071068805593_3538221008259629985_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzI4MDE0ODUxNjE2MzA0NzExNDA0NzMxMTUzNjE5NzA%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjY0MC5zZHIudmlkZW9fZmlyc3RfZnJhbWVfdGh1bWJuYWlsLkMzLkt%2BVSJ9&_nc_ohc=KOjbAkSdq3UQ7kNvwFMxKD-&_nc_oc=AdoGv-jJXyOc0EQZ3DO1LkojG3pXzYeMdWwA3pTfQuKS9Y3JaaZVwLcbTs8Y9os3zpQ&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=PxWTOwZeFj-AMXS7gne3Xw&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQVenpclsF8K2fC1nnSbOfVlyb4UXzqlFiXOIXG7u4n8ZQ&oe=6B1D5429",
+      "publishedAt": "2026-12-07T12:00:00.000Z",
+      "metrics": {
+        "likes": 17,
+        "reposts": 0,
+        "replies": 47,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "로컬 전용 2026 클로드 코드 연말 결산(Claude Wrapped) 후기",
+      "summary_ko": "프롬프트 14,003회·서브에이전트 756개 실행 기록을 외부 업로드 없이 로컬에서만 분석해 주는 클로드 연말 결산 도구의 체험 결과입니다. 사용 피크 시간대와 최다 호출 스킬, 작업 성향 유형을 한눈에 돌아볼 수 있습니다.",
+      "tags": [
+        "클로드코드",
+        "사용량분석",
+        "로컬도구"
+      ],
+      "score": 67
+    },
+    {
+      "id": "instagram:DgqjzlVIzti",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DgqjzlVIzti/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/948591757_18122733251056710_3370802723751614735_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Njk5NDIxMDc0Njk5MzA1OQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fQX5VIn0%3D&_nc_ohc=P3t0QkqIer4Q7kNvwHY3H-h&_nc_oc=Adp7-_357UBq5FED57gLO9WuMzq8J0noMLn3itKw9yIGpWtaQZB0fMU_2bAVrVkFiMg&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=akDicYemmZpcciYSjMMOOQ&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVBCUEAAAA&oh=00_AQWpp2eyw2D-02JNFHv6vwCMgMYq2iHHqgIUErO3OSokOQ&oe=6B1D6569",
+      "publishedAt": "2026-12-07T23:00:04.000Z",
+      "metrics": {
+        "likes": 15,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "메타 뮤즈 EU 27개국 출시·코히어 Transcribe 2·MFlashKV 요약",
+      "summary_ko": "메타 개인 AI 비서 뮤즈의 유럽 27개국 출시를 비롯해 코히어 오픈 음성인식 Transcribe 2, 무료 학습 허브 그록 유니버시티, 미니맥스 SSD KV 캐시 엔진 MFlashKV 등 12월 7일 공식 발표 4건을 원문 기반으로 정리했습니다.",
+      "tags": [
+        "메타뮤즈",
+        "코히어",
+        "MFlashKV",
+        "AI뉴스"
+      ],
+      "score": 64
+    },
+    {
+      "id": "instagram:Dgq41KsExiz",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/p/Dgq41KsExiz/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/952244330_17994582939063763_4700568534580661303_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzI5Njk1MTk2NzU5MTcwNg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fQX5VIn0%3D&_nc_ohc=Nddt0MEwdiAQ7kNvwHNAcq3&_nc_oc=Adr9EiGOLR8HhSSG9igQe5Ls1w3sWk5UWCG6lmBKoVXwoU6bH5Pb5X7HXpMHbae9EVc&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=KvZXHJILPAFyXmVu1SpC7g&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVBCUEAAAA&oh=00_AQXKUA6b0PTVY0a4sQMisNkWJPEgKsBDq5ekL9Ot50sVuw&oe=6B1D82F9",
+      "publishedAt": "2026-12-08T02:04:03.000Z",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 5,
         "views": 0
       },
       "relevance": 88,
-      "title_ko": "샘 알트만 \"AI 수학 추론 급성장, 양자내성암호 조기 전환\"",
-      "summary_ko": "샘 알트만 오픈AI CEO가 고도화된 AI 수학 모델이 현행 암호 체계의 결함을 찾아낼 위험에 대비해 양자내성암호(PQC)로 서둘러 교체해야 한다고 밝혔습니다. 암호 인프라 전환에 긴 시간이 걸리는 만큼 AI 기업과 정부가 협력해 차세대 암호 개발에 나서야 한다고 강조했습니다.",
+      "title_ko": "상시 AI 비서 ChatGPT Dots에 4,000+ 앱 연동 업무 위임법",
+      "summary_ko": "대화를 닫아도 클라우드에서 상시 동작하는 ChatGPT Dots에 단발성 질문 대신 지속 담당 업무를 맡기는 5가지 요청문 가이드입니다. 4,000여 개 앱을 연동하되 메일 발송·주문 전에는 반드시 사용자 승인을 거치도록 설계하는 핵심 원칙을 강조합니다.",
       "tags": [
-        "샘알트만",
-        "양자내성암호",
-        "PQC",
-        "보안"
+        "ChatGPT",
+        "Dots",
+        "자율에이전트",
+        "업무자동화"
       ],
-      "score": 64
+      "score": 62
     },
     {
-      "id": "x:2129747998209134958",
-      "platform": "x",
-      "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2129747998209134958",
-      "thumbnail": "https://pbs.twimg.com/media/HY4-D7oaQAAhVMk?format=jpg&name=medium",
-      "publishedAt": "2026-12-07T01:21:06.234000+00:00",
+      "id": "instagram:DgovZBbDfps",
+      "platform": "instagram",
+      "author": "@ai_insight.kr",
+      "url": "https://www.instagram.com/p/DgovZBbDfps/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/944226565_18121706579143378_5733004438492672022_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NjY5MTk4MzQ0MzU0MTcwNg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy5BU35VIn0%3D&_nc_ohc=vzvJwPh6bzIQ7kNvwEgtnFf&_nc_oc=AdpBk-FA4JQiv4PTtwojZx1T5gL4Zi9x7IvBjYmPAyKw36miRtK_xiYIhDNwOMlZGq0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=qHC75jYPQUfzCAu4eXrY8Q&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQVpNlDFC73HlYYza1tZm1z4AealYAzWsf8pyTKtVuLDfg&oe=6B1D6AF4",
+      "publishedAt": "2026-12-07T06:03:09.000Z",
       "metrics": {
-        "likes": 4,
+        "likes": 6,
         "reposts": 0,
-        "replies": 5,
-        "views": 802
+        "replies": 0,
+        "views": 0
       },
       "relevance": 90,
-      "title_ko": "Chroma 실험: 113K 전체 기록보다 핵심 300토큰이 전 모델 압승",
-      "summary_ko": "Chroma가 동일한 질문을 전체 대화 이력(11만 3천 토큰)과 핵심 구간(300토큰) 두 조건으로 비교한 결과 모든 모델군에서 짧은 컨텍스트가 더 정확한 답을 냈습니다. AI 에이전트에 무작정 긴 메모리를 넣기보다 선별적 컨텍스트 압축이 품질을 좌우함을 보여줍니다.",
+      "title_ko": "앤트로픽 Claude for Open Source: Ultra 6개월 무료 지원(1만 명)",
+      "summary_ko": "오픈소스 메인테이너·기여자 최대 1만 명에게 월 220달러 상당의 Claude Ultra 요금제를 6개월간 무상 지원하는 프로그램 안내입니다. 가입 2년 이상 깃허브 계정, 최근 90일 공개 기여 및 5가지 영향도 기준과 기존 유료 구독 결제 일시정지 조건을 정리했습니다.",
       "tags": [
-        "컨텍스트엔지니어링",
-        "Chroma",
-        "RAG",
-        "프롬프트팁"
+        "ClaudeUltra",
+        "오픈소스지원",
+        "Anthropic",
+        "개발자혜택"
       ],
-      "score": 64
+      "score": 61
     },
     {
       "id": "x:2130044769514721466",
@@ -157,11 +348,11 @@
         "likes": 0,
         "reposts": 0,
         "replies": 5,
-        "views": 346
+        "views": 488
       },
-      "relevance": 88,
-      "title_ko": "Claude Code 2.1.238 기본 활성화: 자동 버그 리포트 로컬 큐잉",
-      "summary_ko": "Claude Code 2.1.238부터 도구 실행이 반복 실패하거나 사용자가 실수를 지적하면 클로드가 자체 피드백 보고서를 작성해 로컬 대기열에 저장하는 설정이 기본 켜져 있습니다. 사용자가 승인하기 전까지 외부로 전송되지는 않지만 보안 민감 환경이라면 설정 확인이 권장됩니다.",
+      "relevance": 87,
+      "title_ko": "Claude Code 2.1.238 기본 설정: 자체 버그 리포트 로컬 큐잉",
+      "summary_ko": "Claude Code 2.1.238부터 도구 실행이 반복 실패하거나 사용자가 실수를 지적하면 클로드가 자체 피드백 보고서를 작성해 로컬 대기열에 저장하는 설정이 기본 활성화됐습니다. 승인 전 외부 전송은 없지만 보안 민감 환경이라면 설정 확인이 필요합니다.",
       "tags": [
         "ClaudeCode",
         "개발자팁",
@@ -180,38 +371,39 @@
         "likes": 19,
         "reposts": 1,
         "replies": 5,
-        "views": 661
+        "views": 698
       },
-      "relevance": 78,
-      "title_ko": "ChatGPT 에이전트로 미사용 구독·환불·요금 절감 찾기",
-      "summary_ko": "샘 알트만이 제안한 개인 에이전트 활용 사례로, 잊고 있던 정기결제 해지·환불 가능 항목 탐색·통신 및 공과금 요율 인하 협상안을 AI에 점검시키는 워크플로우를 소개합니다. 일상 개인 재무 정리에서 AI 구독료 이상의 실질 절감 효과를 뽑아내는 프롬프트 팁입니다.",
+      "relevance": 76,
+      "title_ko": "ChatGPT 에이전트로 미사용 구독·환불·요금 절감 점검하기",
+      "summary_ko": "샘 알트만이 제안한 개인 에이전트 활용 사례로, 잊고 있던 정기결제 해지·환불 가능 항목 탐색·요율 인하 방안을 AI에 점검시키는 워크플로우입니다. 일상 재무 정리를 통해 AI 구독료 이상의 실질 절감을 이끌어내는 프롬프트 활용법입니다.",
       "tags": [
         "ChatGPT",
         "AI활용팁",
         "구독관리"
       ],
-      "score": 59
+      "score": 58
     },
     {
-      "id": "x:2129969467191103674",
-      "platform": "x",
-      "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2129969467191103674",
-      "thumbnail": "https://pbs.twimg.com/media/HY8r7YgaIAAb_t5?format=jpg&name=large",
-      "publishedAt": "2026-12-07T16:01:08.554000+00:00",
+      "id": "instagram:Dgq6ErdsOyk",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/reel/Dgq6ErdsOyk/",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/946224481_17994584853063763_3632362150726936014_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzMwMjYyMzM5MDM5NTU1NjE3OTk0NTg0ODUwMDYzNzYz.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQX5VIn0%3D&_nc_ohc=Dke_KWGSXtwQ7kNvwGcvMO-&_nc_oc=Adqg0a1rEKByuHNHizOz_HqWFlNUGIBKJ4XQkkFLZxphZ6F4Rk4cgZhgvThEjQOz8bM&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=KvZXHJILPAFyXmVu1SpC7g&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVBCUEAAAA&oh=00_AQXF9VZp8hbdWt_vpZbKPCfkvDGli_zc2VDQFijPP5eH-Q&oe=6B1D58F5",
+      "publishedAt": "2026-12-07T12:00:00.000Z",
       "metrics": {
-        "likes": 9,
-        "reposts": 2,
-        "replies": 5,
-        "views": 511
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
       },
-      "relevance": 74,
-      "title_ko": "ChatGPT 장기 메모리 기반 현실적 사이드 프로젝트 도출 팁",
-      "summary_ko": "조회수 40만 회를 넘긴 '나에 대해 아는 모든 정보를 바탕으로' 프롬프트가 단순 칭찬성 답변에 그치는 한계를 짚고, 축적된 대화 맥락에서 실행 가능한 수익화·사이드 프로젝트 아이디어를 끌어내는 질문 구조의 중요성을 다룹니다.",
+      "relevance": 93,
+      "title_ko": "31만★ 클로드 코드 하네스 ECC 실전 검증: 호출 명시 필수",
+      "summary_ko": "깃허브 별 31만 개 하네스 ECC를 설치만 해서는 400여 개 스킬이 자동 호출되지 않아 기본 클로드와 동일한 지점에서 실패한다는 실측 결과입니다. 프롬프트에 계획→테스트→구현→검토 흐름을 명시해야 전용 코드 검토 에이전트가 작동해 예외를 차단합니다.",
       "tags": [
-        "ChatGPT",
-        "프롬프트",
-        "메모리활용"
+        "클로드코드",
+        "하네스",
+        "ECC",
+        "에이전트실전"
       ],
       "score": 56
     },
@@ -226,11 +418,11 @@
         "likes": 5,
         "reposts": 0,
         "replies": 4,
-        "views": 393
+        "views": 484
       },
       "relevance": 78,
       "title_ko": "클로드로 대체 가능한 외주 업무 6종 실무 티어 평가",
-      "summary_ko": "외주 비용 200~500달러 수준의 실무 과제 6가지를 클로드 수행 품질 기준으로 분류한 평가입니다. 제안서 작성과 통화 요약은 2분 내 즉시 실전 투입 가능한 S티어로, 랜딩페이지 감사와 콜드메일은 초안 생성 후 사람이 다듬는 A티어로 구분했습니다.",
+      "summary_ko": "외주 비용 200~500달러 수준의 실무 과제 6가지를 클로드 수행 품질 기준으로 분류한 평가입니다. 제안서 작성과 통화 요약은 2분 내 즉시 활용 가능한 S티어로, 랜딩페이지 감사와 콜드메일은 초안 후 사람이 보완하는 A티어로 구분했습니다.",
       "tags": [
         "클로드",
         "업무자동화",
