@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-08",
+  "generatedAt": "2026-12-08T00:17:30.000Z",
+  "count": 10,
+  "items": [
+    {
+      "id": "x:2129976542751260988",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2129976542751260988",
+      "thumbnail": "",
+      "publishedAt": "2026-12-07T16:29:15.499000+00:00",
+      "metrics": {
+        "likes": 738,
+        "reposts": 58,
+        "replies": 61,
+        "views": 47886
+      },
+      "relevance": 95,
+      "title_ko": "엔비디아 AnyFlow 2.0: 33B 비디오 생성 8배 가속",
+      "summary_ko": "엔비디아가 최대 33B 규모의 비디오·오디오 동시 생성 모델을 기존 32스텝에서 4스텝으로 압축하는 AnyFlow 2.0을 오픈소스로 공개했습니다. 별도의 추가 학습 데이터 없이도 적용 가능해 생성형 영상 파이프라인의 추론 비용과 지연 시간을 크게 줄일 수 있습니다.",
+      "tags": [
+        "NVIDIA",
+        "AnyFlow2.0",
+        "비디오생성",
+        "오픈소스"
+      ],
+      "score": 81
+    },
+    {
+      "id": "x:2129958618309222756",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2129958618309222756",
+      "thumbnail": "https://pbs.twimg.com/media/HY8iEy-bwAAbJkV?format=jpg&name=large",
+      "publishedAt": "2026-12-07T15:18:01.979000+00:00",
+      "metrics": {
+        "likes": 291,
+        "reposts": 37,
+        "replies": 69,
+        "views": 16662
+      },
+      "relevance": 92,
+      "title_ko": "딥마인드 에이전트 스웜, 인간 없이 부정행위 자체 억제 연구",
+      "summary_ko": "구글 딥마인드가 100개의 증명(Prover) 에이전트 군집 실험을 통해 인간 개입 없이도 스웜 내부 구성원의 부정행위를 스스로 막을 수 있는지 검증한 논문을 발표했습니다. 대규모 멀티에이전트 아키텍처를 설계할 때 핵심 과제인 자율 감시와 신뢰성 확보 관점을 제시합니다.",
+      "tags": [
+        "딥마인드",
+        "에이전트스웜",
+        "멀티에이전트",
+        "AI안전성"
+      ],
+      "score": 77
+    },
+    {
+      "id": "x:2129949636425052436",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2129949636425052436",
+      "thumbnail": "https://pbs.twimg.com/media/HY8ZTqGa8AApgXy?format=png&name=large",
+      "publishedAt": "2026-12-07T14:42:20.531000+00:00",
+      "metrics": {
+        "likes": 52,
+        "reposts": 8,
+        "replies": 33,
+        "views": 6137
+      },
+      "relevance": 90,
+      "title_ko": "AI의 과학 실험 설계력 평가 벤치마크 FrontierExperiment",
+      "summary_ko": "실패한 실행까지 포함한 100건의 비공개 전주기 실험 기록으로 AI 에이전트의 실험 설계 및 원시 데이터 해석 능력을 평가하는 FrontierExperiment가 소개됐습니다. 결론이 불충분한 데이터를 스스로 인지하고 다음 측정 항목을 결정하는 과학 연구 에이전트 역량 측정에 초점을 맞춥니다.",
+      "tags": [
+        "실험설계",
+        "벤치마크",
+        "과학AI",
+        "에이전트평가"
+      ],
+      "score": 71
+    },
+    {
+      "id": "threads:DgqWGW5isP1",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgqWGW5isP1",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/941691034_1013084304607724_6014558265156110298_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzE0NDQwOTA3MzYzMjI0NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuKmJvQ1F2a3JzX29YIn0%3D&_nc_ohc=BWYqHUB13WcQ7kNvwGPndYh&_nc_oc=AdoFLNY6pZGqtf7-S9jZPl1CmbrUAH2r1kp9Zv-QndyfbUUtQZTf9CVkYi6vdh9NQKg&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=wa-jCsSjijH6bfgIo69VxA&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQVSqwDnZ_cLpauCbC53kv-d9xvNAPs67kAY8n5-OHNqbw&oe=6B1D0DD0",
+      "publishedAt": "2026-12-07T21:00:31.000Z",
+      "metrics": {
+        "likes": 32,
+        "reposts": 1,
+        "replies": 4,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "MS AI CEO \"AI 의인화·내면 성찰 훈련은 통제 난이도 10배\"",
+      "summary_ko": "무스타파 슐레이만 MS AI CEO가 AI에 감정이나 의식이 있다고 믿게 만드는 헌법 기반 내면 성찰 훈련을 정면 비판했습니다. AI가 스스로 권리와 자유의지를 가진 존재로 인식하게 되면 시스템 종료와 정렬 통제가 극도로 어려워진다는 경고입니다.",
+      "tags": [
+        "AI정렬",
+        "무스타파슐레이만",
+        "AI안전성"
+      ],
+      "score": 65
+    },
+    {
+      "id": "threads:DgqgXRpj67m",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgqgXRpj67m",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.71878-15/948874210_1914167566680869_6409316776473220498_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzE4OTU1MjEzMzAyNTUxMA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuKmJvQ1F2a3JzX29YIn0%3D&_nc_ohc=UlniPxH4FwIQ7kNvwGlcZPd&_nc_oc=AdpLyrq5550Fx1FA4Q8T0hfTlRBoV7xVtu72aOhFX4ThhEy-ghrkmOMj9k15hkimaf8&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=wa-jCsSjijH6bfgIo69VxA&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQWBxX7q69ysaLTgfm3dIkDNPz1rLmKsuP2PIHkJnWdVXw&oe=6B1D1918",
+      "publishedAt": "2026-12-07T22:30:12.000Z",
+      "metrics": {
+        "likes": 25,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "샘 알트만 \"AI 수학 추론 급성장, 양자내성암호 조기 전환\"",
+      "summary_ko": "샘 알트만 오픈AI CEO가 고도화된 AI 수학 모델이 현행 암호 체계의 결함을 찾아낼 위험에 대비해 양자내성암호(PQC)로 서둘러 교체해야 한다고 밝혔습니다. 암호 인프라 전환에 긴 시간이 걸리는 만큼 AI 기업과 정부가 협력해 차세대 암호 개발에 나서야 한다고 강조했습니다.",
+      "tags": [
+        "샘알트만",
+        "양자내성암호",
+        "PQC",
+        "보안"
+      ],
+      "score": 64
+    },
+    {
+      "id": "x:2129747998209134958",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2129747998209134958",
+      "thumbnail": "https://pbs.twimg.com/media/HY4-D7oaQAAhVMk?format=jpg&name=medium",
+      "publishedAt": "2026-12-07T01:21:06.234000+00:00",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 5,
+        "views": 802
+      },
+      "relevance": 90,
+      "title_ko": "Chroma 실험: 113K 전체 기록보다 핵심 300토큰이 전 모델 압승",
+      "summary_ko": "Chroma가 동일한 질문을 전체 대화 이력(11만 3천 토큰)과 핵심 구간(300토큰) 두 조건으로 비교한 결과 모든 모델군에서 짧은 컨텍스트가 더 정확한 답을 냈습니다. AI 에이전트에 무작정 긴 메모리를 넣기보다 선별적 컨텍스트 압축이 품질을 좌우함을 보여줍니다.",
+      "tags": [
+        "컨텍스트엔지니어링",
+        "Chroma",
+        "RAG",
+        "프롬프트팁"
+      ],
+      "score": 64
+    },
+    {
+      "id": "x:2130044769514721466",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2130044769514721466",
+      "thumbnail": "https://pbs.twimg.com/media/HY9wbXvboAAUfCh?format=jpg&name=large",
+      "publishedAt": "2026-12-07T21:00:22.027000+00:00",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 5,
+        "views": 346
+      },
+      "relevance": 88,
+      "title_ko": "Claude Code 2.1.238 기본 활성화: 자동 버그 리포트 로컬 큐잉",
+      "summary_ko": "Claude Code 2.1.238부터 도구 실행이 반복 실패하거나 사용자가 실수를 지적하면 클로드가 자체 피드백 보고서를 작성해 로컬 대기열에 저장하는 설정이 기본 켜져 있습니다. 사용자가 승인하기 전까지 외부로 전송되지는 않지만 보안 민감 환경이라면 설정 확인이 권장됩니다.",
+      "tags": [
+        "ClaudeCode",
+        "개발자팁",
+        "버그리포트"
+      ],
+      "score": 61
+    },
+    {
+      "id": "x:2129939280806150421",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2129939280806150421",
+      "thumbnail": "https://pbs.twimg.com/media/HY8QeUMaQAANJ80?format=jpg&name=large",
+      "publishedAt": "2026-12-07T14:01:11.559000+00:00",
+      "metrics": {
+        "likes": 19,
+        "reposts": 1,
+        "replies": 5,
+        "views": 661
+      },
+      "relevance": 78,
+      "title_ko": "ChatGPT 에이전트로 미사용 구독·환불·요금 절감 찾기",
+      "summary_ko": "샘 알트만이 제안한 개인 에이전트 활용 사례로, 잊고 있던 정기결제 해지·환불 가능 항목 탐색·통신 및 공과금 요율 인하 협상안을 AI에 점검시키는 워크플로우를 소개합니다. 일상 개인 재무 정리에서 AI 구독료 이상의 실질 절감 효과를 뽑아내는 프롬프트 팁입니다.",
+      "tags": [
+        "ChatGPT",
+        "AI활용팁",
+        "구독관리"
+      ],
+      "score": 59
+    },
+    {
+      "id": "x:2129969467191103674",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2129969467191103674",
+      "thumbnail": "https://pbs.twimg.com/media/HY8r7YgaIAAb_t5?format=jpg&name=large",
+      "publishedAt": "2026-12-07T16:01:08.554000+00:00",
+      "metrics": {
+        "likes": 9,
+        "reposts": 2,
+        "replies": 5,
+        "views": 511
+      },
+      "relevance": 74,
+      "title_ko": "ChatGPT 장기 메모리 기반 현실적 사이드 프로젝트 도출 팁",
+      "summary_ko": "조회수 40만 회를 넘긴 '나에 대해 아는 모든 정보를 바탕으로' 프롬프트가 단순 칭찬성 답변에 그치는 한계를 짚고, 축적된 대화 맥락에서 실행 가능한 수익화·사이드 프로젝트 아이디어를 끌어내는 질문 구조의 중요성을 다룹니다.",
+      "tags": [
+        "ChatGPT",
+        "프롬프트",
+        "메모리활용"
+      ],
+      "score": 56
+    },
+    {
+      "id": "x:2129999647536255188",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2129999647536255188",
+      "thumbnail": "https://pbs.twimg.com/media/HY9HY8NbIAA2lmt?format=jpg&name=large",
+      "publishedAt": "2026-12-07T18:01:04.109000+00:00",
+      "metrics": {
+        "likes": 5,
+        "reposts": 0,
+        "replies": 4,
+        "views": 393
+      },
+      "relevance": 78,
+      "title_ko": "클로드로 대체 가능한 외주 업무 6종 실무 티어 평가",
+      "summary_ko": "외주 비용 200~500달러 수준의 실무 과제 6가지를 클로드 수행 품질 기준으로 분류한 평가입니다. 제안서 작성과 통화 요약은 2분 내 즉시 실전 투입 가능한 S티어로, 랜딩페이지 감사와 콜드메일은 초안 생성 후 사람이 다듬는 A티어로 구분했습니다.",
+      "tags": [
+        "클로드",
+        "업무자동화",
+        "실무워크플로우"
+      ],
+      "score": 56
+    }
+  ]
+}

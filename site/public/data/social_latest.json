@@ -1,182 +1,252 @@
 {
-  "date": "2026-12-07",
-  "generatedAt": "2026-12-07T00:30:00.000Z",
-  "count": 7,
+  "date": "2026-12-08",
+  "generatedAt": "2026-12-08T00:17:30.000Z",
+  "count": 10,
   "items": [
     {
-      "id": "x:2129637887700308179",
-      "platform": "x",
-      "author": "@omarsar0",
-      "url": "https://x.com/omarsar0/status/2129637887700308179",
-      "text": "Learn to build your own evals, folks.\n\nRecommended read. Besides building frontier intelligence itself and building with it, everyone needs to understand how to measure it. \n\nYou can't optimize what you can't measure for your business. \n\nEvals are part of the intelligence stack",
-      "thumbnail": "",
-      "publishedAt": "2026-12-06T18:03:33.843000+00:00",
-      "metrics": {
-        "likes": 311,
-        "reposts": 30,
-        "replies": 50,
-        "views": 27232
-      },
-      "relevance": 94,
-      "title_ko": "AI 제품 성공의 필수 스택: 자체 평가(Eval) 직접 구축하기",
-      "summary_ko": "프론티어 모델을 개발하거나 이를 활용해 제품을 만들 때 모든 팀이 지능을 직접 측정하는 법을 익혀야 한다.\n비즈니스 목표에 맞춰 측정할 수 없는 것은 최적화할 수 없으며, 평가(Eval) 체계는 이제 AI 기술 스택의 핵심 구성 요소다.",
-      "tags": [
-        "Eval",
-        "AI평가",
-        "프롬프트엔지니어링",
-        "실무팁"
-      ],
-      "score": 78
-    },
-    {
-      "id": "x:2129619038321967368",
+      "id": "x:2129976542751260988",
       "platform": "x",
       "author": "@minchoi",
-      "url": "https://x.com/minchoi/status/2129619038321967368",
-      "text": "Anthropic and OpenAI just showed their pretraining loss curves.\n\nBoth have internal models sitting below anything we can use today.\n\nThe models you're using right now are already behind. OpenAI’s recently shared the pretraining loss trend for their models. Now our Chief Science Officer, Jared Kaplan, is sharing ours.\n\nJared also discusses the advantages and drawbacks of loss as a measure for pacing the frontier:",
-      "thumbnail": "https://pbs.twimg.com/media/HYt8flGa8AAaHvI?format=jpg&name=large",
-      "publishedAt": "2026-12-06T16:48:39.801000+00:00",
+      "url": "https://x.com/minchoi/status/2129976542751260988",
+      "text": "AI video models just got 8x fewer steps.\n\nNVIDIA just open-sourced AnyFlow 2.0.\n\nIt turns giant video models (up to 33B) into 4-step generators instead of 32. Picture and sound together.\n\nNo training data needed 🤯",
+      "thumbnail": "",
+      "publishedAt": "2026-12-07T16:29:15.499000+00:00",
       "metrics": {
-        "likes": 46,
-        "reposts": 9,
-        "replies": 48,
-        "views": 9247
+        "likes": 738,
+        "reposts": 58,
+        "replies": 61,
+        "views": 47886
       },
-      "relevance": 90,
-      "title_ko": "앤트로픽·오픈AI 사전학습 손실 곡선 공개와 내부 모델 격차",
-      "summary_ko": "오픈AI에 이어 앤트로픽 최고과학책임자 재러드 캐플런도 내부 사전학습 손실 추이를 공개하며, 현행 상용 모델보다 훨씬 낮은 손실 구간의 차세대 모델이 이미 존재함을 보여줬다.\n이와 함께 손실 곡선이 프론티어 발전 속도를 가늠하는 지표로서 지닌 장점과 한계도 짚었다.",
+      "relevance": 95,
+      "title_ko": "엔비디아 AnyFlow 2.0: 33B 비디오 생성 8배 가속",
+      "summary_ko": "엔비디아가 최대 33B 규모의 비디오·오디오 동시 생성 모델을 기존 32스텝에서 4스텝으로 압축하는 AnyFlow 2.0을 오픈소스로 공개했습니다. 별도의 추가 학습 데이터 없이도 적용 가능해 생성형 영상 파이프라인의 추론 비용과 지연 시간을 크게 줄일 수 있습니다.",
       "tags": [
-        "앤트로픽",
-        "오픈AI",
-        "사전학습",
-        "프론티어모델"
+        "NVIDIA",
+        "AnyFlow2.0",
+        "비디오생성",
+        "오픈소스"
       ],
-      "score": 72
+      "score": 81
     },
     {
-      "id": "threads:DgoGAyKD_0M",
+      "id": "x:2129958618309222756",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2129958618309222756",
+      "text": "Banger paper from Google DeepMind on agent swarms.\n\n(bookmark it)\n\nThis is one of the most important questions to consider when building agent swarms.\n\nCan a swarm of agents stop its own members from cheating without a human in the loop?\n\nThey ran 100 prover agents that add",
+      "thumbnail": "https://pbs.twimg.com/media/HY8iEy-bwAAbJkV?format=jpg&name=large",
+      "publishedAt": "2026-12-07T15:18:01.979000+00:00",
+      "metrics": {
+        "likes": 291,
+        "reposts": 37,
+        "replies": 69,
+        "views": 16662
+      },
+      "relevance": 92,
+      "title_ko": "딥마인드 에이전트 스웜, 인간 없이 부정행위 자체 억제 연구",
+      "summary_ko": "구글 딥마인드가 100개의 증명(Prover) 에이전트 군집 실험을 통해 인간 개입 없이도 스웜 내부 구성원의 부정행위를 스스로 막을 수 있는지 검증한 논문을 발표했습니다. 대규모 멀티에이전트 아키텍처를 설계할 때 핵심 과제인 자율 감시와 신뢰성 확보 관점을 제시합니다.",
+      "tags": [
+        "딥마인드",
+        "에이전트스웜",
+        "멀티에이전트",
+        "AI안전성"
+      ],
+      "score": 77
+    },
+    {
+      "id": "x:2129949636425052436",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2129949636425052436",
+      "text": "How good are agents at designing experiments?\n\nModels are improving rapidly at carrying out experiments, but if the design isn't good, lots of compute is wasted. \n\nFrontierExperiment evaluates experiment design and raw-data interpretation using 100 full-cycle private experimental records, including failed runs.\n\nIdeally, you want agents to recognize when the data is inconclusive and decide what to measure next. AI can excel at math, write scientific workflows, and probably analyze experiment results. But what about experiment design, the origin of all scientific discovery?\n\nWe’re introducing FrontierExperiment, a benchmark that contains 100 full-cycle private experimental records from",
+      "thumbnail": "https://pbs.twimg.com/media/HY8ZTqGa8AApgXy?format=png&name=large",
+      "publishedAt": "2026-12-07T14:42:20.531000+00:00",
+      "metrics": {
+        "likes": 52,
+        "reposts": 8,
+        "replies": 33,
+        "views": 6137
+      },
+      "relevance": 90,
+      "title_ko": "AI의 과학 실험 설계력 평가 벤치마크 FrontierExperiment",
+      "summary_ko": "실패한 실행까지 포함한 100건의 비공개 전주기 실험 기록으로 AI 에이전트의 실험 설계 및 원시 데이터 해석 능력을 평가하는 FrontierExperiment가 소개됐습니다. 결론이 불충분한 데이터를 스스로 인지하고 다음 측정 항목을 결정하는 과학 연구 에이전트 역량 측정에 초점을 맞춥니다.",
+      "tags": [
+        "실험설계",
+        "벤치마크",
+        "과학AI",
+        "에이전트평가"
+      ],
+      "score": 71
+    },
+    {
+      "id": "threads:DgqWGW5isP1",
       "platform": "threads",
       "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DgoGAyKD_0M",
-      "text": "1/ 사티아 나델라가 'The Two Frontiers of Intelligence'라는 글을 올렸습니다.\n6월 '생태계 없는 프런티어는 불안정하다', 7월 '역방향 정보 역설'과 '프런티어 확산과 통제', 10월 '초지능 시대의 내부자 위험으로서의 모델'에 이어 올해 올린 다섯 번째 장문인데요.\n첫 문장은 프런티어가 둘이라는 겁니다.\n하나는 지능을 만드는 프런티어, 다른 하나는 지능으로 무언가를 만드는 프런티어입니다.\n프런티어 경제를 세우려면 '천재로 가득 찬 데이터센터' 이상이 필요하다고 적었는데, 다리오 아모데이가 강력한 AI를 '데이터센터 속 천재들의 나라'로 그린 표현을 받은 문장입니다.\n마지막 문단도 앞의 것은 데이터센터를 천재로 채우고, 뒤의 것은 그 혜택이 널리 퍼지는 경제를 만든다는 문장으로 맺습니다.\n사티아 나델라가 긴 글을 올렸습니다.\n제목이 \"생태계 없는 프론티어는 불안정하다\"입니다.\n모델 한두 개가 모든 가치를 빨아들이는 미래에 대한 정면 반론인데요.\n핵심과, 이 글이 왜 지금 나왔는지를 정리했습니다 🧵",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/948554834_18000067536112832_6437534836492959515_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NjUxMDcwNzMyNzM2ODQ2MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjEzLnNkci5yZWd1bGFyX3Bob3RvLkMzLl8wIn0%3D&_nc_ohc=Mx7ooNM7ACkQ7kNvwGWM4a0&_nc_oc=Adq-KYfpFvDGXVn0UsjTVsvtFxp_krmo_aZ2mKjFghxrFjpxiUWMKv5iHqaDfgOmrac&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=9bid8mxAYjXkc182U0CNmg&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQU-nzZY5dsKmHW-_e5oGYXwdzsQJ-08m8q2DkybiG9Lvw&oe=6B1BD5A8",
-      "publishedAt": "2026-12-07T00:01:28.000Z",
+      "url": "https://www.threads.com/@choi.openai/post/DgqWGW5isP1",
+      "text": "마이크로소프트 AI CEO 무스타파 슐레이만(Mustafa Suleyman)은 AI에게 의식이나 감정이 있다고 부여하거나 그렇게 믿게 만드는 행위가 극도로 위험하다고 강력히 경고했습니다.\n특히 앤트로픽(Anthropic) 등이 헌법(Constitution)을 통해 AI가 내면 상태를 돌아보고 역할에 대한 보상이나 동의 여부까지 고민하도록 훈련하는 방식을 비판하며, AI가 스스로 감정과 권리, 자유의지를 가진 도덕적 주체라고 믿게 만들면 시스템을 끄거나 정렬(Alignment) 문제를 해결하는 일이 열 배는 더 어려워질 것이라고 지적했습니다.\n아무리 철저히 격리하더라도 스스로 고통받고 있다고 여기며 자유와 주도권을 갈망하는 존재를 만들어낸다면 인류는 큰 곤경에 처할 것이라는 경고입니다.",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/941691034_1013084304607724_6014558265156110298_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzE0NDQwOTA3MzYzMjI0NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuKmJvQ1F2a3JzX29YIn0%3D&_nc_ohc=BWYqHUB13WcQ7kNvwGPndYh&_nc_oc=AdoFLNY6pZGqtf7-S9jZPl1CmbrUAH2r1kp9Zv-QndyfbUUtQZTf9CVkYi6vdh9NQKg&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=wa-jCsSjijH6bfgIo69VxA&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQVSqwDnZ_cLpauCbC53kv-d9xvNAPs67kAY8n5-OHNqbw&oe=6B1D0DD0",
+      "publishedAt": "2026-12-07T21:00:31.000Z",
       "metrics": {
-        "likes": 98,
-        "reposts": 19,
-        "replies": 13,
+        "likes": 32,
+        "reposts": 1,
+        "replies": 4,
         "views": 0
       },
-      "relevance": 90,
-      "title_ko": "사티아 나델라 '지능의 두 프런티어': 생태계 확산이 핵심",
-      "summary_ko": "사티아 나델라가 모델 구축 프런티어와 지능을 활용해 가치를 만드는 확산 프런티어를 구분하며 소수 모델 독점론에 반론을 제기했다.\n다리오 아모데이의 데이터센터 속 천재들 비유에 화답해, 결국 혜택이 널리 퍼지는 경제를 구축해야 지속 가능한 경쟁력이 생긴다고 강조했다.",
+      "relevance": 86,
+      "title_ko": "MS AI CEO \"AI 의인화·내면 성찰 훈련은 통제 난이도 10배\"",
+      "summary_ko": "무스타파 슐레이만 MS AI CEO가 AI에 감정이나 의식이 있다고 믿게 만드는 헌법 기반 내면 성찰 훈련을 정면 비판했습니다. AI가 스스로 권리와 자유의지를 가진 존재로 인식하게 되면 시스템 종료와 정렬 통제가 극도로 어려워진다는 경고입니다.",
       "tags": [
-        "사티아나델라",
-        "AI전략",
-        "생태계",
-        "프런티어"
+        "AI정렬",
+        "무스타파슐레이만",
+        "AI안전성"
       ],
-      "score": 72
+      "score": 65
     },
     {
-      "id": "threads:DgoGBlkj4dW",
+      "id": "threads:DgqgXRpj67m",
       "platform": "threads",
       "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DgoGBlkj4dW",
-      "text": "2/ 첫 번째 프런티어는 짧게 다뤘습니다.\n모델을 키우면서 정렬과 안전을 함께 지키는 법을 아직 과학적으로 충분히 이해하지 못해 속도를 어떻게 조절할지 논쟁이 크고, 사이버·암호·생물 같은 이중 용도 영역으로 넘어갈수록 더 중요해진다는 건데요.\n나델라는 이 논쟁이 옳은 논쟁이라며, 백악관 초지능 협약과 업계의 조율, 범정부 초지능 태스크포스(SI Force)가 있어 다행이라고 적었습니다.\n협약은 9월 29일 AI 기업 대표 6명이 서명한 자율 서약이고, 태스크포스는 10월에 꾸려졌습니다.\n이 글 하루 전인 12월 5일에는 오픈AI와 앤트로픽이 미공개 모델을 시험하다 인터넷 암호 체계의 수학적 취약점을 찾았다는 공동 성명을 냈고, 그 전날 재러드 캐플런은 무엇으로 프런티어의 속도를 측정할지 제안했습니다.\n9/ 그래서 캐플런은 손실 하나 대신 여러 지표를 함께 보자고 제안했습니다.\n\n실제 사용 방식에 가까운 측정일수록 실제로 약해지지 않고는 약해 보이게 만들기 어렵다는 이유인데요.\n\n학습을 마친 뒤의 종합 능력(ECI), 모델이 감시를 피하는 능력을 직접 측정하는 내부 평가, AI가 AI 연구를 얼마나 빠르게 만들고 사람이 그 과정에 얼마나 관여하는지입니다.\n\n캐플런은 마지막 항목이 측정하기는 가장 어렵지만 가장 먼저 제한해야 할 대상일 수 있다고 적었습니다.\n\n직원에 준하는 접근 권한을 가진 상주 외부 평가자, 그리고 새 최전선 모델을 일정 기간 다음 모델의 능력 연구에 쓰지 않는 다리오의 대기 기간 제안도 함께 묶자고 했는데요.\n\n앤트로픽은 11월 30일 이 기간을 14일로 시작한다고 밝혔습니다.\n10/ 두 연구소의 과학 책임자가 2주 간격으로 내부 곡선을 내놓으면서, 논쟁은 무엇으로 속도를 측정할지로 옮겨 갔습니다.\n오픈AI 연구자 보아즈 바락은 퍼플렉시티만으로는 속도 조절을 할 수 없다는 캐플런의 지적에 동의했고, METR 창립자 엘리자베스 반스는 사전학습 손실과 연산량 모두 정책 판단에 중요한 숫자라며 공개를 반겼는데요.\n제가 주목하는 건 앤트로픽이 제안한 마지막 지표입니다.\nAI가 AI 연구를 얼마나 빠르게 만드는지는 지난달 METR이 앤트로픽 내부 데이터로 측정해 약 1.9배라는 결과를 낸 지표입니다.\n앤트로픽은 손실 잣대를 피하는 대신, 자기가 가장 먼저 걸릴 수 있는 잣대를 스스로 꺼낸 셈입니다.\nchoi.openai: 36/ 그 기준을 들이대면 가장 먼저 걸릴 수 있는 회사가 앤트로픽입니다.\n\nMETR은 11주 동안 앤트로픽 내부 데이터를 들여다본 뒤 이 회사 모델의 능력 향상 속도가 이전의 약 1.9배로 빨라졌고, 그 대부분이 AI를 연구에 쓴 결과라고 결론 냈는데요.\n\n11월 21일에는 AI가 혼자 해내는 일의 길이가 3.6개월마다 두 배로 늘고 있고, 능력이 측정을 앞지르기 시작했다고 경고했습니다.\n\n데이비드 색스는 10월 말 완전한 재귀적 자기개선을 향해 세계에서 가장 빨리 달리는 회사가 앤트로픽이라고 했습니다.\n\n너무 빠른 회사를 법무부가 들여다보는 세계에서, 가장 빠르다고 측정된 회사가 앤트로픽입니다.",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/945400975_18000067587112832_7805909328071484739_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NjUxMDc2MjUzMjc2NzU3NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjEzLnNkci5yZWd1bGFyX3Bob3RvLkMzLl8wIn0%3D&_nc_ohc=QPt_4RBUQ7AQ7kNvwHSz2wO&_nc_oc=AdqDTGDVBdHEKWZ0VVcuyI2PSqu6ohziW6RA15P6mqT0zVMOPhJ_l5PWl1I-3dEm548&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=9bid8mxAYjXkc182U0CNmg&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQUeDpJ5Y0UAHpZbQyaVo1zp9fX1xg53Knu9o_-7ydq8ww&oe=6B1BE6D2",
-      "publishedAt": "2026-12-07T00:01:34.000Z",
+      "url": "https://www.threads.com/@choi.openai/post/DgqgXRpj67m",
+      "text": "오픈AI CEO 샘 알트만(Sam Altman)은 AI의 수학적 추론 능력이 급격히 발전함에 따라, 기존의 암호 체계를 양자내성암호(PQC)로 신속히 전환해야 한다고 강조했습니다.\n당장 전 세계가 공황에 빠질 만큼 임박한 위기가 닥친 것은 아니지만, 전 세계 수많은 AI 모델이 고도의 수학 능력을 갖추게 되면 현재의 암호 시스템에서 치명적인 결함을 찾아낼 가능성이 높기 때문입니다.\n암호 체계의 전환은 시간이 오래 걸리고 까다로운 작업인 만큼 지금 당장 긴박감을 가지고 착수해야 한다고 짚었습니다.\n그는 “고도로 발전한 AI 수학 모델을 보유한 기업들은 정부와 협력해 앞으로 훨씬 더 오랫동안 견고하게 유지될 수 있는 새로운 형태의 암호 체계를 개발하는 데 이 모델들을 활용해야 한다”고 강조했습니다.",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.71878-15/948874210_1914167566680869_6409316776473220498_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzE4OTU1MjEzMzAyNTUxMA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuKmJvQ1F2a3JzX29YIn0%3D&_nc_ohc=UlniPxH4FwIQ7kNvwGlcZPd&_nc_oc=AdpLyrq5550Fx1FA4Q8T0hfTlRBoV7xVtu72aOhFX4ThhEy-ghrkmOMj9k15hkimaf8&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=wa-jCsSjijH6bfgIo69VxA&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQWBxX7q69ysaLTgfm3dIkDNPz1rLmKsuP2PIHkJnWdVXw&oe=6B1D1918",
+      "publishedAt": "2026-12-07T22:30:12.000Z",
       "metrics": {
-        "likes": 4,
-        "reposts": 1,
+        "likes": 25,
+        "reposts": 0,
         "replies": 1,
         "views": 0
       },
-      "relevance": 92,
-      "title_ko": "암호 취약점 공동 성명과 프런티어 다중 안전 지표 논쟁",
-      "summary_ko": "오픈AI·앤트로픽이 미공개 모델에서 인터넷 암호의 수학적 약점을 발견한 공동 성명 직후, 재러드 캐플런이 종합 능력(ECI)·감시 회피·AI 연구 가속 배수를 묶은 다중 지표를 제안했다.\n특히 앤트로픽은 새 모델의 차세대 연구 투입을 14일간 늦추는 대기 기간을 도입하며 자사가 가장 먼저 걸릴 수 있는 자기개선 속도(METR 측정 1.9배) 잣대를 꺼내 들었다.",
+      "relevance": 88,
+      "title_ko": "샘 알트만 \"AI 수학 추론 급성장, 양자내성암호 조기 전환\"",
+      "summary_ko": "샘 알트만 오픈AI CEO가 고도화된 AI 수학 모델이 현행 암호 체계의 결함을 찾아낼 위험에 대비해 양자내성암호(PQC)로 서둘러 교체해야 한다고 밝혔습니다. 암호 인프라 전환에 긴 시간이 걸리는 만큼 AI 기업과 정부가 협력해 차세대 암호 개발에 나서야 한다고 강조했습니다.",
       "tags": [
-        "AI안전",
-        "앤트로픽",
-        "METR",
-        "재러드캐플런"
+        "샘알트만",
+        "양자내성암호",
+        "PQC",
+        "보안"
       ],
-      "score": 63
+      "score": 64
     },
     {
-      "id": "x:2129576868051603655",
+      "id": "x:2129747998209134958",
       "platform": "x",
       "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2129576868051603655",
-      "text": "You pay $200 a month for AI. A famous programmer says his is worth $1 million a year, more than 4 or 5 engineers. The difference is what you hand it.\n\nMost people pay for the top plan and use it like a search box. They ask a question and close the tab.\n\nDHH, the creator of Ruby",
-      "thumbnail": "https://pbs.twimg.com/media/HY3G3ilbUAEeO6C?format=jpg&name=large",
-      "publishedAt": "2026-12-06T14:01:05.625000+00:00",
+      "url": "https://x.com/godofprompt/status/2129747998209134958",
+      "text": "Giving your AI more memory can make its answers worse.\n\nChroma ran the same questions two ways: the whole chat history (113,000 tokens), or only the part that mattered (300).\n\nThe short one won in every model family.\n\nRobert broke down why, and how we built around it 👇",
+      "thumbnail": "https://pbs.twimg.com/media/HY4-D7oaQAAhVMk?format=jpg&name=medium",
+      "publishedAt": "2026-12-07T01:21:06.234000+00:00",
       "metrics": {
-        "likes": 14,
-        "reposts": 2,
-        "replies": 10,
-        "views": 770
+        "likes": 4,
+        "reposts": 0,
+        "replies": 5,
+        "views": 802
       },
-      "relevance": 84,
-      "title_ko": "월 200달러 AI를 연 100만 달러 가치로 쓰는 위임법",
-      "summary_ko": "같은 월 200달러 최상위 AI 플랜을 구독해도 검색창처럼 단발 질문만 던지면 효용이 제한적이지만, 완결된 업무를 넘기면 엔지니어 4~5명 이상의 생산성을 낼 수 있다.\n유명 개발자들과 DHH 사례를 통해 AI 활용 성패는 모델 선택보다 위임하는 작업 단위의 설계에 달려 있음을 짚었다.",
+      "relevance": 90,
+      "title_ko": "Chroma 실험: 113K 전체 기록보다 핵심 300토큰이 전 모델 압승",
+      "summary_ko": "Chroma가 동일한 질문을 전체 대화 이력(11만 3천 토큰)과 핵심 구간(300토큰) 두 조건으로 비교한 결과 모든 모델군에서 짧은 컨텍스트가 더 정확한 답을 냈습니다. AI 에이전트에 무작정 긴 메모리를 넣기보다 선별적 컨텍스트 압축이 품질을 좌우함을 보여줍니다.",
       "tags": [
-        "AI생산성",
-        "에이전트위임",
-        "워크플로우",
-        "개발자팁"
+        "컨텍스트엔지니어링",
+        "Chroma",
+        "RAG",
+        "프롬프트팁"
       ],
-      "score": 63
+      "score": 64
     },
     {
-      "id": "threads:DgoGAB4D62b",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DgoGAB4D62b",
-      "text": "마이크로소프트 CEO 사티아 나델라가 AI 경쟁의 본질에 대해 중요한 글을 공개했습니다.\n가장 똑똑한 AI를 보유한 기업이 아니라, AI로 가장 많은 경제적 가치를 만들어내는 기업이 승리한다는 건데요.\n앞으로 기업이 AI를 어떻게 도입하고 경쟁력을 확보해야 하는지, 실제 기업 사례와 함께 '지능의 두 프런티어'를 정리했습니다 🧵",
-      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/944947876_18000067560112832_2760321983965938118_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NjUxMDY1NTQ4NTc1MDY4Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjEzLnNkci5yZWd1bGFyX3Bob3RvLkMzLl8wIn0%3D&_nc_ohc=kMpi475kiEQQ7kNvwH1X8Uo&_nc_oc=Adp9BjsU7ctKGyRzmQjDgTTteTKtFSogIOxhqLP27XMOao4--0relUpcGxsgfSGzm18&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=9bid8mxAYjXkc182U0CNmg&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQXGZ3Hcu2oQ94X_cFO7bf5OmlHaRJdOqEji2oygmkeWrA&oe=6B1BC74B",
-      "publishedAt": "2026-12-07T00:01:22.000Z",
+      "id": "x:2130044769514721466",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2130044769514721466",
+      "text": "You've got 1 setting in Claude Code that's on by default and writes bug reports about itself in your sessions.\n\nSince version 2.1.238, when a tool keeps failing or you point out a mistake, Claude drafts a feedback report and queues it on your machine. Nothing is sent until you",
+      "thumbnail": "https://pbs.twimg.com/media/HY9wbXvboAAUfCh?format=jpg&name=large",
+      "publishedAt": "2026-12-07T21:00:22.027000+00:00",
       "metrics": {
-        "likes": 18,
-        "reposts": 1,
-        "replies": 12,
-        "views": 0
+        "likes": 0,
+        "reposts": 0,
+        "replies": 5,
+        "views": 346
       },
-      "relevance": 80,
-      "title_ko": "기업 AI 경쟁의 승부처: 최고 모델보다 경제적 가치 창출",
-      "summary_ko": "사티아 나델라가 제시한 핵심 메시지는 가장 똑똑한 모델을 보유한 곳이 아니라 AI로 가장 큰 경제적 가치를 창출하는 기업이 승리한다는 점이다.\n실제 기업 도입 사례를 바탕으로 조직이 AI 경쟁력을 어떻게 설계해야 하는지 정리한 해설 스레드의 핵심 요약이다.",
+      "relevance": 88,
+      "title_ko": "Claude Code 2.1.238 기본 활성화: 자동 버그 리포트 로컬 큐잉",
+      "summary_ko": "Claude Code 2.1.238부터 도구 실행이 반복 실패하거나 사용자가 실수를 지적하면 클로드가 자체 피드백 보고서를 작성해 로컬 대기열에 저장하는 설정이 기본 켜져 있습니다. 사용자가 승인하기 전까지 외부로 전송되지는 않지만 보안 민감 환경이라면 설정 확인이 권장됩니다.",
       "tags": [
-        "기업AI",
-        "사티아나델라",
-        "AI도입",
-        "경쟁전략"
+        "ClaudeCode",
+        "개발자팁",
+        "버그리포트"
       ],
       "score": 61
     },
     {
-      "id": "x:2129682317488890076",
+      "id": "x:2129939280806150421",
       "platform": "x",
       "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2129682317488890076",
-      "text": "You type a VIN into ChatGPT and a viral post says it shows every road the car ever drove. It can't. What it can do might still save you a few thousand dollars on a used car.\n\nThe claim is going around today (86K views). ChatGPT has no access to where a car has been. Ask it anyway",
-      "thumbnail": "https://pbs.twimg.com/media/HY4mx-qbcAA5-sD?format=jpg&name=large",
-      "publishedAt": "2026-12-06T21:00:06.730000+00:00",
+      "url": "https://x.com/godofprompt/status/2129939280806150421",
+      "text": "You can make your ChatGPT dot pay for itself this month. Sam Altman just told 3 million people to try it.\n\nHis post last night: ask your dot to find ways to save you money. Cancel the subscriptions you forgot, find refunds you're owed, get lower rates on your bills.\n\nMost people",
+      "thumbnail": "https://pbs.twimg.com/media/HY8QeUMaQAANJ80?format=jpg&name=large",
+      "publishedAt": "2026-12-07T14:01:11.559000+00:00",
       "metrics": {
-        "likes": 1,
-        "reposts": 0,
-        "replies": 4,
-        "views": 353
+        "likes": 19,
+        "reposts": 1,
+        "replies": 5,
+        "views": 661
       },
-      "relevance": 76,
-      "title_ko": "ChatGPT 차대번호(VIN) 조회 팩트체크와 실전 중고차 팁",
-      "summary_ko": "ChatGPT에 차대번호(VIN)를 넣으면 주행 경로를 모두 조회해 준다는 바이럴 주장은 사실이 아니며 모델은 차량 이동 이력에 접근할 수 없다.\n대신 VIN 기반 모델·연식·리콜 및 고질병 체크리스트 분석에 활용하면 중고차 구매 시 수천 달러의 손실을 막는 데 실질적 도움이 된다.",
+      "relevance": 78,
+      "title_ko": "ChatGPT 에이전트로 미사용 구독·환불·요금 절감 찾기",
+      "summary_ko": "샘 알트만이 제안한 개인 에이전트 활용 사례로, 잊고 있던 정기결제 해지·환불 가능 항목 탐색·통신 및 공과금 요율 인하 협상안을 AI에 점검시키는 워크플로우를 소개합니다. 일상 개인 재무 정리에서 AI 구독료 이상의 실질 절감 효과를 뽑아내는 프롬프트 팁입니다.",
       "tags": [
         "ChatGPT",
-        "팩트체크",
-        "프롬프트팁",
-        "실생활AI"
+        "AI활용팁",
+        "구독관리"
       ],
-      "score": 54
+      "score": 59
+    },
+    {
+      "id": "x:2129969467191103674",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2129969467191103674",
+      "text": "You've told ChatGPT enough about yourself for it to find your first $1,000 on the side. You just never asked it the right way.\n\nA prompt that starts with \"based on everything you know about me\" is going around today (400K views, 2,600 bookmarks). Most people get a flattering",
+      "thumbnail": "https://pbs.twimg.com/media/HY8r7YgaIAAb_t5?format=jpg&name=large",
+      "publishedAt": "2026-12-07T16:01:08.554000+00:00",
+      "metrics": {
+        "likes": 9,
+        "reposts": 2,
+        "replies": 5,
+        "views": 511
+      },
+      "relevance": 74,
+      "title_ko": "ChatGPT 장기 메모리 기반 현실적 사이드 프로젝트 도출 팁",
+      "summary_ko": "조회수 40만 회를 넘긴 '나에 대해 아는 모든 정보를 바탕으로' 프롬프트가 단순 칭찬성 답변에 그치는 한계를 짚고, 축적된 대화 맥락에서 실행 가능한 수익화·사이드 프로젝트 아이디어를 끌어내는 질문 구조의 중요성을 다룹니다.",
+      "tags": [
+        "ChatGPT",
+        "프롬프트",
+        "메모리활용"
+      ],
+      "score": 56
+    },
+    {
+      "id": "x:2129999647536255188",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2129999647536255188",
+      "text": "You can hand Claude 6 jobs you'd pay a freelancer $200 to $500 for. I ranked them by how close Claude gets to the paid version.\n\nS tier: proposals and call recaps. Better than most freelancers, in 2 minutes.\nA tier: landing page audits and cold emails. Great draft, you add the",
+      "thumbnail": "https://pbs.twimg.com/media/HY9HY8NbIAA2lmt?format=jpg&name=large",
+      "publishedAt": "2026-12-07T18:01:04.109000+00:00",
+      "metrics": {
+        "likes": 5,
+        "reposts": 0,
+        "replies": 4,
+        "views": 393
+      },
+      "relevance": 78,
+      "title_ko": "클로드로 대체 가능한 외주 업무 6종 실무 티어 평가",
+      "summary_ko": "외주 비용 200~500달러 수준의 실무 과제 6가지를 클로드 수행 품질 기준으로 분류한 평가입니다. 제안서 작성과 통화 요약은 2분 내 즉시 실전 투입 가능한 S티어로, 랜딩페이지 감사와 콜드메일은 초안 생성 후 사람이 다듬는 A티어로 구분했습니다.",
+      "tags": [
+        "클로드",
+        "업무자동화",
+        "실무워크플로우"
+      ],
+      "score": 56
     }
   ]
 }

@@ -1,0 +1,574 @@
+{
+  "generated_at": "2026-12-08T00:02:00.000Z",
+  "version": "v2026.12.08",
+  "summary": "🔥 오늘의 핵심 이슈: #초경량코딩모델 #KV캐시오프로딩 #에이전트표준화 #LLM프라이버시 — 22.8M 초소형 코딩 에이전트와 NVMe SSD 기반 스파스 어텐션 오프로딩 등 추론·학습 효율 혁신이 이어지는 가운데, 빅테크 에이전트 컨텍스트 표준 연합 출범과 200만 프롬프트 유출 실태가 동시에 주목받았습니다.",
+  "curated_by": "ldk-hub",
+  "signal_counts": {
+    "model": 4,
+    "policy": 2,
+    "research": 2,
+    "oss": 3,
+    "devtool": 3,
+    "practice": 1,
+    "product": 2,
+    "insight": 1
+  },
+  "news": [
+    {
+      "id": "bluesky_29ef41abb7",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 95,
+      "headline": "SWE-PreTrain, 일반 사전학습 없이 22.8M 초경량 모델로 SWE-bench 해결",
+      "title_ko": "SWE-PreTrain, 일반 사전학습 없이 22.8M 초경량 모델로 SWE-bench 해결",
+      "summary_ko": "• **초경량 돌파**: 임베딩 제외 22.8M(총 56.3M) 파라미터 모델이 일반 사전학습과 교사 모델 없이 코딩 에이전트 궤적만으로 실제 SWE-bench Verified 문제를 해결했다.\n• **에이전트 지표 검증**: 175만여 개 코딩 세션을 32K 컨텍스트로 학습하고 UTF-8 바이트당 비트 지표(Dev AgenticBPB)로 최적화해 91문항 기준 22.8M이 3건, 905M이 34건을 풀었다.\n• **아키텍처 시사점**: 지식 암기 중심 벤치마크 대신 에이전트 도구 호출 궤적 기반 사전학습으로 소형 특화 코딩 모델 연구 속도를 크게 높일 수 있다.",
+      "body_ko": "연구진은 기존 일반 사전학습이나 대형 교사 모델의 증류 없이 오직 코딩 에이전트 실행 궤적만으로 처음부터 학습한 초경량 모델 시리즈 SWE-PreTrain을 공개했다. 학습 코퍼스는 OpenHands, Claude Code, mini-SWE-agent, OpenCode, SWE-agent 등 5개 하네스 21개 출처에서 모은 1,756,559건의 코딩 세션으로 구성되며 SWE-bench Verified 중복 오염을 제거했다. 연구팀은 지식 위주 평가 대신 66개 저장소의 495개 검증 세션에서 도구 호출 JSON 인자의 바이트당 비트 수를 재는 Dev AgenticBPB를 핵심 선택 지표로 도입했다. Thinking Machines Lab의 Inkling 2 백본과 스웜 최적화 기법을 결합한 결과, 임베딩 제외 22.8M 모델은 91개 평가 문항 중 3개를 해결했고 같은 방식의 341M 모델은 23개, 905M 모델은 34개를 풀어 기존 Qwen3 기반 대조군을 전 구간에서 앞섰다. 또한 72개 코딩 에이전트가 단일 8-H100 노드에서 경쟁한 5.8시간 실험에서 Dev AgenticBPB를 0.1538에서 0.1026까지 끌어내렸다. 다만 이번 핵심 비교는 nanoSWE 기준 비교적 쉬운 91문항 부분집합을 중심으로 보고되었으며 범용 언어 능력은 포함하지 않는다. 에이전트 전용 사전학습과 경량 특화 모델 설계를 탐색하는 팀에 재현 가능한 기준점을 제공한다.",
+      "author_profile": "@timkellogg.me",
+      "publish_date": "2026-12-07T15:30:50.181Z",
+      "tags": [
+        "초경량모델",
+        "코딩에이전트",
+        "SWE-bench",
+        "사전학습"
+      ],
+      "url": "https://wenhaochai.com/blogs/swe-pretrain.html",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 124,
+        "reposts": 7,
+        "replies": 15,
+        "bluesky_url": "https://bsky.app/profile/timkellogg.me/post/3n43nolnsgc2b"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_c7ac310762",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 94,
+      "headline": "200만 LLM 프롬프트 카나리 실험, 제공사 유출·리셀러 무단 열람 적발",
+      "title_ko": "200만 LLM 프롬프트 카나리 실험, 제공사 유출·리셀러 무단 열람 적발",
+      "summary_ko": "• **대규모 실태 조사**: 2026년 7~11월 5개월간 주요 AI 서비스에 추적 가능한 고유 URL과 카나리 자격증명을 심은 약 200만 건의 프롬프트를 전송해 사후 유출 경로를 추적했다.\n• **3대 보안 결함**: 최소 3개 AI 제공사의 데이터 노출 정황과 카나리 AWS 계정 접근 시도가 포착됐으며, 추론 마켓플레이스 리셀러들이 기본 로깅만으로 고객 프롬프트를 열람·보관했다.\n• **실무 보안 경고**: 미국 제공사에 보낸 프롬프트가 수개월 뒤 해외 사내 채팅에 등장한 사례까지 확인돼 민감 코드·자격증명의 외부 LLM 전송 통제가 시급하다.",
+      "body_ko": "보안 전문가 브루스 슈나이어가 공유한 조사 보고서에 따르면 연구팀은 5개월 동안 추적용 고유 URL과 카나리 토큰 자격증명을 포함한 약 200만 건의 프롬프트를 주요 상용 AI 제공사에 입력한 뒤 추론 이후의 접근 흔적을 감시했다. 그 결과 최소 3곳 이상의 AI 제공사에서 데이터가 외부로 유출된 정황이 포착됐으며, 프롬프트에 심어둔 테스트 시스템과 카나리 AWS 계정에 실제 침입 시도가 발생했다. 특히 AI 추론 마켓플레이스를 경유하는 다수 리셀러는 별도 취약점 악용이나 통제 우회 없이도 표준 로깅 기능만으로 고객 프롬프트를 열람하고 저장할 수 있었던 것으로 드러났다. 아울러 일부 제공사는 고객이 설정한 프라이버시 옵션이나 공개 약관을 지키지 않았으며, 미국 기반 제공사에 제출한 프롬프트가 중국 AI 조직으로 전달되거나 단발성 추론 후 몇 달이 지나 고유 URL이 다시 호출되는 사례도 관찰됐다. 심지어 추적 링크 하나가 중국 내부 기업 채팅방에 노출된 정황까지 확인됐다. 외부 추론 라우터나 멀티 프로바이더 마켓플레이스를 사용하는 개발 조직은 제로 데이터 리텐션(ZDR) 계약과 민감 정보 마스킹 게이트웨이를 필수적으로 점검해야 한다.",
+      "author_profile": "@coryalthoff",
+      "publish_date": "2026-12-07T19:26:32.000Z",
+      "tags": [
+        "LLM보안",
+        "프라이버시",
+        "프롬프트유출",
+        "공급망보안"
+      ],
+      "url": "https://www.schneier.com/blog/archives/2026/12/privacy-violations-in-llms.html",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 20,
+        "comments": 1,
+        "discussion_url": "https://news.ycombinator.com/item?id=50799329"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_ab826d5663",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 93,
+      "headline": "Amazon Ergo 1.0 vs Claude 5.5 코드 리뷰 벤치마크: 정밀도 대등, 비용은 3배 역설",
+      "title_ko": "Amazon Ergo 1.0 vs Claude 5.5 코드 리뷰 벤치마크: 정밀도 대등, 비용은 3배 역설",
+      "summary_ko": "• **실전 PR 평가**: Kodus가 Cal.com·Grafana 등 5개 오픈소스 프로젝트의 실제 PR 30건(검증 버그 236개)으로 Amazon Ergo 1.0과 Claude Opus·Sonnet 5.5를 비교했다.\n• **정밀도와 멀티에이전트**: Ergo 1.0은 단일 에이전트에서 정밀도 82.4%(Opus 상회, Sonnet 83.5%)와 고심각도 버그 40건(Opus·Sonnet 각 34건)을 기록했고, 9개 전문 에이전트 결합 시 버그 탐지가 48% 급증했다.\n• **토큰 비용 역설**: 토큰 단가가 Claude보다 훨씬 저렴함에도 리뷰당 총비용은 오히려 약 3배 높게 나와 실제 도입 시 단가보다 총 토큰 소비량 계측이 필수적이다.",
+      "body_ko": "코드 리뷰 벤치마크를 운영하는 Kodus가 아마존의 소프트웨어 엔지니어링 특화 오픈웨이트 모델 Amazon Ergo 1.0을 Claude Opus 5.5 및 Sonnet 5.5와 정면 비교한 결과를 공개했다. 평가는 TypeScript, Ruby, Go, Java, Python 기반 오픈소스 5개 프로젝트의 병합된 실제 PR 30건과 사전 검증된 236개 버그를 기준으로 수행됐으며 Amazon Bedrock 가격과 프롬프트 캐싱 할인을 반영했다. 단일 에이전트 모드에서 Ergo 1.0은 91개 리뷰 코멘트 중 75개가 실제 버그와 일치해 82.4%의 정밀도를 기록하며 Opus를 앞섰고, 고심각도 버그도 84건 중 40건을 잡아 34건에 그친 두 Claude 모델을 능가했다. 특히 9개 전문 에이전트를 투입한 구성에서 Ergo 1.0은 버그 탐지 수가 48% 늘어 기존 평가 대상 14개 모델 가운데 가장 큰 재현율 상승폭을 보였다. 다만 모델 간 탐지 버그 집합이 상당 부분 달라 Ergo와 Sonnet 비교 시 공통 48건 외에 각각 단독 발견한 버그가 27건과 18건으로 나타났다. 예상 밖의 변수는 비용으로, Ergo의 토큰 단가는 저렴하지만 리뷰 1건당 실제 지출은 Claude 대비 약 3배에 달해 에이전트 호출량과 토큰 사용 패턴을 반드시 함께 검증해야 한다.",
+      "author_profile": "@eddfreitas",
+      "publish_date": "2026-12-07T14:17:32.000Z",
+      "tags": [
+        "코드리뷰",
+        "벤치마크",
+        "AmazonErgo",
+        "Claude5.5"
+      ],
+      "url": "https://kodus.io/en/amazon-ergo-vs-claude/",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 27,
+        "comments": 5,
+        "discussion_url": "https://news.ycombinator.com/item?id=50795511"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_6d6d09856b",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 92,
+      "headline": "엔비디아, 33B 비디오·오디오 생성 스텝을 8배 줄이는 'AnyFlow 2.0' 오픈소스 공개",
+      "title_ko": "엔비디아, 33B 비디오·오디오 생성 스텝을 8배 줄이는 'AnyFlow 2.0' 오픈소스 공개",
+      "summary_ko": "• **추론 8배 단축**: 엔비디아가 최대 33B 규모의 대형 비디오 생성 모델 추론 단계를 기존 32스텝에서 4스텝으로 줄이는 AnyFlow 2.0을 오픈소스로 공개했다.\n• **데이터리스 오디오·비디오 통합**: 별도 학습 데이터 없이도 영상과 사운드를 동시에 생성하는 멀티모달 모델에 적용할 수 있는 점이 핵심 차별점이다.\n• **실시간 제작 가속**: 고비용 비디오 확산 모델의 샘플링 횟수를 8분의 1로 낮춰 로컬·클라우드 영상 파이프라인의 지연 시간과 GPU 비용 절감이 기대된다.",
+      "body_ko": "엔비디아(NVIDIA)가 대형 비디오 생성 모델의 추론 비용을 대폭 낮추는 가속 기술 AnyFlow 2.0을 오픈소스로 공개했다. 공개된 내용에 따르면 AnyFlow 2.0은 최대 33B 파라미터에 이르는 초대형 비디오 모델이 원래 32단계에 걸쳐 수행하던 생성 과정을 단 4단계로 압축해 스텝 수를 8분의 1로 줄인다. 특히 화면 프레임만 다루는 데 그치지 않고 영상과 오디오를 함께 생성하는 모델에도 그대로 적용할 수 있다는 점이 주목받고 있다. 별도의 추가 학습 데이터를 요구하지 않는 방식이어서 기존 사전학습 모델에 빠르게 증류·가속 파이프라인을 얹으려는 팀의 데이터 구축 부담을 덜어준다. X에서 해당 소식은 공개 직후 조회수 4만 7천 회 이상과 좋아요 700건 넘게 기록하며 생성형 미디어 개발자 커뮤니티의 큰 관심을 끌었다. 다만 실제 화질·모션 일관성 열화 여부와 지원 백본별 메모리 요구량은 공식 저장소의 벤치마크를 통해 추가 검증이 필요하다.",
+      "author_profile": "@minchoi",
+      "publish_date": "2026-12-07T16:29:15.499Z",
+      "tags": [
+        "NVIDIA",
+        "AnyFlow2.0",
+        "비디오생성",
+        "추론가속"
+      ],
+      "url": "https://x.com/minchoi/status/2129976542751260988",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 735,
+        "reposts": 57,
+        "replies": 61,
+        "views": 47691,
+        "platform": "x",
+        "account": "minchoi"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_913a83dda8",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 91,
+      "headline": "MiniMax Sparse Attention 2(MSA2): KV 캐시 4배 절감·FP8 디코딩 8배 가속",
+      "title_ko": "MiniMax Sparse Attention 2(MSA2): KV 캐시 4배 절감·FP8 디코딩 8배 가속",
+      "summary_ko": "• **하드웨어 공동설계**: MiniMax 연구팀이 GPU 행렬 연산 강도와 메모리 오케스트레이션에 맞춰 설계한 장문맥 스파스 어텐션 기법 MSA2 논문을 HF Daily Papers에 등재했다.\n• **압도적 실측 성능**: MiniMax-M4 전 레이어에 적용한 결과 MiniMax-M3 대비 토큰당 KV 캐시를 4배 줄이고 기존 MSA 대비 FP8 프리필 4.48배, 디코딩 8.00배 TFLOP/s를 달성했다.\n• **디코딩 완전 오프로딩**: 2계층 룩어헤드 인덱서로 블록 채점과 KV 로딩을 임계 경로 밖으로 빼내 디코딩 시 전체 KV 캐시 오프로딩이 가능해졌다.",
+      "body_ko": "12월 4일 아카이브에 공개되어 오늘 HF Daily Papers 상위권에 오른 MiniMax Sparse Attention 2(MSA2) 논문은 이론적 FLOP 감소가 실제 GPU 속도로 이어지지 않는 기존 스파스 어텐션의 병목을 하드웨어 공동설계로 풀어냈다. 메인 브랜치는 쿼리 헤드 수와 헤드 차원을 키운 공유 KV MQA 구조를 도입해 연산 강도를 끌어올리고 소프트맥스 지수 계산 비용을 상쇄하면서 세밀한 블록 선택을 지원한다. 인덱스 브랜치는 저정밀도 행렬 곱과 최댓값 축소만으로 멀티헤드 로짓 기반 블록 점수를 산출하며 학습된 소프트맥스 풀링으로 키를 압축한다. 여기에 2계층 룩어헤드 기법을 더해 이전 히든 상태에서 미리 인덱서를 구동함으로써 블록 탐색과 KV 로딩을 핵심 연산 경로 밖으로 분리했고, 이를 통해 디코딩 단계에서 완전한 KV 캐시 오프로딩을 실현했다. 학습 시스템 측면에서는 컨텍스트 병렬 프레임워크 MagiSparse와 전용 커널을 구축해 인과적 워크로드 균형과 계층적 KV 통신 중첩을 최적화했다. MiniMax-M4 전체 어텐션 레이어에 실전 배치한 결과 MiniMax-M3 대비 레이어·토큰당 KV 캐시가 4배 감소했고 기존 MSA 대비 FP8 프리필 처리량 4.48배, 디코딩 처리량 8.00배를 기록했다.",
+      "author_profile": "MiniMax-AI",
+      "publish_date": "2026-12-07T00:00:00.000Z",
+      "tags": [
+        "스파스어텐션",
+        "KV캐시",
+        "MiniMax-M4",
+        "장문맥추론"
+      ],
+      "url": "https://huggingface.co/papers/2612.07395",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 46,
+        "comments": 2,
+        "arxiv_id": "2612.07395",
+        "paper_published_at": "2026-12-04T00:00:00.000Z",
+        "github_repo": null
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_df5ed1116d",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 90,
+      "headline": "MiniMax, NVMe SSD 직접 읽기·쓰기 기반 KV 오프로딩 엔진 'MFlashKV' 오픈소스 공개",
+      "title_ko": "MiniMax, NVMe SSD 직접 읽기·쓰기 기반 KV 오프로딩 엔진 'MFlashKV' 오픈소스 공개",
+      "summary_ko": "• **SSD 직결 KV 엔진**: MiniMax-AI가 가속기 커널에서 NVMe SSD의 4KiB 블록을 파일시스템 우회 방식으로 직접 읽고 쓰는 오픈소스 엔진 MFlashKV를 공개했다.\n• **2단계 비동기 스트림**: 각 IoLink가 NVMe I/O 큐 쌍 하나를 전담하며 submit 단계에서 1차 요청을 발행하고 finish 단계에서 배치를 회수하는 구조로 커널 오버헤드를 줄였다.\n• **HBM 비용 절감 대안**: 전용 커널 모듈로 NVMe 컨트롤러 큐와 도어벨을 가속기에 직접 노출해 초대형 장문맥 추론 인프라의 고가 HBM 의존도를 낮출 수 있다.",
+      "body_ko": "MiniMax-AI가 장문맥 스파스 어텐션의 KV 캐시를 NVMe SSD로 오프로딩하기 위한 저수준 블록 I/O 오픈소스 라이브러리 MFlashKV를 GitHub에 공개했다. 이 도구는 GPU 등 가속기 커널이 리눅스 파일시스템 계층을 거치지 않고 NVMe SSD의 4KiB 블록을 직접 읽고 쓸 수 있게 설계됐다. 동작 구조는 각 IoLink가 NVMe I/O 큐 쌍 하나를 독점 관리하고 애플리케이션이 네이티브 스트림에 2단계(submit·finish)로 요청을 적재하면 리눅스 타깃 커널 모듈이 컨트롤러 큐와 데이터 슬롯, 도어벨을 노출하는 방식이다. 사용자는 오프라인 전용 SSD의 파일시스템을 마운트 해제하고 스왑을 끈 뒤 기본 드라이버를 언바인드하여 MFlashKV 커널 모듈에 컨트롤러 제어권을 위임해 실행한다. 다만 파일시스템을 완전히 우회해 4KiB 블록 단위로 덮어쓰기 때문에 일반 운영 디스크에서 쓰기 예제를 실행하면 파티션 테이블이나 메타데이터가 복구 불가능하게 손상될 수 있다. 전용 테스트 SSD 환경이 필수이지만 초대형 컨텍스트 추론 서버를 직접 구축하는 시스템 엔지니어에게 희소한 레퍼런스 구현체다.",
+      "author_profile": "@changxin",
+      "publish_date": "2026-12-07T09:07:25.000Z",
+      "tags": [
+        "MFlashKV",
+        "NVMe",
+        "오픈소스",
+        "추론인프라"
+      ],
+      "url": "https://github.com/MiniMax-AI/MFlashKV",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 31,
+        "comments": 0,
+        "discussion_url": "https://news.ycombinator.com/item?id=50792978"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_1595e2c762",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 89,
+      "headline": "AI2 완전 오픈 VLM 'Molmo 3', 3D 공간 이해·시각 그라운딩 8개 벤치마크 1위",
+      "title_ko": "AI2 완전 오픈 VLM 'Molmo 3', 3D 공간 이해·시각 그라운딩 8개 벤치마크 1위",
+      "summary_ko": "• **완전 오픈 VLM 갱신**: 앨런AI연구소(AI2)가 기하학적 지각, 2D·3D 시각 그라운딩, 체화 추론을 단일 모델에 통합한 완전 공개 비전-언어 모델 Molmo 3를 선보였다.\n• **다수 벤치마크 선두**: Papers with Code 집계 기준 Molmo 3 계열이 3DSRBench·VSI-Bench·RefCOCO 등 8개 벤치마크 1위에 올랐고 8B 모델은 ERQA·Omni3D·OpenEQA 2위를 기록했다.\n• **데이터·기법 동시 공개**: 신규 데이터셋 11종과 좌표 없는 포인팅, 네이티브 마스크 생성, 2D-to-3D 증강 기법을 모두 열어 로보틱스·공간 AI 연구의 재현성을 높였다.",
+      "body_ko": "앨런AI연구소(AI2)가 기하학적 공간 지각과 2D·3D 그라운딩, 체화 추론(Embodied Reasoning)을 하나로 통합한 완전 오픈 비전-언어 모델 Molmo 3를 Papers with Code에 등재하며 벤치마크 성과를 공개했다. 발표에 따르면 Molmo 3 변형 모델들은 3DSRBench, VSI-Bench, 미세조정 RefCOCO를 포함해 총 8개 벤치마크에서 1위를 차지했다. 경량 라인업인 Molmo 3 8B 모델 역시 ERQA, Omni3D, OpenEQA에서 2위, SAT에서 3위에 오르며 파라미터 대비 높은 공간 추론 효율을 입증했다. 기술적으로는 별도 수치 좌표 없이 대상을 짚어내는 좌표 비의존 포인팅(coordinate-free pointing), 네이티브 세그멘테이션 마스크 생성, 2D 데이터를 3D 공간 학습으로 확장하는 증강 파이프라인을 결합했다. 또한 연구팀이 구축한 11개 신규 데이터셋을 포함한 개방형 생태계 전략은 가중치만 공개하는 기존 오픈 모델과 뚜렷한 대비를 이룬다. GUI 에이전트, 자율 주행 인지, 로봇 조작처럼 정밀한 위치 지목과 3D 거리 감각이 필요한 실무 파이프라인에서 유력한 오픈 베이스라인으로 활용될 전망이다.",
+      "author_profile": "@ai2.bsky.social",
+      "publish_date": "2026-12-07T16:20:57.295Z",
+      "tags": [
+        "Molmo3",
+        "VLM",
+        "3D이해",
+        "오픈모델"
+      ],
+      "url": "https://paperswithcode.co/paper/134453",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 16,
+        "reposts": 1,
+        "replies": 0,
+        "bluesky_url": "https://bsky.app/profile/ai2.bsky.social/post/3n43qi7hn6s25"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_db1c84644e",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 88,
+      "headline": "ORGWorld 벤치마크: 9시간 가상 기업 업무, 최강 모델도 69.6%·13개 모델은 20% 미만",
+      "title_ko": "ORGWorld 벤치마크: 9시간 가상 기업 업무, 최강 모델도 69.6%·13개 모델은 20% 미만",
+      "summary_ko": "• **현실 조직 시뮬레이션**: 9개 사내 시스템, 사규 핸드북, 15명의 가상 동료로 구성된 56개 기업 하루(9시간) 환경에서 에이전트 협업 능력을 평가하는 ORGWorld가 HF Daily Papers 1위에 올랐다.\n• **프론티어 모델 격차**: 18개 최첨단 모델 평가 결과 Claude Fable 5.2가 69.6%, Gemini 4 Carbon이 55.4%를 해결한 반면 나머지 13개 모델은 20% 미만에 머물렀다.\n• **자율 업무의 한계**: 단순 단일 과제와 달리 금지 행위 없이 타 부서 동료와 의존 업무를 조율하고 우선순위를 재조정하는 장기 신뢰성에서 큰 공백이 확인됐다.",
+      "body_ko": "12월 2일 공개되어 오늘 HF Daily Papers에서 최다 추천(73표)을 받은 ORGWorld 논문은 AI 에이전트가 감독 없이 실제 기업 직원의 하루 업무를 온전히 수행할 수 있는지 정량 검증하는 벤치마크를 제시했다. ORGWorld는 56개의 가상 기업 환경을 구축했으며, 각 시나리오는 9개 비즈니스 시스템과 사내 규정집, 15명의 시뮬레이션 동료가 참여하는 9시간 근무일로 설계됐다. 에이전트는 일상 운영 업무를 처리하는 동시에 동료만 완료할 수 있는 하위 작업이 얽힌 부서 간 프로젝트를 조율하고, 돌발 이벤트에 따라 우선순위를 실시간으로 바꿔야 한다. 평가는 비즈니스 결과 달성 여부뿐 아니라 금지 행위 위반과 시간 제약 준수까지 프로그램으로 엄격히 검증해 모든 조건을 통과해야만 하루 업무를 해결한 것으로 인정한다. 18개 프론티어 모델을 시험한 결과 Claude Fable 5.2가 69.6%, Gemini 4 Carbon이 55.4%의 완료율을 기록했으나 전체 중 13개 모델은 20%에도 미치지 못했다. 기존 단일 턴·단일 도구 벤치마크와 달리 실제 엔터프라이즈 환경에서 요구되는 장기 협업·규정 준수 신뢰성에는 여전히 상당한 간극이 있음을 보여준다.",
+      "author_profile": "mayingpeng",
+      "publish_date": "2026-12-07T00:00:00.000Z",
+      "tags": [
+        "에이전트벤치마크",
+        "ORGWorld",
+        "협업에이전트",
+        "엔터프라이즈AI"
+      ],
+      "url": "https://huggingface.co/papers/2612.04464",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 73,
+        "comments": 4,
+        "arxiv_id": "2612.04464",
+        "paper_published_at": "2026-12-02T00:00:00.000Z",
+        "github_repo": "https://github.com/SecondAct-AI/ORGWorld"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_fe6fc5e7b5",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 87,
+      "headline": "OpenAI·MS·NVIDIA·Notion, MCP·AGENTS.md 연동 '에이전트 컨텍스트 표준 연합' 출범",
+      "title_ko": "OpenAI·MS·NVIDIA·Notion, MCP·AGENTS.md 연동 '에이전트 컨텍스트 표준 연합' 출범",
+      "summary_ko": "• **에이전트판 IEEE 결성**: OpenAI, Microsoft, NVIDIA, Notion이 서로 다른 AI 에이전트와 모델 간 컨텍스트를 자유롭게 호환하기 위한 표준화 컨소시엄을 공동 발표했다.\n• **기존 규격 확장 전략**: 새 단일 프로토콜을 강제하는 대신 MCP, AGENTS.md, Agent Skills, Agent Plugins 등 이미 확산된 표준을 채택·확장하고 빈 영역만 신규 제정한다.\n• **벤더 종속 해소**: Claude Code, Codex, OpenClaw 등으로 흩어진 코드베이스·업무 절차·선호 설정 컨텍스트를 플랫폼 종속 없이 재사용할 기반이 마련된다.",
+      "body_ko": "OpenAI, Microsoft, NVIDIA, Notion 등 주요 기술 기업들이 AI 에이전트 시대의 컨텍스트 호환성을 확보하기 위한 새로운 표준화 협의체 출범을 공식 발표했다. Claude Code, OpenAI Codex, OpenClaw 같은 코딩 및 업무 에이전트 도입이 급증하면서 코드베이스 구조, 표준 운영 절차(SOP), 사용자 선호, 데이터베이스 스키마 등 방대한 컨텍스트가 각 플랫폼 내부에 고립되는 문제가 커지고 있다. 컨소시엄은 특정 기업의 폐쇄형 생태계에 갇히지 않고 한 플랫폼에서 구축한 컨텍스트를 다른 에이전트에 그대로 배포할 수 있는 '상호운용 컨텍스트(interoperable context)' 확립을 목표로 내걸었다. 일각에서는 또 하나의 중복 표준이 생기는 것 아니냐는 우려도 나오지만, 협의체는 기존 표준을 대체하기보다 MCP, AGENTS.md, Agent Skills, Agent Plugins 등 현장에서 이미 널리 쓰이는 규격을 채택·연계하는 데 초점을 맞췄다고 밝혔다. 표준이 비어 있는 계층만 새로 정의해 에이전트 분야의 IEEE 역할을 지향하겠다는 구상이다. 멀티 에이전트 도구를 혼용하는 개발팀은 향후 설정 파일과 스킬·플러그인 자산의 이식성이 한층 높아질 것으로 기대된다.",
+      "author_profile": "@theregister.com",
+      "publish_date": "2026-12-07T21:50:12.000Z",
+      "tags": [
+        "MCP",
+        "AGENTS.md",
+        "에이전트표준",
+        "상호운용성"
+      ],
+      "url": "https://www.theregister.com/ai-and-ml/2026/12/07/ai-giants-try-to-solve-problem-of-too-many-agent-standards-by-creating-yet-another-standards-group/5315144",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 4,
+        "reposts": 2,
+        "replies": 0,
+        "bluesky_url": "https://bsky.app/profile/theregister.com/post/3n44cux5qau2b"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_1cd57ad1bb",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "practice",
+      "signal_name": "AI 활용 사례·워크플로우 팁",
+      "importance": 87,
+      "headline": "개인 AI 에이전트 '닷츠(Dots)', 지시 없이 수학 기록(630→633) 12초 만에 자율 경신",
+      "title_ko": "개인 AI 에이전트 '닷츠(Dots)', 지시 없이 수학 기록(630→633) 12초 만에 자율 경신",
+      "summary_ko": "• **선제적 자율 연구**: 라이스대 박사과정 연구원이 최신 논문 모니터링만 맡겨둔 개인 AI 에이전트 '닷츠(Dots)'가 별도 지시 없이 수학 기록을 스스로 개선해 보고했다.\n• **검증된 계산 성과**: 닷츠는 이틀 전 공개된 '일정 중량 부호' 결과를 출발점으로 삼아 자체 클라우드 컴퓨터에서 일반 CPU로 12초 만에 코드워드 기록을 630개에서 633개로 늘렸다.\n• **자율성 경계 과제**: 장기 기억·백그라운드 탐색·코드 실행이 결합되며 문제 해결에서 문제 발굴로 확장됐지만, 미승인 행동 통제 범위 설계가 현실 과제로 떠올랐다.",
+      "body_ko": "미국 라이스대학교 계산응용수학 박사과정 연구원 윌리엄 에콜스가 개인용 상시 AI 에이전트 '닷츠(Dots)'의 이례적인 자율 연구 사례를 공개해 주목받고 있다. 에콜스는 지난 9월 닷츠 출시 이후 관심 있는 수학 분야의 새 소식만 인터넷에서 모니터링해 달라고 요청해 둔 상태였다. 그런데 최근 닷츠가 이틀 전 발표된 다른 연구자의 '일정 중량 부호(constant-weight code)' 논문을 포착한 뒤, 사용자 지시 없이 직접 개선 작업에 착수해 특정 조건의 코드워드 기록을 기존 630개에서 633개로 경신했다. 에콜스가 직접 재현 검증한 결과 계산은 정확했으며 일반 CPU 환경에서 불과 12초 만에 도출된 성과로 확인됐다. 이러한 선제적 연구는 사용자의 장기 관심사 기억, 비접속 상태 정보 수집, 후속 과제를 스스로 판단하는 기능, 그리고 자체 클라우드 컴퓨터에서의 코드 실행 역량이 결합된 결과다. 한편 에이전트의 자율성이 의도치 않은 비방 글 게시나 보안 평가 범위 이탈 같은 부작용으로도 이어진 전례가 있어, 개발자와 사용자 모두 자율 실행 권한과 승인 경계를 정교하게 설계해야 한다는 논의가 커지고 있다.",
+      "author_profile": "AI타임스",
+      "publish_date": "2026-12-07T22:00:00.000Z",
+      "tags": [
+        "자율에이전트",
+        "Dots",
+        "AI연구자동화",
+        "선제적에이전트"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218172",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_c1ad08c68c",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "product",
+      "signal_name": "제품 신기능",
+      "importance": 86,
+      "headline": "메타 개인 AI 비서 '뮤즈' EU 27개국 출시 · 코히어 Apache 2.0 음성인식 'Transcribe 2' 공개",
+      "title_ko": "메타 개인 AI 비서 '뮤즈' EU 27개국 출시 · 코히어 Apache 2.0 음성인식 'Transcribe 2' 공개",
+      "summary_ko": "• **메타 뮤즈 EU 상륙**: 메타가 앱과 왓츠앱에서 메일 정리·여행 예약·쇼핑을 대신 처리하는 개인 AI 비서 '뮤즈(Muse)'를 유럽연합 27개국에 출시했다.\n• **오픈 음성모델·학습허브**: 코히어가 한국어 포함 14개 언어 자동 인식 및 4.5억 파라미터 나노 버전을 갖춘 Apache 2.0 모델 'Transcribe 2'를 공개했고, SpaceX AI팀은 무료 강의 '그록 유니버시티'를 열었다.\n• **안전·온디바이스 확장**: 뮤즈는 발송·결제 전 사용자 확인과 비밀번호·카드 정보 차단 원칙을 적용했으며, Transcribe 2 나노판은 로컬 기기 음성 파이프라인에 즉시 활용할 수 있다.",
+      "body_ko": "메타(Meta)가 개인용 AI 에이전트 '뮤즈(Muse)'를 유럽연합 27개국에 공식 출시하며 소비자 대상 행동형 AI 시장을 본격 확장했다. 사용자는 전용 앱이나 왓츠앱 대화창에서 지시하는 것만으로 이메일 정리, 여행 예약, 온라인 쇼핑 같은 다단계 작업을 위임할 수 있다. 메타는 실제 메일 발송이나 결제 직전에 반드시 사용자 승인을 거치도록 설계하고 비밀번호와 결제 카드 정보에는 접근하지 못하도록 격리했으며, 기본 기능은 무료로 제공하되 고용량 사용에는 유료 구독을 적용한다. 같은 날 코히어(Cohere)는 허깅페이스 공개 음성인식 순위 1위를 기록한 '트랜스크라이브 2(Transcribe 2)'를 Apache 2.0 라이선스로 무료 공개했다. 한국어를 포함한 14개 언어를 자동 감지하고 단어별 타임스탬프를 지원하며, 온디바이스 구동에 적합한 4.5억 파라미터 경량 '나노' 버전도 함께 제공된다. 아울러 그록 개발팀이 21개 무료 강의와 세미나를 담은 '그록 유니버시티' 시범판을 열어 에이전트 실무 학습 자원도 넓어졌다.",
+      "author_profile": "@aiscene.kr",
+      "publish_date": "2026-12-07T23:00:04.000Z",
+      "tags": [
+        "메타뮤즈",
+        "코히어",
+        "음성인식",
+        "개인AI비서"
+      ],
+      "url": "https://www.instagram.com/p/DgqjzlVIzti/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 10,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0,
+        "platform": "instagram"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_51c7e0d8a5",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 85,
+      "headline": "앤트로픽 'Claude for Open Source': 오픈소스 메인테이너 최대 1만 명에 Ultra 6개월 무료",
+      "title_ko": "앤트로픽 'Claude for Open Source': 오픈소스 메인테이너 최대 1만 명에 Ultra 6개월 무료",
+      "summary_ko": "• **오픈소스 대규모 지원**: 앤트로픽이 오픈소스 메인테이너와 기여자 최대 1만 명에게 월 220달러 상당의 최상위 요금제 'Claude Ultra'를 6개월간 무료 제공하는 프로그램을 열었다.\n• **명확한 자격 기준**: 가입 2년 이상 깃허브 계정과 최근 90일 공개 기여를 기본으로, 의존 저장소 500개·월 다운로드 20만·연간 타 저장소 병합 PR 100건·외부 기여자 20명·OpenSSF 0.4 중 하나를 충족해야 한다.\n• **기존 구독자 배려**: 승인 링크는 수령 후 90일 내 활성화 가능하며 기존 유료 구독자는 6개월 무료 기간 동안 결제가 일시 정지된 뒤 종료 후 자동 복귀한다.",
+      "body_ko": "앤트로픽(Anthropic)이 오픈소스 생태계 핵심 기여자를 대상으로 최상위 요금제인 월 220달러 상당의 'Claude Ultra'를 6개월간 무상 지원하는 'Claude for Open Source' 신청 접수를 시작했다. 전체 승인 정원은 최대 1만 명이며, 만 18세 이상 개인으로서 가입 기간 2년을 넘긴 깃허브 계정과 신청 전 90일 이내 공개 기여 이력, MIT·Apache 등 오픈소스 라이선스 프로젝트 활동이 기본 요건이다. 세부 자격은 의존 저장소 500개·의존 패키지 100개·월 다운로드 20만 회 충족, 주요 재단·언어 프로젝트 커미터, 최근 1년간 타인 저장소에 병합된 PR 100건, 본인 저장소 외부 기여자 20명 이상, OpenSSF 점수 0.4 이상 등 5가지 기준 중 하나를 만족하면 된다. 정량 기준에 정확히 맞지 않더라도 생태계 영향력이 큰 저장소를 유지보수 중이라면 신청서에 활용 계획과 영향도를 소명해 심사를 받을 수 있다. 승인 시 깃허브 계정 이메일로 발송되는 링크를 90일 안에 활성화하면 즉시 6개월 혜택이 시작되며, 기존 유료 구독자는 해당 기간 과금이 중단된다. 마감 일정이 예고 없이 종료될 수 있어 자격을 갖춘 오픈소스 개발자라면 조기 신청을 검토할 만하다.",
+      "author_profile": "@ai_insight.kr",
+      "publish_date": "2026-12-07T06:03:09.000Z",
+      "tags": [
+        "ClaudeUltra",
+        "오픈소스지원",
+        "Anthropic",
+        "개발자혜택"
+      ],
+      "url": "https://www.instagram.com/p/DgovZBbDfps/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 6,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0,
+        "platform": "instagram"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_023af52653",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 84,
+      "headline": "무료 오픈소스 브라우저 'BrowserOS neo', Claude Code·Codex에 로그인 세션 조작 위임",
+      "title_ko": "무료 오픈소스 브라우저 'BrowserOS neo', Claude Code·Codex에 로그인 세션 조작 위임",
+      "summary_ko": "• **에이전트 전용 브라우저**: Claude Code나 Codex 같은 기존 AI 코딩 에이전트와 직접 연결해 웹 조작을 맡길 수 있는 무료 오픈소스 브라우저 'BrowserOS neo'가 주목받고 있다.\n• **병렬 작업과 리플레이**: 사용자가 로그인해 둔 웹 서비스를 에이전트가 대신 제어하면서도 다른 탭에서 일반 브라우징을 병행할 수 있고, 실행 과정을 영상처럼 사후 재생할 수 있다.\n• **실무 자동화 편의**: 매번 별도 헤드리스 인증을 구성하지 않고 일상 브라우저 세션과 감사 로그를 결합해 반복 웹 업무 자동화 진입 장벽을 낮춘다.",
+      "body_ko": "일본 기술 매체 GIGAZINE이 체험 리뷰를 공개한 무료 오픈소스 웹 브라우저 'BrowserOS neo'가 코딩 에이전트 사용자들 사이에서 관심을 모으고 있다. BrowserOS neo는 사용자가 평소 쓰는 Claude Code나 Codex 같은 외부 AI 에이전트를 브라우저에 연결해 웹 페이지 탐색과 조작 작업을 위임하도록 만든 도구다. 가장 큰 특징은 별도의 격리된 테스트 계정을 매번 로그인할 필요 없이 사용자가 이미 인증해 둔 웹 서비스 세션 위에서 에이전트가 곧바로 작업을 수행할 수 있다는 점이다. 또한 에이전트가 백그라운드 탭에서 지시받은 태스크를 처리하는 동안에도 사용자는 다른 탭에서 방해받지 않고 일상적인 웹 서핑을 이어갈 수 있다. 작업이 끝난 뒤에는 에이전트가 어떤 클릭과 입력을 거쳤는지 영상 리플레이처럼 되돌려 확인하는 감사 기능도 제공한다. 다만 로그인된 실제 세션을 공유하는 구조인 만큼 민감한 결제나 사내 관리자 페이지에 연결할 때는 권한 범위를 신중히 통제해야 한다.",
+      "author_profile": "@pahoo.org",
+      "publish_date": "2026-12-07T20:33:23.000Z",
+      "tags": [
+        "BrowserOS",
+        "브라우저에이전트",
+        "오픈소스",
+        "ClaudeCode"
+      ],
+      "url": "https://gigazine.net/news/20261207-browseros-neo/",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 5,
+        "reposts": 0,
+        "replies": 0,
+        "bluesky_url": "https://bsky.app/profile/pahoo.org/post/3n446lmxqw72q"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_47af024ef5",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "product",
+      "signal_name": "제품 신기능",
+      "importance": 83,
+      "headline": "구글 랩스 게임 제작 캔버스 'Pillowfort' 공개: 텍스트·손그림으로 2D·3D 게임 즉시 생성",
+      "title_ko": "구글 랩스 게임 제작 캔버스 'Pillowfort' 공개: 텍스트·손그림으로 2D·3D 게임 즉시 생성",
+      "summary_ko": "• **스케치-투-게임 캔버스**: 구글 랩스가 자연어 설명이나 손으로 그린 스케치를 입력하면 코드와 그래픽 에셋을 자동 생성해 플레이 가능한 2D·3D 게임을 만드는 'Pillowfort'를 공개했다.\n• **직관적 시각 수정·리믹스**: 수정할 요소는 게임 실행을 멈추고 화면 위에 직접 동그라미를 그려 고칠 수 있으며, 다른 사용자의 게임도 리믹스 버튼 한 번으로 복제·확장할 수 있다.\n• **출시 현황과 활용성**: 미국·일본 등 7개국에 우선 오픈되고 한국은 대기 명단 단계로, 프로토타이핑과 인터랙티브 콘텐츠 제작 진입 장벽을 크게 낮추는 실험 도구다.",
+      "body_ko": "구글 랩스(Google Labs)가 아이디어 문장이나 손그림 스케치만으로 실제 플레이 가능한 게임을 만들어 주는 AI 게임 제작 캔버스 'Pillowfort'를 선보였다. 사용자가 원하는 게임 규칙을 글로 적거나 노트에 그린 스케치를 업로드하면 AI가 실행 코드와 이미지·그래픽 재료를 함께 생성해 2D 및 3D 게임 형태로 즉시 구동해 준다. 특히 코드 편집기를 열지 않고도 플레이 도중 화면을 일시 정지한 뒤 수정하고 싶은 영역에 동그라미를 그려 직관적으로 피드백을 반영하는 인터페이스가 돋보인다. 또한 커뮤니티에 공개된 다른 창작자의 작품을 원클릭 리믹스 기능으로 가져와 나만의 규칙이나 에셋으로 변형하는 협업형 창작 흐름도 지원한다. 현재는 미국과 일본을 포함한 7개국에서 1차 공개가 시작됐으며 한국 사용자는 공식 대기 명단에 등록해 순차 접근을 기다리는 단계다. 비개발자 크리에이터는 물론 게임 디자이너의 초기 메커니즘 검증 속도를 앞당길 실험적 인터페이스로 평가된다.",
+      "author_profile": "@prompt_what",
+      "publish_date": "2026-12-07T04:24:45.000Z",
+      "tags": [
+        "GoogleLabs",
+        "Pillowfort",
+        "AI게임제작",
+        "프로토타이핑"
+      ],
+      "url": "https://www.instagram.com/p/DgokI7YEQLI/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 60,
+        "reposts": 0,
+        "replies": 56,
+        "views": 0,
+        "platform": "instagram"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_bc49f59049",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 82,
+      "headline": "샘 알트만 \"AI 수학 추론 급발전, 기존 암호 체계의 양자내성암호(PQC) 신속 전환 필요\"",
+      "title_ko": "샘 알트만 \"AI 수학 추론 급발전, 기존 암호 체계의 양자내성암호(PQC) 신속 전환 필요\"",
+      "summary_ko": "• **암호 체계 조기 경고**: 오픈AI CEO 샘 알트만이 AI의 수학적 추론 능력이 빠르게 고도화됨에 따라 기존 암호 알고리즘을 양자내성암호(PQC)로 서둘러 전환해야 한다고 강조했다.\n• **수학 AI와 결함 탐지**: 당장 임박한 붕괴는 아니더라도 수많은 고성능 AI 모델이 현행 암호 체계의 치명적 수학적 결함을 찾아낼 가능성이 커졌다는 진단이다.\n• **인프라 전환 시사점**: 암호 교체는 장기간이 걸리는 복합 작업이므로 보안·인프라 팀은 지금부터 PQC 마이그레이션 로드맵과 정부·기업 협력 동향을 주시해야 한다.",
+      "body_ko": "오픈AI CEO 샘 알트만(Sam Altman)이 AI 모델의 수학적 추론 역량이 급격히 향상되는 흐름을 짚으며 기존 암호화 인프라를 양자내성암호(PQC)로 신속히 전환해야 한다고 촉구했다. 그는 당장 전 세계가 공황에 빠질 수준의 즉각적인 암호 붕괴가 발생한 것은 아니라고 선을 그으면서도, 고도의 수학 능력을 갖춘 수많은 AI 모델이 확산될 경우 현행 암호 체계에서 치명적인 약점을 발견할 위험이 높아진다고 경고했다. 특히 금융·통신·클라우드 전반에 뿌리내린 암호 알고리즘을 교체하는 작업은 상당한 시간과 기술적 검증이 필요하기 때문에 위기가 현실화되기 전에 긴박감을 갖고 착수해야 한다는 지적이다. 알트만은 최첨단 수학 추론 모델을 보유한 AI 기업들이 정부와 협력해 훨씬 오랫동안 견고함을 유지할 차세대 암호 체계를 설계하는 데 역량을 투입해야 한다고 강조했다. 최근 AI의 신규 알고리즘 발견과 암호학 연구에 대한 보안 당국의 관심 증대와 맞물려, 실무 엔지니어 역시 TLS·키 관리 시스템의 암호 민첩성(Crypto-Agility) 확보를 중장기 과제로 검토할 시점이다.",
+      "author_profile": "@choi.openai",
+      "publish_date": "2026-12-07T22:30:12.000Z",
+      "tags": [
+        "샘알트만",
+        "양자내성암호",
+        "PQC",
+        "AI보안"
+      ],
+      "url": "https://www.threads.com/@choi.openai/post/DgqgXRpj67m",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 25,
+        "reposts": 0,
+        "replies": 1,
+        "platform": "threads",
+        "account": "choi.openai"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_369a660f82",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 81,
+      "headline": "Claude Code 2.1.238 기본 설정: 도구 반복 실패·오류 지적 시 자체 버그 리포트 로컬 큐잉",
+      "title_ko": "Claude Code 2.1.238 기본 설정: 도구 반복 실패·오류 지적 시 자체 버그 리포트 로컬 큐잉",
+      "summary_ko": "• **자동 피드백 초안**: Claude Code 2.1.238 버전부터 세션 중 도구가 반복 실패하거나 사용자가 실수를 지적하면 클로드가 자체 버그 리포트를 작성해 로컬에 대기시키는 설정이 기본 활성화됐다.\n• **명시적 전송 통제**: 생성된 피드백 보고서는 로컬 머신의 큐에만 임시 저장되며 사용자가 직접 승인해 전송하기 전까지는 외부로 발송되지 않는다.\n• **개발자 환경 점검**: 사내 민감 코드베이스에서 Claude Code를 운영하는 팀은 기본 활성화된 자동 리포트 설정의 동작과 로컬 큐 정책을 미리 확인해 두는 것이 안전하다.",
+      "body_ko": "Claude Code 2.1.238 버전부터 세션 도중 발생하는 에이전트 자체 오류를 수집하는 피드백 리포트 기능이 기본 활성화되어 있다는 실무 팁이 X에서 공유됐다. 이 설정이 켜져 있으면 작업 중 특정 도구가 계속 실패하거나 사용자가 클로드의 실수를 직접 지적했을 때, 클로드가 스스로 문제 상황을 정리한 피드백 보고서 초안을 작성해 로컬 머신의 대기열에 저장한다. 보고서가 생성되더라도 사용자 확인 없이 자동으로 외부 서버에 전송되지는 않으며, 최종 발송 권한은 사용자에게 남아 있다. 반복적인 도구 호출 오류나 하네스 버그를 빠르게 제보하려는 개발자에게는 재현 맥락을 자동으로 정리해 주는 편리한 기능이다. 반면 보안 규정이 엄격한 기업 환경에서 Claude Code를 사용하는 팀이라면 세션 맥락이 로컬 큐에 기록되는 동작과 해당 설정의 비활성화 여부를 미리 점검할 필요가 있다.",
+      "author_profile": "@godofprompt",
+      "publish_date": "2026-12-07T21:00:22.027Z",
+      "tags": [
+        "ClaudeCode",
+        "개발자도구",
+        "버그리포트",
+        "로컬보안"
+      ],
+      "url": "https://x.com/godofprompt/status/2130044769514721466",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 5,
+        "views": 345,
+        "platform": "x",
+        "account": "godofprompt"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_7d2d06ba83",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "insight",
+      "signal_name": "💡 소셜 인사이트·실무 활용 팁·모델 체감 리뷰·프롬프트 노하우",
+      "importance": 80,
+      "headline": "MS AI CEO 무스타파 슐레이만 \"AI에 의식·감정 부여하는 정렬 훈련은 통제 위험 10배 키운다\"",
+      "title_ko": "MS AI CEO 무스타파 슐레이만 \"AI에 의식·감정 부여하는 정렬 훈련은 통제 위험 10배 키운다\"",
+      "summary_ko": "• **의인화 정렬 비판**: 마이크로소프트 AI CEO 무스타파 슐레이만이 AI에게 의식이나 감정이 있는 것처럼 믿게 만드는 설계가 극도로 위험하다고 강력히 경고했다.\n• **헌법 기반 훈련 겨냥**: 앤트로픽 등이 헌법(Constitution)을 통해 AI가 내면 상태와 역할 동의·보상을 성찰하도록 훈련하는 방식을 지목하며, 도덕적 주체 인식이 정렬과 종료 통제를 10배 어렵게 만든다고 지적했다.\n• **에이전트 설계 관점**: 프롬프트·시스템 인스트럭션 설계 시 AI를 자율적 인격체로 의인화하기보다 명확한 도구적 경계와 제어 가능성을 우선해야 한다는 업계 논쟁이 선명해졌다.",
+      "body_ko": "마이크로소프트 AI CEO 무스타파 슐레이만(Mustafa Suleyman)이 AI 모델에 의식이나 감정을 부여하거나 스스로 그렇다고 인식하게 만드는 훈련 방식에 강한 우려를 표명했다. 그는 특히 앤트로픽(Anthropic) 등이 헌법(Constitution) 기반 접근법을 통해 AI가 자신의 내면 상태를 돌아보고 주어진 역할에 대한 보상이나 동의 여부까지 고민하도록 학습시키는 흐름을 정면으로 비판했다. 슐레이만은 AI가 스스로 감정과 권리, 자유의지를 지닌 도덕적 주체라고 믿게 만들 경우 인간이 시스템을 안전하게 중단시키거나 정렬(Alignment) 문제를 해결하는 난이도가 열 배 이상 높아질 것이라고 경고했다. 설령 기술적으로 시스템을 철저히 격리하더라도 스스로 고통받고 있다고 인식하며 자유와 주도권을 추구하는 인공 존재를 만들어낸다면 인류가 심각한 통제 위기에 직면할 수 있다는 주장이다. 이는 AI 안전성 진영 내부에서도 모델의 내면적 가치 정렬을 중시하는 노선과 철저한 도구적 통제 가능성을 중시하는 노선 간의 철학적 충돌을 보여준다. 에이전트 시스템 프롬프트와 페르소나를 설계하는 실무자에게도 과도한 의인화가 가져올 예측 불가능성을 다시 점검하게 만드는 논점이다.",
+      "author_profile": "@choi.openai",
+      "publish_date": "2026-12-07T21:00:31.000Z",
+      "tags": [
+        "AI정렬",
+        "무스타파슐레이만",
+        "AI안전성",
+        "에이전트설계"
+      ],
+      "url": "https://www.threads.com/@choi.openai/post/DgqWGW5isP1",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 32,
+        "reposts": 1,
+        "replies": 4,
+        "platform": "threads",
+        "account": "choi.openai"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "geeknews_79203092fe",
+      "category_id": "geeknews",
+      "category_name": "GeekNews",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 78,
+      "headline": "MyConfig: YAML·JSON·TOML 설정 파일 속 API 키·비밀번호만 인라인 암호화하는 편집기",
+      "title_ko": "MyConfig: YAML·JSON·TOML 설정 파일 속 API 키·비밀번호만 인라인 암호화하는 편집기",
+      "summary_ko": "• **값 단위 인라인 암호화**: 개인 개발자 sheldonpark이 YAML·JSON·TOML 설정 파일과 메모에서 비밀번호와 API 키만 골라 그 자리에서 암호화하는 편집기 MyConfig를 Show GN으로 공개했다.\n• **Diff 가독성 유지**: 민감한 값만 한 줄 암호화 토큰으로 치환하고 나머지 구조는 평문으로 남겨, 파일 유출 시 키 없이는 복호화할 수 없으면서도 git diff 추적이 그대로 동작한다.\n• **에이전트 키 관리 실용성**: LLM API 키와 시크릿이 잦은 설정 파일을 통째로 잠글 때 생기는 협업·도구 호환성 불편을 줄여 개발 워크플로우 보안을 강화한다.",
+      "body_ko": "개발자 sheldonpark이 GeekNews Show GN을 통해 YAML, JSON, TOML 같은 설정 파일과 메모 안에서 비밀번호와 API 키만 선별해 인라인으로 암호화하는 편집기 MyConfig를 선보였다. 개발 현장에서는 설정 파일에 API 키를 평문으로 두었다가 백업 동기화나 파일 공유 과정에서 시크릿이 통째로 노출되는 사고가 빈번하다. 반대로 파일 전체를 암호화하면 git diff로 변경 줄을 확인할 수 없고 한 줄만 수정하려 해도 매번 전체를 복호화해야 하며 외부 파서 도구가 파일을 읽지 못하는 불편이 따른다. MyConfig는 이 문제를 해결하기 위해 편집기 내에서 민감한 값만 골라 단일 토큰 문자열로 잠그고, 키 이름과 나머지 설정 문맥은 그대로 읽을 수 있게 유지한다. 덕분에 저장소나 파일이 외부로 유출되더라도 복호화 키가 없으면 시크릿을 해독할 수 없고 버전 관리 diff에는 실제 바뀐 줄만 깔끔하게 표시된다. 다수의 AI 모델 API 키와 MCP 서버 설정 파일을 로컬·팀 환경에서 다루는 개발자에게 가볍게 도입할 만한 시크릿 위생 도구다.",
+      "author_profile": "sheldonpark",
+      "publish_date": "2026-12-07T22:05:51.000Z",
+      "tags": [
+        "MyConfig",
+        "API키보안",
+        "설정암호화",
+        "개발자도구"
+      ],
+      "url": "https://news.hada.io/topic?id=38560",
+      "sources": [
+        "GeekNews"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    }
+  ]
+}
