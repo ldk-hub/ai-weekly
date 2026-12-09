@@ -7,10 +7,11 @@ description: X·Threads·Reddit·Instagram AI 인플루언서·커뮤니티(시�
 ## 실행 순서
 
 1. **수집**: `node scripts/social/collect_social.js`
-   - X는 `agent-reach` (`searchX`)를 우선 시도하고, 쿠키가 없으면 Scrapling 프로필 폴백(`scripts/social/x_profile.py`)으로 자동 전환된다.
-   - Threads는 `scripts/social/threads_profile.py`로 비로그인 SSR 수집한다.
-   - Reddit은 시드 서브레딧의 일간 TOP RSS(`/top/.rss?t=day`)를 순차 수집한다 (`SOCIAL_REDDIT_DELAY_MS` 대기 및 429 재시도 포함).
-   - Instagram은 `ego-browser`(`scripts/social/ig_profile.js`)에 로그인된 세션을 사용해 시드 프로필의 비고정 최신 게시물을 수집한다 (`SOCIAL_SKIP_INSTAGRAM=1`로 건너뛰기 가능).
+   - **원칙: 전 플랫폼 Scrapling 플러그인 1차 최우선 수집 → 로그인 월·건수 미달 시에만 세션 기반(`agent-reach` / `ego-browser`) 2차 폴백.**
+   - X는 Scrapling 스텔스 프로필 크롤러(`scripts/social/x_profile.py`)를 1차 최우선 실행하고, 시간창 유효 게시물이 0건일 때만 `agent-reach` (`searchX`) 쿠키 세션 폴백으로 전환된다.
+   - Threads는 Scrapling 스텔스 크롤러(`scripts/social/threads_profile.py`)로 비로그인 SSR 수집한다.
+   - Reddit은 Scrapling TLS 위장(`fetchRawWithScraplingAsync`)으로 시드 서브레딧의 일간 TOP RSS(`/top/.rss?t=day`)를 1차 수집하고 실패 시 `rss-parser`로 폴백한다 (`SOCIAL_REDDIT_DELAY_MS` 대기 및 429 재시도 포함).
+   - Instagram은 쿠키 유무와 무관하게 Scrapling 스텔스 크롤러(`scripts/core/scrapling_crawler.py --mode instagram`, shortcode 최신순 정렬 + 1단계 TLS `Fetcher` 본문 추출)를 1차 최우선 실행하고, 유효 게시물이 목표치(`SOCIAL_MIN_PER_PLATFORM`, 기본 3건) 미만일 때만 `ego-browser`(`scripts/social/ig_profile.js`) 로그인 세션으로 미수집 계정을 2차 폴백 보충한다 (`SOCIAL_SKIP_INSTAGRAM=1`로 건너뛰기 가능).
    - 기본 창은 최근 24시간이며 전체 0건이거나 `instagram`·`x`·`threads` 중 3건 미만인 플랫폼이 있으면 해당 플랫폼에 한해 48시간 창까지 자동 보충된다.
 2. **큐레이션 및 검증**:
    - `GEMINI_API_KEY`가 있으면: `node scripts/social/curate_social.js` (`instagram`·`x`·`threads` 각 최소 3건씩 우선 할당 후 점수순/라운드로빈 균형 선별)

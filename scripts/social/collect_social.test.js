@@ -1,6 +1,6 @@
 const assert = require("assert");
-const { normalizeTweet, normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram, dedupe, filterByWindow } = require("./collect_social");
-const { parseCountToken, parseMetaCounts, enrichItem, hasInstagramCookie, parseStreamedItems, buildEgoScript } = require("./ig_profile");
+const { normalizeTweet, normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram, dedupe, filterByWindow, collectInstagram, collectX } = require("./collect_social");
+const { parseCountToken, parseMetaCounts, parseMetaDate, parseMetaCaption, enrichItem, hasInstagramCookie, parseStreamedItems, buildEgoScript } = require("./ig_profile");
 
 const nowIso = new Date().toISOString();
 const oldIso = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
@@ -87,4 +87,86 @@ assert.ok(egoScriptDefault.includes("DEADLINE_MS"), "소프트 데드라인 루�
 const streamed = parseStreamedItems('noise\n{"__item":{"url":"https://www.instagram.com/p/ABC/","author":"a"}}\n');
 assert.strictEqual(streamed.length, 1);
 assert.strictEqual(streamed[0].author, "a");
-console.log("✅ collect_social.test.js 통과");
+
+// parseMetaDate / parseMetaCaption support both `on Month Day, Year:` (Level 1 Fetcher) and `- Month Day, Year:`
+assert.strictEqual(
+  parseMetaDate('11 likes, 3 comments - prompt_what on December 8, 2026: "AI workflow tip"'),
+  "2026-12-08T12:00:00.000Z",
+);
+assert.strictEqual(
+  parseMetaCaption('11 likes, 3 comments - prompt_what on December 8, 2026: "AI workflow tip"'),
+  "AI workflow tip",
+);
+
+(async () => {
+  // 1) Scrapling 최우선: 쿠키가 없어도 Scrapling을 먼저 호출하고, 목표치 충족 시 세션 폴백(ego-browser)은 호출하지 않음
+  let egoCalled = 0;
+  let scraplingCalled = 0;
+  const igPrimaryOnly = await collectInstagram(["prompt_what", "aiscene.kr"], 48, {
+    minTarget: 2,
+    scrapeSocialAsync: async (platform, opts) => {
+      scraplingCalled += 1;
+      assert.strictEqual(platform, "instagram");
+      assert.strictEqual(opts.maxAgeHours, 48);
+      return [
+        { url: "https://www.instagram.com/prompt_what/p/AAA/", author: "prompt_what", body: "AI prompt guide", publish_date: nowIso },
+        { url: "https://www.instagram.com/aiscene.kr/p/BBB/", author: "aiscene.kr", body: "Claude Code update", publish_date: nowIso },
+      ];
+    },
+    collectInstagramEgo: async () => {
+      egoCalled += 1;
+      return [];
+    },
+  });
+  assert.strictEqual(scraplingCalled, 1, "Scrapling 1차 최우선 호출 필수");
+  assert.strictEqual(egoCalled, 0, "Scrapling 목표치 충족 시 세션 폴백 생략");
+  assert.strictEqual(igPrimaryOnly.length, 2);
+
+  // 2) Scrapling 결과 부족 시 미수집 계정에 한해 ego-browser 세션 폴백 실행 후 병합
+  let fallbackHandlesSeen = null;
+  const igWithFallback = await collectInstagram(["prompt_what", "vibe.trender"], 48, {
+    minTarget: 2,
+    scrapeSocialAsync: async () => [
+      { url: "https://www.instagram.com/prompt_what/p/AAA/", author: "prompt_what", body: "AI prompt guide", publish_date: nowIso },
+    ],
+    collectInstagramEgo: async (handles) => {
+      fallbackHandlesSeen = handles;
+      return [
+        { url: "https://www.instagram.com/vibe.trender/p/CCC/", author: "vibe.trender", body: "Vibe coding release", publish_date: nowIso },
+      ];
+    },
+  });
+  assert.deepStrictEqual(fallbackHandlesSeen, ["vibe.trender"], "이미 수집된 계정은 제외하고 미수집 계정만 세션 폴백");
+  assert.strictEqual(igWithFallback.length, 2);
+
+  // 3) 세션 폴백이 실패해도 1차 Scrapling 결과는 보존
+  const igPreservePrimary = await collectInstagram(["prompt_what", "vibe.trender"], 48, {
+    minTarget: 2,
+    scrapeSocialAsync: async () => [
+      { url: "https://www.instagram.com/prompt_what/p/AAA/", author: "prompt_what", body: "AI prompt guide", publish_date: nowIso },
+    ],
+    collectInstagramEgo: async () => {
+      throw new Error("ego-browser unavailable");
+    },
+  });
+  assert.strictEqual(igPreservePrimary.length, 1, "세션 폴백 실패 시 1차 Scrapling 수집분 보존 필수");
+
+  // 4) X 역시 Scrapling 1차 우선 → 유효 건수 있을 때 Agent-Reach 세션 폴백 미호출
+  let searchXCalled = 0;
+  const xPrimaryOnly = await collectX(["rowancheung"], nowIso.slice(0, 10), 48, {
+    runPythonScraper: async () => [
+      { id: "999", author: "rowancheung", body: "New frontier model launch", publish_date: nowIso, url: "https://x.com/rowancheung/status/999" },
+    ],
+    searchX: async () => {
+      searchXCalled += 1;
+      return [];
+    },
+  });
+  assert.strictEqual(searchXCalled, 0, "X Scrapling 유효 수집 시 Agent-Reach 세션 폴백 생략");
+  assert.strictEqual(xPrimaryOnly.length, 1);
+
+  console.log("✅ collect_social.test.js 통과");
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

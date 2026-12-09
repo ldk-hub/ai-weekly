@@ -23,8 +23,9 @@
 
 ## 2. 코드 작성 및 안전 운영 수칙
 
-1. **브라우저 전면 에고라이트(ego-lite / ego-browser) 전용 수행 원칙**:
-   - 웹 페이지 탐색, 채용공고 크롤링, 웹 데이터 추출, 폼 작성 등 모든 브라우저 관련 작업은 반드시 에고라이트(ego-browser, ego-lite)를 사용하여 수행합니다.
+1. **Scrapling 플러그인 최우선 수집 및 세션 기반 폴백 원칙**:
+   - 웹 페이지 크롤링, 웹 데이터 추출, 소셜 미디어(X·Threads·Instagram·Reddit)·리더보드 수집 등 모든 웹 수집 작업은 **Scrapling 플러그인(`scripts/core/scrapling_fetch.js`, `scrapling_crawler.py`, Scrapling MCP 3단계 Fetcher: `Fetcher` → `DynamicFetcher` → `StealthyFetcher`/`StealthySession`)을 최우선(Primary)**으로 수행합니다.
+   - 로그인 월(Login Wall)·세션 인증이 필수이거나 Scrapling 1차 수집 결과가 부족(0건 또는 목표 건수 미달)한 경우에 한해 **`ego-browser`(ego-lite) 로그인 세션 또는 `agent-reach` 쿠키 세션을 2차 폴백(Fallback)**으로 사용합니다.
 2. **근거 기반 작성 (Evidence-Based)**:
    - 라이브러리 기능이나 설정값 제안 시 Context7 MCP 등 공식 문서 조회를 우선하여 버전 호환성(Spring Boot 3.x, Java 17+, Hibernate 6+)을 검증합니다.
 3. **수술적 변경 (Surgical Changes)**:

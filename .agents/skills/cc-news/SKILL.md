@@ -17,8 +17,10 @@ description: "지난 24시간의 AI 기술 신호(모델 출시·제품 기능·
 | Reddit | `r/<sub>/top/.rss?t=day` × 5서브 | 무인증 200, IP throttle 있음 |
 | GitHub | Search API 3쿼리 (생성 7·10·14일 창) | `GH_TOKEN` 필요. 랭킹은 절대 star 가 아니라 하루평균 star |
 | Bluesky | `api.bsky.app` searchPosts 4쿼리 | 무인증. **링크 카드를 단 글만** 채택 — 링크 발굴 창구로 쓴다 |
-| X | Agent-Reach `twitter-cli` 검색 4쿼리 (`scripts/core/agent_reach.js`) | 부계정 쿠키 필요(`agent-reach configure twitter-cookies`). Bluesky 와 같은 링크 발굴 방식, 좋아요 50 이상 |
-| HF Daily Papers | `huggingface.co/api/daily_papers?date=` | 무인증. `research` 축 전용. 원 논문 21일 초과분 폐기 |
+| X | **1차 Scrapling 스텔스 크롤러(`x_profile.py`)** → 2차 Agent-Reach `twitter-cli` 세션 폴백 | 비로그인 Scrapling 최우선, 유효 3건 미만 시에만 부계정 쿠키 세션 폴백 |
+| Threads | **Scrapling 스텔스 크롤러(`threads_profile.py`)** | 비로그인 SSR 직접 수집 |
+| Instagram | **1차 Scrapling 스텔스 크롤러(`scrapling_crawler.py`)** → 2차 `ego-browser` 로그인 세션 폴백 | 쿠키 유무와 무관하게 Scrapling 최우선, 유효 2건 미만 시에만 세션 폴백 |
+| HF Daily Papers | Scrapling Raw → `huggingface.co/api/daily_papers?date=` | 무인증. `research` 축 전용. 원 논문 21일 초과분 폐기 |
 
 **X 는 2026-10-12 Agent-Reach(twitter-cli) 경유로 복귀했다.** 2026-08-25 에 `last30days` 가 X·Threads 를 7일 연속 0건으로 반환해 내렸는데, 원인은 도구가 아니라 X 자격증명 미설정이었다. Threads 는 여전히 없다. 과거 아카이브에 Threads 항목이 남아 있으므로 **프론트의 해당 플랫폼 아이콘 분기는 지우지 않는다.**
 

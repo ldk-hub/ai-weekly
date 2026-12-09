@@ -10,7 +10,7 @@ const cheerio = require("cheerio");
 const moment = require("moment-timezone");
 const { execFileSync } = require("child_process");
 const { searchX } = require("../core/agent_reach");
-const { fetchWithScrapling, fetchRawWithScrapling, scrapeSocial, scrapeSocialAsync } = require("../core/scrapling_fetch");
+const { fetchWithScraplingAsync, fetchRawWithScraplingAsync, scrapeSocialAsync } = require("../core/scrapling_fetch");
 
 const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.join(ROOT, ".tmp", "news_candidates.json");
@@ -178,7 +178,7 @@ async function fetchWithTimeout(url, { headers = {}, timeoutMs = NET_TIMEOUT_MS 
 async function getJson(url, headers = {}) {
   if (!headers || !headers.Authorization) {
     try {
-      const raw = fetchRawWithScrapling(url, { timeoutMs: NET_TIMEOUT_MS, silent: true });
+      const raw = await fetchRawWithScraplingAsync(url, { timeoutMs: NET_TIMEOUT_MS, silent: true });
       if (raw) return JSON.parse(raw);
     } catch {
       // 1차 Scrapling 실패 시 기존 fetchWithTimeout 폴백
@@ -196,7 +196,7 @@ async function parseFeed(url) {
 
   for (const targetUrl of tryUrls) {
     try {
-      const rawXml = fetchRawWithScrapling(targetUrl, { timeoutMs: NET_TIMEOUT_MS, silent: true });
+      const rawXml = await fetchRawWithScraplingAsync(targetUrl, { timeoutMs: NET_TIMEOUT_MS, silent: true });
       if (rawXml && rawXml.includes("<")) {
         return await parser.parseString(rawXml);
       }
@@ -275,7 +275,7 @@ async function fetchBody(url) {
 
   // 1차 우선 시도: Scrapling 고속 적응형 엔진 (TLS 핑거프린트 위장 / 보호 사이트 스텔스)
   try {
-    const sRes = fetchWithScrapling(url, {
+    const sRes = await fetchWithScraplingAsync(url, {
       timeoutMs: 12000,
       forceStealth: isProtectedOrSpa,
       silent: true,
@@ -308,7 +308,7 @@ async function fetchBody(url) {
 
   if (!isProtectedOrSpa && !scraplingShortBody) {
     try {
-      const stealthRes = fetchWithScrapling(url, { timeoutMs: 12000, forceStealth: true, silent: true });
+      const stealthRes = await fetchWithScraplingAsync(url, { timeoutMs: 12000, forceStealth: true, silent: true });
       if (stealthRes && stealthRes.body && stealthRes.body.length >= 200) {
         return stealthRes.body.slice(0, BODY_MAX_CHARS);
       }
@@ -788,7 +788,7 @@ async function fetchX(dynamicSeeds = []) {
       const { loadSeeds } = require("../social/seeds");
       xUsers = loadSeeds().x || [];
     } catch {}
-    const scraplingItems = scrapeSocial("x", { users: xUsers, limit: 4 });
+    const scraplingItems = await scrapeSocialAsync("x", { users: xUsers, limit: 4 });
     for (const item of scraplingItems) {
       scanned++;
       if (!inWindow(item.publish_date, "x")) continue;
@@ -872,7 +872,7 @@ async function fetchThreads() {
       const { loadSeeds } = require("../social/seeds");
       threadUsers = loadSeeds().threads || [];
     } catch {}
-    const items = scrapeSocial("threads", { users: threadUsers, limit: 4 })
+    const items = (await scrapeSocialAsync("threads", { users: threadUsers, limit: 4 }))
       .filter((i) => inWindow(i.publish_date, "threads"));
     console.log(`[threads] Scrapling 수집 완료: ${items.length}건`);
     return items.map((i) => makeCandidate({
@@ -891,46 +891,58 @@ async function fetchThreads() {
   }
 }
 
-// ⑧ Instagram — 1차 Scrapling 스텔스 크롤러(활성 시드 연동) 우선 + 2차 ego-browser 로그인 세션 폴백
+// ⑧ Instagram — 1차 Scrapling 스텔스 크롤러 최우선(비로그인 포함) + 2차 ego-browser 로그인 세션 폴백
 async function fetchInstagram() {
   if (process.env.NEWS_SKIP_INSTAGRAM === "1") {
     console.warn("[instagram] NEWS_SKIP_INSTAGRAM=1 — 건너뜀");
     return [];
   }
-  console.log("[instagram] 1차 Scrapling 크롤러로 Instagram AI 채널 우선 수집 시작...");
+  console.log("[instagram] 1차 Scrapling 스텔스 크롤러로 Instagram AI 채널 최우선 수집 시작...");
   try {
     const { loadSeeds } = require("../social/seeds");
-    const { collectInstagramEgo, hasInstagramCookie, parseMetaCounts } = require("../social/ig_profile");
+    const { collectInstagramEgo, parseMetaCounts } = require("../social/ig_profile");
     const seeds = loadSeeds();
     const igUsers = seeds.instagram || [];
+    const minTarget = Number(process.env.NEWS_INSTAGRAM_MIN_TARGET || 2);
 
     let items = [];
-    if (hasInstagramCookie()) {
-      items = (await scrapeSocialAsync("instagram", { users: igUsers, limit: 3 }))
+    try {
+      items = (await scrapeSocialAsync("instagram", { users: igUsers, limit: 3, maxAgeHours: WINDOW_HOURS }))
         .filter((i) => inWindow(i.publish_date, "instagram"));
+    } catch (scrapErr) {
+      console.warn("[instagram] 1차 Scrapling 경고 (세션 폴백 진행):", scrapErr.message);
     }
 
-    if (!items.length) {
+    if (items.length < minTarget) {
+      const covered = new Set(items.map((i) => String(i.author || "").replace(/^@/, "").toLowerCase()));
+      const remaining = igUsers.filter((u) => !covered.has(String(u).replace(/^@/, "").toLowerCase()));
+      const fallbackUsers = remaining.length ? remaining : igUsers;
       console.log(
-        hasInstagramCookie()
-          ? "[instagram] 1차 Scrapling 0건 → 2차 ego-browser 로그인 세션 폴백 실행..."
-          : "[instagram] Instagram 쿠키 미설정 → ego-browser 로그인 세션으로 직접 수집..."
+        `[instagram] 1차 Scrapling 유효 ${items.length}건(목표 ${minTarget}건 미만) → 2차 ego-browser 로그인 세션 폴백 실행 (${fallbackUsers.length}개 계정)...`,
       );
-      const egoItems = await collectInstagramEgo(igUsers, 3, WINDOW_HOURS);
-      items = egoItems
-        .map((raw) => {
-          const body = String(raw.body || "").trim();
-          const m = raw.metrics || parseMetaCounts(raw.metaDesc, raw.likesText);
-          return {
-            url: raw.url,
-            title: `[${raw.author}] ${body.split("\n")[0].slice(0, 80)}`,
-            author: `@${String(raw.author || "").replace(/^@/, "")}`,
-            publish_date: raw.publish_date || "",
-            body,
-            metrics: { ...m, platform: "instagram" },
-          };
-        })
-        .filter((i) => inWindow(i.publish_date, "instagram"));
+      try {
+        const egoItems = await collectInstagramEgo(fallbackUsers, 3, WINDOW_HOURS);
+        const existingUrls = new Set(items.map((i) => i.url));
+        const normalizedEgo = egoItems
+          .map((raw) => {
+            const body = String(raw.body || "").trim();
+            const m = raw.metrics || parseMetaCounts(raw.metaDesc, raw.likesText);
+            return {
+              url: raw.url,
+              title: `[${raw.author}] ${body.split("\n")[0].slice(0, 80)}`,
+              author: `@${String(raw.author || "").replace(/^@/, "")}`,
+              publish_date: raw.publish_date || "",
+              body,
+              metrics: { ...m, platform: "instagram" },
+            };
+          })
+          .filter((i) => inWindow(i.publish_date, "instagram") && !existingUrls.has(i.url));
+        items = [...items, ...normalizedEgo];
+      } catch (egoErr) {
+        console.warn(`[instagram:fallback] 세션 폴백 실패 (Scrapling ${items.length}건 보존):`, egoErr.message);
+      }
+    } else {
+      console.log(`[instagram] 1차 Scrapling 단독 확보 완료 (${items.length}건, 세션 폴백 생략)`);
     }
     console.log(`[instagram] 수집 완료: ${items.length}건`);
     return items.map((i) => makeCandidate({

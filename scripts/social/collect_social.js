@@ -5,7 +5,7 @@ const { execFile } = require("child_process");
 const { promisify } = require("util");
 const Parser = require("rss-parser");
 const { loadSeeds, loadSeedRegistry } = require("./seeds");
-const { collectInstagramEgo, hasInstagramCookie } = require("./ig_profile");
+const { collectInstagramEgo } = require("./ig_profile");
 const { loadRecentCuratedIds } = require("./curate_social");
 const { searchX } = require("../core/agent_reach");
 const { fetchRawWithScraplingAsync, scrapeSocialAsync } = require("../core/scrapling_fetch");
@@ -99,24 +99,27 @@ async function runPythonScraper(scriptPath, handles, limit = 3) {
   return line ? JSON.parse(line).items || [] : [];
 }
 
-async function collectX(handles, since) {
+async function collectX(handles, since, maxWindow = Math.max(WINDOW_H, FALLBACK_WINDOW_H), deps = {}) {
+  const runScraper = deps.runPythonScraper || runPythonScraper;
+  const searchXFn = deps.searchX || searchX;
   const out = [];
-  // 1차 우선 수집: Scrapling X 프로필 스텔스 크롤러
-  console.log("[social:x] 1차 Scrapling X 프로필 크롤러 우선 실행...");
+  // 1차 최우선 수집: Scrapling X 프로필 스텔스 크롤러 (비로그인 우선)
+  console.log("[social:x] 1차 Scrapling X 프로필 크롤러 최우선 실행...");
   try {
-    const scraped = await runPythonScraper(X_SCRIPT, handles, 5);
+    const scraped = await runScraper(X_SCRIPT, handles, 5);
     out.push(...scraped.map(normalizeScrapedX));
   } catch (err) {
-    console.warn(`[social:x] 1차 Scrapling 경고 (폴백 진행): ${err.message}`);
+    console.warn(`[social:x] 1차 Scrapling 경고 (세션 폴백 진행): ${err.message}`);
   }
 
-  // 2차 폴백: Scrapling 수집 결과가 없을 경우 기존 Agent-Reach(searchX) 폴백
-  if (!out.length) {
-    console.log("[social:x] 1차 Scrapling 0건 → 2차 Agent-Reach(searchX) 폴백 실행...");
+  // 2차 폴백: Scrapling 시간창 유효 결과가 없을 경우에만 Agent-Reach(쿠키 세션) 폴백
+  const validCount = filterByWindow(out, maxWindow).length;
+  if (validCount === 0) {
+    console.log("[social:x] 1차 Scrapling 유효 0건 → 2차 Agent-Reach(searchX) 세션 폴백 실행...");
     for (const [i, h] of handles.entries()) {
       if (i > 0) await sleep(X_DELAY_MS);
       try {
-        const tweets = await searchX(`from:${h}`, { since, max: 10, type: "Latest", exclude: ["replies", "retweets"] });
+        const tweets = await searchXFn(`from:${h}`, { since, max: 10, type: "Latest", exclude: ["replies", "retweets"] });
         out.push(...(tweets || []).map(normalizeTweet));
       } catch (e) {
         console.warn(`[social:x:fallback] ${h} 실패: ${e.message}`);
@@ -131,34 +134,45 @@ async function collectX(handles, since) {
       }
     }
   }
-  return out;
+  return dedupe(out);
 }
 
-async function collectInstagram(handles, maxWindow) {
+async function collectInstagram(handles, maxWindow, deps = {}) {
   if (!handles || !handles.length) return [];
-  // 쿠키가 설정된 경우에만 1차 Scrapling 시도 (비로그인 시 로그인월로 3분 낭비 방지)
-  if (hasInstagramCookie()) {
-    console.log("[social:instagram] 1차 Scrapling Instagram 크롤러 우선 실행...");
-    try {
-      const scraped = (await scrapeSocialAsync("instagram", { users: handles, limit: 4 })).map(normalizeInstagram);
-      const validDated = filterByWindow(scraped, maxWindow);
-      if (validDated.length > 0) {
-        return scraped;
-      }
-    } catch (e) {
-      console.warn(`[social:instagram] 1차 Scrapling 경고 (폴백 진행): ${e.message}`);
-    }
-    console.log("[social:instagram] 1차 Scrapling 유효 게시물 부족 → 2차 ego-browser 로그인 세션 폴백 실행...");
-  } else {
-    console.log("[social:instagram] Instagram 쿠키 미설정 → ego-browser 로그인 세션으로 직접 수집...");
+  const scrapeFn = deps.scrapeSocialAsync || scrapeSocialAsync;
+  const egoFn = deps.collectInstagramEgo || collectInstagramEgo;
+  const minTarget = deps.minTarget ?? MIN_PER_REQUIRED_PLATFORM;
+
+  // 1차 최우선 수집: 쿠키 유무와 무관하게 Scrapling 스텔스 크롤러 최우선 실행
+  let scraped = [];
+  console.log("[social:instagram] 1차 Scrapling Instagram 스텔스 크롤러 최우선 실행...");
+  try {
+    const raw = await scrapeFn("instagram", { users: handles, limit: 4, maxAgeHours: maxWindow });
+    scraped = (raw || []).map(normalizeInstagram);
+  } catch (e) {
+    console.warn(`[social:instagram] 1차 Scrapling 경고 (세션 폴백 진행): ${e.message}`);
   }
 
+  const validDated = filterByWindow(scraped, maxWindow);
+  if (validDated.length >= minTarget) {
+    console.log(`[social:instagram] 1차 Scrapling 단독 확보 완료 (${validDated.length}건 ≥ 목표 ${minTarget}건, 세션 폴백 생략)`);
+    return dedupe(scraped);
+  }
+
+  // 2차 폴백: Scrapling 유효 게시물이 목표치 미만일 때만 ego-browser 로그인 세션으로 미수집 계정 보충
+  const coveredHandles = new Set(validDated.map((p) => String(p.author || "").replace(/^@/, "").toLowerCase()));
+  const remainingHandles = handles.filter((h) => !coveredHandles.has(String(h).replace(/^@/, "").toLowerCase()));
+  const fallbackHandles = remainingHandles.length ? remainingHandles : handles;
+  console.log(
+    `[social:instagram] 1차 Scrapling 유효 ${validDated.length}건(목표 ${minTarget}건 미만) → 2차 ego-browser 로그인 세션 폴백 실행 (${fallbackHandles.length}개 계정)...`,
+  );
+
   try {
-    const egoItems = await collectInstagramEgo(handles, 3, maxWindow);
-    return egoItems.map(normalizeInstagram);
+    const egoItems = await egoFn(fallbackHandles, 3, maxWindow);
+    return dedupe([...scraped, ...(egoItems || []).map(normalizeInstagram)]);
   } catch (e) {
-    console.warn(`[social:instagram:fallback] 실패: ${e.message}`);
-    return [];
+    console.warn(`[social:instagram:fallback] 세션 폴백 실패 (Scrapling ${scraped.length}건 보존): ${e.message}`);
+    return dedupe(scraped);
   }
 }
 
@@ -185,7 +199,7 @@ async function collect(opts = {}) {
   const maxWindow = Math.max(WINDOW_H, FALLBACK_WINDOW_H);
   const since = new Date(Date.now() - maxWindow * 3600 * 1000).toISOString().slice(0, 10);
   const [xPosts, threadPosts, redditPosts, igPosts] = await Promise.all([
-    process.env.SOCIAL_SKIP_X === "1" ? [] : collectX(seeds.x, since),
+    process.env.SOCIAL_SKIP_X === "1" ? [] : collectX(seeds.x, since, maxWindow),
     process.env.SOCIAL_SKIP_THREADS === "1"
       ? []
       : runPythonScraper(THREADS_SCRIPT, seeds.threads, 5).then((items) => items.map(normalizeThread)).catch((e) => {
@@ -234,7 +248,7 @@ async function collect(opts = {}) {
   return posts;
 }
 
-module.exports = { normalizeTweet, normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram, dedupe, filterByWindow, collect };
+module.exports = { normalizeTweet, normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram, dedupe, filterByWindow, collectX, collectInstagram, collect };
 
 if (require.main === module) {
   (async () => {

@@ -43,12 +43,12 @@ function parseMetaCounts(metaDesc = "", likesText = "") {
 }
 
 function parseMetaCaption(metaDesc = "") {
-  const m = String(metaDesc || "").match(/:\s*"([\s\S]*)"\.\s*$/);
+  const m = String(metaDesc || "").match(/:\s*"([\s\S]*)"\.?\s*$/);
   return m ? m[1].trim() : "";
 }
 
 function parseMetaDate(metaDesc = "") {
-  const m = String(metaDesc || "").match(/-\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s*:/);
+  const m = String(metaDesc || "").match(/(?:on|-)\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s*:/);
   if (!m) return "";
   const ms = Date.parse(`${m[1]} 12:00:00 UTC`);
   return Number.isNaN(ms) ? "" : new Date(ms).toISOString();

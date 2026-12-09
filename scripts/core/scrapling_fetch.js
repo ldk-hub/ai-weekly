@@ -96,6 +96,9 @@ function buildSocialArgs(platform, options = {}) {
   if (options.tags && options.tags.length) {
     args.push("--tags", options.tags.join(","));
   }
+  if (options.maxAgeHours && Number(options.maxAgeHours) > 0) {
+    args.push("--max-age-hours", String(Math.ceil(Number(options.maxAgeHours))));
+  }
   return args;
 }
 

@@ -6,9 +6,9 @@ const { promisify } = require("util");
 const Parser = require("rss-parser");
 const { PLATFORMS, normalizeHandle, loadSeedRegistry, saveSeedRegistry } = require("./seeds");
 const { normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram } = require("./normalize");
-const { collectInstagramEgo, hasInstagramCookie } = require("./ig_profile");
+const { collectInstagramEgo } = require("./ig_profile");
 const { searchX } = require("../core/agent_reach");
-const { fetchRawWithScrapling, scrapeSocialAsync } = require("../core/scrapling_fetch");
+const { fetchRawWithScraplingAsync, scrapeSocialAsync } = require("../core/scrapling_fetch");
 
 const ROOT = path.join(__dirname, "..", "..");
 const SEEDS_FILE = path.join(ROOT, "data", "social", "seeds.json");
@@ -343,10 +343,10 @@ async function fetchCandidatePosts(platform, handle) {
   if (platform === "reddit") {
     const url = `https://www.reddit.com/r/${encodeURIComponent(handle)}/top/.rss?t=week`;
     const altUrl = `https://old.reddit.com/r/${encodeURIComponent(handle)}/top/.rss?t=week`;
-    // 1차 우선 시도: Scrapling (curl-cffi 브라우저 TLS 위장)
+    // 1차 우선 시도: Scrapling (curl-cffi 브라우저 TLS 위장, 비동기)
     for (const targetUrl of [url, altUrl]) {
       try {
-        const rawXml = fetchRawWithScrapling(targetUrl, { timeoutMs: 15000, silent: true });
+        const rawXml = await fetchRawWithScraplingAsync(targetUrl, { timeoutMs: 15000, silent: true });
         if (rawXml && rawXml.includes("<")) {
           const feed = await rssParser.parseString(rawXml);
           return (feed.items || []).slice(0, 5).map((it) => normalizeRedditItem(it, handle));
@@ -382,19 +382,34 @@ async function fetchCandidatePosts(platform, handle) {
     }));
   }
   if (platform === "instagram") {
-    // 쿠키가 설정된 경우에만 1차 Scrapling 시도
-    if (hasInstagramCookie()) {
-      try {
-        const scraped = (await scrapeSocialAsync("instagram", { users: [handle], limit: 4 })).map(normalizeInstagram);
-        if (scraped.length >= 2) {
-          return scraped;
-        }
-      } catch {
-        // 1차 실패 시 2차 ego-browser 폴백
+    // 1차 최우선 시도: 쿠키 유무와 무관하게 Scrapling 스텔스 크롤러 우선 실행
+    let scraped = [];
+    try {
+      scraped = (await scrapeSocialAsync("instagram", {
+        users: [handle],
+        limit: 4,
+        maxAgeHours: MAX_INACTIVE_DAYS * 24,
+      })).map(normalizeInstagram);
+      if (scraped.length >= 2) {
+        return scraped;
       }
+    } catch {
+      // 1차 실패 시 2차 ego-browser 세션 폴백
     }
-    const items = await collectInstagramEgo([handle], 4, MAX_INACTIVE_DAYS * 24);
-    return items.map(normalizeInstagram);
+    try {
+      const items = await collectInstagramEgo([handle], 4, MAX_INACTIVE_DAYS * 24);
+      const seen = new Set(scraped.map((p) => p.id));
+      const merged = [...scraped];
+      for (const it of items.map(normalizeInstagram)) {
+        if (!seen.has(it.id)) {
+          seen.add(it.id);
+          merged.push(it);
+        }
+      }
+      return merged;
+    } catch {
+      return scraped;
+    }
   }
   return [];
 }

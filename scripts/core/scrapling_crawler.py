@@ -13,6 +13,7 @@ Scrapling 기반의 고속 적응형 웹 크롤러 및 소셜 미디어(Threads,
 import sys
 import os
 import json
+import time
 import argparse
 from datetime import datetime, timezone
 import re
@@ -52,8 +53,7 @@ def handle_fetch(url: str, timeout: int = 10000, force_stealth: bool = False, cs
 
     # 1차 시도: cURL-cffi 초고속 TLS 위장 (브라우저를 띄우지 않아 수십 건 병렬 시에도 메모리 안전)
     try:
-        fetcher = Fetcher()
-        res = fetcher.get(url, timeout=max(5, timeout // 1000))
+        res = Fetcher.get(url, timeout=max(5, timeout // 1000))
         status = res.status
         if status == 200:
             raw_text = res.body.decode("utf-8", errors="ignore") if hasattr(res, "body") and isinstance(res.body, (bytes, bytearray)) else (str(res.body) if hasattr(res, "body") else (res.text if hasattr(res, "text") else ""))
@@ -167,13 +167,46 @@ def handle_x(users: list[str], limit_per_user: int = 3, max_total: int = 15) -> 
         })
     return {"ok": True, "platform": "x", "items": candidates}
 
+IG_SHORTCODE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+IG_EPOCH_MS = 1314220021721
+
+
+def ig_shortcode_to_id(code: str) -> int:
+    n = 0
+    for ch in code or "":
+        idx = IG_SHORTCODE_ALPHABET.find(ch)
+        if idx < 0:
+            return 0
+        n = n * 64 + idx
+    return n
+
+
+def ig_shortcode_to_iso(code: str) -> str:
+    mid = ig_shortcode_to_id(code)
+    if mid <= 0:
+        return ""
+    ts_ms = (mid >> 23) + IG_EPOCH_MS
+    try:
+        dt = datetime.fromtimestamp(ts_ms / 1000, tz=timezone.utc)
+        if 2012 <= dt.year <= 2035:
+            return dt.isoformat().replace("+00:00", "Z")
+    except Exception:
+        pass
+    return ""
+
+
+def extract_ig_shortcode(href: str) -> str:
+    m = re.search(r"/(?:p|reel)/([A-Za-z0-9_-]+)", href or "")
+    return m.group(1) if m else ""
+
+
 def parse_ig_meta(meta_desc: str) -> tuple[str, str, dict]:
     """Instagram meta description에서 캡션, 날짜(ISO), 좋아요/댓글 수를 추출합니다."""
     if not meta_desc:
         return "", "", {"likes": 0, "reposts": 0, "replies": 0, "views": 0}
-    caption_m = re.search(r':\s*"([\s\S]*)"\.\s*$', meta_desc)
+    caption_m = re.search(r':\s*"([\s\S]*)"\.?\s*$', meta_desc)
     caption = caption_m.group(1).strip() if caption_m else ""
-    date_m = re.search(r'-\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s*:', meta_desc)
+    date_m = re.search(r'(?:on|-)\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s*:', meta_desc)
     iso_dt = ""
     if date_m:
         try:
@@ -198,10 +231,26 @@ def parse_ig_meta(meta_desc: str) -> tuple[str, str, dict]:
             return 0
     return caption, iso_dt, {"likes": to_int(likes_m), "reposts": 0, "replies": to_int(replies_m), "views": 0}
 
-def handle_instagram(users: list[str], limit_per_user: int = 2) -> dict:
-    """Instagram AI 연구소/인플루언서 게시물 스크레이핑 (인증 세션 쿠키 연동 지원)"""
+
+def _fetch_ig_post_page(post_url: str, session, fetch_kwargs: dict, has_cookies: bool):
+    """1단계 경량 TLS Fetcher로 개별 게시물 메타를 우선 조회하고, 실패 시 StealthySession 폴백."""
+    if not has_cookies:
+        try:
+            res = Fetcher.get(post_url, timeout=10)
+            if res.status == 200:
+                meta_desc = res.css("meta[name='description']::attr(content), meta[property='og:description']::attr(content)").get() or ""
+                if meta_desc:
+                    return res
+        except Exception:
+            pass
+    return session.fetch(post_url, **fetch_kwargs)
+
+
+def handle_instagram(users: list[str], limit_per_user: int = 2, max_age_hours: int = 0) -> dict:
+    """Instagram AI 연구소/인플루언서 게시물 스크레이핑 (Scrapling 비로그인 최우선 + 쿠키 옵션)"""
     candidates = []
     seen_texts = set()
+    login_wall_hit = False
 
     session_cookie = os.environ.get("INSTAGRAM_SESSIONID")
     cookie_file = os.path.expanduser("~/.config/instagram/cookie.json")
@@ -216,54 +265,103 @@ def handle_instagram(users: list[str], limit_per_user: int = 2) -> dict:
     cookies = [{"name": "sessionid", "value": session_cookie, "domain": ".instagram.com", "path": "/"}] if session_cookie else []
     fetch_kwargs = {
         "network_idle": True,
-        "timeout": 10000,
+        "timeout": 12000,
         "block_ads": True,
     }
     if cookies:
         fetch_kwargs["cookies"] = cookies
 
+    # shortcode 기준 사전 필터 여유치 (+24시간) — 고정글/오래된 글 개별 요청 낭비 방지
+    cutoff_ms = 0
+    if max_age_hours and max_age_hours > 0:
+        cutoff_ms = int((time.time() - (max_age_hours + 24) * 3600) * 1000)
+
+    consecutive_login_wall = 0
     consecutive_empty = 0
     with StealthySession(headless=True) as session:
-        for u in users:
+        for idx, u in enumerate(users):
             u = u.lstrip("@")
+            if idx > 0 and not cookies:
+                time.sleep(0.5)
             url = f"https://www.instagram.com/{u}/"
             try:
                 page = session.fetch(url, **fetch_kwargs)
                 final_url = str(getattr(page, "url", "") or "")
                 if "/accounts/login" in final_url:
-                    break
-                post_hrefs = []
-                for h in page.css("a[href*='/p/']::attr(href), a[href*='/reel/']::attr(href)").getall():
-                    if h and h not in post_hrefs:
-                        post_hrefs.append(h)
+                    login_wall_hit = True
+                    consecutive_login_wall += 1
+                    if not cookies and consecutive_login_wall >= 2:
+                        break
+                    continue
 
-                if len(post_hrefs) < limit_per_user and cookies:
+                consecutive_login_wall = 0
+                raw_posts = {}
+                for anchor in page.css("a[href*='/p/'], a[href*='/reel/']"):
+                    href = anchor.attrib.get("href") or ""
+                    code = extract_ig_shortcode(href)
+                    if not code or code in raw_posts:
+                        continue
+                    labels = anchor.css("svg::attr(aria-label)").getall()
+                    if any(re.search(r"pinned|고정", l or "", re.I) for l in labels):
+                        continue
+                    img_src = anchor.css("img::attr(src)").get() or ""
+                    raw_posts[code] = {
+                        "code": code,
+                        "href": href,
+                        "media_id": ig_shortcode_to_id(code),
+                        "approx_iso": ig_shortcode_to_iso(code),
+                        "thumb": img_src if img_src.startswith("https://") else "",
+                    }
+
+                if len(raw_posts) < limit_per_user and cookies:
                     try:
                         reels_page = session.fetch(f"https://www.instagram.com/{u}/reels/", **fetch_kwargs)
-                        for h in reels_page.css("a[href*='/reel/']::attr(href), a[href*='/p/']::attr(href)").getall():
-                            if h and h not in post_hrefs:
-                                post_hrefs.append(h)
+                        for anchor in reels_page.css("a[href*='/reel/'], a[href*='/p/']"):
+                            href = anchor.attrib.get("href") or ""
+                            code = extract_ig_shortcode(href)
+                            if not code or code in raw_posts:
+                                continue
+                            img_src = anchor.css("img::attr(src)").get() or ""
+                            raw_posts[code] = {
+                                "code": code,
+                                "href": href,
+                                "media_id": ig_shortcode_to_id(code),
+                                "approx_iso": ig_shortcode_to_iso(code),
+                                "thumb": img_src if img_src.startswith("https://") else "",
+                            }
                     except Exception:
                         pass
 
-                if not post_hrefs:
+                if not raw_posts:
                     consecutive_empty += 1
-                    # 비로그인 상태에서 연속 로그인월/빈 응답 시 나머지 계정 낭비 방지
                     if not cookies and consecutive_empty >= 2:
                         break
                     continue
 
                 consecutive_empty = 0
-                for href in post_hrefs[:limit_per_user]:
+                # 단축코드(Snowflake Media ID) 내림차순 정렬 -> 고정된 과거 게시물을 자동 하단 배치
+                ordered = sorted(raw_posts.values(), key=lambda item: item["media_id"], reverse=True)
+                if cutoff_ms > 0:
+                    recent_ordered = []
+                    for item in ordered:
+                        if item["media_id"] > 0:
+                            approx_ms = (item["media_id"] >> 23) + IG_EPOCH_MS
+                            if approx_ms < cutoff_ms:
+                                continue
+                        recent_ordered.append(item)
+                    ordered = recent_ordered
+
+                for entry in ordered[:limit_per_user]:
+                    href = entry["href"]
                     post_url = f"https://www.instagram.com{href}" if href.startswith("/") else href
                     try:
-                        p_page = session.fetch(post_url, **fetch_kwargs)
+                        p_page = _fetch_ig_post_page(post_url, session, fetch_kwargs, bool(cookies))
                         meta_desc = p_page.css("meta[name='description']::attr(content), meta[property='og:description']::attr(content)").get() or ""
-                        thumb = p_page.css("meta[property='og:image']::attr(content)").get() or ""
+                        thumb = p_page.css("meta[property='og:image']::attr(content)").get() or entry["thumb"]
                         pub_dt = p_page.css("time::attr(datetime)").get() or ""
                         meta_caption, meta_dt, metrics = parse_ig_meta(meta_desc)
                         if not pub_dt:
-                            pub_dt = meta_dt
+                            pub_dt = entry["approx_iso"] or meta_dt
                         spans = [s.strip() for s in p_page.css("main span::text, article span::text").getall() if not is_noise(s)]
                         body = meta_caption or (spans[0] if spans else "")
                         if not body or is_noise(body) or body in seen_texts:
@@ -289,7 +387,7 @@ def handle_instagram(users: list[str], limit_per_user: int = 2) -> dict:
             except Exception:
                 continue
 
-    return {"ok": True, "platform": "instagram", "items": candidates}
+    return {"ok": True, "platform": "instagram", "login_wall": login_wall_hit, "items": candidates}
 
 def load_seed_users(platform: str, fallback: list[str]) -> list[str]:
     seeds_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "social", "seeds.json"))
@@ -320,6 +418,7 @@ def main():
     parser.add_argument("--users", type=str, default="", help="Comma-separated target users")
     parser.add_argument("--tags", type=str, default="", help="Comma-separated target tags")
     parser.add_argument("--limit", type=int, default=2, help="Limit per target")
+    parser.add_argument("--max-age-hours", type=int, default=0, help="Optional max age hours hint for Instagram shortcode pre-filter")
 
     args = parser.parse_args()
 
@@ -356,7 +455,7 @@ def main():
             "youtubejocoding", "ai.trend.kr", "ai_freaks.kr", "every._ai", "pollo.ai_official"
         ])
         users = [u.strip() for u in args.users.split(",") if u.strip()] or default_users
-        res = handle_instagram(users, limit_per_user=args.limit)
+        res = handle_instagram(users, limit_per_user=args.limit, max_age_hours=args.max_age_hours)
         print(json.dumps(res, ensure_ascii=False))
 
 if __name__ == "__main__":
