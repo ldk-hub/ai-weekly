@@ -1,6 +1,13 @@
 {
   "archives": [
     {
+      "file": "2026-12-09.json",
+      "version": "v2026.12.09",
+      "generated_at": "2026-12-09",
+      "rising_count": 20,
+      "classic_count": 16
+    },
+    {
       "file": "2026-12-07.json",
       "version": "v2026.12.07",
       "generated_at": "2026-12-07",

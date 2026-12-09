@@ -1496,6 +1496,188 @@ module.exports = {
     ],
     use_case: "바이브 코딩으로 만든 웹·모바일 앱이 'AI가 대충 만든 템플릿'처럼 보일 때 에이전트에게 실제 제품 수준의 UI/UX로 다듬게 하고 싶을 때",
     tags: ["ui-polish", "agent-skills", "claude-code", "design-review", "frontend"]
+  },
+  "EL4CTEO/rust-blender-mcp": {
+    category: "mcp",
+    title_ko: "rust-blender-mcp — Rust로 구현해 도구 호출을 20~30배 가속한 트랜잭션 기반 Blender MCP 서버",
+    catchphrase: "모델링·재질·UV·애니메이션·렌더링 21종 타입 안전 도구와 최대 200건 일괄 배치 트랜잭션을 제공하는 Rust 기반 Blender MCP",
+    summary_ko: "Rust와 PyO3로 구현해 기존 Python 기반 연동 대비 도구 호출 속도를 20~30배 끌어올린 Blender 4.2+ 전용 MCP 서버입니다. 모델링, 머티리얼, UV 언래핑, 베이킹, 애니메이션, 렌더링, 익스포트까지 21종의 타입 안전(Typed) 도구를 제공해 LLM이 매번 불안정한 Blender Python 스크립트를 직접 짜지 않아도 정밀하게 3D 씬을 제어할 수 있습니다. 모든 변경을 단일 실행 취소(Undo) 단위의 트랜잭션으로 묶고 `batch` 호출로 최대 200개 작업을 한 번의 왕복으로 원자적 처리해 AI 기반 3D 제작 워크플로우의 속도와 안정성을 크게 높입니다.",
+    key_features: [
+      "Rust + PyO3 네이티브 브리지로 기존 대비 20~30배 빠른 Blender 4.2+ MCP 도구 호출 속도 구현",
+      "모델링·머티리얼·UV·베이킹·애니메이션·렌더링·내보내기 21종 타입 안전 도구로 Python 코드 작성 최소화",
+      "최대 200개 도구 호출을 단일 왕복으로 원자적 실행하는 `batch` 모드 및 변경 전후 트랜잭션·단일 Undo 지원"
+    ],
+    use_case: "Claude Code나 AI 에이전트로 Blender 3D 모델링·머티리얼·렌더링 작업을 빠르고 안전하게 자동화하고 싶을 때",
+    tags: ["blender", "mcp-server", "rust", "3d-modeling", "gamedev"]
+  },
+  "danielwh2/sprite-stacking": {
+    category: "skill",
+    title_ko: "sprite-stacking — 4방향 픽셀 아트 시트를 회전 가능한 가짜 3D 스프라이트로 변환하는 에이전트 스킬",
+    catchphrase: "상·측·전·후 4방향 픽셀 아트 시트를 복셀 슬라이스로 자동 조각해 360도 회전 가능한 2.5D 게임 에셋으로 생성",
+    summary_ko: "Claude Code, Codex, Cursor, OpenCode, Gemini CLI, Pi 등 주요 코딩 에이전트에서 동작하는 게임 개발용 픽셀 아트 2.5D(Sprite Stacking) 생성 스킬입니다. 상단·측면·정면·후면 4방향 정사영 픽셀 아트 시트를 입력하면 Python 3와 Pillow·NumPy 파이프라인을 통해 레이어별 슬라이스를 자동 조각하고, 360도 회전 턴테이블과 Godot 등 게임 엔진에 바로 쓸 수 있는 회전형 스프라이트 에셋을 만들어 줍니다. 별도 이미지 생성 모델이 없는 환경에서도 에이전트가 짧은 Python 스크립트로 4방향 시트를 직접 그려 파이프라인을 끝까지 완주할 수 있습니다.",
+    key_features: [
+      "상·측·전·후 4방향 정사영 픽셀 아트를 슬라이스 레이어로 변환해 회전 가능한 가짜 3D 스프라이트 자동 생성",
+      "`npx skills add danielwh2/sprite-stacking`으로 Claude Code·Codex·Cursor·Gemini CLI·OpenCode·Pi 즉시 설치",
+      "Python 3 + Pillow + NumPy 기반 경량 파이프라인으로 이미지 생성기 없이도 에이전트가 직접 4방향 시트 생성 지원"
+    ],
+    use_case: "인디 2.5D 픽셀 아트 게임이나 Godot 프로젝트에 360도 회전 가능한 차량·나무·캐릭터 스프라이트 에셋을 빠르게 제작할 때",
+    tags: ["sprite-stacking", "agent-skills", "pixel-art", "gamedev", "claude-code"]
+  },
+  "Tasihi89/vibe-learning": {
+    category: "skill",
+    title_ko: "Vibe Learning — Claude Code가 개념을 단계별 화이트보드 도해로 그려주며 가르치는 로컬 학습 앱",
+    catchphrase: "질문 한 줄만 입력하면 Mac 로컬에서 Claude Code가 개념의 구조와 인과관계를 한 장씩 도해로 그려 설명하고 복습까지 검증",
+    summary_ko: "사용자의 Mac 로컬 환경과 기존 Claude Code 세션을 그대로 활용해, 궁금한 개념을 한 줄로 질문하면 AI가 설명과 동시에 핵심 구조·연결 관계·원리를 단계별 화이트보드 도해로 그려주는 인터랙티브 학습 스킬입니다. 순서나 인과가 있는 주제는 페이지 단위로 변화를 하나씩 펼쳐 보이며, 이해되지 않는 구간을 직접 선택해 꼬리 질문 메모를 달고 전체 페이지로 확장할 수 있습니다. 또한 학습자가 자기 언어로 개념을 되풀이해 설명(파인만 복습)하면 AI가 이를 도식으로 그려 정답 구조와 비교·교정하고 나만의 사고 모델 라이브러리로 축적해 줍니다.",
+    key_features: [
+      "질문마다 용어와 쉬운 설명을 결합한 단계별 인터랙티브 화이트보드 도해를 자동 생성해 직관적 이해 지원",
+      "이해가 안 되는 구간을 선택해 메모 형태로 꼬리 질문을 이어가고 전체 학습 경로 맵과 컬러 마킹으로 기록 유지",
+      "사용자 설명을 도식으로 시각화해 오류를 짚어주는 복습(Retelling) 모드와 Mac 로컬 `~/.claude/skills/vibe-learning` 완전 오프라인 기록 보관"
+    ],
+    use_case: "복잡한 컴퓨터공학·아키텍처·기술 개념을 텍스트 요약 대신 단계별 그림 설명과 파인만 복습 루프로 깊이 있게 익히고 싶을 때",
+    tags: ["vibe-learning", "claude-code", "visual-learning", "agent-skills", "macos"]
+  },
+  "erkamyaman/safe-anything": {
+    category: "mcp",
+    title_ko: "safe-anything — 코드와 AI 에이전트 설정의 보안 취약점을 한 번에 감사하는 Rust 기반 통합 보안 스캐너",
+    catchphrase: "110개 보안 규칙·9개 언어·15종 락파일과 AI 에이전트 설정까지 단일 명령으로 점검하는 100% Rust MCP·플러그인 스캐너",
+    summary_ko: "100% Rust로 작성되어 macOS·Linux·Windows 네이티브 바이너리로 동작하는 코드 및 AI 에이전트 보안 리뷰어입니다. 110개의 정적 분석(SAST) 규칙, 9개 프로그래밍 언어, 15종 패키지 락파일 포맷(OSV 취약점 매칭)을 지원해 XSS·SQL 인젝션·하드코딩 시크릿 유출·위험한 모바일/클라우드 설정뿐 아니라 코드를 작성하는 AI 에이전트 자체의 위험 설정까지 한 번에 탐지합니다. 탐지된 모든 이슈에 정확한 코드 줄 번호, 취약 원인, 구체적 수정 가이드를 함께 제시하며 MCP 서버·Claude Code 플러그인·CLI·GitHub Action 형태로 개발 파이프라인에 즉시 연동할 수 있습니다.",
+    key_features: [
+      "110개 보안 규칙·9개 언어·15종 락파일(OSV) 분석으로 XSS·SQLi·시크릿 유출·클라우드/모바일 설정 취약점 일괄 탐지",
+      "일반 애플리케이션 코드뿐 아니라 Claude Code·Cursor·Codex 등 AI 코딩 에이전트 구성의 보안 허점까지 함께 감사",
+      "100% Rust 단일 네이티브 바이너리로 MCP 서버, Claude Code 플러그인, 로컬 CLI, GitHub Action 전 환경 지원"
+    ],
+    use_case: "바이브 코딩이나 AI 에이전트가 작성한 코드와 에이전트 설정 파일의 보안 취약점·시크릿 유출을 배포 전 자동으로 감사하고 수정할 때",
+    tags: ["security-scanner", "sast", "mcp", "claude-code-plugin", "rust"]
+  },
+  "Moh4696/cinematic-skill": {
+    category: "skill",
+    title_ko: "Cinematic Skill — 코딩 에이전트가 Python Skia 코드만으로 내레이션 다큐멘터리 영상을 제작하는 스킬",
+    catchphrase: "생성형 비디오 없이 대본·음성 내레이션·퍼블릭 도메인 이미지·Skia 모션 그래픽·효과음·자막을 코드로 결정론적 렌더링",
+    summary_ko: "Claude Code, Codex, Cursor, Gemini CLI, OpenCode 등 코딩 에이전트가 생성형 비디오 모델 없이 오직 코드(Python + Skia)만으로 내레이션이 포함된 시네마틱 다큐멘터리·해설 영상을 제작할 수 있게 하는 에이전트 스킬입니다. 에이전트에 주제를 요청하면 대본 작성, 음성 내레이션 생성, 라이선스가 확인된 퍼블릭 도메인 사진 탐색, 단일 연속 카메라 무브먼트와 하이라이터·숫자 카운터·스탬프 애니메이션을 화자의 정확한 단어 타이밍에 맞춰 동기화합니다. 모든 프레임이 코드로 결정론적 렌더링되므로 재현성이 100% 보장되고, 내레이션만 교체해도 전체 영상 타이밍이 자동으로 재조정되어 수정 비용이 매우 낮습니다.",
+    key_features: [
+      "생성형 비디오 모델 대신 Python + Skia 기반 코드 렌더링으로 매번 동일한 결정론적 모션 그래픽·다큐멘터리 영상 출력",
+      "대본·음성 내레이션·퍼블릭 도메인 사진·효과음·배경음악·자막을 내레이터 단어 타이밍에 정밀 동기화",
+      "Claude Code·Codex·Cursor·Gemini CLI·OpenCode 호환 및 음성 교체 시 전체 씬 타이밍 자동 재계산 지원"
+    ],
+    use_case: "기술 해설 영상이나 역사·제품 스토리텔링 다큐멘터리를 생성형 영상의 일관성 깨짐 없이 코드 기반으로 정밀 제작하고 싶을 때",
+    tags: ["motion-graphics", "skia", "agent-skills", "explainer-video", "claude-code"]
+  },
+  "Aaryan1524/Visualize": {
+    category: "skill",
+    title_ko: "Visualize — 한 줄 프롬프트를 검증된 3D 단면도·알고리즘 인터랙티브 음성 해설로 변환하는 에이전트 스킬",
+    catchphrase: "실행 가능한 시뮬레이션 모델과 헤드리스 Chrome 검증·독립 리뷰어 2인의 교차 검증을 거친 WebGL 3D·촉각형 인터랙티브 해설 생성",
+    summary_ko: "Claude Code, Codex, Antigravity에서 Agent Skills 개방 표준으로 동작하는 인터랙티브 시각화·학습 콘텐츠 생성 스킬입니다. 물리 기계나 장치는 볼류메트릭 WebGL 3D CAD 단면도로, 알고리즘과 시스템 원리는 디터 람스(Braun/Rams) 스타일의 촉각형 인터랙티브 계기판으로 구현하며, 음성 해설과 독자의 예측·실습 단계까지 하나의 완결된 웹 경험으로 엮어냅니다. 특히 단순 시각화에 그치지 않고 실제 구동되는 시뮬레이션 모델과 수치를 대조한 뒤, 헤드리스 Chrome 렌더링 점검과 컨텍스트가 분리된 2명의 독립 리뷰어 승인을 거쳐 사실적 신뢰성을 확보합니다.",
+    key_features: [
+      "물리 기계·장치용 WebGL 3D 단면도와 알고리즘·시스템용 인터랙티브 시뮬레이션 UI를 한 줄 요청으로 자동 생성",
+      "실제 동작하는 시뮬레이션 모델 기반 수치 대조, 헤드리스 Chrome 시각 검증 및 독립 리뷰어 2인 교차 승인 게이트 내장",
+      "음성 내레이션(TTS)과 독자 예측·연습 단계를 통합한 Explorable Explanation 생성 및 Claude Code·Codex·Antigravity 지원"
+    ],
+    use_case: "복잡한 알고리즘, 시스템 동작 원리, 기계 구조를 음성 해설과 직접 조작 가능한 검증된 3D·인터랙티브 웹 교보재로 제작할 때",
+    tags: ["visualization", "threejs", "agent-skills", "interactive-learning", "claude-code"]
+  },
+  "mankidev/antialgorithm": {
+    category: "skill",
+    title_ko: "antialgorithm — LLM이 가장 뻔하고 평균적인 첫 답안을 내놓지 않도록 창의성을 끌어올리는 에이전트 스킬",
+    catchphrase: "네이밍·아이디어·로고·포스터·UI 디자인에서 모델의 평균 회귀(종형 곡선 중앙)를 깨고 독창적인 아웃라이어 결과를 유도",
+    summary_ko: "LLM이 네이밍, 브랜드 아이디어, 로고(SVG), 포스터, UI 디자인 같은 창작 작업에서 습관적으로 내놓는 가장 무난하고 평균적인 첫 번째 선택을 벗어나게 만드는 Claude Code·Codex 전용 에이전트 스킬입니다. 모델의 확률 분포 중앙(뻔한 클리셰) 대신 꼬리 영역의 독창적 컨셉을 탐색하도록 구조화된 발산·비판 프롬프트 워크플로우를 적용합니다. 한국어를 포함한 10개 언어 공식 문서를 제공하며 MIT 라이선스 플러그인으로 즉시 설치해 디자인·카피·브랜딩 작업의 차별화 품질을 크게 높일 수 있습니다.",
+    key_features: [
+      "네이밍·아이디어·SVG 로고·포스터·UI 디자인에서 LLM의 뻔한 평균 회귀(AI 클리셰)를 체계적으로 회피",
+      "Claude Code 플러그인 및 Codex 에이전트 스킬 규격으로 설치 즉시 창작·디자인 파이프라인에 적용",
+      "한국어 포함 10개 언어 가이드와 포스터·디자인 전후 비교 레퍼런스를 제공하는 오픈소스(MIT) 프로젝트"
+    ],
+    use_case: "AI에게 브랜드 이름·로고·포스터·UI 시안을 맡길 때 매번 똑같은 클리셰 대신 개성 있고 차별화된 결과물을 얻고 싶을 때",
+    tags: ["creativity", "ui-design", "agent-skills", "claude-code", "naming"]
+  },
+  "sherwinvishesh/clara": {
+    category: "mcp",
+    title_ko: "Clara — 코딩 에이전트와 협업하는 개발팀을 위한 리포지토리 내장 Markdown·MCP 프로젝트 관리 도구",
+    catchphrase: "서버·DB 없이 리포 안 마크다운 보드와 Git Worktree·MCP로 사람과 코딩 에이전트가 함께 티켓을 처리하고 위키를 축적",
+    summary_ko: "코딩 에이전트와 함께 일하는 소프트웨어 팀을 위해 설계된 로컬 퍼스트(Repo-native) 프로젝트 관리 및 지식 위키 시스템입니다. 별도의 외부 서버·데이터베이스·계정 없이 Git 리포지토리 내 마크다운 파일 폴더가 곧 칸반 보드가 되며, 사람은 CLI와 웹 보드로, Claude Code·Codex 등 코딩 에이전트는 MCP 프로토콜로 동일한 보드에 접근해 티켓을 할당받고 독립된 Git Worktree에서 구현 후 리뷰를 요청합니다. 보드 주변에는 티켓·문서·코드 파일과 연동되는 프로젝트 위키(Second Brain)가 함께 유지되어 AI 생성 코드의 가드레일과 팀 맥락을 보존합니다.",
+    key_features: [
+      "외부 DB·계정 없이 Git 리포지토리 내 Markdown 폴더로 동작하는 서버리스 칸반 보드(CLI + 웹 UI + MCP)",
+      "코딩 에이전트가 MCP로 티켓을 직접 클레임하고 독립 Git Worktree에서 개발 후 리뷰에 넘기는 자동화 루프",
+      "모든 티켓·설계 문서·소스 코드와 상호 연결되어 에이전트가 지속 관리하는 프로젝트 세컨드 브레인 위키 내장"
+    ],
+    use_case: "Jira 같은 외부 도구 대신 코드 저장소 안에서 사람과 여러 AI 코딩 에이전트가 티켓·Worktree·위키를 통합 관리하고 싶을 때",
+    tags: ["project-management", "mcp", "git-worktree", "kanban", "claude-code"]
+  },
+  "boringmarketer/boring-marketing-skills": {
+    category: "skill",
+    title_ko: "Boring Marketing Skills — 리서치·포지셔닝·SEO·카피·광고·이메일을 다루는 32종 무료 마케팅 에이전트 스킬팩",
+    catchphrase: "유료 SaaS 없이 실전 캠페인 기반으로 설계된 32개 마케팅 스킬과 로컬 비즈니스 전용 팩을 Claude Code·Codex·Cursor에 통합",
+    summary_ko: "실제 마케팅 캠페인 경험을 토대로 시장 리서치, 포지셔닝, 세일즈 카피, 랜딩 페이지, SEO, AI 검색 최적화, 광고, 이메일, 콘텐츠 전략까지 32종의 마케팅 워크플로우를 에이전트 스킬로 패키징한 오픈소스(MIT) 모음집입니다. 모든 스킬이 유료 마케팅 도구 없이 독립 실행되도록 설계되었으며, 지역 소상공인·오프라인 사업장을 위한 로컬 SEO·비즈니스 특화 팩도 포함합니다. `npx skills add` 또는 Claude Code 플러그인 마켓플레이스로 설치해 코딩 에이전트를 마케팅 전략·실행 조직으로 확장할 수 있습니다.",
+    key_features: [
+      "리서치·포지셔닝·카피라이팅·랜딩페이지·SEO·AI 검색·광고·이메일 전 영역을 포괄하는 32종 실전 스킬 제공",
+      "지역 사업체 마케팅과 로컬 SEO에 특화된 심화 팩 포함 및 유료 서드파티 툴 의존성 배제",
+      "`npx skills add` 및 Claude Code 플러그인 마켓플레이스로 Claude Code·Codex·Cursor 즉시 설치"
+    ],
+    use_case: "인디 해커·스타트업·마케터가 Claude Code나 Cursor 에이전트로 시장 조사부터 SEO·카피·캠페인 문서까지 일관되게 실행할 때",
+    tags: ["marketing", "seo", "copywriting", "agent-skills", "claude-code"]
+  },
+  "scrolltide/ai-studio-skill": {
+    category: "skill",
+    title_ko: "Scrolltide AI Studio — 스크롤에 반응하는 패럴랙스·스크롤 필름 랜딩 페이지를 제작하는 Claude 스킬",
+    catchphrase: "실제 배포된 Scrolltide 9종 소스를 기반으로 스크롤 인터랙션 웹을 구축하고 데스크톱·모바일 5개 지점 스크린샷으로 자동 검증",
+    summary_ko: "정적인 섹션 나열형 랜딩 페이지 대신 스크롤에 따라 카메라가 이동하고 씬이 전환되거나 경로가 스스로 그려지는 고품질 스크롤리텔링 웹사이트를 제작하는 무료 Claude Code 스킬입니다. 추상적인 프롬프트 설명이 아니라 실제로 배포된 9종의 Scrolltide 완성 빌드 소스를 출발점으로 삼아, 프로젝트 브리프를 정리한 뒤 가장 알맞은 빌드를 로컬에 구동하고 브랜드 카피·팔레트·타이포그래피·미디어를 맞춤 적용합니다. 완성 후에는 데스크톱과 모바일 뷰포트의 스크롤 0%·25%·50%·75%·100% 체크포인트 스크린샷을 자동 촬영해 레이아웃 깨짐과 콘솔 오류를 검수합니다.",
+    key_features: [
+      "실제 프로덕션에 배포된 9종 Scrolltide 빌드 소스를 기반으로 패럴랙스·스크롤 필름·자체 드로잉 패스 구현",
+      "브리프 확정 → 최적 베이스 빌드 구동 → 브랜드 팔레트·타이포·미디어 커스터마이징의 단계별 제작 플로우",
+      "데스크톱·모바일 환경에서 스크롤 0/25/50/75/100% 구간 스크린샷 자동 캡처 및 오류 리포트 검증 내장"
+    ],
+    use_case: "일반적인 AI 템플릿 랜딩 페이지 대신 Lenis·패럴랙스·스크롤 애니메이션이 살아 있는 제품 런칭 페이지를 만들고 싶을 때",
+    tags: ["scrollytelling", "parallax", "landing-page", "agent-skills", "claude-code"]
+  },
+  "kociden/sakurai-skill": {
+    category: "skill",
+    title_ko: "sakurai-skill — 사쿠라이 마사히로 게임 제작 강좌 257편 자막으로 정리한 게임 디자인·조작감 리뷰 에이전트 스킬",
+    catchphrase: "히트스톱·점프·카메라·난이도·보상 설계 등 14장 게임 제작 원칙을 SKILL.md로 체계화해 AI 게임 기획과 손맛 개선에 활용",
+    summary_ko: "유명 게임 디렉터 사쿠라이 마사히로의 유튜브 채널 '게임 만들기(桜井政博のゲーム作るには)' 전 본편 257개 영상 자막에서 핵심 게임 제작 원칙을 추출해 14개 챕터의 에이전트 스킬로 정리한 비공식 오픈소스 프로젝트입니다. 게임 기획, 난이도 곡선, 보상 구조, 튜토리얼 도입부뿐 아니라 히트스톱·점프 물리·카메라 워크·모션·이펙트·UI·사운드·파라미터 튜닝까지 실전 게임 감각(Game Feel) 점검 기준을 제공합니다. Claude Code에 '이 게임의 손맛을 리뷰해 줘'라고 요청하면 스킬의 원칙과 영상 번호 근거를 바탕으로 밋밋한 조작감을 구체적으로 진단하고 개선안을 제시합니다.",
+    key_features: [
+      "게임 제작 강좌 257편 전체 자막에서 추출한 14장 게임 디자인·조작감(Game Feel) 핵심 원칙과 레퍼런스 체계화",
+      "히트스톱·점프·카메라·UI·사운드·난이도·팀 운영까지 기획부터 디버깅·폴리싱 단계 전반의 리뷰 절차 제공",
+      "스킬만으로 기획·폴리싱한 Godot 4.6 원스크린 액션 게임 작례('하시키')와 적용 영상 번호 매핑 포함"
+    ],
+    use_case: "인디 게임이나 브라우저 2D/3D 게임을 개발할 때 AI 에이전트에게 조작감('손맛')·레벨 디자인·보상 루프를 체계적으로 리뷰받고 개선할 때",
+    tags: ["game-design", "gamedev", "agent-skills", "claude-code", "game-feel"]
+  },
+  "Moh4696/inkworks-skill": {
+    category: "skill",
+    title_ko: "Inkworks — 공학 도면 스타일의 인터랙티브 3D 원리 해설 페이지를 제작하는 코딩 에이전트 스킬",
+    catchphrase: "백색 제도판 위에서 엔진·기계·시스템을 직접 회전·조작하며 단계별 동작 원리를 탐색하는 Three.js 기반 3D 해설 웹 페이지 생성",
+    summary_ko: "Claude Code, Codex, Cursor, Gemini CLI, OpenCode 등 코딩 에이전트가 기술·기계·시스템의 작동 원리를 공학 도면(Engineering Sheet) 미학의 인터랙티브 3D 웹 페이지로 제작하도록 돕는 오픈소스(MIT) 에이전트 스킬입니다. 단순한 정적 다이어그램이 아니라 사용자가 3D 카메라를 자유롭게 회전시키고 스로틀·슬라이더·차트를 직접 조작하며 엔진 행정 같은 물리적·논리적 동작을 실시간으로 관찰할 수 있는 Three.js 기반 체험형 교보재를 코드로 구축합니다. Cinematic Skill과 같은 제작자가 설계해 교육용·기술 블로그용 인터랙티브 해설 자료의 시각 완성도를 크게 끌어올립니다.",
+    key_features: [
+      "백색 제도판·공학 도면 미학의 인터랙티브 3D 'How it works' 원리 해설 페이지를 Three.js 코드로 자동 제작",
+      "카메라 오빗 회전·스로틀/파라미터 실시간 조작·동기화된 차트 스크러빙으로 직관적 동작 원리 체험 지원",
+      "Claude Code·Codex·Cursor·Gemini CLI·OpenCode 전 에이전트 호환 MIT 오픈소스 스킬"
+    ],
+    use_case: "기계·하드웨어·시스템 아키텍처의 내부 동작 원리를 사용자가 직접 만져보고 회전시킬 수 있는 공학 도면형 3D 해설 페이지로 만들 때",
+    tags: ["threejs", "3d", "explainer", "agent-skills", "claude-code"]
+  },
+  "w01fb0ss/PiBot": {
+    category: "agent",
+    title_ko: "PiBot — 모바일 원격 승인과 샌드박스 정책 엔진을 갖춘 로컬 퍼스트 멀티 AI 에이전트 팀 플랫폼",
+    catchphrase: "Claude Code·Codex·Cursor·Antigravity를 봇 팀으로 묶어 로컬 PC에서 실행하고 위험 단계는 스마트폰으로 종단간 암호화 승인",
+    summary_ko: "pi 에이전트 커널 위에 구축된 오픈소스(Apache-2.0) 로컬 퍼스트 AI 에이전트 팀 데스크톱 앱(macOS·Windows·Linux)입니다. Claude Code, Codex, Cursor, OpenCode, Antigravity 같은 코딩 에이전트를 1:1 및 그룹 채팅 봇으로 합류시켜 컴퓨터 제어·브라우저 자동화·MCP 도구 작업을 협업하게 하며, 모든 명령은 샌드박스와 단일 정책 엔진을 거쳐 실행되고 macOS에서는 자동 체크포인트 롤백을 지원합니다. 특히 종단간 암호화된 Android 앱과 연동되어 외출 중에도 스마트폰으로 위험 작업을 검토·승인하고 완료 결과를 받아볼 수 있으며 텔레메트리 없이 Ollama 로컬 모델이나 자체 API 키로 운영됩니다.",
+    key_features: [
+      "Claude Code·Codex·Cursor·OpenCode·Antigravity를 멀티 에이전트 그룹 채팅 봇으로 통합해 로컬 PC 협업 실행",
+      "샌드박스 실행·단일 정책 엔진·변경 내역 리뷰 및 macOS 자동 체크포인트 롤백으로 안전한 자율 작업 보장",
+      "종단간 암호화(E2EE) Android 앱으로 외출 중에도 위험 명령 원격 승인 가능, 텔레메트리 제로 및 Ollama·MCP 지원"
+    ],
+    use_case: "여러 코딩 에이전트를 내 컴퓨터에서 팀처럼 돌리되 위험한 명령은 스마트폰에서 안전하게 승인하며 로컬 퍼스트로 운영하고 싶을 때",
+    tags: ["multi-agent", "local-first", "computer-use", "claude-code", "mcp"]
+  },
+  "petergyang/video-explainer": {
+    category: "skill",
+    title_ko: "Video Explainer — 문서·코드베이스·URL을 모션·일러스트·3D 스타일의 1분 해설 영상으로 제작하는 에이전트 스킬",
+    catchphrase: "지루한 정적 슬라이드 대신 키네틱 2D 모션·손그림 일러스트·Three.js 3D 플라이스루와 음성·자막 해설 영상을 자동 제작",
+    summary_ko: "주제 한 줄이나 문서, 코드베이스, 웹 URL을 입력하면 Claude Code, Codex, Gemini 등 AI 에이전트가 내레이션 음성과 자막·웹 미디어까지 포함된 1분 내외의 해설 영상으로 완성해 주는 스킬입니다. AI가 기본으로 만들기 쉬운 지루한 정적 슬라이드 대신 고에너지 2D 키네틱 모션 그래픽(Motion), 손그림 일러스트(Illustrated), 스튜디오 조명·반사·블룸 효과를 입힌 원테이크 Three.js 3D 카메라 플라이스루(3D, 선택적 Blender 메시 연동) 3가지 비주얼 스타일을 지원합니다. 기술 개념 설명, 코드베이스 온보딩, 제품 데모 숏폼 영상 제작을 코딩 에이전트 한 번의 명령(`/video-explainer`)으로 자동화합니다.",
+    key_features: [
+      "주제·기술 문서·코드베이스·URL을 2D 키네틱 모션·손그림 일러스트·Three.js 3D 플라이스루 3종 스타일 해설 영상으로 변환",
+      "커스텀 비주얼·웹 미디어·보이스오버 내레이션·동기화 자막까지 단일 `/video-explainer` 워크플로우로 일괄 생성",
+      "Claude Code·Codex·Gemini·ChatGPT 등 주요 에이전트 호환 및 Blender 메시 선택 연동 지원"
+    ],
+    use_case: "코드베이스 구조나 기술 아키텍처, 제품 기능을 정적 발표 자료 대신 1분짜리 역동적인 모션·3D 해설 영상으로 빠르게 제작할 때",
+    tags: ["explainer-video", "motion-graphics", "threejs", "agent-skills", "claude-code"]
   }
 };
 

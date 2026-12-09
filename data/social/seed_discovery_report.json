@@ -1,21 +1,21 @@
 {
-  "runAt": "2026-12-07T00:15:44.073Z",
+  "runAt": "2026-12-09T00:00:56.626Z",
   "anchorKeywords": [
     "오픈소스",
-    "클로드 코드",
     "클로드코드",
-    "mcp",
+    "클로드 코드",
     "오픈ai",
     "클로드",
-    "업무 자동화",
-    "벤치마크",
-    "워크플로우",
     "앤트로픽",
-    "claude code",
+    "mcp",
     "chatgpt",
-    "openai",
+    "벤치마크",
+    "업무 자동화",
     "프롬프트",
-    "멀티에이전트"
+    "워크플로우",
+    "업무자동화",
+    "claude",
+    "openai"
   ],
   "activeCounts": {
     "x": 10,
@@ -26,17 +26,17 @@
   "promoted": [
     {
       "platform": "x",
-      "handle": "openai",
-      "verifiedAt": "2026-12-07T00:15:44.073Z",
-      "discoveredFrom": "corpus:2026-11-17.json, corpus:2026-11-18.json, corpus:2026-11-19.json",
-      "verifyScore": 85,
+      "handle": "therundownai",
+      "verifiedAt": "2026-12-09T00:00:56.626Z",
+      "discoveredFrom": "corpus:2026-11-27.json, corpus:2026-12-02.json, corpus:2026-12-03.json",
+      "verifyScore": 82,
       "aiRatio": 1,
       "sampleCount": 4
     },
     {
       "platform": "x",
       "handle": "googledeepmind",
-      "verifiedAt": "2026-12-07T00:15:44.073Z",
+      "verifiedAt": "2026-12-09T00:00:56.626Z",
       "discoveredFrom": "corpus:2026-11-24.json, corpus:2026-11-25.json, corpus:2026-11-26.json",
       "verifyScore": 65,
       "aiRatio": 0.75,
@@ -49,14 +49,14 @@
       {
         "handle": "thesupermannx",
         "passed": false,
-        "reason": "low_ai_ratio",
-        "verifyScore": 31,
-        "aiRatio": 0.25,
+        "reason": "low_verify_score",
+        "verifyScore": 47,
+        "aiRatio": 0.5,
         "spamRatio": 0,
         "sampleCount": 4,
         "freshCount": 3,
-        "latestPostAt": "2026-12-03T05:45:18.957Z",
-        "discoveredFrom": "corpus:2026-11-23.json, corpus:2026-11-25.json"
+        "latestPostAt": "2026-12-08T16:53:17.537Z",
+        "discoveredFrom": "corpus:2026-11-25.json"
       },
       {
         "handle": "rileybrown",
@@ -67,7 +67,7 @@
         "spamRatio": 0,
         "sampleCount": 4,
         "freshCount": 4,
-        "latestPostAt": "2026-12-06T17:14:58.964Z",
+        "latestPostAt": "2026-12-08T17:30:47.819Z",
         "discoveredFrom": "corpus:2026-11-27.json"
       },
       {
@@ -83,22 +83,35 @@
         "discoveredFrom": "x_graph:@rowancheung"
       }
     ],
-    "threads": [],
+    "threads": [
+      {
+        "handle": "mia.aimaker",
+        "passed": false,
+        "reason": "spam_detected",
+        "verifyScore": 9,
+        "aiRatio": 0,
+        "spamRatio": 0.33,
+        "sampleCount": 3,
+        "freshCount": 2,
+        "latestPostAt": "2026-12-08T11:35:42.000Z",
+        "discoveredFrom": "threads_graph:@ekke.now"
+      }
+    ],
     "instagram": [
       {
         "handle": "pollo.ai_official",
         "passed": false,
-        "reason": "insufficient_samples",
-        "verifyScore": 0,
-        "aiRatio": 0,
+        "reason": "low_verify_score",
+        "verifyScore": 58,
+        "aiRatio": 0.75,
         "spamRatio": 0,
-        "sampleCount": 0,
-        "freshCount": 0,
-        "latestPostAt": null,
-        "discoveredFrom": "corpus:2026-11-27.json"
+        "sampleCount": 4,
+        "freshCount": 4,
+        "latestPostAt": "2026-12-08T12:00:00.000Z",
+        "discoveredFrom": "corpus:2026-11-27.json, corpus:2026-12-04.json, corpus:news_2026-12-04.json"
       },
       {
-        "handle": "openai",
+        "handle": "claudedevs",
         "passed": false,
         "reason": "insufficient_samples",
         "verifyScore": 0,
@@ -110,7 +123,7 @@
         "discoveredFrom": "mention:@ai_insight.kr"
       },
       {
-        "handle": "chatgptapp",
+        "handle": "thethethe.unofficial",
         "passed": false,
         "reason": "insufficient_samples",
         "verifyScore": 0,
@@ -119,30 +132,18 @@
         "sampleCount": 0,
         "freshCount": 0,
         "latestPostAt": null,
-        "discoveredFrom": "mention:@ai_insight.kr"
+        "discoveredFrom": "mention:@youtubejocoding"
       },
       {
-        "handle": "baze.mindlogic",
+        "handle": "kia.worldwide",
         "passed": false,
-        "reason": "insufficient_samples",
-        "verifyScore": 0,
+        "reason": "low_ai_ratio",
+        "verifyScore": 13,
         "aiRatio": 0,
         "spamRatio": 0,
-        "sampleCount": 0,
-        "freshCount": 0,
-        "latestPostAt": null,
-        "discoveredFrom": "mention:@ai.trend.kr"
-      },
-      {
-        "handle": "rezai.studio",
-        "passed": false,
-        "reason": "insufficient_samples",
-        "verifyScore": 0,
-        "aiRatio": 0,
-        "spamRatio": 0,
-        "sampleCount": 0,
-        "freshCount": 0,
-        "latestPostAt": null,
+        "sampleCount": 4,
+        "freshCount": 4,
+        "latestPostAt": "2026-12-08T10:00:04.000Z",
         "discoveredFrom": "mention:@ai.trend.kr"
       }
     ],
@@ -178,80 +179,80 @@
     "instagram:sebia.ai": {
       "platform": "instagram",
       "handle": "sebia.ai",
-      "curatedCount": 7,
-      "candidatesSeen": 0,
+      "curatedCount": 9,
+      "candidatesSeen": 2,
       "spamCount": 0,
-      "totalRelevance": 630,
+      "totalRelevance": 802,
       "survivalRate": 1,
-      "avgRelevance": 90
+      "avgRelevance": 89
     },
     "x:minchoi": {
       "platform": "x",
       "handle": "minchoi",
-      "curatedCount": 24,
-      "candidatesSeen": 5,
+      "curatedCount": 29,
+      "candidatesSeen": 2,
       "spamCount": 0,
-      "totalRelevance": 2119,
+      "totalRelevance": 2560,
       "survivalRate": 1,
       "avgRelevance": 88
     },
     "instagram:joshproductletter": {
       "platform": "instagram",
       "handle": "joshproductletter",
-      "curatedCount": 44,
+      "curatedCount": 52,
       "candidatesSeen": 3,
       "spamCount": 0,
-      "totalRelevance": 3912,
+      "totalRelevance": 4631,
       "survivalRate": 1,
       "avgRelevance": 89
     },
     "instagram:prompt_what": {
       "platform": "instagram",
       "handle": "prompt_what",
-      "curatedCount": 23,
+      "curatedCount": 26,
       "candidatesSeen": 1,
       "spamCount": 0,
-      "totalRelevance": 2026,
+      "totalRelevance": 2277,
       "survivalRate": 1,
       "avgRelevance": 88
     },
     "x:omarsar0": {
       "platform": "x",
       "handle": "omarsar0",
-      "curatedCount": 54,
-      "candidatesSeen": 5,
+      "curatedCount": 60,
+      "candidatesSeen": 4,
       "spamCount": 0,
-      "totalRelevance": 4747,
+      "totalRelevance": 5291,
       "survivalRate": 1,
       "avgRelevance": 88
     },
     "x:godofprompt": {
       "platform": "x",
       "handle": "godofprompt",
-      "curatedCount": 12,
-      "candidatesSeen": 3,
+      "curatedCount": 19,
+      "candidatesSeen": 4,
       "spamCount": 0,
-      "totalRelevance": 1044,
+      "totalRelevance": 1601,
       "survivalRate": 1,
-      "avgRelevance": 87
+      "avgRelevance": 84
     },
     "threads:choi.openai": {
       "platform": "threads",
       "handle": "choi.openai",
-      "curatedCount": 50,
-      "candidatesSeen": 5,
+      "curatedCount": 64,
+      "candidatesSeen": 4,
       "spamCount": 0,
-      "totalRelevance": 4380,
+      "totalRelevance": 5605,
       "survivalRate": 1,
       "avgRelevance": 88
     },
     "instagram:aiscene.kr": {
       "platform": "instagram",
       "handle": "aiscene.kr",
-      "curatedCount": 29,
+      "curatedCount": 34,
       "candidatesSeen": 2,
       "spamCount": 0,
-      "totalRelevance": 2562,
+      "totalRelevance": 2999,
       "survivalRate": 1,
       "avgRelevance": 88
     },
@@ -259,7 +260,7 @@
       "platform": "threads",
       "handle": "prompt_what",
       "curatedCount": 2,
-      "candidatesSeen": 0,
+      "candidatesSeen": 1,
       "spamCount": 0,
       "totalRelevance": 162,
       "survivalRate": 1,
@@ -298,30 +299,30 @@
     "x:openai": {
       "platform": "x",
       "handle": "openai",
-      "curatedCount": 13,
+      "curatedCount": 15,
       "candidatesSeen": 0,
       "spamCount": 0,
-      "totalRelevance": 1171,
+      "totalRelevance": 1353,
       "survivalRate": 1,
       "avgRelevance": 90
     },
     "x:therundownai": {
       "platform": "x",
       "handle": "therundownai",
-      "curatedCount": 10,
-      "candidatesSeen": 4,
+      "curatedCount": 11,
+      "candidatesSeen": 0,
       "spamCount": 0,
-      "totalRelevance": 841,
+      "totalRelevance": 927,
       "survivalRate": 1,
       "avgRelevance": 84
     },
     "instagram:vibe.trender": {
       "platform": "instagram",
       "handle": "vibe.trender",
-      "curatedCount": 9,
-      "candidatesSeen": 0,
+      "curatedCount": 10,
+      "candidatesSeen": 1,
       "spamCount": 0,
-      "totalRelevance": 796,
+      "totalRelevance": 884,
       "survivalRate": 1,
       "avgRelevance": 88
     },
@@ -329,7 +330,7 @@
       "platform": "threads",
       "handle": "rowancheung",
       "curatedCount": 3,
-      "candidatesSeen": 1,
+      "candidatesSeen": 0,
       "spamCount": 0,
       "totalRelevance": 261,
       "survivalRate": 1,
@@ -338,12 +339,12 @@
     "instagram:ai_insight.kr": {
       "platform": "instagram",
       "handle": "ai_insight.kr",
-      "curatedCount": 12,
-      "candidatesSeen": 2,
+      "curatedCount": 14,
+      "candidatesSeen": 3,
       "spamCount": 0,
-      "totalRelevance": 1001,
+      "totalRelevance": 1180,
       "survivalRate": 1,
-      "avgRelevance": 83
+      "avgRelevance": 84
     },
     "x:thesupermannx": {
       "platform": "x",
@@ -358,20 +359,20 @@
     "x:googledeepmind": {
       "platform": "x",
       "handle": "googledeepmind",
-      "curatedCount": 5,
+      "curatedCount": 6,
       "candidatesSeen": 0,
       "spamCount": 0,
-      "totalRelevance": 435,
+      "totalRelevance": 527,
       "survivalRate": 1,
-      "avgRelevance": 87
+      "avgRelevance": 88
     },
     "x:anthropicai": {
       "platform": "x",
       "handle": "anthropicai",
-      "curatedCount": 4,
-      "candidatesSeen": 1,
+      "curatedCount": 5,
+      "candidatesSeen": 0,
       "spamCount": 0,
-      "totalRelevance": 362,
+      "totalRelevance": 454,
       "survivalRate": 1,
       "avgRelevance": 91
     },
@@ -388,28 +389,28 @@
     "x:claudedevs": {
       "platform": "x",
       "handle": "claudedevs",
-      "curatedCount": 5,
-      "candidatesSeen": 1,
+      "curatedCount": 6,
+      "candidatesSeen": 0,
       "spamCount": 0,
-      "totalRelevance": 476,
+      "totalRelevance": 570,
       "survivalRate": 1,
       "avgRelevance": 95
     },
     "instagram:pollo.ai_official": {
       "platform": "instagram",
       "handle": "pollo.ai_official",
-      "curatedCount": 1,
+      "curatedCount": 2,
       "candidatesSeen": 0,
       "spamCount": 0,
-      "totalRelevance": 82,
+      "totalRelevance": 168,
       "survivalRate": 1,
-      "avgRelevance": 82
+      "avgRelevance": 84
     },
     "instagram:ai_freaks.kr": {
       "platform": "instagram",
       "handle": "ai_freaks.kr",
       "curatedCount": 2,
-      "candidatesSeen": 1,
+      "candidatesSeen": 0,
       "spamCount": 0,
       "totalRelevance": 182,
       "survivalRate": 1,
@@ -428,28 +429,18 @@
     "instagram:ai.trend.kr": {
       "platform": "instagram",
       "handle": "ai.trend.kr",
-      "curatedCount": 2,
-      "candidatesSeen": 4,
+      "curatedCount": 3,
+      "candidatesSeen": 3,
       "spamCount": 0,
-      "totalRelevance": 171,
-      "survivalRate": 0.5,
+      "totalRelevance": 259,
+      "survivalRate": 1,
       "avgRelevance": 86
-    },
-    "x:rowancheung": {
-      "platform": "x",
-      "handle": "rowancheung",
-      "curatedCount": 0,
-      "candidatesSeen": 1,
-      "spamCount": 0,
-      "totalRelevance": 0,
-      "survivalRate": 0,
-      "avgRelevance": 0
     },
     "instagram:youtubejocoding": {
       "platform": "instagram",
       "handle": "youtubejocoding",
       "curatedCount": 0,
-      "candidatesSeen": 3,
+      "candidatesSeen": 1,
       "spamCount": 0,
       "totalRelevance": 0,
       "survivalRate": 0,

@@ -1,0 +1,463 @@
+{
+  "date": "2026-12-09",
+  "generatedAt": "2026-12-09T00:05:08.319Z",
+  "count": 19,
+  "items": [
+    {
+      "id": "x:2130377920824877172",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2130377920824877172",
+      "thumbnail": "",
+      "publishedAt": "2026-12-08T19:04:11.489000+00:00",
+      "metrics": {
+        "likes": 6467,
+        "reposts": 508,
+        "replies": 197,
+        "views": 854281
+      },
+      "relevance": 96,
+      "title_ko": "클로드 에이전트 하네스 안티패턴 및 진단 스킬 공개",
+      "summary_ko": "앤트로픽 개발자 팀이 Claude 에이전트의 성능을 떨어뜨리는 대표적 하네스 설계 안티패턴을 정리한 기술 글을 공개했다. 단순 가이드를 넘어 내 에이전트 구성의 결함을 직접 찾아 고쳐주는 전용 스킬도 함께 배포했다.",
+      "tags": [
+        "클로드코드",
+        "에이전트하네스",
+        "안티패턴",
+        "스킬"
+      ],
+      "score": 89
+    },
+    {
+      "id": "x:2130380794904317956",
+      "platform": "x",
+      "author": "@anthropicai",
+      "url": "https://x.com/anthropicai/status/2130380794904317956",
+      "thumbnail": "",
+      "publishedAt": "2026-12-08T19:15:36.723000+00:00",
+      "metrics": {
+        "likes": 9410,
+        "reposts": 1233,
+        "replies": 406,
+        "views": 931979
+      },
+      "relevance": 90,
+      "title_ko": "클로드 활용해 공개 망원경 데이터서 새 왜소행성 발견",
+      "summary_ko": "은하를 연구하는 박사과정 천문학자가 Claude를 보조 도구로 삼아 방대한 공개 천체망원경 관측 데이터를 분석한 끝에 해왕성 너머 태양계 신규 왜소행성 후보를 찾아냈다. AI 코딩·데이터 분석이 천문학 현장 발견에 직접 기여한 사례다.",
+      "tags": [
+        "클로드",
+        "과학연구",
+        "데이터분석",
+        "천문학"
+      ],
+      "score": 87
+    },
+    {
+      "id": "x:2130359349377986909",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2130359349377986909",
+      "thumbnail": "https://pbs.twimg.com/media/HZCOZJRWsAATo-8?format=jpg&name=large",
+      "publishedAt": "2026-12-08T17:50:23.711000+00:00",
+      "metrics": {
+        "likes": 2013,
+        "reposts": 231,
+        "replies": 99,
+        "views": 225697
+      },
+      "relevance": 94,
+      "title_ko": "클로드 매니지드 에이전트, WAG 신원 인증 베타 지원",
+      "summary_ko": "Claude Managed Agents와 Claude Tag가 앤트로픽이 공동 제안한 개방 표준 WAG(Workload Authorization Grants)를 베타로 도입했다. AI 에이전트가 사람 계정 공유 대신 독립된 자체 신원으로 외부 시스템에 안전하게 접근할 수 있게 해준다.",
+      "tags": [
+        "클로드",
+        "에이전트보안",
+        "WAG",
+        "오픈표준"
+      ],
+      "score": 84
+    },
+    {
+      "id": "x:2130429982266843333",
+      "platform": "x",
+      "author": "@openai",
+      "url": "https://x.com/openai/status/2130429982266843333",
+      "thumbnail": "",
+      "publishedAt": "2026-12-08T22:31:03.904000+00:00",
+      "metrics": {
+        "likes": 1303,
+        "reposts": 189,
+        "replies": 163,
+        "views": 151517
+      },
+      "relevance": 93,
+      "title_ko": "OpenAI Codex·Daybreak로 윈도우 .NET 취약점 탐지",
+      "summary_ko": "마이크로소프트가 OpenAI의 Codex 및 Daybreak 모델을 통해 발견된 Windows .NET Framework의 심각한 보안 취약점을 공식 패치했다. OpenAI가 영향 범위 분석과 대응 조율에 참여해 프론티어 모델의 방어적 보안 감사 역량을 입증했다.",
+      "tags": [
+        "Codex",
+        "보안취약점",
+        "오픈AI",
+        "마이크로소프트"
+      ],
+      "score": 83
+    },
+    {
+      "id": "instagram:DgsEH7dsOgB",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/reel/DgsEH7dsOgB/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/950307154_17994640305063763_3400348171535158593_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzYyODMwMjE3MDUxNTQ1NzE3OTk0NjQwMjk5MDYzNzYz.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQX5WIn0%3D&_nc_ohc=VKChmnao-awQ7kNvwH69bfu&_nc_oc=Adrnx16rIVblqb0AM41flhmKCnqzT6NfBGJ6CGztcLLF-ed1Rxk6LjhFbQ1Dhx6Mlz0&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=3HlDFxDKqs-OTuofeunDdw&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVBCUEAAAA&oh=00_AQU1WEKbD-pi4VDKpjs7jxKGu7_2iPED9n1lbDCs0sNFiw&oe=6B1E7D10",
+      "publishedAt": "2026-12-08T12:00:00.000Z",
+      "metrics": {
+        "likes": 42,
+        "reposts": 0,
+        "replies": 153,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "클로드 코드만으로 59종 영화 스타일 코드 렌더링",
+      "summary_ko": "생성형 비디오나 스톡 푸티지 없이 수채화·우키요에·1920년대 뉴스릴 등 59가지 시네마틱 스타일의 작화·음악·내레이션을 전부 코드로 제작하는 LemoLab 오픈소스(lemo-opuscar) 활용법이 소개됐다. 코딩 에이전트로 재현성 높은 영상을 제작하는 최신 흐름을 보여준다.",
+      "tags": [
+        "클로드코드",
+        "코드렌더링",
+        "오픈소스",
+        "영상제작"
+      ],
+      "score": 74
+    },
+    {
+      "id": "instagram:DgtCBvTMAtH",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/reel/DgtCBvTMAtH/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/952328026_17994680658063763_1318323890537157948_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzkwMDU1NTY3NjIyNDMyNzE3OTk0NjgwNjUyMDYzNzYz.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQX5WIn0%3D&_nc_ohc=SWsbTvtA8fsQ7kNvwE13eo2&_nc_oc=AdrLIJ0UBWw8rD6OerBzSzFqyoSnuhxKbmDuvGfuAhoHvEPGLnOYfzPF68abcX1Nzvk&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=3HlDFxDKqs-OTuofeunDdw&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVBCUEAAAA&oh=00_AQVYPG_etxpOgCMOkQsQSosG6Gi-grFevW17N0ylzqXvYQ&oe=6B1E534A",
+      "publishedAt": "2026-12-08T12:00:00.000Z",
+      "metrics": {
+        "likes": 8,
+        "reposts": 0,
+        "replies": 48,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "앤트로픽 사내 직무별 클로드 플러그인 17종 무료 개방",
+      "summary_ko": "앤트로픽이 영업·마케팅·재무·법무·인사 등 자사 팀 실무 노하우를 담은 직무별 플러그인 17종과 스킬 181개를 무료 공개했다. 명령 두 줄로 본인 직무 팩만 골라 설치하면 미팅 기업 조사부터 예상 반론 정리까지 즉시 브리핑을 받을 수 있다.",
+      "tags": [
+        "앤트로픽",
+        "클로드플러그인",
+        "클로드스킬",
+        "직무자동화"
+      ],
+      "score": 71
+    },
+    {
+      "id": "instagram:Dgq_bktjxNS",
+      "platform": "instagram",
+      "author": "@vibe.trender",
+      "url": "https://www.instagram.com/p/Dgq_bktjxNS/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/944810516_18107080532414285_4587264865358981028_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzMyNTcwNjYwNzM4NjMyOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy5BU35WIn0%3D&_nc_ohc=HqoHYuxMYEUQ7kNvwH6utWc&_nc_oc=AdoD2tNrBv2gGLxn1eZHs0CW_nfi_gNx7AWJzPonoiacM2vcSCIao1DdZNI3kMTE-PM&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=nYwFmvIcyyILAVtwQSI9lg&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVAiUEAAAA&oh=00_AQUl77JO90dL4THa6LDCUEum20tijj9U-24zS6L0HJs0Nw&oe=6B1E8238",
+      "publishedAt": "2026-12-08T03:02:18.000Z",
+      "metrics": {
+        "likes": 7,
+        "reposts": 0,
+        "replies": 24,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "클로드+업리카로 블로그·릴스·클립 원샷 동시 발행",
+      "summary_ko": "클로드에 업리카 커넥터와 크롬 확장을 연동해 영상 하나로 네이버 블로그, 인스타 릴스, 네이버 클립 3개 채널 원고 작성과 발행을 한 번에 처리하는 6단계 절차를 정리했다. 최종본 표 사전 검수와 채널별 글자 수 제한, 크롬 실행 유지 등 실전 주의점도 함께 짚어준다.",
+      "tags": [
+        "클로드",
+        "콘텐츠자동화",
+        "릴스",
+        "네이버블로그"
+      ],
+      "score": 66
+    },
+    {
+      "id": "x:2130394278539280779",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2130394278539280779",
+      "thumbnail": "",
+      "publishedAt": "2026-12-08T20:09:11.472000+00:00",
+      "metrics": {
+        "likes": 13,
+        "reposts": 0,
+        "replies": 6,
+        "views": 2700
+      },
+      "relevance": 92,
+      "title_ko": "내 트래픽 맞춤 드래프터 학습 SpecFoundry 공개",
+      "summary_ko": "범용 데이터로 학습된 기본 추측 디코딩 드래프터 대신 서비스 실제 프롬프트 워크로드로 전용 드래프터를 학습시키는 SpecFoundry가 출시됐다. 대형 모델 출력 품질은 동일하게 유지하면서 AMD GPU 환경에서 기존 최고 범용 드래프터보다 최대 30% 빠른 추론을 구현한다.",
+      "tags": [
+        "추측디코딩",
+        "추론최적화",
+        "SpecFoundry",
+        "LLM서빙"
+      ],
+      "score": 66
+    },
+    {
+      "id": "instagram:Dgr2YKZkTB5",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/Dgr2YKZkTB5/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/944622060_18122369405056710_3792112092774690041_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NTMyMDQ3Mjc1MzE4MzEyNw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fQX5WIn0%3D&_nc_ohc=a9fnOo0e1FoQ7kNvwHsgMwE&_nc_oc=Adq8QBG-bmrsGUqxR-q1VxqPucpzfhk7XXnLM-W7rsVP2lrXr3i8vtKMGgJ9ldo30nM&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=F3inHOuHZOE5plyUZEGttA&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVBCUEAAAA&oh=00_AQVsIVHi8ZaatyguS58iIUY9k5SaAGLIoROfLvKVMxAfaA&oe=6B1E7972",
+      "publishedAt": "2026-12-08T11:01:06.000Z",
+      "metrics": {
+        "likes": 13,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "제미나이 '태스크' 한국 무료 오픈…실전 프롬프트 5선",
+      "summary_ko": "구글 제미나이 앱에 지메일 등 연결된 구글 앱을 직접 탐색해 시트·문서·슬라이드로 정리해 주는 '태스크' 모드가 한국 개인 계정에도 무료 개방됐다. 구독 누수 점검, 경쟁사 요금제 비교, 영수증 가계부, 뉴스레터 정리 등 바로 붙여 쓸 수 있는 5가지 요청문을 안내한다.",
+      "tags": [
+        "제미나이",
+        "태스크",
+        "구글워크스페이스",
+        "업무자동화"
+      ],
+      "score": 65
+    },
+    {
+      "id": "instagram:Dgr3XvGMow_",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/reel/Dgr3XvGMow_/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/948591759_17994627951063763_8799101806826499493_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzU3MjIxMzc5ODQzOTk5OTE3OTk0NjI3OTQ4MDYzNzYz.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQX5WIn0%3D&_nc_ohc=7H3WqmEjXTAQ7kNvwFzZ6v7&_nc_oc=Adq-agTUeDD6gCpQkjIvnkKo_uoqE7clR99MptDUBVkX0XOGplajV5VZDdj93AoFL7A&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=3HlDFxDKqs-OTuofeunDdw&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVBCUEAAAA&oh=00_AQWJiUp6vaRiayRDZuxFbhamRBjiOTEACqIl7lPxo1Da2Q&oe=6B1E802D",
+      "publishedAt": "2026-12-08T12:00:00.000Z",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 4,
+        "views": 0
+      },
+      "relevance": 94,
+      "title_ko": "클로드 코드 6칸 구조 프롬프트 실험…충족률 13/13",
+      "summary_ko": "동일 Opus 모델로 Three.js 등대 씬을 구현한 대조 실험에서 한 줄 요청은 13개 요구 중 6개만 맞춘 반면, 목표·색·움직임·기준·금지·검토 6칸 명세는 7분 22초 만에 13개 전 항목을 완벽히 구현했다. 특히 금지·검토 항목을 고정하면 AI가 임의로 붙이는 잡다한 UI 이탈을 막을 수 있다.",
+      "tags": [
+        "클로드코드",
+        "프롬프트양식",
+        "바이브코딩",
+        "ThreeJS"
+      ],
+      "score": 65
+    },
+    {
+      "id": "x:2130358570642444510",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2130358570642444510",
+      "thumbnail": "",
+      "publishedAt": "2026-12-08T17:47:18.046000+00:00",
+      "metrics": {
+        "likes": 18,
+        "reposts": 3,
+        "replies": 11,
+        "views": 3900
+      },
+      "relevance": 85,
+      "title_ko": "3Blue1Brown 스타일 학습한 AI 기술 해설 영상 실험",
+      "summary_ko": "수작업 제작에 긴 시간이 드는 3Blue1Brown 스타일 기술 애니메이션 클립을 AI 모델에 학습시켜 원하는 AI 개념 해설 영상을 자동 생성한 실험 결과가 공유됐다. 개인 맞춤형 시각 학습 콘텐츠 제작 자동화 가능성을 보여준다.",
+      "tags": [
+        "시각화",
+        "애니메이션",
+        "AI학습",
+        "콘텐츠자동화"
+      ],
+      "score": 65
+    },
+    {
+      "id": "instagram:DgtI99BlSMM",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/reel/DgtI99BlSMM/",
+      "thumbnail": "",
+      "publishedAt": "2026-12-08T12:00:00.000Z",
+      "metrics": {
+        "likes": 15,
+        "reposts": 0,
+        "replies": 4,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "드리미나 Ask Agent+모션캡처로 바이럴 영상 리믹스",
+      "summary_ko": "드리미나 캔버스에 해외 바이럴 클립을 올리고 Ask Agent의 영상 분석 기능으로 장면 구성을 뽑은 뒤 배경만 서울 골목으로 교체하는 워크플로우를 시연했다. 핵심 동작 구간을 Motion Capture로 추출해 주인공 사진과 결합하면 동작을 유지한 채 인물과 배경을 자연스럽게 바꿀 수 있다.",
+      "tags": [
+        "드리미나",
+        "Seedance",
+        "모션캡처",
+        "영상편집"
+      ],
+      "score": 62
+    },
+    {
+      "id": "instagram:DgsYqPcB1Bn",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/reel/DgsYqPcB1Bn/",
+      "thumbnail": "",
+      "publishedAt": "2026-12-08T12:00:00.000Z",
+      "metrics": {
+        "likes": 18,
+        "reposts": 0,
+        "replies": 9,
+        "views": 0
+      },
+      "relevance": 82,
+      "title_ko": "드리미나 숏드라마 템플릿으로 제품 숏폼 광고 제작",
+      "summary_ko": "Seedance 공식 도구인 Dreamina 마케팅 스튜디오의 Short Drama Ad 템플릿에 제품 사진 한 장과 한 줄 설명만 넣어 반전 숏폼 광고를 제작하는 방법을 소개했다. 같은 드라마 전개 구조에 상품 사진만 교체해 다품종 커머스 광고 소재를 빠르게 양산할 수 있다.",
+      "tags": [
+        "드리미나",
+        "숏폼광고",
+        "이커머스AI",
+        "영상마케팅"
+      ],
+      "score": 62
+    },
+    {
+      "id": "x:2130324048467132592",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2130324048467132592",
+      "thumbnail": "https://pbs.twimg.com/media/HZBubs_bQAAyZEO?format=jpg&name=large",
+      "publishedAt": "2026-12-08T15:30:07.318000+00:00",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 3,
+        "views": 461
+      },
+      "relevance": 88,
+      "title_ko": "클로드 $20 요금제서 QuickBooks 월말 장부 자동 정리",
+      "summary_ko": "미국 내 모든 Claude 요금제에 QuickBooks 연동이 공식 추가되어 월말 거래 분류, 계정 대사, 청구서 처리를 대화창 안에서 바로 수행할 수 있다. 사용자 최종 승인 전까지는 장부에 저장되지 않는 안전장치를 갖췄다.",
+      "tags": [
+        "클로드",
+        "QuickBooks",
+        "업무자동화",
+        "회계"
+      ],
+      "score": 61
+    },
+    {
+      "id": "instagram:DgtIqKNo7np",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DgtIqKNo7np/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/952267100_18122908130056710_1067192145082792683_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA0NzcxMjcxMTcxNTU3MDY1Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fQX5WIn0%3D&_nc_ohc=dpRsMlYvM-0Q7kNvwGIrk5j&_nc_oc=AdqAiTuJ54UuY4bAGp8O6UrU9EqCqRCiluAq9Ps2zp4NWcZdSmwcv-6d6tnCzPRwUBw&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=F3inHOuHZOE5plyUZEGttA&_nc_ss=7a7a8&_nc_ct=FQQ1Ciw8FQgVBCUEAAAA&oh=00_AQWtOth7NeVIIKTPS68e_7VDThjR69BfvsFIskYBMjdQfA&oe=6B1E82F0",
+      "publishedAt": "2026-12-08T23:00:04.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 93,
+      "title_ko": "알리바바 45초 원샷 영상 AI '해피완'·Codex 캡처 요약",
+      "summary_ko": "알리바바가 최대 70개 레퍼런스를 반영해 45초 영상을 끊김 없이 생성하는 '해피완(HappyWan)'을 공개했다. 구글 랩스 포멜리의 홍보 영상 제작 기능과 말로 지시해 앱 시연 영상을 자동 녹화·편집하는 OpenAI Codex 'Capture' 플러그인 소식도 함께 정리했다.",
+      "tags": [
+        "해피완",
+        "영상AI",
+        "Codex",
+        "구글포멜리"
+      ],
+      "score": 61
+    },
+    {
+      "id": "x:2130345511177908274",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2130345511177908274",
+      "thumbnail": "https://pbs.twimg.com/media/HZCB7yWWwAA6wBe?format=png&name=large",
+      "publishedAt": "2026-12-08T16:55:24.427000+00:00",
+      "metrics": {
+        "likes": 5,
+        "reposts": 0,
+        "replies": 2,
+        "views": 477
+      },
+      "relevance": 87,
+      "title_ko": "메타 Muse Ember 1.1 출시…API 1주일 무료 제공",
+      "summary_ko": "메타의 고효율 신형 모델 Muse Ember 1.1이 파레토 프론티어급 가성비를 내세워 공개됐다. Meta Model API를 통해 출시 후 1주일간 무료 체험을 제공해 개발자들이 즉시 성능을 검증할 수 있다.",
+      "tags": [
+        "메타",
+        "MuseEmber",
+        "무료API",
+        "소형모델"
+      ],
+      "score": 60
+    },
+    {
+      "id": "threads:DgtPgrCDRRz",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgtPgrCDRRz",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/940007944_1484556983890349_3737155453493373906_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Nzk1OTg1NjAwMjE3NjExNQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSH5WIn0%3D&_nc_ohc=Cdhze7xTmisQ7kNvwFhR9ij&_nc_oc=AdpNlH6fhjASRZRAKOr-msEKuBmHsxOUz8J7b0VCesaFnuLhiAz5ujVy8VDPtVu16GM&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=lLhZpMNXjPQYRj5HIX-M-Q&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQV_rrijeyUqHkjFZQsu72yV43dn7itUFhcJyPQyhUQ2Nw&oe=6B1E6C8C",
+      "publishedAt": "2026-12-09T00:00:40.000Z",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "Opus 5.6 추정 모델, 원샷 코드로 Blender 3D 제작",
+      "summary_ko": "차세대 Claude Opus 5.6으로 추정되는 모델이 외부 3D 에셋이나 이미지·영상 생성 도구 없이 오직 단일 프롬프트 코딩만으로 Blender 3D 애니메이션을 구현한 데모가 화제다. 차세대 프론티어 모델의 공간 기하 및 코드 생성 수준이 한 단계 도약했음을 시사한다.",
+      "tags": [
+        "클로드Opus",
+        "Blender",
+        "3D코딩",
+        "차세대모델"
+      ],
+      "score": 57
+    },
+    {
+      "id": "x:2130346997345644705",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2130346997345644705",
+      "thumbnail": "https://pbs.twimg.com/media/HZCDTXNbIAAj98D?format=jpg&name=large",
+      "publishedAt": "2026-12-08T17:01:18.757000+00:00",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 1,
+        "views": 397
+      },
+      "relevance": 86,
+      "title_ko": "뻔한 AI 조언 깨는 '5가지 역질문 먼저' 프롬프트 팁",
+      "summary_ko": "기억 기반 일반 조언 요청이 뻔한 칭찬과 10가지 팁만 늘어놓는 문제를 해결하려면 조언 전에 아직 모르는 핵심 정보 5가지를 먼저 질문하게 지시하는 편이 효과적이다. 부족한 맥락을 모델이 능동 수집한 뒤 맞춤 전략을 제안하게 유도하는 실전 기법이다.",
+      "tags": [
+        "프롬프트팁",
+        "챗GPT",
+        "역질문",
+        "생산성"
+      ],
+      "score": 57
+    },
+    {
+      "id": "threads:DgtPhXCkZ3S",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgtPhXCkZ3S",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/948484305_990714330442247_1012024275417363569_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA0Nzk1OTkwMzI1NTUwMjI5MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSH5WIn0%3D&_nc_ohc=HvN1aI1cLH8Q7kNvwGkMg9o&_nc_oc=AdoFqijtEB8LqCzCYF7Rxb--MUhi--FOEZ48N3zUi2Br9nBfcK5Kdx1qgkUApjBAFH8&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=lLhZpMNXjPQYRj5HIX-M-Q&_nc_ss=7a389&_nc_ct=FQQ1Ciw8FQgVCiUEAAAA&oh=00_AQWkNgLWXMspVYcNAUK8900m97bHNPqB_D3Mc3iDv82yxg&oe=6B1E5D34",
+      "publishedAt": "2026-12-09T00:00:45.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 80,
+      "title_ko": "일론 머스크 \"특이점·재귀적 자기개선 이미 가속 중\"",
+      "summary_ko": "일론 머스크가 AI의 재귀적 자기개선은 이미 시작됐으며 주기만 극단적으로 빨라지고 있다고 진단했다. 10~15년 뒤 수십억 대 로봇과 전 인류 지능을 압도하는 초지능이 도래해 파괴적 과도기를 거쳐 풍요로운 시대가 열릴 것이라 전망했다.",
+      "tags": [
+        "일론머스크",
+        "특이점",
+        "초지능",
+        "AI트렌드"
+      ],
+      "score": 52
+    }
+  ]
+}
