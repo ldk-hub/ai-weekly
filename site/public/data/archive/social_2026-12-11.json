@@ -1,0 +1,487 @@
+{
+  "date": "2026-12-11",
+  "generatedAt": "2026-12-10T23:52:31.815Z",
+  "count": 20,
+  "items": [
+    {
+      "id": "x:2131129311134650805",
+      "platform": "x",
+      "author": "@openai",
+      "url": "https://x.com/openai/status/2131129311134650805",
+      "thumbnail": "",
+      "publishedAt": "2026-12-10T20:49:56.899000+00:00",
+      "metrics": {
+        "likes": 4305,
+        "reposts": 557,
+        "replies": 422,
+        "views": 276560
+      },
+      "relevance": 92,
+      "title_ko": "GPT-6.2 Astra, Cryo-EM 단백질 3D 지도 분석 수 시간 만에 완료",
+      "summary_ko": "오픈AI의 GPT-6.2 Astra가 자체 분석 소프트웨어를 직접 작성해 극저온 전자현미경(cryo-EM) 원본 이미지를 3D 단백질 지도로 변환했다. 통상 수 주 걸리던 신약 결합 부위 분자 분석을 몇 시간으로 단축한 과학 자동화 사례다.",
+      "tags": [
+        "GPT-6.2",
+        "Astra",
+        "바이오AI",
+        "신약개발"
+      ],
+      "score": 86
+    },
+    {
+      "id": "x:2131092474659541373",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2131092474659541373",
+      "thumbnail": "https://pbs.twimg.com/media/HZMo7vBWAAA49U7?format=jpg&name=medium",
+      "publishedAt": "2026-12-10T18:23:34.399000+00:00",
+      "metrics": {
+        "likes": 2502,
+        "reposts": 165,
+        "replies": 155,
+        "views": 194204
+      },
+      "relevance": 95,
+      "title_ko": "선제적 업무 에이전트 Claude Duet 정식 전환 및 Claude Code 연동",
+      "summary_ko": "이메일과 캘린더를 확인해 지시 전에도 업무를 챙기는 Claude Duet이 연구 프리뷰를 마치고 Claude Code 연동을 지원한다. 클라우드나 원격 제어를 통해 버그 리포트를 넘기고 리팩터링 진행 상황을 대화로 점검할 수 있다.",
+      "tags": [
+        "ClaudeDuet",
+        "ClaudeCode",
+        "업무에이전트",
+        "원격제어"
+      ],
+      "score": 85
+    },
+    {
+      "id": "instagram:DgxDW_qo3wW",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/DgxDW_qo3wW/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/952243530_18137867180483014_5525696245278642093_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=taCc79-KMKAQ7kNvwHjiDSK&_nc_oc=AdrlGPQHqW05L69ABitCI41Aln4L4aotDUabMXEUMZghAkkB7iPZ5o2XoK6xu5qEIqY&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=uPsHz2Sz90o1kQt4kXRx-A&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVDgAAAA&oh=00_AQV-R1rJLaQrUP5hYjjH_47kfhG28HVQLWvCYqlVvEzlfw&oe=6B2102D0",
+      "publishedAt": "2026-12-10T11:31:31.000Z",
+      "metrics": {
+        "likes": 685,
+        "reposts": 0,
+        "replies": 1239,
+        "views": 0
+      },
+      "relevance": 93,
+      "title_ko": "메타 뮤즈 기본 54종과 안 겹치는 GitHub 무료 커스텀 스킬 8선",
+      "summary_ko": "메타 뮤즈에 기본 내장된 54개 스킬과 중복되지 않는 오픈소스 커스텀 스킬 8종 활용법을 정리했다. 모호한 요청에 먼저 질문하는 brainstorming과 AI 문체를 자연스럽게 고치는 humanizer 파일을 올려 저장하면 즉시 재사용할 수 있다.",
+      "tags": [
+        "메타뮤즈",
+        "에이전트스킬",
+        "프롬프트",
+        "생산성"
+      ],
+      "score": 84
+    },
+    {
+      "id": "x:2130819221160431840",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2130819221160431840",
+      "thumbnail": "https://pbs.twimg.com/media/HZIEqgLXgAEXpEi?format=jpg&name=large",
+      "publishedAt": "2026-12-10T00:17:45.688000+00:00",
+      "metrics": {
+        "likes": 1224,
+        "reposts": 119,
+        "replies": 128,
+        "views": 134799
+      },
+      "relevance": 93,
+      "title_ko": "Claude Managed Agents 자동 승인 모드, 커스텀 도구까지 확장",
+      "summary_ko": "내장 도구와 MCP 호출을 사전 검토해 수동 승인을 줄여 주던 Claude Managed Agents의 Auto mode가 사용자 정의 커스텀 도구까지 지원한다. 앱은 evaluated_permission 결과를 받아 도구 실행 여부를 안전하게 제어할 수 있다.",
+      "tags": [
+        "Claude",
+        "에이전트",
+        "MCP",
+        "권한관리"
+      ],
+      "score": 82
+    },
+    {
+      "id": "x:2131077830750732795",
+      "platform": "x",
+      "author": "@anthropicai",
+      "url": "https://x.com/anthropicai/status/2131077830750732795",
+      "thumbnail": "",
+      "publishedAt": "2026-12-10T17:25:23.019000+00:00",
+      "metrics": {
+        "likes": 2839,
+        "reposts": 459,
+        "replies": 346,
+        "views": 336424
+      },
+      "relevance": 85,
+      "title_ko": "앤트로픽, 180개국 50만 명 AI 설문 및 대화록 18.7만 건 공개",
+      "summary_ko": "앤트로픽이 전 세계 180개국 약 50만 명이 참여한 AI 생활 변화·요구사항 조사 결과와 동의를 받은 187,098건의 대화 기록을 공개했다. 글로벌 사용자의 AI 기대치와 우려를 실증 데이터로 확인할 수 있는 대규모 자료다.",
+      "tags": [
+        "앤트로픽",
+        "AI설문",
+        "데이터공개",
+        "AI트렌드"
+      ],
+      "score": 81
+    },
+    {
+      "id": "instagram:Dgw2K_LGgpS",
+      "platform": "instagram",
+      "author": "@ai_freaks.kr",
+      "url": "https://www.instagram.com/ai_freaks.kr/p/Dgw2K_LGgpS/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/952267107_17918223750576368_8122999450804757922_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=yXBPbSHhAq0Q7kNvwF8ySgm&_nc_oc=AdoDGj8YeQZaTfdksc7fzT0EUjMq2HSh14ZtFtcINSqCgqBv18-154qDPgO_kyemquo&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=YLSdoXOk79bir6VL__IWcg&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVCgAAAA&oh=00_AQXpla3T00QqGdXCjEc2iTRsWtLqhzfmMuWXJNDLl0M21A&oe=6B20F800",
+      "publishedAt": "2026-12-10T09:36:15.000Z",
+      "metrics": {
+        "likes": 1767,
+        "reposts": 0,
+        "replies": 26,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "비개발자가 4시간 만에 해커톤 1위…멀티 AI 창업 시뮬레이터 사례",
+      "summary_ko": "사업개발 매니저가 구글 딥마인드 해커톤에서 4시간 만에 기획·개발·디자인을 끝낸 창업 리허설 AI의 제작 비결을 소개했다. 재무·시뮬레이션·UI와 위기 유발·방어 AI로 역할을 쪼개 1만 개 시나리오를 돌리고 주기적 피드백만 준 워크플로우가 핵심이다.",
+      "tags": [
+        "멀티AI",
+        "해커톤",
+        "비개발자",
+        "AI워크플로우"
+      ],
+      "score": 81
+    },
+    {
+      "id": "x:2131114528100237504",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2131114528100237504",
+      "thumbnail": "https://pbs.twimg.com/media/HZM8b2TXsAAeWY4?format=jpg&name=large",
+      "publishedAt": "2026-12-10T19:51:12.349000+00:00",
+      "metrics": {
+        "likes": 532,
+        "reposts": 29,
+        "replies": 52,
+        "views": 77614
+      },
+      "relevance": 92,
+      "title_ko": "Claude Approvals 베타, 정책 파일과 observe 모드로 PR 자동 승인",
+      "summary_ko": "팀·엔터프라이즈 베타로 제공되는 Claude Approvals는 정책 파일에 클로드가 승인할 PR 범위와 최종 서명자를 정의해 운영한다. 강제 적용 전 observe 모드로 실제 PR 판단 결과를 시뮬레이션해 팀 규칙을 검증할 수 있다.",
+      "tags": [
+        "ClaudeApprovals",
+        "PR리뷰",
+        "자동화",
+        "개발워크플로우"
+      ],
+      "score": 78
+    },
+    {
+      "id": "x:2131034960857538716",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2131034960857538716",
+      "thumbnail": "https://pbs.twimg.com/media/HZL1AKIaIAE90rs?format=jpg&name=large",
+      "publishedAt": "2026-12-10T14:35:02.040000+00:00",
+      "metrics": {
+        "likes": 148,
+        "reposts": 24,
+        "replies": 48,
+        "views": 9721
+      },
+      "relevance": 90,
+      "title_ko": "메타 초지능 연구소, 자동 연구(Autoresearch) 멱법칙 논문 공개",
+      "summary_ko": "메타 슈퍼인텔리전스 랩스가 다중 에이전트 기반 자동 연구에서 연산 효율과 가속도가 에이전트 수의 멱법칙을 따른다는 연구를 발표했다. 지속 학습은 일정 시간·연산 규모까지만 개선되는 임계 특성도 함께 분석했다.",
+      "tags": [
+        "메타",
+        "자동연구",
+        "멀티에이전트",
+        "스케일링"
+      ],
+      "score": 74
+    },
+    {
+      "id": "instagram:DgwqEfOEYqe",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/DgwqEfOEYqe/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/948958207_18137847782483014_8663101432497043269_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=0Ly3c-tXiKgQ7kNvwHx8ugu&_nc_oc=AdpoHkd3V7VFm9Nv0eZOLnU43eWtUP068AfOH8h_UUFk6oSwkTfWXlKt5yhcUr7z67Y&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=sYIJhwn-NjS2-mTBkpXt9g&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVCgAAAA&oh=00_AQVSfkVMV2eUXbyzVnIH_HkeKH9iOl8h1C3w0HAU3znJcg&oe=6B2119EA",
+      "publishedAt": "2026-12-10T07:50:31.000Z",
+      "metrics": {
+        "likes": 191,
+        "reposts": 0,
+        "replies": 91,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "AI 브라우저 에고 라이트 vs 어사이드 실측: 3초 대 13초 분업 활용법",
+      "summary_ko": "외부 코딩 에이전트가 제어하는 무료 브라우저 에고 라이트와 자체 AI가 내장된 어사이드를 동일 작업으로 비교했다. 스레드 3건 수집은 에고 라이트가 3초로 훨씬 빨랐고 어사이드는 매일 정시 예약 실행에 강점이 있어 용도별 병행이 유리하다.",
+      "tags": [
+        "AI브라우저",
+        "에고라이트",
+        "어사이드",
+        "웹자동화"
+      ],
+      "score": 74
+    },
+    {
+      "id": "instagram:DgwBdUJEfT3",
+      "platform": "instagram",
+      "author": "@sebia.ai",
+      "url": "https://www.instagram.com/sebia.ai/p/DgwBdUJEfT3/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/952072573_17897394618620457_6213009026028545690_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=dFf8uTjxATQQ7kNvwFRmhNw&_nc_oc=AdoTX1DrAidbiXbRKT8anASDErg-dpv666Tc__9WjHRmdaahcLj-y_FCTQmqIti4wRw&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=ZaIVcgFrsvS22rSflALj2Q&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQV5Ntua-VNtMV0G0iWBK46Jfn2Mh0zTj6THgBwJ08K2RA&oe=6B21004B",
+      "publishedAt": "2026-12-10T01:55:38.000Z",
+      "metrics": {
+        "likes": 50,
+        "reposts": 0,
+        "replies": 94,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "나노바나나 3 영·한 프롬프트 43회 교차 테스트와 한국어 지시 팁",
+      "summary_ko": "나노바나나 3 이미지 편집 프롬프트 9종을 영어 원문과 한국어로 총 43회 비교 실험한 실전 노하우다. 대부분 결과가 유사하지만 한국어 색상 변경 시 대상 테두리만 칠해지는 현상을 막으려면 전체 범위를 명시해야 정확히 반영된다.",
+      "tags": [
+        "나노바나나3",
+        "프롬프트팁",
+        "이미지편집",
+        "AI이미지"
+      ],
+      "score": 73
+    },
+    {
+      "id": "instagram:DgyRexXk32f",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/DgyRexXk32f/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958291603_18137927480483014_3924772251601393237_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=1&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=aYw0suiH2u0Q7kNvwFccLcd&_nc_oc=AdohwjRE2zakvkQ4TbDsBcDKkUzIuDlJLz8tQycMfs2lwkyt_zB4MtXywi2fOHqaMN0&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=57yqv_pWJA3LhkoDDDxtoA&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVCgAAAA&oh=00_AQUaHLj_GGccLnN7euLloDXpyXb1f82S9JEmIvKgQc0Wvg&oe=6B210411",
+      "publishedAt": "2026-12-10T22:54:08.000Z",
+      "metrics": {
+        "likes": 247,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "피클 차단·dots 제휴·아멕스 보상…에이전트 핵심 경쟁은 AI 신분증",
+      "summary_ko": "무단 통화 논란 속에 코레일·무신사·네이버·쿠팡이 피클 접근을 막는 한편 무신사는 오픈AI dots와 제휴하고 코레일은 정부 모두의 AI에 예매를 열었다. 등록된 AI 오결제만 보상하는 아멕스 정책과 맞물려 공식 에이전트 신원 인증 확보가 관건이 됐다.",
+      "tags": [
+        "AI비서",
+        "AI신분증",
+        "dots",
+        "에이전트생태계"
+      ],
+      "score": 72
+    },
+    {
+      "id": "instagram:DgwQf6YGhhr",
+      "platform": "instagram",
+      "author": "@ai_freaks.kr",
+      "url": "https://www.instagram.com/ai_freaks.kr/p/DgwQf6YGhhr/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/953932519_17918194902576368_7295719925422346685_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=qyhbxHmkwRgQ7kNvwGuKSKv&_nc_oc=AdrdgFF-AQQ6pkaxwTI1xTn1K9LGGatkb3_u7eDbIF2kLQBdqppmZZCq-3xy1q3sPDs&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=FjRX36w7wF8716B1vDmlFw&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVCgAAAA&oh=00_AQWOYuVMlwjPD25HqF3GzreaVv6htjJ-k2UFOBug4wUyGA&oe=6B2120C0",
+      "publishedAt": "2026-12-10T04:07:05.000Z",
+      "metrics": {
+        "likes": 244,
+        "reposts": 0,
+        "replies": 30,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "메타 AI 에이전트 뮤즈(Muse) 한국 출시…인스타·국내 9개사 연동",
+      "summary_ko": "메타의 개인 AI 에이전트 뮤즈가 12월 10일 한국에 정식 상륙해 앱을 닫아도 클라우드에서 웹 예약과 쇼핑 업무를 이어서 처리한다. 인스타그램 계정과 자동 연동돼 저장 맛집 코스 기획·DM 초안을 돕고 무신사·올리브영 등 국내 9곳과 제휴했다.",
+      "tags": [
+        "메타뮤즈",
+        "AI에이전트",
+        "한국출시",
+        "인스타그램"
+      ],
+      "score": 72
+    },
+    {
+      "id": "x:2131008538633765141",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2131008538633765141",
+      "thumbnail": "",
+      "publishedAt": "2026-12-10T12:50:02.491000+00:00",
+      "metrics": {
+        "likes": 118,
+        "reposts": 18,
+        "replies": 37,
+        "views": 13573
+      },
+      "relevance": 87,
+      "title_ko": "텐센트, 월드 모델 공간 기억용 4,110개 영상 데이터셋 WorldRender",
+      "summary_ko": "텐센트 연구진이 카메라가 공간을 벗어났다가 되돌아와도 장면을 일관되게 기억하도록 월드 모델을 학습시키는 언리얼 엔진 영상 4,110개 데이터셋을 공개했다. 시점 복귀 시 배경이 달라지는 기존 생성형 영상의 한계를 공략한다.",
+      "tags": [
+        "텐센트",
+        "WorldRender",
+        "월드모델",
+        "데이터셋"
+      ],
+      "score": 71
+    },
+    {
+      "id": "threads:DgyLX8EAVjI",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgyLX8EAVjI",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/946823671_1146548758380053_8664489042924192975_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA0OTM0OTAzODUxMDc5MDg1Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSCJ9&_nc_ohc=44RJz2LKj7cQ7kNvwH9KV1b&_nc_oc=Adq3fTvCd3eBuHoJ4SKdGtNhSyBtdESd0l2Jsp-lRkSgr143P4qLaHE_vfwYxMJF_3U&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=v6qBtKDaIW8Fy9Di4tfekA&_nc_ss=7b389&_nc_ct=FQQlABUKLDwVCBUKJQQAAAA&oh=00_AQVeMzHYKdyhIr9S5cqKaBDz5ieY07U8zfyVVAZcBb46Xg&oe=6B210B5B",
+      "publishedAt": "2026-12-10T22:00:43.000Z",
+      "metrics": {
+        "likes": 80,
+        "reposts": 22,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "이미지 한 장을 3D 공간으로 바꾸는 오픈소스 PlayBanana3",
+      "summary_ko": "fal 개발자 Shikhar가 나노 바나나 3의 깊이·법선 맵과 객체 분할을 활용해 사진 한 장을 브라우저 내 인터랙티브 3D 장면으로 변환하는 도구를 공개했다. 카메라 회전, 실시간 조명 색상 변경, 페인트볼 투척까지 웹에서 체험할 수 있다.",
+      "tags": [
+        "PlayBanana3",
+        "나노바나나3",
+        "3D생성",
+        "오픈소스"
+      ],
+      "score": 71
+    },
+    {
+      "id": "instagram:DgwJArHI8sf",
+      "platform": "instagram",
+      "author": "@vibe.trender",
+      "url": "https://www.instagram.com/vibe.trender/reel/DgwJArHI8sf/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/948791061_18107422910414285_1330778820520072055_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=oO0U10YqCowQ7kNvwHsjRV8&_nc_oc=Ador3ukWvZb6ee4IuKqeUwf5hXAtbUVo_tf-2SULXXBmm4tqdYRjYVMqS45OJwxEvlk&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=mOuDB56SCy26km-FmfhluQ&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQU-0CL-9Qf1R2axb35A8zda-6krNbNbKK9t89mn1-MQKg&oe=6B210B6F",
+      "publishedAt": "2026-12-10T03:02:15.000Z",
+      "metrics": {
+        "likes": 8,
+        "reposts": 0,
+        "replies": 26,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "AI 티 안 나는 웹 디자인용 클로드 코드 5종 스킬·MCP 세팅 조합",
+      "summary_ko": "클로드 코드로 완성도 높은 웹사이트를 만들기 위한 규칙·레퍼런스·검증 3단계 5종 세팅을 소개했다. Emil·Impeccable·Taste 스킬로 모션·여백·색상을 잡고 Figma MCP와 Playwright MCP로 실제 화면 스크린샷까지 자동 점검한다.",
+      "tags": [
+        "클로드코드",
+        "웹디자인",
+        "MCP",
+        "프론트엔드"
+      ],
+      "score": 70
+    },
+    {
+      "id": "threads:DgyEe6WkyMM",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgyEe6WkyMM",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/951422175_1005836312601069_1300891873802614505_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA0OTMxODczMTM4NTYxMTAyMA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSCJ9&_nc_ohc=tbPJ2ZC_t40Q7kNvwG1-PxJ&_nc_oc=AdohZzhLb3oAo0M5GcxVVzHFmjKWIvKxBhu2nSL6B5t0pA95v4b1gqCmEL8T0TW0ink&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=v6qBtKDaIW8Fy9Di4tfekA&_nc_ss=7b389&_nc_ct=FQQlABUKLDwVCBUKJQQAAAA&oh=00_AQXEhUEcP1jl5VEzYo9hqYWS0ihdHL8Mb0LJuNv1Jke4cA&oe=6B211D32",
+      "publishedAt": "2026-12-10T21:00:30.000Z",
+      "metrics": {
+        "likes": 32,
+        "reposts": 7,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "구글 딥마인드, 실시간 AI 합주 모델 Magenta RealTime 3 오픈소스화",
+      "summary_ko": "구글 딥마인드가 연주자의 화음과 리듬을 분석해 320ms 뒤 반주를 예측하며 실시간 합주하는 MRT3를 Apache 2.0 라이선스로 공개했다. 스타일과 베이스·드럼 등 담당 악기를 지정할 수 있고 코드와 가중치가 모두 열려 있다.",
+      "tags": [
+        "딥마인드",
+        "Magenta",
+        "음악AI",
+        "오픈소스"
+      ],
+      "score": 68
+    },
+    {
+      "id": "x:2131086051892428856",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2131086051892428856",
+      "thumbnail": "",
+      "publishedAt": "2026-12-10T17:58:03.092000+00:00",
+      "metrics": {
+        "likes": 17,
+        "reposts": 0,
+        "replies": 11,
+        "views": 3181
+      },
+      "relevance": 91,
+      "title_ko": "Mintlify 문서 트래픽 80%가 AI 에이전트…문서 PR 자동화 Autopilot",
+      "summary_ko": "Mintlify 기술 문서 트래픽 중 AI 에이전트 비중이 1년 만에 12%에서 80% 이상으로 급증하며 오래된 문서 한 페이지가 에이전트 워크플로우를 망가뜨리는 문제가 커졌다. 코드 배포 시 문서 수정 PR을 자동 초안 작성하는 Autopilot으로 최신성을 유지한다.",
+      "tags": [
+        "Mintlify",
+        "에이전트문서",
+        "Autopilot",
+        "개발문서"
+      ],
+      "score": 67
+    },
+    {
+      "id": "threads:DgySQ88gF65",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DgySQ88gF65",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/952243193_1783732846023885_2626727881213876013_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA0OTM3OTM0NDc0Nzg4MDEyMQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSCJ9&_nc_ohc=iSQFoBvBHDIQ7kNvwFsLXeZ&_nc_oc=AdobExGZfCX4n8aBzYUcakXZH6qU9u0TXYw0PHwoGmE0Ja6NXO7uvtkAIKY54ZZfTFU&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=v6qBtKDaIW8Fy9Di4tfekA&_nc_ss=7b389&_nc_ct=FQQlABUKLDwVCBUKJQQAAAA&oh=00_AQXhZxPYnAyAl6n61yJquubQk7BjXr0FFq235wLoa2mqCQ&oe=6B211442",
+      "publishedAt": "2026-12-10T23:00:56.000Z",
+      "metrics": {
+        "likes": 50,
+        "reposts": 10,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "손그림 스케치를 웹 3D 지형으로 변환하는 TerraBanana",
+      "summary_ko": "fal 개발자 Shikhar가 손 스케치를 나노 바나나 3의 깊이·표면 방향 정보로 해석해 입체 3D 지형으로 생성하는 웹 도구를 GitHub에 공개했다. 경사도와 고도, 침식 상태에 따라 자연스러운 텍스처가 자동 입혀져 게임 지형 초안에 유용하다.",
+      "tags": [
+        "TerraBanana",
+        "나노바나나3",
+        "3D지형",
+        "웹도구"
+      ],
+      "score": 67
+    },
+    {
+      "id": "instagram:DgwEtmDsj5P",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/reel/DgwEtmDsj5P/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/952327962_17994811485063763_2258641137999366967_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=qYHvs4ubVJgQ7kNvwEoX_bl&_nc_oc=AdozhKeugLET5MZaj_0IJ_L3adPPB3ZRSGwFVZyOA-E0GsNe3nW6cnXTOkcjtwwlpvk&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=n_6JB_lcn61xL4MuK3DpmA&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQW6rb-c929Q9Ssw_tUXDzNmQnj6Ia5X4gMsDUUWIlBi3Q&oe=6B20F916",
+      "publishedAt": "2026-12-10T02:24:41.000Z",
+      "metrics": {
+        "likes": 7,
+        "reposts": 0,
+        "replies": 9,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "클로드 코드 GEO·SEO 스킬 실전 적용: AI 검색 점수 20→55점 개선",
+      "summary_ko": "자바스크립트 전용 렌더링으로 AI 검색 봇에 빈 페이지로 보이던 동네 카페 사이트에 클로드 코드 무료 GEO SEO 스킬을 적용한 후기다. 프리렌더링과 llms.txt·정보 표를 추가했을 뿐 아니라 스킬 미사용 시의 과대 자가평가(83점) 대신 냉정한 결함 진단(55점)을 얻었다.",
+      "tags": [
+        "클로드코드",
+        "GEO",
+        "llms.txt",
+        "클로드스킬"
+      ],
+      "score": 66
+    },
+    {
+      "id": "x:2131118302604771754",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2131118302604771754",
+      "thumbnail": "https://pbs.twimg.com/media/HZMb-IDbIAENgP0?format=jpg&name=medium",
+      "publishedAt": "2026-12-10T20:06:12.261000+00:00",
+      "metrics": {
+        "likes": 9,
+        "reposts": 1,
+        "replies": 11,
+        "views": 3026
+      },
+      "relevance": 86,
+      "title_ko": "Gemini Transcribe Live 1, 31개 스트리밍 음성 모델 중 개체 인식 1위",
+      "summary_ko": "구글의 신규 실시간 음성 모델 Gemini Transcribe Live 1이 7개 영어 억양을 포함한 독립 개체 벤치마크에서 정확도 72.7%로 31개 모델 중 1위에 올랐다. 이름·이메일·주소 오인식이 음성 에이전트 실패의 핵심 원인임을 짚었다.",
+      "tags": [
+        "Gemini",
+        "음성인식",
+        "벤치마크",
+        "음성에이전트"
+      ],
+      "score": 64
+    }
+  ]
+}
