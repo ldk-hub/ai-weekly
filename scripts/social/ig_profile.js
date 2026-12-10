@@ -110,8 +110,20 @@ try {
     if ((await page.url()).includes("/accounts/login")) break;
 
     const collectLinks = () => page.evaluate((max) => {
+      const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+      const codeToId = (href) => {
+        const m = String(href || "").match(/\\/(?:p|reel)\\/([A-Za-z0-9_-]+)/);
+        if (!m) return 0n;
+        let n = 0n;
+        for (const ch of m[1]) {
+          const idx = ALPHABET.indexOf(ch);
+          if (idx < 0) return 0n;
+          n = n * 64n + BigInt(idx);
+        }
+        return n;
+      };
       const seen = new Set();
-      const out = [];
+      const all = [];
       for (const a of document.querySelectorAll('a[href*="/p/"], a[href*="/reel/"]')) {
         const href = a.getAttribute("href") || "";
         const m = href.match(/(\\/(?:p|reel)\\/[^/?#]+\\/?)/);
@@ -120,14 +132,15 @@ try {
         if (/고정|pinned/i.test(badge)) continue;
         seen.add(m[1]);
         const img = a.querySelector("img");
-        out.push({
+        all.push({
           href: m[1],
+          mediaId: codeToId(m[1]),
           thumbnail: img?.src && img.src.startsWith("https://") ? img.src : "",
           previewAlt: img?.alt || "",
         });
-        if (out.length >= max) break;
       }
-      return out;
+      all.sort((a, b) => (b.mediaId > a.mediaId ? 1 : b.mediaId < a.mediaId ? -1 : 0));
+      return all.slice(0, max).map(({ mediaId, ...rest }) => rest);
     }, LIMIT);
 
     const links = await collectLinks();

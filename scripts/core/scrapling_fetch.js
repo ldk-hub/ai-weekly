@@ -13,6 +13,8 @@ const execFileAsync = promisify(execFile);
 
 const ROOT = path.join(__dirname, "..", "..");
 const CRAWLER_SCRIPT = path.join(__dirname, "scrapling_crawler.py");
+const CACHE_DIR = path.join(ROOT, ".tmp");
+const SOCIAL_CACHE_TTL_MS = Number(process.env.SCRAPLING_SOCIAL_CACHE_TTL_MS || 30 * 60 * 1000);
 const UV_BIN = process.env.UV_BIN || (fs.existsSync("/Users/nhn/.local/bin/uv") ? "/Users/nhn/.local/bin/uv" : "uv");
 const PYTHON_CMD = process.platform === "win32" ? "python" : "python3";
 
@@ -118,6 +120,42 @@ function parseSocialStdout(stdout = "") {
   return [];
 }
 
+function socialCachePath(platform) {
+  return path.join(CACHE_DIR, `scrapling_social_cache_${platform}.json`);
+}
+
+function readFreshSocialCache(platform, users = []) {
+  if (process.env.SCRAPLING_NO_CACHE === "1" || SOCIAL_CACHE_TTL_MS <= 0) return null;
+  const file = socialCachePath(platform);
+  if (!fs.existsSync(file)) return null;
+  try {
+    const cached = JSON.parse(fs.readFileSync(file, "utf-8"));
+    const ageMs = Date.now() - Date.parse(cached.fetchedAt || "");
+    if (!Number.isFinite(ageMs) || ageMs < 0 || ageMs > SOCIAL_CACHE_TTL_MS) return null;
+    if (!Array.isArray(cached.items) || !cached.items.length) return null;
+    if (users && users.length) {
+      const want = new Set(users.map((u) => String(u).replace(/^@/, "").toLowerCase()));
+      const filtered = cached.items.filter((it) => want.has(String(it.author || it.metrics?.account || "").replace(/^@/, "").toLowerCase()));
+      return filtered.length ? filtered : null;
+    }
+    return cached.items;
+  } catch {
+    return null;
+  }
+}
+
+function writeSocialCache(platform, items) {
+  if (!Array.isArray(items) || !items.length) return;
+  try {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    fs.writeFileSync(
+      socialCachePath(platform),
+      JSON.stringify({ fetchedAt: new Date().toISOString(), platform, items }, null, 2),
+      "utf-8",
+    );
+  } catch {}
+}
+
 /**
  * 소셜 미디어(Threads, X, Instagram) AI 기술 신호 수집 (동기 — 하위 호환)
  * @param {'threads'|'x'|'instagram'} platform - 플랫폼 지정
@@ -136,18 +174,28 @@ function scrapeSocial(platform, options = {}) {
       maxBuffer: 15 * 1024 * 1024,
       stdio: ["ignore", "pipe", "pipe"]
     });
-    return parseSocialStdout(stdout);
+    const items = parseSocialStdout(stdout);
+    if (items.length) {
+      writeSocialCache(platform, items);
+      return items;
+    }
   } catch (error) {
     console.warn(`[scrapling-bridge] ${platform} 수집 실패:`, error.message);
   }
 
-  return [];
+  return readFreshSocialCache(platform, options.users) || [];
 }
 
 /**
  * 소셜 미디어(Threads, X, Instagram) AI 기술 신호 비동기 수집 (이벤트 루프 비블로킹)
  */
 async function scrapeSocialAsync(platform, options = {}) {
+  const cached = !options.forceLive ? readFreshSocialCache(platform, options.users) : null;
+  if (cached && cached.length >= (options.minCacheReuse || 3)) {
+    console.log(`[scrapling-bridge] ${platform} 최근 30분 내 Scrapling 수집 캐시 재사용 (${cached.length}건, 중복 IP 호출 방지)`);
+    return cached;
+  }
+
   const timeoutMs = options.timeoutMs || 180000;
   const args = buildSocialArgs(platform, options);
 
@@ -158,12 +206,16 @@ async function scrapeSocialAsync(platform, options = {}) {
       timeout: timeoutMs + 10000,
       maxBuffer: 15 * 1024 * 1024,
     });
-    return parseSocialStdout(stdout);
+    const items = parseSocialStdout(stdout);
+    if (items.length) {
+      writeSocialCache(platform, items);
+      return items;
+    }
   } catch (error) {
     console.warn(`[scrapling-bridge] ${platform} 수집 실패:`, error.message);
   }
 
-  return [];
+  return cached || [];
 }
 
 async function fetchWithScraplingAsync(url, options = {}) {
