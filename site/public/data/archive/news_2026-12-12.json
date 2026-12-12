@@ -1,0 +1,566 @@
+{
+  "generated_at": "2026-12-12T07:40:00.000Z",
+  "version": "v2026.12.12",
+  "summary": "🔥 오늘의 핵심 이슈: #GPT63Astra #에이전트하네스 #형식검증 #AI보안 — OpenAI의 멀티모달 플래그십 GPT-6.3 Astra 공개, Dafny 계약 기반 코드 검증과 Crush v1.0 터미널 에이전트 발전, AI 보안·암호 해독 규제 및 실체화 AI 연구 흐름이 두드러진 하루입니다.",
+  "curated_by": "ldk-hub",
+  "signal_counts": {
+    "model": 2,
+    "devtool": 2,
+    "research": 3,
+    "product": 2,
+    "policy": 3,
+    "oss": 2,
+    "insight": 2,
+    "practice": 2
+  },
+  "news": [
+    {
+      "id": "hackernews_794fe3a924",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 96,
+      "headline": "OpenAI, 영상·오디오 직접 이해하는 플래그십 모델 'GPT-6.3 Astra' 공개",
+      "title_ko": "OpenAI, 영상·오디오 직접 이해하는 플래그십 모델 'GPT-6.3 Astra' 공개",
+      "summary_ko": "• **플래그십 출시**: OpenAI가 코딩, 시각 디자인, 전문 엔지니어링 작업을 겨냥한 차세대 모델 GPT-6.3 Astra를 발표했다.\n• **멀티모달·성능**: 별도 전사나 프레임 추출 없이 소리와 움직임을 토큰으로 직접 처리하며 Terminal-Bench 4.1에서 65.8%를 기록했다.\n• **실무 효율성**: API 표준·고속 모드 속도를 25% 높이고 유료 구독자 사용량을 전작 대비 3배로 확대해 실전 투입 비용을 낮췄다.",
+      "body_ko": "OpenAI가 코딩과 전문 엔지니어링 작업 전반을 겨냥한 신규 플래그십 모델 GPT-6.3 Astra를 공식 공개했다. 이번 모델은 기존처럼 음성을 텍스트로 바꾸거나 정지 프레임을 뽑아내는 중간 도구 없이 움직임과 소리를 직접 토큰으로 인식한다. 덕분에 영상 속 인물의 미세한 움직임과 화자의 톤 변화, 배경음까지 맥락 안에서 함께 해석할 수 있다. 벤치마크에서는 Terminal-Bench 4.1 65.8%, Vals 코드 마이그레이션 80.5%를 기록하며 전작 대비 효율과 정확도를 끌어올렸다. 프론트엔드 웹페이지 생성 평가에서도 내부 디자이너와 초기 테스터 5명 중 약 4명이 기존 6.2 Astra보다 6.3 버전을 선호했다. 유료 구독자의 사용 한도를 3배로 늘리고 API 응답 속도를 25% 개선해 장기 엔지니어링 워크플로우의 진입 장벽을 낮춘 것이 핵심이다.",
+      "author_profile": "@sfkgtbor",
+      "publish_date": "2026-12-11T18:57:48.000Z",
+      "tags": [
+        "OpenAI",
+        "GPT-6.3Astra",
+        "멀티모달",
+        "코딩에이전트"
+      ],
+      "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 1353,
+        "comments": 748,
+        "discussion_url": "https://news.ycombinator.com/item?id=50857431"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_fac0a4d9a0",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 92,
+      "headline": "미니맥스, 예상 넘은 암호 해독 성능에 'M4' 공개 기능 일부 제한",
+      "title_ko": "미니맥스, 예상 넘은 암호 해독 성능에 'M4' 공개 기능 일부 제한",
+      "summary_ko": "• **공개 수위 조절**: 미니맥스가 최신 모델 M4의 암호 해독 역량이 자체 예상을 넘어서자 일반 배포판 기능을 일부 제한했다.\n• **비공개 검증**: 제한 전 원형인 내부 모델 MIM은 신뢰할 수 있는 연구기관과 연구자 대상 소규모 테스트로 분리 전환됐다.\n• **업계 보안 확산**: 앤트로픽의 클로드 암호 해독 악용 금지 개정과 딥시크 L3 등급 정책에 이어 안전장치 강화 흐름이 확산되고 있다.",
+      "body_ko": "오픈소스 생태계에 적극적이던 중국 AI 기업 미니맥스가 최신 2조7400억 매개변수 모델 M4의 공개 기능을 일부 제한하는 결정을 내렸다. 개발 과정에서 미국 NIST 암호 표준화 공모 후보 알고리즘과 고난도 국제 암호 과제를 예상 밖 수준으로 풀어내자 악용 우려가 커졌기 때문이다. 미니맥스는 일반용 버전에서 해당 역량을 낮추는 대신 온전한 내부 모델 MIM을 별도 연구기관 대상 비공개 검증 프로그램으로 분리했다. 다만 AES, RSA, SHA-256 등 현재 상용 표준 암호 체계의 안전성에는 영향이 없다고 선을 그었다. 최근 앤트로픽과 딥시크 역시 사이버·암호 취약점 악용을 막기 위해 사용 정책과 L3 가중치 비공개 기준을 잇달아 강화하는 추세다.",
+      "author_profile": "박찬 기자",
+      "publish_date": "2026-12-12T06:51:58.000Z",
+      "tags": [
+        "미니맥스",
+        "AI안전성",
+        "암호해독",
+        "모델공개정책"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218365",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "geeknews_709869ec46",
+      "category_id": "geeknews",
+      "category_name": "GeekNews",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 91,
+      "headline": "Crush v1.0 출시 — 에이전트와 키보드 제어권 주고받는 대화형 터미널 탑재",
+      "title_ko": "Crush v1.0 출시 — 에이전트와 키보드 제어권 주고받는 대화형 터미널 탑재",
+      "summary_ko": "• **정식 1.0 릴리스**: Charm의 터미널 코딩 에이전트 Crush가 대화형 터미널 제어와 통합 coreutils를 갖춰 v1.0을 배포했다.\n• **제어권 전환**: 에이전트가 명령을 실행하다가 비밀번호 입력이나 편집기 작업 시 ctrl+t로 사용자에게 키보드를 넘길 수 있다.\n• **컨텍스트·이식성**: 최근 대화 15%를 원문 유지하는 압축 방식과 Go 기반 Turtle coreutils의 전 플랫폼 기본 적용으로 안정성을 높였다.",
+      "body_ko": "Charm 팀이 개발한 모델 비종속 터미널 코딩 에이전트 Crush가 정식 v1.0.0 릴리스를 공개했다. 가장 큰 변화는 에이전트 작업 창 위에 도킹되는 대화형 터미널로, 기존에 키보드 입력을 기다리며 멈추던 git commit이나 Python REPL, 2FA 인증 프롬프트를 막힘없이 실행한다. 사용자가 ctrl+t 단축키로 언제든 키보드 제어권을 가져오거나 반납할 수 있어 입력 충돌 없이 협업이 가능하다. 또한 오래된 도구 출력은 256KiB 기준으로 파일에 분리 보관하고 최근 대화 15%를 원문 보존하는 스마트 압축으로 장시간 세션 품질을 지켰다. Windows에만 켜져 있던 Go 기반 내장 유틸리티 Turtle을 모든 OS 기본값으로 확장해 셸 명령 호환성도 통일했다. Plan 모드 산출물의 자동 마크다운 저장과 Sigstore 서명 번들 검증까지 더해 실무용 오픈소스 CLI 하네스로 완성도를 끌어올렸다.",
+      "author_profile": "neo",
+      "publish_date": "2026-12-12T06:38:17.000Z",
+      "tags": [
+        "Crush",
+        "코딩에이전트",
+        "터미널TUI",
+        "컨텍스트압축"
+      ],
+      "url": "https://news.hada.io/topic?id=38845",
+      "sources": [
+        "GeekNews"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_07d8193c75",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "product",
+      "signal_name": "제품 신기능",
+      "importance": 90,
+      "headline": "구글 AI Ultra 구독자, OpenCode·Pi·Hermes 등 서드파티 코딩 에이전트 연동 파일럿 시작",
+      "title_ko": "구글 AI Ultra 구독자, OpenCode·Pi·Hermes 등 서드파티 코딩 에이전트 연동 파일럿 시작",
+      "summary_ko": "• **연동 파일럿**: 구글 AI Ultra 구독자가 개인 요금제 월간 별도 할당량으로 외부 코딩 에이전트에서 Gemini 4 모델을 바로 호출할 수 있다.\n• **지원 도구**: 2027년 1월 9일까지 진행되는 30일 파일럿은 Amp, fx, Hermes Agent, omp, OpenClaw, OpenCode, Pi를 우선 지원한다.\n• **계정 격리**: Antigravity나 Gemini 앱 한도를 깎지 않고 추론 전용 권한만 부여해 Gmail·Drive 등 개인 데이터 접근을 차단한다.",
+      "body_ko": "구글 딥마인드가 개인용 Google AI Ultra 구독을 외부 인기 코딩 에이전트에 직접 연결해 쓸 수 있는 30일 파일럿을 가동했다. 지원 대상은 Amp, Vercel의 fx, Hermes Agent, omp, OpenClaw, OpenCode, Pi 등 7개 주요 CLI·에이전트 도구다. 별도 월간 전용 할당량이 제공되므로 기존 Google Antigravity나 Gemini 앱, AI Studio의 사용 한도에는 영향을 주지 않는다. 설정에서 Google AI Ultra 요금제를 선택하고 브라우저 인증을 마치면 추가 과금 없이 Gemini 4 모델을 곧바로 선택해 구동할 수 있다. 이 연동은 모델 추론 요청만 허용하며 Gmail, Drive, Chat, Cloud 결제 정보나 API 키에는 접근하지 않도록 권한을 분리했다. 오픈소스 하네스 사용자가 특정 공식 CLI에 얽매이지 않고 구독 자원을 활용할 수 있어 멀티 하네스 개발 환경에 실질적인 유연성을 더한다.",
+      "author_profile": "@onlineinference.bsky.social",
+      "publish_date": "2026-12-11T21:53:56.843Z",
+      "tags": [
+        "구글AI",
+        "Gemini4",
+        "코딩에이전트",
+        "서드파티연동"
+      ],
+      "url": "https://f.mtr.cool/3l3p5229kd",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 5,
+        "reposts": 0,
+        "replies": 0,
+        "bluesky_url": "https://bsky.app/profile/onlineinference.bsky.social/post/3n4gexdgqci2m"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_1cacb58d58",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 89,
+      "headline": "LLM 코드 검증 대안으로 다시 주목받는 'Dafny' — Lean 4보다 실무 친화적인 이유",
+      "title_ko": "LLM 코드 검증 대안으로 다시 주목받는 'Dafny' — Lean 4보다 실무 친화적인 이유",
+      "summary_ko": "• **형식 검증 전환**: AI 코드 생성 비용이 낮아지면서 구현 자체보다 명세 충족 여부를 기계적으로 입증하는 검증 도구가 핵심으로 떠올랐다.\n• **SMT 자동 증명**: Dafny는 C#·TS와 닮은 문법에 계약과 불변식을 적어 Z3 솔버에 넘기므로 모델이 긴 증명 택틱을 직접 쓰지 않아도 된다.\n• **실무 컴파일**: AWS IAM 인가 엔진 재작성에 쓰인 것처럼 검증 완료 후 Java·Go·C#·JS 등으로 컴파일해 기존 서비스에 편입할 수 있다.",
+      "body_ko": "최근 AI와 형식 검증의 결합이 화제가 되면서 Lean 4가 각광받고 있지만, 실무 소프트웨어 검증에서는 Dafny가 훨씬 실용적인 선택지라는 분석이 나왔다. Lean 4는 의존 타입 기반 증명 작성 부담이 크고 학습 코퍼스가 작아 모델이 존재하지 않는 정리를 지어내는 한계가 드러난다. 반면 마이크로소프트 리서치에서 출발해 AWS가 주도적으로 키운 Dafny는 사전·사후 조건과 루프 불변식만 코드에 명시하면 Boogie를 거쳐 Z3 SMT 솔버가 검증을 대신 처리한다. 모델이 경계 오류나 정수 오버플로를 내면 Z3가 위반된 계약 라인을 즉시 짚어주므로 에이전트 루프가 스스로 오류를 고치기에 적합하다. 또한 C#, Java, Go, Python, JavaScript 등 범용 언어로 컴파일돼 Spring Boot 같은 기존 백엔드 스택에 결과물을 곧바로 얹을 수 있다. 인간 엔지니어가 장황한 구현 대신 읽기 쉬운 계약 명세만 검토하고 승인하는 개발 체계로 옮겨가는 데 Dafny가 현실적인 다리 역할을 한다.",
+      "author_profile": "@gavinray",
+      "publish_date": "2026-12-11T17:42:32.000Z",
+      "tags": [
+        "Dafny",
+        "형식검증",
+        "Z3솔버",
+        "에이전트루프"
+      ],
+      "url": "https://gavinray97.github.io/blog/lean-is-cool-but-have-you-heard-of-dafny",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 203,
+        "comments": 60,
+        "discussion_url": "https://news.ycombinator.com/item?id=50856392"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_7a7622491a",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 88,
+      "headline": "SearchEvo — 모델 가중치 고정한 채 검색 에이전트 하네스만 자기 진화시키는 7계층 프레임워크",
+      "title_ko": "SearchEvo — 모델 가중치 고정한 채 검색 에이전트 하네스만 자기 진화시키는 7계층 프레임워크",
+      "summary_ko": "• **제안 기법**: SearchEvo는 평가·실행 7계층 분해와 실행 신호 기반 단일 계층 수정 루프로 검색 에이전트 하네스를 스스로 개선한다.\n• **실험 수치**: 가중치가 고정된 상태에서 외부 하네스 6종을 제치고 DRACO 점수를 최대 10.1점 높였으며 도구 호출은 최대 6.9배, 비용은 57% 줄였다.\n• **기존 대비 차이**: 모호한 LLM 심판 점수 대신 인과 순서가 분리된 실행 신호와 3단계 수용 게이트로 궤적 노이즈와 귀인 실패를 막았다.",
+      "body_ko": "웹 검색 에이전트의 성능이 모델 가중치뿐 아니라 하네스 설계에 크게 좌우됨에도 기존 자기개선 방식은 긴 실행 궤적과 부정확한 평가 신호 때문에 실패 원인 추적이 어려웠다. 이 논문은 검색 에이전트를 샌드박스·무캐시 게이트웨이·심판 등 고정 평가 3계층과 검색 도구·증거 메모리·루프 제어·연구 계획 등 진화 가능 실행 4계층으로 엄격히 분리한 SearchEvo를 제안한다. 연습 과제에서 심판 점수가 아닌 객관적 실행 신호로 하단부터 원인을 진단하고, 이력 원장에 따라 한 번에 한 계층만 고친 뒤 3상태 게이트로 개선분만 채택한다. DeepSeek-V4.1-Flash-1017, Qwen3.8-27B, Qwen3.5-9B 고정 백본으로 4대 검색 벤치마크를 평가한 결과 외부 하네스 6종을 모두 앞질렀다. 특히 DRACO 점수가 최강 베이스라인 대비 최대 10.1점 오르는 동시에 도구 호출 횟수는 최대 6.9분의 1, 종단 비용은 최대 57% 절감됐다. HF Daily Papers 목록에 오른 이 연구는 12월 9일 아카이브에 공개됐으며 모델 재학습 없이 하네스 계층 최적화만으로 비용과 정확도를 동시 개선한 점이 차별점이다.",
+      "author_profile": "Kling-Keye-Official",
+      "publish_date": "2026-12-11T00:00:00.000Z",
+      "tags": [
+        "SearchEvo",
+        "하네스진화",
+        "검색에이전트",
+        "HF데일리페이퍼"
+      ],
+      "url": "https://huggingface.co/papers/2612.15230",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 33,
+        "comments": 2,
+        "arxiv_id": "2612.15230",
+        "paper_published_at": "2026-12-09T00:00:00.000Z",
+        "github_repo": null
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_35a77c9d39",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 87,
+      "headline": "미국 17개 주 실업보험 시스템 겨냥 AI 활용 사이버 공격…메릴랜드 첫 비상사태 선포",
+      "title_ko": "미국 17개 주 실업보험 시스템 겨냥 AI 활용 사이버 공격…메릴랜드 첫 비상사태 선포",
+      "summary_ko": "• **공공 인프라 타격**: 미국 내 17개 이상 주정부 실업급여 전산망이 연쇄 해킹 피해를 입어 다수 지역의 온라인 창구가 마비됐다.\n• **AI 악용 대응**: 메릴랜드 주정부는 침투 과정에 AI 취약점 탐색 도구가 쓰였다고 판단해 방위군 사이버 병력을 투입하고 비상사태를 발령했다.\n• **연방 보안 강화**: 미국 행정부는 연방 기관 전반의 90일 내 보안 점검과 보조금 연계 보안 기준 의무화를 전격 지시했다.",
+      "body_ko": "미국 전체 주의 3분의 1이 넘는 17개 주 실업보험 시스템이 이달 초부터 연쇄 사이버 공격에 노출돼 공공 서비스 차질이 빚어졌다. 공격 과정에서 사망자 명의 급여 신청이 급증하거나 수급자 계좌가 무단 변경됐고, 일부 주에서는 수천 명의 개인정보가 유출됐다. 메릴랜드주는 공격자가 AI 도구로 시스템 취약점을 빠르게 파고든 것으로 판단해 미국 최초로 AI 관련 사이버 비상사태를 선포했다. 여러 주가 동시에 외부 보안 지원에 몰리면서 인력 수급 병목까지 겹치자 연방 노동부는 범죄 수사에 착수했다. 연방 정부도 연방 지원금 수령 조건에 보안 규범 준수를 연계하고 90일 내 시스템 위험 평가를 완료하도록 지침을 내렸다.",
+      "author_profile": "박찬 기자",
+      "publish_date": "2026-12-12T06:25:05.000Z",
+      "tags": [
+        "사이버보안",
+        "AI악용",
+        "공공인프라",
+        "비상사태"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218370",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_db9a950d3b",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 85,
+      "headline": "시그널, OS 내장 AI 에이전트 화면 탈취 막기 위해 iOS·안드로이드 기본 스크린샷 차단 도입",
+      "title_ko": "시그널, OS 내장 AI 에이전트 화면 탈취 막기 위해 iOS·안드로이드 기본 스크린샷 차단 도입",
+      "summary_ko": "• **기본 차단 적용**: 메신저 시그널이 iOS 27과 안드로이드 앱에서 OS 내장 AI 에이전트의 화면 캡처를 막는 기본 설정을 배포한다.\n• **암호화 우회 위험**: 전송 구간이 종단간 암호화돼도 화면에 복호화된 메시지를 AI가 직접 읽으면 보호가 무력화되는 허점을 노렸다.\n• **플랫폼 한계 지적**: 시그널 측은 빅테크가 서드파티 앱용 AI 접근 차단 API를 충분히 주지 않아 macOS에선 아직 적용이 어렵다고 밝혔다.",
+      "body_ko": "프라이버시 메신저 시그널이 스마트폰 OS에 깊숙이 통합된 AI 에이전트로부터 대화 내용을 지키기 위해 iOS 27과 안드로이드 앱에 기본 스크린샷 차단 설정을 도입한다. 메러디스 휘태커 시그널 대표는 화면을 상시 스캔해 사용자 맥락을 학습하는 OS 기본 AI 기능이 서드파티 앱의 보안 경계를 위협하고 있다고 지적했다. 전송 데이터가 아무리 강하게 암호화돼도 사용자 화면에 출력되는 순간 AI가 캡처로 원문을 읽으면 암호화 자체가 우회되기 때문이다. 시그널은 이미 윈도우 11의 Recall AI를 상대로 유사한 화면 차단 조치를 취한 데 이어 모바일 플랫폼까지 방어선을 넓혔다. 다만 애플과 구글, MS가 개발자에게 AI 데이터 접근을 깔끔히 끄는 공식 선택지를 제공하지 않아 macOS용 동일 보호 기능은 아직 구현하지 못한 상태다.",
+      "author_profile": "@susanrinkunas.com",
+      "publish_date": "2026-12-12T06:32:13.677Z",
+      "tags": [
+        "시그널",
+        "AI프라이버시",
+        "화면차단",
+        "OS에이전트"
+      ],
+      "url": "https://www.cnet.com/tech/services-and-software/signal-text-message-screenshots/",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 56,
+        "reposts": 9,
+        "replies": 0,
+        "bluesky_url": "https://bsky.app/profile/susanrinkunas.com/post/3n4hbw3kafc2n"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_77b210da19",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 84,
+      "headline": "Code as Pixels — 코딩 에이전트가 픽셀을 직접 수정해 이미지 확산 모델의 텍스트·배치 제어",
+      "title_ko": "Code as Pixels — 코딩 에이전트가 픽셀을 직접 수정해 이미지 확산 모델의 텍스트·배치 제어",
+      "summary_ko": "• **제안 기법**: 확산 모델의 중간 잠재 추정치를 픽셀로 디코딩해 코딩 에이전트가 수정한 뒤 해당 영역만 다시 디노이징하는 학습 불필요 프레임워크다.\n• **실험 수치**: 7개 중 6개 벤치마크에서 오픈소스 최고 기록을 세웠고 테스트 시간 연산 확장 시 MiniMax-H3-Image가 Nano-Banana-3를 앞섰다.\n• **기존 대비 차이**: 얽힌 잠재 공간 조작 대신 명시적 픽셀 공간에서 코드로 글자와 좌표를 다루어 3회 이내 다중 턴 편집에서도 왜곡이 없다.",
+      "body_ko": "기존 확산·플로우 매칭 모델은 자연어 프롬프트만으로 정확한 글자 모양이나 객체 수, 공간 좌표를 제어하는 데 약점을 보여왔다. 12월 10일 공개된 논문 'Code as Pixels'는 모델 재학습 없이 코딩 에이전트의 결정론적 프로그램과 확산 모델의 사실적 생성력을 결합하는 해법을 제시했다. 생성 중간 단계에서 1스텝 추정 이미지를 픽셀 공간으로 복원하면 코딩 에이전트가 배치를 검사·편집하고, 바뀐 영역만 재인코딩해 디노이징을 마저 수행한다. 실험 결과 단일 턴 텍스트-이미지 생성 7개 벤치마크 중 6개에서 Qwen-Image와 Nano-Banana-Pro를 넘어 오픈소스 최고 성능을 달성했다. 추가 학습 없이도 3회 이내 정제 반복만으로 Nano-Banana-2와 GPT-Image-2를 능가하는 다중 턴 정밀 편집을 구현했다. 특히 테스트 시간 연산을 늘릴 경우 고정된 MiniMax-H3-Image가 상용 Nano-Banana-3까지 추월해 픽셀 단위 코드 제어의 확장성을 입증했다.",
+      "author_profile": "Hongyang-Du",
+      "publish_date": "2026-12-11T00:00:00.000Z",
+      "tags": [
+        "이미지생성",
+        "확산모델",
+        "코딩에이전트",
+        "CodeAsPixels"
+      ],
+      "url": "https://huggingface.co/papers/2612.17346",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 31,
+        "comments": 2,
+        "arxiv_id": "2612.17346",
+        "paper_published_at": "2026-12-10T00:00:00.000Z",
+        "github_repo": "https://github.com/Hongyang-Du/code_as_pixels"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "geeknews_87d81d7756",
+      "category_id": "geeknews",
+      "category_name": "GeekNews",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 83,
+      "headline": "Cosmopolitan v5.0 — 한 번 빌드해 7개 OS서 실행하는 C/C++ 런타임 대폭 현대화",
+      "title_ko": "Cosmopolitan v5.0 — 한 번 빌드해 7개 OS서 실행하는 C/C++ 런타임 대폭 현대화",
+      "summary_ko": "• **런타임 개선**: Justine Tunney가 주도하는 Cosmopolitan Libc가 v5.0에서 errno 상수화와 메모리·스레드 성능 개선을 이뤘다.\n• **호환성 강화**: Windows용 fcntl 파일 잠금과 실제 vfork() 구현, C11 스레드 API 및 open_memstream()을 추가해 POSIX 준수성을 높였다.\n• **성능과 활용**: 재시작 가능 시퀀스와 cosmo_mremap()으로 할당 속도를 끌어올려 정적 링크 멀티 OS CLI 도구 배포가 한층 쉬워졌다.",
+      "body_ko": "가상 머신이나 인터프리터 없이 한 번 컴파일한 C/C++ 바이너리를 Linux, macOS, Windows, FreeBSD, OpenBSD, NetBSD, BIOS에서 실행하게 해주는 오픈소스 런타임 Cosmopolitan Libc가 v5.0을 출시했다. 이 프로젝트는 Justine Tunney가 주도하며 동봉된 cosmocc 컴파일러로 표준 POSIX 규격을 따르는 단일 폴리글롯 APE 실행 파일을 생성해 준다. 이번 버전에서는 기존에 심볼 형태였던 errno·시그널·파일 플래그를 상수로 바꾸어 자체 C/C++ 문법 확장 없이 표준 컴파일러와 호환되도록 다듬었다. 또한 cosmo_shard()와 재시작 가능 시퀀스 기반 dlmalloc 래퍼, OS별 mremap 활용으로 멀티스레드 환경의 malloc·realloc 확장성을 크게 높였다. Windows에서도 SQLite가 요구하는 fcntl 파일 잠금과 실제 vfork(), 비관리자 심볼릭 링크를 정식 지원해 크로스플랫폼 실행 안정성이 올라갔다. 외부 의존성 없는 단일 정적 바이너리로 에이전트 CLI나 시스템 도구를 배포하려는 개발자에게 유용한 기반 라이브러리다.",
+      "author_profile": "neo",
+      "publish_date": "2026-12-12T06:35:17.000Z",
+      "tags": [
+        "Cosmopolitan",
+        "크로스플랫폼",
+        "오픈소스",
+        "C런타임"
+      ],
+      "url": "https://news.hada.io/topic?id=38844",
+      "sources": [
+        "GeekNews"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_6a80a2a6fc",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 82,
+      "headline": "PyRUA-Coder 1.0 — 잔여 맥락 추론으로 토큰 소모 45분의 1 줄인 27B 실시간 로봇 에이전트",
+      "title_ko": "PyRUA-Coder 1.0 — 잔여 맥락 추론으로 토큰 소모 45분의 1 줄인 27B 실시간 로봇 에이전트",
+      "summary_ko": "• **제안 기법**: 장황한 텍스트 사고 사슬 대신 실행 가능한 코드에 줄 단위 의미 주석을 붙이는 잔여 맥락 추론(RCR)을 도입했다.\n• **실험 수치**: 동급 추론 에이전트 대비 토큰을 18~45배 적게 쓰고 턴당 약 1초 응답을 달성했으며 RoboTwin 2.0에서 57.1% 성공률을 기록했다.\n• **기존 대비 차이**: 코드 표현으로 시공간 의존성을 흡수해 비전-언어-행동 모델 대비 3.8배 높은 제로샷 일반화와 실물 양팔 로봇 동작을 보였다.",
+      "body_ko": "실시간 실행 속도와 미지의 환경 일반화를 동시에 달성해야 하는 로봇 제어 에이전트는 텍스트 기반 사고 사슬의 긴 추론 지연이 걸림돌이었다. 12월 10일 공개된 논문 PyRUA-Coder 1.0은 텍스트 행동 표현 대신 코드 자체가 공간 관계와 시간 의존성, 조합 논리를 담는 점에 착안해 독립 사고 단계를 줄 수준 의미 주석으로 대체하는 잔여 맥락 추론(RCR)을 제안했다. 저수준 말단 장치 제어와 고수준 함수 호출을 코드 한 형태로 통합해 행동·추론·기억을 단일 표현으로 다룬 것이 핵심이다. 시뮬레이션 기반 RCR 증류와 강화학습만으로 훈련된 27B 오픈 모델은 5개 벤치마크에서 동급 추론 모델보다 토큰을 18~45배 덜 쓰면서 턴당 약 1초 속도를 냈다. 처음 보는 로봇과 물리 엔진이 적용된 RoboTwin 2.0에서는 57.1% 성공률을 기록해 최강 VLA·월드 액션 모델의 3.8배 성과를 거뒀다. 별도 미세조정 없이 실제 양팔 로봇 하드웨어에서도 제로샷 실시간 구동에 성공해 오픈월드 로봇 에이전트의 실용 가능성을 넓혔다.",
+      "author_profile": "RuiyangSi",
+      "publish_date": "2026-12-11T00:00:00.000Z",
+      "tags": [
+        "로봇에이전트",
+        "PyRUA-Coder",
+        "실시간추론",
+        "코드행동"
+      ],
+      "url": "https://huggingface.co/papers/2612.17172",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 50,
+        "comments": 3,
+        "arxiv_id": "2612.17172",
+        "paper_published_at": "2026-12-10T00:00:00.000Z",
+        "github_repo": null
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_b111cab81f",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "product",
+      "signal_name": "제품 신기능",
+      "importance": 80,
+      "headline": "오픈AI 단백질 3D 지도 분석·구글 Search Live 화면 답·피그마 MCP·언리얼 엔진 5.9 공개",
+      "title_ko": "오픈AI 단백질 3D 지도 분석·구글 Search Live 화면 답·피그마 MCP·언리얼 엔진 5.9 공개",
+      "summary_ko": "• **과학·검색 진화**: GPT-6.2 Astra가 수 주 걸리던 cryo-EM 단백질 구조 분석을 몇 시간 만에 끝냈고 구글 Search Live는 시각 응답을 더했다.\n• **디자인·게임 툴**: 피그마 에이전트·MCP 연동 프로토타입 확장과 에디터 내 클로드 코드·코덱스를 품은 언리얼 엔진 5.9가 출시됐다.\n• **멀티플랫폼 확산**: 그록 봇의 watchOS 26 애플워치 지원까지 겹치며 과학·검색·디자인·3D 엔진 전반으로 에이전트가 침투하고 있다.",
+      "body_ko": "인스타그램 AI 뉴스 채널 aiscene.kr이 12월 11일 공개된 빅테크 5대 AI 제품 업데이트를 한눈에 엮어 소개했다. 오픈AI는 GPT-6.2 Astra가 극저온 전자현미경(cryo-EM) 원본 영상에서 직접 코드를 작성해 수 주짜리 단백질 3D 지도 작성을 몇 시간으로 단축했다고 밝혔다. 구글은 제미나이 4 라이브를 탑재한 Search Live에 음성 질의 중 단계별 가이드와 장소·웹 링크를 화면에 띄우는 시각 응답을 추가했다. 디자인·개발 도구 쪽에서는 피그마가 외부 코덱스·커서와 MCP로 연결되는 자동 반복 프로토타입 기능을 선보였다. 에픽게임즈 역시 언리얼 엔진 5.9에 어시스턴트와 언리얼 MCP를 내장해 클로드 코드·코덱스·오픈코드가 3D 장면을 보며 작업하도록 열어뒀다. 이 밖에도 그록 봇이 애플워치에 진출하는 등 모바일·웨어러블·전문 제작 툴 전반에서 멀티모달과 MCP 통합이 가속화되는 흐름이 확인됐다.",
+      "author_profile": "aiscene.kr",
+      "publish_date": "2026-12-11T23:00:05.000Z",
+      "tags": [
+        "제품업데이트",
+        "피그마MCP",
+        "언리얼엔진5.9",
+        "SearchLive"
+      ],
+      "url": "https://www.instagram.com/aiscene.kr/p/Dg03By4ESKl/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 18,
+        "reposts": 0,
+        "replies": 4,
+        "views": 0,
+        "platform": "instagram",
+        "account": "aiscene.kr"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_e1d666a2ea",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "insight",
+      "signal_name": "💡 소셜 인사이트·실무 활용 팁·모델 체감 리뷰·프롬프트 노하우",
+      "importance": 78,
+      "headline": "GPT-6.3 Astra STEM 실무 체감 — 의도 파악력과 AA-Robotics 96점(+17점) 도약",
+      "title_ko": "GPT-6.3 Astra STEM 실무 체감 — 의도 파악력과 AA-Robotics 96점(+17점) 도약",
+      "summary_ko": "• **핵심 체감**: @choi.openai가 STEM·엔지니어링 종사자에게 GPT-6.3 Astra를 적극 추천하며 의도 파악 기반 자율 수행력을 높이 평가했다.\n• **벤치마크 도약**: 로봇 제어 벤치마크 AA-Robotics에서 96점을 기록해 직전 모델 대비 17점 상승한 수치를 강조했다.\n• **실무 적용 가치**: 단순 벤치마크 점수를 넘어 실제 업무에 투입했을 때 이전 세대와의 생산성 격차를 크게 체감할 수 있다고 전했다.",
+      "body_ko": "Threads AI 큐레이터 @choi.openai가 신규 출시된 GPT-6.3 Astra를 STEM 및 엔지니어링 실무에 적용해 본 초기 체감 리뷰를 공유했다. 기존 모델들도 과학·수학·공학 영역에서 높은 성능을 보였지만 이번 6.3 Astra는 사용자의 숨은 의도를 읽고 후속 작업까지 알아서 처리하는 능력이 한층 성숙해졌다는 평가다. 특히 로봇 제어 평가인 AA-Robotics 벤치마크에서 96점을 받아 직전 세대보다 17점이나 뛰어오른 점을 핵심 근거로 짚었다. 지표 개선에 그치지 않고 실무 코딩이나 공학 설계 과제에 직접 투입해 보면 전작과의 완성도 차이를 체감하기 쉽다고 덧붙였다. 복합 지시사항을 단계별로 쪼개 설명하던 번거로움을 줄이고자 하는 엔지니어에게 빠른 시험 도입이 권장되는 변화다.",
+      "author_profile": "@choi.openai",
+      "publish_date": "2026-12-12T07:30:33.000Z",
+      "tags": [
+        "GPT-6.3Astra",
+        "STEM",
+        "체감리뷰",
+        "로보틱스"
+      ],
+      "url": "https://www.threads.com/@choi.openai/post/Dg1xYZ9ipwb",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 1,
+        "platform": "threads",
+        "account": "choi.openai"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_b089a005a6",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "practice",
+      "signal_name": "AI 활용 사례·워크플로우 팁",
+      "importance": 77,
+      "headline": "한국어 AI 문체 38패턴 교정하는 'humanizer-kr' 스킬 설치 및 실전 윤문 워크플로우",
+      "title_ko": "한국어 AI 문체 38패턴 교정하는 'humanizer-kr' 스킬 설치 및 실전 윤문 워크플로우",
+      "summary_ko": "• **AI 티 기준화**: 막연하게 자연스럽게 써 달라고 지시하는 대신 위키백과 AI 문체 판별 목록 기반 humanizer 스킬과 한국어판(humanizer-kr)을 활용한다.\n• **측정된 교정**: 번역투·불필요한 쉼표 등 38개 한국어 패턴을 잡아내며 예시 글 테스트에서 글자 수를 220자에서 121자로, 쉼표를 5개에서 1개로 줄였다.\n• **주의점·적용**: ZIP 업로드로 클로드에 바로 붙이고 수정 이유 표까지 요청할 수 있으나, AI가 예시나 숫자를 지어낼 수 있어 최종 팩트 검수가 필요하다.",
+      "body_ko": "인스타그램 크리에이터 vibe.trender가 클로드에서 AI 특유의 어색한 문체를 정량 기준으로 덜어내는 휴머나이저(blader/humanizer) 및 한국어판(monologg/humanizer-kr) 활용법을 소개했다. 한국어판은 번역투, 과도한 쉼표, 상투적 유행어, 챗봇 어미 등 38가지 한국어 AI 패턴을 규칙으로 정의해 문장을 손본다. 깃허브에서 ZIP 파일을 내려받아 클로드 플러그인 업로드로 등록한 뒤 글과 함께 교정 요청을 보내면 수정 이유 목록까지 표로 받아볼 수 있다. 실제 220자 테스트 문장에 적용했을 때 불필요한 수식과 군더더기가 걷히며 121자로 압축됐고 쉼표도 5개에서 1개로 줄어드는 효과를 확인했다. 다만 원본 README에서도 밝히듯 AI 탐지 회피용 도구가 아니며 모델이 윤문 과정에서 수치나 사례를 임의 생성할 수 있으므로 발행 전 직접 확인이 필수다.",
+      "author_profile": "vibe.trender",
+      "publish_date": "2026-12-12T03:01:17.000Z",
+      "tags": [
+        "휴머나이저",
+        "한글윤문",
+        "클로드스킬",
+        "AI글쓰기"
+      ],
+      "url": "https://www.instagram.com/vibe.trender/reel/Dg1SgQqS0Nx/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 10,
+        "reposts": 0,
+        "replies": 12,
+        "views": 0,
+        "platform": "instagram",
+        "account": "vibe.trender"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_4ced8cc222",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "insight",
+      "signal_name": "💡 소셜 인사이트·실무 활용 팁·모델 체감 리뷰·프롬프트 노하우",
+      "importance": 76,
+      "headline": "Gemini Nano Banana 3에서 브랜드 컬러·폰트 스타일을 @멘션으로 재사용하는 팁",
+      "title_ko": "Gemini Nano Banana 3에서 브랜드 컬러·폰트 스타일을 @멘션으로 재사용하는 팁",
+      "summary_ko": "• **스타일 저장 팁**: 매번 이미지 프롬프트에 브랜드 색상을 치는 대신 Nano Banana 3의 커스텀 스타일로 저장해 @ 키로 호출하는 워크플로우다.\n• **규칙 명세화**: 로고만 던지면 결과물이 뭉개지기 쉬우므로 스타일 이름과 HEX 색상 2종, 참고 이미지·폰트·웹사이트 규칙을 함께 등록하라고 조언한다.\n• **실무 적용 가치**: 마케팅 배너나 썸네일을 반복 제작할 때 톤앤매너 이탈을 막고 프롬프트 작성 시간을 크게 줄일 수 있다.",
+      "body_ko": "X의 프롬프트 전문가 @godofprompt가 구글 Gemini에 탑재된 Nano Banana 3의 브랜드 일관성 유지 팁을 공유했다. 핵심은 매번 이미지 생성 프롬프트마다 브랜드 색상이나 분위기를 일일이 문장으로 적지 말고 커스텀 스타일로 저장해 두는 것이다. 참고 이미지와 HEX 색상 코드, 글꼴, 브랜드 웹사이트 규칙을 조합해 스타일을 만들어 두면 이후 어떤 프롬프트에서든 @ 멘션 한 번으로 동일한 스타일을 불러올 수 있다. 단순히 로고 이미지만 업로드하면 생성 결과가 뭉개지거나 톤이 어긋나기 쉬워 명시적인 색상·타이포그래피 규칙을 함께 기입하는 것이 중요하다. 여러 시안을 연속 제작해야 하는 브랜드 디자이너나 1인 개발자가 그래픽 자산의 시각적 통일성을 지키는 데 유용한 실전 팁이다.",
+      "author_profile": "@godofprompt",
+      "publish_date": "2026-12-11T21:00:08.609Z",
+      "tags": [
+        "나노바나나3",
+        "브랜드스타일",
+        "Gemini",
+        "프롬프트팁"
+      ],
+      "url": "https://x.com/godofprompt/status/2131494264698007930",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 2,
+        "reposts": 1,
+        "replies": 0,
+        "views": 449,
+        "platform": "x",
+        "account": "godofprompt"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_9f43b436ad",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "practice",
+      "signal_name": "AI 활용 사례·워크플로우 팁",
+      "importance": 75,
+      "headline": "GPT-6.3 Astra 공개 10시간 만에 X서 쏟아진 실시간 3D 게임·가상 월드 제작 사례",
+      "title_ko": "GPT-6.3 Astra 공개 10시간 만에 X서 쏟아진 실시간 3D 게임·가상 월드 제작 사례",
+      "summary_ko": "• **초기 활용 확산**: GPT-6.3 Astra가 공개된 지 10시간도 지나지 않아 X 타임라인에 완성도 높은 3D 게임과 월드 구현 데모가 잇따라 올라왔다.\n• **종단 제작력**: 단편 코드 조각을 넘어 렌더링과 상호작용이 결합된 풀 3D 게임 프로토타입을 단일 세션 흐름으로 뽑아낸 사례들이 주목받았다.\n• **개발자 시사점**: 프론트엔드·그래픽스 코딩과 멀티모달 이해력이 결합되면서 인터랙티브 웹·게임 프로토타이핑 주기가 극단적으로 짧아지고 있다.",
+      "body_ko": "OpenAI가 GPT-6.3 Astra를 공개한 지 10시간도 채 되지 않아 X 커뮤니티에서 모델을 활용한 실전 제작 사례가 빠르게 확산되고 있다. AI 큐레이터 @minchoi는 모델 공개 직후 개발자들이 만들어 올린 풀 3D 게임과 가상 월드 구현 사례 10건을 묶어 공유했다. 기존 모델들이 정적인 웹 UI나 단순 미니게임 수준에 머물렀던 것과 달리, 공간 감각과 그래픽 처리 역량이 올라가며 입체 렌더링과 조작 루프까지 한 번에 구성하는 시도가 늘었다. 공개 초기부터 다양한 인터랙티브 데모가 쏟아진 것은 코딩과 시각 설계 결합 성능이 실제 프로토타이핑 속도를 끌어올렸음을 보여준다. 게임 개발자나 웹 프론트엔드 엔지니어라면 Three.js·WebGL 기반 시제품 제작 자동화 수준을 가늠해 볼 만한 신호다.",
+      "author_profile": "@minchoi",
+      "publish_date": "2026-12-12T04:40:24.119Z",
+      "tags": [
+        "GPT-6.3Astra",
+        "3D게임제작",
+        "프로토타이핑",
+        "활용사례"
+      ],
+      "url": "https://x.com/minchoi/status/2131610092541706591",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 41,
+        "reposts": 5,
+        "replies": 12,
+        "views": 7828,
+        "platform": "x",
+        "account": "minchoi"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_c01c6b9859",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 74,
+      "headline": "Haraka v4 — 프로그래밍 가능 SMTP 서버에서 IMAP·JMAP·MCP 서버 품은 풀 메일 스위트로",
+      "title_ko": "Haraka v4 — 프로그래밍 가능 SMTP 서버에서 IMAP·JMAP·MCP 서버 품은 풀 메일 스위트로",
+      "summary_ko": "• **스위트 확장**: Matt Sergeant가 만든 오픈소스 메일 서버 Haraka가 v4에서 기존 SMTP를 넘어 IMAP·JMAP·CalDAV·CardDAV 통합 스위트로 거듭났다.\n• **에이전트 연동**: 내장 MCP 서버를 추가해 AI 에이전트가 사용자의 메일함을 직접 조회·처리할 수 있으며 양자내성 암호화까지 준비했다.\n• **도입 방법**: npm에서 `haraka-suite` 패키지로 풀 구성을 설치하거나 SMTP만 필요하면 기존 `haraka@next`를 선택해 하위 호환성을 유지할 수 있다.",
+      "body_ko": "Craigslist와 DuckDuckGo 등이 사용해 온 유명 오픈소스 SMTP 서버 Haraka의 원작자 Matt Sergeant가 대대적으로 재구축한 v4를 npm에 공개했다. Haraka는 원래 Perl 기반 스팸 필터 서버의 성능 한계를 넘기 위해 만든 프로젝트로, 이번 v4에서는 v3와의 완벽한 하위 호환성을 유지한 채 풀 메일 스위트 영역으로 확장됐다. 사용자는 `npm i -g haraka-suite` 명령으로 IMAP, JMAP, CalDAV, CardDAV는 물론 웹메일과 캘린더, 주소록, 관리자 패널까지 한 번에 설치할 수 있다. 트래픽 셰이핑과 IP 풀, 클러스터 단일 큐 같은 ESP 발송 기능과 메일링 리스트도 기본 탑재됐다. 특히 AI 에이전트가 메일 데이터를 직접 질의하고 다룰 수 있도록 MCP 서버를 내장하고 양자내성 암호화 지원까지 갖춘 점이 특징이다. 자체 호스팅 메일 인프라와 에이전트 자동화 파이프라인을 함께 구축하려는 소규모 팀이나 개발자에게 실용적인 오픈소스 선택지다.",
+      "author_profile": "@baudehlo",
+      "publish_date": "2026-12-11T13:41:53.000Z",
+      "tags": [
+        "Haraka",
+        "메일서버",
+        "MCP서버",
+        "오픈소스"
+      ],
+      "url": "https://harakamail.com/",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 15,
+        "comments": 2,
+        "discussion_url": "https://news.ycombinator.com/item?id=50852850"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_51ebbd386c",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 72,
+      "headline": "Artificial Analysis, 실체화 AI·로봇 제어 평가 벤치마크 'AA-Robotics v0.1' 공개",
+      "title_ko": "Artificial Analysis, 실체화 AI·로봇 제어 평가 벤치마크 'AA-Robotics v0.1' 공개",
+      "summary_ko": "• **신규 벤치마크**: 독립 평가 기관 Artificial Analysis가 실체화 AI 시대를 겨냥한 로보틱스 평가 지표 AA-Robotics v0.1을 선보였다.\n• **평가 축 확장**: Threads 채널 @choi.openai가 해당 공식 아티클을 공유하며 모델 평가 기준이 텍스트·코딩에서 로봇 제어로 넓어지는 흐름을 짚었다.\n• **산업적 의미**: 멀티모달 추론 모델들이 물리 세계 작업과 하드웨어 제어 역량으로 직접 경쟁하는 표준 지표가 마련됐다.",
+      "body_ko": "독립 AI 평가 기관 Artificial Analysis가 실체화 AI 시대에 맞춰 새로운 로봇 제어 평가 지표 'AA-Robotics v0.1'을 발표했다. Threads 계정 @choi.openai는 이 공식 발표 아티클 링크를 공유하며 차세대 모델 경쟁이 물리적 제어 영역으로 확장되고 있음을 전했다. 그동안 AI 모델 벤치마크는 주로 언어 추론, 수학, 소프트웨어 코딩에 집중돼 있어 실제 로봇 조작이나 물리 공간 인지 역량을 일관되게 비교하기 어려웠다. AA-Robotics v0.1의 등장은 멀티모달과 행동 모델이 가상 환경을 넘어 로보틱스 태스크에서 어떤 수준에 도달했는지 객관적으로 가늠할 기준점을 제시한다. 프론티어 모델 출시와 맞물려 로보틱스·임바디드 AI 분야의 성능 검증 체계도 본격적으로 표준화되는 추세다.",
+      "author_profile": "@choi.openai",
+      "publish_date": "2026-12-12T07:30:56.000Z",
+      "tags": [
+        "AA-Robotics",
+        "실체화AI",
+        "벤치마크",
+        "로보틱스"
+      ],
+      "url": "https://www.threads.com/@choi.openai/post/Dg1xbNhiiZA",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 0,
+        "platform": "threads",
+        "account": "choi.openai"
+      },
+      "curated_by": "ldk-hub"
+    }
+  ]
+}
