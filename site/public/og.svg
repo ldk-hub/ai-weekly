@@ -9,7 +9,7 @@
   <g transform="translate(930, 64)">
     <rect x="0" y="0" width="210" height="36" rx="18" fill="#f2efe5"/>
     <circle cx="22" cy="18" r="4" fill="#d97757"/>
-    <text x="112" y="23" font-size="13" font-weight="600" fill="#0e0e0e" text-anchor="middle">2026.12.09 · v2026.12.09</text>
+    <text x="112" y="23" font-size="13" font-weight="600" fill="#0e0e0e" text-anchor="middle">2026.12.13 · v2026.12.13</text>
   </g>
   <text x="60" y="200" font-size="48" font-weight="700" fill="#0e0e0e" letter-spacing="-1.5">이번 주 뜨는 도구 TOP 3</text>
   <text x="60" y="245" font-size="18" font-weight="500" fill="#6b6860">매주 월요일 자동 갱신 · ldk-hub.github.io/ai-weekly</text>
@@ -17,22 +17,7 @@
     <g transform="translate(60, 290)">
       <rect x="0" y="0" width="347" height="280" rx="20" fill="#ffeca0" stroke="#0e0e0e" stroke-width="1.5"/>
       <g clip-path="url(#mainCardClip0)">
-        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#01 · SKILL</text>
-        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">skills — 단 한 줄의</text>
-      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">지시로 Awwwards…</text>
-        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">Astro, Next.js, WebGL, GSAP 모션을</text>
-      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">결합하여 수상작 수준의 웹</text>
-      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">인터페이스를 구현</text>
-        <g transform="translate(24, 228)">
-          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">juliobsz/skills</text>
-          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 1.9k</text>
-        </g>
-      </g>
-    </g>
-    <g transform="translate(427, 290)">
-      <rect x="0" y="0" width="347" height="280" rx="20" fill="#d8edd0" stroke="#0e0e0e" stroke-width="1.5"/>
-      <g clip-path="url(#mainCardClip1)">
-        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#02 · HARNESS</text>
+        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#01 · HARNESS</text>
         <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">FreeHand — 모델에</text>
       <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">의사결정과 컨텍스…</text>
         <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">약 200단어 런타임 명세와 단일 bash</text>
@@ -40,7 +25,22 @@
       <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">점수·최저 비용·최고 속도를 기록…</text>
         <g transform="translate(24, 228)">
           <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">microsoft/FreeHand</text>
-          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 8.2k</text>
+          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 11k</text>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(427, 290)">
+      <rect x="0" y="0" width="347" height="280" rx="20" fill="#d8edd0" stroke="#0e0e0e" stroke-width="1.5"/>
+      <g clip-path="url(#mainCardClip1)">
+        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#02 · AGENT</text>
+        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">100x-engineer-skill —</text>
+      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">프롬프트를 정…</text>
+        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">전직 Cursor 엔지니어가 설계한 정형</text>
+      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">검증 기반의 고신뢰 에이전트 코딩</text>
+      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">스킬</text>
+        <g transform="translate(24, 228)">
+          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">DeadInternetS…/100x-engineer-s…</text>
+          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 6.6k</text>
         </g>
       </g>
     </g>
@@ -55,7 +55,7 @@
       <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">대조하며 Rust로 재작성</text>
         <g transform="translate(24, 228)">
           <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">erkamyaman/rust-anything</text>
-          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 15k</text>
+          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 16k</text>
         </g>
       </g>
     </g>

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T05:22:27.423Z",
+  "generated_at": "2026-12-13T05:50:33.944Z",
   "repos": {
     "santifer/career-ops": {
       "pushed_at": "2026-08-31T21:40:42Z",
@@ -234,7 +234,7 @@
       ]
     },
     "openclaw/openclaw": {
-      "pushed_at": "2026-12-13T05:20:28Z",
+      "pushed_at": "2026-12-13T05:48:12Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -462,7 +462,7 @@
       ]
     },
     "thedotmack/claude-mem": {
-      "pushed_at": "2026-12-13T04:53:59Z",
+      "pushed_at": "2026-12-13T05:27:22Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -953,7 +953,7 @@
       ]
     },
     "shanraisshan/claude-code-best-practice": {
-      "pushed_at": "2026-12-13T05:04:22Z",
+      "pushed_at": "2026-12-13T05:43:45Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -1011,7 +1011,7 @@
       ]
     },
     "HKUDS/nanobot": {
-      "pushed_at": "2026-12-13T03:49:01Z",
+      "pushed_at": "2026-12-13T05:42:08Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -1056,7 +1056,7 @@
       "topics": []
     },
     "NousResearch/hermes-agent": {
-      "pushed_at": "2026-12-13T05:20:06Z",
+      "pushed_at": "2026-12-13T05:46:28Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -1155,7 +1155,7 @@
       ]
     },
     "different-ai/openwork": {
-      "pushed_at": "2026-12-13T05:00:44Z",
+      "pushed_at": "2026-12-13T05:32:39Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -1297,7 +1297,7 @@
       ]
     },
     "code-yeongyu/oh-my-openagent": {
-      "pushed_at": "2026-12-13T05:18:16Z",
+      "pushed_at": "2026-12-13T05:47:47Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -1789,7 +1789,7 @@
       ]
     },
     "can1357/oh-my-pi": {
-      "pushed_at": "2026-12-13T02:55:11Z",
+      "pushed_at": "2026-12-13T05:23:04Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -1859,7 +1859,7 @@
       "topics": []
     },
     "Leonxlnx/taste-skill": {
-      "pushed_at": "2026-12-13T05:05:18Z",
+      "pushed_at": "2026-12-13T05:31:14Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -1883,7 +1883,7 @@
       ]
     },
     "multica-ai/multica": {
-      "pushed_at": "2026-12-13T02:02:04Z",
+      "pushed_at": "2026-12-13T05:34:51Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -1970,7 +1970,7 @@
     "Sakshxm1/hermes-agency-orchestrator": {
       "pushed_at": "2026-10-27T21:46:20Z",
       "archived": false,
-      "checked_at": "2026-10-28",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": null,
       "dormant": true,
@@ -2005,7 +2005,7 @@
       ]
     },
     "headroomlabs-ai/headroom": {
-      "pushed_at": "2026-12-13T05:21:24Z",
+      "pushed_at": "2026-12-13T05:33:50Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -2781,7 +2781,7 @@
     "0xwilliamortiz/ratchet": {
       "pushed_at": "2026-08-04T17:47:07Z",
       "archived": false,
-      "checked_at": "2026-08-10",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Your agent reads the rules. This checks whether it followed them.",
@@ -2805,7 +2805,7 @@
     "0xwilliamortiz/ponytail-improved": {
       "pushed_at": "2026-08-04T19:03:13Z",
       "archived": false,
-      "checked_at": "2026-08-10",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
@@ -2814,7 +2814,7 @@
     "0xwilliamortiz/openclaude-improved": {
       "pushed_at": "2026-07-26T22:22:56Z",
       "archived": false,
-      "checked_at": "2026-08-10",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "runs anywhere. uses anything",
@@ -2846,7 +2846,7 @@
     "masonpsreed8378/illustrator-html-design-skill": {
       "pushed_at": "2026-08-31T20:52:56Z",
       "archived": false,
-      "checked_at": "2026-09-09",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "A 2026 Claude Code learning package for converting Adobe Illustrator designs into responsive, accessible HTML, CSS, and SVG implementations ready for browser development.",
@@ -2920,7 +2920,7 @@
     "0xwilliamortiz/andrej-karpathy-skills": {
       "pushed_at": "2026-07-27T00:05:28Z",
       "archived": false,
-      "checked_at": "2026-08-10",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Behavioral guardrails for Claude Code, distilled from Andrej Karpathy's field notes on where LLMs go wrong when they write software.",
@@ -2958,7 +2958,7 @@
       "topics": []
     },
     "makecindy/cindy": {
-      "pushed_at": "2026-12-13T05:22:47Z",
+      "pushed_at": "2026-12-13T05:48:43Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -3181,7 +3181,7 @@
       ]
     },
     "vshulcz/deja-vu": {
-      "pushed_at": "2026-12-13T00:25:31Z",
+      "pushed_at": "2026-12-13T05:47:45Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -3309,7 +3309,7 @@
       ]
     },
     "omnigent-ai/omnigent": {
-      "pushed_at": "2026-12-13T05:04:06Z",
+      "pushed_at": "2026-12-13T05:46:25Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -3401,7 +3401,7 @@
       ]
     },
     "koala73/worldmonitor": {
-      "pushed_at": "2026-12-13T05:20:26Z",
+      "pushed_at": "2026-12-13T05:40:18Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -3580,7 +3580,7 @@
       ]
     },
     "ccch1mneyyy/dsh-TUI": {
-      "pushed_at": "2026-12-13T05:20:02Z",
+      "pushed_at": "2026-12-13T05:40:15Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -3771,7 +3771,7 @@
     "Leutenegger/book-to-skill": {
       "pushed_at": "2026-08-14T11:41:40Z",
       "archived": false,
-      "checked_at": "2026-08-21",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Turn any technical book PDF into a Claude Code skill — ready to study, reference, and use while you work.",
@@ -3969,7 +3969,7 @@
     "noeldvictor/ayn_thor_madman": {
       "pushed_at": "2026-08-24T18:03:27Z",
       "archived": false,
-      "checked_at": "2026-10-02",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -4081,7 +4081,7 @@
       ]
     },
     "bennyjo/phil": {
-      "pushed_at": "2026-12-13T04:40:23Z",
+      "pushed_at": "2026-12-13T05:47:51Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -4261,7 +4261,7 @@
       ]
     },
     "promptfoo/promptfoo": {
-      "pushed_at": "2026-12-13T05:20:54Z",
+      "pushed_at": "2026-12-13T05:46:25Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -4322,7 +4322,7 @@
       ]
     },
     "cipher982/longhouse": {
-      "pushed_at": "2026-12-13T00:12:02Z",
+      "pushed_at": "2026-12-13T05:41:02Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -4373,7 +4373,7 @@
     "3900563672/ai-contributing": {
       "pushed_at": "2026-08-27T00:16:21Z",
       "archived": false,
-      "checked_at": "2026-08-27",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Open-source multi-agent governance for running multiple AI coding agents in parallel on one GitHub repo: issue claiming, task market, strict CI/CD gates (GATE-1..6), auto-merge. Install via npx, curl bootstrap, or Codex/Claude marketplaces. Any agent (Codex, Claude Code, Cursor) — no daemon, no vendor lock-in.",
@@ -4784,7 +4784,8 @@
       ]
     },
     "anis-mselmi/claude-code-skills": {
-      "gone": true
+      "gone": true,
+      "checked_at": "2026-12-13"
     },
     "docwilde/doxa": {
       "pushed_at": "2026-12-13T03:54:36Z",
@@ -4914,7 +4915,7 @@
     "Scale-Bridge/scalebridge-skills": {
       "pushed_at": "2026-09-02T21:36:31Z",
       "archived": false,
-      "checked_at": "2026-09-03",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5046,7 +5047,7 @@
     "kan3ky/kaneky-delegation": {
       "pushed_at": "2026-08-23T21:29:01Z",
       "archived": false,
-      "checked_at": "2026-12-10",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": true,
@@ -5686,7 +5687,7 @@
     "satan9394/dsh-pptx-engineering": {
       "pushed_at": "2026-08-19T23:21:35Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5707,7 +5708,7 @@
     "satan9394/dsh-pdf-processing": {
       "pushed_at": "2026-08-19T23:11:46Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5717,7 +5718,7 @@
     "satan9394/dsh-webapp-testing": {
       "pushed_at": "2026-08-19T23:03:03Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5727,7 +5728,7 @@
     "satan9394/dsh-web-artifacts": {
       "pushed_at": "2026-08-19T23:17:16Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5737,7 +5738,7 @@
     "satan9394/dsh-llm-api-integration": {
       "pushed_at": "2026-08-19T22:58:24Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5747,7 +5748,7 @@
     "satan9394/dsh-prompt-audit": {
       "pushed_at": "2026-08-19T22:58:36Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5757,7 +5758,7 @@
     "satan9394/dsh-canvas-design": {
       "pushed_at": "2026-08-19T23:11:57Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5767,7 +5768,7 @@
     "satan9394/dsh-internal-comms": {
       "pushed_at": "2026-08-19T22:40:10Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5777,7 +5778,7 @@
     "satan9394/dsh-theme-factory": {
       "pushed_at": "2026-08-19T22:47:54Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5787,7 +5788,7 @@
     "satan9394/dsh-discernment-nudge": {
       "pushed_at": "2026-08-19T22:51:43Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5797,7 +5798,7 @@
     "satan9394/dsh-doc-coauthoring": {
       "pushed_at": "2026-08-19T22:48:05Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5807,7 +5808,7 @@
     "satan9394/dsh-gif-creator": {
       "pushed_at": "2026-08-19T22:51:54Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5817,7 +5818,7 @@
     "satan9394/dsh-algorithmic-art": {
       "pushed_at": "2026-08-19T22:43:53Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5827,7 +5828,7 @@
     "satan9394/dsh-document-generation": {
       "pushed_at": "2026-08-19T22:39:59Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5837,7 +5838,7 @@
     "satan9394/dsh-brand-guidelines": {
       "pushed_at": "2026-08-19T22:43:42Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -5847,7 +5848,7 @@
     "satan9394/dsh-skill-creator": {
       "pushed_at": "2026-08-17T14:28:18Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "DSH skill: 技能创作器，按 agentskills.io 规范编写 SKILL.md，改编自 Anthropic skill-creator (Apache-2.0)",
@@ -5856,7 +5857,7 @@
     "satan9394/dsh-mcp-builder": {
       "pushed_at": "2026-08-19T22:35:31Z",
       "archived": false,
-      "checked_at": "2026-08-25",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -6034,7 +6035,7 @@
     "RIDrysdale/personal-website-harness": {
       "pushed_at": "2026-08-23T06:53:25Z",
       "archived": false,
-      "checked_at": "2026-09-12",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -6689,7 +6690,7 @@
     "roomi-fields/electra-one-mcp": {
       "pushed_at": "2026-06-28T12:19:45Z",
       "archived": false,
-      "checked_at": "2026-12-03",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": false,
       "description": "MCP server + Claude Code skill + indexed docs for developing Electra One MK2/Mini widgets and presets",
@@ -7037,7 +7038,7 @@
     "ShadowAqueduct/watermark-remover": {
       "pushed_at": "2026-08-31T12:46:58Z",
       "archived": false,
-      "checked_at": "2026-09-03",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Purge multi-vendor AI watermarks: clean Unicode text, apply statistical rewrite hooks, and clear C2PA plus metadata from PNG, JPEG, SVG, PDF, DOCX, HTML, and MD.",
@@ -7070,7 +7071,7 @@
     "bawadou/ai-data-extractor": {
       "pushed_at": "2026-09-07T17:13:53Z",
       "archived": false,
-      "checked_at": "2026-09-10",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Free open-source extractor for AI coding assistant chat histories. Supports Claude Code, Cursor, Windsurf, Aider, Cline/Roo Code, and more.",
@@ -8059,7 +8060,7 @@
       ]
     },
     "stablyai/orca": {
-      "pushed_at": "2026-12-13T05:22:43Z",
+      "pushed_at": "2026-12-13T05:48:26Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -8290,7 +8291,7 @@
       ]
     },
     "agentskillexchange/skills": {
-      "pushed_at": "2026-12-13T04:45:15Z",
+      "pushed_at": "2026-12-13T05:27:47Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -8543,7 +8544,7 @@
       ]
     },
     "schmonz/clode": {
-      "pushed_at": "2026-12-13T02:49:58Z",
+      "pushed_at": "2026-12-13T05:29:42Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -8844,7 +8845,7 @@
       ]
     },
     "KCNyu/clawock": {
-      "pushed_at": "2026-12-13T05:00:06Z",
+      "pushed_at": "2026-12-13T05:45:21Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -9010,7 +9011,7 @@
     "justinramos101/ramstack": {
       "pushed_at": "2026-08-27T00:07:19Z",
       "archived": false,
-      "checked_at": "2026-08-27",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -9020,7 +9021,7 @@
     "TransmuteLabs/Catalyst-CC-Patch": {
       "pushed_at": "2026-10-06T23:52:28Z",
       "archived": false,
-      "checked_at": "2026-10-06",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -9222,7 +9223,7 @@
     "eduard-wolf/claude-code-harness-guardrails": {
       "pushed_at": "2026-08-24T20:56:19Z",
       "archived": false,
-      "checked_at": "2026-09-17",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -9275,7 +9276,7 @@
     "xbim08/awesome-claude-code-plugins": {
       "pushed_at": "2026-10-03T07:05:29Z",
       "archived": false,
-      "checked_at": "2026-10-04",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "⚙️ Explore a curated collection of plugins for Claude Code, enhancing your workflow with commands, subagents, servers, and automation hooks.",
@@ -9512,7 +9513,7 @@
       ]
     },
     "manaflow-ai/cmux": {
-      "pushed_at": "2026-12-13T05:22:35Z",
+      "pushed_at": "2026-12-13T05:48:38Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -9909,7 +9910,7 @@
       ]
     },
     "777genius/agent-teams-ai": {
-      "pushed_at": "2026-12-13T05:16:47Z",
+      "pushed_at": "2026-12-13T05:42:19Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -9980,7 +9981,7 @@
     "byt3un1on/shared-claude-plugin": {
       "pushed_at": "2026-08-31T00:41:30Z",
       "archived": false,
-      "checked_at": "2026-08-31",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -10162,7 +10163,7 @@
       "topics": []
     },
     "sleep2agi/agent-network": {
-      "pushed_at": "2026-12-13T05:22:54Z",
+      "pushed_at": "2026-12-13T05:48:13Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -10455,7 +10456,7 @@
     "JaimeJunr/InvestOS": {
       "pushed_at": "2026-10-01T01:36:49Z",
       "archived": false,
-      "checked_at": "2026-10-01",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -10487,7 +10488,7 @@
     "crayment/skill-creator-harness": {
       "pushed_at": "2026-08-30T00:47:57Z",
       "archived": false,
-      "checked_at": "2026-09-07",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -10585,7 +10586,7 @@
     "chiefsmurph/pingpigeon": {
       "pushed_at": "2026-08-31T17:04:35Z",
       "archived": false,
-      "checked_at": "2026-09-01",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Self-hostable email + SMS notification bridge for AI agents and apps — HTTP API, OpenAPI spec (ChatGPT Actions) & MCP server (Claude connectors). BYO SMTP + Twilio.",
@@ -10696,7 +10697,7 @@
     "hkqr/my-free-code": {
       "pushed_at": "2026-10-20T17:36:33Z",
       "archived": false,
-      "checked_at": "2026-10-29",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Open-source multi-provider AI gateway for Claude Code and other coding agents, with model routing, streaming, tools, reasoning, fallbacks, and local model support",
@@ -11078,7 +11079,7 @@
     "milisp/awesome-chatgpt-claude-agents": {
       "pushed_at": "2026-10-17T16:36:22Z",
       "archived": false,
-      "checked_at": "2026-10-23",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "A curated collection of awesome ChatGPT & Claude agents, subagents, and AI-powered development tools",
@@ -11087,7 +11088,7 @@
     "Sora-bluesky/winsmux": {
       "pushed_at": "2026-10-29T05:26:06Z",
       "archived": true,
-      "checked_at": "2026-11-16",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Native Windows terminal multiplexer with cross-pane AI agent communication — no WSL2 required.",
@@ -11096,7 +11097,7 @@
     "milisp/keke-agent": {
       "pushed_at": "2026-10-21T00:40:43Z",
       "archived": false,
-      "checked_at": "2026-10-23",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Lightweight coding agent harness built in Rust for zero vendor lock-in. BYOK, Support Codex and Grok subscriptions",
@@ -11183,7 +11184,7 @@
     "HsuanYuLee/polaris": {
       "pushed_at": "2026-11-13T01:45:29Z",
       "archived": false,
-      "checked_at": "2026-11-16",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "A Claude Code workspace template with AI skills for JIRA, PRs, code review, estimation, and daily standups",
@@ -11216,7 +11217,7 @@
       ]
     },
     "WenyuChiou/awesome-agentic-ai-zh": {
-      "pushed_at": "2026-12-12T07:21:04Z",
+      "pushed_at": "2026-12-13T05:43:18Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -11269,7 +11270,7 @@
     "gilvangonzalez/technical-founding-gtm-toolkit": {
       "pushed_at": "2026-10-27T22:41:23Z",
       "archived": false,
-      "checked_at": "2026-10-28",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "The Complete AI & Technical Founder GTM Toolkit 2026 – Pricing, PLG & Enterprise Sales",
@@ -11339,7 +11340,7 @@
       ],
       "pushed_at": "2026-09-02T20:00:49Z",
       "archived": false,
-      "checked_at": "2026-09-03",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -11352,7 +11353,7 @@
       ],
       "pushed_at": "2026-10-03T15:33:50Z",
       "archived": false,
-      "checked_at": "2026-10-04",
+      "checked_at": "2026-12-13",
       "gone": true,
       "suspect": "stars_dropped:0→0",
       "dormant": null,
@@ -11726,7 +11727,7 @@
       "aliases": [
         "vm0-ai/okou"
       ],
-      "pushed_at": "2026-12-13T05:21:36Z",
+      "pushed_at": "2026-12-13T05:47:38Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -12018,7 +12019,7 @@
     "ardeyouxipianyi/workbuddy2api-hub": {
       "pushed_at": "2026-11-13T02:21:37Z",
       "archived": false,
-      "checked_at": "2026-11-12",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "WorkBuddy 国际国内多账号反代网关，支持 Codex / Claude Code / DSH与标准 OpenAI 客户端。",
@@ -12116,7 +12117,7 @@
       "aliases": [
         "7xuanlu/wenlan"
       ],
-      "pushed_at": "2026-12-13T05:07:36Z",
+      "pushed_at": "2026-12-13T05:46:59Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -12260,29 +12261,6 @@
         "satellite-imagery"
       ]
     },
-    "devswha/herdr-web-ui": {
-      "pushed_at": "2026-10-22T00:57:18Z",
-      "archived": false,
-      "checked_at": "2026-10-22",
-      "gone": false,
-      "dormant": null,
-      "description": "Browser and phone client for herdr: chat and live terminal for every agent pane, remote PCs over SSH, web push alerts",
-      "owner_avatar": "https://avatars.githubusercontent.com/u/25837994?v=4",
-      "language": "TypeScript",
-      "topics": [
-        "bun",
-        "claude-code",
-        "codex",
-        "coding-agents",
-        "herdr",
-        "herdr-plugin",
-        "mobile",
-        "pwa",
-        "react",
-        "terminal",
-        "xterm"
-      ]
-    },
     "NDDev-Technocracy-OpenNetwork/claude-setup-system": {
       "aliases": [
         "NDDev-OpenNetwork/claude-setup-system"
@@ -12332,7 +12310,7 @@
       "aliases": [
         "autonomous-ai/Physical-AI-Operating-System"
       ],
-      "pushed_at": "2026-12-13T05:08:46Z",
+      "pushed_at": "2026-12-13T05:41:17Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -12467,7 +12445,7 @@
     "Folkbench/folkbench": {
       "pushed_at": "2026-12-06T20:58:41Z",
       "archived": false,
-      "checked_at": "2026-12-07",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "Folkbench（https://folkbench.com）AI API 中转站评测与排行榜：可用率、稳定性、延迟与成本对比，以及 Folkbench Switch（Claude Code / Codex / Gemini CLI）。",
@@ -12500,7 +12478,7 @@
       "aliases": [
         "Aquaticat/Monochromatic"
       ],
-      "pushed_at": "2026-12-13T05:21:23Z",
+      "pushed_at": "2026-12-13T05:47:59Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -12637,7 +12615,7 @@
     "openfilm/openfilm": {
       "pushed_at": "2026-12-12T11:55:33Z",
       "archived": false,
-      "checked_at": "2026-12-12",
+      "checked_at": "2026-12-13",
       "gone": true,
       "dormant": null,
       "description": "The open source AI video agent: turns any coding agent into a video agent, with editors to change anything it makes.",
@@ -13594,7 +13572,7 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/166897461?v=4"
     },
     "agentes-chat/agentes-chat": {
-      "pushed_at": "2026-12-13T05:21:10Z",
+      "pushed_at": "2026-12-13T05:41:59Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -13771,7 +13749,7 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/285448159?v=4"
     },
     "paperclipai/paperclip": {
-      "pushed_at": "2026-12-13T04:53:46Z",
+      "pushed_at": "2026-12-13T05:47:16Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -13826,7 +13804,7 @@
       "aliases": [
         "kgoedecke/doop"
       ],
-      "pushed_at": "2026-12-13T05:20:59Z",
+      "pushed_at": "2026-12-13T05:48:17Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -14533,16 +14511,13 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/239315082?v=4"
     },
     "ovis-sh/ovis": {
-      "aliases": [
-        "devswha/ovis",
-        "devswha/herdr-web-ui"
-      ],
       "pushed_at": "2026-12-13T05:22:11Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
       "dormant": null,
       "description": "Your coding agents, on desktop, phone and browser. Chat with Claude Code, Codex and other agents running on your computer, and answer them with a tap.",
+      "owner_avatar": "https://avatars.githubusercontent.com/u/352662789?v=4",
       "language": "TypeScript",
       "topics": [
         "agentic-coding",
@@ -14566,13 +14541,16 @@
         "web-terminal",
         "xterm"
       ],
-      "owner_avatar": "https://avatars.githubusercontent.com/u/352662789?v=4"
+      "aliases": [
+        "devswha/ovis",
+        "devswha/herdr-web-ui"
+      ]
     },
     "openartifactsai/open-artifacts": {
       "aliases": [
         "JimLiu/open-artifact"
       ],
-      "pushed_at": "2026-12-13T05:21:56Z",
+      "pushed_at": "2026-12-13T05:45:16Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -14907,7 +14885,7 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/13505770?v=4"
     },
     "sno-ai/sno-station": {
-      "pushed_at": "2026-12-13T03:47:04Z",
+      "pushed_at": "2026-12-13T05:45:39Z",
       "archived": false,
       "checked_at": "2026-12-13",
       "gone": false,
@@ -15066,6 +15044,294 @@
         "setup-manager"
       ],
       "owner_avatar": "https://avatars.githubusercontent.com/u/368440905?v=4"
+    },
+    "ctoldigital/axuse": {
+      "pushed_at": "2026-12-10T04:52:26Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "Accessibility-first browser & computer use for AI agents — one MCP server for every harness (Codex, Claude Code, OpenCode, Antigravity). Instruments the DOM/accessibility tree via CDP instead of screenshot loops: diffed snapshots, stable element refs, trusted input, typed errors. Zero dependencies",
+      "language": "JavaScript",
+      "topics": [
+        "agentic-automation",
+        "ai-agents",
+        "browser-automation",
+        "browser-use",
+        "cdp",
+        "chrome-devtools-protocol",
+        "computer-use",
+        "cua",
+        "mcp",
+        "model-context-protocol",
+        "rpa",
+        "web-automation"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/342662386?v=4"
+    },
+    "erkamyaman/rea-games": {
+      "pushed_at": "2026-12-12T19:25:33Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "Reverse-engineer any game, rebuild it in any engine (web, Rust, Godot) and prove the rebuild plays the same, frame by frame. Behavior specs in the open GAME.md format.",
+      "language": "JavaScript",
+      "topics": [
+        "2048",
+        "agent-skills",
+        "bevy",
+        "canvas",
+        "claude-code",
+        "clean-room",
+        "codex",
+        "deterministic",
+        "game",
+        "game-development",
+        "game-engine",
+        "gamedev",
+        "godot",
+        "html5-game",
+        "javascript",
+        "rea",
+        "replay",
+        "reverse-engineering",
+        "rust",
+        "testing"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/88717125?v=4"
+    },
+    "Developing-Gamer/agent-sim": {
+      "pushed_at": "2026-12-13T01:59:25Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "MacOS & iOS simulators for AI agents, on Linux VMs (No GPU).",
+      "language": "Rust",
+      "topics": [
+        "ai-agents",
+        "claude-code",
+        "ios",
+        "ios-simulator",
+        "linux",
+        "mac",
+        "macos",
+        "mcp",
+        "mobile-testing",
+        "testing"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/84474476?v=4"
+    },
+    "erkamyaman/sleepytoken": {
+      "pushed_at": "2026-12-12T18:58:31Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "Spends your leftover AI tokens while you sleep, turning the ideas in your notes into projects.",
+      "language": "Rust",
+      "topics": [
+        "ai",
+        "ai-agents",
+        "automation",
+        "claude-code",
+        "cli",
+        "codex",
+        "coding-agents",
+        "gemini-cli",
+        "grok",
+        "llm",
+        "overnight",
+        "productivity",
+        "rust",
+        "tokens"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/88717125?v=4"
+    },
+    "hovocope135-tech/DSH-projects": {
+      "pushed_at": "2026-12-11T12:23:49Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "探索人与 AI 的最佳协作方式 · Exploring the best way for people and AI to work together. DSH-projects is an open-source plugin for DeepSeek Harness: state a goal in one sentence, it asks what is unclear, runs the tasks in parallel, and brings finished work back to you.",
+      "language": "JavaScript",
+      "topics": [
+        "ai-agents",
+        "claude-code",
+        "context-engineering",
+        "deepseek-harness",
+        "task-management"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/357714111?v=4"
+    },
+    "mocasus/unprompted": {
+      "pushed_at": "2026-12-05T14:11:12Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "Art-directed web design engine & anti-slop filter for AI coding agents: 7 WCAG-checked archetypes, Tailwind v4 & shadcn exporters, 67-check evidence gate + auto-fixer, and a 6-tool MCP server.",
+      "language": "JavaScript",
+      "topics": [
+        "accessibility",
+        "agent-skills",
+        "ai-agents",
+        "anti-slop",
+        "antigravity",
+        "claude-code",
+        "codex",
+        "cursor",
+        "cursor-rules",
+        "design-system",
+        "design-tokens",
+        "hermes-agent",
+        "mcp-server",
+        "openclaw",
+        "shadcn-ui",
+        "tailwindcss",
+        "ui-design",
+        "wcag",
+        "web-design"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/137678581?v=4"
+    },
+    "JamesDimachkie/make-the-film": {
+      "pushed_at": "2026-12-06T20:08:09Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "Agent skill for coding agents making short films and motion pieces with synced picture and sound from an open brief",
+      "language": "",
+      "topics": [
+        "agent-skills",
+        "claude-code",
+        "codex",
+        "creative-coding",
+        "cursor",
+        "ffmpeg",
+        "motion-graphics",
+        "opengl",
+        "shaders",
+        "video",
+        "video-generation"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/319213054?v=4"
+    },
+    "NVlabs/nanolize": {
+      "pushed_at": "2026-12-11T21:28:39Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "Nanolize any repository into a nano one. Half the code, and preserve all (selected) behaviors.     Discord: https://discord.com/invite/dfVuTAB4GD",
+      "language": "Python",
+      "topics": [
+        "ai-agents",
+        "claude-code",
+        "codex",
+        "coding-agents",
+        "llm",
+        "mcp",
+        "token-efficiency"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/2695301?v=4"
+    },
+    "itsthecsguy/ratchet": {
+      "pushed_at": "2026-12-13T01:15:13Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "Typecheck your skills. Turn CLAUDE.md, AGENTS.md, and SKILL.md guardrails into deterministic rules across coding-agent harnesses.",
+      "language": "Rust",
+      "topics": [
+        "ai-agents",
+        "claude-code",
+        "cli",
+        "codex",
+        "cursor",
+        "developer-tools",
+        "linter",
+        "rust"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/344173356?v=4"
+    },
+    "staryone/motlab": {
+      "pushed_at": "2026-12-12T18:07:22Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "Video as code: canvas scenes rendered with WebCodecs in headless Chrome, a review viewer, and agent skills that build the video from your references.",
+      "language": "JavaScript",
+      "topics": [
+        "agent-skills",
+        "canvas",
+        "claude-code",
+        "headless-chrome",
+        "motion-graphics",
+        "video",
+        "webcodecs"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/67821697?v=4"
+    },
+    "Jaksenc/icon-design": {
+      "pushed_at": "2026-12-09T23:07:57Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "One icon skill for Claude Code, Codex, and Cursor. Match your app's icons or draw crisp custom sets from scratch.",
+      "language": "Python",
+      "topics": [
+        "agent-skills",
+        "claude-code-plugin",
+        "codex-plugin",
+        "cursor-plugin",
+        "design-systems",
+        "icon-design",
+        "svg"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/46287095?v=4"
+    },
+    "papapitufo/atlas": {
+      "pushed_at": "2026-12-12T03:12:51Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "Claude Code plugin: see a codebase as nested boxes, and what changed",
+      "language": "JavaScript",
+      "topics": [
+        "architecture",
+        "claude-code",
+        "claude-code-plugin",
+        "codebase-map",
+        "git-history",
+        "visualization"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/5195414?v=4"
+    },
+    "blotato/contentskills": {
+      "pushed_at": "2026-12-12T21:25:01Z",
+      "archived": false,
+      "checked_at": "2026-12-13",
+      "gone": false,
+      "dormant": null,
+      "description": "Content Skills for AI Agents: create videos, edit videos, full video editor, write scripts, 1000+ effects, post to social media, and create DM automations. Ready-to-deploy whitelabel for your agency & SaaS.",
+      "language": "JavaScript",
+      "topics": [
+        "agent-skills",
+        "ai-video-editing",
+        "claude-code",
+        "claude-skills",
+        "codex",
+        "video-editor"
+      ],
+      "owner_avatar": "https://avatars.githubusercontent.com/u/144567857?v=4"
     }
   },
   "updated_date": "2026-12-13",

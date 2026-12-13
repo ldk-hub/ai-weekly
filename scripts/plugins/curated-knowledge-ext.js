@@ -1678,6 +1678,19 @@ module.exports = {
     ],
     use_case: "코드베이스 구조나 기술 아키텍처, 제품 기능을 정적 발표 자료 대신 1분짜리 역동적인 모션·3D 해설 영상으로 빠르게 제작할 때",
     tags: ["explainer-video", "motion-graphics", "threejs", "agent-skills", "claude-code"]
+  },
+  "erkamyaman/sleepytoken": {
+    category: "agent",
+    title_ko: "sleepytoken — 수면 중 남는 AI 토큰으로 노트 속 아이디어를 자동 구현하는 야간 에이전트 CLI",
+    catchphrase: "사용 한도가 초기화되기 전 남는 토큰을 소진해 노트·에이전트 세션 속 미완성 아이디어를 밤새 프로젝트로 완성",
+    summary_ko: "사용하지 못하고 리셋되는 AI 구독 토큰을 야간에 자동 활용해 노트와 과거 에이전트 세션에 쌓인 아이디어를 실제 프로젝트로 구현해 주는 Rust 기반 크로스플랫폼(macOS·Linux·Windows) CLI 도구입니다. Claude Code, Codex, Gemini CLI, Grok 등 여러 코딩 에이전트를 연동해 아이디어를 스펙으로 정제한 뒤 작업을 분배하며, 특정 에이전트가 쿼터 한도에 도달하면 진행 상태를 보존한 채 다른 에이전트로 자연스럽게 인계합니다. 한도가 초기화되면 작업을 재개하고 아침에 완료된 결과 리포트와 리플레이 로그를 제공합니다.",
+    key_features: [
+      "노트와 기존 에이전트 세션에서 미착수 아이디어를 발굴해 야간 자율 구현 파이프라인 실행",
+      "Claude Code·Codex·Gemini CLI·Grok 다중 에이전트 간 쿼터 한도 도달 시 상태 보존 자동 인계",
+      "macOS·Linux·Windows 네이티브 Rust 바이너리 및 아침 결과 리포트·리플레이(replay) 지원"
+    ],
+    use_case: "매일 리셋되는 AI 코딩 구독 토큰을 낭비하지 않고 밤사이 사이드 프로젝트나 백로그 아이디어를 자동 프로토타이핑할 때",
+    tags: ["overnight-agent", "token-utilization", "claude-code", "codex", "rust"]
   }
 };
 
