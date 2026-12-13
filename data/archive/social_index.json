@@ -1,8 +1,19 @@
 {
-  "updated_at": "2026-12-12T07:40:13.176Z",
-  "total_days": 26,
-  "total_items": 469,
+  "updated_at": "2026-12-13T05:37:51.289Z",
+  "total_days": 27,
+  "total_items": 483,
   "days": [
+    {
+      "date": "2026-12-13",
+      "file": "social_2026-12-13.json",
+      "count": 14,
+      "platforms": {
+        "instagram": 6,
+        "x": 5,
+        "threads": 3
+      },
+      "generatedAt": "2026-12-13T05:37:51.289Z"
+    },
     {
       "date": "2026-12-12",
       "file": "social_2026-12-12.json",

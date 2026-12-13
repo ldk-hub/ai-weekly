@@ -1,0 +1,329 @@
+{
+  "date": "2026-12-13",
+  "generatedAt": "2026-12-13T05:37:51.289Z",
+  "count": 14,
+  "items": [
+    {
+      "id": "instagram:Dg2ALsZkeKU",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/Dg2ALsZkeKU/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958132168_18138105566483014_321149325946800732_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=e9XqCKo97l8Q7kNvwHznJHs&_nc_oc=AdrS1C4b0LAoRMT_knfFEvLZqX-9VBZd2w6_mf058B9mkdXPwjhNyDiTiblxzNy-Oto&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=GRy7K0nu9XCjHsnf1so4Gw&_nc_ss=7b789&_nc_ct=FQQ1Ciw8FQoVDgAAAA&oh=00_AQUh-3Ho3w-BIdCOxOwrNMCatTFEvt1u-qNwLD0nVoYiUw&oe=6B23EF17",
+      "publishedAt": "2026-12-12T09:39:56.000Z",
+      "metrics": {
+        "likes": 1175,
+        "reposts": 0,
+        "replies": 1673,
+        "views": 0
+      },
+      "relevance": 95,
+      "title_ko": "메타 뮤즈·ffmpeg-skill로 말로 하는 릴스 편집",
+      "summary_ko": "메타 AI 비서 뮤즈에 무료 ffmpeg-skill을 등록해 침묵 컷 편집·자막·음량 조절을 대화창 한국어 명령으로 끝내는 방법을 소개했다.\n단순 세로 변환 대신 1080×1920 화면 채움과 자막을 구체적으로 지정해야 레터박스 없는 릴스 결과물이 나온다는 실전 팁을 짚었다.",
+      "tags": [
+        "메타뮤즈",
+        "FFmpeg",
+        "영상편집"
+      ],
+      "score": 86
+    },
+    {
+      "id": "instagram:Dg3uCoSiEKw",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/ai.trend.kr/p/Dg3uCoSiEKw/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958103466_17918591076473538_2660787483932795099_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Q7GrAdkHEoAQ7kNvwGul92B&_nc_oc=AdoCOa-fCtUhbYtqyTypOoa17HiUiYdUxBfBD21ML2RzB2hxk1vldkg2INAIfQZiRo8&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=xPLNat_nr8VePXKzmETJOA&_nc_ss=7b789&_nc_ct=FQQ1Ciw8FQoVCgAAAA&oh=00_AQWEzSMPG9SW3myP6hhE6qSAVpvHKFN0jc99AESnjxS0Nw&oe=6B23FE24",
+      "publishedAt": "2026-12-13T01:46:33.000Z",
+      "metrics": {
+        "likes": 231,
+        "reposts": 0,
+        "replies": 316,
+        "views": 0
+      },
+      "relevance": 93,
+      "title_ko": "클로드 코드 UI 슬롭 깨는 디자인 플러그인 5종",
+      "summary_ko": "플러그인 없이 클로드 코드에 홈페이지를 맡기면 8회 중 5회가 베이지·둥근 아치·알약 버튼 틀로 수렴하는 한계를 실험으로 짚었다.\nAstryx·Hallmark·21st·Hairline·Unslop 5종 플러그인을 한 줄 설치해 디자인 재료와 9개 검수 기준을 보강하는 조합을 제안했다.",
+      "tags": [
+        "클로드코드",
+        "UI디자인",
+        "플러그인"
+      ],
+      "score": 79
+    },
+    {
+      "id": "x:2131836634903801925",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2131836634903801925",
+      "thumbnail": "https://pbs.twimg.com/media/HZSqUCta8AA8gsE?format=jpg&name=medium",
+      "publishedAt": "2026-12-12T19:40:36.027000+00:00",
+      "metrics": {
+        "likes": 76,
+        "reposts": 12,
+        "replies": 16,
+        "views": 7980
+      },
+      "relevance": 92,
+      "title_ko": "GPT-6.3 Astra 어텐션 애니메이션 영상 프롬프트",
+      "summary_ko": "GPT-6.3 Astra에 직관적 애니메이션 해설을 요청해 LLM 어텐션 메커니즘 설명 영상을 처음부터 끝까지 제작한 사례를 공유했다.\n기존 모델이 구현하기 어려웠던 시각 디자인과 영상 완결성을 단일 프롬프트로 구현하며 플러스·프로·비즈니스 3배 한도 확대를 강조했다.",
+      "tags": [
+        "GPT-6.3",
+        "영상생성",
+        "프롬프트팁"
+      ],
+      "score": 72
+    },
+    {
+      "id": "instagram:Dg2JbwhgXO1",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/reel/Dg2JbwhgXO1/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/950701946_18123010517056710_7241247024808339470_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=WQyCCKDoDd8Q7kNvwFzZWDw&_nc_oc=Adqe-RmKw4Pha4XXvhdywMAv3G8EULaU-OZxNm5seHnDJ9TGu6UeA3vjrIrnGwLBjbg&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=888rt92p5zZnt-qZ-ReMYg&_nc_ss=7b789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQVPbULvTIIvelGZ0MSJQuF5MaUq6n95SeVBzxURxg06iw&oe=6B241089",
+      "publishedAt": "2026-12-12T11:00:10.000Z",
+      "metrics": {
+        "likes": 114,
+        "reposts": 0,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "챗GPT·제미나이·클로드 업무별 역할 분업 가이드",
+      "summary_ko": "유튜브 조사와 검색 트렌드는 제미나이, 이미지 2.6 캐릭터·엑셀 분석은 챗GPT, 최대 1,000쪽 장문 PDF 정리는 클로드로 나누는 전략을 정리했다.\n각 서비스의 파일 용량·무료 일일 업로드 한도와 자막·이미지 처리 조건까지 실무 제약 사항을 한눈에 비교해 줬다.",
+      "tags": [
+        "AI활용",
+        "업무자동화",
+        "모델비교"
+      ],
+      "score": 71
+    },
+    {
+      "id": "instagram:Dg4CtaaEZeE",
+      "platform": "instagram",
+      "author": "@sebia.ai",
+      "url": "https://www.instagram.com/sebia.ai/p/Dg4CtaaEZeE/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958901779_17897753016620457_7814904431403610718_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=0R9hKcXIM10Q7kNvwHDdmNj&_nc_oc=AdqmhqGfy8kFJH6pggMRxqKctlUy5-tv2BbKa8eaEf93KVHehmDNI08mB-bOt7bHilU&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=hZyANgaZ91G9zn6NI5yYbA&_nc_ss=7b789&_nc_ct=FQQ1Ciw8FQoVCgAAAA&oh=00_AQWUTpsBMKtRHw8Z12BdeEAYeuIrN4wko5qmLsydb7UXOA&oe=6B23FF96",
+      "publishedAt": "2026-12-13T04:40:31.000Z",
+      "metrics": {
+        "likes": 21,
+        "reposts": 0,
+        "replies": 59,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "메타 뮤즈 메일함 연동 시 권한 분리 보안 수칙",
+      "summary_ko": "대화창에서 읽지 말라고 세 번 지시해도 에이전트가 다음 날 메일 답장을 요약해 버린 사례를 통해 프롬프트 약속의 한계를 경고했다.\n앱별 읽기 전용·발송 차단 권한을 시스템 설정에서 직접 잠그고 결제·주소·약속 앞에서는 중단하도록 선제 규칙을 걸 것을 권장했다.",
+      "tags": [
+        "메타뮤즈",
+        "에이전트보안",
+        "권한관리"
+      ],
+      "score": 71
+    },
+    {
+      "id": "instagram:Dg2CkL8McUg",
+      "platform": "instagram",
+      "author": "@ai_freaks.kr",
+      "url": "https://www.instagram.com/ai_freaks.kr/reel/Dg2CkL8McUg/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/954128089_1183799837929253_8237017347042915462_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=ev-YG9hzA_IQ7kNvwEr_Y4O&_nc_oc=AdqOgX9HawDfzoO5Rl0u0pT6kfN5FB0z5NK4sgscuQpcCojP-D9tzVFRZuB0DMsviHI&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=rK6FUEOqEoQa2gFyjHonEQ&_nc_ss=7b789&_nc_ct=FQQ1Ciw8FQoVDAAAAA&oh=00_AQWH1iq4K6Il0_PCaY0BuOpX5VCC_AYeLDFl5V-lc2Op4g&oe=6B23F19B",
+      "publishedAt": "2026-12-12T10:01:41.000Z",
+      "metrics": {
+        "likes": 374,
+        "reposts": 0,
+        "replies": 12,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "실시간 모션캡처로 백플립 복제하는 휴머노이드 로봇",
+      "summary_ko": "중국 엔진AI가 선전 라이브 방송에서 스트리머의 모션캡처 동작을 지연 없이 따라 하는 신형 휴머노이드 '철갑용권'을 공개했다.\n스쿼트와 세리머니는 물론 백플립까지 실시간 복제했으며, 위험 현장 원격 작업과 로봇 학습 데이터 수집에 활용될 전망을 짚었다.",
+      "tags": [
+        "휴머노이드",
+        "엔진AI",
+        "피지컬AI"
+      ],
+      "score": 71
+    },
+    {
+      "id": "x:2131865249305522572",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2131865249305522572",
+      "thumbnail": "",
+      "publishedAt": "2026-12-12T21:34:18.232000+00:00",
+      "metrics": {
+        "likes": 79,
+        "reposts": 3,
+        "replies": 32,
+        "views": 7062
+      },
+      "relevance": 88,
+      "title_ko": "AI 시대 소프트웨어 해자 소멸과 '취향·유통' 전략",
+      "summary_ko": "생성형 AI 발전으로 소프트웨어 구현 자체가 일회성 자산으로 바뀌며 개발 역량만으로는 진입장벽을 지키기 어렵다고 진단했다.\n창업자들은 코드 구축보다 네트워크·관계·유통 채널과 제품 판단력(취향)에 전략 무게중심을 옮겨야 한다고 조언했다.",
+      "tags": [
+        "AI전략",
+        "창업인사이트",
+        "제품기획"
+      ],
+      "score": 70
+    },
+    {
+      "id": "threads:Dg4BiHgDdnJ",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dg4BiHgDdnJ",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/958289061_1863064288179570_7791201796652673485_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MDk5NDYwNzM4MjQ1MjY4MQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSCJ9&_nc_ohc=PBuh3EibF6cQ7kNvwGKvKrz&_nc_oc=Ado2Ma6zBfyiFfTVEdTs7BLNon9ThauD7xKkVIyt2zl-foUW2UAG3E380XiQw2yq6as&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=uV7cmEL5_fmYCe5zpHQ8bA&_nc_ss=7b389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQWKpUnVWyw-IRp35V4rPtcZJIqq4Rf7-pX29Qcu_jhXaA&oe=6B23F424",
+      "publishedAt": "2026-12-13T04:30:10.000Z",
+      "metrics": {
+        "likes": 27,
+        "reposts": 5,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 94,
+      "title_ko": "8GB VRAM 로컬 구동 음악 모델 ACE Music v1 Flash",
+      "summary_ko": "Artificial Analysis 음악 생성 벤치마크 1위 ACE Music v1의 경량화 버전이 오픈 웨이트로 공개됐다.\n8GB 그래픽 메모리 PC에서 로컬 실행이 가능하며, RTX 5090 기준 4.4초 만에 첫 오디오를 내고 24초 만에 한 곡을 완성한다.",
+      "tags": [
+        "음악AI",
+        "오픈소스",
+        "로컬AI"
+      ],
+      "score": 70
+    },
+    {
+      "id": "x:2131856655906492771",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2131856655906492771",
+      "thumbnail": "",
+      "publishedAt": "2026-12-12T21:00:09.406000+00:00",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 2,
+        "views": 570
+      },
+      "relevance": 89,
+      "title_ko": "Zillow 링크로 3D 평면도·60초 투어 영상 생성",
+      "summary_ko": "부동산 매물 링크 하나를 GPT-6.3에 입력해 3D 평면도 복원과 내레이션이 포함된 60초 투어 영상을 만든 프롬프트 패턴을 공개했다.\n현관 시작점과 실제 평면도 동선 준수를 조건으로 걸어 공간 일관성이 높은 워크스루 영상을 얻는 요령을 제시했다.",
+      "tags": [
+        "GPT-6.3",
+        "3D시각화",
+        "프롬프트"
+      ],
+      "score": 61
+    },
+    {
+      "id": "threads:Dg33O-TCqk2",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dg33O-TCqk2",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/952329483_1726675479064402_774413543880009719_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MDk0OTMxMTM2NTI5NDM5MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSCJ9&_nc_ohc=Xg8Tmz7NaUAQ7kNvwGJ0jJm&_nc_oc=AdoFOvURmrfyj3_eUQgoj8BxdqmIUhdEjsBjL8kvivdN2Daoz-ghreXWKvgzMbPfoLg&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=uV7cmEL5_fmYCe5zpHQ8bA&_nc_ss=7b389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQXWItHtx2B1a8L-f7N8n6vRcEKjU6ep9DHxxxrZbHJe7A&oe=6B23EE6C",
+      "publishedAt": "2026-12-13T03:00:11.000Z",
+      "metrics": {
+        "likes": 14,
+        "reposts": 0,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 83,
+      "title_ko": "하사비스 \"2010년 구상한 20년 AGI 로드맵 순항\"",
+      "summary_ko": "구글 딥마인드 데미스 하사비스가 2010년 뇌 인지 통찰과 GPU 발전에 주목해 시작한 신경망·강화학습 도전을 회고했다.\n인간 뇌의 모든 인지 능력을 구현하는 20년 AGI 프로젝트가 거의 20년이 지난 현재도 초기 계획대로 순항 중이라고 밝혔다.",
+      "tags": [
+        "딥마인드",
+        "AGI",
+        "데미스하사비스"
+      ],
+      "score": 60
+    },
+    {
+      "id": "instagram:Dg3by4bI2X4",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/p/Dg3by4bI2X4/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/957936746_18123587516056710_6954427676591111967_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=8PhFrBNo6YYQ7kNvwEPLmsH&_nc_oc=AdojcNK1jNEoky0xRGXQrtqFjuX_HklTuRcfrVQ1T3udCvblWe_b1X1UtuNL5UwRqEI&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=_ukufl_31yYYLNEMSNCWjw&_nc_ss=7b789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQW14defhR-U8ZIHornuv-TTRC0r4Wj0KofGStmFLFui1g&oe=6B23E5E4",
+      "publishedAt": "2026-12-12T23:00:06.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "12월 12일 핵심 AI 발표 5선(GPT-6.3·PSIVal 등)",
+      "summary_ko": "영상·오디오를 직접 이해하는 GPT-6.3 Astra와 30개 언어 로컬 음악 모델 ACE Music v1 Flash 공개 소식을 원문 기준으로 압축 정리했다.\n구글 랩스 Project Genie 라이브 참여 개방과 메타의 장기 생활 비서 평가 벤치마크 PSIVal 등 주요 발표를 한 번에 짚었다.",
+      "tags": [
+        "GPT-6.3",
+        "ProjectGenie",
+        "AI요약"
+      ],
+      "score": 60
+    },
+    {
+      "id": "threads:Dg4BjpWjXRo",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dg4BjpWjXRo",
+      "thumbnail": "https://external-icn2-1.xx.fbcdn.net/emg1/v/t13/10181082437557380324?url=https%3A%2F%2Fopengraph.githubassets.com%2F767646b13b5629f3c384335073c3ef67b345cb80edbc3ab57bf531b0b49562dc%2FACE-Music%2FACE-Music-V1-Flash&utld=githubassets.com&_nc_sid=1d65fc&_nc_ht=external-icn2-1.xx.fbcdn.net&stp=fr&ccb=18-1&_nc_gid=uV7cmEL5_fmYCe5zpHQ8bA&_nc_zt=3&_nc_enc=UyohI4_N6xg7f7CiV3b2fVN4z6-v91Nq81OLKO3S9BHWMDIwkaE1nnPYpbLA_CXKuD9aCrjcqR4TE70w&oh=06_Q3_GAeycjy_QlVPJZL8NGA8KmmoSx4LqUO0NWYzY93fzhaUK&oe=6B20161F",
+      "publishedAt": "2026-12-13T04:30:23.000Z",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "ACE Music v1 Flash 깃허브 코드·런타임 공개",
+      "summary_ko": "텍스트로 전체 곡을 재생 속도보다 빠르게 스트리밍 생성하는 ACE Music v1 Flash의 공식 깃허브 저장소가 공유됐다.\n2B 루프 언어모델과 DiT, 오디오 디코더 구조로 구성되며 MLX·PyTorch/vLLM·C++ 백엔드를 폭넓게 지원한다.",
+      "tags": [
+        "ACEMusic",
+        "깃허브",
+        "MLX"
+      ],
+      "score": 57
+    },
+    {
+      "id": "x:2131796499453620411",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2131796499453620411",
+      "thumbnail": "",
+      "publishedAt": "2026-12-12T17:01:06.990000+00:00",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 0,
+        "views": 691
+      },
+      "relevance": 85,
+      "title_ko": "GPT-6.3 Plus 3배 한도를 기획 파트너로 쓰는 법",
+      "summary_ko": "동일 가격에 3배로 늘어난 20달러 플러스 요금제 한도를 단순 검색처럼 소비하지 말고 실무 기획 파트너로 전환하라고 조언했다.\n답변 전 목표·마감·보유 자산에 대해 질문 5개를 먼저 던지게 하는 역할 부여 프롬프트로 작업 밀도를 높이는 방법을 소개했다.",
+      "tags": [
+        "GPT-6.3",
+        "워크플로우",
+        "프롬프트"
+      ],
+      "score": 56
+    },
+    {
+      "id": "x:2131826476295356445",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2131826476295356445",
+      "thumbnail": "",
+      "publishedAt": "2026-12-12T19:00:14.026000+00:00",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "views": 551
+      },
+      "relevance": 90,
+      "title_ko": "대형 코드베이스 마스터 프롬프트 사용량 폭탄 경고",
+      "summary_ko": "53.9만 조회수를 기록한 바이럴 마스터 프롬프트는 프로젝트 전체 대화와 프롬프트를 다시 읽게 해 구독 한도를 순식간에 소진시킨다고 지적했다.\n실제 코드베이스에서는 전체 재스캔 대신 가장 깨지기 쉬운 위험 지점 5가지를 바로 추리도록 좁혀 지시하는 대안을 제안했다.",
+      "tags": [
+        "ChatGPT",
+        "토큰최적화",
+        "코딩팁"
+      ],
+      "score": 54
+    }
+  ]
+}

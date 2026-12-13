@@ -34,6 +34,16 @@
       ]
     },
     {
+      "identifier": "urn:air:ldk-hub.github.io:feed:ai-weekly-social",
+      "displayName": "AI Weekly — Daily AI Social Feed",
+      "type": "application/json",
+      "url": "https://ldk-hub.github.io/ai-weekly/data/social_latest.json",
+      "representativeQueries": [
+        "오늘 X, Threads, Instagram, Reddit AI 실무 팁 및 프롬프트 요약",
+        "Daily curated AI practitioner tips from X, Threads, Instagram, and Reddit"
+      ]
+    },
+    {
       "identifier": "urn:air:ldk-hub.github.io:dataset:ai-weekly-starboard",
       "displayName": "AI Weekly — AI Open-Source Starboard Velocity",
       "type": "application/json",
