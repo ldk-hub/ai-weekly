@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 const fs = require("fs");
 const path = require("path");
+const { atomicWriteJson } = require("../core/io");
 
 const ROOT = path.join(__dirname, "..", "..");
 const DATA_SOCIAL_DIR = path.join(ROOT, "data", "social");
@@ -112,7 +113,7 @@ function buildSocialArchive(opts = {}) {
       count: day.count,
       items: day.items,
     };
-    fs.writeFileSync(path.join(publicArchiveDir, fileName), JSON.stringify(shard, null, 2));
+    atomicWriteJson(path.join(publicArchiveDir, fileName), shard);
 
     totalItems += day.count;
     indexDays.push({
@@ -138,10 +139,9 @@ function buildSocialArchive(opts = {}) {
     days: indexDays,
   };
 
-  const indexJson = JSON.stringify(indexPayload, null, 2);
-  fs.writeFileSync(path.join(publicArchiveDir, "social_index.json"), indexJson);
+  atomicWriteJson(path.join(publicArchiveDir, "social_index.json"), indexPayload);
   if (dataArchiveDir) {
-    fs.writeFileSync(path.join(dataArchiveDir, "social_index.json"), indexJson);
+    atomicWriteJson(path.join(dataArchiveDir, "social_index.json"), indexPayload);
   }
 
   return {

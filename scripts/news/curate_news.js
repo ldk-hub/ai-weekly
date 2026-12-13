@@ -9,6 +9,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { atomicWriteJson } = require("../core/io");
 
 const ROOT = path.join(__dirname, "..", "..");
 const CANDIDATES = path.join(ROOT, ".tmp", "news_candidates.json");
@@ -33,11 +34,6 @@ const CURATED_BY = "ldk-hub";
 const BODY_MIN_SENTENCES = 5;
 
 const FINANCE_RE = /투자|펀딩|증시|주가|시총|기업\s*가치|밸류에이션|상장|IPO|\bfunding\b|\bfundrais|\braises?\s+\$|\bvaluation\b|Series\s+[A-F]\b/i;
-
-if (!API_KEY && !SELFCHECK && !VALIDATE) {
-  console.error("GEMINI_API_KEY is required (mock 대체 없음 — 기존 데이터 보존을 위해 중단)");
-  process.exit(1);
-}
 
 // 수집 대상 기술 신호 8축 (+ 정책은 기술 영향 큰 것만 간략히)
 const SIGNALS = {
@@ -348,6 +344,10 @@ function buildSummary(news) {
 }
 
 async function main() {
+  if (!API_KEY) {
+    console.error("GEMINI_API_KEY is required (mock 대체 없음 — 기존 데이터 보존을 위해 중단)");
+    process.exit(1);
+  }
   if (!fs.existsSync(CANDIDATES)) {
     console.error("뉴스 후보 파일이 없습니다. collect_news.js를 먼저 실행하세요.");
     process.exit(1);
@@ -363,8 +363,17 @@ async function main() {
   console.log(`후보 ${candidates.length}건 → ${batches.length}개 배치로 큐레이션 (${MODEL})`);
 
   const results = [];
+  let failedBatches = 0;
   for (const [idx, batch] of batches.entries()) {
-    results.push(...(await curateBatch(batch, factMap, idx, batches.length)));
+    try {
+      results.push(...(await curateBatch(batch, factMap, idx, batches.length)));
+    } catch (e) {
+      failedBatches++;
+      console.error(`[batch ${idx + 1}/${batches.length}] 최종 실패 (${e.message}) — 나머지 배치로 계속 진행`);
+    }
+  }
+  if (failedBatches > 0) {
+    console.warn(`[news:curate] 총 ${batches.length}개 배치 중 ${failedBatches}개 배치 실패`);
   }
 
   const news = selectBalanced(results);
@@ -386,8 +395,7 @@ async function main() {
     news,
   };
 
-  fs.mkdirSync(path.dirname(LATEST), { recursive: true });
-  fs.writeFileSync(LATEST, JSON.stringify(latest, null, 2));
+  atomicWriteJson(LATEST, latest);
   console.log(`\n✅ 큐레이션 완료: ${news.length}건 → ${LATEST}`);
   console.log(`   신호 분포: ${JSON.stringify(signalCounts)}`);
 
@@ -396,38 +404,41 @@ async function main() {
     path.join(ROOT, "data", "archive"),
   ];
   for (const archiveDir of archiveDirs) {
-    fs.mkdirSync(archiveDir, { recursive: true });
-    fs.writeFileSync(path.join(archiveDir, `news_${today}.json`), JSON.stringify(latest, null, 2));
+    const fileName = `news_${today}.json`;
+    atomicWriteJson(path.join(archiveDir, fileName), latest);
 
     const indexFile = path.join(archiveDir, "news_index.json");
     let index = { archives: [] };
     if (fs.existsSync(indexFile)) {
       try {
         index = JSON.parse(fs.readFileSync(indexFile, "utf8"));
-        if (!index.archives) index.archives = [];
+        if (!Array.isArray(index.archives)) index.archives = [];
       } catch (e) {
         console.warn(`${path.basename(indexFile)} 파싱 오류:`, e.message);
       }
     }
-    if (!index.archives.some((a) => a.file === `news_${today}.json`)) {
-      index.archives.unshift({
-        file: `news_${today}.json`,
-        version: latest.version,
-        generated_at: latest.generated_at,
-      });
-      fs.writeFileSync(indexFile, JSON.stringify(index, null, 2));
-    }
+    const entry = {
+      file: fileName,
+      version: latest.version,
+      generated_at: latest.generated_at,
+    };
+    const existingIdx = index.archives.findIndex((a) => a.file === fileName);
+    if (existingIdx >= 0) index.archives[existingIdx] = entry;
+    else index.archives.unshift(entry);
+    index.archives.sort((a, b) => String(b.file || "").localeCompare(String(a.file || "")));
+    atomicWriteJson(indexFile, index);
   }
   console.log(`   아카이브: archive/news_${today}.json (site/public & data 동기화)`);
 }
 
 // Gemini 없이 사람·에이전트가 news_latest.json 을 직접 쓴 경우에도 같은 게이트를 통과해야 배포한다
-function validate(file) {
-  if (!fs.existsSync(CANDIDATES)) {
-    console.error(`검증 불가: ${CANDIDATES} 없음 — collect_news.js 를 먼저 실행할 것`);
+function validate(file, opts = {}) {
+  const candidatesFile = opts.candidatesFile || CANDIDATES;
+  if (!fs.existsSync(candidatesFile)) {
+    console.error(`검증 불가: ${candidatesFile} 없음 — collect_news.js 를 먼저 실행할 것`);
     process.exit(1);
   }
-  const { candidates, missing_sources = [], repeat_filter = null, source_errors = [] } = JSON.parse(fs.readFileSync(CANDIDATES, "utf8"));
+  const { candidates, missing_sources = [], repeat_filter = null, source_errors = [] } = JSON.parse(fs.readFileSync(candidatesFile, "utf8"));
   const factMap = new Map(candidates.map((c) => [c.id, c]));
   const data = JSON.parse(fs.readFileSync(file, "utf8"));
   const news = data.news || [];
@@ -438,9 +449,16 @@ function validate(file) {
     violations.push("(전체) summary 에 봇·에이전트 작성자 표현");
   }
   if (!news.length) violations.push("(전체) news 0건");
+  if (news.length > MAX_ITEMS) violations.push(`(전체) news ${news.length}건 > 상한 ${MAX_ITEMS}건`);
 
+  const seenIds = new Set();
+  const actualSignals = {};
   for (const n of news) {
     const tag = `${n.id}`;
+    if (seenIds.has(n.id)) violations.push(`${tag}: 중복 id`);
+    seenIds.add(n.id);
+    if (n.signal_id) actualSignals[n.signal_id] = (actualSignals[n.signal_id] || 0) + 1;
+
     const fact = factMap.get(n.id);
     if (!fact) {
       violations.push(`${tag}: 후보에 없는 id — 수집되지 않은 항목(환각 또는 손으로 지어낸 id)`);
@@ -452,6 +470,7 @@ function validate(file) {
     for (const field of ["signal_name", "sources", "metrics", "category_id", "curated_by"]) {
       if (n[field] === undefined) violations.push(`${tag}: 필수 필드 ${field} 누락`);
     }
+    if (!String(n.headline || "").trim()) violations.push(`${tag}: headline 누락`);
     if (n.signal_name && n.signal_name !== SIGNALS[n.signal_id]) violations.push(`${tag}: signal_name 이 signal_id 와 불일치`);
     // 재등장 항목을 신규 발표처럼 쓰는 것이 "매일 같은 글" 의 체감 원인이었다 — 표식과 제목을 강제한다
     if (fact.is_update && !n.is_update) violations.push(`${tag}: 최근 배포분 재등장인데 is_update 표식 없음`);
@@ -461,6 +480,15 @@ function validate(file) {
     }
     if (Number(n.importance) < MIN_IMPORTANCE) violations.push(`${tag}: importance ${n.importance} < ${MIN_IMPORTANCE}`);
     for (const issue of qualityIssues(n, fact)) violations.push(`${tag}: ${issue}`);
+  }
+
+  if (data.signal_counts && typeof data.signal_counts === "object") {
+    const allKeys = new Set([...Object.keys(data.signal_counts), ...Object.keys(actualSignals)]);
+    for (const k of allKeys) {
+      if ((data.signal_counts[k] || 0) !== (actualSignals[k] || 0)) {
+        violations.push(`(전체) signal_counts.${k} 불일치 (${data.signal_counts[k] || 0} ≠ ${actualSignals[k] || 0})`);
+      }
+    }
   }
 
   console.log(`검증 대상 ${news.length}건 (${file})`);
@@ -539,14 +567,28 @@ function selfcheck() {
   console.log("✅ selfcheck 통과 (품질 게이트 + 쿼터 선별 + 배치 분할)");
 }
 
-if (SELFCHECK) {
-  selfcheck();
-} else if (VALIDATE) {
-  const i = process.argv.indexOf("--validate");
-  validate(process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : LATEST);
-} else {
-  main().catch((e) => {
-    console.error(e.message);
-    process.exit(1);
-  });
+module.exports = {
+  SIGNALS,
+  SOURCE_NAMES,
+  qualityIssues,
+  merge,
+  selectBalanced,
+  toBatches,
+  buildSummary,
+  validate,
+  selfcheck,
+};
+
+if (require.main === module) {
+  if (SELFCHECK) {
+    selfcheck();
+  } else if (VALIDATE) {
+    const i = process.argv.indexOf("--validate");
+    validate(process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : LATEST);
+  } else {
+    main().catch((e) => {
+      console.error(e.message);
+      process.exit(1);
+    });
+  }
 }

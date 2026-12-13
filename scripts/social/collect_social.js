@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 const fs = require("fs");
 const path = require("path");
-const { execFile } = require("child_process");
-const { promisify } = require("util");
 const Parser = require("rss-parser");
 const { loadSeeds, loadSeedRegistry } = require("./seeds");
 const { collectInstagramEgo } = require("./ig_profile");
 const { loadRecentCuratedIds } = require("./curate_social");
 const { searchX } = require("../core/agent_reach");
-const { fetchRawWithScraplingAsync, scrapeSocialAsync } = require("../core/scrapling_fetch");
+const { fetchRawWithScraplingAsync, scrapeSocialAsync, runPythonScriptJson } = require("../core/scrapling_fetch");
+const { atomicWriteJson } = require("../core/io");
 const {
   normalizeTweet,
   normalizeScrapedX,
@@ -19,8 +18,6 @@ const {
 
 const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.join(ROOT, "data", "social_candidates.json");
-const UV_BIN = process.env.UV_BIN || (fs.existsSync("/Users/nhn/.local/bin/uv") ? "/Users/nhn/.local/bin/uv" : "uv");
-const PYTHON_CMD = process.platform === "win32" ? "python" : "python3";
 const THREADS_SCRIPT = path.join(__dirname, "threads_profile.py");
 const X_SCRIPT = path.join(__dirname, "x_profile.py");
 const WINDOW_H = Number(process.env.SOCIAL_WINDOW_HOURS || 24);
@@ -35,7 +32,6 @@ const rssParser = new Parser({
   customFields: { item: [["media:thumbnail", "mediaThumbnail"]] },
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const execFileAsync = promisify(execFile);
 
 async function fetchRedditSub(sub) {
   const url = `https://www.reddit.com/r/${encodeURIComponent(sub)}/top/.rss?t=day`;
@@ -53,15 +49,25 @@ async function fetchRedditSub(sub) {
     }
   }
 
-  // 2차 폴백: 기존 rssParser.parseURL
-  try {
-    return await rssParser.parseURL(url);
-  } catch (e) {
-    if (!String(e.message).includes("429")) throw e;
-    console.warn(`[social:reddit] r/${sub} 429 → 대기 후 재시도`);
-    await sleep(Math.max(REDDIT_DELAY_MS * 2, 10000));
-    return rssParser.parseURL(url);
+  // 2차 폴백: 기존 rssParser.parseURL (www → old 순차 시도 + 429 대기 재시도)
+  let lastErr = null;
+  for (const targetUrl of [url, altUrl]) {
+    try {
+      return await rssParser.parseURL(targetUrl);
+    } catch (e) {
+      lastErr = e;
+      if (String(e.message).includes("429")) {
+        console.warn(`[social:reddit] r/${sub} 429 → 대기 후 재시도 (${targetUrl})`);
+        await sleep(Math.max(REDDIT_DELAY_MS * 2, 10000));
+        try {
+          return await rssParser.parseURL(targetUrl);
+        } catch (retryErr) {
+          lastErr = retryErr;
+        }
+      }
+    }
   }
+  throw lastErr || new Error(`reddit RSS failed: r/${sub}`);
 }
 
 async function collectReddit(subs) {
@@ -90,18 +96,20 @@ function dedupe(posts) {
 
 async function runPythonScraper(scriptPath, handles, limit = 3) {
   if (!handles.length) return [];
-  const { stdout } = await execFileAsync(
-    UV_BIN,
-    ["run", "--with", "scrapling[ai]", PYTHON_CMD, scriptPath, "--users", handles.join(","), "--limit", String(limit)],
-    { cwd: ROOT, timeout: 180000, maxBuffer: 15 * 1024 * 1024 },
+  const res = await runPythonScriptJson(
+    scriptPath,
+    ["--users", handles.join(","), "--limit", String(limit)],
+    { timeoutMs: 180000 },
   );
-  const line = stdout.trim().split("\n").reverse().find((l) => l.startsWith("{"));
-  return line ? JSON.parse(line).items || [] : [];
+  return Array.isArray(res.items) ? res.items : [];
 }
 
 async function collectX(handles, since, maxWindow = Math.max(WINDOW_H, FALLBACK_WINDOW_H), deps = {}) {
+  if (!handles || !handles.length) return [];
   const runScraper = deps.runPythonScraper || runPythonScraper;
   const searchXFn = deps.searchX || searchX;
+  const sleepFn = deps.sleep || sleep;
+  const minTarget = Math.min(deps.minTarget ?? MIN_PER_REQUIRED_PLATFORM, handles.length);
   const out = [];
   // 1차 최우선 수집: Scrapling X 프로필 스텔스 크롤러 (비로그인 우선)
   console.log("[social:x] 1차 Scrapling X 프로필 크롤러 최우선 실행...");
@@ -112,12 +120,17 @@ async function collectX(handles, since, maxWindow = Math.max(WINDOW_H, FALLBACK_
     console.warn(`[social:x] 1차 Scrapling 경고 (세션 폴백 진행): ${err.message}`);
   }
 
-  // 2차 폴백: Scrapling 시간창 유효 결과가 없을 경우에만 Agent-Reach(쿠키 세션) 폴백
-  const validCount = filterByWindow(out, maxWindow).length;
-  if (validCount === 0) {
-    console.log("[social:x] 1차 Scrapling 유효 0건 → 2차 Agent-Reach(searchX) 세션 폴백 실행...");
-    for (const [i, h] of handles.entries()) {
-      if (i > 0) await sleep(X_DELAY_MS);
+  // 2차 폴백: Scrapling 시간창 유효 결과가 목표 미달일 때 미수집 계정에 한해 Agent-Reach(쿠키 세션) 보충
+  const validDated = filterByWindow(out, maxWindow);
+  if (validDated.length < minTarget) {
+    const covered = new Set(validDated.map((p) => String(p.author || "").replace(/^@/, "").toLowerCase()));
+    const remaining = handles.filter((h) => !covered.has(String(h).replace(/^@/, "").toLowerCase()));
+    const fallbackHandles = remaining.length ? remaining : handles;
+    console.log(
+      `[social:x] 1차 Scrapling 유효 ${validDated.length}건(목표 ${minTarget}건 미만) → 2차 Agent-Reach(searchX) 세션 폴백 실행 (${fallbackHandles.length}개 계정)...`,
+    );
+    for (const [i, h] of fallbackHandles.entries()) {
+      if (i > 0) await sleepFn(X_DELAY_MS);
       try {
         const tweets = await searchXFn(`from:${h}`, { since, max: 10, type: "Latest", exclude: ["replies", "retweets"] });
         out.push(...(tweets || []).map(normalizeTweet));
@@ -132,6 +145,28 @@ async function collectX(handles, since, maxWindow = Math.max(WINDOW_H, FALLBACK_
           break;
         }
       }
+    }
+  }
+  return dedupe(out);
+}
+
+async function collectThreads(handles, maxWindow = Math.max(WINDOW_H, FALLBACK_WINDOW_H), deps = {}) {
+  if (!handles || !handles.length) return [];
+  const runScraper = deps.runPythonScraper || runPythonScraper;
+  const scrapeFn = deps.scrapeSocialAsync || scrapeSocialAsync;
+  let out = [];
+  try {
+    const items = await runScraper(THREADS_SCRIPT, handles, 5);
+    out = items.map(normalizeThread);
+  } catch (e) {
+    console.warn(`[social:threads] 1차 threads_profile 실패 (통합 브릿지/캐시 폴백 시도): ${e.message}`);
+  }
+  if (filterByWindow(out, maxWindow).length === 0) {
+    try {
+      const cachedOrScraped = await scrapeFn("threads", { users: handles, limit: 5, maxAgeHours: maxWindow });
+      out = dedupe([...out, ...(cachedOrScraped || []).map(normalizeThread)]);
+    } catch (e) {
+      console.warn(`[social:threads:fallback] 2차 폴백 실패: ${e.message}`);
     }
   }
   return dedupe(out);
@@ -202,10 +237,7 @@ async function collect(opts = {}) {
     process.env.SOCIAL_SKIP_X === "1" ? [] : collectX(seeds.x, since, maxWindow),
     process.env.SOCIAL_SKIP_THREADS === "1"
       ? []
-      : runPythonScraper(THREADS_SCRIPT, seeds.threads, 5).then((items) => items.map(normalizeThread)).catch((e) => {
-          console.warn(`[social:threads] 실패: ${e.message}`);
-          return [];
-        }),
+      : collectThreads(seeds.threads, maxWindow),
     process.env.SOCIAL_SKIP_REDDIT === "1" ? [] : collectReddit(seeds.reddit || []),
     process.env.SOCIAL_SKIP_INSTAGRAM === "1"
       ? []
@@ -248,7 +280,7 @@ async function collect(opts = {}) {
   return posts;
 }
 
-module.exports = { normalizeTweet, normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram, dedupe, filterByWindow, collectX, collectInstagram, collect };
+module.exports = { normalizeTweet, normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram, dedupe, filterByWindow, collectX, collectThreads, collectInstagram, collect };
 
 if (require.main === module) {
   (async () => {
@@ -257,7 +289,11 @@ if (require.main === module) {
       await discoverSeeds();
     }
     const posts = await collect();
-    fs.writeFileSync(OUT, JSON.stringify({ collectedAt: new Date().toISOString(), posts }, null, 2));
+    if (posts.length === 0) {
+      console.error("[social] 수집 결과 0건 — 기존 data/social_candidates.json 보존을 위해 저장 중단");
+      process.exit(1);
+    }
+    atomicWriteJson(OUT, { collectedAt: new Date().toISOString(), posts });
     console.log(`[social] 저장: ${OUT}`);
     process.exit(0);
   })().catch((e) => {

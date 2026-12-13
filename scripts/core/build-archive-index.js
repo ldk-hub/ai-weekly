@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 const fs = require("fs");
 const path = require("path");
+const { atomicWriteJson } = require("./io");
 
 const ARCHIVE_DIRS = [
   path.join(__dirname, "..", "..", "site", "public", "data", "archive"),
@@ -47,11 +48,7 @@ for (const f of files) {
 
 for (const dir of ARCHIVE_DIRS) {
   if (fs.existsSync(dir)) {
-    fs.writeFileSync(
-      path.join(dir, "index.json"),
-      JSON.stringify({ archives }, null, 2),
-      "utf8"
-    );
+    atomicWriteJson(path.join(dir, "index.json"), { archives });
   }
 }
 console.log(`wrote archive index with ${archives.length} entries to both directories`);

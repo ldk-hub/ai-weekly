@@ -8,9 +8,52 @@ const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.join(ROOT, ".tmp", "candidates.json");
 const { load: loadLedger, velocity, scoreVelocity } = require("../stars/build-stars-ledger");
 const { resolveGitHubToken } = require("../core/github-token");
+const { atomicWriteJson } = require("../core/io");
 const GH_TOKEN = resolveGitHubToken();
-if (!GH_TOKEN) {
-  console.warn("GH_TOKEN not found, unauthenticated GitHub Search may be rate limited");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const GH_QUERY_DELAY_MS = Number(process.env.TRENDS_GH_DELAY_MS || 350);
+const MIN_PUBLISH_STARS = 500;
+const SUPERNOVA_MIN_STARS = 200;
+
+// 단일 단어 범용 리포명(예: owner/mcp, owner/skills, owner/claude)은 본문 오탐 방지를 위해 owner/repo 풀네임만 매칭
+const GENERIC_REPO_NAMES = new Set([
+  "ai", "cli", "mcp", "code", "core", "hub", "app", "kit", "sdk", "api", "bot", "dev",
+  "claude", "agent", "agents", "skill", "skills", "server", "servers", "client", "tools",
+  "tool", "plugin", "plugins", "harness", "prompt", "prompts", "memory", "router",
+  "search", "studio", "bridge", "runner", "helper", "config", "template", "awesome",
+  "workflow", "workflows", "context", "models", "model", "chat", "docs", "guide",
+]);
+
+function escapeRegExp(s) {
+  return String(s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * 소셜/HN 텍스트가 특정 GitHub 리포지토리를 실제로 언급하는지 정밀 판별합니다.
+ * - owner/repo 풀네임: 대소문자 무시 포함 일치
+ * - bare repo.name: 5자 이상 & 범용 단어 제외 & 단어 경계 일치 시에만 인정
+ */
+function matchesRepoMention(text, repo) {
+  const hay = String(text || "").toLowerCase();
+  if (!hay || !repo) return false;
+  const idLower = String(repo.id || "").toLowerCase();
+  if (idLower && hay.includes(idLower)) return true;
+
+  const nameLower = String(repo.name || "").toLowerCase();
+  if (!nameLower || nameLower.length < 5 || GENERIC_REPO_NAMES.has(nameLower)) return false;
+  const boundaryRe = new RegExp(`(?<![a-z0-9_-])${escapeRegExp(nameLower)}(?![a-z0-9_-])`, "i");
+  return boundaryRe.test(hay);
+}
+
+function isEligibleCandidate(c) {
+  if (c.stars >= MIN_PUBLISH_STARS) return true;
+  const socialSourcesCount = (c.threads?.length ? 1 : 0) +
+    (c.instagram?.length ? 1 : 0) +
+    (c.x?.length ? 1 : 0) +
+    (c.reddit?.length ? 1 : 0) +
+    (c.hn?.length ? 1 : 0);
+  const isNew = c.created_days_ago != null && c.created_days_ago <= 30;
+  return isNew && socialSourcesCount >= 2 && c.stars >= SUPERNOVA_MIN_STARS;
 }
 
 const WEEK_AGO = new Date(Date.now() - 7 * 24 * 3600 * 1000);
@@ -34,42 +77,81 @@ const GH_QUERIES = [
 
 const HN_QUERIES = ["claude code", "mcp server", "claude skill", "claude agent"];
 
-async function ghSearch(q, sort = "stars") {
+async function fetchWithRetry(url, init = {}, { maxAttempts = 3, label = "" } = {}) {
+  const retryable = new Set([403, 429, 500, 502, 503, 504]);
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const res = await fetch(url, { ...init, signal: AbortSignal.timeout(12000) });
+      if (res.ok) return res;
+      const remaining = res.headers?.get?.("x-ratelimit-remaining");
+      const retryAfter = Number(res.headers?.get?.("retry-after") || 0);
+      const isRateLimit = res.status === 429 || (res.status === 403 && (remaining === "0" || retryAfter > 0));
+      if ((isRateLimit || retryable.has(res.status)) && attempt < maxAttempts - 1) {
+        let waitMs = Math.min(15000, 1500 * (2 ** attempt));
+        if (retryAfter > 0) waitMs = Math.min(15000, retryAfter * 1000);
+        console.warn(`[retry ${attempt + 1}/${maxAttempts - 1}] ${label} HTTP ${res.status} — ${Math.round(waitMs / 1000)}s 대기`);
+        await sleep(waitMs);
+        continue;
+      }
+      return res;
+    } catch (e) {
+      if (attempt < maxAttempts - 1) {
+        await sleep(1200 * (attempt + 1));
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw new Error(`${label} failed after retries`);
+}
+
+async function ghSearch(q, sort = "stars", queryErrors = []) {
   const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=${sort}&order=desc&per_page=30`;
   try {
-    const res = await fetch(url, {
-      headers: {
-        ...(GH_TOKEN ? { Authorization: `Bearer ${GH_TOKEN}` } : {}),
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
+    const res = await fetchWithRetry(
+      url,
+      {
+        headers: {
+          ...(GH_TOKEN ? { Authorization: `Bearer ${GH_TOKEN}` } : {}),
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
       },
-      signal: AbortSignal.timeout(12000),
-    });
+      { label: `gh:${q.slice(0, 40)}` },
+    );
     if (!res.ok) {
-      console.warn(`gh search failed (${res.status}): ${q}`);
+      const msg = `gh search failed (${res.status}): ${q}`;
+      console.warn(msg);
+      queryErrors.push(msg);
       return [];
     }
     const body = await res.json();
     return body.items || [];
   } catch (e) {
-    console.warn(`gh search error (${e.message}): ${q}`);
+    const msg = `gh search error (${e.message}): ${q}`;
+    console.warn(msg);
+    queryErrors.push(msg);
     return [];
   }
 }
 
-async function hnSearch(q) {
+async function hnSearch(q, queryErrors = []) {
   const since = Math.floor(WEEK_AGO.getTime() / 1000);
   const url = `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(q)}&tags=story&numericFilters=created_at_i>${since}&hitsPerPage=30`;
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+    const res = await fetchWithRetry(url, {}, { maxAttempts: 2, label: `hn:${q}` });
     if (!res.ok) {
-      console.warn(`hn search failed (${res.status}): ${q}`);
+      const msg = `hn search failed (${res.status}): ${q}`;
+      console.warn(msg);
+      queryErrors.push(msg);
       return [];
     }
     const body = await res.json();
     return body.hits || [];
   } catch (e) {
-    console.warn(`hn search error (${e.message}): ${q}`);
+    const msg = `hn search error (${e.message}): ${q}`;
+    console.warn(msg);
+    queryErrors.push(msg);
     return [];
   }
 }
@@ -103,10 +185,14 @@ function daysAgo(iso) {
 }
 
 async function main() {
+  if (!GH_TOKEN) {
+    console.warn("GH_TOKEN not found, unauthenticated GitHub Search may be rate limited");
+  }
   const prevStars = loadPrevStars();
   const ledger = loadLedger();
   const starsMeta = loadStarsMeta();
   const repos = new Map();
+  const queryErrors = [];
 
   const toCandidate = (r) => ({
     id: r.full_name,
@@ -129,8 +215,9 @@ async function main() {
     instagram: [],
   });
 
-  for (const { q, sort } of GH_QUERIES) {
-    for (const r of await ghSearch(q, sort)) {
+  for (const [idx, { q, sort }] of GH_QUERIES.entries()) {
+    if (idx > 0 && GH_QUERY_DELAY_MS > 0) await sleep(GH_QUERY_DELAY_MS);
+    for (const r of await ghSearch(q, sort, queryErrors)) {
       if (r.fork || r.archived) continue;
       if (starsMeta.repos?.[r.full_name]?.suspect) {
         console.warn(`[collect] skipping suspect repo: ${r.full_name} (${starsMeta.repos[r.full_name].suspect})`);
@@ -141,39 +228,50 @@ async function main() {
     }
   }
 
-  // 이전 주 등재 리포도 유지 대상 (classic 연속성 + velocity 추적)
-  for (const id of Object.keys(prevStars)) {
+  // 이전 주 등재 리포도 유지 대상 (classic 연속성 + velocity 추적 · 동시성 4 제한)
+  const prevIdsToFetch = Object.keys(prevStars).filter((id) => {
     if (starsMeta.repos?.[id]?.suspect) {
       console.warn(`[collect] skipping suspect prev repo: ${id}`);
-      continue;
+      return false;
     }
-    if (repos.has(id)) continue;
-    try {
-      const res = await fetch(`https://api.github.com/repos/${id}`, {
-        headers: { ...(GH_TOKEN ? { Authorization: `Bearer ${GH_TOKEN}` } : {}), Accept: "application/vnd.github+json" },
-        signal: AbortSignal.timeout(12000),
-      });
-      if (!res.ok) continue; // 404 = 죽은 리포, 자연 탈락
-      const r = await res.json();
-      if (r.fork || r.archived) continue;
-      repos.set(r.full_name, toCandidate(r));
-    } catch (e) {
-      console.warn(`[collect] prev repo fetch failed (${id}): ${e.message}`);
-    }
+    return !repos.has(id);
+  });
+  for (let i = 0; i < prevIdsToFetch.length; i += 4) {
+    const slice = prevIdsToFetch.slice(i, i + 4);
+    await Promise.all(slice.map(async (id) => {
+      try {
+        const res = await fetchWithRetry(
+          `https://api.github.com/repos/${id}`,
+          {
+            headers: { ...(GH_TOKEN ? { Authorization: `Bearer ${GH_TOKEN}` } : {}), Accept: "application/vnd.github+json" },
+          },
+          { maxAttempts: 2, label: `prev:${id}` },
+        );
+        if (!res.ok) return; // 404 = 죽은 리포, 자연 탈락
+        const r = await res.json();
+        if (r.fork || r.archived) return;
+        repos.set(r.full_name, toCandidate(r));
+      } catch (e) {
+        console.warn(`[collect] prev repo fetch failed (${id}): ${e.message}`);
+      }
+    }));
   }
 
   // HN buzz 매칭: 스토리 URL/제목에 리포가 언급되면 evidence 로 붙임
   for (const q of HN_QUERIES) {
-    for (const hit of await hnSearch(q)) {
-      const text = `${hit.title || ""} ${hit.url || ""}`.toLowerCase();
+    for (const hit of await hnSearch(q, queryErrors)) {
+      const text = `${hit.title || ""} ${hit.url || ""}`;
       for (const repo of repos.values()) {
-        if (text.includes(repo.id.toLowerCase()) || text.includes(repo.name.toLowerCase())) {
-          repo.hn.push({
-            title: hit.title,
-            url: `https://news.ycombinator.com/item?id=${hit.objectID}`,
-            points: hit.points || 0,
-            comments: hit.num_comments || 0,
-          });
+        if (matchesRepoMention(text, repo)) {
+          const url = `https://news.ycombinator.com/item?id=${hit.objectID}`;
+          if (!repo.hn.some((h) => h.url === url)) {
+            repo.hn.push({
+              title: hit.title,
+              url,
+              points: hit.points || 0,
+              comments: hit.num_comments || 0,
+            });
+          }
         }
       }
     }
@@ -225,9 +323,7 @@ async function main() {
     const sourceLabel = (n.source || (n.sources && n.sources[0]) || "").toLowerCase();
 
     for (const repo of repos.values()) {
-      const idLower = repo.id.toLowerCase();
-      const nameLower = repo.name.toLowerCase();
-      if (text.includes(idLower) || text.includes(nameLower)) {
+      if (matchesRepoMention(text, repo)) {
         const evidenceItem = {
           title: (n.headline || n.title_ko || n.title || "").slice(0, 100),
           url: n.url || `https://github.com/${repo.id}`,
@@ -257,13 +353,14 @@ async function main() {
 
   if (agentReach) {
     const SOCIAL_QUERIES = ["claude code", "mcp server", "claude skill"];
-    try {
-      for (const q of SOCIAL_QUERIES) {
+    const isPermanentErr = (msg) => /쿠키 없음|not_authenticated|ENOENT|실행 실패/i.test(String(msg || ""));
+    for (const q of SOCIAL_QUERIES) {
+      try {
         const tweets = await agentReach.searchX(q, { max: 15 });
         for (const t of tweets || []) {
-          const text = `${t.text || ""} ${(t.urls || []).join(" ")}`.toLowerCase();
+          const text = `${t.text || ""} ${(t.urls || []).join(" ")}`;
           for (const repo of repos.values()) {
-            if (text.includes(repo.id.toLowerCase()) || text.includes(repo.name.toLowerCase())) {
+            if (matchesRepoMention(text, repo)) {
               const url = t.url || `https://x.com/i/web/status/${t.id}`;
               if (!repo.x.some((x) => x.url === url)) {
                 repo.x.push({
@@ -277,18 +374,19 @@ async function main() {
             }
           }
         }
+      } catch (e) {
+        console.warn("[collect:fallback] X buzz skipped:", e.message);
+        if (isPermanentErr(e.message)) break;
       }
-    } catch (e) {
-      console.warn("[collect:fallback] X buzz skipped:", e.message);
     }
 
-    try {
-      for (const q of SOCIAL_QUERIES) {
+    for (const q of SOCIAL_QUERIES) {
+      try {
         const posts = await agentReach.searchReddit(q, { limit: 15 });
         for (const p of posts || []) {
-          const text = `${p.title || ""} ${p.url || ""} ${p.selftext || ""}`.toLowerCase();
+          const text = `${p.title || ""} ${p.url || ""} ${p.selftext || ""}`;
           for (const repo of repos.values()) {
-            if (text.includes(repo.id.toLowerCase()) || text.includes(repo.name.toLowerCase())) {
+            if (matchesRepoMention(text, repo)) {
               const url = p.url || `https://reddit.com${p.permalink}`;
               if (!repo.reddit.some((r) => r.url === url)) {
                 repo.reddit.push({
@@ -301,9 +399,10 @@ async function main() {
             }
           }
         }
+      } catch (e) {
+        console.warn("[collect:fallback] Reddit buzz skipped:", e.message);
+        if (isPermanentErr(e.message)) break;
       }
-    } catch (e) {
-      console.warn("[collect:fallback] Reddit buzz skipped:", e.message);
     }
   }
 
@@ -319,20 +418,6 @@ async function main() {
   // 500★ 기본 하한선 + 초신성 패스 (Supernova Fast-Track):
   // 신생 리포(created_days_ago <= 30)이면서 다중 소셜 검증(threads, x, instagram, reddit, hn 중 2곳 이상)을
   // 획득한 경우 200★ 이상부터 발행 후보에 편입. (악성코드는 Phase 2 scan-install-entry.js에서 전수 차단)
-  const MIN_PUBLISH_STARS = 500;
-  const SUPERNOVA_MIN_STARS = 200;
-
-  function isEligibleCandidate(c) {
-    if (c.stars >= MIN_PUBLISH_STARS) return true;
-    const socialSourcesCount = (c.threads?.length ? 1 : 0) +
-      (c.instagram?.length ? 1 : 0) +
-      (c.x?.length ? 1 : 0) +
-      (c.reddit?.length ? 1 : 0) +
-      (c.hn?.length ? 1 : 0);
-    const isNew = c.created_days_ago != null && c.created_days_ago <= 30;
-    return isNew && socialSourcesCount >= 2 && c.stars >= SUPERNOVA_MIN_STARS;
-  }
-
   const listed = all.filter(isEligibleCandidate);
 
   const pick = new Map();
@@ -349,24 +434,34 @@ async function main() {
     process.exit(1);
   }
 
-  fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(
-    OUT,
-    JSON.stringify(
-      { collected_at: new Date().toISOString(), velocity: velMeta, candidates },
-      null,
-      2
-    )
-  );
+  atomicWriteJson(OUT, {
+    collected_at: new Date().toISOString(),
+    velocity: velMeta,
+    query_errors: queryErrors,
+    candidates,
+  });
   console.log(
     `collected ${candidates.length}/${listed.length} candidates ` +
       `(${all.length - listed.length} cut by ${MIN_PUBLISH_STARS}★ floor) ` +
       `(median growth ${(velMeta.median_growth_rate * 100).toFixed(2)}%/week, ` +
       `${velMeta.measured} measured) → ${OUT}`
   );
+  if (queryErrors.length) {
+    console.warn(`[QUERY-FAIL] 수집 쿼리 ${queryErrors.length}건 실패:\n  - ${queryErrors.join("\n  - ")}`);
+  }
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+module.exports = {
+  matchesRepoMention,
+  isEligibleCandidate,
+  GENERIC_REPO_NAMES,
+  MIN_PUBLISH_STARS,
+  SUPERNOVA_MIN_STARS,
+};
+
+if (require.main === module) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

@@ -3,9 +3,11 @@
 // Gemini 는 한글화·분류·점수만 담당. 사실 필드(stars 등)는 수집 데이터로 강제 덮어씀 (환각 차단).
 const fs = require("fs");
 const path = require("path");
+const { atomicWriteJson } = require("../core/io");
 
 const ROOT = path.join(__dirname, "..", "..");
 const CANDIDATES = path.join(ROOT, ".tmp", "candidates.json");
+const DRAFT_OUT = path.join(ROOT, ".tmp", "curate_draft.json");
 const LATEST = path.join(ROOT, "site", "public", "data", "latest.json");
 const API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
@@ -917,6 +919,8 @@ async function callGemini(candidates) {
       category: cat,
       status: status,
       trend_score: score,
+      _velocity_score: v_score,
+      _stars: c.stars || 0,
       title_ko: known?.title_ko || `${c.name} — ${c.description ? c.description.slice(0, 50) : "개발 도구"}`,
       catchphrase: known?.catchphrase || (c.description || `${c.name} 오픈소스 프로젝트`),
       summary_ko: known?.summary_ko || (c.description || `${c.name} 프로젝트에 대한 오픈소스 도구입니다.`),
@@ -929,13 +933,13 @@ async function callGemini(candidates) {
     else classic.push(item);
   }
 
-  rising.sort((a, b) => (b.trend_score - a.trend_score) || (b.velocity_score - a.velocity_score) || (b.stars - a.stars));
-  classic.sort((a, b) => (b.trend_score - a.trend_score) || (b.velocity_score - a.velocity_score) || (b.stars - a.stars));
+  rising.sort((a, b) => (b.trend_score - a.trend_score) || (b._velocity_score - a._velocity_score) || (b._stars - a._stars));
+  classic.sort((a, b) => (b.trend_score - a.trend_score) || (b._velocity_score - a._velocity_score) || (b._stars - a._stars));
 
   return { rising, classic };
 }
 
-function groundTruthMerge(items, candMap, status) {
+function groundTruthMerge(items, candMap, status, seenIds = new Set()) {
   const out = [];
   const counts = {};
   for (const item of items || []) {
@@ -944,11 +948,16 @@ function groundTruthMerge(items, candMap, status) {
       console.warn(`drop hallucinated id: ${item.id}`);
       continue;
     }
+    if (seenIds.has(fact.id)) {
+      console.warn(`drop duplicate id across/within sections: ${fact.id}`);
+      continue;
+    }
     const cat = ["skill", "mcp", "agent", "harness"].includes(item.category)
       ? item.category
       : "skill";
+    if ((counts[cat] || 0) >= CAPS[status][cat]) continue;
     counts[cat] = (counts[cat] || 0) + 1;
-    if (counts[cat] > CAPS[status][cat]) continue;
+    seenIds.add(fact.id);
 
     const evidence = [];
     if (fact.velocity_7d != null && fact.velocity_7d > 0) {
@@ -1363,22 +1372,26 @@ module.exports = {
   groundTruthMerge,
   loadPreviousSnapshot,
   applyRankDelta,
+  findValidationErrors,
 };
 
 async function main() {
+  if (!fs.existsSync(CANDIDATES)) {
+    console.error(`후보 파일 없음: ${CANDIDATES} — collect.js 를 먼저 실행하세요.`);
+    process.exit(1);
+  }
   const { candidates } = JSON.parse(fs.readFileSync(CANDIDATES, "utf8"));
+  if (!Array.isArray(candidates) || !candidates.length) {
+    console.error("후보 0건 — 지난 주 데이터 보존을 위해 중단");
+    process.exit(1);
+  }
   const candMap = new Map(candidates.map((c) => [c.id, c]));
 
-  let curated;
-  try {
-    curated = await callGemini(candidates);
-  } catch (e) {
-    console.warn(`first attempt failed (${e.message}), retrying once...`);
-    curated = await callGemini(candidates);
-  }
+  const curated = await callGemini(candidates);
 
-  const rawRising = groundTruthMerge(curated.rising, candMap, "rising");
-  const rawClassic = groundTruthMerge(curated.classic, candMap, "classic");
+  const seenIds = new Set();
+  const rawRising = groundTruthMerge(curated.rising, candMap, "rising", seenIds);
+  const rawClassic = groundTruthMerge(curated.classic, candMap, "classic", seenIds);
   if (rawRising.length + rawClassic.length === 0) {
     console.error("curation produced 0 items — keeping last week's data");
     process.exit(1);
@@ -1397,31 +1410,43 @@ async function main() {
     classic,
   };
 
-  fs.writeFileSync(LATEST, JSON.stringify(latest, null, 2));
+  // Fail-closed: 기존 latest.json 덮어쓰기 전에 품질 게이트를 선검증해 제네릭/미번역 오염 차단
+  const validationErrors = findValidationErrors(latest);
+  if (validationErrors.length && !process.argv.includes("--allow-untranslated")) {
+    atomicWriteJson(DRAFT_OUT, latest);
+    const missingIds = [...new Set(validationErrors.map((e) => e.split(":")[0].trim()))];
+    console.error(`✗ 사전 품질 게이트 실패 (${validationErrors.length}건) — 기존 latest.json 보존, 초안만 ${DRAFT_OUT} 에 저장`);
+    console.error(validationErrors.join("\n"));
+    console.error(`→ 미번역/제네릭 항목은 scripts/plugins/curated-knowledge-ext.js 에 등록 후 재실행하세요: ${missingIds.join(", ")}`);
+    process.exit(1);
+  }
+
+  atomicWriteJson(LATEST, latest);
   const archivePath = path.join(archiveDir, `${today}.json`);
-  fs.mkdirSync(path.dirname(archivePath), { recursive: true });
-  fs.writeFileSync(archivePath, JSON.stringify(latest, null, 2));
+  atomicWriteJson(archivePath, latest);
 
   // Mirror archive to site/public/data/archive
   const publicArchiveDir = path.join(ROOT, "site", "public", "data", "archive");
-  fs.mkdirSync(publicArchiveDir, { recursive: true });
-  fs.writeFileSync(path.join(publicArchiveDir, `${today}.json`), JSON.stringify(latest, null, 2));
+  atomicWriteJson(path.join(publicArchiveDir, `${today}.json`), latest);
 
   const newCount = [...rising, ...classic].filter((it) => it.is_new).length;
   console.log(`curated rising=${rising.length} classic=${classic.length} (new=${newCount}) → latest.json + archive/${today}.json`);
 }
 
 /**
- * latest.json 품질 검증: 한글 미번역, 제네릭 폴백 문구, ID 중복, 정원 상한 초과를 차단합니다.
+ * latest.json 품질 검증 (순수 함수): 한글 미번역, 제네릭 폴백 문구, ID 중복, 정원 상한 초과를 탐지합니다.
  */
-function validateLatest() {
-  const latest = JSON.parse(fs.readFileSync(LATEST, "utf8"));
-  const rising = latest.rising || [];
-  const classic = latest.classic || [];
-  const items = [...rising, ...classic];
+function findValidationErrors(latest) {
+  const rising = latest?.rising || [];
+  const classic = latest?.classic || [];
   const GENERIC = /기능을 프로젝트 개발 환경에 도입하고 싶을 때|프로젝트에 대한 오픈소스 도구입니다|고유 개발 기능/;
   const errors = [];
   const seenIds = new Set();
+
+  if (rising.length + classic.length === 0) {
+    errors.push("(전체): rising + classic 0건");
+    return errors;
+  }
 
   for (const [status, list] of [["rising", rising], ["classic", classic]]) {
     const catCounts = {};
@@ -1450,6 +1475,13 @@ function validateLatest() {
       }
     }
   }
+  return errors;
+}
+
+function validateLatest(file = LATEST) {
+  const latest = JSON.parse(fs.readFileSync(file, "utf8"));
+  const items = [...(latest.rising || []), ...(latest.classic || [])];
+  const errors = findValidationErrors(latest);
   if (errors.length) {
     console.error(`✗ validate 실패 (${errors.length}건)\n` + errors.join("\n"));
     process.exit(1);

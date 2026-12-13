@@ -2,8 +2,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 const { load, record } = require('./build-stars-ledger');
+const { atomicWriteJson } = require('../core/io');
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const CHUNK_DELAY_MS = Number(process.env.STARS_CHUNK_DELAY_MS || 150);
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const LEDGER_PATH = path.join(ROOT, 'data', 'stars', 'stars_ledger.json');
@@ -25,6 +28,20 @@ function mergeSamples(ledger, oldId, newId) {
   const res = Object.keys(merged).sort().map(date => ({ date, stars: merged[date] }));
   ledger[newId] = res;
   delete ledger[oldId];
+}
+
+function mergeMetaOnRename(meta, oldId, canonicalId) {
+  if (!meta || !meta.repos || !oldId || !canonicalId || oldId === canonicalId) return;
+  const oldEntry = meta.repos[oldId] || {};
+  const target = meta.repos[canonicalId] || {};
+  const aliases = new Set([...(target.aliases || []), ...(oldEntry.aliases || []), oldId]);
+  aliases.delete(canonicalId);
+  meta.repos[canonicalId] = {
+    ...oldEntry,
+    ...target,
+    aliases: [...aliases],
+  };
+  delete meta.repos[oldId];
 }
 
 function checkSuspect(samples, newStars) {
@@ -105,6 +122,22 @@ function selfCheck() {
     process.exit(1);
   }
 
+  const testMeta = {
+    repos: {
+      "old/repo": { aliases: ["ancient/repo"], language: "TypeScript" },
+      "new/repo": { topics: ["ai"] },
+    }
+  };
+  mergeMetaOnRename(testMeta, "old/repo", "new/repo");
+  if (testMeta.repos["old/repo"]) {
+    console.error("Selfcheck failed: old/repo meta not deleted after rename");
+    process.exit(1);
+  }
+  if (!testMeta.repos["new/repo"].aliases.includes("old/repo") || !testMeta.repos["new/repo"].aliases.includes("ancient/repo")) {
+    console.error("Selfcheck failed: rename alias migration failed");
+    process.exit(1);
+  }
+
   console.log("Selfcheck passed.");
   process.exit(0);
 }
@@ -118,29 +151,64 @@ function getToken() {
   process.exit(1);
 }
 
-async function fetchRepo(id, token) {
-  const res = await fetch(`https://api.github.com/repos/${id}`, {
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Accept': 'application/vnd.github.v3+json',
-      'User-Agent': 'ai-weekly-stars-collector'
-    },
-    signal: AbortSignal.timeout(10000)
-  });
-  if (res.status === 404) return { status: 404 };
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
-  return {
-    status: 200,
-    full_name: data.full_name,
-    stargazers_count: data.stargazers_count,
-    pushed_at: data.pushed_at,
-    archived: data.archived,
-    description: data.description,
-    language: data.language || "",
-    topics: Array.isArray(data.topics) ? data.topics : [],
-    owner_avatar: data.owner && data.owner.avatar_url
-  };
+async function fetchRepo(id, token, opts = {}) {
+  const maxAttempts = opts.maxAttempts || 3;
+  const fetchImpl = opts.fetchImpl || fetch;
+  const sleepImpl = opts.sleepImpl || sleep;
+  const retryable = new Set([403, 429, 500, 502, 503, 504]);
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const res = await fetchImpl(`https://api.github.com/repos/${id}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'User-Agent': 'ai-weekly-stars-collector'
+        },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (res.status === 404) return { status: 404 };
+      if (!res.ok) {
+        const remaining = res.headers?.get?.('x-ratelimit-remaining');
+        const retryAfter = Number(res.headers?.get?.('retry-after') || 0);
+        const isRateLimit = res.status === 429 || (res.status === 403 && (remaining === '0' || retryAfter > 0));
+        if ((isRateLimit || retryable.has(res.status)) && attempt < maxAttempts - 1) {
+          let waitMs = Math.min(15000, 1000 * (2 ** attempt));
+          if (retryAfter > 0) waitMs = Math.min(15000, retryAfter * 1000);
+          else if (remaining === '0') {
+            const resetEpoch = Number(res.headers?.get?.('x-ratelimit-reset') || 0);
+            if (resetEpoch > 0) {
+              const delta = resetEpoch * 1000 - Date.now() + 500;
+              if (delta > 0) waitMs = Math.min(15000, delta);
+            }
+          }
+          await sleepImpl(waitMs);
+          continue;
+        }
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return {
+        status: 200,
+        full_name: data.full_name,
+        stargazers_count: data.stargazers_count,
+        pushed_at: data.pushed_at,
+        archived: data.archived,
+        description: data.description,
+        language: data.language || "",
+        topics: Array.isArray(data.topics) ? data.topics : [],
+        owner_avatar: data.owner && data.owner.avatar_url
+      };
+    } catch (e) {
+      const isTimeoutOrNet = e?.name === 'TimeoutError' || e?.name === 'AbortError' || e instanceof TypeError;
+      if (isTimeoutOrNet && attempt < maxAttempts - 1) {
+        await sleepImpl(Math.min(10000, 1000 * (2 ** attempt)));
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw new Error(`Exhausted retries for ${id}`);
 }
 
 async function main() {
@@ -232,6 +300,16 @@ async function main() {
     console.log(`[DRY-RUN] Expected GitHub API calls: ${population.length}`);
     process.exit(0);
   }
+
+  if (isSyncNew && population.length === 0) {
+    console.log(`[STARS] --sync-new 대상 0건 (이미 오늘(${today}) 동기화 완료 · 총 ${allPopulation.length}개 추적 중)`);
+    const PUBLIC_DATA_DIR = path.join(ROOT, 'site', 'public', 'data');
+    const summaryPath = path.join(PUBLIC_DATA_DIR, 'stars_summary.json');
+    if (fs.existsSync(PUBLIC_DATA_DIR) && !fs.existsSync(summaryPath)) {
+      writeStarsSummary(meta, ledger, summaryPath);
+    }
+    return;
+  }
   
   const token = getToken();
   
@@ -262,6 +340,7 @@ async function main() {
           successCount++; // 404 is a successful determination
           meta.repos[id] = meta.repos[id] || {};
           meta.repos[id].gone = true;
+          meta.repos[id].checked_at = today;
           return;
         }
         
@@ -269,11 +348,7 @@ async function main() {
         if (canonicalId !== id) {
           renameCount++;
           mergeSamples(ledger, id, canonicalId);
-          meta.repos[canonicalId] = meta.repos[canonicalId] || {};
-          meta.repos[canonicalId].aliases = meta.repos[canonicalId].aliases || [];
-          if (!meta.repos[canonicalId].aliases.includes(id)) {
-            meta.repos[canonicalId].aliases.push(id);
-          }
+          mergeMetaOnRename(meta, id, canonicalId);
         }
         
         const newStars = repoData.stargazers_count;
@@ -303,6 +378,9 @@ async function main() {
         console.error(`Failed ${id}: ${e.message}`);
       }
     }));
+    if (CHUNK_DELAY_MS > 0 && chunkIdx < chunks.length) {
+      await sleep(CHUNK_DELAY_MS);
+    }
   }
   
   const successRate = attempts === 0 ? 1 : successCount / attempts;
@@ -319,19 +397,14 @@ async function main() {
   }
   
   // Atomic writes to data/
-  const tmpMeta = `${META_PATH}.tmp`;
-  fs.writeFileSync(tmpMeta, JSON.stringify(meta, null, 2));
-  fs.renameSync(tmpMeta, META_PATH);
+  atomicWriteJson(META_PATH, meta, 2);
+  atomicWriteJson(LEDGER_PATH, ledger, 2);
   
-  const tmpLedger = `${LEDGER_PATH}.tmp`;
-  fs.writeFileSync(tmpLedger, JSON.stringify(ledger, null, 2));
-  fs.renameSync(tmpLedger, LEDGER_PATH);
-  
-  // Mirror to site/public/data/ for frontend
+  // Atomic mirror to site/public/data/ for frontend
   const PUBLIC_DATA_DIR = path.join(ROOT, 'site', 'public', 'data');
   if (fs.existsSync(PUBLIC_DATA_DIR)) {
-    fs.copyFileSync(META_PATH, path.join(PUBLIC_DATA_DIR, 'stars_meta.json'));
-    fs.copyFileSync(LEDGER_PATH, path.join(PUBLIC_DATA_DIR, 'stars_ledger.json'));
+    atomicWriteJson(path.join(PUBLIC_DATA_DIR, 'stars_meta.json'), meta, 2);
+    atomicWriteJson(path.join(PUBLIC_DATA_DIR, 'stars_ledger.json'), ledger, 2);
     writeStarsSummary(meta, ledger, path.join(PUBLIC_DATA_DIR, 'stars_summary.json'));
   }
   
@@ -352,9 +425,7 @@ function writeStarsSummary(meta, ledger, outPath, maxPoints = 14) {
     meta,
     ledger: recentLedger,
   };
-  const tmpSummary = `${outPath}.tmp`;
-  fs.writeFileSync(tmpSummary, JSON.stringify(summary));
-  fs.renameSync(tmpSummary, outPath);
+  atomicWriteJson(outPath, summary, 0);
 }
 
 if (require.main === module) {
@@ -364,4 +435,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { writeStarsSummary };
+module.exports = { mergeSamples, mergeMetaOnRename, checkSuspect, checkDormant, fetchRepo, writeStarsSummary };

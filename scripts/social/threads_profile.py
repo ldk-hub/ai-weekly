@@ -2,6 +2,12 @@
 import argparse
 import json
 import re
+import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 from scrapling.fetchers import StealthySession
 
@@ -11,10 +17,13 @@ MENTION_RE = re.compile(r"(?<![A-Za-z0-9_.])@([A-Za-z0-9_.]{2,30})\b")
 
 
 def parse_count(text: str) -> int:
-    m = re.search(r"([\d.,]+)\s*([만천KkMm])?", text)
+    m = re.search(r"([\d.,]+)\s*([만천KkMm])?", text or "")
     if not m:
         return 0
-    num = float(m.group(1).replace(",", ""))
+    try:
+        num = float(m.group(1).replace(",", ""))
+    except ValueError:
+        return 0
     unit = (m.group(2) or "").lower()
     mult = {"만": 10000, "천": 1000, "k": 1000, "m": 1000000}.get(unit, 1)
     return int(num * mult)
@@ -82,6 +91,7 @@ def scrape(users, limit, discover=False):
     items = []
     discovered = []
     discovered_seen = {u.lower() for u in users}
+    consecutive_errors = 0
     with StealthySession(headless=True) as session:
         for u in users:
             try:
@@ -94,9 +104,19 @@ def scrape(users, limit, discover=False):
                     timeout=10000,
                 )
             except Exception:
+                consecutive_errors += 1
+                if consecutive_errors >= 4 and not items:
+                    sys.stderr.write(f"[threads_profile] 연속 {consecutive_errors}회 요청 실패 — 조기 중단\n")
+                    break
                 continue
-            if page.status != 200:
+            final_url = str(getattr(page, "url", "") or "")
+            if "/login" in final_url or page.status != 200:
+                consecutive_errors += 1
+                if consecutive_errors >= 4 and not items:
+                    sys.stderr.write(f"[threads_profile] 연속 차단/로그인월({page.status}) — 조기 중단\n")
+                    break
                 continue
+            consecutive_errors = 0
             seen, count = set(), 0
             for c in page.css("div[data-pressable-container=true]"):
                 if discover:

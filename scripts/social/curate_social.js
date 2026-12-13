@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const moment = require("moment-timezone");
 const { buildSocialArchive } = require("./build_social_archive");
+const { atomicWriteJson } = require("../core/io");
 
 const ROOT = path.join(__dirname, "..", "..");
 const IN = path.join(ROOT, "data", "social_candidates.json");
@@ -179,9 +180,33 @@ function loadRecentCuratedIds(archiveDir = ARCHIVE_DIR, excludeDate = "", lookba
   return seen;
 }
 
+/**
+ * LLM 응답에서 허용된 큐레이션 필드만 추출하고, fact 의 진실 필드(id·platform·author·url·text·publishedAt·metrics)를
+ * 강제 보존해 환각 덮어쓰기를 원천 차단합니다.
+ */
+function mergeCuratedItem(fact, judged) {
+  return {
+    id: fact.id,
+    platform: fact.platform,
+    author: fact.author,
+    url: fact.url,
+    text: fact.text,
+    thumbnail: fact.thumbnail || "",
+    publishedAt: fact.publishedAt || "",
+    metrics: fact.metrics || { likes: 0, reposts: 0, replies: 0, views: 0 },
+    relevance: Math.max(0, Math.min(100, Number(judged.relevance) || 0)),
+    title_ko: String(judged.title_ko || "").trim().slice(0, 80),
+    summary_ko: String(judged.summary_ko || "").trim().slice(0, 400),
+    tags: Array.isArray(judged.tags) ? judged.tags.slice(0, 4).map((t) => String(t).trim()).filter(Boolean) : [],
+  };
+}
+
 async function main() {
   if (!API_KEY) {
     throw new Error("GEMINI_API_KEY 미설정 — `GEMINI_API_KEY=... node scripts/social/curate_social.js` 로 실행하거나 수동 큐레이션 후 `--validate` 를 실행하세요.");
+  }
+  if (!fs.existsSync(IN)) {
+    throw new Error(`소셜 후보 파일 없음: ${IN} — collect_social.js 를 먼저 실행하세요.`);
   }
   const date = moment().tz("Asia/Seoul").format("YYYY-MM-DD");
   const recentIds = loadRecentCuratedIds(ARCHIVE_DIR, date);
@@ -191,39 +216,52 @@ async function main() {
   if (skippedDupes > 0) {
     console.log(`[social:curate] 최근 아카이브 중복 ${skippedDupes}건 제외 (${rawPosts.length} → ${posts.length})`);
   }
+  if (posts.length === 0) {
+    throw new Error("신규 소셜 후보 0건 — 기존 social_latest.json 보존을 위해 중단");
+  }
   const byId = new Map(posts.map((p) => [p.id, p]));
   const judged = [];
+  let failedBatches = 0;
   for (let i = 0; i < posts.length; i += 15) {
     const batch = posts.slice(i, i + 15);
+    const batchNum = i / 15 + 1;
     try {
       judged.push(...(await callGemini(batch)));
     } catch (e) {
-      console.warn(`[social:curate] 배치 ${i / 15 + 1} 실패 재시도: ${e.message}`);
-      judged.push(...(await callGemini(batch)));
+      console.warn(`[social:curate] 배치 ${batchNum} 실패 재시도: ${e.message}`);
+      try {
+        judged.push(...(await callGemini(batch)));
+      } catch (e2) {
+        failedBatches++;
+        console.error(`[social:curate] 배치 ${batchNum} 최종 실패 (${e2.message}) — 나머지 배치로 계속 진행`);
+      }
     }
+  }
+  if (failedBatches > 0) {
+    console.warn(`[social:curate] 배치 ${failedBatches}건 실패 (부분 결과로 계속 진행)`);
   }
   const kept = [];
   const seen = new Set();
   for (const j of judged) {
     if (j.drop || !byId.has(j.id) || seen.has(j.id)) continue;
     const fact = byId.get(j.id);
-    const { drop, ...rest } = j;
-    const merged = { ...fact, ...rest };
+    const merged = mergeCuratedItem(fact, j);
     if (qualityIssues(merged, fact).length) continue;
     seen.add(j.id);
     kept.push(merged);
   }
   const items = rank(kept);
+  if (items.length === 0) {
+    throw new Error("큐레이션 통과 항목 0건 — 기존 social_latest.json 보존을 위해 저장 중단");
+  }
   const out = { date, generatedAt: new Date().toISOString(), count: items.length, items };
-  fs.mkdirSync(path.dirname(LATEST), { recursive: true });
-  fs.mkdirSync(ARCHIVE_DIR, { recursive: true });
-  fs.writeFileSync(LATEST, JSON.stringify(out, null, 2));
-  fs.writeFileSync(path.join(ARCHIVE_DIR, `${date}.json`), JSON.stringify(out, null, 2));
+  atomicWriteJson(LATEST, out);
+  atomicWriteJson(path.join(ARCHIVE_DIR, `${date}.json`), out);
   const archiveStats = buildSocialArchive();
   console.log(`[social:curate] ${posts.length} → 유지 ${kept.length} → 게시 ${items.length} (누적 ${archiveStats.total_days}일 · ${archiveStats.total_items}건)`);
 }
 
-module.exports = { popularity, rank, qualityIssues, validate, loadRecentCuratedIds };
+module.exports = { popularity, rank, qualityIssues, mergeCuratedItem, validate, loadRecentCuratedIds };
 
 if (require.main === module) {
   const args = process.argv.slice(2);

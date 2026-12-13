@@ -5,6 +5,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { atomicWriteFileSync, atomicWriteJson } = require("./io");
 
 const SITE_URL = "https://ldk-hub.github.io/ai-weekly/";
 const ROOT = path.resolve(__dirname, "..", "..");
@@ -22,7 +23,8 @@ function esc(s) {
 }
 
 function rfc822(d) {
-  return new Date(d).toUTCString();
+  const parsed = new Date(d);
+  return Number.isNaN(parsed.getTime()) ? new Date().toUTCString() : parsed.toUTCString();
 }
 
 function loadJSON(p) {
@@ -107,7 +109,7 @@ ${items}
 }
 
 const xml = buildFeed();
-fs.writeFileSync(OUT, xml);
+atomicWriteFileSync(OUT, xml);
 console.log(`✓ RSS feed written: ${OUT} (${xml.length} bytes)`);
 
 // 뉴스 전용 피드. 없으면 news.html 이 주간 플러그인 피드를 자기 피드처럼 광고하게 된다.
@@ -150,7 +152,7 @@ ${items}
 const newsXml = buildNewsFeed();
 if (newsXml) {
   const newsOut = path.join(ROOT, "site", "public", "news-feed.xml");
-  fs.writeFileSync(newsOut, newsXml);
+  atomicWriteFileSync(newsOut, newsXml);
   console.log(`✓ news RSS written: ${newsOut} (${newsXml.length} bytes)`);
 } else {
   console.warn("· news_latest.json 없음/빈 배열 — 뉴스 피드 생략");
@@ -191,7 +193,7 @@ ${pages.map((p) => `  <url>\n    <loc>${p.loc}</loc>\n    <lastmod>${p.lastmod}<
 </urlset>
 `;
 const sitemapPath = path.join(ROOT, "site", "public", "sitemap.xml");
-fs.writeFileSync(sitemapPath, sitemap);
+atomicWriteFileSync(sitemapPath, sitemap);
 console.log(`✓ sitemap written: ${sitemapPath}`);
 
 const llmsTxt = `# AI위클리 (AI Weekly)
@@ -218,7 +220,7 @@ const llmsTxt = `# AI위클리 (AI Weekly)
 - [Sitemap](${SITE_URL}sitemap.xml): 사이트 전체 URL 및 최신 갱신일 목록
 `;
 const llmsPath = path.join(ROOT, "site", "public", "llms.txt");
-fs.writeFileSync(llmsPath, llmsTxt);
+atomicWriteFileSync(llmsPath, llmsTxt);
 console.log(`✓ llms.txt written: ${llmsPath}`);
 
 const ardManifest = {
@@ -257,6 +259,16 @@ const ardManifest = {
       ],
     },
     {
+      identifier: "urn:air:ldk-hub.github.io:feed:ai-weekly-social",
+      displayName: "AI Weekly — Daily AI Social Feed",
+      type: "application/json",
+      url: `${SITE_URL}data/social_latest.json`,
+      representativeQueries: [
+        "오늘 X, Threads, Instagram, Reddit AI 실무 팁 및 프롬프트 요약",
+        "Daily curated AI practitioner tips from X, Threads, Instagram, and Reddit",
+      ],
+    },
+    {
       identifier: "urn:air:ldk-hub.github.io:dataset:ai-weekly-starboard",
       displayName: "AI Weekly — AI Open-Source Starboard Velocity",
       type: "application/json",
@@ -269,7 +281,6 @@ const ardManifest = {
   ],
 };
 const wellKnownDir = path.join(ROOT, "site", "public", ".well-known");
-fs.mkdirSync(wellKnownDir, { recursive: true });
 const ardPath = path.join(wellKnownDir, "ard.json");
-fs.writeFileSync(ardPath, JSON.stringify(ardManifest, null, 2) + "\n");
+atomicWriteJson(ardPath, ardManifest);
 console.log(`✓ ARD manifest written: ${ardPath}`);

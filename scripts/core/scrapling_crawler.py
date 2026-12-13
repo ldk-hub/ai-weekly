@@ -18,6 +18,11 @@ import argparse
 from datetime import datetime, timezone
 import re
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 try:
     from scrapling.fetchers import Fetcher, StealthyFetcher, StealthySession
 except ImportError:
@@ -256,7 +261,7 @@ def handle_instagram(users: list[str], limit_per_user: int = 2, max_age_hours: i
     cookie_file = os.path.expanduser("~/.config/instagram/cookie.json")
     if not session_cookie and os.path.exists(cookie_file):
         try:
-            with open(cookie_file, "r") as f:
+            with open(cookie_file, "r", encoding="utf-8") as f:
                 cdata = json.load(f)
                 session_cookie = cdata.get("sessionid") or cdata.get("session_id")
         except Exception:

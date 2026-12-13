@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 const fs = require("fs");
 const path = require("path");
-const { execFile } = require("child_process");
-const { promisify } = require("util");
 const Parser = require("rss-parser");
 const { PLATFORMS, normalizeHandle, loadSeedRegistry, saveSeedRegistry } = require("./seeds");
 const { normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram } = require("./normalize");
 const { collectInstagramEgo } = require("./ig_profile");
 const { searchX } = require("../core/agent_reach");
-const { fetchRawWithScraplingAsync, scrapeSocialAsync } = require("../core/scrapling_fetch");
+const { fetchRawWithScraplingAsync, scrapeSocialAsync, runPythonScriptJson } = require("../core/scrapling_fetch");
+const { atomicWriteJson } = require("../core/io");
 
 const ROOT = path.join(__dirname, "..", "..");
 const SEEDS_FILE = path.join(ROOT, "data", "social", "seeds.json");
@@ -18,8 +17,6 @@ const CANDIDATES_FILE = path.join(ROOT, "data", "social_candidates.json");
 const NEWS_LATEST_FILE = path.join(ROOT, "site", "public", "data", "news_latest.json");
 const NEWS_ARCHIVE_DIR = path.join(ROOT, "data", "archive");
 
-const UV_BIN = process.env.UV_BIN || (fs.existsSync("/Users/nhn/.local/bin/uv") ? "/Users/nhn/.local/bin/uv" : "uv");
-const PYTHON_CMD = process.platform === "win32" ? "python" : "python3";
 const X_SCRIPT = path.join(__dirname, "x_profile.py");
 const THREADS_SCRIPT = path.join(__dirname, "threads_profile.py");
 
@@ -28,7 +25,6 @@ const MAX_VERIFY_PER_PLATFORM = Number(process.env.SOCIAL_DISCOVER_VERIFY_LIMIT 
 const REDDIT_DELAY_MS = Number(process.env.SOCIAL_REDDIT_DELAY_MS || 4000);
 const MAX_INACTIVE_DAYS = Number(process.env.SOCIAL_DISCOVER_MAX_AGE_DAYS || 21);
 
-const execFileAsync = promisify(execFile);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rssParser = new Parser({
   timeout: 15000,
@@ -330,16 +326,10 @@ function extractCorpusCandidates(opts = {}) {
 }
 
 async function runPythonJson(scriptPath, args) {
-  const { stdout } = await execFileAsync(
-    UV_BIN,
-    ["run", "--with", "scrapling[ai]", PYTHON_CMD, scriptPath, ...args],
-    { cwd: ROOT, timeout: 600000, maxBuffer: 15 * 1024 * 1024 },
-  );
-  const line = stdout.trim().split("\n").reverse().find((l) => l.startsWith("{"));
-  return line ? JSON.parse(line) : {};
+  return runPythonScriptJson(scriptPath, args, { timeoutMs: 600000 });
 }
 
-async function fetchCandidatePosts(platform, handle) {
+async function fetchCandidatePosts(platform, handle, state = {}) {
   if (platform === "reddit") {
     const url = `https://www.reddit.com/r/${encodeURIComponent(handle)}/top/.rss?t=week`;
     const altUrl = `https://old.reddit.com/r/${encodeURIComponent(handle)}/top/.rss?t=week`;
@@ -353,9 +343,17 @@ async function fetchCandidatePosts(platform, handle) {
         }
       } catch {}
     }
-    // 2차 폴백: 기존 rssParser.parseURL
-    const feed = await rssParser.parseURL(url);
-    return (feed.items || []).slice(0, 5).map((it) => normalizeRedditItem(it, handle));
+    // 2차 폴백: 기존 rssParser.parseURL (www → old 순차 시도)
+    let lastErr = null;
+    for (const targetUrl of [url, altUrl]) {
+      try {
+        const feed = await rssParser.parseURL(targetUrl);
+        return (feed.items || []).slice(0, 5).map((it) => normalizeRedditItem(it, handle));
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error(`reddit RSS failed: r/${handle}`);
   }
   if (platform === "threads") {
     const res = await runPythonJson(THREADS_SCRIPT, ["--users", handle, "--limit", "4"]);
@@ -371,15 +369,23 @@ async function fetchCandidatePosts(platform, handle) {
     } catch {
       // 1차 실패 시 2차 Agent-Reach(searchX) 폴백
     }
-    const tweets = await searchX(`from:${handle}`, { max: 5, type: "Latest", exclude: ["replies", "retweets"] });
-    return (tweets || []).map((t) => ({
-      id: `x:${t.id}`,
-      platform: "x",
-      author: `@${(t.author && t.author.screenName) || handle}`,
-      text: String(t.text || ""),
-      publishedAt: t.createdAtISO || "",
-      metrics: t.metrics || {},
-    }));
+    if (state.xFallbackDisabled) return [];
+    try {
+      const tweets = await searchX(`from:${handle}`, { max: 5, type: "Latest", exclude: ["replies", "retweets"] });
+      return (tweets || []).map((t) => ({
+        id: `x:${t.id}`,
+        platform: "x",
+        author: `@${(t.author && t.author.screenName) || handle}`,
+        text: String(t.text || ""),
+        publishedAt: t.createdAtISO || "",
+        metrics: t.metrics || {},
+      }));
+    } catch (e) {
+      if (/쿠키 없음|not_authenticated|ENOENT|실행 실패/i.test(e.message)) {
+        state.xFallbackDisabled = true;
+      }
+      throw e;
+    }
   }
   if (platform === "instagram") {
     // 1차 최우선 시도: 쿠키 유무와 무관하게 Scrapling 스텔스 크롤러 우선 실행
@@ -529,6 +535,7 @@ async function discoverSeeds(opts = {}) {
 
   const verifiedByPlatform = { x: [], threads: [], instagram: [], reddit: [] };
   const rejectedByPlatform = { x: [], threads: [], instagram: [], reddit: [] };
+  const fetchState = { xFallbackDisabled: false };
 
   for (const p of PLATFORMS) {
     const known = new Set([
@@ -547,7 +554,7 @@ async function discoverSeeds(opts = {}) {
     for (const [idx, cand] of pool.entries()) {
       if (p === "reddit" && idx > 0) await sleep(REDDIT_DELAY_MS);
       try {
-        const posts = await fetchCandidatePosts(p, cand.handle);
+        const posts = await fetchCandidatePosts(p, cand.handle, fetchState);
         const evalRes = evaluateCandidate(cand.handle, posts, anchorKeywords);
         const entry = { ...evalRes, discoveredFrom: [...cand.sources].slice(0, 3).join(", ") };
         if (evalRes.passed) {
@@ -573,7 +580,7 @@ async function discoverSeeds(opts = {}) {
     rejected: rejectedByPlatform,
     accountStats,
   };
-  fs.writeFileSync(reportFile, JSON.stringify(report, null, 2));
+  atomicWriteJson(reportFile, report);
   console.log(
     `[social:discover] 승격 ${promotedEvents.length}건 · 퇴출 ${retiredEvents.length}건 · 활성 시드 ${JSON.stringify(report.activeCounts)}`,
   );

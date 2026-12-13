@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { atomicWriteJson } = require("../core/io");
 
 const DEFAULT_FILE = path.join(__dirname, "..", "..", "data", "social", "seeds.json");
 const PLATFORMS = ["x", "threads", "instagram", "reddit"];
@@ -83,8 +84,7 @@ function saveSeedRegistry(registry, file = DEFAULT_FILE) {
     ])];
   }
 
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(out, null, 2));
+  atomicWriteJson(file, out);
   return out;
 }
 

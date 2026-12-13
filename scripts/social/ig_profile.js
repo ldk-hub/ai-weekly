@@ -5,7 +5,25 @@ const { spawn } = require("child_process");
 const path = require("path");
 const { loadSeeds } = require("./seeds");
 
-const EGO_BIN = process.env.EGO_BROWSER_BIN || "ego-browser";
+function resolveEgoBin(env = process.env, platform = process.platform) {
+  if (env.EGO_BROWSER_BIN && String(env.EGO_BROWSER_BIN).trim()) return String(env.EGO_BROWSER_BIN).trim();
+  const home = os.homedir();
+  const candidates = platform === "win32"
+    ? [
+        path.join(home, ".local", "share", "ego", "active_version_dir", "ego-browser.exe"),
+        path.join(home, ".local", "bin", "ego-browser.exe"),
+      ]
+    : [
+        path.join(home, ".local", "bin", "ego-browser"),
+        path.join(home, ".local", "share", "ego", "active_version_dir", "ego-browser"),
+      ];
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  return "ego-browser";
+}
+
+const EGO_BIN = resolveEgoBin();
 
 function hasInstagramCookie(env = process.env, cookiePath = path.join(os.homedir(), ".config", "instagram", "cookie.json")) {
   if (env && String(env.INSTAGRAM_SESSIONID || "").trim()) return true;
@@ -211,7 +229,8 @@ try {
 
 function parseStreamedItems(raw = "") {
   const out = [];
-  for (const line of String(raw || "").split("\n")) {
+  for (const rawLine of String(raw || "").split(/\r?\n/)) {
+    const line = rawLine.trim();
     if (!line.startsWith('{"__item":')) continue;
     try {
       const parsed = JSON.parse(line);
@@ -254,7 +273,7 @@ function collectInstagramEgo(handles, limit = 3, maxAgeHours = 48, timeoutMs = 2
     child.stderr.on("data", (d) => (stderr += d.toString()));
     child.on("error", (e) => finish(reject, e));
     child.on("close", (code) => {
-      const line = `${stdout}\n${stderr}`.trim().split("\n").reverse().find((l) => l.startsWith('{"ok":'));
+      const line = `${stdout}\n${stderr}`.trim().split(/\r?\n/).map((l) => l.trim()).reverse().find((l) => l.startsWith('{"ok":'));
       if (!line) {
         const partial = parseStreamedItems(stdout);
         if (partial.length > 0) return finish(resolve, partial.map(enrichItem));
@@ -278,7 +297,7 @@ function collectInstagramEgo(handles, limit = 3, maxAgeHours = 48, timeoutMs = 2
   });
 }
 
-module.exports = { parseCountToken, parseMetaCounts, parseMetaCaption, parseMetaDate, enrichItem, hasInstagramCookie, parseStreamedItems, buildEgoScript, collectInstagramEgo };
+module.exports = { resolveEgoBin, parseCountToken, parseMetaCounts, parseMetaCaption, parseMetaDate, enrichItem, hasInstagramCookie, parseStreamedItems, buildEgoScript, collectInstagramEgo };
 
 if (require.main === module) {
   const args = process.argv.slice(2);

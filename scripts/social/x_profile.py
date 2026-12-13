@@ -2,7 +2,13 @@
 import argparse
 import json
 import re
+import sys
 from datetime import datetime, timezone
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 from scrapling.fetchers import StealthySession
 
@@ -22,20 +28,30 @@ def snowflake_to_iso(status_id: str) -> str:
         return ""
 
 
+def parse_x_count(num_str: str, unit_str: str = "") -> int:
+    try:
+        val = float((num_str or "").replace(",", ""))
+    except ValueError:
+        return 0
+    unit = (unit_str or "").lower()
+    mult = {"만": 10000, "천": 1000, "k": 1000, "m": 1000000}.get(unit, 1)
+    return int(val * mult)
+
+
 def parse_x_metrics(article) -> dict:
     metrics = {"likes": 0, "reposts": 0, "replies": 0, "views": 0}
     patterns = {
-        "likes": r"([\d,]+)\s*(?:마음에 들어요|likes?)",
-        "reposts": r"([\d,]+)\s*(?:재게시물|reposts?|retweets?)",
-        "replies": r"([\d,]+)\s*(?:답글|repl(?:y|ies))",
-        "views": r"([\d,]+)\s*(?:조회수|views?)",
+        "likes": r"([\d.,]+)\s*([만천KkMm])?\s*(?:마음에 들어요|likes?)",
+        "reposts": r"([\d.,]+)\s*([만천KkMm])?\s*(?:재게시물|reposts?|retweets?)",
+        "replies": r"([\d.,]+)\s*([만천KkMm])?\s*(?:답글|repl(?:y|ies))",
+        "views": r"([\d.,]+)\s*([만천KkMm])?\s*(?:조회수|views?)",
     }
     for el in article.css("[aria-label]"):
         label = el.attrib.get("aria-label", "")
         for key, pat in patterns.items():
             m = re.search(pat, label, re.I)
             if m:
-                metrics[key] = max(metrics[key], int(m.group(1).replace(",", "")))
+                metrics[key] = max(metrics[key], parse_x_count(m.group(1), m.group(2) or ""))
     return metrics
 
 
@@ -97,6 +113,7 @@ def scrape(users, limit, discover=False):
     items = []
     discovered = []
     discovered_seen = {u.lower() for u in users}
+    consecutive_blocked = 0
     with StealthySession(headless=True) as session:
         for u in users:
             try:
@@ -109,9 +126,21 @@ def scrape(users, limit, discover=False):
                     timeout=10000,
                 )
             except Exception:
+                consecutive_blocked += 1
+                if consecutive_blocked >= 4 and not items:
+                    sys.stderr.write(f"[x_profile] 연속 {consecutive_blocked}회 요청 실패 — 조기 중단\n")
+                    break
+                continue
+            final_url = str(getattr(page, "url", "") or "")
+            if "/i/flow/login" in final_url or "/login" in final_url or page.status in (401, 403, 429):
+                consecutive_blocked += 1
+                if consecutive_blocked >= 2 and not items:
+                    sys.stderr.write(f"[x_profile] 연속 로그인월/차단({page.status}) — 2차 폴백 전환을 위해 조기 중단\n")
+                    break
                 continue
             if page.status != 200:
                 continue
+            consecutive_blocked = 0
             seen, count = set(), 0
             for art in page.css("article"):
                 if discover:

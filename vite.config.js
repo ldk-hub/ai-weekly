@@ -331,14 +331,42 @@ function seoPrerenderPlugin() {
   };
 }
 
+function removeDirSafe(dirPath) {
+  if (!fs.existsSync(dirPath)) return;
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    const full = resolve(dirPath, entry.name);
+    if (entry.isDirectory()) removeDirSafe(full);
+    else fs.unlinkSync(full);
+  }
+  fs.rmdirSync(dirPath);
+}
+
+function safeCleanOutDirPlugin() {
+  let outDir = null;
+  let isBuild = false;
+  return {
+    name: 'aiweekly-safe-clean-outdir',
+    configResolved(config) {
+      isBuild = config.command === 'build';
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    buildStart() {
+      // Windows OneDrive + Node 24 환경에서 fs.rmSync({ recursive: true }) 및 Vite emptyOutDir:true의
+      // 네이티브 크래시(0xC0000409)를 우회하기 위해 readdirSync+unlinkSync+rmdirSync로 안전 정리
+      if (!isBuild || !outDir || !outDir.startsWith(__dirname) || outDir === __dirname) return;
+      removeDirSafe(outDir);
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   root: 'site',
   publicDir: 'public',
-  plugins: [tailwindcss({ optimize: false }), weeklylandDevSavePlugin(), adminDevMetricsPlugin(), seoPrerenderPlugin()],
+  plugins: [safeCleanOutDirPlugin(), tailwindcss({ optimize: false }), weeklylandDevSavePlugin(), adminDevMetricsPlugin(), seoPrerenderPlugin()],
   build: {
     outDir: '../dist',
-    emptyOutDir: true,
+    emptyOutDir: false,
     chunkSizeWarningLimit: 650,
     rolldownOptions: {
       input: {

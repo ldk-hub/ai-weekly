@@ -14,6 +14,8 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    outputs:
+      pushed: ${{ steps.commit_push.outputs.pushed }}
     permissions:
       contents: write
     steps:
@@ -41,14 +43,23 @@ jobs:
         run: node scripts/plugins/collect.js
 
       - name: Scan install entry points (drop remote-payload droppers)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/plugins/scan-install-entry.js
 
-      - name: Curate (Gemini free tier)
+      - name: Curate (Gemini) & Quality Gate
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: node scripts/plugins/curate.js
+        run: |
+          node scripts/plugins/curate.js
+          node scripts/plugins/curate.js --validate
 
-      - name: Post-process (RSS · archive · OG)
+      - name: Sync new repos to Starboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/stars/collect-stars.js --sync-new || echo "::warning::Starboard sync-new failed (continuing)"
+
+      - name: Post-process (RSS · Sitemap · archive · OG)
         run: |
           node scripts/core/generate-rss.js || echo "::warning::RSS generation failed (continuing)"
           mkdir -p site/public/data/archive
@@ -56,22 +67,32 @@ jobs:
           node scripts/core/build-archive-index.js || echo "::warning::archive index gen failed (continuing)"
           node scripts/core/generate-og.js || echo "::warning::OG generation failed (continuing)"
 
-      - name: Commit & push
+      - id: commit_push
+        name: Commit & push
         run: |
           git config user.name "ldk-hub"
           git config user.email "ldk-hub@users.noreply.github.com"
-          git add site/public/data data/archive site/public/feed.xml site/public/og.svg site/public/og.png
+          git add --ignore-unmatch \
+            site/public/data data/archive data/stars \
+            site/public/feed.xml site/public/news-feed.xml \
+            site/public/sitemap.xml site/public/llms.txt \
+            site/public/.well-known/ard.json \
+            site/public/og.svg site/public/og.png \
+            site/public/og-social.svg site/public/og-social.png
           if git diff --cached --quiet; then
             echo "No data changes — skipping commit."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "Weekly update · $(date +%Y-%m-%d)"
             git pull --rebase --autostash origin main
             git push origin main
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
 
   # GITHUB_TOKEN 으로 push 한 커밋은 deploy-pages.yml 을 트리거하지 않으므로 여기서 직접 배포
   deploy:
     needs: update
+    if: needs.update.outputs.pushed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -9,7 +9,8 @@
  */
 const fs = require("fs");
 const path = require("path");
-const { execFileSync } = require("child_process");
+const { resolveGitHubToken } = require("../core/github-token");
+const { atomicWriteJson } = require("../core/io");
 
 const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.join(ROOT, "site", "public", "data", "lounge_latest.json");
@@ -19,8 +20,7 @@ const REPO_NAME = process.env.LOUNGE_REPO_NAME || "ai-weekly";
 const THREAD_LIMIT = Number(process.env.LOUNGE_THREAD_LIMIT || 30);
 const COMMENT_LIMIT = Number(process.env.LOUNGE_COMMENT_LIMIT || 30);
 const BODY_MAX = 400;
-
-const { resolveGitHubToken } = require("../core/github-token");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function ghToken() {
   return resolveGitHubToken();
@@ -45,22 +45,41 @@ query($owner:String!, $name:String!, $threads:Int!, $comments:Int!) {
 }`;
 
 async function fetchDiscussions(token) {
-  const res = await fetch("https://api.github.com/graphql", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-      "User-Agent": "ai-weekly-lounge/1.0",
-    },
-    body: JSON.stringify({
-      query: QUERY,
-      variables: { owner: REPO_OWNER, name: REPO_NAME, threads: THREAD_LIMIT, comments: COMMENT_LIMIT },
-    }),
-  });
-  if (!res.ok) throw new Error(`GitHub GraphQL HTTP ${res.status}`); // 본문에 토큰이 섞이지 않도록 상태코드만
-  const body = await res.json();
-  if (body.errors) throw new Error(body.errors.map((e) => e.message).join("; "));
-  return body.data.repository.discussions;
+  const retryable = new Set([429, 500, 502, 503, 504]);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch("https://api.github.com/graphql", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          "User-Agent": "ai-weekly-lounge/1.0",
+        },
+        body: JSON.stringify({
+          query: QUERY,
+          variables: { owner: REPO_OWNER, name: REPO_NAME, threads: THREAD_LIMIT, comments: COMMENT_LIMIT },
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) {
+        if (retryable.has(res.status) && attempt === 0) {
+          await sleep(1500);
+          continue;
+        }
+        throw new Error(`GitHub GraphQL HTTP ${res.status}`); // 본문에 토큰이 섞이지 않도록 상태코드만
+      }
+      const body = await res.json();
+      if (body.errors) throw new Error(body.errors.map((e) => e.message).join("; "));
+      return body.data.repository.discussions;
+    } catch (e) {
+      if (attempt === 0 && (e?.name === "TimeoutError" || e?.name === "AbortError" || e instanceof TypeError)) {
+        await sleep(1500);
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw new Error("GitHub GraphQL fetch exhausted retries");
 }
 
 // giscus 는 뉴스 항목 스레드의 제목을 term(= 뉴스 id 해시)으로 만든다.
@@ -69,10 +88,11 @@ function buildTitleMap() {
   const map = new Map();
   const dataDir = path.join(ROOT, "site", "public", "data");
   const files = [path.join(dataDir, "news_latest.json")];
-  const archiveDir = path.join(dataDir, "archive");
-  if (fs.existsSync(archiveDir)) {
-    for (const f of fs.readdirSync(archiveDir).filter((f) => /^news_\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
-      files.push(path.join(archiveDir, f));
+  for (const archiveDir of [path.join(dataDir, "archive"), path.join(ROOT, "data", "archive")]) {
+    if (fs.existsSync(archiveDir)) {
+      for (const f of fs.readdirSync(archiveDir).filter((f) => /^news_\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
+        files.push(path.join(archiveDir, f));
+      }
     }
   }
   for (const f of files) {
@@ -148,8 +168,7 @@ async function main() {
     comments: comments.slice(0, 50),
   };
 
-  fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, JSON.stringify(out, null, 2));
+  atomicWriteJson(OUT, out);
   console.log(`✅ 라운지 수집 완료: 스레드 ${threads.length}개 · 댓글 ${out.comments.length}개 → ${OUT}`);
   if (!threads.length) {
     console.log("   (스레드 0개 — 아직 아무도 글을 안 남긴 정상 상태다. giscus 는 첫 댓글이 달려야 스레드를 만든다)");

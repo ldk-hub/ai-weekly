@@ -10,11 +10,13 @@
 // 놓친다. 놓친 사례가 생기면 tree API(1 req/repo)로 경로를 열거하는 쪽으로 올릴 것.
 const fs = require("fs");
 const path = require("path");
+const { atomicWriteJson } = require("../core/io");
 
 const ROOT = path.join(__dirname, "..", "..");
 const IN = path.join(ROOT, ".tmp", "candidates.json");
 const REPORT = path.join(ROOT, ".tmp", "install-scan.json");
 const MAX_BYTES = 200_000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** 설치·임포트 시점에 실행되는 관례적 경로. {name} 은 리포 이름으로 치환된다. */
 const ENTRY_PATHS = [
@@ -140,20 +142,37 @@ function scanContent(filePath, text) {
   return findings;
 }
 
-async function fetchText(owner, repo, p) {
+async function fetchText(owner, repo, p, stats = null) {
   const url = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${p}`;
-  let res;
-  try {
-    res = await fetch(url, {
-      headers: { "User-Agent": "ai-weekly-install-scan" },
-      signal: AbortSignal.timeout(10000),
-    });
-  } catch {
-    return null; // 네트워크 실패는 판정 불가 — 컷하지 않는다
+  const retryable = new Set([429, 500, 502, 503, 504]);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let res;
+    try {
+      res = await fetch(url, {
+        headers: { "User-Agent": "ai-weekly-install-scan" },
+        signal: AbortSignal.timeout(10000),
+      });
+    } catch {
+      if (attempt === 0) {
+        await sleep(800);
+        continue;
+      }
+      if (stats) stats.fetchErrors++;
+      return null; // 네트워크 실패는 판정 불가 — 컷하지 않는다
+    }
+    if (res.status === 404) return null;
+    if (retryable.has(res.status) && attempt === 0) {
+      await sleep(1200);
+      continue;
+    }
+    if (!res.ok) {
+      if (stats) stats.fetchErrors++;
+      return null;
+    }
+    const text = await res.text();
+    return text.length > MAX_BYTES ? text.slice(0, MAX_BYTES) : text;
   }
-  if (!res.ok) return null;
-  const text = await res.text();
-  return text.length > MAX_BYTES ? text.slice(0, MAX_BYTES) : text;
+  return null;
 }
 
 /**
@@ -177,7 +196,10 @@ function derivedPaths(manifests) {
   if (pkg) {
     try {
       const j = JSON.parse(pkg);
-      for (const f of [j.main, ...Object.values(j.bin || {})]) {
+      const binEntries = typeof j.bin === "string"
+        ? [j.bin]
+        : (j.bin && typeof j.bin === "object" ? Object.values(j.bin) : []);
+      for (const f of [j.main, j.module, ...binEntries]) {
         if (typeof f === "string" && /\.(js|mjs|cjs|ts)$/.test(f)) out.add(f.replace(/^\.\//, ""));
       }
     } catch {
@@ -187,12 +209,12 @@ function derivedPaths(manifests) {
   return [...out];
 }
 
-async function scanRepo(cand) {
+async function scanRepo(cand, stats = null) {
   const [owner, repo] = cand.id.split("/");
   if (!owner || !repo) return { id: cand.id, findings: [], checked: [] };
   const paths = [...new Set(ENTRY_PATHS.map((p) => p.replace("{name}", repo)))];
   const read = async (p) => {
-    const text = await fetchText(owner, repo, p);
+    const text = await fetchText(owner, repo, p, stats);
     return text == null ? null : { p, text, findings: scanContent(p, text) };
   };
   const first = (await Promise.all(paths.map(read))).filter(Boolean);
@@ -211,9 +233,18 @@ async function scanRepo(cand) {
 }
 
 async function main() {
+  if (!fs.existsSync(IN)) {
+    console.error(`install-scan 실패: ${IN} 없음 — collect.js 를 먼저 실행하세요.`);
+    process.exit(1);
+  }
   const data = JSON.parse(fs.readFileSync(IN, "utf8"));
+  if (!Array.isArray(data.candidates)) {
+    console.error(`install-scan 실패: candidates 배열이 비어있거나 형식이 잘못되었습니다.`);
+    process.exit(1);
+  }
+  const stats = { fetchErrors: 0 };
   const reports = [];
-  for (const cand of data.candidates) reports.push(await scanRepo(cand)); // 순차 — raw CDN 에 예의
+  for (const cand of data.candidates) reports.push(await scanRepo(cand, stats)); // 순차 — raw CDN 에 예의
   const flagged = new Set(reports.filter((r) => r.findings.length).map((r) => r.id));
 
   for (const r of reports.filter((r) => r.findings.length)) {
@@ -226,14 +257,16 @@ async function main() {
     scanned: reports.length,
     flagged: [...flagged],
     no_entry_file: reports.filter((r) => !r.checked.length).map((r) => r.id),
+    fetch_errors: stats.fetchErrors,
   };
-  fs.writeFileSync(IN, JSON.stringify(data, null, 2));
-  fs.writeFileSync(REPORT, JSON.stringify(reports, null, 2));
+  atomicWriteJson(IN, data);
+  atomicWriteJson(REPORT, reports);
 
   const blind = data.install_scan.no_entry_file.length;
   console.log(
     `install-scan: ${reports.length}건 검사, ${flagged.size}건 컷, ` +
-      `${blind}건은 관례 경로에 설치 진입점이 없어 판정 못 함 → ${REPORT}`
+      `${blind}건은 관례 경로에 설치 진입점이 없어 판정 못 함` +
+      `${stats.fetchErrors ? ` (네트워크 오류 ${stats.fetchErrors}건)` : ""} → ${REPORT}`
   );
 }
 

@@ -6,10 +6,13 @@
 
 const fs = require("fs");
 const path = require("path");
-const { fetchWithScrapling } = require("../core/scrapling_fetch");
+const { fetchWithScrapling, fetchRawWithScrapling } = require("../core/scrapling_fetch");
+const { atomicWriteJson } = require("../core/io");
 
 const DATA_PATH = path.resolve(__dirname, "../../site/public/data/benchmarks_latest.json");
 const OPENROUTER_MODELS_API = "https://openrouter.ai/api/v1/models";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 // 벤더(Provider) <-> Artificial Analysis Creator / OpenRouter Prefix 매핑
 const PROVIDER_META = {
@@ -175,36 +178,84 @@ function findBestOpenRouterMatch(provider, baseName, apiModels) {
   return bestScore >= 0.6 ? best : null;
 }
 
-async function syncLeaderboards(data, apiModels = []) {
+/**
+ * 리더보드/출처 페이지 3단계 폴백 수집:
+ * 1) Scrapling 경량 TLS (curl-cffi)
+ * 2) Node 직접 fetch (브라우저 UA, 12s 타임아웃)
+ * 3) 핵심 리더보드에 한해 Scrapling StealthyFetcher 브라우저 폴백
+ */
+async function fetchLeaderboardPage(target, deps = {}) {
+  const scraplingFn = deps.fetchWithScrapling || fetchWithScrapling;
+  const fetchImpl = deps.fetchImpl || fetch;
+  const raw = Boolean(target.raw);
+
+  // 1차: Scrapling TLS
+  try {
+    const res = scraplingFn(target.url, { timeoutMs: raw ? 18000 : 15000, raw, silent: true });
+    if (res && res.status === 200 && res.body && res.body.length > 200) {
+      return { ...res, via: "scrapling-tls" };
+    }
+  } catch {}
+
+  // 2차: 직접 HTTP fetch 폴백
+  try {
+    const res = await fetchImpl(target.url, {
+      headers: { "User-Agent": BROWSER_UA, Accept: "text/html,application/xhtml+xml,application/json,*/*" },
+      signal: AbortSignal.timeout(12000),
+      redirect: "follow",
+    });
+    if (res.ok) {
+      const text = await res.text();
+      if (text && text.length > 200) {
+        return { ok: true, status: res.status, body: text, via: "direct-fetch" };
+      }
+    }
+  } catch {}
+
+  // 3차: 핵심 리더보드에 한해 Scrapling 스텔스 브라우저 폴백
+  if (target.stealthFallback) {
+    try {
+      const stealth = scraplingFn(target.url, { timeoutMs: 22000, raw, forceStealth: true, silent: true });
+      if (stealth && stealth.status === 200 && stealth.body && stealth.body.length > 200) {
+        return { ...stealth, via: "scrapling-stealth" };
+      }
+    } catch {}
+  }
+
+  return null;
+}
+
+async function syncLeaderboards(data, apiModels = [], deps = {}) {
   console.log("🌐 [Scrapling Benchmarks] 주요 벤치마크 리더보드(LMArena, AA, LiveBench, OpenRouter) 스텔스 동기화 중...");
   const now = new Date();
   const nowIso = now.toISOString();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(now);
+  const fetchPage = deps.fetchLeaderboardPage || ((t) => fetchLeaderboardPage(t, deps));
 
   const targets = [
-    { id: "arena", url: "https://arena.ai/leaderboard/chat/text", name: "LMArena", maxDays: 30, raw: true },
-    { id: "artificial_analysis", url: "https://artificialanalysis.ai/leaderboards/models", name: "Artificial Analysis", maxDays: 30, raw: true },
-    { id: "livebench", url: "https://livebench.ai/", name: "LiveBench", maxDays: 30 },
-    { id: "openrouter_rankings", url: "https://openrouter.ai/rankings", name: "OpenRouter Rankings", maxDays: 21, raw: true },
-    { id: "traffic", url: "https://trakkr.ai/", name: "Trakkr AI Index", maxDays: 21 },
-    { id: "similarweb", url: "https://www.similarweb.com/top-websites/computers-electronics-and-technology/ai-chatbots-and-tools/", name: "Similarweb", maxDays: 45 },
+    { id: "arena", url: "https://arena.ai/leaderboard/chat/text", name: "LMArena", maxDays: 30, raw: true, stealthFallback: true },
+    { id: "artificial_analysis", url: "https://artificialanalysis.ai/leaderboards/models", name: "Artificial Analysis", maxDays: 30, raw: true, stealthFallback: true },
+    { id: "livebench", url: "https://livebench.ai/", name: "LiveBench", maxDays: 30, stealthFallback: true },
+    { id: "openrouter_rankings", url: "https://openrouter.ai/rankings", name: "OpenRouter Rankings", maxDays: 21, raw: true, stealthFallback: false },
+    { id: "traffic", url: "https://trakkr.ai/", name: "Trakkr AI Index", maxDays: 21, stealthFallback: false },
+    { id: "similarweb", url: "https://www.similarweb.com/top-websites/computers-electronics-and-technology/ai-chatbots-and-tools/", name: "Similarweb", maxDays: 45, stealthFallback: false },
   ];
 
   let changed = false;
-  let aaData = { byCreator: new Map(), byName: new Map() };
+  let aaData = { byCreator: new Map(), byCreatorList: new Map(), byName: new Map() };
   let arenaChatRatings = new Map();
   let arenaCodeRatings = new Map();
 
   for (const t of targets) {
     try {
-      const res = fetchWithScrapling(t.url, { timeoutMs: t.raw ? 18000 : 15000, raw: Boolean(t.raw) });
+      const res = await fetchPage(t);
       if (res && res.status === 200 && res.body && res.body.length > 200) {
         const src = (data.sources || []).find((s) => s.id === t.id);
         if (src) {
           src.retrieved_at = nowIso;
           src.as_of = today;
           changed = true;
-          console.log(`  ✓ [Scrapling] ${t.name} 출처 실시간 검증 및 기준일(${today}) 갱신 완료`);
+          console.log(`  ✓ [${res.via || "sync"}] ${t.name} 출처 실시간 검증 및 기준일(${today}) 갱신 완료`);
         }
         if (t.id === "artificial_analysis") {
           aaData = parseArtificialAnalysisModels(res.body);
@@ -216,7 +267,7 @@ async function syncLeaderboards(data, apiModels = []) {
           if (arenaChatRatings.size > 0) {
             console.log(`  ✓ [Scrapling LMArena] 실시간 Chat Elo 레이팅 ${arenaChatRatings.size}종 파싱 완료`);
           }
-          const codeRes = fetchWithScrapling("https://arena.ai/leaderboard/code/webdev", { timeoutMs: 18000, raw: true });
+          const codeRes = await fetchPage({ id: "arena_code", url: "https://arena.ai/leaderboard/code/webdev", name: "LMArena Coding", raw: true, stealthFallback: true });
           if (codeRes && codeRes.status === 200 && codeRes.body) {
             arenaCodeRatings = parseArenaRatings(codeRes.body);
             if (arenaCodeRatings.size > 0) {
@@ -224,9 +275,11 @@ async function syncLeaderboards(data, apiModels = []) {
             }
           }
         }
+      } else {
+        console.warn(`  ⚠️ [Benchmarks] ${t.name} 1~3차 수집 모두 응답 없음 — 기존 기준일 유지`);
       }
     } catch (e) {
-      console.warn(`  ⚠️ [Scrapling] ${t.name} 확인 건너뜀 (${e.message})`);
+      console.warn(`  ⚠️ [Benchmarks] ${t.name} 확인 건너뜀 (${e.message})`);
     }
   }
 
@@ -338,6 +391,11 @@ async function syncLeaderboards(data, apiModels = []) {
           const chatElo = arenaChatRatings.get(normCand);
           const codeElo = arenaCodeRatings.get(normCand);
           if (matchedOr && chatElo && codeElo) {
+            const pIn = matchedOr.pricing?.prompt != null ? Number((parseFloat(matchedOr.pricing.prompt) * 1000000).toFixed(4)) : null;
+            const pOut = matchedOr.pricing?.completion != null ? Number((parseFloat(matchedOr.pricing.completion) * 1000000).toFixed(4)) : null;
+            if (!Number.isFinite(pIn) || !Number.isFinite(pOut)) continue;
+            const ctxK = matchedOr.context_length ? Math.round(matchedOr.context_length / 1000) : null;
+            const ctxFormatted = ctxK ? `${ctxK.toLocaleString("en-US")}K` : "1,000K";
             const estLivebench = Number(Math.min(91.0, 75.0 + cand.aa_intelligence * 0.24).toFixed(1));
             const estLivebenchCode = Number(Math.min(92.5, estLivebench + 1.6).toFixed(1));
             const comp = computeCompositeScore(chatElo, cand.aa_intelligence, estLivebench);
@@ -361,9 +419,9 @@ async function syncLeaderboards(data, apiModels = []) {
               swe_bench_verified: null,
               gpqa_diamond: Number(Math.min(92.0, 78.0 + cand.aa_intelligence * 0.21).toFixed(1)),
               mmlu_pro: Number(Math.min(93.5, 80.0 + cand.aa_intelligence * 0.2).toFixed(1)),
-              pricing_in_1m: 2,
-              pricing_out_1m: 10,
-              context_window: "1,000K",
+              pricing_in_1m: pIn,
+              pricing_out_1m: pOut,
+              context_window: ctxFormatted,
               badge_type: "",
             });
             existingModelKeys.add(normCand);
@@ -378,51 +436,69 @@ async function syncLeaderboards(data, apiModels = []) {
 
   models.sort((a, b) => b.composite_score - a.composite_score);
 
+  // OpenRouter API 응답을 실제로 수신했을 때만 openrouter 출처 기준일 갱신 (거짓 신선도 방지)
   const openrouterSrc = (data.sources || []).find((s) => s.id === "openrouter");
-  if (openrouterSrc) {
+  if (openrouterSrc && apiModels.length > 0) {
     openrouterSrc.retrieved_at = nowIso;
     openrouterSrc.as_of = today;
     changed = true;
+  } else if (openrouterSrc && apiModels.length === 0) {
+    console.warn("  ⚠️ [OpenRouter] API 응답 0건 — openrouter 출처 기준일(as_of) 갱신 보류");
   }
 
   return changed;
+}
+
+async function fetchOpenRouterApiModels() {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(OPENROUTER_MODELS_API, {
+        headers: { "User-Agent": "ai-weekly-bot/1.0" },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data || [];
+      }
+      console.warn(`⚠️ [OpenRouter Fetch] HTTP ${res.status}: ${res.statusText}`);
+      if ((res.status === 429 || res.status >= 500) && attempt === 0) {
+        await sleep(1500);
+        continue;
+      }
+      break;
+    } catch (err) {
+      console.warn(`⚠️ [OpenRouter Fetch] 시도 ${attempt + 1} 네트워크 오류 (${err.message})`);
+      if (attempt === 0) await sleep(1500);
+    }
+  }
+  // 2차 폴백: Scrapling TLS Raw 조회
+  try {
+    const raw = fetchRawWithScrapling(OPENROUTER_MODELS_API, { timeoutMs: 15000, silent: true });
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.data) && parsed.data.length) {
+        console.log(`✓ [OpenRouter Fetch] Scrapling 폴백으로 ${parsed.data.length}개 모델 정보 수신`);
+        return parsed.data;
+      }
+    }
+  } catch {}
+  return [];
 }
 
 async function fetchOpenRouterModels() {
   console.log("🌐 [OpenRouter Fetch] 최신 모델 가격 및 컨텍스트 정보 조회 중...");
 
   if (!fs.existsSync(DATA_PATH)) {
-    console.warn("⚠️ [OpenRouter Fetch] benchmarks_latest.json 파일이 존재하지 않습니다.");
-    return;
+    throw new Error(`benchmarks_latest.json 파일이 존재하지 않습니다: ${DATA_PATH}`);
   }
 
-  let data;
-  try {
-    data = JSON.parse(fs.readFileSync(DATA_PATH, "utf-8"));
-  } catch (err) {
-    console.error("❌ [OpenRouter Fetch] JSON 파싱 실패:", err.message);
-    return;
-  }
+  const data = JSON.parse(fs.readFileSync(DATA_PATH, "utf-8"));
 
-  let apiModels = [];
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10초 타임아웃
-    const res = await fetch(OPENROUTER_MODELS_API, {
-      headers: { "User-Agent": "ai-weekly-bot/1.0" },
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
-
-    if (res.ok) {
-      const json = await res.json();
-      apiModels = json.data || [];
-      console.log(`✓ [OpenRouter Fetch] API로부터 ${apiModels.length}개 모델 정보 수신 완료`);
-    } else {
-      console.warn(`⚠️ [OpenRouter Fetch] HTTP ${res.status}: ${res.statusText}. 기존 수치를 유지합니다.`);
-    }
-  } catch (err) {
-    console.warn(`⚠️ [OpenRouter Fetch] 네트워크 오류 발생 (${err.message}). 기존 수치를 유지합니다.`);
+  const apiModels = await fetchOpenRouterApiModels();
+  if (apiModels.length) {
+    console.log(`✓ [OpenRouter Fetch] API로부터 ${apiModels.length}개 모델 정보 수신 완료`);
+  } else {
+    console.warn("⚠️ [OpenRouter Fetch] API 수신 실패 — 기존 가격/컨텍스트 및 openrouter 기준일을 유지합니다.");
   }
 
   // 1. Scrapling 리더보드 동기화 및 벤더별 신규 플래그십 동적 자동 탐지·교체 수행
@@ -472,13 +548,27 @@ async function fetchOpenRouterModels() {
   }
 
   if (updatedCount > 0 || leaderboardsChanged) {
-    fs.writeFileSync(DATA_PATH, JSON.stringify(data, null, 2), "utf-8");
+    atomicWriteJson(DATA_PATH, data);
     console.log(`💾 [Benchmarks Sync] 모델 및 벤치마크 출처 최신성 동기화 완료`);
   } else {
     console.log("ℹ️ [Benchmarks Sync] 기존 데이터와 일치하여 변경 사항 없음.");
   }
 }
 
-fetchOpenRouterModels().catch((err) => {
-  console.warn("⚠️ [OpenRouter Fetch] 예외 발생:", err.message);
-});
+module.exports = {
+  normalizeModelKey,
+  computeCompositeScore,
+  parseArtificialAnalysisModels,
+  parseArenaRatings,
+  findBestOpenRouterMatch,
+  fetchLeaderboardPage,
+  syncLeaderboards,
+  fetchOpenRouterModels,
+};
+
+if (require.main === module) {
+  fetchOpenRouterModels().catch((err) => {
+    console.error("❌ [OpenRouter Fetch] 치명적 오류:", err.message);
+    process.exit(1);
+  });
+}

@@ -10,10 +10,12 @@ const cheerio = require("cheerio");
 const moment = require("moment-timezone");
 const { execFileSync } = require("child_process");
 const { searchX } = require("../core/agent_reach");
-const { fetchWithScraplingAsync, fetchRawWithScraplingAsync, scrapeSocialAsync } = require("../core/scrapling_fetch");
+const { fetchWithScraplingAsync, fetchRawWithScraplingAsync, scrapeSocialAsync, runPythonScriptJson } = require("../core/scrapling_fetch");
+const { atomicWriteJson } = require("../core/io");
 
 const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.join(ROOT, ".tmp", "news_candidates.json");
+const THREADS_SCRIPT = path.join(ROOT, "scripts", "social", "threads_profile.py");
 
 const WINDOW_HOURS = Number(process.env.NEWS_WINDOW_HOURS || 24);
 const SINCE = new Date(Date.now() - WINDOW_HOURS * 3600 * 1000);
@@ -187,7 +189,7 @@ async function getJson(url, headers = {}) {
   return (await fetchWithTimeout(url, { headers })).json();
 }
 
-// 1차 Scrapling(curl-cffi TLS 위장) 우선 수집 -> 실패 시 기존 fetchWithTimeout 폴백
+// 1차 Scrapling(curl-cffi TLS 위장) 우선 수집 -> 실패 시 기존 fetchWithTimeout 폴백 (www/old Reddit 양쪽 시도)
 async function parseFeed(url) {
   const parser = new Parser();
   const tryUrls = url.includes("www.reddit.com/")
@@ -205,8 +207,16 @@ async function parseFeed(url) {
     }
   }
 
-  const res = await fetchWithTimeout(url);
-  return parser.parseString(await res.text());
+  let lastErr = null;
+  for (const targetUrl of tryUrls) {
+    try {
+      const res = await fetchWithTimeout(targetUrl);
+      return await parser.parseString(await res.text());
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error(`feed fetch failed: ${url}`);
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -377,6 +387,7 @@ async function fetchCuratedFeed(def) {
     raw = normalizeFeedItems(await parseFeed(def.url));
   } catch (e) {
     console.warn(`[${def.source}] 실패: ${e.message}`);
+    recordSourceError(def.source, e.message);
     return [];
   }
 
@@ -432,6 +443,7 @@ async function fetchHackerNews(dynamicSeeds = []) {
       }
     } catch (e) {
       console.warn(`[hn] "${q}" 실패:`, e.message);
+      recordSourceError("hackernews", `"${q}": ${e.message}`);
     }
   }
   return out;
@@ -451,8 +463,11 @@ const GH_QUERIES = [
   `created:>=${new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10)} pushed:>=${SINCE_DATE} stars:>=10 "coding agent" OR "claude code" OR "mcp" in:name,description,topics`,
 ];
 
-// 쿼리 실패는 조용히 넘어가면 축 하나가 통째로 죽어도 알 수 없다 — main 에서 보고한다.
-const ghQueryErrors = [];
+// 전 매체 쿼리/피드 실패를 통합 기록한다 — 조용한 부분 장애 방지
+const sourceErrors = [];
+function recordSourceError(source, msg) {
+  sourceErrors.push(`[${source}] ${String(msg || "").slice(0, 140)}`);
+}
 async function fetchGitHub(dynamicSeeds = []) {
   if (process.env.NEWS_SKIP_GITHUB !== "0") {
     console.log("[github] 데일리 뉴스 파이프라인에서 GitHub 수집 제외 (cc-star 스타보드로 전담 이관)");
@@ -482,7 +497,7 @@ async function fetchGitHub(dynamicSeeds = []) {
       }
     } catch (e) {
       console.warn(`[github] 쿼리 실패 (${e.message}): ${q}`);
-      ghQueryErrors.push(`${e.message}: ${q.slice(0, 60)}`);
+      recordSourceError("github", `${e.message}: ${q.slice(0, 60)}`);
     }
   }
 
@@ -513,6 +528,7 @@ async function fetchGitHub(dynamicSeeds = []) {
     try {
       const res = await fetch(`https://api.github.com/repos/${c.metrics.repo}/readme`, {
         headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.raw", "User-Agent": UA },
+        signal: AbortSignal.timeout(BODY_FETCH_TIMEOUT_MS),
       });
       if (!res.ok) return;
       const text = (await res.text()).slice(0, BODY_MAX_CHARS);
@@ -584,6 +600,7 @@ async function fetchReddit() {
       }
     } catch (e) {
       console.warn(`[reddit] r/${sub} 실패:`, e.message);
+      recordSourceError("reddit", `r/${sub}: ${e.message}`);
     }
   }
   return out;
@@ -614,6 +631,7 @@ async function fetchHuggingFacePapers() {
     } catch (e) {
       if (offset === 3) {
         console.warn(`[hfpapers] 최근 4일(${candidateDate}까지) 목록 조회 실패:`, e.message);
+        recordSourceError("hfpapers", `${candidateDate}: ${e.message}`);
         return [];
       }
     }
@@ -732,6 +750,7 @@ async function fetchBluesky(dynamicSeeds = []) {
       body = await fetchBlueskyQuery(q);
     } catch (e) {
       console.warn(`[bluesky] "${q}" 실패:`, e.message);
+      recordSourceError("bluesky", `"${q}": ${e.message}`);
       continue;
     }
     for (const post of (body && body.posts) || []) {
@@ -821,7 +840,8 @@ async function fetchX(dynamicSeeds = []) {
         });
       } catch (e) {
         console.warn(`[x:fallback] "${q}" 실패:`, e.message);
-        if (e.message.includes("쿠키 없음")) break;
+        recordSourceError("x", `fallback "${q}": ${e.message}`);
+        if (/쿠키 없음|not_authenticated|ENOENT|실행 실패/i.test(e.message)) break;
         continue;
       }
       for (const t of tweets || []) {
@@ -852,43 +872,73 @@ async function fetchX(dynamicSeeds = []) {
         }));
       }
     }
-    await resolveShortLinks(out);
   }
+
+  // 1차 Scrapling 수집분과 2차 Agent-Reach 폴백분 모두 단축 URL 확장
+  await resolveShortLinks(out);
 
   console.log(`[x] ${scanned}건 훑어 최종 ${out.length}건 확보`);
   return out;
 }
 
-// ⑦ Threads — 1차 Scrapling 스텔스 크롤러 우선 + threads_profile 폴백
+// ⑦ Threads — 1차 Scrapling 통합 브릿지 우선 + 2차 threads_profile.py 직접 폴백
 async function fetchThreads() {
   if (process.env.NEWS_SKIP_THREADS === "1") {
     console.warn("[threads] NEWS_SKIP_THREADS=1 — 건너뜀");
     return [];
   }
   console.log("[threads] 1차 Scrapling 스텔스 크롤러로 Threads 공식 AI 계정 수집 시작...");
+  let threadUsers = [];
   try {
-    let threadUsers = [];
-    try {
-      const { loadSeeds } = require("../social/seeds");
-      threadUsers = loadSeeds().threads || [];
-    } catch {}
-    const items = (await scrapeSocialAsync("threads", { users: threadUsers, limit: 4 }))
+    const { loadSeeds } = require("../social/seeds");
+    threadUsers = loadSeeds().threads || [];
+  } catch {}
+
+  let items = [];
+  try {
+    items = (await scrapeSocialAsync("threads", { users: threadUsers, limit: 4, maxAgeHours: WINDOW_HOURS }))
       .filter((i) => inWindow(i.publish_date, "threads"));
-    console.log(`[threads] Scrapling 수집 완료: ${items.length}건`);
-    return items.map((i) => makeCandidate({
-      source: "threads",
-      sourceName: "Threads",
-      url: i.url,
-      title: i.title,
-      author: i.author,
-      publishDate: i.publish_date,
-      body: i.body,
-      metrics: i.metrics,
-    }));
   } catch (e) {
-    console.warn("[threads] 수집 실패:", e.message);
-    return [];
+    console.warn("[threads] 1차 Scrapling 경고 (2차 폴백 시도):", e.message);
+    recordSourceError("threads", `primary: ${e.message}`);
   }
+
+  // 2차 폴백: 1차 결과가 0건이고 시드가 있으면 threads_profile.py 직접 호출
+  if (items.length === 0 && threadUsers.length > 0 && fs.existsSync(THREADS_SCRIPT)) {
+    try {
+      console.log(`[threads] 1차 유효 0건 → 2차 threads_profile.py 직접 수집 폴백 (${threadUsers.length}개 계정)...`);
+      const res = await runPythonScriptJson(THREADS_SCRIPT, ["--users", threadUsers.join(","), "--limit", "4"]);
+      items = (res.items || [])
+        .filter((i) => inWindow(i.publish_date, "threads"))
+        .map((i) => {
+          const body = String(i.body || "").trim();
+          const u = String(i.author || "threads").replace(/^@/, "");
+          return {
+            url: i.url,
+            title: `[${u}] ${body.split("\n")[0].slice(0, 80)}`,
+            author: `@${u}`,
+            publish_date: i.publish_date,
+            body,
+            metrics: { ...(i.metrics || {}), platform: "threads", account: u },
+          };
+        });
+    } catch (e) {
+      console.warn("[threads:fallback] 2차 폴백 실패:", e.message);
+      recordSourceError("threads", `fallback: ${e.message}`);
+    }
+  }
+
+  console.log(`[threads] 수집 완료: ${items.length}건`);
+  return items.map((i) => makeCandidate({
+    source: "threads",
+    sourceName: "Threads",
+    url: i.url,
+    title: i.title,
+    author: i.author,
+    publishDate: i.publish_date,
+    body: i.body,
+    metrics: i.metrics,
+  }));
 }
 
 // ⑧ Instagram — 1차 Scrapling 스텔스 크롤러 최우선(비로그인 포함) + 2차 ego-browser 로그인 세션 폴백
@@ -940,6 +990,7 @@ async function fetchInstagram() {
         items = [...items, ...normalizedEgo];
       } catch (egoErr) {
         console.warn(`[instagram:fallback] 세션 폴백 실패 (Scrapling ${items.length}건 보존):`, egoErr.message);
+        recordSourceError("instagram", `fallback: ${egoErr.message}`);
       }
     } else {
       console.log(`[instagram] 1차 Scrapling 단독 확보 완료 (${items.length}건, 세션 폴백 생략)`);
@@ -1136,29 +1187,39 @@ async function main() {
   // 판정은 수집 직후가 아니라 본문 게이트까지 통과한 최종 건수로 한다 — 노출되는 건 이쪽이다
   const finalCounts = {};
   for (const c of selected) finalCounts[c.source] = (finalCounts[c.source] || 0) + 1;
-  const missing = Object.entries(REQUIRED_SOURCES).filter(([s]) => !finalCounts[s]);
+  const skippedSources = [];
+  if (process.env.NEWS_SKIP_REDDIT === "1") skippedSources.push("reddit");
+  if (process.env.NEWS_SKIP_BLUESKY === "1") skippedSources.push("bluesky");
+  if (process.env.NEWS_SKIP_X === "1") skippedSources.push("x");
+  if (process.env.NEWS_SKIP_THREADS === "1") skippedSources.push("threads");
+  if (process.env.NEWS_SKIP_INSTAGRAM === "1") skippedSources.push("instagram");
 
-  fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, JSON.stringify({
+  const missing = Object.entries(REQUIRED_SOURCES).filter(([s]) => !finalCounts[s] && !skippedSources.includes(s));
+
+  atomicWriteJson(OUT, {
     collected_at: new Date().toISOString(),
     window: { hours: WINDOW_HOURS, since: SINCE.toISOString() },
     source_counts: Object.fromEntries(labels.map((l, i) => [l, groups[i].length])),
     final_counts: finalCounts,
+    skipped_sources: skippedSources,
     missing_sources: missing.map(([s]) => s),
     repeat_filter: { lookback_days: REPEAT_LOOKBACK_DAYS, dropped: repeat.dropped, kept_as_update: repeat.updates },
-    source_errors: ghQueryErrors,
+    source_errors: sourceErrors,
     candidates: selected,
-  }, null, 2));
+  });
 
   console.log(`\n✅ 수집 완료: ${selected.length}건 → ${OUT}`);
   console.log(`   매체별 최종: ${JSON.stringify(finalCounts)}`);
+  if (skippedSources.length) {
+    console.log(`   의도적 건너뜀: ${skippedSources.join(", ")}`);
+  }
   if (missing.length) {
     console.warn(`\n[MISSING] 지정 ${Object.keys(REQUIRED_SOURCES).length}매체 중 ${missing.length}개 0건 — 보고 필수:`);
     for (const [s, name] of missing) console.warn(`  - ${name} (${s})`);
   }
-  if (ghQueryErrors.length) {
-    console.warn(`\n[QUERY-FAIL] GitHub 쿼리 ${ghQueryErrors.length}/${GH_QUERIES.length}건 실패 — 보고 필수:`);
-    for (const e of ghQueryErrors) console.warn(`  - ${e}`);
+  if (sourceErrors.length) {
+    console.warn(`\n[QUERY-FAIL] 수집 오류 ${sourceErrors.length}건 발생 — 보고 필수:`);
+    for (const e of sourceErrors) console.warn(`  - ${e}`);
   }
   if (selected.length === 0) {
     console.error("수집 0건 — 큐레이션 중단 (기존 데이터 보존)");

@@ -1,0 +1,284 @@
+#!/usr/bin/env node
+"use strict";
+
+const assert = require("assert");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { test } = require("node:test");
+
+const { callGeminiJson, parseJsonLoose } = require("./gemini-client");
+const { buildSafeEnv, resolveBinPath } = require("./agent_reach");
+const { readFreshSocialCache, writeSocialCache, parseLastJsonLine } = require("./scrapling_fetch");
+const { atomicWriteJson } = require("./io");
+const { fetchRepo, mergeMetaOnRename } = require("../stars/collect-stars");
+const { matchesRepoMention } = require("../plugins/collect");
+const { derivedPaths } = require("../plugins/scan-install-entry");
+const { groundTruthMerge, findValidationErrors } = require("../plugins/curate");
+const { validateBenchmarksData } = require("../benchmarks/curate-benchmarks");
+const { syncLeaderboards } = require("../benchmarks/fetch-openrouter");
+const { collectX, collectThreads } = require("../social/collect_social");
+const { mergeCuratedItem } = require("../social/curate_social");
+const { validate: validateNews } = require("../news/curate_news");
+
+test("gemini-client: parses markdown-fenced JSON and retries on 429/503 with maxOutputTokens", async () => {
+  assert.deepStrictEqual(parseJsonLoose('```json\n{"ok":true,"items":[1,2]}\n```'), { ok: true, items: [1, 2] });
+  assert.deepStrictEqual(parseJsonLoose('Here is JSON: {"x": 42} done.'), { x: 42 });
+
+  let calls = 0;
+  let capturedBody = null;
+  const mockFetch = async (_url, init) => {
+    calls++;
+    capturedBody = JSON.parse(init.body);
+    if (calls === 1) {
+      return { ok: false, status: 429, headers: { get: () => "0" }, text: async () => "rate limit" };
+    }
+    if (calls === 2) {
+      return { ok: false, status: 503, headers: { get: () => null }, text: async () => "unavailable" };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: '```json\n{"items":[{"id":"a"}]}\n```' }] } }],
+      }),
+    };
+  };
+
+  const out = await callGeminiJson({
+    apiKey: "test-key",
+    prompt: "hello",
+    maxRetries: 2,
+    fetchImpl: mockFetch,
+    sleepImpl: async () => {},
+  });
+  assert.strictEqual(calls, 3);
+  assert.deepStrictEqual(out, { items: [{ id: "a" }] });
+  assert.ok(capturedBody.generationConfig.maxOutputTokens >= 32768);
+});
+
+test("agent_reach: Windows safe env keeps SystemRoot/USERPROFILE and strips uv paths", () => {
+  const winEnv = buildSafeEnv(
+    { TWITTER_AUTH_TOKEN: "tok" },
+    "win32",
+    {
+      SystemRoot: "C:\\Windows",
+      USERPROFILE: "C:\\Users\\demo",
+      PATH: "C:\\Windows\\System32;C:\\Users\\demo\\.local\\bin;C:\\Program Files\\astral-sh.uv\\bin;C:\\Python313",
+    },
+  );
+  assert.strictEqual(winEnv.SystemRoot, "C:\\Windows");
+  assert.strictEqual(winEnv.USERPROFILE, "C:\\Users\\demo");
+  assert.strictEqual(winEnv.PYTHONUTF8, "1");
+  assert.ok(!winEnv.PATH.includes("astral-sh.uv"), "uv 경로는 Windows 안전 PATH에서 제거되어야 함");
+  assert.ok(!winEnv.PATH.includes(".local\\bin"), ".local\\bin 경로는 Windows 안전 PATH에서 제거되어야 함");
+  assert.ok(resolveBinPath("twitter", "win32", "C:\\nonexistent").endsWith("twitter.exe"));
+
+  const unixEnv = buildSafeEnv({}, "linux", {});
+  assert.strictEqual(unixEnv.PATH, "/usr/bin:/bin:/usr/sbin:/sbin");
+});
+
+test("scrapling_fetch: social cache isolates maxAgeHours and merges partial-user updates", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "aiw-scrapling-cache-"));
+  try {
+    writeSocialCache("instagram", [
+      { author: "alice", url: "https://instagram.com/p/1", body: "post 1" },
+    ], { cacheDir: tmpDir, maxAgeHours: 24 });
+
+    // 48h request must NOT reuse 24h-only cache
+    assert.strictEqual(readFreshSocialCache("instagram", ["alice"], { cacheDir: tmpDir, maxAgeHours: 48 }), null);
+    // 24h request CAN reuse 24h cache
+    assert.strictEqual(readFreshSocialCache("instagram", ["alice"], { cacheDir: tmpDir, maxAgeHours: 24 }).length, 1);
+
+    // Partial user write merges instead of wiping alice
+    writeSocialCache("instagram", [
+      { author: "bob", url: "https://instagram.com/p/2", body: "post 2" },
+    ], { cacheDir: tmpDir, maxAgeHours: 24 });
+    const both = readFreshSocialCache("instagram", ["alice", "bob"], { cacheDir: tmpDir, maxAgeHours: 24 });
+    assert.strictEqual(both.length, 2);
+    assert.deepStrictEqual(parseLastJsonLine('noise\r\n{"ok":true,"n":1}\r\n'), { ok: true, n: 1 });
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("collect-stars: fetchRepo retries on 429/502 and mergeMetaOnRename removes stale old key", async () => {
+  let attempts = 0;
+  const repo = await fetchRepo("org/repo", "tok", {
+    maxAttempts: 3,
+    sleepImpl: async () => {},
+    fetchImpl: async () => {
+      attempts++;
+      if (attempts === 1) return { ok: false, status: 429, headers: { get: () => "0" } };
+      if (attempts === 2) return { ok: false, status: 502, headers: { get: () => null } };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ full_name: "org/repo", stargazers_count: 123, pushed_at: "2026-12-01T00:00:00Z", archived: false }),
+      };
+    },
+  });
+  assert.strictEqual(attempts, 3);
+  assert.strictEqual(repo.stargazers_count, 123);
+
+  const meta = { repos: { "old/x": { aliases: ["v0/x"], language: "Go" }, "new/x": { topics: ["mcp"] } } };
+  mergeMetaOnRename(meta, "old/x", "new/x");
+  assert.strictEqual(meta.repos["old/x"], undefined);
+  assert.ok(meta.repos["new/x"].aliases.includes("old/x"));
+  assert.ok(meta.repos["new/x"].aliases.includes("v0/x"));
+});
+
+test("plugins/collect: matchesRepoMention blocks generic repo-name false positives", () => {
+  const genericRepo = { id: "someone/skills", name: "skills" };
+  assert.strictEqual(matchesRepoMention("Best Claude skills for coding agents", genericRepo), false);
+  assert.strictEqual(matchesRepoMention("Check out https://github.com/someone/skills today", genericRepo), true);
+
+  const shortRepo = { id: "org/mcp", name: "mcp" };
+  assert.strictEqual(matchesRepoMention("MCP server ecosystem news", shortRepo), false);
+  assert.strictEqual(matchesRepoMention("Released org/mcp v2", shortRepo), true);
+
+  const distinctRepo = { id: "diegosouzapw/OmniRoute", name: "OmniRoute" };
+  assert.strictEqual(matchesRepoMention("Testing OmniRoute gateway with Claude Code", distinctRepo), true);
+  assert.strictEqual(matchesRepoMention("MyOmniRouterApp is unrelated", distinctRepo), false);
+});
+
+test("plugins/scan-install-entry: derivedPaths handles string bin and module fields", () => {
+  const paths = derivedPaths({
+    "package.json": JSON.stringify({ main: "./dist/index.js", module: "./dist/esm.mjs", bin: "./bin/run.js" }),
+  });
+  assert.deepStrictEqual(paths, ["dist/index.js", "dist/esm.mjs", "bin/run.js"]);
+});
+
+test("plugins/curate: groundTruthMerge deduplicates across rising/classic and findValidationErrors blocks generic fallback", () => {
+  const cand = { id: "a/tool", name: "tool", owner: "a", url: "https://github.com/a/tool", stars: 1000, velocity_7d: 50, velocity_score: 80, growth_rate: 0.05 };
+  const candMap = new Map([["a/tool", cand]]);
+  const seen = new Set();
+  const rising = groundTruthMerge([{ id: "a/tool", category: "skill", trend_score: 90, title_ko: "도구", catchphrase: "설명", summary_ko: "요약", key_features: ["기능"], use_case: "사용" }], candMap, "rising", seen);
+  const classic = groundTruthMerge([{ id: "a/tool", category: "skill", trend_score: 80, title_ko: "도구", catchphrase: "설명", summary_ko: "요약", key_features: ["기능"], use_case: "사용" }], candMap, "classic", seen);
+  assert.strictEqual(rising.length, 1);
+  assert.strictEqual(classic.length, 0, "rising에 이미 포함된 ID는 classic에 중복 편입되면 안 됨");
+
+  const errs = findValidationErrors({
+    rising: [{ id: "x/y", category: "skill", title_ko: "English only", catchphrase: "English", summary_ko: "English", use_case: "x의 기능을 프로젝트 개발 환경에 도입하고 싶을 때", key_features: [] }],
+    classic: [],
+  });
+  assert.ok(errs.some((e) => e.includes("title_ko 미번역")));
+  assert.ok(errs.some((e) => e.includes("제네릭 폴백 문구")));
+});
+
+test("benchmarks: curate-benchmarks rejects NaN/future dates and LMSYS-old; fetch-openrouter does not fake freshness on empty API", async () => {
+  const today = new Date("2026-12-13T05:00:00Z");
+  const badData = {
+    sources: [
+      { id: "similarweb", category: "share", name: "Similarweb", url: "https://similarweb.com", as_of: "not-a-date" },
+      { id: "traffic", category: "share", name: "Trakkr", url: "https://trakkr.ai", as_of: "2027-01-15" },
+      { id: "openrouter_rankings", category: "share", name: "OR", url: "https://openrouter.ai/rankings", as_of: "2026-12-10" },
+      { id: "arena", category: "benchmark", name: "LMArena", url: "https://LMSYS-old.example.com", as_of: "2026-12-10" },
+      { id: "artificial_analysis", category: "benchmark", name: "AA", url: "https://artificialanalysis.ai", as_of: "2026-12-10" },
+      { id: "livebench", category: "benchmark", name: "LB", url: "https://livebench.ai", as_of: "2026-12-10" },
+    ],
+    market_shares: [
+      { name: "ChatGPT", share_pct: 100, sources_breakdown: { similarweb_visit: 100, trakkr_referral: 100, openrouter_api: 100 } },
+    ],
+    model_benchmarks: [
+      { model: "Claude Fable 5.2", provider: "Anthropic", composite_score: 95, coding_composite_score: 93, arena_elo: 1500, arena_coding_elo: 1800, aa_intelligence: 64, livebench_score: 90, pricing_in_1m: 8, pricing_out_1m: 40 },
+    ],
+  };
+  const res = validateBenchmarksData(badData, today);
+  assert.ok(res.errors.some((e) => e.includes("YYYY-MM-DD")));
+  assert.ok(res.errors.some((e) => e.includes("미래 날짜")));
+  assert.ok(res.errors.some((e) => e.includes("LMSYS-old")));
+
+  // fetch-openrouter: empty apiModels must NOT bump openrouter source as_of
+  const bmData = {
+    sources: [{ id: "openrouter", as_of: "2026-11-01", retrieved_at: "2026-11-01T00:00:00.000Z" }],
+    model_benchmarks: [],
+  };
+  await syncLeaderboards(bmData, [], { fetchLeaderboardPage: async () => null });
+  assert.strictEqual(bmData.sources[0].as_of, "2026-11-01", "OpenRouter API 0건 시 기준일 거짓 갱신 금지");
+});
+
+test("social: collectX falls back for uncovered handles when below target; collectThreads falls back to cache; curate_social preserves fact fields", async () => {
+  const nowIso = new Date().toISOString();
+  const fallbackQueries = [];
+  const xRes = await collectX(["alice", "bob", "carol"], nowIso.slice(0, 10), 48, {
+    minTarget: 3,
+    sleep: async () => {},
+    runPythonScraper: async () => [
+      { id: "100", author: "alice", body: "AI post from alice", publish_date: nowIso, url: "https://x.com/alice/status/100" },
+    ],
+    searchX: async (q) => {
+      fallbackQueries.push(q);
+      const handle = q.replace("from:", "");
+      return [{ id: `${handle}1`, author: { screenName: handle }, text: `Fallback AI tip from ${handle}`, createdAtISO: nowIso, metrics: { likes: 10 } }];
+    },
+  });
+  assert.deepStrictEqual(fallbackQueries, ["from:bob", "from:carol"], "이미 수집된 alice를 제외한 미수집 핸들만 폴백");
+  assert.strictEqual(xRes.length, 3);
+
+  const thRes = await collectThreads(["u1"], 48, {
+    runPythonScraper: async () => { throw new Error("timeout"); },
+    scrapeSocialAsync: async () => [
+      { url: "https://www.threads.com/@u1/post/XYZ", author: "u1", body: "Cached thread tip", publish_date: nowIso },
+    ],
+  });
+  assert.strictEqual(thRes.length, 1);
+  assert.strictEqual(thRes[0].id, "threads:XYZ");
+
+  // curate_social: LLM cannot overwrite ground-truth url/author/platform
+  const fact = {
+    id: "x:1", platform: "x", author: "@real_author", url: "https://x.com/real_author/status/1",
+    text: "Original text", thumbnail: "", publishedAt: nowIso, metrics: { likes: 50, reposts: 2, replies: 1, views: 500 },
+  };
+  const merged = mergeCuratedItem(fact, {
+    id: "x:1", platform: "fake", author: "@hallucinated", url: "https://evil.example",
+    title_ko: "진짜 제목", summary_ko: "요약입니다.", relevance: 90, tags: ["AI"],
+  });
+  assert.strictEqual(merged.url, fact.url);
+  assert.strictEqual(merged.author, fact.author);
+  assert.strictEqual(merged.platform, fact.platform);
+});
+
+test("news: curate_news validate catches duplicate IDs and signal_counts mismatch", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "aiw-news-val-"));
+  try {
+    const nowIso = new Date().toISOString();
+    const candFile = path.join(tmpDir, "cands.json");
+    const latestFile = path.join(tmpDir, "latest.json");
+    atomicWriteJson(candFile, {
+      candidates: [
+        { id: "hn_1", source: "hackernews", source_name: "Hacker News", url: "https://example.com/1", title: "Model X", author: "@a", publish_date: nowIso, body: "Model X launches with new benchmarks." },
+      ],
+    });
+    const item = {
+      id: "hn_1", category_id: "hackernews", category_name: "Hacker News",
+      signal_id: "model", signal_name: "새 모델·버전 출시·프리뷰·벤치마크", importance: 85,
+      headline: "모델 X 출시 소식", title_ko: "모델 X 출시 소식",
+      summary_ko: "• **신규 모델**: 차세대 추론 아키텍처를 적용한 모델 X가 정식으로 공개됐다.\n• **성능 지표**: 주요 에이전트형 코딩 및 추론 벤치마크 점수가 이전 세대보다 크게 올랐다.\n• **실무 영향**: 대형 저장소 탐색과 복합 자동화 워크플로우 구성 효율이 개선된다.",
+      body_ko: "차세대 추론 모델 X가 정식으로 공개됐다. 기존 트랜스포머 아키텍처의 병목을 개선해 장문 맥락 처리 효율을 높였다. 에이전트형 코딩 벤치마크에서 이전 세대 대비 뚜렷한 점수 상승을 기록했다. 오픈 가중치와 경량 변형도 함께 배포돼 로컬 실험이 쉬워졌다. 대형 코드베이스 분석과 테스트 자동화에 바로 활용할 수 있다. 다만 추론 지연과 비용 구조는 실제 워크로드별 점검이 필요하다.",
+      author_profile: "@a", publish_date: nowIso, url: "https://example.com/1",
+      sources: ["Hacker News"], metrics: {}, curated_by: "ldk-hub",
+    };
+    atomicWriteJson(latestFile, {
+      curated_by: "ldk-hub",
+      summary: "🔥 오늘의 핵심 이슈: #모델 — 모델 X 공개",
+      signal_counts: { model: 1 },
+      news: [item, item],
+    });
+
+    const origExit = process.exit;
+    let exitCode = 0;
+    process.exit = (code) => { exitCode = code; throw new Error("EXIT"); };
+    try {
+      validateNews(latestFile, { candidatesFile: candFile });
+      assert.fail("중복 ID 뉴스는 validate를 통과하면 안 됨");
+    } catch (e) {
+      if (e.message !== "EXIT") throw e;
+      assert.strictEqual(exitCode, 1);
+    } finally {
+      process.exit = origExit;
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

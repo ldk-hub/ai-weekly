@@ -6,23 +6,44 @@
  */
 
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 
 const WORKLOGS_DIR = path.join(__dirname, "..", "data", "worklogs");
+const STARS_META_PATH = path.join(__dirname, "..", "data", "stars", "stars_meta.json");
 
-function getVaultDir() {
-  if (process.env.OBSIDIAN_VAULT_DIR) return process.env.OBSIDIAN_VAULT_DIR;
-  const macPath = "/Users/nhn/Documents/Obsidian Vault/ai-weekly";
-  if (fs.existsSync(path.dirname(macPath))) return macPath;
+function getVaultDir(platform = process.platform, env = process.env) {
+  if (env.OBSIDIAN_VAULT_DIR) return env.OBSIDIAN_VAULT_DIR;
+  const home = env.USERPROFILE || os.homedir();
   const winPaths = [
-    path.join(process.env.USERPROFILE || "C:\\Users\\ok601", "OneDrive", "문서", "Obsidian Vault", "ai-weekly"),
-    path.join(process.env.USERPROFILE || "C:\\Users\\ok601", "Documents", "Obsidian Vault", "ai-weekly"),
-    path.join(process.env.USERPROFILE || "C:\\Users\\ok601", "OneDrive", "바탕 화면", "ObsidianVault", "ai-weekly"),
+    path.join(home, "OneDrive", "문서", "Obsidian Vault", "ai-weekly"),
+    path.join(home, "Documents", "Obsidian Vault", "ai-weekly"),
+    path.join(home, "OneDrive", "바탕 화면", "ObsidianVault", "ai-weekly"),
   ];
-  for (const wp of winPaths) {
-    if (fs.existsSync(path.dirname(wp))) return wp;
+  const macPath = "/Users/nhn/Documents/Obsidian Vault/ai-weekly";
+  const candidates = platform === "win32" ? [...winPaths, macPath] : [macPath, ...winPaths];
+  for (const p of candidates) {
+    if (fs.existsSync(path.dirname(p))) return p;
   }
-  return macPath;
+  return platform === "win32" ? winPaths[0] : macPath;
+}
+
+function getTrackedRepoCount() {
+  try {
+    const meta = JSON.parse(fs.readFileSync(STARS_META_PATH, "utf8"));
+    return Object.keys(meta.repos || {}).length;
+  } catch {
+    return 0;
+  }
+}
+
+function buildWorklogLinks(logs) {
+  return logs
+    .map((log) => {
+      const h1 = (log.content.match(/^#\s+(.+)$/m) || [])[1] || `📅 ${log.date} 작업일지`;
+      return `- [[${log.date} 작업일지|${h1.trim()}]]`;
+    })
+    .join("\n");
 }
 
 const VAULT_DIR = getVaultDir();
@@ -56,8 +77,11 @@ function loadWorklogs(dir = WORKLOGS_DIR) {
     });
 }
 
-// 1. 메인 개요 (README.md)
-const README_CONTENT = `---
+// 1. 메인 개요 (README.md) — 작업일지 목록과 추적 리포 수를 실데이터 기준으로 동적 생성
+function buildReadmeContent(logs, repoCount) {
+  const worklogSection = buildWorklogLinks(logs) || "- (작업일지 없음)";
+  const repoLabel = repoCount > 0 ? `${repoCount}개` : "650+개";
+  return `---
 title: AI위클리 (AI Weekly) — 프로젝트 총괄 대시보드
 date: 2026-09-14
 type: project-hub
@@ -82,10 +106,10 @@ graph TD
         A2[Hacker News Algolia] --> S
         A3[AI타임스 RSS] --> S
         A4[Reddit 5대 서브] --> S
-        A5[GitHub Search API] --> S
+        A5[X · Threads · Instagram] --> S
         A6[Bluesky Search] --> S
         A7[HF Daily Papers] --> S
-        A8[598개 OSS Repo Stars] --> S
+        A8[${repoLabel} OSS Repo Stars] --> S
         A9[3대 점유율·3대 리더보드] --> S
     end
 
@@ -94,19 +118,21 @@ graph TD
         S --> ST[cc-star Ledger]
         S --> TR[cc-trends Scoring]
         S --> BM[cc-benchmarks Staleness Gate]
+        S --> SO[cc-social Curator]
         C --> V{품질 게이트 검증<br/>3불릿 / 5~10문장 / 메타일치}
         BM --> V
+        SO --> V
         V -- 통과 --> B[Vite Multi-Page Build]
     end
 
     subgraph "사이트 배포 & 커뮤니티 (Phase 3)"
         B --> D1[🔥 인기 트렌드 index.html]
         B --> D2[📰 AI 뉴스 news.html]
-        B --> D3[📈 스타보드 starboard.html]
-        B --> D4[📊 점유율·성능 benchmarks.html]
-        B --> D5[💬 AI 라운지 lounge.html]
-        D5 <--> G[GitHub Discussions / Giscus]
-        B --> RSS[RSS & Sitemap 자동 생성]
+        B --> D3[💬 소셜 피드 social.html]
+        B --> D4[📈 스타보드 starboard.html]
+        B --> D5[📊 점유율·성능 benchmarks.html]
+        B --> D6[🎡 위클리랜드 sanctuary.html]
+        B --> RSS[RSS & Sitemap & ARD 자동 생성]
     end
 \`\`\`
 
@@ -122,40 +148,7 @@ graph TD
 - [[05-benchmarks 점유율·성능 파이프라인|📊 benchmarks 점유율·성능 파이프라인 명세]]
 
 ### 📅 날짜별 작업 일지 (Work Logs)
-- [[2026-11-26 작업일지|📅 2026-11-26 작업일지 (평일 cc-daily 완수: 스타보드 650개 100% 갱신, 데일리 뉴스 18건·소셜 피드 20건 큐레이션 및 검증 통과, RSS/OG/라운지·빌드·옵시디언 동기화)]]
-- [[2026-11-23 작업일지|📅 2026-11-23 작업일지 (주간 cc-weekly 완수 및 5대 아키텍처 개선: Scrapling 우선 수집 전환, 스캐너 오탐 정밀화, 트렌드 rank_delta 주입, 작업일지 분리, Vite 청크 최적화)]]
-- [[2026-11-19 작업일지|📅 2026-11-19 작업일지 (평일 cc-daily 완수: 스타보드 626개 100% 갱신, 데일리 뉴스 18건·소셜 피드 20건 큐레이션 및 검증 통과, RSS/OG/라운지·빌드·옵시디언 동기화)]]
-- [[2026-11-18 작업일지|📅 2026-11-18 작업일지 (평일 cc-daily 완수: 스타보드 626개 100% 갱신, 데일리 뉴스 18건·소셜 피드 20건 큐레이션 및 검증 통과, RSS/OG/라운지·빌드·옵시디언 동기화)]]
-- [[2026-11-17 작업일지|📅 2026-11-17 작업일지 (주간 cc-weekly 완수 및 파이프라인 6대 취약점 패치: 스타보드 622개 100%, 트렌드 33건·신규 13종 사전 확충, 벤치마크 검증, 뉴스 18건·소셜 19건 배포, 빌드·테스트 10/10 통과)]]
-- [[2026-11-16 작업일지|📅 2026-11-16 작업일지 (주간 cc-weekly: 스타보드 622개 추적, 트렌드 33건, 벤치마크 검증, 뉴스 18건 배포)]]
-- [[2026-11-13 작업일지|📅 2026-11-13 작업일지 (평일 cc-daily: 스타보드 618개 100% 갱신, 데일리 AI 뉴스 18건·소셜 피드 6건 큐레이션 및 검증, RSS/OG/라운지·옵시디언 동기화)]]
-- [[2026-11-05 작업일지|📅 2026-11-05 작업일지 (주간 cc-weekly: 스타보드 610개 최신화, 트렌드 33건 큐레이션·보안 스캔, cc-benchmarks 동기화·게이트 검증, 데일리 뉴스 15건 큐레이션 배포 및 옵시디언 동기화)]]
-- [[2026-11-02 작업일지|📅 2026-11-02 작업일지 (주간 cc-weekly: 스타보드 601개 최신화, 트렌드 35건 큐레이션·보안 스캔, cc-benchmarks 동기화·게이트 검증, 데일리 뉴스 16건 큐레이션 배포 및 옵시디언 동기화)]]
-- [[2026-10-30 작업일지|📅 2026-10-30 작업일지 (평일 cc-daily: 스타보드 601개 100% 최신화, cc-benchmarks 가격/메타 검증, 17건 전 매체 균형 큐레이션 및 배포, 옵시디언 동기화)]]
-- [[2026-10-29 작업일지|📅 2026-10-29 작업일지 (평일 cc-daily: 스타보드 601개 100% 최신화, 18건 전 매체 균형 큐레이션 및 배포, 옵시디언 동기화)]]
-- [[2026-10-26 작업일지|📅 2026-10-26 작업일지 (주간 cc-weekly: 스타보드 598개 최신화, 트렌드 35건 큐레이션·보안 스캔, 데일리 뉴스 18건 큐레이션 및 옵시디언 동기화)]]
-- [[2026-10-23 작업일지|📅 2026-10-23 작업일지 (평일 cc-daily: 벤치마크 검증 스크립트 정정, 데일리 뉴스 17건 큐레이션 및 배포, 옵시디언 동기화)]]
-- [[2026-10-22 작업일지|📅 2026-10-22 작업일지 (신규 '점유율·성능' 탭 전면 구현, 2026-10 데이터 검수, 수치 신뢰성 보완 및 원격 푸시)]]
-- [[2026-10-21 작업일지|📅 2026-10-21 작업일지 (평일 cc-daily: 스타보드 597개 최신화, 15건 전 매체 균형 큐레이션 및 배포)]]
-- [[2026-10-12 작업일지|📅 2026-10-12 작업일지 (주간 cc-weekly: 스타보드 592개 최신화, 트렌드 33건 선별·순위 반영·보안 스캔, 데일리 뉴스 18건 큐레이션 배포)]]
-- [[2026-10-08 작업일지|📅 2026-10-08 작업일지 (평일 cc-daily: 스타보드 586개 갱신, 7개 매체 데일리 뉴스 18건 정밀 큐레이션 및 배포)]]
-- [[2026-10-06 작업일지|📅 2026-10-06 작업일지 (주간 cc-weekly: 스타보드 584개 최신화, 트렌드 35건 선별·보안 스캔, 데일리 뉴스 18건 큐레이션 배포)]]
-- [[2026-10-04 작업일지|📅 2026-10-04 작업일지 (주간 cc-weekly: 스타보드 579개 최신화, 트렌드 31건 선별·보안 스캔, 데일리 뉴스 18건 큐레이션 배포)]]
-- [[2026-10-02 작업일지|📅 2026-10-02 작업일지 (주간 cc-weekly: 스타보드 576개 최신화, 트렌드 35건 선별, 데일리 뉴스 18건 큐레이션 배포)]]
-- [[2026-09-16 작업일지|📅 2026-09-16 작업일지 (평일 cc-daily: 스타보드 569개 최신화, 데일리 AI 뉴스 16건 배포, 7대 매체 100% 수집)]]
-- [[2026-09-15 작업일지|📅 2026-09-15 작업일지 (평일 cc-daily: 스타보드 569개 최신화, 데일리 AI 뉴스 16건 배포, 7대 매체 100% 수집)]]
-- [[2026-09-14 작업일지|📅 2026-09-14 작업일지 (주간 cc-weekly: 스타보드 564개 100% 최신화, 트렌드 32건 선별·보안 스캔, 데일리 뉴스 18건 큐레이션 배포)]]
-- [[2026-09-10 작업일지|📅 2026-09-10 작업일지 (평일 cc-daily: 스타보드 561개 최신화, 데일리 AI 뉴스 15건 배포, 7대 매체 100% 수집)]]
-- [[2026-09-09 작업일지|📅 2026-09-09 작업일지 (평일 cc-daily: 스타보드 561개 최신화, 데일리 AI 뉴스 15건 배포, 7대 매체 100% 수집)]]
-- [[2026-09-08 작업일지|📅 2026-09-08 작업일지 (평일 cc-daily: 스타보드 561개 최신화, 데일리 AI 뉴스 15건 배포, 7대 매체 100% 수집)]]
-- [[2026-09-07 작업일지|📅 2026-09-07 작업일지 (주간 cc-weekly: 스타보드 561개, 트렌드 35건, 뉴스 15건, 진입점 보안 스캔 완수)]]
-- [[2026-09-03 작업일지|📅 2026-09-03 작업일지 (아카이브 날짜/버전 일관성 전수 정비 및 평일 데일리 파이프라인 완수)]]
-- [[2026-08-31 작업일지|📅 2026-08-31 작업일지 (주간 cc-trends, cc-star 559개 갱신, cc-news 20건 배포)]]
-- [[2026-08-27 작업일지|📅 2026-08-27 작업일지 (GLM-5.3-Flash 큐레이션, 474개 스타 갱신)]]
-- [[2026-08-26 작업일지|📅 2026-08-26 작업일지 (AI 트렌드 요약 #키워드 규격 혁신, AI 라운지 신규 구축)]]
-- [[2026-08-25 작업일지|📅 2026-08-25 작업일지 (주간 트렌드 큐레이션, 뉴스 파이프라인 최적화)]]
-- [[2026-08-24 작업일지|📅 2026-08-24 작업일지 (아카이브 드롭다운, 갱신주기 표기 개선)]]
-- [[2026-08-20 작업일지|📅 2026-08-20 작업일지 (Dooray 웹훅 알림 연동 및 스케줄링)]]
+${worklogSection}
 
 ---
 
@@ -164,13 +157,14 @@ graph TD
 | 항목 | 내용 |
 |---|---|
 | **배포 사이트** | Vite 기반 정적 웹 애플리케이션 (GitHub Pages) |
-| **페이지 구성** | 6종 멀티페이지 (\`index.html\`, \`news.html\`, \`social.html\`, \`starboard.html\`, \`benchmarks.html\`, \`lounge.html\`) |
+| **페이지 구성** | 6종 멀티페이지 (\`index.html\`, \`news.html\`, \`social.html\`, \`starboard.html\`, \`benchmarks.html\`, \`sanctuary.html\`) |
 | **수집 매체** | 9대 플랫폼 (GeekNews, Hacker News, AI타임스, Reddit, Bluesky, X, Threads, Instagram, HF Daily Papers) |
-| **스타보드 대상** | 626개 주요 AI/에이전트 오픈소스 리포지토리 전수 추적 |
+| **스타보드 대상** | ${repoLabel} 주요 AI/에이전트 오픈소스 리포지토리 전수 추적 |
 | **신호 분류** | 8축 (\`model\`, \`product\`, \`devtool\`, \`oss\`, \`research\`, \`practice\`, \`policy\`, \`insight\`) |
 | **커뮤니티 연동** | GitHub Discussions 기반 Giscus 실시간 댓글/반응 시스템 |
 | **작성자 계정** | \`ldk-hub <orm6711@gmail.com>\` |
 `;
+}
 
 // 2. 파이프라인 명세서들
 const SPEC_NEWS = `---
@@ -340,14 +334,15 @@ tags: [ai-weekly, benchmarks, frontier-models, market-share, pipeline, staleness
    - 점유율은 \`Similarweb\`(웹 방문) + \`Trakkr AI Index\`(리퍼럴) + \`OpenRouter Rankings\`(개발자 API) 3곳의 산술 평균으로 집계하고 합계 100.0% 정합성을 강제.
 3. **3대 리더보드 필수 수록:**
    - \`LMArena\`(Arena Elo / Arena Coding Elo), \`Artificial Analysis\`(Quality Index), \`LiveBench\`(오염방지 점수) 및 100만 토큰당 가격(\`pricing_in_1m\`, \`pricing_out_1m\`) 누락 없는 모델만 수록.
-4. **구버전(Legacy) 모델 배제 및 기업별 대표 모델 1개 원칙:**
-   - Claude 3.5/3.7, GPT-4o, Llama 2/3, Gemini 1.5/2.5 등 구버전 배제.
-   - 주요 AI 연구소(OpenAI, Anthropic, Google, DeepSeek, xAI, Meta 등)의 최고 순위 활성(Active) 플래그십 1개씩 선별.
+4. **구버전(Legacy) 모델 배제 및 벤더별 주요 프론티어 라인업 다중 수록 원칙:**
+   - Claude 3.5/3.7, GPT-4o/5.x, Llama 2/3, Gemini 1.5/2.5/3.1 등 구버전 배제.
+   - 주요 AI 연구소(OpenAI, Anthropic, Google, DeepSeek, xAI, Meta 등)의 상위 프론티어 모델(벤더당 최대 4개, AA 지능 지수 50.0+ 자동 편입) 수록.
 
 ## 3. 검증 및 자동 아카이빙
-- \`npm run data:benchmarks\` (\`node scripts/benchmarks/curate-benchmarks.js\`):
-  - 6대 출처 최신성, 점유율 3곳 평균(100%), 모델 메타데이터 전수 검증
-  - 검증 통과 시 \`updated_at\` 갱신 및 \`data/archive/benchmarks_YYYY-MM-DD.json\`, \`site/public/data/archive/\` 양쪽 자동 아카이빙 및 \`benchmarks_index.json\` 갱신
+- \`npm run data:benchmarks\` (\`node scripts/benchmarks/fetch-openrouter.js && node scripts/benchmarks/curate-benchmarks.js\`):
+  - OpenRouter API + Scrapling 3단계 폴백(TLS → Direct Fetch → Stealth) 동기화 (API 실패 시 거짓 기준일 갱신 차단)
+  - 6대 출처 최신성(미래일·파싱불가 차단), 점유율 3곳 평균(100%), 모델 메타데이터 전수 검증 (\`--validate\` 읽기 전용 모드 지원)
+  - 검증 통과 시 \`updated_at\` 갱신 및 \`data/archive/benchmarks_YYYY-MM-DD.json\`, \`site/public/data/archive/\` 양쪽 원자적 아카이빙 및 \`benchmarks_index.json\` 갱신
 `;
 
 function main() {
@@ -355,9 +350,12 @@ function main() {
   console.log(`Obsidian Vault 동기화 시작: ${VAULT_DIR}`);
   console.log("==========================================");
 
+  const logs = loadWorklogs();
+  const readmeContent = buildReadmeContent(logs, getTrackedRepoCount());
+
   // 1. README.md
-  writeFile(path.join(VAULT_DIR, "README.md"), README_CONTENT);
-  writeFile(path.join(VAULT_DIR, "AI위클리 개요 및 시스템 대시보드.md"), README_CONTENT);
+  writeFile(path.join(VAULT_DIR, "README.md"), readmeContent);
+  writeFile(path.join(VAULT_DIR, "AI위클리 개요 및 시스템 대시보드.md"), readmeContent);
 
   // 2. 시스템 및 파이프라인 명세
   const specDir = path.join(VAULT_DIR, "01. 시스템 아키텍처 및 파이프라인");
@@ -369,7 +367,6 @@ function main() {
 
   // 3. 작업 일지 (data/worklogs/YYYY-MM-DD.md 디렉터리 로드)
   const logsDir = path.join(VAULT_DIR, "02. 작업 일지 (Work Logs)");
-  const logs = loadWorklogs();
   for (const log of logs) {
     writeFile(path.join(logsDir, log.filename), log.content);
   }
@@ -383,4 +380,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { loadWorklogs, WORKLOGS_DIR };
+module.exports = { getVaultDir, loadWorklogs, buildReadmeContent, WORKLOGS_DIR };

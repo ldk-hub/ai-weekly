@@ -11,9 +11,73 @@ const { promisify } = require("util");
 const execFileAsync = promisify(execFile);
 const HOME = os.homedir();
 const BIN = path.join(HOME, ".local", "bin");
-const SAFE_PATH = "/usr/bin:/bin:/usr/sbin:/sbin";
+const UNIX_SAFE_PATH = "/usr/bin:/bin:/usr/sbin:/sbin";
 const TIMEOUT_MS = Number(process.env.AGENT_REACH_TIMEOUT_MS || 60000);
 const RDT_CREDENTIAL = path.join(HOME, ".config", "rdt-cli", "credential.json");
+
+/**
+ * OS별 안전 환경변수를 생성한다.
+ * - Unix: uv가 제외된 최소 시스템 PATH만 허용해 `uv run --with browser-cookie3` 자동 폴백을 차단.
+ * - Windows: SystemRoot/USERPROFILE/APPDATA/PATHEXT 등 런타임 필수 변수는 유지하되,
+ *   PATH에서 uv 설치 디렉터리를 제거해 동일한 보안 불변식을 유지한다.
+ */
+function buildSafeEnv(extraEnv = {}, platform = process.platform, baseEnv = process.env) {
+  if (platform === "win32") {
+    const sysRoot = baseEnv.SystemRoot || "C:\\Windows";
+    const safeDirs = [
+      path.join(sysRoot, "System32"),
+      sysRoot,
+      path.join(sysRoot, "System32", "Wbem"),
+    ];
+    const currentPath = String(baseEnv.PATH || baseEnv.Path || "");
+    for (const seg of currentPath.split(path.delimiter)) {
+      const trimmed = seg.trim();
+      if (!trimmed) continue;
+      // uv 바이너리가 포함된 경로는 명시적으로 제외해 browser-cookie3 자동 실행 차단
+      if (/astral-sh\.uv|\\uv(?:\\|$)|\.local\\bin$/i.test(trimmed)) continue;
+      if (fs.existsSync(path.join(trimmed, "uv.exe"))) continue;
+      if (/python|nodejs/i.test(trimmed) && !safeDirs.includes(trimmed)) {
+        safeDirs.push(trimmed);
+      }
+    }
+    return {
+      HOME,
+      USERPROFILE: baseEnv.USERPROFILE || HOME,
+      SystemRoot: sysRoot,
+      SYSTEMDRIVE: baseEnv.SYSTEMDRIVE || "C:",
+      COMSPEC: baseEnv.COMSPEC || path.join(sysRoot, "System32", "cmd.exe"),
+      PATHEXT: baseEnv.PATHEXT || ".COM;.EXE;.BAT;.CMD",
+      APPDATA: baseEnv.APPDATA || path.join(HOME, "AppData", "Roaming"),
+      LOCALAPPDATA: baseEnv.LOCALAPPDATA || path.join(HOME, "AppData", "Local"),
+      TEMP: baseEnv.TEMP || os.tmpdir(),
+      TMP: baseEnv.TMP || os.tmpdir(),
+      PYTHONUTF8: "1",
+      PYTHONIOENCODING: "utf-8",
+      PATH: safeDirs.join(path.delimiter),
+      ...extraEnv,
+    };
+  }
+
+  return {
+    HOME,
+    PATH: UNIX_SAFE_PATH,
+    LANG: "en_US.UTF-8",
+    PYTHONUTF8: "1",
+    PYTHONIOENCODING: "utf-8",
+    ...extraEnv,
+  };
+}
+
+function resolveBinPath(bin, platform = process.platform, binDir = BIN) {
+  const candidates = platform === "win32"
+    ? [`${bin}.exe`, `${bin}.cmd`, `${bin}.bat`, bin]
+    : [bin];
+  for (const name of candidates) {
+    const full = path.join(binDir, name);
+    if (fs.existsSync(full)) return full;
+  }
+  return path.join(binDir, candidates[0]);
+}
 
 // agent-reach configure twitter-cookies 가 저장한 값. 토큰은 인자가 아니라 env 로만 넘긴다(ps 노출 방지).
 function xCookies() {
@@ -28,10 +92,11 @@ function xCookies() {
 
 // 두 CLI 모두 --json 이면 {ok, data | error} 봉투를 쓴다. 실패 시 종료코드가 0 이 아니어도 봉투는 stdout 에 있다.
 async function run(bin, args, extraEnv = {}) {
+  const binPath = resolveBinPath(bin);
   let stdout;
   try {
-    ({ stdout } = await execFileAsync(path.join(BIN, bin), args, {
-      env: { HOME, PATH: SAFE_PATH, LANG: "en_US.UTF-8", ...extraEnv },
+    ({ stdout } = await execFileAsync(binPath, args, {
+      env: buildSafeEnv(extraEnv),
       encoding: "utf8",
       maxBuffer: 20 * 1024 * 1024,
       timeout: TIMEOUT_MS,
@@ -67,7 +132,7 @@ async function searchReddit(query, { subreddit, sort = "relevance", time = "week
   return run("rdt", args);
 }
 
-module.exports = { searchX, searchReddit };
+module.exports = { searchX, searchReddit, buildSafeEnv, resolveBinPath, xCookies };
 
 if (require.main === module) {
   const [cmd, query, ...rest] = process.argv.slice(2);
