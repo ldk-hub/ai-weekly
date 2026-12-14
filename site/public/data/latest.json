@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-13",
-  "generated_at": "2026-12-13",
-  "version": "v2026.12.13",
+  "generated": "2026-12-14",
+  "generated_at": "2026-12-14",
+  "version": "v2026.12.14",
   "rising": [
     {
       "id": "microsoft/FreeHand",
@@ -13,10 +13,10 @@
       "category": "harness",
       "score": 70,
       "trend_score": 70,
-      "stars": 11038,
-      "velocity_7d": 8799,
+      "stars": 11344,
+      "velocity_7d": 7848,
       "velocity_score": 100,
-      "growth_rate": 0.7972,
+      "growth_rate": 0.6918,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -26,7 +26,7 @@
         {
           "source": "github",
           "url": "https://github.com/microsoft/FreeHand",
-          "label": "최근 7일 +8,799 stars"
+          "label": "최근 7일 +7,848 stars"
         }
       ],
       "status": "rising",
@@ -52,9 +52,9 @@
       ],
       "thumbnail_url": "https://github.com/microsoft.png",
       "rank": 1,
-      "prev_rank": 2,
+      "prev_rank": 1,
       "is_new": false,
-      "rank_delta": 1
+      "rank_delta": 0
     },
     {
       "id": "DeadInternetStudios/100x-engineer-skill",
@@ -66,10 +66,10 @@
       "category": "agent",
       "score": 70,
       "trend_score": 70,
-      "stars": 6597,
-      "velocity_7d": 2076,
+      "stars": 6809,
+      "velocity_7d": 1993,
       "velocity_score": 100,
-      "growth_rate": 0.3147,
+      "growth_rate": 0.2927,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -79,7 +79,7 @@
         {
           "source": "github",
           "url": "https://github.com/DeadInternetStudios/100x-engineer-skill",
-          "label": "최근 7일 +2,076 stars"
+          "label": "최근 7일 +1,993 stars"
         }
       ],
       "status": "rising",
@@ -105,9 +105,9 @@
       ],
       "thumbnail_url": "https://github.com/DeadInternetStudios.png",
       "rank": 2,
-      "prev_rank": 4,
+      "prev_rank": 2,
       "is_new": false,
-      "rank_delta": 2
+      "rank_delta": 0
     },
     {
       "id": "erkamyaman/rust-anything",
@@ -119,10 +119,10 @@
       "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 16372,
-      "velocity_7d": 1921,
+      "stars": 16542,
+      "velocity_7d": 1858,
       "velocity_score": 100,
-      "growth_rate": 0.1173,
+      "growth_rate": 0.1123,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -132,7 +132,7 @@
         {
           "source": "github",
           "url": "https://github.com/erkamyaman/rust-anything",
-          "label": "최근 7일 +1,921 stars"
+          "label": "최근 7일 +1,858 stars"
         }
       ],
       "status": "rising",
@@ -172,10 +172,10 @@
       "category": "mcp",
       "score": 70,
       "trend_score": 70,
-      "stars": 6786,
-      "velocity_7d": 1101,
+      "stars": 6830,
+      "velocity_7d": 1015,
       "velocity_score": 100,
-      "growth_rate": 0.1622,
+      "growth_rate": 0.1486,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -185,7 +185,7 @@
         {
           "source": "github",
           "url": "https://github.com/nexu-io/opengame",
-          "label": "최근 7일 +1,101 stars"
+          "label": "최근 7일 +1,015 stars"
         }
       ],
       "status": "rising",
@@ -211,62 +211,9 @@
       ],
       "thumbnail_url": "https://github.com/nexu-io.png",
       "rank": 4,
-      "prev_rank": 6,
+      "prev_rank": 4,
       "is_new": false,
-      "rank_delta": 2
-    },
-    {
-      "id": "erkamyaman/sleepytoken",
-      "name": "sleepytoken",
-      "owner": "erkamyaman",
-      "title_ko": "sleepytoken — 수면 중 남는 AI 토큰으로 노트 속 아이디어를 자동 구현하는 야간 에이전트 CLI",
-      "official_url": "https://github.com/erkamyaman/sleepytoken",
-      "repo_url": "https://github.com/erkamyaman/sleepytoken",
-      "category": "agent",
-      "score": 70,
-      "trend_score": 70,
-      "stars": 1098,
-      "velocity_7d": 1098,
-      "velocity_score": 100,
-      "growth_rate": 1,
-      "v7d_estimated": true,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/erkamyaman/sleepytoken",
-          "label": "최근 7일 +1,098 stars"
-        }
-      ],
-      "status": "rising",
-      "catchphrase": "사용 한도가 초기화되기 전 남는 토큰을 소진해 노트·에이전트 세션 속 미완성 아이디어를 밤새 프로젝트로 완성",
-      "summary_ko": "사용하지 못하고 리셋되는 AI 구독 토큰을 야간에 자동 활용해 노트와 과거 에이전트 세션에 쌓인 아이디어를 실제 프로젝트로 구현해 주는 Rust 기반 크로스플랫폼(macOS·Linux·Windows) CLI 도구입니다. Claude Code, Codex, Gemini CLI, Grok 등 여러 코딩 에이전트를 연동해 아이디어를 스펙으로 정제한 뒤 작업을 분배하며, 특정 에이전트가 쿼터 한도에 도달하면 진행 상태를 보존한 채 다른 에이전트로 자연스럽게 인계합니다. 한도가 초기화되면 작업을 재개하고 아침에 완료된 결과 리포트와 리플레이 로그를 제공합니다.",
-      "key_features": [
-        "노트와 기존 에이전트 세션에서 미착수 아이디어를 발굴해 야간 자율 구현 파이프라인 실행",
-        "Claude Code·Codex·Gemini CLI·Grok 다중 에이전트 간 쿼터 한도 도달 시 상태 보존 자동 인계",
-        "macOS·Linux·Windows 네이티브 Rust 바이너리 및 아침 결과 리포트·리플레이(replay) 지원"
-      ],
-      "use_case": "매일 리셋되는 AI 코딩 구독 토큰을 낭비하지 않고 밤사이 사이드 프로젝트나 백로그 아이디어를 자동 프로토타이핑할 때",
-      "install_hint": "README 참고",
-      "badge": "🔥 Rising",
-      "badges": [
-        "🔥 Rising"
-      ],
-      "tags": [
-        "overnight-agent",
-        "token-utilization",
-        "claude-code",
-        "codex",
-        "rust"
-      ],
-      "thumbnail_url": "https://github.com/erkamyaman.png",
-      "rank": 5,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
+      "rank_delta": 0
     },
     {
       "id": "scrolltide/ai-studio-skill",
@@ -278,10 +225,10 @@
       "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 1304,
-      "velocity_7d": 921,
+      "stars": 1331,
+      "velocity_7d": 774,
       "velocity_score": 100,
-      "growth_rate": 0.7063,
+      "growth_rate": 0.5815,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -291,7 +238,7 @@
         {
           "source": "github",
           "url": "https://github.com/scrolltide/ai-studio-skill",
-          "label": "최근 7일 +921 stars"
+          "label": "최근 7일 +774 stars"
         }
       ],
       "status": "rising",
@@ -316,10 +263,10 @@
         "claude-code"
       ],
       "thumbnail_url": "https://github.com/scrolltide.png",
-      "rank": 6,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
+      "rank": 5,
+      "prev_rank": 6,
+      "is_new": false,
+      "rank_delta": 1
     },
     {
       "id": "danielwh2/sprite-stacking",
@@ -331,10 +278,10 @@
       "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 2329,
-      "velocity_7d": 825,
+      "stars": 2343,
+      "velocity_7d": 762,
       "velocity_score": 100,
-      "growth_rate": 0.3542,
+      "growth_rate": 0.3252,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -344,7 +291,7 @@
         {
           "source": "github",
           "url": "https://github.com/danielwh2/sprite-stacking",
-          "label": "최근 7일 +825 stars"
+          "label": "최근 7일 +762 stars"
         }
       ],
       "status": "rising",
@@ -369,25 +316,25 @@
         "claude-code"
       ],
       "thumbnail_url": "https://github.com/danielwh2.png",
-      "rank": 7,
-      "prev_rank": 11,
+      "rank": 6,
+      "prev_rank": 7,
       "is_new": false,
-      "rank_delta": 4
+      "rank_delta": 1
     },
     {
-      "id": "pierridotite/mobile-agent-testers",
-      "name": "mobile-agent-testers",
-      "owner": "pierridotite",
-      "title_ko": "mobile-agent-testers — GitHub 무료 러너에서 20개 모바일 에뮬레이터를 병렬 탐색 테스트하는 AI QA 에이전트",
-      "official_url": "https://github.com/pierridotite/mobile-agent-testers",
-      "repo_url": "https://github.com/pierridotite/mobile-agent-testers",
+      "id": "erkamyaman/sleepytoken",
+      "name": "sleepytoken",
+      "owner": "erkamyaman",
+      "title_ko": "sleepytoken — 수면 중 남는 AI 토큰으로 노트 속 아이디어를 자동 구현하는 야간 에이전트 CLI",
+      "official_url": "https://github.com/erkamyaman/sleepytoken",
+      "repo_url": "https://github.com/erkamyaman/sleepytoken",
       "category": "agent",
       "score": 70,
       "trend_score": 70,
-      "stars": 4422,
-      "velocity_7d": 680,
+      "stars": 1214,
+      "velocity_7d": 679,
       "velocity_score": 100,
-      "growth_rate": 0.1538,
+      "growth_rate": 0.5593,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -396,36 +343,36 @@
       "evidence": [
         {
           "source": "github",
-          "url": "https://github.com/pierridotite/mobile-agent-testers",
-          "label": "최근 7일 +680 stars"
+          "url": "https://github.com/erkamyaman/sleepytoken",
+          "label": "최근 7일 +679 stars"
         }
       ],
       "status": "rising",
-      "catchphrase": "iOS 시뮬레이터와 Android 에뮬레이터 20대를 병렬 구동해 깨진 플로우·번역·레이아웃·접근성 버그를 자동 탐지",
-      "summary_ko": "GitHub Actions 무료 러너 환경에서 Claude Code 에이전트 20개가 서로 다른 iOS 시뮬레이터와 Android 에뮬레이터를 병렬로 조작하며 모바일 앱을 탐색적으로 테스트하는 오픈소스 QA 자동화 플러그인입니다. 사전에 짠 깨지기 쉬운 UI 테스트 스크립트 없이도 React Native·Expo·Flutter·네이티브 앱의 깨진 화면 흐름, 번역 누락, 레이아웃 붕괴 및 접근성(a11y) 결함을 자동으로 찾아 리포트합니다.",
+      "catchphrase": "사용 한도가 초기화되기 전 남는 토큰을 소진해 노트·에이전트 세션 속 미완성 아이디어를 밤새 프로젝트로 완성",
+      "summary_ko": "사용하지 못하고 리셋되는 AI 구독 토큰을 야간에 자동 활용해 노트와 과거 에이전트 세션에 쌓인 아이디어를 실제 프로젝트로 구현해 주는 Rust 기반 크로스플랫폼(macOS·Linux·Windows) CLI 도구입니다. Claude Code, Codex, Gemini CLI, Grok 등 여러 코딩 에이전트를 연동해 아이디어를 스펙으로 정제한 뒤 작업을 분배하며, 특정 에이전트가 쿼터 한도에 도달하면 진행 상태를 보존한 채 다른 에이전트로 자연스럽게 인계합니다. 한도가 초기화되면 작업을 재개하고 아침에 완료된 결과 리포트와 리플레이 로그를 제공합니다.",
       "key_features": [
-        "GitHub Actions 무료 러너 기반 최대 20개 iOS/Android 디바이스 환경 병렬 AI 탐색 테스트",
-        "깨진 사용자 플로우, 다국어 번역 오류, UI 레이아웃 깨짐 및 접근성 결함 자동 탐지",
-        "React Native·Expo·Flutter·네이티브 iOS/Android 앱을 지원하는 Claude Code 플러그인 및 대시보드 리포트"
+        "노트와 기존 에이전트 세션에서 미착수 아이디어를 발굴해 야간 자율 구현 파이프라인 실행",
+        "Claude Code·Codex·Gemini CLI·Grok 다중 에이전트 간 쿼터 한도 도달 시 상태 보존 자동 인계",
+        "macOS·Linux·Windows 네이티브 Rust 바이너리 및 아침 결과 리포트·리플레이(replay) 지원"
       ],
-      "use_case": "수동 모바일 QA나 깨지기 쉬운 E2E 스크립트 없이 다양한 화면 크기와 OS에서 앱의 UX·번역·접근성 결함을 자동 점검할 때",
+      "use_case": "매일 리셋되는 AI 코딩 구독 토큰을 낭비하지 않고 밤사이 사이드 프로젝트나 백로그 아이디어를 자동 프로토타이핑할 때",
       "install_hint": "README 참고",
       "badge": "🔥 Rising",
       "badges": [
         "🔥 Rising"
       ],
       "tags": [
-        "mobile-testing",
-        "claude-code-plugin",
-        "ios-simulator",
-        "android-emulator",
-        "qa-automation"
+        "overnight-agent",
+        "token-utilization",
+        "claude-code",
+        "codex",
+        "rust"
       ],
-      "thumbnail_url": "https://github.com/pierridotite.png",
-      "rank": 8,
-      "prev_rank": 8,
+      "thumbnail_url": "https://github.com/erkamyaman.png",
+      "rank": 7,
+      "prev_rank": 5,
       "is_new": false,
-      "rank_delta": 0
+      "rank_delta": -2
     },
     {
       "id": "EL4CTEO/fast-anything",
@@ -437,10 +384,10 @@
       "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 7374,
-      "velocity_7d": 679,
+      "stars": 7475,
+      "velocity_7d": 665,
       "velocity_score": 100,
-      "growth_rate": 0.0921,
+      "growth_rate": 0.089,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -450,7 +397,7 @@
         {
           "source": "github",
           "url": "https://github.com/EL4CTEO/fast-anything",
-          "label": "최근 7일 +679 stars"
+          "label": "최근 7일 +665 stars"
         }
       ],
       "status": "rising",
@@ -475,63 +422,10 @@
         "napi-rs"
       ],
       "thumbnail_url": "https://github.com/EL4CTEO.png",
-      "rank": 9,
-      "prev_rank": 5,
-      "is_new": false,
-      "rank_delta": -4
-    },
-    {
-      "id": "EL4CTEO/rust-blender-mcp",
-      "name": "rust-blender-mcp",
-      "owner": "EL4CTEO",
-      "title_ko": "rust-blender-mcp — Rust로 구현해 도구 호출을 20~30배 가속한 트랜잭션 기반 Blender MCP 서버",
-      "official_url": "https://github.com/EL4CTEO/rust-blender-mcp",
-      "repo_url": "https://github.com/EL4CTEO/rust-blender-mcp",
-      "category": "mcp",
-      "score": 70,
-      "trend_score": 70,
-      "stars": 1385,
-      "velocity_7d": 663,
-      "velocity_score": 100,
-      "growth_rate": 0.4787,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/EL4CTEO/rust-blender-mcp",
-          "label": "최근 7일 +663 stars"
-        }
-      ],
-      "status": "rising",
-      "catchphrase": "모델링·재질·UV·애니메이션·렌더링 21종 타입 안전 도구와 최대 200건 일괄 배치 트랜잭션을 제공하는 Rust 기반 Blender MCP",
-      "summary_ko": "Rust와 PyO3로 구현해 기존 Python 기반 연동 대비 도구 호출 속도를 20~30배 끌어올린 Blender 4.2+ 전용 MCP 서버입니다. 모델링, 머티리얼, UV 언래핑, 베이킹, 애니메이션, 렌더링, 익스포트까지 21종의 타입 안전(Typed) 도구를 제공해 LLM이 매번 불안정한 Blender Python 스크립트를 직접 짜지 않아도 정밀하게 3D 씬을 제어할 수 있습니다. 모든 변경을 단일 실행 취소(Undo) 단위의 트랜잭션으로 묶고 `batch` 호출로 최대 200개 작업을 한 번의 왕복으로 원자적 처리해 AI 기반 3D 제작 워크플로우의 속도와 안정성을 크게 높입니다.",
-      "key_features": [
-        "Rust + PyO3 네이티브 브리지로 기존 대비 20~30배 빠른 Blender 4.2+ MCP 도구 호출 속도 구현",
-        "모델링·머티리얼·UV·베이킹·애니메이션·렌더링·내보내기 21종 타입 안전 도구로 Python 코드 작성 최소화",
-        "최대 200개 도구 호출을 단일 왕복으로 원자적 실행하는 `batch` 모드 및 변경 전후 트랜잭션·단일 Undo 지원"
-      ],
-      "use_case": "Claude Code나 AI 에이전트로 Blender 3D 모델링·머티리얼·렌더링 작업을 빠르고 안전하게 자동화하고 싶을 때",
-      "install_hint": "README 참고",
-      "badge": "🔥 Rising",
-      "badges": [
-        "🔥 Rising"
-      ],
-      "tags": [
-        "blender",
-        "mcp-server",
-        "rust",
-        "3d-modeling",
-        "gamedev"
-      ],
-      "thumbnail_url": "https://github.com/EL4CTEO.png",
-      "rank": 10,
+      "rank": 8,
       "prev_rank": 9,
       "is_new": false,
-      "rank_delta": -1
+      "rank_delta": 1
     },
     {
       "id": "clipy-recorder/clipy",
@@ -543,10 +437,10 @@
       "category": "mcp",
       "score": 70,
       "trend_score": 70,
-      "stars": 2641,
-      "velocity_7d": 627,
+      "stars": 2681,
+      "velocity_7d": 648,
       "velocity_score": 100,
-      "growth_rate": 0.2374,
+      "growth_rate": 0.2417,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -556,7 +450,7 @@
         {
           "source": "github",
           "url": "https://github.com/clipy-recorder/clipy",
-          "label": "최근 7일 +627 stars"
+          "label": "최근 7일 +648 stars"
         }
       ],
       "status": "rising",
@@ -581,10 +475,116 @@
         "arec"
       ],
       "thumbnail_url": "https://github.com/clipy-recorder.png",
-      "rank": 11,
-      "prev_rank": 14,
+      "rank": 9,
+      "prev_rank": 11,
       "is_new": false,
-      "rank_delta": 3
+      "rank_delta": 2
+    },
+    {
+      "id": "pierridotite/mobile-agent-testers",
+      "name": "mobile-agent-testers",
+      "owner": "pierridotite",
+      "title_ko": "mobile-agent-testers — GitHub 무료 러너에서 20개 모바일 에뮬레이터를 병렬 탐색 테스트하는 AI QA 에이전트",
+      "official_url": "https://github.com/pierridotite/mobile-agent-testers",
+      "repo_url": "https://github.com/pierridotite/mobile-agent-testers",
+      "category": "agent",
+      "score": 70,
+      "trend_score": 70,
+      "stars": 4455,
+      "velocity_7d": 599,
+      "velocity_score": 100,
+      "growth_rate": 0.1345,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/pierridotite/mobile-agent-testers",
+          "label": "최근 7일 +599 stars"
+        }
+      ],
+      "status": "rising",
+      "catchphrase": "iOS 시뮬레이터와 Android 에뮬레이터 20대를 병렬 구동해 깨진 플로우·번역·레이아웃·접근성 버그를 자동 탐지",
+      "summary_ko": "GitHub Actions 무료 러너 환경에서 Claude Code 에이전트 20개가 서로 다른 iOS 시뮬레이터와 Android 에뮬레이터를 병렬로 조작하며 모바일 앱을 탐색적으로 테스트하는 오픈소스 QA 자동화 플러그인입니다. 사전에 짠 깨지기 쉬운 UI 테스트 스크립트 없이도 React Native·Expo·Flutter·네이티브 앱의 깨진 화면 흐름, 번역 누락, 레이아웃 붕괴 및 접근성(a11y) 결함을 자동으로 찾아 리포트합니다.",
+      "key_features": [
+        "GitHub Actions 무료 러너 기반 최대 20개 iOS/Android 디바이스 환경 병렬 AI 탐색 테스트",
+        "깨진 사용자 플로우, 다국어 번역 오류, UI 레이아웃 깨짐 및 접근성 결함 자동 탐지",
+        "React Native·Expo·Flutter·네이티브 iOS/Android 앱을 지원하는 Claude Code 플러그인 및 대시보드 리포트"
+      ],
+      "use_case": "수동 모바일 QA나 깨지기 쉬운 E2E 스크립트 없이 다양한 화면 크기와 OS에서 앱의 UX·번역·접근성 결함을 자동 점검할 때",
+      "install_hint": "README 참고",
+      "badge": "🔥 Rising",
+      "badges": [
+        "🔥 Rising"
+      ],
+      "tags": [
+        "mobile-testing",
+        "claude-code-plugin",
+        "ios-simulator",
+        "android-emulator",
+        "qa-automation"
+      ],
+      "thumbnail_url": "https://github.com/pierridotite.png",
+      "rank": 10,
+      "prev_rank": 8,
+      "is_new": false,
+      "rank_delta": -2
+    },
+    {
+      "id": "EL4CTEO/rust-blender-mcp",
+      "name": "rust-blender-mcp",
+      "owner": "EL4CTEO",
+      "title_ko": "rust-blender-mcp — Rust로 구현해 도구 호출을 20~30배 가속한 트랜잭션 기반 Blender MCP 서버",
+      "official_url": "https://github.com/EL4CTEO/rust-blender-mcp",
+      "repo_url": "https://github.com/EL4CTEO/rust-blender-mcp",
+      "category": "mcp",
+      "score": 70,
+      "trend_score": 70,
+      "stars": 1415,
+      "velocity_7d": 573,
+      "velocity_score": 100,
+      "growth_rate": 0.4049,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/EL4CTEO/rust-blender-mcp",
+          "label": "최근 7일 +573 stars"
+        }
+      ],
+      "status": "rising",
+      "catchphrase": "모델링·재질·UV·애니메이션·렌더링 21종 타입 안전 도구와 최대 200건 일괄 배치 트랜잭션을 제공하는 Rust 기반 Blender MCP",
+      "summary_ko": "Rust와 PyO3로 구현해 기존 Python 기반 연동 대비 도구 호출 속도를 20~30배 끌어올린 Blender 4.2+ 전용 MCP 서버입니다. 모델링, 머티리얼, UV 언래핑, 베이킹, 애니메이션, 렌더링, 익스포트까지 21종의 타입 안전(Typed) 도구를 제공해 LLM이 매번 불안정한 Blender Python 스크립트를 직접 짜지 않아도 정밀하게 3D 씬을 제어할 수 있습니다. 모든 변경을 단일 실행 취소(Undo) 단위의 트랜잭션으로 묶고 `batch` 호출로 최대 200개 작업을 한 번의 왕복으로 원자적 처리해 AI 기반 3D 제작 워크플로우의 속도와 안정성을 크게 높입니다.",
+      "key_features": [
+        "Rust + PyO3 네이티브 브리지로 기존 대비 20~30배 빠른 Blender 4.2+ MCP 도구 호출 속도 구현",
+        "모델링·머티리얼·UV·베이킹·애니메이션·렌더링·내보내기 21종 타입 안전 도구로 Python 코드 작성 최소화",
+        "최대 200개 도구 호출을 단일 왕복으로 원자적 실행하는 `batch` 모드 및 변경 전후 트랜잭션·단일 Undo 지원"
+      ],
+      "use_case": "Claude Code나 AI 에이전트로 Blender 3D 모델링·머티리얼·렌더링 작업을 빠르고 안전하게 자동화하고 싶을 때",
+      "install_hint": "README 참고",
+      "badge": "🔥 Rising",
+      "badges": [
+        "🔥 Rising"
+      ],
+      "tags": [
+        "blender",
+        "mcp-server",
+        "rust",
+        "3d-modeling",
+        "gamedev"
+      ],
+      "thumbnail_url": "https://github.com/EL4CTEO.png",
+      "rank": 11,
+      "prev_rank": 10,
+      "is_new": false,
+      "rank_delta": -1
     },
     {
       "id": "openartifactsai/open-artifacts",
@@ -596,10 +596,10 @@
       "category": "mcp",
       "score": 70,
       "trend_score": 70,
-      "stars": 1529,
-      "velocity_7d": 505,
+      "stars": 1539,
+      "velocity_7d": 485,
       "velocity_score": 100,
-      "growth_rate": 0.3303,
+      "growth_rate": 0.3151,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -609,7 +609,7 @@
         {
           "source": "github",
           "url": "https://github.com/openartifactsai/open-artifacts",
-          "label": "최근 7일 +505 stars"
+          "label": "최근 7일 +485 stars"
         }
       ],
       "status": "rising",
@@ -635,9 +635,9 @@
       ],
       "thumbnail_url": "https://github.com/openartifactsai.png",
       "rank": 12,
-      "prev_rank": 13,
+      "prev_rank": 12,
       "is_new": false,
-      "rank_delta": 1
+      "rank_delta": 0
     },
     {
       "id": "qianyiai/KuroCat",
@@ -649,10 +649,10 @@
       "category": "mcp",
       "score": 70,
       "trend_score": 70,
-      "stars": 3321,
-      "velocity_7d": 398,
+      "stars": 3343,
+      "velocity_7d": 350,
       "velocity_score": 100,
-      "growth_rate": 0.1198,
+      "growth_rate": 0.1047,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -662,7 +662,7 @@
         {
           "source": "github",
           "url": "https://github.com/qianyiai/KuroCat",
-          "label": "최근 7일 +398 stars"
+          "label": "최근 7일 +350 stars"
         }
       ],
       "status": "rising",
@@ -688,9 +688,9 @@
       ],
       "thumbnail_url": "https://github.com/qianyiai.png",
       "rank": 13,
-      "prev_rank": 10,
+      "prev_rank": 13,
       "is_new": false,
-      "rank_delta": -3
+      "rank_delta": 0
     },
     {
       "id": "sybil-solutions/skill-distill",
@@ -702,10 +702,10 @@
       "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 1463,
-      "velocity_7d": 177,
+      "stars": 1474,
+      "velocity_7d": 155,
       "velocity_score": 100,
-      "growth_rate": 0.121,
+      "growth_rate": 0.1052,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -715,7 +715,7 @@
         {
           "source": "github",
           "url": "https://github.com/sybil-solutions/skill-distill",
-          "label": "최근 7일 +177 stars"
+          "label": "최근 7일 +155 stars"
         }
       ],
       "status": "rising",
@@ -741,9 +741,9 @@
       ],
       "thumbnail_url": "https://github.com/sybil-solutions.png",
       "rank": 14,
-      "prev_rank": 16,
+      "prev_rank": 14,
       "is_new": false,
-      "rank_delta": 2
+      "rank_delta": 0
     },
     {
       "id": "erkamyaman/safe-anything",
@@ -755,10 +755,10 @@
       "category": "mcp",
       "score": 70,
       "trend_score": 70,
-      "stars": 1149,
-      "velocity_7d": 129,
+      "stars": 1160,
+      "velocity_7d": 118,
       "velocity_score": 100,
-      "growth_rate": 0.1123,
+      "growth_rate": 0.1017,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -768,7 +768,7 @@
         {
           "source": "github",
           "url": "https://github.com/erkamyaman/safe-anything",
-          "label": "최근 7일 +129 stars"
+          "label": "최근 7일 +118 stars"
         }
       ],
       "status": "rising",
@@ -794,9 +794,9 @@
       ],
       "thumbnail_url": "https://github.com/erkamyaman.png",
       "rank": 15,
-      "prev_rank": 19,
+      "prev_rank": 15,
       "is_new": false,
-      "rank_delta": 4
+      "rank_delta": 0
     },
     {
       "id": "Moh4696/inkworks-skill",
@@ -808,10 +808,10 @@
       "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 1002,
-      "velocity_7d": 119,
+      "stars": 1008,
+      "velocity_7d": 118,
       "velocity_score": 100,
-      "growth_rate": 0.1188,
+      "growth_rate": 0.1171,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -821,7 +821,7 @@
         {
           "source": "github",
           "url": "https://github.com/Moh4696/inkworks-skill",
-          "label": "최근 7일 +119 stars"
+          "label": "최근 7일 +118 stars"
         }
       ],
       "status": "rising",
@@ -847,9 +847,9 @@
       ],
       "thumbnail_url": "https://github.com/Moh4696.png",
       "rank": 16,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
+      "prev_rank": 16,
+      "is_new": false,
+      "rank_delta": 0
     },
     {
       "id": "w01fb0ss/PiBot",
@@ -861,10 +861,10 @@
       "category": "agent",
       "score": 70,
       "trend_score": 70,
-      "stars": 964,
-      "velocity_7d": 119,
+      "stars": 968,
+      "velocity_7d": 106,
       "velocity_score": 100,
-      "growth_rate": 0.1234,
+      "growth_rate": 0.1095,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -874,7 +874,7 @@
         {
           "source": "github",
           "url": "https://github.com/w01fb0ss/PiBot",
-          "label": "최근 7일 +119 stars"
+          "label": "최근 7일 +106 stars"
         }
       ],
       "status": "rising",
@@ -900,9 +900,9 @@
       ],
       "thumbnail_url": "https://github.com/w01fb0ss.png",
       "rank": 17,
-      "prev_rank": 18,
+      "prev_rank": 17,
       "is_new": false,
-      "rank_delta": 1
+      "rank_delta": 0
     },
     {
       "id": "mankidev/antialgorithm",
@@ -914,10 +914,10 @@
       "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 1363,
-      "velocity_7d": 104,
+      "stars": 1375,
+      "velocity_7d": 93,
       "velocity_score": 100,
-      "growth_rate": 0.0763,
+      "growth_rate": 0.0676,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -927,7 +927,7 @@
         {
           "source": "github",
           "url": "https://github.com/mankidev/antialgorithm",
-          "label": "최근 7일 +104 stars"
+          "label": "최근 7일 +93 stars"
         }
       ],
       "status": "rising",
@@ -953,9 +953,9 @@
       ],
       "thumbnail_url": "https://github.com/mankidev.png",
       "rank": 18,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
+      "prev_rank": 18,
+      "is_new": false,
+      "rank_delta": 0
     },
     {
       "id": "boringmarketer/boring-marketing-skills",
@@ -967,10 +967,10 @@
       "category": "skill",
       "score": 70,
       "trend_score": 70,
-      "stars": 1048,
-      "velocity_7d": 65,
+      "stars": 1058,
+      "velocity_7d": 68,
       "velocity_score": 100,
-      "growth_rate": 0.062,
+      "growth_rate": 0.0643,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -980,7 +980,7 @@
         {
           "source": "github",
           "url": "https://github.com/boringmarketer/boring-marketing-skills",
-          "label": "최근 7일 +65 stars"
+          "label": "최근 7일 +68 stars"
         }
       ],
       "status": "rising",
@@ -1006,9 +1006,9 @@
       ],
       "thumbnail_url": "https://github.com/boringmarketer.png",
       "rank": 19,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
+      "prev_rank": 19,
+      "is_new": false,
+      "rank_delta": 0
     },
     {
       "id": "agentvivekkumar/dontbemichael",
@@ -1020,10 +1020,10 @@
       "category": "harness",
       "score": 60,
       "trend_score": 60,
-      "stars": 1470,
-      "velocity_7d": 878,
+      "stars": 1497,
+      "velocity_7d": 792,
       "velocity_score": 100,
-      "growth_rate": 0.5973,
+      "growth_rate": 0.5291,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1033,7 +1033,7 @@
         {
           "source": "github",
           "url": "https://github.com/agentvivekkumar/dontbemichael",
-          "label": "최근 7일 +878 stars"
+          "label": "최근 7일 +792 stars"
         }
       ],
       "status": "rising",
@@ -1058,9 +1058,9 @@
       ],
       "thumbnail_url": "https://github.com/agentvivekkumar.png",
       "rank": 20,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
+      "prev_rank": 20,
+      "is_new": false,
+      "rank_delta": 0
     }
   ],
   "classic": [
@@ -1072,12 +1072,12 @@
       "official_url": "https://github.com/DietrichGebert/ponytail",
       "repo_url": "https://github.com/DietrichGebert/ponytail",
       "category": "skill",
-      "score": 40,
-      "trend_score": 40,
-      "stars": 210840,
-      "velocity_7d": 5291,
-      "velocity_score": 48.9,
-      "growth_rate": 0.0251,
+      "score": 39,
+      "trend_score": 39,
+      "stars": 211908,
+      "velocity_7d": 5968,
+      "velocity_score": 47.2,
+      "growth_rate": 0.0282,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1087,7 +1087,7 @@
         {
           "source": "github",
           "url": "https://github.com/DietrichGebert/ponytail",
-          "label": "최근 7일 +5,291 stars"
+          "label": "최근 7일 +5,968 stars"
         }
       ],
       "status": "classic",
@@ -1112,9 +1112,9 @@
       ],
       "thumbnail_url": "https://github.com/DietrichGebert.png",
       "rank": 1,
-      "prev_rank": 3,
+      "prev_rank": 1,
       "is_new": false,
-      "rank_delta": 2
+      "rank_delta": 0
     },
     {
       "id": "nextlevelbuilder/ui-ux-pro-max-skill",
@@ -1124,12 +1124,12 @@
       "official_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
       "repo_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
       "category": "skill",
-      "score": 37,
-      "trend_score": 37,
-      "stars": 163048,
-      "velocity_7d": 3499,
-      "velocity_score": 41.8,
-      "growth_rate": 0.0215,
+      "score": 34,
+      "trend_score": 34,
+      "stars": 163334,
+      "velocity_7d": 3413,
+      "velocity_score": 35,
+      "growth_rate": 0.0209,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1139,7 +1139,7 @@
         {
           "source": "github",
           "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-          "label": "최근 7일 +3,499 stars"
+          "label": "최근 7일 +3,413 stars"
         }
       ],
       "status": "classic",
@@ -1164,61 +1164,9 @@
       ],
       "thumbnail_url": "https://github.com/nextlevelbuilder.png",
       "rank": 2,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
-    },
-    {
-      "id": "Leonxlnx/taste-skill",
-      "name": "taste-skill",
-      "owner": "Leonxlnx",
-      "title_ko": "taste-skill — AI 에이전트에 감각적인 미적 취향과 품질 기준을 부여하는 스킬",
-      "official_url": "https://github.com/Leonxlnx/taste-skill",
-      "repo_url": "https://github.com/Leonxlnx/taste-skill",
-      "category": "skill",
-      "score": 36,
-      "trend_score": 36,
-      "stars": 128760,
-      "velocity_7d": 2695,
-      "velocity_score": 40.8,
-      "growth_rate": 0.0209,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/Leonxlnx/taste-skill",
-          "label": "최근 7일 +2,695 stars"
-        }
-      ],
-      "status": "classic",
-      "catchphrase": "조잡한 UI와 비효율적인 구현을 방지하고 품격 있는 디자인과 코드를 생성하는 스킬",
-      "summary_ko": "AI가 흔히 범하는 투박하고 촌스러운 디자인 결정, 부자연스러운 여백, 레거시 패턴 작성을 차단하고 높은 수준의 미적 완성도를 유지하도록 강제하는 스킬입니다. 현대적인 타이포그래피, 세련된 컬러 조합, 미니멀한 UI 구조를 자연스럽게 구현하도록 돕습니다.",
-      "key_features": [
-        "모던 디자인 트렌드 및 시각적 위계 질서 가이드라인 적용",
-        "저품질 레이아웃 및 낡은 스타일 생성 차단",
-        "개발과 디자인 전반의 프리미엄 품질 기준 강제"
-      ],
-      "use_case": "AI가 만들어내는 결과물의 디자인 퀄리티와 코드 세련미를 한 단계 끌어올리고 싶을 때",
-      "install_hint": "README 참고",
-      "badge": "⭐ Classic",
-      "badges": [
-        "⭐ Classic"
-      ],
-      "tags": [
-        "design-taste",
-        "aesthetic-guidelines",
-        "claude-skills",
-        "frontend"
-      ],
-      "thumbnail_url": "https://github.com/Leonxlnx.png",
-      "rank": 3,
-      "prev_rank": 1,
+      "prev_rank": 2,
       "is_new": false,
-      "rank_delta": -2
+      "rank_delta": 0
     },
     {
       "id": "Panniantong/Agent-Reach",
@@ -1228,12 +1176,12 @@
       "official_url": "https://github.com/Panniantong/Agent-Reach",
       "repo_url": "https://github.com/Panniantong/Agent-Reach",
       "category": "mcp",
-      "score": 36,
-      "trend_score": 36,
-      "stars": 119911,
-      "velocity_7d": 2455,
-      "velocity_score": 39.9,
-      "growth_rate": 0.0205,
+      "score": 34,
+      "trend_score": 34,
+      "stars": 120073,
+      "velocity_7d": 2429,
+      "velocity_score": 33.9,
+      "growth_rate": 0.0202,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1243,7 +1191,7 @@
         {
           "source": "github",
           "url": "https://github.com/Panniantong/Agent-Reach",
-          "label": "최근 7일 +2,455 stars"
+          "label": "최근 7일 +2,429 stars"
         }
       ],
       "status": "classic",
@@ -1267,10 +1215,62 @@
         "open-data"
       ],
       "thumbnail_url": "https://github.com/Panniantong.png",
-      "rank": 4,
+      "rank": 3,
       "prev_rank": 4,
       "is_new": false,
-      "rank_delta": 0
+      "rank_delta": 1
+    },
+    {
+      "id": "Leonxlnx/taste-skill",
+      "name": "taste-skill",
+      "owner": "Leonxlnx",
+      "title_ko": "taste-skill — AI 에이전트에 감각적인 미적 취향과 품질 기준을 부여하는 스킬",
+      "official_url": "https://github.com/Leonxlnx/taste-skill",
+      "repo_url": "https://github.com/Leonxlnx/taste-skill",
+      "category": "skill",
+      "score": 33,
+      "trend_score": 33,
+      "stars": 128971,
+      "velocity_7d": 2563,
+      "velocity_score": 33.3,
+      "growth_rate": 0.0199,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/Leonxlnx/taste-skill",
+          "label": "최근 7일 +2,563 stars"
+        }
+      ],
+      "status": "classic",
+      "catchphrase": "조잡한 UI와 비효율적인 구현을 방지하고 품격 있는 디자인과 코드를 생성하는 스킬",
+      "summary_ko": "AI가 흔히 범하는 투박하고 촌스러운 디자인 결정, 부자연스러운 여백, 레거시 패턴 작성을 차단하고 높은 수준의 미적 완성도를 유지하도록 강제하는 스킬입니다. 현대적인 타이포그래피, 세련된 컬러 조합, 미니멀한 UI 구조를 자연스럽게 구현하도록 돕습니다.",
+      "key_features": [
+        "모던 디자인 트렌드 및 시각적 위계 질서 가이드라인 적용",
+        "저품질 레이아웃 및 낡은 스타일 생성 차단",
+        "개발과 디자인 전반의 프리미엄 품질 기준 강제"
+      ],
+      "use_case": "AI가 만들어내는 결과물의 디자인 퀄리티와 코드 세련미를 한 단계 끌어올리고 싶을 때",
+      "install_hint": "README 참고",
+      "badge": "⭐ Classic",
+      "badges": [
+        "⭐ Classic"
+      ],
+      "tags": [
+        "design-taste",
+        "aesthetic-guidelines",
+        "claude-skills",
+        "frontend"
+      ],
+      "thumbnail_url": "https://github.com/Leonxlnx.png",
+      "rank": 4,
+      "prev_rank": 3,
+      "is_new": false,
+      "rank_delta": -1
     },
     {
       "id": "Graphify-Labs/graphify",
@@ -1280,12 +1280,12 @@
       "official_url": "https://github.com/Graphify-Labs/graphify",
       "repo_url": "https://github.com/Graphify-Labs/graphify",
       "category": "agent",
-      "score": 34,
-      "trend_score": 34,
-      "stars": 160332,
-      "velocity_7d": 2841,
-      "velocity_score": 34.5,
-      "growth_rate": 0.0177,
+      "score": 32,
+      "trend_score": 32,
+      "stars": 160601,
+      "velocity_7d": 2793,
+      "velocity_score": 29.1,
+      "growth_rate": 0.0174,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1295,7 +1295,7 @@
         {
           "source": "github",
           "url": "https://github.com/Graphify-Labs/graphify",
-          "label": "최근 7일 +2,841 stars"
+          "label": "최근 7일 +2,793 stars"
         }
       ],
       "status": "classic",
@@ -1332,12 +1332,12 @@
       "official_url": "https://github.com/affaan-m/ECC",
       "repo_url": "https://github.com/affaan-m/ECC",
       "category": "harness",
-      "score": 31,
-      "trend_score": 31,
-      "stars": 321950,
-      "velocity_7d": 4707,
-      "velocity_score": 28.5,
-      "growth_rate": 0.0146,
+      "score": 30,
+      "trend_score": 30,
+      "stars": 322441,
+      "velocity_7d": 4738,
+      "velocity_score": 24.6,
+      "growth_rate": 0.0147,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1347,7 +1347,7 @@
         {
           "source": "github",
           "url": "https://github.com/affaan-m/ECC",
-          "label": "최근 7일 +4,707 stars"
+          "label": "최근 7일 +4,738 stars"
         }
       ],
       "status": "classic",
@@ -1384,12 +1384,12 @@
       "official_url": "https://github.com/morluto/rea",
       "repo_url": "https://github.com/morluto/rea",
       "category": "agent",
-      "score": 31,
-      "trend_score": 31,
-      "stars": 497651,
-      "velocity_7d": 6964,
-      "velocity_score": 27.3,
-      "growth_rate": 0.014,
+      "score": 29,
+      "trend_score": 29,
+      "stars": 498407,
+      "velocity_7d": 7003,
+      "velocity_score": 23.5,
+      "growth_rate": 0.0141,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1399,7 +1399,7 @@
         {
           "source": "github",
           "url": "https://github.com/morluto/rea",
-          "label": "최근 7일 +6,964 stars"
+          "label": "최근 7일 +7,003 stars"
         }
       ],
       "status": "classic",
@@ -1424,9 +1424,9 @@
       ],
       "thumbnail_url": "https://github.com/morluto.png",
       "rank": 7,
-      "prev_rank": null,
-      "is_new": true,
-      "rank_delta": null
+      "prev_rank": 7,
+      "is_new": false,
+      "rank_delta": 0
     },
     {
       "id": "paperclipai/paperclip",
@@ -1436,12 +1436,12 @@
       "official_url": "https://github.com/paperclipai/paperclip",
       "repo_url": "https://github.com/paperclipai/paperclip",
       "category": "harness",
-      "score": 30,
-      "trend_score": 30,
-      "stars": 121377,
-      "velocity_7d": 1589,
-      "velocity_score": 25.5,
-      "growth_rate": 0.0131,
+      "score": 29,
+      "trend_score": 29,
+      "stars": 121593,
+      "velocity_7d": 1609,
+      "velocity_score": 22.2,
+      "growth_rate": 0.0132,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1451,7 +1451,7 @@
         {
           "source": "github",
           "url": "https://github.com/paperclipai/paperclip",
-          "label": "최근 7일 +1,589 stars"
+          "label": "최근 7일 +1,609 stars"
         }
       ],
       "status": "classic",
@@ -1477,9 +1477,9 @@
       ],
       "thumbnail_url": "https://github.com/paperclipai.png",
       "rank": 8,
-      "prev_rank": 7,
+      "prev_rank": 8,
       "is_new": false,
-      "rank_delta": -1
+      "rank_delta": 0
     },
     {
       "id": "addyosmani/agent-skills",
@@ -1489,12 +1489,12 @@
       "official_url": "https://github.com/addyosmani/agent-skills",
       "repo_url": "https://github.com/addyosmani/agent-skills",
       "category": "skill",
-      "score": 29,
-      "trend_score": 29,
-      "stars": 124418,
-      "velocity_7d": 1500,
-      "velocity_score": 23.5,
-      "growth_rate": 0.0121,
+      "score": 28,
+      "trend_score": 28,
+      "stars": 124583,
+      "velocity_7d": 1516,
+      "velocity_score": 20.4,
+      "growth_rate": 0.0122,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1504,7 +1504,7 @@
         {
           "source": "github",
           "url": "https://github.com/addyosmani/agent-skills",
-          "label": "최근 7일 +1,500 stars"
+          "label": "최근 7일 +1,516 stars"
         }
       ],
       "status": "classic",
@@ -1529,61 +1529,9 @@
       ],
       "thumbnail_url": "https://github.com/addyosmani.png",
       "rank": 9,
-      "prev_rank": 8,
-      "is_new": false,
-      "rank_delta": -1
-    },
-    {
-      "id": "JuliusBrussee/caveman",
-      "name": "caveman",
-      "owner": "JuliusBrussee",
-      "title_ko": "caveman — 핵심만 전달하여 토큰 소모를 극적으로 줄여주는 원시인 압축 통신 스킬",
-      "official_url": "https://github.com/JuliusBrussee/caveman",
-      "repo_url": "https://github.com/JuliusBrussee/caveman",
-      "category": "skill",
-      "score": 28,
-      "trend_score": 28,
-      "stars": 126432,
-      "velocity_7d": 1315,
-      "velocity_score": 20.3,
-      "growth_rate": 0.0104,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/JuliusBrussee/caveman",
-          "label": "최근 7일 +1,315 stars"
-        }
-      ],
-      "status": "classic",
-      "catchphrase": "불필요한 미사여구를 제거하고 초압축 텍스트로 LLM 컨텍스트 윈도우를 아끼는 기법",
-      "summary_ko": "AI 에이전트와의 상호작용에서 예의상 붙는 장황한 인사말, 군더더기 서론, 반복적인 설명을 제거하여 최소한의 토큰으로 최대의 정보만을 주고받도록 설계된 스킬입니다. 빠르고 직관적인 작업 흐름을 유지하면서 LLM 사용 비용과 컨텍스트 윈도우 낭비를 크게 줄여줍니다.",
-      "key_features": [
-        "불필요한 문맥 및 의례적 텍스트 90% 이상 압축",
-        "핵심 액션과 코드 중심의 초간결 통신 모드",
-        "장시간 에이전트 세션에서 컨텍스트 소진 방지"
-      ],
-      "use_case": "에이전트의 긴 설명 없이 오직 핵심 결과와 변경 사항만 빠르게 확인하고 싶을 때",
-      "install_hint": "README 참고",
-      "badge": "⭐ Classic",
-      "badges": [
-        "⭐ Classic"
-      ],
-      "tags": [
-        "token-saver",
-        "caveman-mode",
-        "claude-skills",
-        "efficiency"
-      ],
-      "thumbnail_url": "https://github.com/JuliusBrussee.png",
-      "rank": 10,
       "prev_rank": 9,
       "is_new": false,
-      "rank_delta": -1
+      "rank_delta": 0
     },
     {
       "id": "NousResearch/hermes-agent",
@@ -1593,12 +1541,12 @@
       "official_url": "https://github.com/NousResearch/hermes-agent",
       "repo_url": "https://github.com/NousResearch/hermes-agent",
       "category": "agent",
-      "score": 28,
-      "trend_score": 28,
-      "stars": 271223,
-      "velocity_7d": 2618,
-      "velocity_score": 18.8,
-      "growth_rate": 0.0097,
+      "score": 27,
+      "trend_score": 27,
+      "stars": 271646,
+      "velocity_7d": 2871,
+      "velocity_score": 17.7,
+      "growth_rate": 0.0106,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1608,7 +1556,7 @@
         {
           "source": "github",
           "url": "https://github.com/NousResearch/hermes-agent",
-          "label": "최근 7일 +2,618 stars"
+          "label": "최근 7일 +2,871 stars"
         }
       ],
       "status": "classic",
@@ -1632,10 +1580,62 @@
         "reasoning"
       ],
       "thumbnail_url": "https://github.com/NousResearch.png",
-      "rank": 11,
-      "prev_rank": 15,
+      "rank": 10,
+      "prev_rank": 11,
       "is_new": false,
-      "rank_delta": 4
+      "rank_delta": 1
+    },
+    {
+      "id": "JuliusBrussee/caveman",
+      "name": "caveman",
+      "owner": "JuliusBrussee",
+      "title_ko": "caveman — 핵심만 전달하여 토큰 소모를 극적으로 줄여주는 원시인 압축 통신 스킬",
+      "official_url": "https://github.com/JuliusBrussee/caveman",
+      "repo_url": "https://github.com/JuliusBrussee/caveman",
+      "category": "skill",
+      "score": 27,
+      "trend_score": 27,
+      "stars": 126577,
+      "velocity_7d": 1323,
+      "velocity_score": 17.5,
+      "growth_rate": 0.0105,
+      "v7d_estimated": false,
+      "source_count": 1,
+      "sources": [
+        "github"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/JuliusBrussee/caveman",
+          "label": "최근 7일 +1,323 stars"
+        }
+      ],
+      "status": "classic",
+      "catchphrase": "불필요한 미사여구를 제거하고 초압축 텍스트로 LLM 컨텍스트 윈도우를 아끼는 기법",
+      "summary_ko": "AI 에이전트와의 상호작용에서 예의상 붙는 장황한 인사말, 군더더기 서론, 반복적인 설명을 제거하여 최소한의 토큰으로 최대의 정보만을 주고받도록 설계된 스킬입니다. 빠르고 직관적인 작업 흐름을 유지하면서 LLM 사용 비용과 컨텍스트 윈도우 낭비를 크게 줄여줍니다.",
+      "key_features": [
+        "불필요한 문맥 및 의례적 텍스트 90% 이상 압축",
+        "핵심 액션과 코드 중심의 초간결 통신 모드",
+        "장시간 에이전트 세션에서 컨텍스트 소진 방지"
+      ],
+      "use_case": "에이전트의 긴 설명 없이 오직 핵심 결과와 변경 사항만 빠르게 확인하고 싶을 때",
+      "install_hint": "README 참고",
+      "badge": "⭐ Classic",
+      "badges": [
+        "⭐ Classic"
+      ],
+      "tags": [
+        "token-saver",
+        "caveman-mode",
+        "claude-skills",
+        "efficiency"
+      ],
+      "thumbnail_url": "https://github.com/JuliusBrussee.png",
+      "rank": 11,
+      "prev_rank": 10,
+      "is_new": false,
+      "rank_delta": -1
     },
     {
       "id": "D4Vinci/Scrapling",
@@ -1645,11 +1645,11 @@
       "official_url": "https://github.com/D4Vinci/Scrapling",
       "repo_url": "https://github.com/D4Vinci/Scrapling",
       "category": "skill",
-      "score": 27,
-      "trend_score": 27,
-      "stars": 109210,
-      "velocity_7d": 1009,
-      "velocity_score": 18,
+      "score": 26,
+      "trend_score": 26,
+      "stars": 109307,
+      "velocity_7d": 1008,
+      "velocity_score": 15.5,
       "growth_rate": 0.0092,
       "v7d_estimated": false,
       "source_count": 1,
@@ -1660,7 +1660,7 @@
         {
           "source": "github",
           "url": "https://github.com/D4Vinci/Scrapling",
-          "label": "최근 7일 +1,009 stars"
+          "label": "최근 7일 +1,008 stars"
         }
       ],
       "status": "classic",
@@ -1685,9 +1685,9 @@
       ],
       "thumbnail_url": "https://github.com/D4Vinci.png",
       "rank": 12,
-      "prev_rank": 10,
+      "prev_rank": 12,
       "is_new": false,
-      "rank_delta": -2
+      "rank_delta": 0
     },
     {
       "id": "farion1231/cc-switch",
@@ -1697,12 +1697,12 @@
       "official_url": "https://github.com/farion1231/cc-switch",
       "repo_url": "https://github.com/farion1231/cc-switch",
       "category": "mcp",
-      "score": 27,
-      "trend_score": 27,
-      "stars": 160789,
-      "velocity_7d": 1412,
-      "velocity_score": 17.1,
-      "growth_rate": 0.0088,
+      "score": 26,
+      "trend_score": 26,
+      "stars": 160933,
+      "velocity_7d": 1452,
+      "velocity_score": 15.1,
+      "growth_rate": 0.009,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1712,7 +1712,7 @@
         {
           "source": "github",
           "url": "https://github.com/farion1231/cc-switch",
-          "label": "최근 7일 +1,412 stars"
+          "label": "최근 7일 +1,452 stars"
         }
       ],
       "status": "classic",
@@ -1737,9 +1737,67 @@
       ],
       "thumbnail_url": "https://github.com/farion1231.png",
       "rank": 13,
-      "prev_rank": 11,
+      "prev_rank": 13,
       "is_new": false,
-      "rank_delta": -2
+      "rank_delta": 0
+    },
+    {
+      "id": "anthropics/claude-code",
+      "name": "claude-code",
+      "owner": "anthropics",
+      "title_ko": "claude-code — 터미널에서 동작하는 Anthropic의 공식 AI 에이전트 코딩 어시스턴트",
+      "official_url": "https://github.com/anthropics/claude-code",
+      "repo_url": "https://github.com/anthropics/claude-code",
+      "category": "agent",
+      "score": 26,
+      "trend_score": 26,
+      "stars": 159173,
+      "velocity_7d": 827,
+      "velocity_score": 8.7,
+      "growth_rate": 0.0052,
+      "v7d_estimated": false,
+      "source_count": 2,
+      "sources": [
+        "github",
+        "hn"
+      ],
+      "evidence": [
+        {
+          "source": "github",
+          "url": "https://github.com/anthropics/claude-code",
+          "label": "최근 7일 +827 stars"
+        },
+        {
+          "source": "hn",
+          "url": "https://news.ycombinator.com/item?id=50826493",
+          "label": "HN 2p · Claude can't open Amazon, and Amazon's robots.txt disallows Claude agents"
+        }
+      ],
+      "status": "classic",
+      "catchphrase": "코드베이스를 완벽히 이해하고 터미널에서 직접 편집, 실행, 디버깅을 수행하는 에이전트",
+      "summary_ko": "Anthropic이 공식 개발한 터미널 기반 에이전트형 코딩 도구입니다. 자연어 지시를 바탕으로 로컬 파일 시스템을 탐색하고, 복잡한 코드베이스의 아키텍처를 파악하며, 직접 빌드 및 테스트를 실행하고 버그를 수정합니다.",
+      "key_features": [
+        "터미널 기반의 완벽한 코드베이스 탐색 및 편집 자동화",
+        "도구 실행·테스트 실행·깃 커밋 등 개발 전 과정 네이티브 지원",
+        "Anthropic Claude 최신 추론 모델의 강력한 코딩 성능"
+      ],
+      "use_case": "터미널 CLI 환경에서 AI 에이전트와 완벽하게 페어 프로그래밍을 진행할 때",
+      "install_hint": "README 참고",
+      "badge": "⭐ Classic",
+      "badges": [
+        "⭐ Classic"
+      ],
+      "tags": [
+        "claude-code",
+        "official-agent",
+        "anthropic",
+        "terminal-tool"
+      ],
+      "thumbnail_url": "https://github.com/anthropics.png",
+      "rank": 14,
+      "prev_rank": null,
+      "is_new": true,
+      "rank_delta": null
     },
     {
       "id": "nexu-io/open-design",
@@ -1749,12 +1807,12 @@
       "official_url": "https://github.com/nexu-io/open-design",
       "repo_url": "https://github.com/nexu-io/open-design",
       "category": "mcp",
-      "score": 26,
-      "trend_score": 26,
-      "stars": 112083,
-      "velocity_7d": 882,
-      "velocity_score": 15.3,
-      "growth_rate": 0.0079,
+      "score": 25,
+      "trend_score": 25,
+      "stars": 112145,
+      "velocity_7d": 837,
+      "velocity_score": 12.5,
+      "growth_rate": 0.0075,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1764,7 +1822,7 @@
         {
           "source": "github",
           "url": "https://github.com/nexu-io/open-design",
-          "label": "최근 7일 +882 stars"
+          "label": "최근 7일 +837 stars"
         }
       ],
       "status": "classic",
@@ -1788,58 +1846,6 @@
         "ui-ux"
       ],
       "thumbnail_url": "https://github.com/nexu-io.png",
-      "rank": 14,
-      "prev_rank": 13,
-      "is_new": false,
-      "rank_delta": -1
-    },
-    {
-      "id": "Egonex-AI/Understand-Anything",
-      "name": "Understand-Anything",
-      "owner": "Egonex-AI",
-      "title_ko": "Understand-Anything — 복잡한 코드를 직관적인 인터랙티브 학습 다이어그램으로 변환",
-      "official_url": "https://github.com/Egonex-AI/Understand-Anything",
-      "repo_url": "https://github.com/Egonex-AI/Understand-Anything",
-      "category": "agent",
-      "score": 26,
-      "trend_score": 26,
-      "stars": 96288,
-      "velocity_7d": 713,
-      "velocity_score": 14.4,
-      "growth_rate": 0.0074,
-      "v7d_estimated": false,
-      "source_count": 1,
-      "sources": [
-        "github"
-      ],
-      "evidence": [
-        {
-          "source": "github",
-          "url": "https://github.com/Egonex-AI/Understand-Anything",
-          "label": "최근 7일 +713 stars"
-        }
-      ],
-      "status": "classic",
-      "catchphrase": "단순히 멋진 그래프가 아닌, 실제로 이해하고 배울 수 있는 코드 멘탈 모델 제공",
-      "summary_ko": "이해하기 어려운 복잡한 레거시 코드베이스나 알고리즘을 사용자가 단계별로 탐색하며 배울 수 있는 인터랙티브 학습 다이어그램으로 변환해주는 지능형 분석 도구입니다. 코드의 실행 흐름과 핵심 개념을 시각적으로 명쾌하게 풀어냅니다.",
-      "key_features": [
-        "복잡한 코드 구조의 인터랙티브 개념 다이어그램 생성",
-        "단계별 실행 흐름 및 데이터 변환 과정 시각화",
-        "초심자부터 전문가까지 수준별 개념 설명 지원"
-      ],
-      "use_case": "이해하기 난해한 라이브러리나 대규모 시스템의 내부 동작 원리를 빠르게 학습할 때",
-      "install_hint": "README 참고",
-      "badge": "⭐ Classic",
-      "badges": [
-        "⭐ Classic"
-      ],
-      "tags": [
-        "code-visualization",
-        "learning-tool",
-        "mental-model",
-        "architecture"
-      ],
-      "thumbnail_url": "https://github.com/Egonex-AI.png",
       "rank": 15,
       "prev_rank": 14,
       "is_new": false,
@@ -1853,12 +1859,12 @@
       "official_url": "https://github.com/thedotmack/claude-mem",
       "repo_url": "https://github.com/thedotmack/claude-mem",
       "category": "mcp",
-      "score": 25,
-      "trend_score": 25,
-      "stars": 122733,
-      "velocity_7d": 833,
-      "velocity_score": 13.2,
-      "growth_rate": 0.0068,
+      "score": 24,
+      "trend_score": 24,
+      "stars": 122815,
+      "velocity_7d": 804,
+      "velocity_score": 11,
+      "growth_rate": 0.0065,
       "v7d_estimated": false,
       "source_count": 1,
       "sources": [
@@ -1868,7 +1874,7 @@
         {
           "source": "github",
           "url": "https://github.com/thedotmack/claude-mem",
-          "label": "최근 7일 +833 stars"
+          "label": "최근 7일 +804 stars"
         }
       ],
       "status": "classic",
@@ -1893,9 +1899,9 @@
       ],
       "thumbnail_url": "https://github.com/thedotmack.png",
       "rank": 16,
-      "prev_rank": 12,
+      "prev_rank": 16,
       "is_new": false,
-      "rank_delta": -4
+      "rank_delta": 0
     }
   ]
 }

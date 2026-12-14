@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-13T05:54:26.363Z",
-  "lastDiscoveryAt": "2026-12-13T05:54:26.363Z",
+  "updatedAt": "2026-12-14T00:04:55.699Z",
+  "lastDiscoveryAt": "2026-12-14T00:04:55.699Z",
   "core": {
     "x": [
       "rowancheung",
@@ -56,6 +56,14 @@
         "sampleCount": 4
       },
       {
+        "handle": "exm7777",
+        "verifiedAt": "2026-12-14T00:04:55.699Z",
+        "discoveredFrom": "x_graph:@godofprompt",
+        "verifyScore": 89,
+        "aiRatio": 1,
+        "sampleCount": 4
+      },
+      {
         "handle": "karpathy",
         "verifiedAt": "2026-11-30T00:05:40.189Z",
         "discoveredFrom": "x_graph:@godofprompt",
@@ -67,14 +75,6 @@
         "handle": "thinkymachines",
         "verifiedAt": "2026-12-02T05:10:30.525Z",
         "discoveredFrom": "corpus:2026-11-25.json, corpus:2026-11-26.json",
-        "verifyScore": 85,
-        "aiRatio": 1,
-        "sampleCount": 4
-      },
-      {
-        "handle": "openai",
-        "verifiedAt": "2026-12-07T00:15:44.073Z",
-        "discoveredFrom": "corpus:2026-11-17.json, corpus:2026-11-18.json, corpus:2026-11-19.json",
         "verifyScore": 85,
         "aiRatio": 1,
         "sampleCount": 4
@@ -119,9 +119,9 @@
     "omarsar0",
     "anthropicai",
     "claudedevs",
+    "exm7777",
     "karpathy",
-    "thinkymachines",
-    "openai"
+    "thinkymachines"
   ],
   "threads": [
     "prompt_what",

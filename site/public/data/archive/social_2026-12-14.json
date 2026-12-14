@@ -1,0 +1,477 @@
+{
+  "date": "2026-12-14",
+  "generatedAt": "2026-12-14T00:08:14.992Z",
+  "count": 20,
+  "items": [
+    {
+      "id": "x:2132173205091877319",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2132173205091877319",
+      "thumbnail": "",
+      "publishedAt": "2026-12-13T17:58:00.613000+00:00",
+      "metrics": {
+        "likes": 965,
+        "reposts": 36,
+        "replies": 42,
+        "views": 39491
+      },
+      "relevance": 95,
+      "title_ko": "Gemini 4 Neon·Opus 5.5·GPT-6.3 멀티모델 개발 스택",
+      "summary_ko": "기획과 명세·티켓화는 Gemini 4 Neon(/grill-me, /to-spec, /to-tickets)에 맡기고, 구현은 Opus 5.5 서브에이전트, 코드 리뷰는 GPT-6.3 Astra로 분업하는 실전 워크플로를 공유했습니다. 전체 스레드 오케스트레이션은 T3 Code, 호스팅과 DB는 Cloudflare CLI로 묶는 구성을 제시했습니다.",
+      "tags": [
+        "멀티모델",
+        "코딩 에이전트",
+        "개발 워크플로",
+        "T3 Code"
+      ],
+      "score": 81
+    },
+    {
+      "id": "instagram:Dg4R7AoEVGA",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/p/Dg4R7AoEVGA/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958132650_18138227909483014_6466554821325508163_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTA2NjU5MTEyNjgyMjUwOQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb191c2VyX3NlbGVjdGVkX3RodW1ibmFpbC5DMy5fTSJ9&_nc_ohc=kRQj5SXOcnkQ7kNvwHwO0IF&_nc_oc=AdqXuu9NkwL7ijW_Sp-ZlnLPwD5JyWXiOrfeL3wKRKuozuhCCCLt0Pga2x6zJ1765p4&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=gtfYfcPnJAupCAEDJeSykw&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUOJQQAAAA&oh=00_AQUrptNlN8RUA0QkhjfIGg-MUtQYF48uMUegHbYdG5I2Lg&oe=6B24F393",
+      "publishedAt": "2026-12-13T06:53:26.000Z",
+      "metrics": {
+        "likes": 1178,
+        "reposts": 0,
+        "replies": 105,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "12월 15일 전 국민 무료·무제한 '모두의 AI' 출시 핵심 정리",
+      "summary_ko": "정부가 SKT·카카오·KT와 함께 준비한 '모두의 AI'가 12월 15일부터 전화·카카오톡·TV를 통해 요금과 사용량 제한 없이 제공됩니다. 쿠폰 전환 논의 끝에 무료 기조가 유지됐으며, 해외 유료 AI 대비 90% 이상 성능 주장은 출시 후 실측 검증이 필요합니다.",
+      "tags": [
+        "모두의 AI",
+        "국내 AI",
+        "무료 AI"
+      ],
+      "score": 79
+    },
+    {
+      "id": "instagram:Dg4uNKEku1Y",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/Dg4uNKEku1Y/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958181798_17918634303473538_4600918028396509535_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTE5MDg3NjgwMTc4NTAwMg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuTSJ9&_nc_ohc=dWc2hTIoB44Q7kNvwGUxCVw&_nc_oc=Adohlq5Vtrw6VdNVjOcwtJoJ_BbEEKwRnLPhWfCdmLKK70iKUAFtDbf5hIwqRxZufaA&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=NaB5c4XZFbQzFhGFAExzFg&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUKJQQAAAA&oh=00_AQVwRHqlbubhE-4PWFQbTJbW5vMWHhwgnWD3QlwQSj8cwA&oe=6B250F4E",
+      "publishedAt": "2026-12-13T11:00:34.000Z",
+      "metrics": {
+        "likes": 264,
+        "reposts": 0,
+        "replies": 441,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "딥마인드·메릴랜드대 연구 기반: 글 구조에서 AI 티 빼는 법",
+      "summary_ko": "메릴랜드대와 구글 딥마인드 비교 연구에 따르면 AI 작성 글의 흔적은 개별 단어보다 문단 구성 패턴에서 더 크게 드러납니다. 연구 결과를 반영해 자기소개서·이메일·SNS 초안을 자연스럽게 다듬어 주는 편집 프롬프트 활용법을 소개했습니다.",
+      "tags": [
+        "글쓰기 프롬프트",
+        "딥마인드",
+        "AI 글쓰기"
+      ],
+      "score": 78
+    },
+    {
+      "id": "x:2132143762315088253",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2132143762315088253",
+      "thumbnail": "",
+      "publishedAt": "2026-12-13T16:01:00.908000+00:00",
+      "metrics": {
+        "likes": 216,
+        "reposts": 6,
+        "replies": 21,
+        "views": 15888
+      },
+      "relevance": 92,
+      "title_ko": "48시간 프로 플랜으로 검증한 GPT-6.3 Astra 실사용 후기",
+      "summary_ko": "월 200달러 ChatGPT 프로 구독을 48시간 집중 사용해 GPT-6.3 Astra를 테스트한 솔직한 체감 리뷰를 공유했습니다. 기존 오픈AI 모델과 뚜렷하게 다른 학습 진전을 체감했으며, 특히 코딩과 백엔드 감사 영역에서 주요 이슈를 잡아내는 강점을 강조했습니다.",
+      "tags": [
+        "GPT-6.3 Astra",
+        "모델 리뷰",
+        "백엔드 감사",
+        "코딩"
+      ],
+      "score": 75
+    },
+    {
+      "id": "x:2132199382548394262",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2132199382548394262",
+      "thumbnail": "https://pbs.twimg.com/media/HZcYCc7bQAEMCCo?format=jpg&name=large",
+      "publishedAt": "2026-12-13T19:42:01.805000+00:00",
+      "metrics": {
+        "likes": 48,
+        "reposts": 14,
+        "replies": 21,
+        "views": 5519
+      },
+      "relevance": 94,
+      "title_ko": "MIT CSAIL, 에이전트 하네스·모델 공동 설계 논문 요약",
+      "summary_ko": "에이전트 하네스가 모델에 텍스트 토큰으로만 정보를 전달할 수 있는 컨텍스트 제약을 다룬 MIT CSAIL의 하네스·모델 공동 설계 논문을 소개했습니다. 긴 실행 궤적을 요약하고 서브에이전트가 최종 결과만 반환해야 하는 정보 절단 문제를 짚었습니다.",
+      "tags": [
+        "MIT CSAIL",
+        "에이전트 하네스",
+        "컨텍스트 관리",
+        "논문"
+      ],
+      "score": 73
+    },
+    {
+      "id": "threads:Dg59LCMDRJg",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dg59LCMDRJg",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/958163098_1028843863607437_2493984542944630767_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTUzODM3ODg5NzU2MDE2MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSCJ9&_nc_ohc=hLLdqbil8eEQ7kNvwEKrvGv&_nc_oc=AdrttCabS-Nc81YI2L2aa8rGlXhcPNO5ZB8e3MpRSZFqH-eD_-S7Rh5DLRVBXWCNSPg&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=PhWx9HF5m2mx-wtC8DakxQ&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQWO0VVzc3DrXeIaQZLXHrtwD0wbNWDy7WXu1wc2Fd6COA&oe=6B24F629",
+      "publishedAt": "2026-12-13T22:30:33.000Z",
+      "metrics": {
+        "likes": 63,
+        "reposts": 17,
+        "replies": 8,
+        "views": 0
+      },
+      "relevance": 94,
+      "title_ko": "AI 에이전트가 GUI 없이 Blender를 제어하는 도구 'Baku'",
+      "summary_ko": "Python 대신 Psychoscript 전용 언어로 GUI 없이 Blender를 조작할 수 있게 설계된 에이전트 도구 Baku가 공개됐습니다. 실행 상태를 유지한 채 작업 스냅샷을 저장하고 원하는 시점으로 정밀하게 롤백할 수 있어 3D 반복 수정에 유리합니다.",
+      "tags": [
+        "Baku",
+        "Blender",
+        "AI 에이전트",
+        "3D 자동화"
+      ],
+      "score": 73
+    },
+    {
+      "id": "x:2132113430366785662",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2132113430366785662",
+      "thumbnail": "",
+      "publishedAt": "2026-12-13T14:00:29.208000+00:00",
+      "metrics": {
+        "likes": 133,
+        "reposts": 5,
+        "replies": 14,
+        "views": 9320
+      },
+      "relevance": 91,
+      "title_ko": "에이전트 하네스·ADE를 직접 만들어 보며 익히는 실전 학습법",
+      "summary_ko": "자극적인 프롬프트 요령보다 에이전트 하네스 안에서 프로젝트를 처음부터 직접 만들어 보는 시간이 핵심이라고 강조했습니다. pi·omp 같은 하네스와 T3 Code 포크 기반 ADE를 직접 구성하고 규칙을 바꾸며 에이전트 동작을 관찰할 것을 권했습니다.",
+      "tags": [
+        "에이전트 하네스",
+        "ADE",
+        "개발자 팁",
+        "T3 Code"
+      ],
+      "score": 73
+    },
+    {
+      "id": "instagram:Dg4ZA9_keXv",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/Dg4ZA9_keXv/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/954250807_17918621457473538_4561057777445072224_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTA5NzU0NDcwNzg2MTg3NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy5CUyJ9&_nc_ohc=WgtGawKtVMsQ7kNvwGLccel&_nc_oc=AdoWbb69AUNI5hV7D78f_bKltGkERwoizGymTFJWdaa8zp35WVYZ12dkLw945dOOF_0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=NaB5c4XZFbQzFhGFAExzFg&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQU9MGNA0aTHlVw86iHuIYjeI9IZf16QPbR1ue4g-Gaq-g&oe=6B2502BA",
+      "publishedAt": "2026-12-13T07:55:24.000Z",
+      "metrics": {
+        "likes": 310,
+        "reposts": 0,
+        "replies": 62,
+        "views": 0
+      },
+      "relevance": 83,
+      "title_ko": "휴머노이드 원격 백플립·메타 AI '뮤즈' 한국 정식 출시 브리핑",
+      "summary_ko": "스트리머 스피드가 휴머노이드 로봇을 원격 조종해 백플립과 복싱 대결을 시연한 소식과 메타 AI 비서 '뮤즈'의 한국 정식 진출을 정리했습니다. 유출 개인정보 가치를 희석하려 AI로 가짜 데이터 6억 건을 생성한 일본의 실험 사례도 함께 다뤘습니다.",
+      "tags": [
+        "휴머노이드",
+        "메타 뮤즈",
+        "주간 AI"
+      ],
+      "score": 71
+    },
+    {
+      "id": "x:2132144846840451140",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2132144846840451140",
+      "thumbnail": "",
+      "publishedAt": "2026-12-13T16:05:19.479000+00:00",
+      "metrics": {
+        "likes": 199,
+        "reposts": 20,
+        "replies": 39,
+        "views": 23465
+      },
+      "relevance": 85,
+      "title_ko": "GPT-6.3 Astra, 역사 고증 기반 피라미드 건축 블렌더 재현",
+      "summary_ko": "GPT-6.3 Astra 공개 직후 커뮤니티에서 쏟아진 인상적인 실험 결과 중 하나로, 역사적 사실을 토대로 기자 대피라미드 축조 과정을 Blender 3D로 재현한 사례를 소개했습니다.",
+      "tags": [
+        "GPT-6.3 Astra",
+        "Blender",
+        "3D 시각화"
+      ],
+      "score": 71
+    },
+    {
+      "id": "threads:Dg6HduAk98c",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dg6HduAk98c",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958216874_18000678114112832_3970850955161613846_n.jpg?stp=cp6_dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTU4MzY0MzM2NTQwMDM0OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTc0NC5zZHIucmVndWxhcl9waG90by5DMy5fZiJ9&_nc_ohc=7bUJWS4aoz0Q7kNvwFrqeSj&_nc_oc=AdriURamQXr-fJ1m5mZQuyDM3CZJhxZ6qp4wCtV37kSxksyAckFyg4Fxf1F2u7OjRmw&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=PhWx9HF5m2mx-wtC8DakxQ&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQWq1Hy9050yLTtn5hw4zbpBrawzHmXgPIu1C5dbTrMFKQ&oe=6B2507C4",
+      "publishedAt": "2026-12-14T00:00:29.000Z",
+      "metrics": {
+        "likes": 13,
+        "reposts": 2,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 93,
+      "title_ko": "하드웨어 맞춤 로컬 무검열 AI 자동 설치 'all-uncensored-ai'",
+      "summary_ko": "GPU·RAM·저장 공간을 자동 분석해 기기에 맞는 무검열 오픈 모델을 추천하고 설치·최적화까지 한 번에 처리하는 오픈소스 프로젝트입니다. 8K~64K 컨텍스트 길이를 자동 조율하며 PC(Win/Mac/Linux)와 모바일 추천을 오프라인 무료로 지원합니다.",
+      "tags": [
+        "로컬 AI",
+        "오픈소스",
+        "Ollama",
+        "자동 설치"
+      ],
+      "score": 67
+    },
+    {
+      "id": "x:2132203086487970088",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2132203086487970088",
+      "thumbnail": "",
+      "publishedAt": "2026-12-13T19:56:44.893000+00:00",
+      "metrics": {
+        "likes": 43,
+        "reposts": 4,
+        "replies": 17,
+        "views": 4770
+      },
+      "relevance": 86,
+      "title_ko": "AI로 더 많이 찍어내기보다 완성도·취향 루프에 투자하라",
+      "summary_ko": "AI 역량이 커질수록 결과물을 대량 양산(slop)하려는 유혹에 빠지기 쉽지만, 오히려 제품 완성도와 디자인 감각(craft)을 갈고닦는 데 시간을 써야 한다고 조언했습니다. 에이전트에게 좋은 취향을 학습시키고 그 피드백으로 스스로를 함께 개선하는 선순환을 강조했습니다.",
+      "tags": [
+        "제품 완성도",
+        "AI 워크플로",
+        "엔지니어링 인사이트"
+      ],
+      "score": 67
+    },
+    {
+      "id": "instagram:Dg6AlZXI8vI",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/Dg6AlZXI8vI/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/958141522_18123759299056710_7960755683942813684_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTMzMDg0MTc1MDc1MzQxNA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fMCJ9&_nc_ohc=G94GedKQncYQ7kNvwEsZl1j&_nc_oc=AdpI9kAMPuhcDhdt_IrAzJ5q27pICm6m_oUYxSzP7KuDoClNov-sDlS8CG04auRCNh4&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=hJocQ7l6m696V_QFZ-VmWQ&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQXN-8DDRWoFyX4IyBeuLpVoFyFfgnTVnk1BO2YJ4YKteg&oe=6B24FB67",
+      "publishedAt": "2026-12-13T23:00:05.000Z",
+      "metrics": {
+        "likes": 7,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 93,
+      "title_ko": "퍼플렉시티 컴퓨터 GPT-6.3 Astra 탑재 등 데일리 AI 5선",
+      "summary_ko": "퍼플렉시티 컴퓨터가 GPT-6.3 Astra를 적용해 자체 WANDR 평가 84.6%(비용 절반 이하)를 기록하고 Fable 5.2 협업으로 WebGL 셰이더 영상을 코드만으로 생성한 소식을 전했습니다. 오픈AI 수학 원고 12편, 그록 봇 식당 예약, 제미나이 노트북 4 전환, CurrentDojo 로봇 시험 1위 결과도 함께 요약했습니다.",
+      "tags": [
+        "퍼플렉시티",
+        "GPT-6.3 Astra",
+        "제미나이 4",
+        "AI 뉴스"
+      ],
+      "score": 63
+    },
+    {
+      "id": "instagram:Dg4uVCcI5Io",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/Dg4uVCcI5Io/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/952213474_18123031100056710_6240740166751473315_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=NDA0ODI3MzI4NzAzMDIwMzYwOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fMCJ9&_nc_ohc=U-QtORdnz7oQ7kNvwGBjl0s&_nc_oc=AdqUBejnjFwmRpE9-KXnE-adw-2d-pTRqqcgOBmrMh10g5cwWzewFFYRGvJP1RGD2Fs&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=hJocQ7l6m696V_QFZ-VmWQ&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQWHNUtL2NKe2krW0ubBYYHBw_Pa8MniYlzWARpNRffyag&oe=6B25167C",
+      "publishedAt": "2026-12-13T11:01:04.000Z",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "회의 녹음 무료 STT 5선·코히어 트랜스크라이브 2(CER 2.28%)",
+      "summary_ko": "갤럭시 녹음 앱, 아이폰 메모, 다글로(월 4시간+파일 4시간), 노트북LM 무료 계정에 더해 12월 7일 Apache 2.0으로 공개된 코히어 트랜스크라이브 2(한국어 CER 2.28%)까지 무료 회의록 대안 5종을 정리했습니다. ChatGPT 무료 계정은 녹음 업로드·녹음 모드가 불가하다는 주의점도 짚었습니다.",
+      "tags": [
+        "STT",
+        "회의록",
+        "코히어",
+        "무료 AI"
+      ],
+      "score": 63
+    },
+    {
+      "id": "threads:Dg5KNJ6kg2t",
+      "platform": "threads",
+      "author": "@prompt_what",
+      "url": "https://www.threads.com/@prompt_what/post/Dg5KNJ6kg2t",
+      "thumbnail": "",
+      "publishedAt": "2026-12-13T15:05:12.000Z",
+      "metrics": {
+        "likes": 19,
+        "reposts": 1,
+        "replies": 7,
+        "views": 0
+      },
+      "relevance": 82,
+      "title_ko": "메타 뮤즈(Muse) 5초 원테이크 한강 야경 영상 프롬프트",
+      "summary_ko": "메타의 AI 도구 뮤즈에서 이미지가 아닌 16:9 가로 5초 무컷 핸드헬드 브이로그 영상을 생성할 때 활용하는 상세 영문 시네마틱 프롬프트 구조를 공유했습니다. 인물 외형·의상·카메라 거리와 서울 한강 야경 구도를 정밀하게 지정한 예시입니다.",
+      "tags": [
+        "메타 뮤즈",
+        "영상 프롬프트",
+        "AI 비디오"
+      ],
+      "score": 62
+    },
+    {
+      "id": "x:2132223567051759837",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2132223567051759837",
+      "thumbnail": "",
+      "publishedAt": "2026-12-13T21:18:07.840000+00:00",
+      "metrics": {
+        "likes": 26,
+        "reposts": 5,
+        "replies": 6,
+        "views": 4601
+      },
+      "relevance": 80,
+      "title_ko": "GPT-6.3 Astra로 오디오 포함 단편 표현 영상 생성 프롬프트",
+      "summary_ko": "GPT-6.3 Astra에 별도 설명 없이 모델의 내면 생각과 감정을 오디오가 포함된 단편 영상으로 자유롭게 표현하도록 요청한 생성 프롬프트와 실험 소감을 공유했습니다.",
+      "tags": [
+        "GPT-6.3 Astra",
+        "영상 생성",
+        "프롬프트 실험"
+      ],
+      "score": 62
+    },
+    {
+      "id": "x:2132113571786199203",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2132113571786199203",
+      "thumbnail": "",
+      "publishedAt": "2026-12-13T14:01:02.925000+00:00",
+      "metrics": {
+        "likes": 8,
+        "reposts": 1,
+        "replies": 3,
+        "views": 819
+      },
+      "relevance": 84,
+      "title_ko": "ChatGPT 메모리로 무의식적 반복 습관 찾아내는 프롬프트",
+      "summary_ko": "하룻밤 사이 2만 6천 명이 저장한 인기 프롬프트를 원문 기사 전체 붙여넣기 없이 간소화해 소개했습니다. ChatGPT가 기억하고 있는 사용자 맥락을 활용해 스스로 알아채지 못한 반복 습관을 진단받는 활용법입니다.",
+      "tags": [
+        "ChatGPT",
+        "메모리 활용",
+        "프롬프트 팁"
+      ],
+      "score": 60
+    },
+    {
+      "id": "x:2132219051686687152",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2132219051686687152",
+      "thumbnail": "",
+      "publishedAt": "2026-12-13T21:00:11.293000+00:00",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 2,
+        "views": 375
+      },
+      "relevance": 88,
+      "title_ko": "GPT-6.3에 8문답 인터뷰시켜 자동화할 반복 업무 발굴하기",
+      "summary_ko": "지루한 업무를 자동화하기 전에 어떤 일이 반복되는지부터 정리되지 않은 문제를 해결하는 역질문 프롬프트를 제안했습니다. GPT-6.3을 운영 컨설턴트 역할로 지정해 지난 한 주 업무를 한 번에 한 질문씩 최대 8문항 인터뷰하게 하는 방식입니다.",
+      "tags": [
+        "GPT-6.3",
+        "업무 자동화",
+        "프롬프트 팁"
+      ],
+      "score": 60
+    },
+    {
+      "id": "x:2132158875260641422",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2132158875260641422",
+      "thumbnail": "",
+      "publishedAt": "2026-12-13T17:01:04.115000+00:00",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 3,
+        "views": 556
+      },
+      "relevance": 87,
+      "title_ko": "$20 플랜에서도 답변 자가 검증으로 수정 횟수 줄이는 팁",
+      "summary_ko": "프로 구독 코드가 없어도 20달러 기본 요금제에서 결과물을 세 번씩 고치지 않도록 품질을 높이는 실무 요령을 소개했습니다. 모델이 최종 답변을 보여주기 전에 스스로 결과물을 먼저 점검하도록 지시하는 전치 프롬프트 기법입니다.",
+      "tags": [
+        "프롬프트 팁",
+        "자가 검증",
+        "생산성"
+      ],
+      "score": 60
+    },
+    {
+      "id": "instagram:Dg6G_3ykq_B",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/Dg6G_3ykq_B/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958182543_17918700369473538_8731010080874115326_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTU4MTM0MjI1NjMwOTI3OQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy5CUyJ9&_nc_ohc=3Op8zPGKRhcQ7kNvwEU5bQ1&_nc_oc=AdqXqSqtUsz2g41O1Ek7kg-KPOzc4AP7E451VN3u1q9DXqaQk0_VN2WPYIDWhH7DNic&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=NaB5c4XZFbQzFhGFAExzFg&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQUXBWaiE460VL8OqN8o_hRrhC6HQUvaDN8L18O1Hb-hlA&oe=6B2508AC",
+      "publishedAt": "2026-12-13T23:56:27.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 94,
+      "title_ko": "명령어 한 줄로 클로드 코드에 리서치·운영 앱 팀원 붙이기",
+      "summary_ko": "터미널 명령어 한 줄과 로그인만으로 Perplexity·Firecrawl·Chrome(리서치)과 Notion·Gmail·Slack(운영)을 클로드 코드에 직접 연결해 복사·붙여넣기 업무를 없애는 방법을 안내했습니다. 회의록 할 일 추출, 미답장 메일 초안 작성, 채널 대화 요약 등 실무 자동화 구성을 제시했습니다.",
+      "tags": [
+        "클로드 코드",
+        "MCP",
+        "업무 자동화",
+        "생산성"
+      ],
+      "score": 56
+    },
+    {
+      "id": "instagram:Dg6HuhwQq6V",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/reel/Dg6HuhwQq6V/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958103966_18138325862483014_9005676115343417072_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTU4NDc5ODQzNzg0NjY3NzE4MTM4MzI1ODU2NDgzMDE0.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQUgifQ%3D%3D&_nc_ohc=ruUxlx5NjMsQ7kNvwEk-hR7&_nc_oc=AdqX0JLLwYHK8H2D_WFNJ_tTo7HFoFlk2tdp5tVy-0v3flFkmaFt52-ltnAA0xxHtO0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=gtfYfcPnJAupCAEDJeSykw&_nc_ss=7a7a8&_nc_ct=FQQlBhUKLDwVCBUEJQQAAAA&oh=00_AQXJj5p3YH1edg4Ha2tRHgBrExEtwbdZkc48z6SuNQ9haw&oe=6B250427",
+      "publishedAt": "2026-12-13T12:00:00.000Z",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "메타 AI 비서 '뮤즈'에 인스타 연결해 42초 만에 저성과 글 진단",
+      "summary_ko": "메타 AI 비서 뮤즈에 인스타그램 계정을 연동해 최근 게시물 12건을 분석시킨 결과 42초 만에 저반응 글 3건의 원인과 새 첫 문장을 제안받은 실전 사례를 공유했습니다. 댓글 답글 초안과 게시물 예약까지 승인 기반으로 위임하는 크리에이터 활용법입니다.",
+      "tags": [
+        "메타 뮤즈",
+        "크리에이터",
+        "SNS 자동화",
+        "AI 활용법"
+      ],
+      "score": 56
+    }
+  ]
+}
