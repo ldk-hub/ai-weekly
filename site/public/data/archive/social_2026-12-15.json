@@ -1,0 +1,487 @@
+{
+  "date": "2026-12-15",
+  "generatedAt": "2026-12-14T23:55:32.490Z",
+  "count": 20,
+  "items": [
+    {
+      "id": "x:2132513194094846332",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2132513194094846332",
+      "thumbnail": "https://pbs.twimg.com/media/HZg1NEmbYAY6gyL?format=jpg&name=large",
+      "publishedAt": "2026-12-14T16:29:00.308000+00:00",
+      "metrics": {
+        "likes": 3680,
+        "reposts": 258,
+        "replies": 204,
+        "views": 219269
+      },
+      "relevance": 96,
+      "title_ko": "클로드 코드, 백그라운드 자동 컴팩트 지원",
+      "summary_ko": "로컬 클로드 코드 세션에서 컨텍스트 한도에 도달하기 전에 백그라운드에서 미리 요약을 준비하는 자동 컴팩트(Auto-compact) 기능이 도입됐습니다. 대기 시간을 크게 줄여주며 요금제 사용량이 소폭 늘 수 있어 /config에서 끌 수 있습니다.",
+      "tags": [
+        "클로드 코드",
+        "자동 컴팩트",
+        "컨텍스트 관리",
+        "생산성"
+      ],
+      "score": 87
+    },
+    {
+      "id": "instagram:Dg62LThkS71",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/p/Dg62LThkS71/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/964457237_18138355190483014_7894283587358528420_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTc4ODY2NDUwMTU2Mzc3Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb191c2VyX3NlbGVjdGVkX3RodW1ibmFpbC5DMy5fTSJ9&_nc_ohc=5MGyc7avN8UQ7kNvwHlIWtN&_nc_oc=Adq04ugITMqt-vCfnWYS7ukY_ExeoujeynwDf4hndMNVDEZYZk7w5IFiO-Hfjm9hRzQ&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=SXh2kwBfDsoU4M8AARLs9A&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUOJQQAAAA&oh=00_AQW6FiXkPlYYko7HNFWm-s4PpQzT_vcar8ReHgvYcCnucQ&oe=6B264F9B",
+      "publishedAt": "2026-12-14T06:48:42.000Z",
+      "metrics": {
+        "likes": 290,
+        "reposts": 0,
+        "replies": 608,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "클로드 코드 + 무료 툴 5종 SNS AI 팀 분업",
+      "summary_ko": "깃허브 오픈소스 5종을 클로드 코드에 연동해 소재 발굴(last30days), 기획, 편집, 예약, 아침 보고를 5명의 AI 직원처럼 분업하는 SNS 운영법을 정리했습니다. 레딧·유튜브 30일 인기글 수집부터 기획안 작성까지 파이프라인으로 연결하는 구조입니다.",
+      "tags": [
+        "클로드 코드",
+        "SNS 자동화",
+        "멀티 에이전트",
+        "오픈소스"
+      ],
+      "score": 80
+    },
+    {
+      "id": "instagram:Dg7B6DhEQbo",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/p/Dg7B6DhEQbo/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/964457236_18138369854483014_9192780581041168742_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTgzOTk5NDMzNTE0MTMwOQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb191c2VyX3NlbGVjdGVkX3RodW1ibmFpbC5DMy5fTSJ9&_nc_ohc=b28SLdFgEZsQ7kNvwFNn-ET&_nc_oc=AdqezrC47apcsTRnv2EepLkbUr2F_stv4qzLKVlwZMj-xP2OrktkOAXdR8gXVuerVr8&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=SXh2kwBfDsoU4M8AARLs9A&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUOJQQAAAA&oh=00_AQUTI_ZOij7hZVEw7N_JI1YjMHemhfVqKdBs8Tc-zam4gg&oe=6B2639B7",
+      "publishedAt": "2026-12-14T08:31:12.000Z",
+      "metrics": {
+        "likes": 269,
+        "reposts": 0,
+        "replies": 195,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "클로드 코드 픽셀 게임 생성 스킬 픽셀코어",
+      "summary_ko": "클로드 코드에 설치하면 외부 그림 없이 캐릭터·배경·조명·그림자까지 코드로 연산해 픽셀 게임을 만드는 무료 스킬 픽셀코어를 소개했습니다. 열흘 만에 GitHub 스타 2,800개를 넘겼으며, 첫 요청 시 작업 시간 제한을 함께 지정하는 운영 팁을 전했습니다.",
+      "tags": [
+        "픽셀코어",
+        "클로드 코드",
+        "에이전트 스킬",
+        "게임 개발"
+      ],
+      "score": 78
+    },
+    {
+      "id": "x:2132616929240309832",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2132616929240309832",
+      "thumbnail": "",
+      "publishedAt": "2026-12-14T23:21:12.694000+00:00",
+      "metrics": {
+        "likes": 491,
+        "reposts": 21,
+        "replies": 33,
+        "views": 37882
+      },
+      "relevance": 92,
+      "title_ko": "Claude Docs 6일 만에 460만 문서 생성 회고",
+      "summary_ko": "출시 3주 전 단일 노드 POC였던 Claude Docs가 출시 6일 만에 460만 건 이상의 문서를 처리한 구축 후기를 공유했습니다. 출시 전 2주 동안 클로드가 직접 스테이징 환경에 부하를 가하며 장애 지점을 찾아 수정한 과정을 공개했습니다.",
+      "tags": [
+        "Claude Docs",
+        "자가 디버깅",
+        "시스템 확장",
+        "실전 사례"
+      ],
+      "score": 78
+    },
+    {
+      "id": "x:2132502176811438256",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2132502176811438256",
+      "thumbnail": "https://pbs.twimg.com/media/HZf9impbMAEj0Xi?format=png&name=large",
+      "publishedAt": "2026-12-14T15:45:13.583000+00:00",
+      "metrics": {
+        "likes": 77,
+        "reposts": 15,
+        "replies": 11,
+        "views": 8108
+      },
+      "relevance": 94,
+      "title_ko": "DeepSeek V4.1, 자체 학습 인프라 RSI 점수 급등",
+      "summary_ko": "DeepSeek V4.1-Flash-1214가 커널 개발·에이전트 하네스 등 차세대 모델 학습 인프라 구축 역량을 강화하며 내부 RSI-Infra 점수를 41.5%에서 48.1%로 끌어올렸습니다. 오픈웨이트 모델의 재귀적 자기 개선 흐름이 현실화되고 있다는 분석입니다.",
+      "tags": [
+        "DeepSeek",
+        "재귀적 자기개선",
+        "오픈웨이트",
+        "AI 인프라"
+      ],
+      "score": 74
+    },
+    {
+      "id": "x:2132488399005302979",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2132488399005302979",
+      "thumbnail": "https://pbs.twimg.com/media/HZge5SSbAAARhFS?format=jpg&name=large",
+      "publishedAt": "2026-12-14T14:50:28.698000+00:00",
+      "metrics": {
+        "likes": 139,
+        "reposts": 7,
+        "replies": 15,
+        "views": 11153
+      },
+      "relevance": 90,
+      "title_ko": "GPT-6.3 Astra·Codex로 숏폼 UGC 영상 편집 팁",
+      "summary_ko": "GPT-6.3 Astra로 틱톡·인스타 감성의 UGC 광고 영상을 편집할 때 과한 상업 효과 대신 깔끔한 자막·타이트한 컷·최소 이모지를 유지하는 요령을 공유했습니다. 성과 좋은 경쟁사 영상 묶음을 Codex에 참고 자료로 넘기는 단계를 강조했습니다.",
+      "tags": [
+        "GPT-6.3 Astra",
+        "Codex",
+        "UGC 영상",
+        "편집 워크플로"
+      ],
+      "score": 72
+    },
+    {
+      "id": "instagram:Dg7TEA9I9ex",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/Dg7TEA9I9ex/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/957892646_18123782009056710_5742490216067240497_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTQwNDY2MDgzMDA3MTI4NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fMCJ9&_nc_ohc=n5qDywiJRrIQ7kNvwEnCVBY&_nc_oc=AdqHDuFZ21S2l0NMN80rIhRIX3FqpDVdamlkcjCyF7H-E5yRaOEXb6k1wjxNzWldcnk&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=A9GcJF1n4vNwPeKj8xJPGw&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQWR9Kqw_S6k9CJJAj4hA01gnElW0T65Tzf89Mox-cuCtg&oe=6B266A67",
+      "publishedAt": "2026-12-14T11:01:06.000Z",
+      "metrics": {
+        "likes": 79,
+        "reposts": 0,
+        "replies": 5,
+        "views": 0
+      },
+      "relevance": 93,
+      "title_ko": "주간 GitHub TOP10: 오르카 1위·로컬 AI 강세",
+      "summary_ko": "12월 13일 주간 GitHub 트렌딩에서 다중 코딩 봇 오케스트레이션 도구 오르카(+19,578스타)가 2주 연속 1위를 차지했습니다. 스트라타·매그니튜드·바솔트·언슬로스 등 로컬 대형 AI 실행·훈련 도구 4종이 TOP10에 대거 진입한 흐름을 정리했습니다.",
+      "tags": [
+        "GitHub 트렌딩",
+        "오르카",
+        "로컬 LLM",
+        "오픈소스"
+      ],
+      "score": 71
+    },
+    {
+      "id": "x:2132532501059092905",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2132532501059092905",
+      "thumbnail": "https://pbs.twimg.com/media/HZhG_ngbsAAVJUk?format=jpg&name=large",
+      "publishedAt": "2026-12-14T17:45:43.447000+00:00",
+      "metrics": {
+        "likes": 112,
+        "reposts": 27,
+        "replies": 13,
+        "views": 7302
+      },
+      "relevance": 87,
+      "title_ko": "Sunra API, 영상·이미지 모델 최대 30% 인하",
+      "summary_ko": "단일 API 키로 Seedance 2.5(초당 0.082달러), HappyWan(초당 0.035달러), Nano Banana 3(장당 0.024달러), GPT Image 2.6(장당 0.015달러)을 원가 대비 최대 30% 저렴하게 호출할 수 있게 됐습니다. 광고 분석부터 영상 생성까지 자동화 에이전트 단가가 크게 낮아졌습니다.",
+      "tags": [
+        "영상 API",
+        "이미지 생성",
+        "비용 최적화",
+        "AI 에이전트"
+      ],
+      "score": 71
+    },
+    {
+      "id": "x:2132517559983276157",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2132517559983276157",
+      "thumbnail": "",
+      "publishedAt": "2026-12-14T16:46:21.217000+00:00",
+      "metrics": {
+        "likes": 57,
+        "reposts": 10,
+        "replies": 28,
+        "views": 12042
+      },
+      "relevance": 86,
+      "title_ko": "Kling 4.5 Preview 단일 생성 단편 애니메이션",
+      "summary_ko": "새로 공개된 Kling 4.5 Preview가 단 한 번의 생성만으로 캐릭터와 분위기가 일관된 단편 애니메이션을 완성한 시연 사례와 프롬프트를 공유했습니다. 비 오는 밤 라멘 노점 고양이와 강아지처럼 서사 중심 장면을 원샷으로 뽑아내는 품질이 주목받았습니다.",
+      "tags": [
+        "Kling 4.5",
+        "영상 생성",
+        "프롬프트",
+        "애니메이션"
+      ],
+      "score": 69
+    },
+    {
+      "id": "x:2132603634021970012",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2132603634021970012",
+      "thumbnail": "",
+      "publishedAt": "2026-12-14T22:28:22.867000+00:00",
+      "metrics": {
+        "likes": 68,
+        "reposts": 3,
+        "replies": 8,
+        "views": 7408
+      },
+      "relevance": 88,
+      "title_ko": "Grok Bot, 호스팅·DB·로그인 내장 앱 배포 지원",
+      "summary_ko": "Grok Bot이 코드 생성뿐 아니라 호스팅, 데이터베이스, 사용자 로그인 인증까지 내장된 완결형 웹앱을 직접 빌드하고 배포하는 기능을 열었습니다. 별도 백엔드 인프라 연결 없이 아이디어를 바로 서비스화할 수 있어 앱 빌더 시장에 큰 파장이 예상됩니다.",
+      "tags": [
+        "Grok Bot",
+        "앱 빌더",
+        "풀스택 배포",
+        "바이브 코딩"
+      ],
+      "score": 68
+    },
+    {
+      "id": "threads:Dg7kH9Qo7YI",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dg7kH9Qo7YI",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958165722_18001250436112832_7365576784141923914_n.jpg?stp=cp6_dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTk5MTE2NjIzODA0NTcwNA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTkzOC5zZHIucmVndWxhcl9waG90by5DMy5fZiJ9&_nc_ohc=mTgMrVgj5zwQ7kNvwG1fH9m&_nc_oc=Ado3mrXG6dkRYIYQCm5x_M5FOJaUq68HF8tooZlWz5dZtXbhn9yrhAPGepXF5TV6b5Q&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=VDyhVCj9vr3foOFHpZhfBw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQUYp90PSpMXzBE9vN4VzJe4eCp_9558gclxJvbBo8G5qA&oe=6B265533",
+      "publishedAt": "2026-12-14T13:30:09.000Z",
+      "metrics": {
+        "likes": 45,
+        "reposts": 6,
+        "replies": 7,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "GPT-6.3 Astra·Codex 지속 모드 3시간 빌드 실험",
+      "summary_ko": "프롬프트 한 줄로 높은 완성도를 보여주는 GPT-6.3 Astra와 Codex 지속 모드를 활용해, 단일 지시 후 3시간 동안 자율 개발 결과를 검증하는 수원 커뮤니티 실험을 안내했습니다. 작업 대기 시간 동안 조별 시행착오를 공유하고 결과물을 시연하는 방식입니다.",
+      "tags": [
+        "GPT-6.3 Astra",
+        "Codex 지속 모드",
+        "커뮤니티",
+        "자율 코딩"
+      ],
+      "score": 67
+    },
+    {
+      "id": "x:2132528882326659455",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2132528882326659455",
+      "thumbnail": "",
+      "publishedAt": "2026-12-14T17:31:20.674000+00:00",
+      "metrics": {
+        "likes": 21,
+        "reposts": 3,
+        "replies": 5,
+        "views": 6287
+      },
+      "relevance": 91,
+      "title_ko": "Fish Realtime-1 Mini 35B 오픈 음성 모델 공개",
+      "summary_ko": "음성을 텍스트로 거치지 않고 실시간 오디오를 직접 입출력하는 35B 오픈웨이트 풀듀플렉스 모델 Fish Realtime-1 Mini가 공개됐습니다. 말하면서 동시에 듣고 감정과 어조를 파악해 자연스러운 실시간 음성 에이전트 구현에 적합합니다.",
+      "tags": [
+        "음성 AI",
+        "오픈웨이트",
+        "풀듀플렉스",
+        "실시간 에이전트"
+      ],
+      "score": 67
+    },
+    {
+      "id": "x:2132523919366078919",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2132523919366078919",
+      "thumbnail": "https://pbs.twimg.com/media/HZg0vlXXEAAMYJI?format=png&name=large",
+      "publishedAt": "2026-12-14T17:11:37.412000+00:00",
+      "metrics": {
+        "likes": 16,
+        "reposts": 1,
+        "replies": 7,
+        "views": 4246
+      },
+      "relevance": 89,
+      "title_ko": "Drex Max v2, 에이전트 의사결정 일관성 TOP 3",
+      "summary_ko": "Artificial Analysis 의사결정 인덱스에서 Drex Max v2가 19개 모델 중 3위에 오르며 일관성 지표(AA-Symmetry) 91점을 기록했습니다. 도구 호출 판단 정확도 95%, 업무 의사결정 84%를 달성해 다단계 에이전트 루프 안정성의 핵심을 보여줬습니다.",
+      "tags": [
+        "에이전트 일관성",
+        "벤치마크",
+        "도구 호출",
+        "모델 평가"
+      ],
+      "score": 66
+    },
+    {
+      "id": "instagram:Dg6cPLtgd91",
+      "platform": "instagram",
+      "author": "@vibe.trender",
+      "url": "https://www.instagram.com/p/Dg6cPLtgd91/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/958456660_18108276260414285_8868944533587757717_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTY3NDUwMjM2NTUxMjk1NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy5CUyJ9&_nc_ohc=eKB5CXqF0tMQ7kNvwEr7UEf&_nc_oc=Ado6xZ6OcvD7p3XFekjq4t4dg7yGihCAqvNamNxNpgi-SegfNLrShxPhMWKkRlv-iGE&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=pgFTLVU-iJ3OwdquJdTTCg&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQWF3GevZnMNVv6NCvL08tLor6Ew4rqyelNMl1TH_xnjTw&oe=6B2649AA",
+      "publishedAt": "2026-12-14T03:02:37.000Z",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 6,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "클로드 코드·업리카 MCP로 인스타 릴 분석·제작",
+      "summary_ko": "인스타 프로페셔널 계정에 업리카 MCP와 하이퍼프레임 스킬을 연동해 기존 릴스 15개의 성과를 분석(1위는 평균 13.3배)하고 다음 릴 기획·제작·예약까지 말로 처리하는 4단계 설치 가이드를 공개했습니다.",
+      "tags": [
+        "클로드 코드",
+        "MCP",
+        "하이퍼프레임",
+        "콘텐츠 자동화"
+      ],
+      "score": 64
+    },
+    {
+      "id": "instagram:Dg7h7jQkwtl",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/p/Dg7h7jQkwtl/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/956297676_17995374930063763_2809687571994482253_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTk4MTM5MzI2NDkxMDg2Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fMCJ9&_nc_ohc=iQ4WCHKqkqAQ7kNvwErjhMF&_nc_oc=AdpFa7F6PXX9mUu0x6LIdyjE60GOEDmVB5kuNQ0-ExfOlBueWpoNH0Yuk_7Mw8eY_jA&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=bn-DkpXpTu4f_qOayJgqCg&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQVR50fMH9qrDOMazLSFjMYLMF4yvwaIEGH2RPTidMtpPg&oe=6B265113",
+      "publishedAt": "2026-12-14T13:11:02.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 95,
+      "title_ko": "하버드 655개사 분석: AI 코드 +44% vs 완료 +14%",
+      "summary_ko": "하버드 연구진의 655개 기업·72만 명 분석 결과를 바탕으로, AI 코딩 도입 후 코드량은 44% 늘었지만 사람 중심의 코드 리뷰 대기(+59.9%)와 검토 시간(+58.5%) 병목 탓에 최종 완료 업무는 13.7% 증가에 그쳤다는 실무 시사점을 정리했습니다.",
+      "tags": [
+        "AI 생산성",
+        "코드 리뷰",
+        "개발팀 운영",
+        "하버드 연구"
+      ],
+      "score": 63
+    },
+    {
+      "id": "instagram:Dg7UCx6MFYL",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/reel/Dg7UCx6MFYL/",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/958803068_17995362141063763_1682409592456493754_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTkyMDQ0MTcwODY2NDMzMTE3OTk1MzYyMTM4MDYzNzYz.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQUgifQ%3D%3D&_nc_ohc=ttPNS7fHJOsQ7kNvwEzTB8D&_nc_oc=Adope7jqkL7_PdYM7KpfLoQpbg892Q6sQ-bH4A0AogJKjISD55wi3yrPfaPvGHU70ko&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=bn-DkpXpTu4f_qOayJgqCg&_nc_ss=7a7a8&_nc_ct=FQQlBhUKLDwVCBUEJQQAAAA&oh=00_AQVoJ7wbhtj6Ug-Gh0KIcSCAMY8uS4_7dQ7iz1GUzF_OHg&oe=6B265E94",
+      "publishedAt": "2026-12-14T12:00:00.000Z",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 8,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "클로드 코드·Lemo-Opuscar 16분 수채화 영상",
+      "summary_ko": "유료 AI 영상 모델 없이 클로드 코드와 무료 오픈소스 저장소 Lemo-Opuscar에 한 줄 지시를 넣어 16분 만에 20초짜리 원테이크 수채화 커피 영상과 무료 배경음까지 코드로 완성한 실험 결과를 공유했습니다.",
+      "tags": [
+        "클로드 코드",
+        "영상 제작",
+        "오픈소스",
+        "크리에이티브 코딩"
+      ],
+      "score": 63
+    },
+    {
+      "id": "threads:Dg7T3d5Euod",
+      "platform": "threads",
+      "author": "@prompt_what",
+      "url": "https://www.threads.com/@prompt_what/post/Dg7T3d5Euod",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.71878-15/958165900_1184421674452576_3163083063270730756_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTkxOTY1NzUwNjA1NzE2MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSiJ9&_nc_ohc=iigUK97ZsQQQ7kNvwFSFPv6&_nc_oc=AdrD-MqIiVWpDV7IBwF3fRJWKJNlKyyMeHob-nz1v1PBNODEq6Jiyu2u9FRBMqN79s0&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=ue4jPRyUEhZuqfRnpM1cmg&_nc_ss=7a389&_nc_ct=FQQlFBUKLDwVCBUKJQQAAAA&oh=00_AQXzScdaI3Wo3eCWLHzhjvk7h54HmFrq7U8WVjiWmy2GNw&oe=6B26594B",
+      "publishedAt": "2026-12-14T11:08:06.000Z",
+      "metrics": {
+        "likes": 13,
+        "reposts": 1,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 80,
+      "title_ko": "GPT-6.3 Astra 원샷 프롬프트 체감 후기",
+      "summary_ko": "GPT-6.3 Astra에 별도 반복 수정 없이 단일 원샷 프롬프트만으로 뽑아낸 결과물 완성도에 대한 실사용 체감 후기를 공유했습니다. 복잡한 시각·인터랙티브 산출물을 한 번의 지시로 구현하는 성능 도약이 커뮤니티에서 화제가 되고 있습니다.",
+      "tags": [
+        "GPT-6.3 Astra",
+        "원샷 프롬프트",
+        "모델 리뷰",
+        "체감 후기"
+      ],
+      "score": 59
+    },
+    {
+      "id": "instagram:Dg7E9Aes1xn",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/reel/Dg7E9Aes1xn/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958140986_17995352067063763_3162158828745062692_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTg1NDA3NDMzOTA4OTUxMTE3OTk1MzUyMDYxMDYzNzYz.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQUgifQ%3D%3D&_nc_ohc=5tx_3fQ3lPcQ7kNvwHOHumX&_nc_oc=AdqRIi4XEQ8M5tZzhodbqz7yWFl8P9kRiAIxdKIMvodA65c-9rIOp8UNVl-c38YQ7m8&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=bn-DkpXpTu4f_qOayJgqCg&_nc_ss=7a7a8&_nc_ct=FQQlBhUKLDwVCBUEJQQAAAA&oh=00_AQWi_xWdK2Cx5Qv_nJ77igzDlmyfgFyENyTxmv4IIApyJw&oe=6B263924",
+      "publishedAt": "2026-12-14T12:00:00.000Z",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "스케치 2장으로 클로드 코드가 블렌더 3D 씬 구축",
+      "summary_ko": "캐릭터 시트와 레벨 지도 스케치 2장만으로 클로드 코드가 블렌더를 직접 제어해 31분 만에 25개 파츠 기사 모델, 5개 구역, 35개 조명, 8초 걷기 렌더까지 자동 생성한 사례를 소개했습니다. 회색 모델 상태에서 34m 경로 충돌을 스스로 검증·수정했습니다.",
+      "tags": [
+        "클로드 코드",
+        "블렌더",
+        "3D 게임",
+        "자동화"
+      ],
+      "score": 56
+    },
+    {
+      "id": "threads:Dg7kIyHoyAF",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dg7kIyHoyAF",
+      "thumbnail": "https://external-nrt1-1.xx.fbcdn.net/emg1/v/t13/12931962025706531110?url=https%3A%2F%2Fimages.lumacdn.com%2Fcdn-cgi%2Fimage%2Fformat%3Dauto%2Cfit%3Dcover%2Cdpr%3D1%2Canim%3Dfalse%2Cbackground%3Dwhite%2Cquality%3D75%2Cwidth%3D800%2Cheight%3D420%2Fevent-social%2Fw2%2F9a86113b-1f17-4b9d-9185-acee0ed226b8.png&utld=lumacdn.com&_nc_sid=1d65fc&_nc_ht=external-nrt1-1.xx.fbcdn.net&stp=fr&ccb=18-1&_nc_gid=VDyhVCj9vr3foOFHpZhfBw&_nc_zt=3&_nc_enc=U3Mixw4ibEMX9L8lhfQrTJB-XyehrtIBjAcq3NMTN-ujwp4AMVLffodsg60q57vEmuOSdAB9BgoFHjpt&oh=06_Q3_GAYOQ8ucFxnmOA4QkLVykEX_Zw6tzvg_00VVE5AmSnToc&oe=6B225820",
+      "publishedAt": "2026-12-14T13:30:16.000Z",
+      "metrics": {
+        "likes": 6,
+        "reposts": 1,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 76,
+      "title_ko": "수원 Astra 6.3 원프롬프트 해커톤 참가 요건",
+      "summary_ko": "12월 20일 수원에서 열리는 Codex 커뮤니티 Astra 6.3 원프롬프트 해커톤(최대 50명·무료 승인제)의 상세 일정과 준비 사항을 정리했습니다. 지속 모드 실행을 위해 ChatGPT Plus 이상 계정에서 GPT-6.3 Astra 사용 가능 여부를 사전 점검해야 합니다.",
+      "tags": [
+        "Codex",
+        "GPT-6.3 Astra",
+        "해커톤",
+        "지속 모드"
+      ],
+      "score": 55
+    },
+    {
+      "id": "instagram:Dg7HrnXkXFK",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/Dg7HrnXkXFK/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/957892187_17918747472473538_2302793679760286589_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTg2NTg4ODk5NTAxNjE5NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuTSJ9&_nc_ohc=ASYhQyRbS3MQ7kNvwHdWQHx&_nc_oc=Adqjj0oWHOEG55MvXONDUUEEB5L1yEw85tjexboCq_ajUz7qGn3bPPPveJC8eeLoWEQ&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=PKCU6AMolKs3HHEiDyCrSA&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUKJQQAAAA&oh=00_AQUhNfNQC4S7LEjxYCr-2k0Qp8SfjVMa6Z3TpBvBOrWpNw&oe=6B264EE4",
+      "publishedAt": "2026-12-14T09:21:40.000Z",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 85,
+      "title_ko": "클로드 + 무료 도구 Monid로 유튜브 바이럴 분석",
+      "summary_ko": "유료 분석 툴 없이 클로드에 무료 브라우저 연동 도구 Monid를 붙여 유튜브 영상 10편의 조회수와 첫 문장(훅)을 표로 한눈에 비교하고, 좋아요 순 댓글 질문으로 다음 기획 소재를 뽑는 실무 분석법을 소개했습니다.",
+      "tags": [
+        "클로드",
+        "유튜브 분석",
+        "Monid",
+        "콘텐츠 기획"
+      ],
+      "score": 53
+    }
+  ]
+}

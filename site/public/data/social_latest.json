@@ -1,497 +1,507 @@
 {
-  "date": "2026-12-14",
-  "generatedAt": "2026-12-14T00:08:14.992Z",
+  "date": "2026-12-15",
+  "generatedAt": "2026-12-14T23:55:32.490Z",
   "count": 20,
   "items": [
     {
-      "id": "x:2132173205091877319",
+      "id": "x:2132513194094846332",
       "platform": "x",
-      "author": "@exm7777",
-      "url": "https://x.com/exm7777/status/2132173205091877319",
-      "text": "> Gemini 4 Neon high with /grill-me, then /to-spec and /to-tickets\n> Opus 5.5 medium subagents with /implement\n> GPT-6.3 Astra as a reviewer\n> T3 Code to orchestrate all threads\n> Cloudflare CLI for hosting & database\n\nIYKYK",
-      "thumbnail": "",
-      "publishedAt": "2026-12-13T17:58:00.613000+00:00",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2132513194094846332",
+      "text": "Auto-compact now starts in the background in local Claude Code sessions, so you wait a lot less.\n\nClaude writes the summary before your context fills up, so it's usually ready when you need it. This can use slightly more of your plan, and you can turn it off in /config.",
+      "thumbnail": "https://pbs.twimg.com/media/HZg1NEmbYAY6gyL?format=jpg&name=large",
+      "publishedAt": "2026-12-14T16:29:00.308000+00:00",
       "metrics": {
-        "likes": 965,
-        "reposts": 36,
-        "replies": 42,
-        "views": 39491
+        "likes": 3680,
+        "reposts": 258,
+        "replies": 204,
+        "views": 219269
       },
-      "relevance": 95,
-      "title_ko": "Gemini 4 Neon·Opus 5.5·GPT-6.3 멀티모델 개발 스택",
-      "summary_ko": "기획과 명세·티켓화는 Gemini 4 Neon(/grill-me, /to-spec, /to-tickets)에 맡기고, 구현은 Opus 5.5 서브에이전트, 코드 리뷰는 GPT-6.3 Astra로 분업하는 실전 워크플로를 공유했습니다. 전체 스레드 오케스트레이션은 T3 Code, 호스팅과 DB는 Cloudflare CLI로 묶는 구성을 제시했습니다.",
+      "relevance": 96,
+      "title_ko": "클로드 코드, 백그라운드 자동 컴팩트 지원",
+      "summary_ko": "로컬 클로드 코드 세션에서 컨텍스트 한도에 도달하기 전에 백그라운드에서 미리 요약을 준비하는 자동 컴팩트(Auto-compact) 기능이 도입됐습니다. 대기 시간을 크게 줄여주며 요금제 사용량이 소폭 늘 수 있어 /config에서 끌 수 있습니다.",
       "tags": [
-        "멀티모델",
-        "코딩 에이전트",
-        "개발 워크플로",
-        "T3 Code"
+        "클로드 코드",
+        "자동 컴팩트",
+        "컨텍스트 관리",
+        "생산성"
       ],
-      "score": 81
+      "score": 87
     },
     {
-      "id": "instagram:Dg4R7AoEVGA",
+      "id": "instagram:Dg62LThkS71",
       "platform": "instagram",
       "author": "@prompt_what",
-      "url": "https://www.instagram.com/p/Dg4R7AoEVGA/",
-      "text": "12월 15일부터 정부가 준비한 AI를 전 국민이 무료로 사용할 수 있습니다 🇰🇷\n\nSKT·카카오·KT와 함께 만든 ’모두의 AI‘인데\n전화나 카카오톡, TV까지 세 회사 서비스 중 편한 곳에서 말을 걸면 되고\n요금도 사용량 제한도 없다는 것이 정부의 약속입니다.\n\n출시 2주 전 대통령은 무료 대신 국민 부담 없는 쿠폰 방식을 제안했지만\n정부는 다음 날 비용 부담 없이 제공하는 정책은 그대로라고 발표했고\n출시일도 15일에서 바뀌지 않았어요.\n\n부총리가 말한 ’해외 유료 AI의 거의 90% 이상‘ 성능은 아직 확인된 점수가 없어서\n15일에 나오면 직접 사용해 보고 후기로 알려 드릴게요!\n\nFrom December 15, everyone in Korea can use a government-backed AI for free 🇰🇷\n\nIt’s called ‘모두의 AI’ (AI for Everyone), prepared with SKT, Kakao and KT.\nPick whichever of the three services suits you, by phone, KakaoTalk or TV,\nand the government promises no fees and no usage limits.\n\nTwo weeks before launch, the president suggested coupons at no cost to the public instead of making it free,\nbut the next day the government announced the no-cost policy stays,\nand the launch date is still the 15th.\n\nThe deputy prime minister says it performs at nearly 90% or more of paid overseas AI, but no score confirms that yet,\nso I‘ll try it myself when it comes out on the 15th and share a review!\n\nEdit: @prompt_what\nSource: 과학기술정보통신부, 디지털데일리, 경향신문, X Jaemyung_Lee, Artificial Analysis",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958132650_18138227909483014_6466554821325508163_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTA2NjU5MTEyNjgyMjUwOQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb191c2VyX3NlbGVjdGVkX3RodW1ibmFpbC5DMy5fTSJ9&_nc_ohc=kRQj5SXOcnkQ7kNvwHwO0IF&_nc_oc=AdqXuu9NkwL7ijW_Sp-ZlnLPwD5JyWXiOrfeL3wKRKuozuhCCCLt0Pga2x6zJ1765p4&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=gtfYfcPnJAupCAEDJeSykw&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUOJQQAAAA&oh=00_AQUrptNlN8RUA0QkhjfIGg-MUtQYF48uMUegHbYdG5I2Lg&oe=6B24F393",
-      "publishedAt": "2026-12-13T06:53:26.000Z",
+      "url": "https://www.instagram.com/p/Dg62LThkS71/",
+      "text": "혼자 하던 SNS 운영, AI 직원 5명에게 나눠 맡길 수 있습니다 🙌\n\n개발자들이 코드를 공개하는 깃허브에 SNS 일을 하나씩 맡는 무료 도구가 있는데\n클로드에게 일을 시키는 프로그램인 클로드 코드에 설치하면 직원처럼 부를 수 있어요.\n\n예를 들어 소재 담당 last30days에 주제를 한 단어 넣으면\n레딧과 유튜브에서 최근 30일 동안 반응이 컸던 글을 모아 주고\n그 소재를 기획 담당에게 넘기면 게시물 기획안으로 이어집니다.\n\n기획, 편집, 예약, 아침 보고 담당까지 도구 5개의 설치 방법은\n댓글에 ’팀‘ 남겨주시면 DM으로 보내드릴게요!\n\nRunning social media alone? You can now split the work across 5 AI teammates 🙌\n\nOn GitHub, where developers share their code, there is a free tool for each social media job,\nand once you install them in Claude Code, the app that lets Claude do tasks, you call them like staff.\n\nFor example, give the topic finder last30days a single keyword\nand it gathers the posts that got the biggest reactions on Reddit and YouTube over the last 30 days,\nthen hand that idea to the planner and it turns into a post plan.\n\nFor how to install all 5 tools, from planning and editing to scheduling and a morning report,\ncomment ’팀‘ below and it comes to you by DM!\n\nEdit: @prompt_what\nSource: GitHub mvanhorn, msitarzewski, heygen-com, gitroomhq, markfulton",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/964457237_18138355190483014_7894283587358528420_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTc4ODY2NDUwMTU2Mzc3Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb191c2VyX3NlbGVjdGVkX3RodW1ibmFpbC5DMy5fTSJ9&_nc_ohc=5MGyc7avN8UQ7kNvwHlIWtN&_nc_oc=Adq04ugITMqt-vCfnWYS7ukY_ExeoujeynwDf4hndMNVDEZYZk7w5IFiO-Hfjm9hRzQ&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=SXh2kwBfDsoU4M8AARLs9A&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUOJQQAAAA&oh=00_AQW6FiXkPlYYko7HNFWm-s4PpQzT_vcar8ReHgvYcCnucQ&oe=6B264F9B",
+      "publishedAt": "2026-12-14T06:48:42.000Z",
       "metrics": {
-        "likes": 1178,
+        "likes": 290,
         "reposts": 0,
-        "replies": 105,
+        "replies": 608,
         "views": 0
       },
-      "relevance": 90,
-      "title_ko": "12월 15일 전 국민 무료·무제한 '모두의 AI' 출시 핵심 정리",
-      "summary_ko": "정부가 SKT·카카오·KT와 함께 준비한 '모두의 AI'가 12월 15일부터 전화·카카오톡·TV를 통해 요금과 사용량 제한 없이 제공됩니다. 쿠폰 전환 논의 끝에 무료 기조가 유지됐으며, 해외 유료 AI 대비 90% 이상 성능 주장은 출시 후 실측 검증이 필요합니다.",
+      "relevance": 91,
+      "title_ko": "클로드 코드 + 무료 툴 5종 SNS AI 팀 분업",
+      "summary_ko": "깃허브 오픈소스 5종을 클로드 코드에 연동해 소재 발굴(last30days), 기획, 편집, 예약, 아침 보고를 5명의 AI 직원처럼 분업하는 SNS 운영법을 정리했습니다. 레딧·유튜브 30일 인기글 수집부터 기획안 작성까지 파이프라인으로 연결하는 구조입니다.",
       "tags": [
-        "모두의 AI",
-        "국내 AI",
-        "무료 AI"
+        "클로드 코드",
+        "SNS 자동화",
+        "멀티 에이전트",
+        "오픈소스"
       ],
-      "score": 79
+      "score": 80
     },
     {
-      "id": "instagram:Dg4uNKEku1Y",
+      "id": "instagram:Dg7B6DhEQbo",
       "platform": "instagram",
-      "author": "@ai.trend.kr",
-      "url": "https://www.instagram.com/p/Dg4uNKEku1Y/",
-      "text": "AI로 쓴 글을 사람처럼 보이게 하는 법\n\n메릴랜드대와 구글 딥마인드 연구진이 사람 글과 AI 글을 나란히 놓고 비교해 보니, AI 티는 단어보다 글의 구성에서 났어요.\n\n에트가 이 연구 결과를 바탕으로 AI 티 빼는 설정을 준비했는데요. 한 번 저장해 두면 초안을 붙일 때마다 알아서 고쳐 주고, 자기소개서와 메일, 인스타 글에 바로 쓰는 프롬프트도 함께 담았습니다.\n\n이 프롬프트가 궁금하시다면? 댓글에 ‘에트’를 남겨 주세요. AI 티 빼는 편집장을 DM으로 바로 보내드릴게요.\n\nTitle Image ・ AI 생성 이미지\nEditor ・ DAVINCI\nSource ・ ©StoryScope / arXiv\nContent curated by @ai.trend.kr\n\n-\n\nHow to make AI-written text read like a person wrote it\n\nResearchers at the University of Maryland and Google DeepMind compared human and AI writing side by side and found that AI gives itself away through structure more than word choice.\n\nBased on that research, we built an editing setup. Save it once and it fixes every draft you paste in, with ready-to-use prompts for cover letters, emails, and Instagram posts.\n\nComment ‘EDIT’ and we‘ll DM you the AI Writing Editor guide.\n\nTitle Image ・ AI-Generated Image\nEditor ・ DAVINCI\nSource ・ ©StoryScope / arXiv\nContent curated by @ai.trend.kr",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958181798_17918634303473538_4600918028396509535_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTE5MDg3NjgwMTc4NTAwMg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuTSJ9&_nc_ohc=dWc2hTIoB44Q7kNvwGUxCVw&_nc_oc=Adohlq5Vtrw6VdNVjOcwtJoJ_BbEEKwRnLPhWfCdmLKK70iKUAFtDbf5hIwqRxZufaA&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=NaB5c4XZFbQzFhGFAExzFg&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUKJQQAAAA&oh=00_AQVwRHqlbubhE-4PWFQbTJbW5vMWHhwgnWD3QlwQSj8cwA&oe=6B250F4E",
-      "publishedAt": "2026-12-13T11:00:34.000Z",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/p/Dg7B6DhEQbo/",
+      "text": "도트 찍을 줄 몰라도 괜찮아요, 말로 부탁하면 픽셀 게임이 코드로 완성됩니다 🎮\n\n픽셀코어는 클로드 코드 같은 AI에 설치하는 무료 스킬인데\n준비된 그림을 가져오는 대신 게임과 영상 속 캐릭터, 배경을 전부 코드로 그리고\n램프 불빛과 그림자까지 직접 계산해서 픽셀 색으로 바꿔 줍니다.\n\n공개 열흘 만에 깃허브에서 ‘좋아요’ 격인 스타 2,800개를 넘겼고\n제작자가 X에 올린 소개 글 두 개는 합쳐서 조회수 30만 회를 기록했습니다.\n\n시간을 정해 주지 않으면 AI가 작은 게임 하나에 90분 정도를 잡고 작업하니\n처음 맡길 땐 원하는 시간도 같이 알려 주는 게 좋아요.\n\n그대로 복사해서 보내는 픽셀코어 프롬프트 7가지가 필요하시다면\n댓글에 ‘픽셀’ 남겨주세요!\n\nCan‘t draw pixel art? That’s fine, just ask and your pixel game gets built in code 🎮\n\nPixelcore is a free skill you install in an AI like Claude Code.\nInstead of pulling in ready-made art, it draws the characters and backgrounds of games and videos entirely in code,\nand even works out the lamplight and shadows before turning them into pixel colors.\n\nIt passed 2,800 stars (GitHub‘s version of likes) within ten days of launch,\nand the creator’s two intro posts on X have reached 300,000 views combined.\n\nIf you don‘t set a time, the AI plans about 90 minutes for a small game,\nso give it a time limit on your first try.\n\nIf you want all 7 copy-paste Pixelcore prompts,\ncomment ’픽셀‘ below!\n\nEdit: @prompt_what\nSource: github.com/xikhar/pixelcore, X xikhar, evanpunk2077",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/964457236_18138369854483014_9192780581041168742_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTgzOTk5NDMzNTE0MTMwOQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb191c2VyX3NlbGVjdGVkX3RodW1ibmFpbC5DMy5fTSJ9&_nc_ohc=b28SLdFgEZsQ7kNvwFNn-ET&_nc_oc=AdqezrC47apcsTRnv2EepLkbUr2F_stv4qzLKVlwZMj-xP2OrktkOAXdR8gXVuerVr8&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=SXh2kwBfDsoU4M8AARLs9A&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUOJQQAAAA&oh=00_AQUTI_ZOij7hZVEw7N_JI1YjMHemhfVqKdBs8Tc-zam4gg&oe=6B2639B7",
+      "publishedAt": "2026-12-14T08:31:12.000Z",
       "metrics": {
-        "likes": 264,
+        "likes": 269,
         "reposts": 0,
-        "replies": 441,
+        "replies": 195,
         "views": 0
       },
-      "relevance": 89,
-      "title_ko": "딥마인드·메릴랜드대 연구 기반: 글 구조에서 AI 티 빼는 법",
-      "summary_ko": "메릴랜드대와 구글 딥마인드 비교 연구에 따르면 AI 작성 글의 흔적은 개별 단어보다 문단 구성 패턴에서 더 크게 드러납니다. 연구 결과를 반영해 자기소개서·이메일·SNS 초안을 자연스럽게 다듬어 주는 편집 프롬프트 활용법을 소개했습니다.",
+      "relevance": 92,
+      "title_ko": "클로드 코드 픽셀 게임 생성 스킬 픽셀코어",
+      "summary_ko": "클로드 코드에 설치하면 외부 그림 없이 캐릭터·배경·조명·그림자까지 코드로 연산해 픽셀 게임을 만드는 무료 스킬 픽셀코어를 소개했습니다. 열흘 만에 GitHub 스타 2,800개를 넘겼으며, 첫 요청 시 작업 시간 제한을 함께 지정하는 운영 팁을 전했습니다.",
       "tags": [
-        "글쓰기 프롬프트",
-        "딥마인드",
-        "AI 글쓰기"
+        "픽셀코어",
+        "클로드 코드",
+        "에이전트 스킬",
+        "게임 개발"
       ],
       "score": 78
     },
     {
-      "id": "x:2132143762315088253",
+      "id": "x:2132616929240309832",
       "platform": "x",
-      "author": "@exm7777",
-      "url": "https://x.com/exm7777/status/2132143762315088253",
-      "text": "i spent the last 48hrs maxxing $200 ChatGPT subs deep into GPT-6.3 Astra... here's my honest review:\n\nOpenAI clearly cracked unlocked something in training here, this feels WAY different than their old models\n\nwhere GPT-6.3 Astra wins:\n\n> coding & backend audits: caught major",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2132616929240309832",
+      "text": "Three weeks before launch, Claude Docs was a proof of concept on a single node. Six days after, people had created over 4.6M docs.\n\nClaude spent two weeks hammering our staging environment and fixing what broke.\n\nHow we built it, and how to run your own:",
       "thumbnail": "",
-      "publishedAt": "2026-12-13T16:01:00.908000+00:00",
+      "publishedAt": "2026-12-14T23:21:12.694000+00:00",
       "metrics": {
-        "likes": 216,
-        "reposts": 6,
-        "replies": 21,
-        "views": 15888
+        "likes": 491,
+        "reposts": 21,
+        "replies": 33,
+        "views": 37882
       },
       "relevance": 92,
-      "title_ko": "48시간 프로 플랜으로 검증한 GPT-6.3 Astra 실사용 후기",
-      "summary_ko": "월 200달러 ChatGPT 프로 구독을 48시간 집중 사용해 GPT-6.3 Astra를 테스트한 솔직한 체감 리뷰를 공유했습니다. 기존 오픈AI 모델과 뚜렷하게 다른 학습 진전을 체감했으며, 특히 코딩과 백엔드 감사 영역에서 주요 이슈를 잡아내는 강점을 강조했습니다.",
+      "title_ko": "Claude Docs 6일 만에 460만 문서 생성 회고",
+      "summary_ko": "출시 3주 전 단일 노드 POC였던 Claude Docs가 출시 6일 만에 460만 건 이상의 문서를 처리한 구축 후기를 공유했습니다. 출시 전 2주 동안 클로드가 직접 스테이징 환경에 부하를 가하며 장애 지점을 찾아 수정한 과정을 공개했습니다.",
       "tags": [
-        "GPT-6.3 Astra",
-        "모델 리뷰",
-        "백엔드 감사",
-        "코딩"
+        "Claude Docs",
+        "자가 디버깅",
+        "시스템 확장",
+        "실전 사례"
       ],
-      "score": 75
+      "score": 78
     },
     {
-      "id": "x:2132199382548394262",
+      "id": "x:2132502176811438256",
       "platform": "x",
       "author": "@omarsar0",
-      "url": "https://x.com/omarsar0/status/2132199382548394262",
-      "text": "Brilliant paper from MIT CSAIL on harness and model co-design.\n\n(bookmark it)\n\nAn agent harness can only pass information to the model as text tokens. Context space is limited, so the harness has to cut. Long trajectories get summarized, subagents send back only their final",
-      "thumbnail": "https://pbs.twimg.com/media/HZcYCc7bQAEMCCo?format=jpg&name=large",
-      "publishedAt": "2026-12-13T19:42:01.805000+00:00",
+      "url": "https://x.com/omarsar0/status/2132502176811438256",
+      "text": "This is a bigger deal than it seems.\n \nRSI for open-weight models is getting real.\n\nTheir internal RSI evals look promising. \n\nDeepSeek is training V4.1 to work on the infrastructure needed to train future models, from kernels to agent harnesses. Its internal RSI-Infra score rose from 41.5% to 48.1%.\n\nOpen-weight models helping build better open-weight models could accelerate the whole ecosystem. 🔬 Building towards recursive self-improvement\n\nV4.1-Flash-1214 strengthens key capabilities needed for its own training, including kernel development and framework design.\n\nTo measure these capabilities, we built two internal benchmarks:\n🔹 Internal-RSI-Infra-Bench covers",
+      "thumbnail": "https://pbs.twimg.com/media/HZf9impbMAEj0Xi?format=png&name=large",
+      "publishedAt": "2026-12-14T15:45:13.583000+00:00",
       "metrics": {
-        "likes": 48,
-        "reposts": 14,
-        "replies": 21,
-        "views": 5519
+        "likes": 77,
+        "reposts": 15,
+        "replies": 11,
+        "views": 8108
       },
       "relevance": 94,
-      "title_ko": "MIT CSAIL, 에이전트 하네스·모델 공동 설계 논문 요약",
-      "summary_ko": "에이전트 하네스가 모델에 텍스트 토큰으로만 정보를 전달할 수 있는 컨텍스트 제약을 다룬 MIT CSAIL의 하네스·모델 공동 설계 논문을 소개했습니다. 긴 실행 궤적을 요약하고 서브에이전트가 최종 결과만 반환해야 하는 정보 절단 문제를 짚었습니다.",
+      "title_ko": "DeepSeek V4.1, 자체 학습 인프라 RSI 점수 급등",
+      "summary_ko": "DeepSeek V4.1-Flash-1214가 커널 개발·에이전트 하네스 등 차세대 모델 학습 인프라 구축 역량을 강화하며 내부 RSI-Infra 점수를 41.5%에서 48.1%로 끌어올렸습니다. 오픈웨이트 모델의 재귀적 자기 개선 흐름이 현실화되고 있다는 분석입니다.",
       "tags": [
-        "MIT CSAIL",
-        "에이전트 하네스",
-        "컨텍스트 관리",
-        "논문"
+        "DeepSeek",
+        "재귀적 자기개선",
+        "오픈웨이트",
+        "AI 인프라"
       ],
-      "score": 73
+      "score": 74
     },
     {
-      "id": "threads:Dg59LCMDRJg",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/Dg59LCMDRJg",
-      "text": "AI 에이전트가 Blender를 효율적으로 제어할 수 있도록 설계된 Baku가 공개되었습니다.\nAI 에이전트가 Python 대신 Psychoscript라는 전용 언어를 사용해 GUI 없이 Blender를 제어하는 방식인데요.\nBlender를 실행 상태로 유지하면서 작업 상태를 저장하고, 원하는 시점으로 정확하게 되돌릴 수 있어 반복적인 수정 작업에 용이합니다.\n첨부된 영상 역시 Baku를 활용해 제작했다고 합니다.",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/958163098_1028843863607437_2493984542944630767_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTUzODM3ODg5NzU2MDE2MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSCJ9&_nc_ohc=hLLdqbil8eEQ7kNvwEKrvGv&_nc_oc=AdrttCabS-Nc81YI2L2aa8rGlXhcPNO5ZB8e3MpRSZFqH-eD_-S7Rh5DLRVBXWCNSPg&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=PhWx9HF5m2mx-wtC8DakxQ&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQWO0VVzc3DrXeIaQZLXHrtwD0wbNWDy7WXu1wc2Fd6COA&oe=6B24F629",
-      "publishedAt": "2026-12-13T22:30:33.000Z",
-      "metrics": {
-        "likes": 63,
-        "reposts": 17,
-        "replies": 8,
-        "views": 0
-      },
-      "relevance": 94,
-      "title_ko": "AI 에이전트가 GUI 없이 Blender를 제어하는 도구 'Baku'",
-      "summary_ko": "Python 대신 Psychoscript 전용 언어로 GUI 없이 Blender를 조작할 수 있게 설계된 에이전트 도구 Baku가 공개됐습니다. 실행 상태를 유지한 채 작업 스냅샷을 저장하고 원하는 시점으로 정밀하게 롤백할 수 있어 3D 반복 수정에 유리합니다.",
-      "tags": [
-        "Baku",
-        "Blender",
-        "AI 에이전트",
-        "3D 자동화"
-      ],
-      "score": 73
-    },
-    {
-      "id": "x:2132113430366785662",
+      "id": "x:2132488399005302979",
       "platform": "x",
       "author": "@exm7777",
-      "url": "https://x.com/exm7777/status/2132113430366785662",
-      "text": "forget about this, all you need is RAGE PROMPTING\n\nmore swarms, more subs, more everything listen to me... ALL YOU NEED is screen time\n\nlike literally, just spend your days inside agent harnesses building projects from scratch:\n\n- learn how to build your own harness (pi / omp) and ADE (fork T3 Code)\n- set up your own agent configs, change the rules, watch the behavior",
-      "thumbnail": "",
-      "publishedAt": "2026-12-13T14:00:29.208000+00:00",
+      "url": "https://x.com/exm7777/status/2132488399005302979",
+      "text": "how to make GPT-6.3 Astra edit AI UGC ads so they match viral TikTok and IG pacing:\n\n1. keep the edit simple (clean subtitles, tight cuts, light emojis - zero glossy commercial fluff)\n2. hand Codex a stack of winning competitor videos from 3. have it",
+      "thumbnail": "https://pbs.twimg.com/media/HZge5SSbAAARhFS?format=jpg&name=large",
+      "publishedAt": "2026-12-14T14:50:28.698000+00:00",
       "metrics": {
-        "likes": 133,
-        "reposts": 5,
-        "replies": 14,
-        "views": 9320
+        "likes": 139,
+        "reposts": 7,
+        "replies": 15,
+        "views": 11153
       },
-      "relevance": 91,
-      "title_ko": "에이전트 하네스·ADE를 직접 만들어 보며 익히는 실전 학습법",
-      "summary_ko": "자극적인 프롬프트 요령보다 에이전트 하네스 안에서 프로젝트를 처음부터 직접 만들어 보는 시간이 핵심이라고 강조했습니다. pi·omp 같은 하네스와 T3 Code 포크 기반 ADE를 직접 구성하고 규칙을 바꾸며 에이전트 동작을 관찰할 것을 권했습니다.",
+      "relevance": 90,
+      "title_ko": "GPT-6.3 Astra·Codex로 숏폼 UGC 영상 편집 팁",
+      "summary_ko": "GPT-6.3 Astra로 틱톡·인스타 감성의 UGC 광고 영상을 편집할 때 과한 상업 효과 대신 깔끔한 자막·타이트한 컷·최소 이모지를 유지하는 요령을 공유했습니다. 성과 좋은 경쟁사 영상 묶음을 Codex에 참고 자료로 넘기는 단계를 강조했습니다.",
       "tags": [
-        "에이전트 하네스",
-        "ADE",
-        "개발자 팁",
-        "T3 Code"
+        "GPT-6.3 Astra",
+        "Codex",
+        "UGC 영상",
+        "편집 워크플로"
       ],
-      "score": 73
+      "score": 72
     },
     {
-      "id": "instagram:Dg4ZA9_keXv",
+      "id": "instagram:Dg7TEA9I9ex",
       "platform": "instagram",
-      "author": "@ai.trend.kr",
-      "url": "https://www.instagram.com/p/Dg4ZA9_keXv/",
-      "text": "로봇이 이제 사람 몸짓을 그대로 따라 해요 🤖\n\n유명 스트리머 스피드는 로봇을 원격으로 조종해 백플립에 UFC 선수와의 로봇 복싱 대결까지 보여 줬고, 메타의 AI 비서 '뮤즈'는 한국에 정식으로 들어왔어요.\n\n일본에서는 AI로 가짜 개인정보 6억 건을 만들어 유출된 진짜 정보의 값을 떨어뜨리려는 예술 실험까지 등장했어요.\n\n한 주간의 AI 소식이 더 궁금하다면 댓글에 '에트' 남겨주세요. 이번 주 핵심 소식과 모든 자료 정리본 바로 보내드릴게요.\n\nEditor ・ kiki\nPeriod ・ 2026.12.05 ~ 2026.12.11\nSource ・ 이미지 출처 각 카드 하단 참고\nTitle Image ・ AI 생성 이미지\nContent curated by @ai.trend.kr\n\n-\n\nRobots now copy every human move 🤖\n\nStreamer IShowSpeed remote-controlled a humanoid robot through backflips and even a robot boxing match against a UFC fighter, while Meta's AI agent Muse officially launched in Korea.\n\nIn Japan, an artist is using AI to create 600 million fake personal records to drive down the value of real leaked data.\n\nDrop 'AI' in the comments and we'll send you this week's AI digest.\n\nEditor ・ kiki\nPeriod ・ 2026.12.05 ~ 2026.12.11\nSource ・ Image credits on each card\nTitle Image ・ AI-generated image\nContent curated by @ai.trend.kr",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/954250807_17918621457473538_4561057777445072224_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTA5NzU0NDcwNzg2MTg3NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy5CUyJ9&_nc_ohc=WgtGawKtVMsQ7kNvwGLccel&_nc_oc=AdoWbb69AUNI5hV7D78f_bKltGkERwoizGymTFJWdaa8zp35WVYZ12dkLw945dOOF_0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=NaB5c4XZFbQzFhGFAExzFg&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQU9MGNA0aTHlVw86iHuIYjeI9IZf16QPbR1ue4g-Gaq-g&oe=6B2502BA",
-      "publishedAt": "2026-12-13T07:55:24.000Z",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/Dg7TEA9I9ex/",
+      "text": "이번 주 깃허브 1위, 2주 연속 1위인데 별은 지난주보다 5천 개 넘게 더 받았어요 🏆\n\n1위 오르카는 지난주 별 14,211개 → 이번 주 19,578개(+5,367). 그리고 열 개 중 여덟 개는 우리 TOP10에 처음 나온 얼굴이고, 그중 네 개(10·7·3·2위)는 내 컴퓨터에서 큰 AI를 돌리는 도구예요.\n\n이번 주 깃허브 인기 순위예요(12월 13일 기준, 일주일 동안 받은 별 순).\n\n카드 14장에 10위부터 1위, 보너스 신인까지 한 장씩 정리했어요. 저장해 두고 하나씩 써 보세요.\n\n10위 언슬로스 — 내 컴퓨터에서 AI 모델을 돌리고 훈련(파인튜닝)까지 하는 데스크톱 앱 (★+2,539)\n9위 인피지컬 — 비밀번호·API 키 같은 비밀값을 한곳에 모아, 팀과 AI 에이전트가 안전하게 꺼내 쓰게 하는 오픈소스 보안 플랫폼 (★+2,684)\n8위 오픈워커 — 앤드루 응 계정이 공개한 AI 동료 데스크톱 앱. 슬랙에서 OpenWorker를 멘션해 부르면 내 컴퓨터에서 일하고 답이 스레드로 돌아와요 (★+2,919)\n7위 바솔트 — 엔비디아 최신(블랙웰) 그래픽카드 전용 로컬 AI 엔진. 카드에 안 ���어가는 부분은 메모리에 두고 큰 모델을 돌려요 (★+3,232)\n6위 랭봇 — 슬랙·디스코드·텔레그램 같은 채팅방에 AI 봇을 넣어 질문에 대신 답하게 해요. 한국어 README 있음 (★+3,346)\n5위 오픈 유아이(OpenUI, 오픈AI와 다른 곳) — AI 답을 글 대신 표·버튼·차트가 있는 화면으로 그려 주는 생성형 UI 표준 (★+5,928)\n4위 어썸 디자인 엠디 — 유명 서비스 디자인을 정리한 DESIGN.md 모음. 넣어 두면 코딩 AI가 그 느낌으로 화면을 만들어요. 지난주 7위에서 올라옴 (★+6,685)\n3위 매그니튜드 — 모델을 그래픽카드·메모리·SSD에 나눠 실어, 평범한 맥·PC에서 큰 AI를 돌리는 엔진 (★+7,587)\n2위 스트라타 — 설치 한 번으로 6GB 그래픽카드나 16GB 맥에서도 큰 AI 모델을 돌림. 9월 24일에 생겨 석 달도 안 돼 별 61,536개 (★+9,831)\n1위 오르카 — 쓰던 클로드 코드·코덱스 구독으로 AI 봇 여럿을 돌리고, 슬랙·리니어·깃허브에 버그를 맡기면 시험까지 마친 수정본으로 돌아와요 (★+19,578, 2주 연속 1위)\n신인 게임 애니씽 — 배우고 싶은 걸 AI가 직접 해 보는 게임으로 바꿔 줘요. 12월 6일에 생겨 일주일 만에 별 6,470개\n\n여러분은 이 중에 뭘 써 보고 싶으세요?\n\n⚠️ 알아 둘 것\n· 별 수는 12월 13일 아침 깃허브 주간 트렌딩 기준이에요. 월요일 게시 때는 조금 달라졌을 수 있어요.\n· 1위 오르카는 내 클로드 코드·코덱스 구독을 써요(구독 사용량이 그만큼 들어요).\n· 7위 바솔트는 엔비디아 블랙웰 세대 그래픽카드 전용이에요. 다른 카드에서는 3위·2위를 보세요.\n· 8위 오픈워커는 AI가 내 컴퓨터에서 직접 일해요. 어떤 행동에 내 승인을 받을지 먼저 정해 두세요.\n· 신인 게임 애니씽은 생긴 지 일주일 된 저장소예요.\n\n📋 복사용\n1위 github.com/stablyai/orca\n2위 github.com/Niko1221/Strata\n3위 github.com/magnitudedev/magnitude\n4위 github.com/VoltAgent/awesome-design-md\n5위 github.com/thesysdev/openui\n6위 github.com/langbot-app/LangBot\n7위 github.com/jesdga95/basalt\n8위 github.com/andrewyng/openworker\n9위 github.com/Infisical/infisical\n10위 github.com/unslothai/unsloth\n신인 github.com/HKUDS/Game-Anything\n\n출처: GitHub 주간 트렌딩(12월 13일) · 각 저장소 README. 영상 속 앱 화면은 README 그림과 이해를 돕는 설명 그림이에요.\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.\n\n#깃허브 #GitHub #오픈소스 #AI #로컬AI #AI툴 #AI씬",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/957892646_18123782009056710_5742490216067240497_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTQwNDY2MDgzMDA3MTI4NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fMCJ9&_nc_ohc=n5qDywiJRrIQ7kNvwEnCVBY&_nc_oc=AdqHDuFZ21S2l0NMN80rIhRIX3FqpDVdamlkcjCyF7H-E5yRaOEXb6k1wjxNzWldcnk&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=A9GcJF1n4vNwPeKj8xJPGw&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQWR9Kqw_S6k9CJJAj4hA01gnElW0T65Tzf89Mox-cuCtg&oe=6B266A67",
+      "publishedAt": "2026-12-14T11:01:06.000Z",
       "metrics": {
-        "likes": 310,
+        "likes": 79,
         "reposts": 0,
-        "replies": 62,
+        "replies": 5,
         "views": 0
       },
-      "relevance": 83,
-      "title_ko": "휴머노이드 원격 백플립·메타 AI '뮤즈' 한국 정식 출시 브리핑",
-      "summary_ko": "스트리머 스피드가 휴머노이드 로봇을 원격 조종해 백플립과 복싱 대결을 시연한 소식과 메타 AI 비서 '뮤즈'의 한국 정식 진출을 정리했습니다. 유출 개인정보 가치를 희석하려 AI로 가짜 데이터 6억 건을 생성한 일본의 실험 사례도 함께 다뤘습니다.",
+      "relevance": 93,
+      "title_ko": "주간 GitHub TOP10: 오르카 1위·로컬 AI 강세",
+      "summary_ko": "12월 13일 주간 GitHub 트렌딩에서 다중 코딩 봇 오케스트레이션 도구 오르카(+19,578스타)가 2주 연속 1위를 차지했습니다. 스트라타·매그니튜드·바솔트·언슬로스 등 로컬 대형 AI 실행·훈련 도구 4종이 TOP10에 대거 진입한 흐름을 정리했습니다.",
       "tags": [
-        "휴머노이드",
-        "메타 뮤즈",
-        "주간 AI"
+        "GitHub 트렌딩",
+        "오르카",
+        "로컬 LLM",
+        "오픈소스"
       ],
       "score": 71
     },
     {
-      "id": "x:2132144846840451140",
+      "id": "x:2132532501059092905",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2132532501059092905",
+      "text": "i've been waiting for AI video APIs to drop below the makers' own prices so this whole pipeline makes sense... these guys did it today\n\nyou can automate an entire AI UGC and video agent through one API key:\n\n> scrape winning ads and hooks first, then break down their structure, Sunra API prices are now the lowest in the industry.\n\nUp to 30% off original API prices, for everyone.\n\nSeedance 2.5: $0.082/s \nHappyWan: $0.035/s \nNano Banana 3: $0.024/image \nGPT Image 2.6: $0.015/image  \n\nLet the party begin.",
+      "thumbnail": "https://pbs.twimg.com/media/HZhG_ngbsAAVJUk?format=jpg&name=large",
+      "publishedAt": "2026-12-14T17:45:43.447000+00:00",
+      "metrics": {
+        "likes": 112,
+        "reposts": 27,
+        "replies": 13,
+        "views": 7302
+      },
+      "relevance": 87,
+      "title_ko": "Sunra API, 영상·이미지 모델 최대 30% 인하",
+      "summary_ko": "단일 API 키로 Seedance 2.5(초당 0.082달러), HappyWan(초당 0.035달러), Nano Banana 3(장당 0.024달러), GPT Image 2.6(장당 0.015달러)을 원가 대비 최대 30% 저렴하게 호출할 수 있게 됐습니다. 광고 분석부터 영상 생성까지 자동화 에이전트 단가가 크게 낮아졌습니다.",
+      "tags": [
+        "영상 API",
+        "이미지 생성",
+        "비용 최적화",
+        "AI 에이전트"
+      ],
+      "score": 71
+    },
+    {
+      "id": "x:2132517559983276157",
       "platform": "x",
       "author": "@minchoi",
-      "url": "https://x.com/minchoi/status/2132144846840451140",
-      "text": "GPT-6.3 Astra is pretty wild.\n\nPeople just dropped some new insane results.\n\n1. Recreated how the Great Pyramid of Giza was built in Blender using historical facts",
+      "url": "https://x.com/minchoi/status/2132517559983276157",
+      "text": "AI just made this animated short in a single generation. just dropped Kling 4.5 Preview and the results are insane. 🤯\n\n3 wild examples + PROMPTS:\n\n1. PROMPT: \"A tabby cat runs a tiny ramen stall on a rainy night and proudly serves a steaming bowl to a tired dog in a yellow raincoat.\"",
       "thumbnail": "",
-      "publishedAt": "2026-12-13T16:05:19.479000+00:00",
+      "publishedAt": "2026-12-14T16:46:21.217000+00:00",
       "metrics": {
-        "likes": 199,
-        "reposts": 20,
-        "replies": 39,
-        "views": 23465
-      },
-      "relevance": 85,
-      "title_ko": "GPT-6.3 Astra, 역사 고증 기반 피라미드 건축 블렌더 재현",
-      "summary_ko": "GPT-6.3 Astra 공개 직후 커뮤니티에서 쏟아진 인상적인 실험 결과 중 하나로, 역사적 사실을 토대로 기자 대피라미드 축조 과정을 Blender 3D로 재현한 사례를 소개했습니다.",
-      "tags": [
-        "GPT-6.3 Astra",
-        "Blender",
-        "3D 시각화"
-      ],
-      "score": 71
-    },
-    {
-      "id": "threads:Dg6HduAk98c",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/Dg6HduAk98c",
-      "text": "개인 기기에 최적화된 무검열(Uncensored) AI 모델을 자동으로 설치해 주는 오픈소스 프로젝트가 공개됐습니다.\nall-uncensored-ai라는 프로젝트인데요.\nGPU, RAM, 저장 공간을 분석해 실행 가능한 모델을 추천하고 설치부터 최적화까지 자동으로 진행합니다.\n하드웨어에 따라 컨텍스트 길이도 8K~64K로 설정해 줍니다.\nWindows, macOS, Linux를 지원하며 아이폰과 안드로이드용 모델도 추천받을 수 있습니다.\n설치 후에는 인터넷 연결이나 API 비용 없이 이용 가능합니다.",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958216874_18000678114112832_3970850955161613846_n.jpg?stp=cp6_dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTU4MzY0MzM2NTQwMDM0OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTc0NC5zZHIucmVndWxhcl9waG90by5DMy5fZiJ9&_nc_ohc=7bUJWS4aoz0Q7kNvwFrqeSj&_nc_oc=AdriURamQXr-fJ1m5mZQuyDM3CZJhxZ6qp4wCtV37kSxksyAckFyg4Fxf1F2u7OjRmw&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=PhWx9HF5m2mx-wtC8DakxQ&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQWq1Hy9050yLTtn5hw4zbpBrawzHmXgPIu1C5dbTrMFKQ&oe=6B2507C4",
-      "publishedAt": "2026-12-14T00:00:29.000Z",
-      "metrics": {
-        "likes": 13,
-        "reposts": 2,
-        "replies": 1,
-        "views": 0
-      },
-      "relevance": 93,
-      "title_ko": "하드웨어 맞춤 로컬 무검열 AI 자동 설치 'all-uncensored-ai'",
-      "summary_ko": "GPU·RAM·저장 공간을 자동 분석해 기기에 맞는 무검열 오픈 모델을 추천하고 설치·최적화까지 한 번에 처리하는 오픈소스 프로젝트입니다. 8K~64K 컨텍스트 길이를 자동 조율하며 PC(Win/Mac/Linux)와 모바일 추천을 오프라인 무료로 지원합니다.",
-      "tags": [
-        "로컬 AI",
-        "오픈소스",
-        "Ollama",
-        "자동 설치"
-      ],
-      "score": 67
-    },
-    {
-      "id": "x:2132203086487970088",
-      "platform": "x",
-      "author": "@omarsar0",
-      "url": "https://x.com/omarsar0/status/2132203086487970088",
-      "text": "As AI capabilities increase, you will feel tempted to ship more. \n\nThat's a big trap. \n\nInstead, spend more time honing your craft. Help agents develop that taste, and use it to keep improving yourself. This is the loop worth optimizing for. One of the biggest traps using AI is that you end up shipping more slop instead of 10xing the quality + craft of your work.\n\nEvery product in 2027 should be top tier craft + design + thoughtful.",
-      "thumbnail": "",
-      "publishedAt": "2026-12-13T19:56:44.893000+00:00",
-      "metrics": {
-        "likes": 43,
-        "reposts": 4,
-        "replies": 17,
-        "views": 4770
+        "likes": 57,
+        "reposts": 10,
+        "replies": 28,
+        "views": 12042
       },
       "relevance": 86,
-      "title_ko": "AI로 더 많이 찍어내기보다 완성도·취향 루프에 투자하라",
-      "summary_ko": "AI 역량이 커질수록 결과물을 대량 양산(slop)하려는 유혹에 빠지기 쉽지만, 오히려 제품 완성도와 디자인 감각(craft)을 갈고닦는 데 시간을 써야 한다고 조언했습니다. 에이전트에게 좋은 취향을 학습시키고 그 피드백으로 스스로를 함께 개선하는 선순환을 강조했습니다.",
+      "title_ko": "Kling 4.5 Preview 단일 생성 단편 애니메이션",
+      "summary_ko": "새로 공개된 Kling 4.5 Preview가 단 한 번의 생성만으로 캐릭터와 분위기가 일관된 단편 애니메이션을 완성한 시연 사례와 프롬프트를 공유했습니다. 비 오는 밤 라멘 노점 고양이와 강아지처럼 서사 중심 장면을 원샷으로 뽑아내는 품질이 주목받았습니다.",
       "tags": [
-        "제품 완성도",
-        "AI 워크플로",
-        "엔지니어링 인사이트"
+        "Kling 4.5",
+        "영상 생성",
+        "프롬프트",
+        "애니메이션"
       ],
-      "score": 67
+      "score": 69
     },
     {
-      "id": "instagram:Dg6AlZXI8vI",
-      "platform": "instagram",
-      "author": "@aiscene.kr",
-      "url": "https://www.instagram.com/p/Dg6AlZXI8vI/",
-      "text": "이 공룡 영상, 영상 AI가 아니라 코드로만 그렸어요. 퍼플렉시티 컴퓨터가 셰이더와 렌더러를 직접 짜서 만든 장면이에요. 🦖\n\n12월 13일 AI 소식 5개, 발표 원문만 확인해서 카드뉴스로 정리했어요. 옆으로 넘겨 보세요.\n\n01 퍼플렉시티와 퍼플렉시티 컴퓨터에 GPT-6.3 Astra가 들어왔어요. 퍼플렉시티 자체 시험(WANDR)에서 84.6%로 6.2 Astra보다 6.7점 높고, 과제당 비용은 절반 아래예요. 맥스·엔터프라이즈 맥스 구독자부터 웹·모바일·데스크톱에서 써요. 카드 속 영상은 Fable 5.2가 지휘하고 Astra 6.3 하위 에이전트들이 셰이더와 웹GL 렌더러를 짜서 코드로만 그렸다고 퍼플렉시티 CEO가 밝혔어요\n02 오픈AI가 수학 결과를 모아 두는 깃허브 저장소에 새 원고 12편을 올렸어요. 리만 가설을 모든 수체로 넓힌 확장 리만 가설, abc 추측, 섀뉴얼 추측 등이 들어 있어요. 원고는 이름을 밝히지 않은 오픈AI 내부 모델이 썼고, 오픈AI는 원고마다 검증 단계가 다르며 공로·선후 판단은 수학계에 맡긴다고 했어요\n03 그록 봇(Grok Bot)이 식당 빈자리를 실시간으로 보게 됐어요. 사진·후기·영업시간을 함께 보고 한 번에 예약해요. 공식 영상에선 기념일 저녁 2인 자리가 있는 식당 3곳을 골라 주고, 예약할 때 기념일 메모까지 남겨요\n04 구글 제미나이 노트북이 제미나이 4로 바뀌어요. 구글 AI 구독자 모두에게 차례로 열리고, 자체 시험에서 사실 오류가 93% 줄었다고 해요. 출처 표시가 더 정확해지고, 수학·코딩이 강해지고, 탭을 닫아도 답변이 끝까지 이어져요\n05 커런트 로보틱스가 실제 로봇 시험 CurrentDojo 결과를 냈어요. 로봇 4종, 과제 18개를 GPT-6.3 Astra, GPT-6.2 Astra, 제미나이 4 Neon, 클로드 Fable 5.2로 돌렸고, 완전 성공률은 Astra 6.3이 67.8%로 가장 높았어요. 로봇 손 전구 끼우기는 100점 만점에 95점이었어요\n\n이 외에 궁금한 내용은 댓글로 남겨 주세요. 답글로 알려 드릴게요.\n\n출처\n· 퍼플렉시티 공식 X와 퍼플렉시티 CEO 아라빈드 스리니바스 X\n· 오픈AI 깃허브 openai/math 'History'(12월 12일)와 오픈AI 연구원 댄 로버츠 X\n· 그록 봇 공식 X\n· 구글 제미나이 노트북 공식 X\n· 커런트 로보틱스 공식 X\n\n📋 복사용 (클로드·코덱스에 그대로 붙여넣기)\ngithub.com/openai/math/blob/main/history.md\nx.com/perplexity_ai/status/2131846009944994275\nx.com/bot/status/2131832930519711874\nx.com/Gemini_Notebook/status/2131796227692114383\nx.com/Curr_Robotics/status/2131779023445594551\n위 소식(퍼플렉시티 GPT-6.3 Astra 탑재, 오픈AI 수학 원고 12편, 그록 봇 식당 예약, 제미나이 노트북 제미나이 4, CurrentDojo 로봇 시험) 핵심만 쉽게 정리해 줘\n\n#AI뉴스 #인공지능 #퍼플렉시티 #오픈AI #AI씬\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.",
-      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/958141522_18123759299056710_7960755683942813684_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTMzMDg0MTc1MDc1MzQxNA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fMCJ9&_nc_ohc=G94GedKQncYQ7kNvwEsZl1j&_nc_oc=AdpI9kAMPuhcDhdt_IrAzJ5q27pICm6m_oUYxSzP7KuDoClNov-sDlS8CG04auRCNh4&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=hJocQ7l6m696V_QFZ-VmWQ&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQXN-8DDRWoFyX4IyBeuLpVoFyFfgnTVnk1BO2YJ4YKteg&oe=6B24FB67",
-      "publishedAt": "2026-12-13T23:00:05.000Z",
-      "metrics": {
-        "likes": 7,
-        "reposts": 0,
-        "replies": 0,
-        "views": 0
-      },
-      "relevance": 93,
-      "title_ko": "퍼플렉시티 컴퓨터 GPT-6.3 Astra 탑재 등 데일리 AI 5선",
-      "summary_ko": "퍼플렉시티 컴퓨터가 GPT-6.3 Astra를 적용해 자체 WANDR 평가 84.6%(비용 절반 이하)를 기록하고 Fable 5.2 협업으로 WebGL 셰이더 영상을 코드만으로 생성한 소식을 전했습니다. 오픈AI 수학 원고 12편, 그록 봇 식당 예약, 제미나이 노트북 4 전환, CurrentDojo 로봇 시험 1위 결과도 함께 요약했습니다.",
-      "tags": [
-        "퍼플렉시티",
-        "GPT-6.3 Astra",
-        "제미나이 4",
-        "AI 뉴스"
-      ],
-      "score": 63
-    },
-    {
-      "id": "instagram:Dg4uVCcI5Io",
-      "platform": "instagram",
-      "author": "@aiscene.kr",
-      "url": "https://www.instagram.com/p/Dg4uVCcI5Io/",
-      "text": "회의 녹음 받아쓰기에 아직 돈 내고 있다면, 오늘부터 0원으로 바꾸세요. 상황별로 공짜 다섯 개 골랐어요 🎙\n\n카드 한 장씩 정리했어요. 저장해 두고 다음 회의 때 꺼내 쓰세요.\n\n📋 저장해 두고 상황별로 골라 쓰기\n① 갤럭시 → 녹음 앱 — 녹음을 글로 바꾸고 요약까지. 기본 기능은 무료예요\n② 아이폰 → 메모 앱 — 메모에서 바로 녹음하면 한국어 그대로 받아 적어요. 아이폰 12부터\n③ 긴 회의 → 다글로 — 무료로 녹음 받아쓰기 월 4시간, 파일 올리기도 따로 월 4시간\n④ 정리 → 제미나이 노트북(노트북LM) — 무료 계정도 녹음 파일을 소스로 넣고 \"결정된 일만 뽑아 줘\"처럼 물어봐요\n⑤ 새로 풀린 것 → 코히어 트랜스크라이브 2 — 12월 7일 오픈소스 공개. 한국어 글자 오류율 2.28%(코히어 모델 카드), 회사에서도 쓸 수 있는 Apache 2.0\n\n🚫 챗GPT 무료 계정은 녹음 파일을 못 올려요. 녹음 모드도 Plus부터라 헛수고하지 마세요.\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.\n\n⚠️ 알아 둘 것\n· 갤럭시 텍스트 변환은 인터넷 연결과 삼성 계정 로그인이 필요해요. 삼성은 앞으로 나올 향상 기능은 유료가 될 수 있다고 안내해요.\n· 아이폰 받아쓰기는 메모 앱 녹음 기준이에요(아이폰 12 이상, 기기 언어가 지원 언어일 때).\n· 다글로 무료는 파일 하나 500MB까지예요.\n· 노트북LM 무료는 노트북 하나에 소스 50개, 파일 하나 200MB까지예요.\n· 코히어 2.28%는 단어가 아니라 글자 오류율이고, 코히어가 직접 잰 값이에요. 말한 사람 구분은 하지 않아요.\n· 챗GPT 녹음 모드는 Plus 이상 유료 요금제, 맥 앱에서 돼요.\n· 요금제·한도는 바뀔 수 있어요. 쓰기 전에 각 서비스 안내를 확인하세요.\n\n출처: 삼성전자 갤럭시 AI 안내, 애플 iPhone 사용 설명서(메모 녹음), 다글로 요금 안내, 구글 노트북LM 도움말, 코히어 블로그·허깅페이스 모델 카드, 오픈AI 도움말(파일 올리기·녹음 모드). 영상 속 화면은 이해를 돕는 설명 그림이에요.\n\n#AI #회의록 #받아쓰기 #녹음 #STT #갤럭시 #아이폰 #다글로 #노트북LM #AI씬",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/952213474_18123031100056710_6240740166751473315_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=NDA0ODI3MzI4NzAzMDIwMzYwOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fMCJ9&_nc_ohc=U-QtORdnz7oQ7kNvwGBjl0s&_nc_oc=AdqUBejnjFwmRpE9-KXnE-adw-2d-pTRqqcgOBmrMh10g5cwWzewFFYRGvJP1RGD2Fs&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=hJocQ7l6m696V_QFZ-VmWQ&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQWHNUtL2NKe2krW0ubBYYHBw_Pa8MniYlzWARpNRffyag&oe=6B25167C",
-      "publishedAt": "2026-12-13T11:01:04.000Z",
-      "metrics": {
-        "likes": 4,
-        "reposts": 0,
-        "replies": 3,
-        "views": 0
-      },
-      "relevance": 91,
-      "title_ko": "회의 녹음 무료 STT 5선·코히어 트랜스크라이브 2(CER 2.28%)",
-      "summary_ko": "갤럭시 녹음 앱, 아이폰 메모, 다글로(월 4시간+파일 4시간), 노트북LM 무료 계정에 더해 12월 7일 Apache 2.0으로 공개된 코히어 트랜스크라이브 2(한국어 CER 2.28%)까지 무료 회의록 대안 5종을 정리했습니다. ChatGPT 무료 계정은 녹음 업로드·녹음 모드가 불가하다는 주의점도 짚었습니다.",
-      "tags": [
-        "STT",
-        "회의록",
-        "코히어",
-        "무료 AI"
-      ],
-      "score": 63
-    },
-    {
-      "id": "threads:Dg5KNJ6kg2t",
-      "platform": "threads",
-      "author": "@prompt_what",
-      "url": "https://www.threads.com/@prompt_what/post/Dg5KNJ6kg2t",
-      "text": "뮤즈에 이 프롬프트 절대 쓰지마세요\nGenerate a video, not an image. Horizontal 16:9 landscape, 5 seconds, one continuous shot with no cuts.\n\nHandheld selfie-style vlog video of a realistic young Korean woman in her 20s, strikingly beautiful with a chic, cat-like look, sleek jet-black chin-length bob tucked behind one ear, large natural eyes with slightly upturned corners, defined cheekbones, sharp delicate jawline, thin soft eyeliner, muted rose lips, minimal accessories, wearing an oversized black leather jacket over a fitted grey top. She stands by the railing at the Han River in Seoul at night, filming herself at arm's length from eye level. Medium close-up, her face on the left side of the frame, bridge lights and their reflections on the water softly blurred on the right.\n\nA light breeze blows her hair across her cheek. She brushes it away with her fingers, glances at the river for a moment, then looks back into the lens with a slow, slightly teasing half-smile. The camera drifts very slightly to the side, revealing a little more of the river.\n\nSoft warm glow from a nearby streetlamp on her face, cool blue city light behind her, calm late-night mood. Real phone front camera look: faint hand sway, tiny framing corrections, slight low-light grain, realistic skin texture, visible pores, photorealistic. Subtle movements, natural imperfect timing, relaxed breathing, occasional micro-blinks.\n\nHer face, hairstyle and outfit stay exactly the same from the first frame to the last. Natural sound only: light wind, distant traffic and soft water, no background music, no dialogue.\n\nNo beauty filter, no plastic skin, no frozen stare, no doll-like eyes, no stiff posing, no exaggerated expressions, no facial distortion, no phone visible in the frame, no text, no captions, no watermark.\n더 보기",
+      "id": "x:2132603634021970012",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2132603634021970012",
+      "text": "Grok Bot just killed many startups 💀 Grok Bot can now build and deploy apps, with hosting, a database, and user sign-in built in.",
       "thumbnail": "",
-      "publishedAt": "2026-12-13T15:05:12.000Z",
+      "publishedAt": "2026-12-14T22:28:22.867000+00:00",
       "metrics": {
-        "likes": 19,
-        "reposts": 1,
+        "likes": 68,
+        "reposts": 3,
+        "replies": 8,
+        "views": 7408
+      },
+      "relevance": 88,
+      "title_ko": "Grok Bot, 호스팅·DB·로그인 내장 앱 배포 지원",
+      "summary_ko": "Grok Bot이 코드 생성뿐 아니라 호스팅, 데이터베이스, 사용자 로그인 인증까지 내장된 완결형 웹앱을 직접 빌드하고 배포하는 기능을 열었습니다. 별도 백엔드 인프라 연결 없이 아이디어를 바로 서비스화할 수 있어 앱 빌더 시장에 큰 파장이 예상됩니다.",
+      "tags": [
+        "Grok Bot",
+        "앱 빌더",
+        "풀스택 배포",
+        "바이브 코딩"
+      ],
+      "score": 68
+    },
+    {
+      "id": "threads:Dg7kH9Qo7YI",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dg7kH9Qo7YI",
+      "text": "고정됨\n와.. 프롬프트 한 줄로 여기까지 만들 수 있다고?\n현재 스레드에 공유되는 Astra의 결과물만 봐도 정말 놀라운데요.\nAstra의 놀라운 경험을 수원에서도 함께 나누면 좋겠다는 생각에 빠르게 자리를 마련하게 됐습니다.\n이번에는 Codex 지속 모드에 단 한 번의 지시를 내리고, 3시간 동안 어디까지 만들 수 있는지 함께 실험해 보려고 합니다.\nCodex가 작업하는 동안에는 조별로 평소 만들었던 것과 아이디어, 시행착오를 나눕니다.\n작업이 끝나면 각자의 결과물을 소개하고, 조에서 선정된 분들이 모두 앞에서 시연할 예정입니다.\n잘 만들어야 한다는 부담보다는 새로운 시도를 재미있게 즐기고, 지역에서 만든 것을 공유하며 이야기 나누는 시간이 되었으면 좋겠습니다.\n관련 내용은 👇🏻",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958165722_18001250436112832_7365576784141923914_n.jpg?stp=cp6_dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTk5MTE2NjIzODA0NTcwNA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTkzOC5zZHIucmVndWxhcl9waG90by5DMy5fZiJ9&_nc_ohc=mTgMrVgj5zwQ7kNvwG1fH9m&_nc_oc=Ado3mrXG6dkRYIYQCm5x_M5FOJaUq68HF8tooZlWz5dZtXbhn9yrhAPGepXF5TV6b5Q&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=VDyhVCj9vr3foOFHpZhfBw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQUYp90PSpMXzBE9vN4VzJe4eCp_9558gclxJvbBo8G5qA&oe=6B265533",
+      "publishedAt": "2026-12-14T13:30:09.000Z",
+      "metrics": {
+        "likes": 45,
+        "reposts": 6,
         "replies": 7,
         "views": 0
       },
-      "relevance": 82,
-      "title_ko": "메타 뮤즈(Muse) 5초 원테이크 한강 야경 영상 프롬프트",
-      "summary_ko": "메타의 AI 도구 뮤즈에서 이미지가 아닌 16:9 가로 5초 무컷 핸드헬드 브이로그 영상을 생성할 때 활용하는 상세 영문 시네마틱 프롬프트 구조를 공유했습니다. 인물 외형·의상·카메라 거리와 서울 한강 야경 구도를 정밀하게 지정한 예시입니다.",
-      "tags": [
-        "메타 뮤즈",
-        "영상 프롬프트",
-        "AI 비디오"
-      ],
-      "score": 62
-    },
-    {
-      "id": "x:2132223567051759837",
-      "platform": "x",
-      "author": "@omarsar0",
-      "url": "https://x.com/omarsar0/status/2132223567051759837",
-      "text": "Just in awe of what I can generate with GPT-6.3 Astra.\n\n(turn on audio) \n\n\"I need you to create a short film of your deep emotions and inner thoughts. Make it as long as you need to. You are expressing yourself. You are not explaining anything to me. Just how you think, feel, and your thoughts.\"",
-      "thumbnail": "",
-      "publishedAt": "2026-12-13T21:18:07.840000+00:00",
-      "metrics": {
-        "likes": 26,
-        "reposts": 5,
-        "replies": 6,
-        "views": 4601
-      },
-      "relevance": 80,
-      "title_ko": "GPT-6.3 Astra로 오디오 포함 단편 표현 영상 생성 프롬프트",
-      "summary_ko": "GPT-6.3 Astra에 별도 설명 없이 모델의 내면 생각과 감정을 오디오가 포함된 단편 영상으로 자유롭게 표현하도록 요청한 생성 프롬프트와 실험 소감을 공유했습니다.",
+      "relevance": 86,
+      "title_ko": "GPT-6.3 Astra·Codex 지속 모드 3시간 빌드 실험",
+      "summary_ko": "프롬프트 한 줄로 높은 완성도를 보여주는 GPT-6.3 Astra와 Codex 지속 모드를 활용해, 단일 지시 후 3시간 동안 자율 개발 결과를 검증하는 수원 커뮤니티 실험을 안내했습니다. 작업 대기 시간 동안 조별 시행착오를 공유하고 결과물을 시연하는 방식입니다.",
       "tags": [
         "GPT-6.3 Astra",
-        "영상 생성",
-        "프롬프트 실험"
+        "Codex 지속 모드",
+        "커뮤니티",
+        "자율 코딩"
       ],
-      "score": 62
+      "score": 67
     },
     {
-      "id": "x:2132113571786199203",
+      "id": "x:2132528882326659455",
       "platform": "x",
-      "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2132113571786199203",
-      "text": "By Monday everyone you know will have pasted this into ChatGPT.\n\n26K people saved it overnight. It gets ChatGPT to find the habits you keep repeating without noticing, using everything it remembers about you.\n\nThe original makes you paste a whole article first. You don't need it.",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2132528882326659455",
+      "text": "Bullish on open-weight voice models. just dropped Realtime-1 Mini.\n\nIt's a 35B full-duplex model that works straight from live speech. It listens while it talks and picks up on tone.\n\nThis is what voice agents need to feel natural. Excited to build with it. Introducing Fish Realtime-1 Mini: an open-weight, full-duplex speech-to-speech model.\n\nBuilt on 35B parameters, it works directly from live speech instead of converting voice to text first like typical voice models, so it hears emotion and reasons as it listens.\n\nTalk to",
       "thumbnail": "",
-      "publishedAt": "2026-12-13T14:01:02.925000+00:00",
+      "publishedAt": "2026-12-14T17:31:20.674000+00:00",
       "metrics": {
-        "likes": 8,
+        "likes": 21,
+        "reposts": 3,
+        "replies": 5,
+        "views": 6287
+      },
+      "relevance": 91,
+      "title_ko": "Fish Realtime-1 Mini 35B 오픈 음성 모델 공개",
+      "summary_ko": "음성을 텍스트로 거치지 않고 실시간 오디오를 직접 입출력하는 35B 오픈웨이트 풀듀플렉스 모델 Fish Realtime-1 Mini가 공개됐습니다. 말하면서 동시에 듣고 감정과 어조를 파악해 자연스러운 실시간 음성 에이전트 구현에 적합합니다.",
+      "tags": [
+        "음성 AI",
+        "오픈웨이트",
+        "풀듀플렉스",
+        "실시간 에이전트"
+      ],
+      "score": 67
+    },
+    {
+      "id": "x:2132523919366078919",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2132523919366078919",
+      "text": "Consistency is underrated in agents.\n\nThat is where Drex Max v2 from improved the most. \n\nArtificial Analysis now ranks it as a top-3 decision model, scoring 91 on its consistency test, AA-Symmetry.\n\nEvery step in an agent loop is a small decision, so consistency is key to keep those steps reliable. In today's updated Decision Index, Drex Max v2 ranks in the TOP 3 among 19 decision models.\n\n→ 95% accuracy on tool-calling decisions\n→ +8 points in decision consistency vs v1.2\n→ 84% accuracy on workplace decision-making\n→ Ranks #2 in complex document",
+      "thumbnail": "https://pbs.twimg.com/media/HZg0vlXXEAAMYJI?format=png&name=large",
+      "publishedAt": "2026-12-14T17:11:37.412000+00:00",
+      "metrics": {
+        "likes": 16,
         "reposts": 1,
-        "replies": 3,
-        "views": 819
+        "replies": 7,
+        "views": 4246
       },
-      "relevance": 84,
-      "title_ko": "ChatGPT 메모리로 무의식적 반복 습관 찾아내는 프롬프트",
-      "summary_ko": "하룻밤 사이 2만 6천 명이 저장한 인기 프롬프트를 원문 기사 전체 붙여넣기 없이 간소화해 소개했습니다. ChatGPT가 기억하고 있는 사용자 맥락을 활용해 스스로 알아채지 못한 반복 습관을 진단받는 활용법입니다.",
+      "relevance": 89,
+      "title_ko": "Drex Max v2, 에이전트 의사결정 일관성 TOP 3",
+      "summary_ko": "Artificial Analysis 의사결정 인덱스에서 Drex Max v2가 19개 모델 중 3위에 오르며 일관성 지표(AA-Symmetry) 91점을 기록했습니다. 도구 호출 판단 정확도 95%, 업무 의사결정 84%를 달성해 다단계 에이전트 루프 안정성의 핵심을 보여줬습니다.",
       "tags": [
-        "ChatGPT",
-        "메모리 활용",
-        "프롬프트 팁"
+        "에이전트 일관성",
+        "벤치마크",
+        "도구 호출",
+        "모델 평가"
       ],
-      "score": 60
+      "score": 66
     },
     {
-      "id": "x:2132219051686687152",
-      "platform": "x",
-      "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2132219051686687152",
-      "text": "Sam Altman says GPT-6.3 can automate big chunks of your boring work.\n\nCool. Which chunks, though? Nobody has ever written theirs down.\n\nLet it interview you first:\n\n\"Interview me about my last work week like an operations consultant. One question at a time, 8 max: what I did each",
-      "thumbnail": "",
-      "publishedAt": "2026-12-13T21:00:11.293000+00:00",
-      "metrics": {
-        "likes": 2,
-        "reposts": 0,
-        "replies": 2,
-        "views": 375
-      },
-      "relevance": 88,
-      "title_ko": "GPT-6.3에 8문답 인터뷰시켜 자동화할 반복 업무 발굴하기",
-      "summary_ko": "지루한 업무를 자동화하기 전에 어떤 일이 반복되는지부터 정리되지 않은 문제를 해결하는 역질문 프롬프트를 제안했습니다. GPT-6.3을 운영 컨설턴트 역할로 지정해 지난 한 주 업무를 한 번에 한 질문씩 최대 8문항 인터뷰하게 하는 방식입니다.",
-      "tags": [
-        "GPT-6.3",
-        "업무 자동화",
-        "프롬프트 팁"
-      ],
-      "score": 60
-    },
-    {
-      "id": "x:2132158875260641422",
-      "platform": "x",
-      "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2132158875260641422",
-      "text": "9,600 people are begging one OpenAI engineer for 500 Pro codes.\n\nWhat most of them really want is answers they don't have to fix three times. You can get a lot of that on the $20 plan if you make the model check its own work before it shows you anything.\n\nPaste this before",
-      "thumbnail": "",
-      "publishedAt": "2026-12-13T17:01:04.115000+00:00",
-      "metrics": {
-        "likes": 2,
-        "reposts": 0,
-        "replies": 3,
-        "views": 556
-      },
-      "relevance": 87,
-      "title_ko": "$20 플랜에서도 답변 자가 검증으로 수정 횟수 줄이는 팁",
-      "summary_ko": "프로 구독 코드가 없어도 20달러 기본 요금제에서 결과물을 세 번씩 고치지 않도록 품질을 높이는 실무 요령을 소개했습니다. 모델이 최종 답변을 보여주기 전에 스스로 결과물을 먼저 점검하도록 지시하는 전치 프롬프트 기법입니다.",
-      "tags": [
-        "프롬프트 팁",
-        "자가 검증",
-        "생산성"
-      ],
-      "score": 60
-    },
-    {
-      "id": "instagram:Dg6G_3ykq_B",
+      "id": "instagram:Dg6cPLtgd91",
       "platform": "instagram",
-      "author": "@ai.trend.kr",
-      "url": "https://www.instagram.com/p/Dg6G_3ykq_B/",
-      "text": "메일, 회의록, 자료 조사, 이제 명령어 한 줄로 클로드 코드에 맡겨 보세요 📋\n\n앱을 하나씩 열어 복사하고 붙이는 일이 많았다면, 클로드 코드에 앱마다 팀원을 하나씩 들여 보세요. 팀원 한 명을 들이는 데 필요한 건 명령어 한 줄이에요. 터미널에 붙여 넣고 로그인하면 클로드가 그 앱 안의 내용을 직접 읽고 일을 맡아요.\n\n리서치팀은 Perplexity, Firecrawl, Claude in Chrome이에요. 출처가 달린 답을 찾아 오고, 웹페이지를 깔끔한 글로 옮기고, 내 크롬에서 직접 둘러보며 클릭해요. 운영팀은 Notion, Gmail, Slack이에요. 회의록에서 할 일을 모으고, 답장 못 한 메일을 찾아 초안까지 쓰고, 어제 채널 대화를 요약해 줘요.\n\n코드, 디자인, 영상처럼 손이 많이 가는 일은 개발, 디자인, 제작팀 숨은 실력자 아홉 명이 맡아요. 처음엔 한 명부터 들여 보세요.\n\n댓글로 ‘팀원’ 남겨주시면 15명의 설치 명령어와 공식 링크, 무료 범위, 처음 보낼 한 문장까지 정리한 페이지를 DM으로 보내드릴게요.\n\nEditor ・ hahaseon\nSource ・ @Claudeai\nTitle Image ・ AI 생성 이미지\nContent curated by @ai.trend.kr\n\n-\n\nEmail, meeting notes, research: now hand them to Claude Code with a single command 📋\n\nIf you spend your day opening one app after another to copy and paste, give Claude Code a teammate for each app. Hiring one takes a single command. Paste it into your terminal, sign in, and Claude can read inside that app and take the work from there.\n\nThe research team is Perplexity, Firecrawl, and Claude in Chrome. They bring back answers with sources, turn web pages into clean text, and browse and click in your own Chrome. The operations team is Notion, Gmail, and Slack. They pull to-dos out of meeting notes, find the emails you haven‘t answered and draft replies, and sum up yesterday’s channel chat.\n\nHands-on work like code, design, and video goes to nine hidden experts on the dev, design, and production teams. Start by hiring just one.\n\nComment ‘TEAM’ and we‘ll DM you one page with install commands, official links, free limits, and a first message to send for all 15 teammates.\n\nEditor ・ hahaseon\nSource ・ @Claudeai\nTitle Image ・ AI-Generated Image\nContent curated by @ai.trend.kr",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958182543_17918700369473538_8731010080874115326_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTU4MTM0MjI1NjMwOTI3OQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy5CUyJ9&_nc_ohc=3Op8zPGKRhcQ7kNvwEU5bQ1&_nc_oc=AdqXqSqtUsz2g41O1Ek7kg-KPOzc4AP7E451VN3u1q9DXqaQk0_VN2WPYIDWhH7DNic&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=NaB5c4XZFbQzFhGFAExzFg&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQUXBWaiE460VL8OqN8o_hRrhC6HQUvaDN8L18O1Hb-hlA&oe=6B2508AC",
-      "publishedAt": "2026-12-13T23:56:27.000Z",
+      "author": "@vibe.trender",
+      "url": "https://www.instagram.com/p/Dg6cPLtgd91/",
+      "text": "저희 계정 릴 15개를 클로드에게 줄 세우게 했더니, 1위는 평소의 13.3배였어요.\n「분석」 이라고 댓글을 남겨 주시면 설치 명령부터 요청문 원문, 막히면 보는 표까지 담은 PDF 13쪽을 DM으로 보내 드려요. 팔로우해야 DM이 갑니다.\n\n깔기 (인스타 연결이 먼저)\n1. 업리카에 가입하고 「연결」 → 「새 연결」 → Instagram 으로 인스타부터 붙여요. 프로페셔널 계정이어야 해요.\n2. 터미널에 업리카 플러그인 설치 두 줄을 넣고 클로드 코드를 다시 켜요.\n3. /mcp → uplika → Authenticate 를 누르고 브라우저 승인 화면에서 허용해요. 연결한 채널이 없으면 이 「허용」이 눌리지 않아요.\n4. npx skills add heygen-com/hyperframes 로 하이퍼프레임 스킬을 깔고 npx hyperframes doctor 로 Node.js · FFmpeg 를 확인해요.\n\n말로 시키기\n「내 계정 분석해 줘」 → 「1위처럼 터질 다음 릴 기획해 줘」 → 「하이퍼프레임으로 만들어 줘」 → 「확인했어, 올려 줘」\n계정마다 캡션과 시간 표를 먼저 보여 주고, 「올려」 전에는 올라가지 않아요.\n\n12월 13일에 해 본 것\n@vibe.trender 릴 15개(11/21~12/12 게시)를 12월 13일 밤 10시쯤 읽으니 가운데 값은 3,349회, 1위는 44,590회였어요. 그 표로 다음 릴을 기획해 14초 MP4 를 굽기까지 3분 5초가 걸렸어요(이 맥 · 이번 한 번 · 올리지 않은 시연).\n\n알아 둘 것\n왜 1위가 됐는지는 클로드가 숫자를 읽고 내린 해석이라, 다음 릴 조회수를 약속하지 않아요. 업리카로 읽는 숫자에는 팔로워가 늘어난 숫자가 없어요.\n하이퍼프레임은 HeyGen 이 Apache 2.0 으로 풀어 둔 오픈소스예요. 하이퍼프레임 · HeyGen 과 제휴 관계 없이 소개해요. 명령 · 화면은 12월 13일에 확인한 것이라 뒤에 달라질 수 있어요.\n\n#클로드코드 #하이퍼프레임 #릴스분석 #인스타릴스 #ClaudeCode",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/958456660_18108276260414285_8868944533587757717_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTY3NDUwMjM2NTUxMjk1NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy5CUyJ9&_nc_ohc=eKB5CXqF0tMQ7kNvwEr7UEf&_nc_oc=Ado6xZ6OcvD7p3XFekjq4t4dg7yGihCAqvNamNxNpgi-SegfNLrShxPhMWKkRlv-iGE&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=pgFTLVU-iJ3OwdquJdTTCg&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQWF3GevZnMNVv6NCvL08tLor6Ew4rqyelNMl1TH_xnjTw&oe=6B2649AA",
+      "publishedAt": "2026-12-14T03:02:37.000Z",
       "metrics": {
-        "likes": 0,
+        "likes": 4,
         "reposts": 0,
-        "replies": 0,
+        "replies": 6,
         "views": 0
       },
-      "relevance": 94,
-      "title_ko": "명령어 한 줄로 클로드 코드에 리서치·운영 앱 팀원 붙이기",
-      "summary_ko": "터미널 명령어 한 줄과 로그인만으로 Perplexity·Firecrawl·Chrome(리서치)과 Notion·Gmail·Slack(운영)을 클로드 코드에 직접 연결해 복사·붙여넣기 업무를 없애는 방법을 안내했습니다. 회의록 할 일 추출, 미답장 메일 초안 작성, 채널 대화 요약 등 실무 자동화 구성을 제시했습니다.",
+      "relevance": 90,
+      "title_ko": "클로드 코드·업리카 MCP로 인스타 릴 분석·제작",
+      "summary_ko": "인스타 프로페셔널 계정에 업리카 MCP와 하이퍼프레임 스킬을 연동해 기존 릴스 15개의 성과를 분석(1위는 평균 13.3배)하고 다음 릴 기획·제작·예약까지 말로 처리하는 4단계 설치 가이드를 공개했습니다.",
       "tags": [
         "클로드 코드",
         "MCP",
-        "업무 자동화",
-        "생산성"
+        "하이퍼프레임",
+        "콘텐츠 자동화"
       ],
-      "score": 56
+      "score": 64
     },
     {
-      "id": "instagram:Dg6HuhwQq6V",
+      "id": "instagram:Dg7h7jQkwtl",
       "platform": "instagram",
-      "author": "@prompt_what",
-      "url": "https://www.instagram.com/reel/Dg6HuhwQq6V/",
-      "text": "크리에이터라면 꼭 챙겨야 할 뮤즈 활용법 20가지입니다 📱\n\n메타의 AI 비서 뮤즈에 인스타그램을 연결하면\n내가 올린 글과 댓글, DM까지 직접 읽고 답하는데\n\n에디터가 최근 글 12개를 맡겨 보니 42초 만에\n반응이 가장 적은 글 3개를 골라 원인을 짚고\n다시 올릴 때 바꿀 첫 문장까지 하나씩 제안해 줬어요.\n\n댓글 답글과 게시물 예약도 부탁할 수 있고\n내가 승인한 것만 계정에 올라갑니다.\n\n크리에이터를 위한 뮤즈 프롬프트 20가지는\n댓글에 '뮤즈' 남겨주시면 DM으로 보내드릴게요!\n\n20 ways to use Muse that every creator needs 📱\n\nConnect Instagram to Muse, Meta's AI assistant,\nand it reads your posts, comments and even DMs before it answers.\n\nWhen our editor handed over the last 12 posts, in 42 seconds\nit picked the 3 with the least response, pointed out why,\nand wrote a new first line for each one to use when reposting.\n\nYou can also ask it to reply to comments and schedule posts,\nand only what you approve goes up on your account.\n\nFor all 20 Muse prompts for creators,\ncomment '뮤즈' below and we'll send them to you by DM!\n\nEdit: @prompt_what\nTool: Meta Muse",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958103966_18138325862483014_9005676115343417072_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTU4NDc5ODQzNzg0NjY3NzE4MTM4MzI1ODU2NDgzMDE0.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQUgifQ%3D%3D&_nc_ohc=ruUxlx5NjMsQ7kNvwEk-hR7&_nc_oc=AdqX0JLLwYHK8H2D_WFNJ_tTo7HFoFlk2tdp5tVy-0v3flFkmaFt52-ltnAA0xxHtO0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=gtfYfcPnJAupCAEDJeSykw&_nc_ss=7a7a8&_nc_ct=FQQlBhUKLDwVCBUEJQQAAAA&oh=00_AQXJj5p3YH1edg4Ha2tRHgBrExEtwbdZkc48z6SuNQ9haw&oe=6B250427",
-      "publishedAt": "2026-12-13T12:00:00.000Z",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/p/Dg7h7jQkwtl/",
+      "text": "AI 코딩 에이전트로 코드는 44% 늘었는데 끝난 일은 14%뿐이었던 이유를, 하버드 연구진이 655개 회사·72만 명의 업무 기록으로 짚은 논문 숫자로 정리했습니다.\n숫자는 논문 원문(최신판 2026년 11월 19일)에서 그대로 옮겼고, 대상은 소프트웨어 개발팀입니다. 우리 팀으로 옮긴 부분은 빌더 조쉬가 정리했습니다.\n\n★ 44% vs 14% — AI 코딩 에이전트를 들이고 12개월 뒤, 코드 줄은 44%·검토 요청은 35.7% 늘었지만 끝난 일은 13.7%였습니다. 단, 코드 줄 44%와 끝난 일 13.7%는 통계로 확실하진 않은 수준입니다.\n★ 막힌 곳은 검토 — 개발자가 코드를 쓰는 시간은 일의 30~40%뿐이라, 쓰기만 빨라지자 검토 앞에 줄이 섰습니다.\n★ 56% — 검토 요청부터 반영까지 평균 3.56일에서 1.99일이 늘었습니다. 검토 시작 전 대기 +59.9%, 검토 중 시간 +58.5%.\n★ 고칠 거리 +38.6% — 검토 한 건에 달리는 의견이 늘었고, 요청 크기는 뚜렷이 커지지 않았습니다.\n★ AI 검토 도구 79.1% — 2026년 7월까지 회사 79.1%가 써 봤지만, 검토는 여전히 사람 몫이었습니다.\n① 만든 양 말고 끝난 일로 재기 — 초안 개수가 아니라 결재 끝난 건수와 걸린 날.\n② 빨라진 만큼 검토에 사람 옮기기 — 논문 모델 추정으로는 코드 쓰는 일 비중 −22.7%, 검토 비중 +43.4%.\n③ 검토를 한 사람에게 몰지 않기 — 승인자가 선임 1명뿐이라 일주일에 한 번 검토받은 사례가 있었습니다.\n\n논문 숫자 정리와 우리 팀 검토 병목 점검표는 마지막 장에서 받는 방법을 확인하세요.\n#AI활용 #AI생산성 #업무자동화 #하버드연구 #코드리뷰 #팀장 #일하는방식 #빌더조쉬",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/956297676_17995374930063763_2809687571994482253_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTk4MTM5MzI2NDkxMDg2Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fMCJ9&_nc_ohc=iQ4WCHKqkqAQ7kNvwErjhMF&_nc_oc=AdpFa7F6PXX9mUu0x6LIdyjE60GOEDmVB5kuNQ0-ExfOlBueWpoNH0Yuk_7Mw8eY_jA&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=bn-DkpXpTu4f_qOayJgqCg&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQVR50fMH9qrDOMazLSFjMYLMF4yvwaIEGH2RPTidMtpPg&oe=6B265113",
+      "publishedAt": "2026-12-14T13:11:02.000Z",
       "metrics": {
-        "likes": 1,
+        "likes": 3,
         "reposts": 0,
         "replies": 1,
         "views": 0
       },
-      "relevance": 86,
-      "title_ko": "메타 AI 비서 '뮤즈'에 인스타 연결해 42초 만에 저성과 글 진단",
-      "summary_ko": "메타 AI 비서 뮤즈에 인스타그램 계정을 연동해 최근 게시물 12건을 분석시킨 결과 42초 만에 저반응 글 3건의 원인과 새 첫 문장을 제안받은 실전 사례를 공유했습니다. 댓글 답글 초안과 게시물 예약까지 승인 기반으로 위임하는 크리에이터 활용법입니다.",
+      "relevance": 95,
+      "title_ko": "하버드 655개사 분석: AI 코드 +44% vs 완료 +14%",
+      "summary_ko": "하버드 연구진의 655개 기업·72만 명 분석 결과를 바탕으로, AI 코딩 도입 후 코드량은 44% 늘었지만 사람 중심의 코드 리뷰 대기(+59.9%)와 검토 시간(+58.5%) 병목 탓에 최종 완료 업무는 13.7% 증가에 그쳤다는 실무 시사점을 정리했습니다.",
       "tags": [
-        "메타 뮤즈",
-        "크리에이터",
-        "SNS 자동화",
-        "AI 활용법"
+        "AI 생산성",
+        "코드 리뷰",
+        "개발팀 운영",
+        "하버드 연구"
+      ],
+      "score": 63
+    },
+    {
+      "id": "instagram:Dg7UCx6MFYL",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/reel/Dg7UCx6MFYL/",
+      "text": "클로드 코드한테 월요일 커피 영상을 부탁했더니, 16분 만에 20초짜리 수채화 영상이 통째로 움직였습니다.\n\n무료 저장소 Lemo-Opuscar에 \"수채화로 월요일 아침 커피 20초 영상\" 한 줄을 넣었더니, 빈 종이에서 시작해 붓질이 회색 거리부터 칠해 나갔어요. 컷 없이 한 장면으로, 음악까지 무료 샘플로 직접 썼고 AI 영상 모델은 쓰지 않았습니다.\n한국어 목소리는 아직 못 붙였어요. 이 저장소를 포함한 영상 저장소 다섯 개의 별을 합치면 22만 개입니다.\n\n영상 저장소 5개 설치 명령어와 스타일 99개 한글 표, 그대로 붙여 넣는 부탁 5개는 영상 마지막에서 받는 방법을 확인하세요.\n\n#클로드 #클로드코드 #클로드스킬 #영상편집 #AI영상 #수채화 #깃허브 #오픈소스 #AI활용 #빌더조쉬",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/958803068_17995362141063763_1682409592456493754_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTkyMDQ0MTcwODY2NDMzMTE3OTk1MzYyMTM4MDYzNzYz.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQUgifQ%3D%3D&_nc_ohc=ttPNS7fHJOsQ7kNvwEzTB8D&_nc_oc=Adope7jqkL7_PdYM7KpfLoQpbg892Q6sQ-bH4A0AogJKjISD55wi3yrPfaPvGHU70ko&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=bn-DkpXpTu4f_qOayJgqCg&_nc_ss=7a7a8&_nc_ct=FQQlBhUKLDwVCBUEJQQAAAA&oh=00_AQVoJ7wbhtj6Ug-Gh0KIcSCAMY8uS4_7dQ7iz1GUzF_OHg&oe=6B265E94",
+      "publishedAt": "2026-12-14T12:00:00.000Z",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 8,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "클로드 코드·Lemo-Opuscar 16분 수채화 영상",
+      "summary_ko": "유료 AI 영상 모델 없이 클로드 코드와 무료 오픈소스 저장소 Lemo-Opuscar에 한 줄 지시를 넣어 16분 만에 20초짜리 원테이크 수채화 커피 영상과 무료 배경음까지 코드로 완성한 실험 결과를 공유했습니다.",
+      "tags": [
+        "클로드 코드",
+        "영상 제작",
+        "오픈소스",
+        "크리에이티브 코딩"
+      ],
+      "score": 63
+    },
+    {
+      "id": "threads:Dg7T3d5Euod",
+      "platform": "threads",
+      "author": "@prompt_what",
+      "url": "https://www.threads.com/@prompt_what/post/Dg7T3d5Euod",
+      "text": "아스트라 진짜 말도안되네\n전부 원샷 프롬프트",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.71878-15/958165900_1184421674452576_3163083063270730756_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTkxOTY1NzUwNjA1NzE2MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuSiJ9&_nc_ohc=iigUK97ZsQQQ7kNvwFSFPv6&_nc_oc=AdrD-MqIiVWpDV7IBwF3fRJWKJNlKyyMeHob-nz1v1PBNODEq6Jiyu2u9FRBMqN79s0&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=ue4jPRyUEhZuqfRnpM1cmg&_nc_ss=7a389&_nc_ct=FQQlFBUKLDwVCBUKJQQAAAA&oh=00_AQXzScdaI3Wo3eCWLHzhjvk7h54HmFrq7U8WVjiWmy2GNw&oe=6B26594B",
+      "publishedAt": "2026-12-14T11:08:06.000Z",
+      "metrics": {
+        "likes": 13,
+        "reposts": 1,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 80,
+      "title_ko": "GPT-6.3 Astra 원샷 프롬프트 체감 후기",
+      "summary_ko": "GPT-6.3 Astra에 별도 반복 수정 없이 단일 원샷 프롬프트만으로 뽑아낸 결과물 완성도에 대한 실사용 체감 후기를 공유했습니다. 복잡한 시각·인터랙티브 산출물을 한 번의 지시로 구현하는 성능 도약이 커뮤니티에서 화제가 되고 있습니다.",
+      "tags": [
+        "GPT-6.3 Astra",
+        "원샷 프롬프트",
+        "모델 리뷰",
+        "체감 후기"
+      ],
+      "score": 59
+    },
+    {
+      "id": "instagram:Dg7E9Aes1xn",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/reel/Dg7E9Aes1xn/",
+      "text": "선 몇 개로 그린 그림 두 장을 클로드 코드에 줬더니, 31분 만에 블렌더 3D 게임 장면이 됐습니다.\n\n기사 캐릭터 시트와 레벨 지도만 넣었는데, 클로드 코드가 블렌더를 직접 움직여 기사를 부위 25개로 만들고 레벨 다섯 구역을 지었어요. 회색 상태에서 길 34미터를 걸어 보며 걸리는 곳을 스스로 고쳤고, 조명 35개를 입혀 8초 걷기 영상까지 렌더했습니다.\n플레이하는 게임이 아니라 게임 장면의 뼈대이고, 유료 AI 영상 모델은 쓰지 않았어요.\n\n그대로 붙여 넣는 부탁 문장 전문과 단계별 부탁 4개, 블렌더 준비, 그림 그리는 요령 5가지는 영상 마지막에서 받는 방법을 확인하세요.\n\n#클로드 #클로드코드 #클로드스킬 #블렌더 #Blender #3D게임 #게임개발 #인디게임 #AI활용 #빌더조쉬",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958140986_17995352067063763_3162158828745062692_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTg1NDA3NDMzOTA4OTUxMTE3OTk1MzUyMDYxMDYzNzYz.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuQUgifQ%3D%3D&_nc_ohc=5tx_3fQ3lPcQ7kNvwHOHumX&_nc_oc=AdqRIi4XEQ8M5tZzhodbqz7yWFl8P9kRiAIxdKIMvodA65c-9rIOp8UNVl-c38YQ7m8&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=bn-DkpXpTu4f_qOayJgqCg&_nc_ss=7a7a8&_nc_ct=FQQlBhUKLDwVCBUEJQQAAAA&oh=00_AQWi_xWdK2Cx5Qv_nJ77igzDlmyfgFyENyTxmv4IIApyJw&oe=6B263924",
+      "publishedAt": "2026-12-14T12:00:00.000Z",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "스케치 2장으로 클로드 코드가 블렌더 3D 씬 구축",
+      "summary_ko": "캐릭터 시트와 레벨 지도 스케치 2장만으로 클로드 코드가 블렌더를 직접 제어해 31분 만에 25개 파츠 기사 모델, 5개 구역, 35개 조명, 8초 걷기 렌더까지 자동 생성한 사례를 소개했습니다. 회색 모델 상태에서 34m 경로 충돌을 스스로 검증·수정했습니다.",
+      "tags": [
+        "클로드 코드",
+        "블렌더",
+        "3D 게임",
+        "자동화"
       ],
       "score": 56
+    },
+    {
+      "id": "threads:Dg7kIyHoyAF",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dg7kIyHoyAF",
+      "text": "📅 12월 20일 일요일\n🕐 오후 1시~7시 예정\n📍 수원 · 장소는 참석 승인 후 안내\n👥 최대 50명\n🎟️ 무료 · 신청 후 승인제\n참가 주소 :\nluma.com/d4v5j…\n아쉽게도 이번 행사는 지속 모드를 사용할 수 있는 ChatGPT Plus 이상 등 적격 계정이 필요합니다.\n신청 전 Codex에서 GPT-6.3 Astra와 지속 모드를 사용할 수 있는지 확인해 주세요.\n이야기가 된 장소가 있기는 하지만 좀 더 편안하고 즐거운 분위기에서 했으면 좋을 것 같아, 혹시 수원에서 이 행사를 열기 좋은 공간을 알고 계시거나 대관을 도와주실 수 있다면 알려주시면 감사하겠습니다.\n카페나 파티룸처럼 편하게 이야기 나눌 수 있는 분위기도 좋습니다!\nluma.com\nCodex Community: Suwon 🇰🇷 (Astra 6.3 One Prompt Hack Night) · Luma",
+      "thumbnail": "https://external-nrt1-1.xx.fbcdn.net/emg1/v/t13/12931962025706531110?url=https%3A%2F%2Fimages.lumacdn.com%2Fcdn-cgi%2Fimage%2Fformat%3Dauto%2Cfit%3Dcover%2Cdpr%3D1%2Canim%3Dfalse%2Cbackground%3Dwhite%2Cquality%3D75%2Cwidth%3D800%2Cheight%3D420%2Fevent-social%2Fw2%2F9a86113b-1f17-4b9d-9185-acee0ed226b8.png&utld=lumacdn.com&_nc_sid=1d65fc&_nc_ht=external-nrt1-1.xx.fbcdn.net&stp=fr&ccb=18-1&_nc_gid=VDyhVCj9vr3foOFHpZhfBw&_nc_zt=3&_nc_enc=U3Mixw4ibEMX9L8lhfQrTJB-XyehrtIBjAcq3NMTN-ujwp4AMVLffodsg60q57vEmuOSdAB9BgoFHjpt&oh=06_Q3_GAYOQ8ucFxnmOA4QkLVykEX_Zw6tzvg_00VVE5AmSnToc&oe=6B225820",
+      "publishedAt": "2026-12-14T13:30:16.000Z",
+      "metrics": {
+        "likes": 6,
+        "reposts": 1,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 76,
+      "title_ko": "수원 Astra 6.3 원프롬프트 해커톤 참가 요건",
+      "summary_ko": "12월 20일 수원에서 열리는 Codex 커뮤니티 Astra 6.3 원프롬프트 해커톤(최대 50명·무료 승인제)의 상세 일정과 준비 사항을 정리했습니다. 지속 모드 실행을 위해 ChatGPT Plus 이상 계정에서 GPT-6.3 Astra 사용 가능 여부를 사전 점검해야 합니다.",
+      "tags": [
+        "Codex",
+        "GPT-6.3 Astra",
+        "해커톤",
+        "지속 모드"
+      ],
+      "score": 55
+    },
+    {
+      "id": "instagram:Dg7HrnXkXFK",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/Dg7HrnXkXFK/",
+      "text": "유료 분석 툴 없이 터진 영상을 찾는 방법 📊\n\n클로드에 유튜브 영상을 조회수 순으로 정리해 달라고 했더니 브라우저를 연결해 달라는 답이 돌아왔어요.\n\n그래서 무료 도구 Monid를 연결하고 다시 물어봤는데요. 영상 10편의 조회수와 첫 문장이 표 하나에 나왔어요. 어떤 말로 영상을 시작했는지 한눈에 비교할 수 있었죠.\n\n댓글에 달린 질문을 좋아요 순으로 모아 보면 다음 영상에서 뭘 다룰지도 정하기 쉬워요.\n\n연결 방법과 바로 붙여 넣는 질문 5개가 필요하시다면 댓글에 ”데이터“를 남겨 주세요. DM으로 보내 드릴게요.\n\nEditor ・ DAVINCI\nSource ・ 각 이미지 하단 표기\nContent curated by @ai.trend.kr\n\n-\n\nHow to find viral videos without a paid analytics tool 📊\n\nWhen we asked Claude to rank YouTube videos by views, it asked us to connect a browser.\n\nWe connected a free tool called Monid and tried again. Claude put the view counts and opening lines of 10 videos in one table, so we could compare how each one started.\n\nYou can also sort questions in the comments by likes to find ideas for your next video.\n\nComment ”DATA“ and we’ll DM you the setup guide and 5 ready-to-use prompts.\n\nEditor ・ DAVINCI\nSource ・ Credited at the bottom of each image\nContent curated by @ai.trend.kr",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/957892187_17918747472473538_2302793679760286589_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MTg2NTg4ODk5NTAxNjE5NQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuTSJ9&_nc_ohc=ASYhQyRbS3MQ7kNvwHdWQHx&_nc_oc=Adqjj0oWHOEG55MvXONDUUEEB5L1yEw85tjexboCq_ajUz7qGn3bPPPveJC8eeLoWEQ&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=PKCU6AMolKs3HHEiDyCrSA&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUKJQQAAAA&oh=00_AQUhNfNQC4S7LEjxYCr-2k0Qp8SfjVMa6Z3TpBvBOrWpNw&oe=6B264EE4",
+      "publishedAt": "2026-12-14T09:21:40.000Z",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 85,
+      "title_ko": "클로드 + 무료 도구 Monid로 유튜브 바이럴 분석",
+      "summary_ko": "유료 분석 툴 없이 클로드에 무료 브라우저 연동 도구 Monid를 붙여 유튜브 영상 10편의 조회수와 첫 문장(훅)을 표로 한눈에 비교하고, 좋아요 순 댓글 질문으로 다음 기획 소재를 뽑는 실무 분석법을 소개했습니다.",
+      "tags": [
+        "클로드",
+        "유튜브 분석",
+        "Monid",
+        "콘텐츠 기획"
+      ],
+      "score": 53
     }
   ]
 }
