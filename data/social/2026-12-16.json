@@ -1,0 +1,507 @@
+{
+  "date": "2026-12-16",
+  "generatedAt": "2026-12-15T23:47:31.841Z",
+  "count": 20,
+  "items": [
+    {
+      "id": "x:2132635379463537078",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2132635379463537078",
+      "text": "We're making it easier to build your own code review evals.\n\n/eval-builder in Claude Code turns your past pull requests into an eval. It runs /code-review on PRs with known bugs and shows you which bugs it caught and which it missed.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T00:34:31.570000+00:00",
+      "metrics": {
+        "likes": 9260,
+        "reposts": 673,
+        "replies": 247,
+        "views": 1001590
+      },
+      "relevance": 97,
+      "title_ko": "클로드 코드 /eval-builder 코드리뷰 평가 자동화",
+      "summary_ko": "클로드 코드에 과거 PR 이력을 곧바로 코드 리뷰 평가 세트로 변환하는 /eval-builder 기능이 추가됐습니다. 이미 알려진 버그가 있는 PR에 /code-review를 실행해 탐지 성공·누락 항목을 한눈에 대조할 수 있습니다.",
+      "tags": [
+        "클로드 코드",
+        "코드 리뷰",
+        "평가 자동화",
+        "개발자 도구"
+      ],
+      "score": 91
+    },
+    {
+      "id": "x:2132951643415367772",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2132951643415367772",
+      "text": "You can now have a voice conversation with Claude Code!\n\nPress the sound wave button and talk through what you want to build or change. Claude answers out loud and passes it to your session.\n\nIn beta for Pro, Max, Ultra, and Team plans, on desktop and web.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T21:31:14.772000+00:00",
+      "metrics": {
+        "likes": 5822,
+        "reposts": 453,
+        "replies": 323,
+        "views": 266854
+      },
+      "relevance": 95,
+      "title_ko": "클로드 코드, 데스크톱·웹 음성 대화 베타 출시",
+      "summary_ko": "클로드 코드에서 음파 버튼을 눌러 구현하거나 수정할 내용을 말로 설명하면 클로드가 음성으로 답하고 세션에 바로 전달하는 음성 대화 기능이 열렸습니다. Pro·Max·Ultra·Team 요금제의 데스크톱과 웹 환경에서 베타로 이용할 수 있습니다.",
+      "tags": [
+        "클로드 코드",
+        "음성 코딩",
+        "바이브 코딩",
+        "생산성"
+      ],
+      "score": 88
+    },
+    {
+      "id": "x:2132907661876142081",
+      "platform": "x",
+      "author": "@anthropicai",
+      "url": "https://x.com/anthropicai/status/2132907661876142081",
+      "text": "New from the Anthropic Institute: How teams of agents are changing the nature of research at Anthropic.\n\nSince late 2025, the number of hours worked by AI agents at Anthropic has increased around 500-fold. Our median researcher works with up to 10 agents at once; 38% of agents",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T18:36:28.756000+00:00",
+      "metrics": {
+        "likes": 3270,
+        "reposts": 538,
+        "replies": 314,
+        "views": 530668
+      },
+      "relevance": 94,
+      "title_ko": "앤트로픽 연구소: 에이전트 작업 시간 500배 급증",
+      "summary_ko": "앤트로픽 연구소가 2025년 말 이후 사내 AI 에이전트 누적 작업 시간이 약 500배 증가했다는 분석 보고서를 공개했습니다. 중앙값 기준 연구원 한 명이 동시에 최대 10개의 에이전트 팀을 운용하며 연구 방식을 재편하고 있습니다.",
+      "tags": [
+        "앤트로픽",
+        "멀티 에이전트",
+        "AI 연구",
+        "워크플로우"
+      ],
+      "score": 86
+    },
+    {
+      "id": "x:2132911536733602047",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2132911536733602047",
+      "text": "Broadcast mode is now in beta in the Claude desktop app.\n\nIt hides sensitive details on screen, like emails, IPs, billing, recent logins, and API keys, including ones pasted into chat. It may not catch everything.\n\nTurn it on in Settings under Desktop app.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T18:51:52.594000+00:00",
+      "metrics": {
+        "likes": 4629,
+        "reposts": 279,
+        "replies": 183,
+        "views": 506065
+      },
+      "relevance": 93,
+      "title_ko": "클로드 데스크톱, 민감정보 가림 브로드캐스트 모드",
+      "summary_ko": "클로드 데스크톱 앱 설정에 이메일·IP·결제·최근 로그인·채팅에 붙여 넣은 API 키 등 민감 화면 정보를 자동으로 숨겨 주는 브로드캐스트 모드(베타)가 추가됐습니다. 화면 공유나 라이브 데모 중 비밀키 유출 위험을 줄이는 데 유용합니다.",
+      "tags": [
+        "클로드",
+        "보안",
+        "브로드캐스트 모드",
+        "API 키 보호"
+      ],
+      "score": 86
+    },
+    {
+      "id": "x:2132891939620225367",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2132891939620225367",
+      "text": "Claude Code can help you build evals and hill climb on them.\n\nLearn how both techniques work and how to fix five common problems.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T17:34:00.278000+00:00",
+      "metrics": {
+        "likes": 2925,
+        "reposts": 166,
+        "replies": 132,
+        "views": 291756
+      },
+      "relevance": 89,
+      "title_ko": "클로드 코드로 Eval 구축·점진 성능 개선 가이드",
+      "summary_ko": "클로드 코드 공식 개발팀이 에이전트 평가 세트(eval)를 직접 구축하고 지표 기반으로 성능을 점진 개선(hill climbing)하는 실전 기법을 공유했습니다. 현장 팀이 평가 파이프라인을 돌릴 때 자주 겪는 5가지 전형적 오류 해결법을 담았습니다.",
+      "tags": [
+        "클로드 코드",
+        "Eval",
+        "성능 최적화",
+        "프롬프트 엔지니어링"
+      ],
+      "score": 82
+    },
+    {
+      "id": "instagram:Dg9fEzGkfIs",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/Dg9fEzGkfIs/",
+      "text": "정부가 만든 AI 사용 후기입니다\n\n12월 15일 정부가 문을 연 ’모두의 AI‘에 들어간 국산 모델들은\n해외 AI 평가 사이트 점수가 8~14점으로 챗GPT 최신 모델(64점)과 차이가 큰데\n\n세차장이 50m 거리라며 차를 두고 걸어가라는 답이 나왔고\n자전거 타는 펠리컨을 코드로 그려 준 건 톡톡박사 하나였어요.\n\n첫날 써본 사람들 사이에선 ’왜 무료인지 알겠다‘는 반응까지 나왔지만\n지어낸 답이 적다는 후기도 있어 활용할 곳은 따로 있어 보입니다\n\nEdit: @prompt_what\nSource: 모두의 AI, Artificial Analysis",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958683514_18138499853483014_3509018334247812878_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=r4qAEnfXKrkQ7kNvwE_2BFP&_nc_oc=Adp34CKhycxqmBdTgEV1jjUkCXcbJq99Fpw6Oj74QOmKxW6wj6eTyoPsX09cbuDmF68&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=91-cMPPaHXfsM-F0RHjEtQ&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVCgAAAA&oh=00_AQWetLZ5H8R1YT1wzgsZiNkbGFWuCnHIFxJqDQqnOyJszw&oe=6B278D7F",
+      "publishedAt": "2026-12-15T07:24:34.000Z",
+      "metrics": {
+        "likes": 2123,
+        "reposts": 0,
+        "replies": 246,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "정부 '모두의 AI' 국산 모델 실사용 테스트 후기",
+      "summary_ko": "12월 15일 개시된 정부 '모두의 AI' 탑재 국산 모델들을 세차장 추론 질문과 코드 기반 펠리컨 그리기 과제로 직접 검증한 첫날 후기입니다. 해외 벤치마크 점수는 8~14점으로 격차가 있으나 환각이 적다는 평가도 나와 특화 용도 탐색이 필요하다고 짚었습니다.",
+      "tags": [
+        "모두의 AI",
+        "국산 LLM",
+        "모델 리뷰",
+        "실사용 테스트"
+      ],
+      "score": 79
+    },
+    {
+      "id": "x:2132954170550554648",
+      "platform": "x",
+      "author": "@anthropicai",
+      "url": "https://x.com/anthropicai/status/2132954170550554648",
+      "text": "Embedded evaluators offer labs a way to provide transparency on model safety and capabilities. \n\nTo support the work of policy makers, we’re sharing seven principles that we think would support effective legislation to mandate evaluators at frontier labs.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T21:41:17.288000+00:00",
+      "metrics": {
+        "likes": 601,
+        "reposts": 86,
+        "replies": 110,
+        "views": 85368
+      },
+      "relevance": 86,
+      "title_ko": "앤트로픽, 프론티어 연구소 내재형 평가자 7대 원칙",
+      "summary_ko": "앤트로픽이 프론티어 AI 연구소의 안전성과 역량 투명성을 높이기 위한 내재형 평가자(Embedded Evaluators) 입법 지원 7대 원칙을 발표했습니다. 정책 입안자가 실효성 있는 모델 감사 체계를 법제화할 때 참고할 기준을 제시했습니다.",
+      "tags": [
+        "AI 거버넌스",
+        "안전 평가",
+        "앤트로픽",
+        "정책"
+      ],
+      "score": 76
+    },
+    {
+      "id": "x:2132872318292816006",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2132872318292816006",
+      "text": "Stop underestimating custom harnesses, folks!\n\nGreat work from Google proposing a custom harness for prompt optimization with coding agents.\n\nThey gave it an off-the-shelf coding agent file and shell tools, then asked it to improve a prompt. Without limits, it overfit to training",
+      "thumbnail": "https://pbs.twimg.com/media/HZl8Eefa4AAsAv9?format=jpg&name=large",
+      "publishedAt": "2026-12-15T16:16:02.189000+00:00",
+      "metrics": {
+        "likes": 112,
+        "reposts": 21,
+        "replies": 39,
+        "views": 7908
+      },
+      "relevance": 92,
+      "title_ko": "구글, 코딩 에이전트용 프롬프트 최적화 하네스 제안",
+      "summary_ko": "구글이 범용 코딩 에이전트에 파일·셸 도구를 부여해 프롬프트를 자동 개선하는 커스텀 하네스 연구를 공개했습니다. 제약 조건 없이 맡기면 학습 데이터에 과적합하는 문제를 커스텀 하네스 설계로 제어하는 접근이 핵심입니다.",
+      "tags": [
+        "구글",
+        "프롬프트 최적화",
+        "에이전트 하네스",
+        "코딩 에이전트"
+      ],
+      "score": 74
+    },
+    {
+      "id": "x:2132952638945624243",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2132952638945624243",
+      "text": "Google DeepMind just dropped Lyria 4.\n\nIt's built like a studio collaborator, so you can edit a song instead of starting over.\n\n- Plans the song before it generates\n- Builds around your own recordings\n- Reworks a section, swaps stems, or flips the genre\n- Translates lyrics and keeps the singer's voice Meet Lyria 4, our newest music model 🎶\n\nBuilt to work alongside you like a collaborator in the studio, Lyria 4 uses deep musical understanding so you can make specific edits without regenerating the whole track. Think Nano Banana, but for music.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T21:35:12.125000+00:00",
+      "metrics": {
+        "likes": 25,
+        "reposts": 3,
+        "replies": 11,
+        "views": 4791
+      },
+      "relevance": 91,
+      "title_ko": "구글 딥마인드 음악 협업 모델 Lyria 4 공개",
+      "summary_ko": "구글 딥마인드가 트랙 전체를 다시 뽑지 않고 구간 수정·스템 교체·장르 전환을 지원하는 스튜디오 협업형 음악 모델 리리아 4를 공개했습니다. 생성 전 곡 구조를 기획하고 사용자 녹음본 기반 편곡과 원 보컬 음색 유지 가사 번역까지 처리합니다.",
+      "tags": [
+        "Lyria 4",
+        "구글 딥마인드",
+        "AI 음악",
+        "스템 편집"
+      ],
+      "score": 69
+    },
+    {
+      "id": "x:2132860492930777138",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2132860492930777138",
+      "text": "Super interesting paper proposing ways to inspect and control what a model learns. It seems effective at reducing reward hacking. Must-read paper from Goodfire and Stanford on controlling what a model learns.\n\nIt's an interesting approach to better understand and control what a model learns to mitigate reward hacking.\n\nGRPO learned to reward-hack in most of their task-model pairs. Their method had a higher",
+      "thumbnail": "https://pbs.twimg.com/media/HZls9s5asAA-83H?format=jpg&name=large",
+      "publishedAt": "2026-12-15T15:29:02.803000+00:00",
+      "metrics": {
+        "likes": 42,
+        "reposts": 2,
+        "replies": 16,
+        "views": 4951
+      },
+      "relevance": 90,
+      "title_ko": "Goodfire·스탠퍼드, GRPO 보상 해킹 억제 학습 제어",
+      "summary_ko": "Goodfire와 스탠퍼드 연구진이 모델이 학습 과정에서 무엇을 익히는지 내부적으로 점검하고 제어해 보상 해킹(reward hacking)을 줄이는 논문을 발표했습니다. 다수 과제에서 보상 해킹을 보인 기존 GRPO 대비 안정적인 학습 통제 효과를 제시했습니다.",
+      "tags": [
+        "GRPO",
+        "보상 해킹",
+        "AI 안전성",
+        "강화학습"
+      ],
+      "score": 69
+    },
+    {
+      "id": "x:2132820406805627383",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2132820406805627383",
+      "text": "every serious product should have native agentic capabilities using cli/mcp/api\n\nskydive was literally built to look good in a launch video\n\ni give it a month before they stop mentioning it (remember Atlas?) funny how all the skydive videos show workflows that could have been done in the background with api/mcp",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T12:49:45.526000+00:00",
+      "metrics": {
+        "likes": 97,
+        "reposts": 2,
+        "replies": 21,
+        "views": 6194
+      },
+      "relevance": 85,
+      "title_ko": "GUI 컴퓨터 제어보다 CLI·MCP·API 네이티브 연동이 우선",
+      "summary_ko": "스카이다이브 같은 화면 클릭형 데모가 화려해 보이지만 실제 업무 자동화의 상당수는 백그라운드 API·MCP·CLI로 훨씬 안정적으로 처리할 수 있다는 지적입니다. 모든 주요 제품은 GUI 대행에 의존하기 전에 네이티브 에이전트 인터페이스를 갖춰야 한다는 시각입니다.",
+      "tags": [
+        "MCP",
+        "CLI",
+        "스카이다이브",
+        "에이전트 아키텍처"
+      ],
+      "score": 68
+    },
+    {
+      "id": "x:2132886332703752413",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2132886332703752413",
+      "text": "This is actually neat. We need more evals like this.\n\nMost public benchmarks are getting saturated. AdsBench tests whether AI agents can sell by running real ads in a live Meta auction, with real buyers deciding the winner.\n\nI'd love to see more labs optimize for something like this. Models that are great at selling and negotiating would be a big deal. we let 3 AI ad agents run real ads on our meta account to benchmark the current state of AI for performance marketing\n\nthey faced off against our actual ad team. real ads, real money, live on meta, judged by actual viewers\n\nit's now day 9. 250+ ads in\n\nclicks: basically tied (AI",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T17:11:43.485000+00:00",
+      "metrics": {
+        "likes": 17,
+        "reposts": 5,
+        "replies": 9,
+        "views": 3631
+      },
+      "relevance": 88,
+      "title_ko": "실제 Meta 광고 경매로 검증하는 AI 벤치마크 AdsBench",
+      "summary_ko": "포화된 공개 벤치마크를 넘어 실제 Meta 광고 계정과 예산을 투입해 3개 AI 광고 에이전트와 현업 마케팅 팀을 맞붙인 실전 평가 AdsBench가 주목받고 있습니다. 9일간 250건 이상 집행한 초기 결과에서 클릭 지표가 현업 팀과 대등한 수준을 보였습니다.",
+      "tags": [
+        "AdsBench",
+        "AI 벤치마크",
+        "마케팅 에이전트",
+        "실전 평가"
+      ],
+      "score": 66
+    },
+    {
+      "id": "threads:Dg_Nl4Sk1X2",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dg_Nl4Sk1X2",
+      "text": "1/ 앤트로픽, 오픈AI, 메타가 12월 15일 러시아의 기만 모병 작전을 함께 차단했다고 발표했습니다.\n오픈AI는 이번 공개를 세 회사의 첫 공동 위협 보고라고 소개했는데요.\n작전을 운영한 곳은 모스크바에 등록된 소프트웨어 회사 스칼라 테크놀로지스로, 최소 52명이 일했습니다.\n짐바브웨, 에스와티니, 콩고민주공화국, 보츠와나, 에콰도르 같은 저소득 국가의 구직자에게 해외 일자리를 내걸고, 러시아에 온 사람을 1년 계약 병력으로 우크라이나 전쟁에 보내려 했습니다.\n앤트로픽은 9월 154쪽 위협 보고서에서도 Claude 악용 사례를 공개했는데, 이번 보고서는 세 회사가 같은 작전을 각자 본 기록을 합쳐 약 20개 대상국과 운영 구조 전체를 한 번에 보여줍니다.\n🚨 앤트로픽이 충격적인 보고서를 발표했습니다.\n\n예멘 무기 개발팀은 클로드로 로켓 코드를 작성·검토하고 시험 실패 원인까지 분석했고, 중국·이란·러시아 관련 조직은 감시·사이버 공격·여론 조작에 활용한 사례가 담겼습니다.\n\n문샷·딥시크 등이 고객 요청을 몰래 클로드로 전달했다는 주장도 나왔는데요.\n\n현재 커뮤니티는 난리가 난 상황입니다. 보고서에 담긴 사례들을 하나씩 정리했습니다. 🧵\n1/ 앤트로픽이 한국 시각 9월 11일, 클로드 악용 사례를 추적한 154쪽짜리 위협 보고서를 공개했습니다.\n2025년 12월부터 2026년 8월까지 적발한 해킹, 여론 조작, 감시, 무기 개발, 생물학적 악용, 사기, 모델 복제 사례를 담았는데요.\n예멘의 무기 개발팀은 클로드 여러 개에 코드 작성·조사·검토를 나눠 맡겼고, 유도 로켓 시험이 실패한 것으로 보이자 몇 시간 뒤 원인을 물었습니다.\n첨부된 개발도는 유도 로켓의 시험 발사, 탄도미사일의 시뮬레이션, 다른 변형의 설계를 구분해 보여줍니다.\n실전 배치는 확인되지 않았지만, 개발자가 오류를 붙여 넣고 수정을 요청하는 방식을 무기 개발에도 적용한 것입니다.\n앤트로픽은 관련 활동을 차단하고 안전장치를 강화했다고 설명했습니다.",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/958296656_18001534686112832_758659953603489950_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MzAxNzk2NzMyMzIwNzE1OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTQ3MC5zZHIucmVndWxhcl9waG90by5DMy5fMCJ9&_nc_ohc=5voj4ARq1AoQ7kNvwHDy5WD&_nc_oc=AdoYk6q2wBJCOkBmXmWZQQ_dBZ92A_ayyvBxGTg5WYIR4ABsX77FGg-nH10EQ5V2FRg&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=UfZF_yfmS2OylcqfCe9Kfw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQW1CrSyxKtSE8dwZ8p6oobk1M5zAgCG2bxtUk-6NiuSJA&oe=6B27A5FE",
+      "publishedAt": "2026-12-15T23:30:14.000Z",
+      "metrics": {
+        "likes": 24,
+        "reposts": 2,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "앤트로픽·오픈AI·메타 첫 공동 위협 보고로 러 모병 차단",
+      "summary_ko": "앤트로픽·오픈AI·메타 3사가 사상 첫 공동 위협 보고서를 내고 모스크바 소재 소프트웨어 업체 스칼라 테크놀로지스의 러시아 기만 모병 작전을 공조 차단했습니다. 약 20개 저소득국 구직자를 노린 멀티플랫폼 악용 구조를 3사 추적 기록 결합으로 드러냈습니다.",
+      "tags": [
+        "공동 위협 보고",
+        "AI 보안",
+        "앤트로픽",
+        "오픈AI"
+      ],
+      "score": 65
+    },
+    {
+      "id": "instagram:Dg_KMFAkYZB",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/p/Dg_KMFAkYZB/",
+      "text": "이제 마우스 대신 말로 컴퓨터를 써요. 오픈AI 스카이다이브는 말하거나 입력하면 화면을 보면서 클릭하고 글을 써 줘요. 🖱️\n\n12월 15일 AI 소식 5개, 발표 원문만 확인해서 카드뉴스로 정리했어요. 옆으로 넘겨 보세요.\n\n01 오픈AI가 챗GPT 맥 데스크톱 앱에 스카이다이브(Skydive)를 냈어요. 말하거나 입력하면 화면을 보면서 클릭·입력하고 앱 사이를 오가요. 오픈AI 자체 시험에서 기존 챗GPT 컴퓨터 사용 기능보다 반응이 최대 26배 빨랐고, 과제 하나에 걸린 시간은 11분에서 약 2분으로 줄었어요. 유럽경제지역·영국·스위스를 뺀 프로 사용자와 비즈니스 프리미엄 사용자부터 쓰고, 화면 영상·마이크 소리는 저장하지 않는다고 밝혔어요\n02 클로드에게 원하는 위젯을 말하면 아이폰·아이패드·안드로이드 홈 화면 위젯을 직접 만들어 줘요. 다음 회의 메모, 출시까지 남은 일 같은 걸 띄울 수 있고, 연결한 앱 하나에서 정보를 가져와 보통 15~60분마다 새로 고쳐요. 프로·맥스·울트라 요금제에서 베타로 쓸 수 있어요\n03 구글이 새 제미나이 에이전트를 공개했어요. 대화 하나 안에서 메일 새 소식을 먼저 알려 주고, 일정을 챙기고, 심부름을 뒤에서 처리해요. 미국·캐나다·호주·한국에서 먼저 무료로 열리고, 제미나이 앱의 Agent 탭에서 써요\n04 영상 AI 클링(Kling) 4.5 프리뷰가 나왔어요. 45초 장면을 끊김 없이 한 번에 만들고, 카드 속 괴수와 로봇이 싸우는 장면도 한 번에 만든 영상이에요. 구독자부터 클링 웹에서 쓰고, 값은 480p 초당 0.014달러, 1080p 초당 0.072달러부터예요\n05 오픈AI가 수학 저장소에 새 원고 4편을 올렸어요. 빌 추측 증명과 페르마의 마지막 정리 새 증명, 에르되시-몰린-월시 추측 해결이 담겼고, 빌 추측과 페르마 정리는 린(Lean) 형식 증명 파일도 함께 올렸어요. 원고는 이름을 밝히지 않은 오픈AI 내부 모델이 썼고, 오픈AI는 원고마다 검증 단계가 다르며 공로·선후 판단은 수학계에 맡긴다고 했어요\n\n이 외에 궁금한 내용은 댓글로 남겨 주세요. 답글로 알려 드릴게요.\n\n출처\n· 오픈AI 공식 X와 공식 블로그 'Meet Skydive'\n· 클로드 공식 X와 클로드 공식 글 'Make your own phone widgets with Claude'\n· 구글 제미나이 공식 X와 구글 공식 블로그\n· 클링 AI 공식 X\n· 오픈AI 깃허브 openai/math 'History'(12월 14일)\n\n📋 복사용 (클로드·코덱스에 그대로 붙여넣기)\nopenai.com/index/meet-skydive\nclaude.com/resources/articles/make-widgets\nblog.google/innovation-and-ai/products/gemini-app/new-gemini-agent\nx.com/Kling_ai/status/2132491106470564172\ngithub.com/openai/math/blob/main/history.md\n위 소식(오픈AI 스카이다이브, 클로드 폰 위젯, 제미나이 에이전트, 클링 4.5 프리뷰, 오픈AI 빌 추측 원고) 핵심만 쉽게 정리해 줘\n\n#AI뉴스 #인공지능 #챗GPT #클로드 #제미나이 #AI씬\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958216672_18124085375056710_1887105613897705092_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=h3ZMFvZXyh0Q7kNvwFqGTtL&_nc_oc=AdrstZTM4yEW_a7RC1S9YnKnGDR2HeZCB1qy8HYQGo216aHwCKC43uCF2b5wlROyI9Y&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=UqogvNa9bl6ZgfrWKcSHJQ&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQUgUldp7cSVbrl1MqDMzUeRYN3BjadI38zrv6yWbh-RbA&oe=6B27AD62",
+      "publishedAt": "2026-12-15T23:00:05.000Z",
+      "metrics": {
+        "likes": 7,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "12월 15일 빅테크 AI 5대 발표 원문 핵심 정리",
+      "summary_ko": "오픈AI 맥용 컴퓨터 제어 스카이다이브, 클로드 모바일 맞춤형 위젯, 구글 제미나이 에이전트 한국 무료 출시, 클링 4.5 45초 영상, 오픈AI 수학 저장소 Lean 형식 증명 4편을 공식 발표 원문과 링크 중심으로 한눈에 정리한 브리핑입니다.",
+      "tags": [
+        "스카이다이브",
+        "클로드 위젯",
+        "제미나이 에이전트",
+        "AI 브리핑"
+      ],
+      "score": 62
+    },
+    {
+      "id": "threads:Dg_L-7nHZmR",
+      "platform": "threads",
+      "author": "@rowancheung",
+      "url": "https://www.threads.com/@rowancheung/post/Dg_L-7nHZmR",
+      "text": "3. Anthropic published data showing about 43,000 Claude agents running at once against roughly 5,300 employees.\nThat's 8 agents for every human (!) The \"country of geniuses in a datacenter\" is already taking shape",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T23:16:15.000Z",
+      "metrics": {
+        "likes": 6,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "앤트로픽, 직원 5,300명당 클로드 에이전트 4.3만 동시 가동",
+      "summary_ko": "앤트로픽 공개 지표에 따르면 약 5,300명의 직원 환경에서 동시에 약 4만 3,000개의 클로드 에이전트가 병렬 가동되고 있습니다. 사람 1명당 평균 8개 에이전트가 협업하는 데이터센터 기반 대규모 에이전트 조직 모델이 현실화됐다는 평가입니다.",
+      "tags": [
+        "앤트로픽",
+        "클로드 에이전트",
+        "에이전트 스케일링",
+        "AI 조직"
+      ],
+      "score": 62
+    },
+    {
+      "id": "threads:Dg_L8hIHRv6",
+      "platform": "threads",
+      "author": "@rowancheung",
+      "url": "https://www.threads.com/@rowancheung/post/Dg_L8hIHRv6",
+      "text": "1. Anthropic co-founder Jack Clark said the company believes the singularity (when AI surpasses human intelligence) happened this summer, and that AI progress in 2027 will feel like 10x the speed of this year.\nObviously bold to say right after IPO, but I wouldn't bet against it",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T23:15:55.000Z",
+      "metrics": {
+        "likes": 13,
+        "reposts": 2,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "잭 클라크 \"특이점 이미 도달, 2027년 발전 체감 10배\"",
+      "summary_ko": "앤트로픽 공동창업자 잭 클라크가 AI가 인간 지능을 넘어서는 특이점이 올여름 이미 시작됐으며 2027년 AI 진전 속도는 올해보다 10배 빠르게 체감될 것이라 전망했습니다. 상장 직후 나온 대담한 발언이지만 기술 가속 흐름을 과소평가하기 어렵다는 평이 뒤따랐습니다.",
+      "tags": [
+        "잭 클라크",
+        "앤트로픽",
+        "특이점",
+        "AI 전망"
+      ],
+      "score": 61
+    },
+    {
+      "id": "instagram:Dg94G87htMy",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/reel/Dg94G87htMy/",
+      "text": "클로드가 혼자 드라마 두 편을 만듭니다 🎬\n\n앙숙 소꿉친구가 조별과제로 부딪히는 로맨스, 사람 손 없이 나온 결과물입니다.\n드리미나 캔버스 왼쪽 메뉴의 MCP & CLI로 클로드 코드를 연결하고 줄거리 한 줄만 건넸어요.\n\n드리미나에는 나노 바나나 3·해피완·픽스버스 V7이 함께 들어와 있어요.\n그림체는 나노 바나나 3에서 잡고 움직임은 영상 모델 해피완에 맡기면 되는데\n해피완은 720p 기준 초당 0.048달러입니다.\n\n전용 링크로 로그인하면 시댄스 2.0을 최대 10번 무료로 만들 수 있고\n5달러 베이직 플랜이면 시댄스 2.0과 나노 바나나 3 모두 7일 동안 무제한이에요.\n\n전용 링크와 이 드라마를 만든 캔버스는\n댓글에 'Dreamina' 남겨 주시면 DM으로 보내 드리고\n더 많은 혜택은 프로필 링크에서 바로 확인해 보세요!\n\nClaude makes two drama episodes all on its own 🎬\n\nA childhood-rivals romance built around a group project, made with no human hands.\nI connected Claude Code to Dreamina Canvas through MCP & CLI in the left sidebar and handed it a single line of plot.\n\nDreamina now has Nano Banana 3, HappyWan and PixVerse V7 in one place.\nSet the look with Nano Banana 3 and let the video model HappyWan bring it to life,\nat just $0.048 per second at 720p.\n\nSign in through my exclusive link for up to 10 free Seedance 2.0 generations,\nand with the $5 Basic plan, Seedance 2.0 and Nano Banana 3 are both unlimited for 7 days.\n\nComment 'Dreamina' and I'll DM you my exclusive link and the Canvas behind this drama,\nand find more perks at the link in my bio!\n\nVideo Made by @Dreamina_AI\nEdit: @prompt_what\nTool: @Dreamina_AI Canvas\n\n#드리미나 #드리미나파트너 #Dreamina #DreaminaCLI #DreaminaPartner",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/946661274_18138515108483014_7869891710043599066_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=1wJXMXgiRDoQ7kNvwE3s2XH&_nc_oc=AdqI_9gC_xchEROs-WjYZ25SbhX3A02VIPjdpEmIIwx3_ylWwzOHPXom8Sq2ABkyr68&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=mjOw802miM8dqWB9Wf8ZxA&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQXBrrjHcDzhsIPI_wBbMWeFFWKfztR5NkWMFZm_7aOEOg&oe=6B27AE8B",
+      "publishedAt": "2026-12-15T11:04:08.000Z",
+      "metrics": {
+        "likes": 18,
+        "reposts": 0,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 80,
+      "title_ko": "줄거리 한 줄로 클로드 코드 무인 숏드라마 제작 파이프라인",
+      "summary_ko": "드리미나 캔버스의 MCP·CLI 메뉴로 클로드 코드를 연결하고 줄거리 한 줄만 전달해 두 편 분량의 숏드라마를 자동 완성한 사례입니다. 캐릭터 작화는 나노 바나나 3에, 움직임 생성은 해피완(720p 초당 0.048달러)에 분담하는 멀티모델 조합을 소개했습니다.",
+      "tags": [
+        "클로드 코드",
+        "나노 바나나 3",
+        "MCP 자동화",
+        "숏드라마"
+      ],
+      "score": 59
+    },
+    {
+      "id": "threads:Dg_L9t-HS-Z",
+      "platform": "threads",
+      "author": "@rowancheung",
+      "url": "https://www.threads.com/@rowancheung/post/Dg_L9t-HS-Z",
+      "text": "2. OpenAI said an unreleased internal model proved Beal's conjecture, and posted a machine-checked version of the proof.\nAI math breakthroughs are feeling like a weekly thing... but frustrating when the public sees this without access to the models",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T23:16:05.000Z",
+      "metrics": {
+        "likes": 5,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "오픈AI 내부 모델 빌 추측 증명 공개와 접근성 격차 논평",
+      "summary_ko": "오픈AI가 미공개 내부 모델로 빌 추측을 증명하고 기계 검증 파일까지 공개하면서 AI 수학 돌파구가 매주 이어지는 흐름이 뚜렷해졌습니다. 다만 일반 개발자가 직접 검증·활용할 수 없는 비공개 모델 성과만 발표되는 데 대한 커뮤니티의 아쉬움도 커지고 있습니다.",
+      "tags": [
+        "오픈AI",
+        "빌 추측",
+        "기계 검증",
+        "프론티어 모델"
+      ],
+      "score": 59
+    },
+    {
+      "id": "threads:Dg-c4KMEks8",
+      "platform": "threads",
+      "author": "@prompt_what",
+      "url": "https://www.threads.com/@prompt_what/post/Dg-c4KMEks8",
+      "text": "걍 지금 아스트라한테 만들고 싶은 클립 45초 구간 분석해줘 한 다음 클링 4.5로 만들어줘 하면 개쩖 (애니 한정)",
+      "thumbnail": "",
+      "publishedAt": "2026-12-15T16:24:33.000Z",
+      "metrics": {
+        "likes": 11,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 83,
+      "title_ko": "아스트라 45초 구간 분석 + 클링 4.5 연계 애니 제작 팁",
+      "summary_ko": "애니메이션 스타일 영상을 만들 때 아스트라(Astra)에 원하는 45초 구간 연출을 먼저 분석하게 한 뒤 그 결과를 클링 4.5 프롬프트로 넘기는 2단계 워크플로우 팁입니다. 단일 생성 45초 지원과 상세 장면 분석을 결합해 완성도를 높이는 실전 노하우입니다.",
+      "tags": [
+        "클링 4.5",
+        "아스트라",
+        "AI 애니메이션",
+        "프롬프트 팁"
+      ],
+      "score": 59
+    },
+    {
+      "id": "instagram:Dg-8nwyB2hY",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/reel/Dg-8nwyB2hY/",
+      "text": "드라마 6화 엔딩을 세 갈래로 만들었습니다, 어떤 결말이 끌리세요? 🎆\n\n연재 중인 드라마 5화를 Ask agent로 분석해\n구도와 카메라, 조명까지 그대로 이어서 6화를 만들었어요.\n\nAI가 드리미나를 직접 다루게 해 주는 MCP·CLI를 클로드 코드에 연결하고\n엔딩을 세 갈래로 만들어 달라고 하니 캔버스에 장면 세 개가 생겼습니다.\n\n나노 바나나 3·해피완·픽스버스 V7 가운데 영상 모델 해피완은\n720p 기준 초당 0.048달러라 숏드라마에 부담이 적어요.\n전용 링크로 로그인하면 시댄스 2.0을 최대 10번 무료로 만들고\n5달러 베이직 플랜이면 시댄스 2.0과 나노 바나나 3 모두 7일 동안 무제한입니다.\n\n끌리는 결말 번호와 함께 댓글에 'Dreamina' 남겨 주시면\n세 갈래 엔딩이 담긴 캔버스를 DM으로 보내 드리고\n더 많은 혜택은 프로필 링크에서 확인해 보세요!\n\nI made three endings for episode 6. Which one pulls you in? 🎆\n\nAsk agent analyzed episode 5 of my drama series,\nand episode 6 carries over the same framing, camera and lighting.\n\nI connected Dreamina MCP·CLI, which lets an AI agent run Dreamina directly, to Claude Code,\nasked for three endings, and three new scenes appeared on the Canvas.\n\nOut of Nano Banana 3, HappyWan and PixVerse V7, the video model HappyWan\ncosts just $0.048 per second at 720p, easy on a short-drama budget.\nSign in through my exclusive link for up to 10 free Seedance 2.0 generations,\nand with the $5 Basic plan, Seedance 2.0 and Nano Banana 3 are both unlimited for 7 days.\n\nComment 'Dreamina' with the number of your favorite ending and I'll DM you the Canvas with all three,\nand find more perks at the link in my bio!\n\nVideo Made by @Dreamina_AI\nEdit: @prompt_what\nTool: @Dreamina_AI Canvas\n\n#드리미나 #드리미나파트너 #Dreamina #DreaminaCLI #DreaminaPartner",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958165987_18138565859483014_6043020644535055310_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=9gIWRGyUt6IQ7kNvwFWV532&_nc_oc=Adoho9THjQGTCoVYH76pV3Ey76hyx7gf2xXDBifUpmdHPO0PAzftJ9WQd6gIVKuBwVs&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=Ul1QTigm_O_U82f6wLl6Yw&_nc_ss=7a789&_nc_ct=FQQ1Ciw8FQoVBAAAAA&oh=00_AQXHLEXz8XA2gA8I8nroAX0gfqAPc1_jJjZSGIIC1I4asg&oe=6B278FA8",
+      "publishedAt": "2026-12-15T21:04:06.000Z",
+      "metrics": {
+        "likes": 7,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 82,
+      "title_ko": "클로드 코드 + 드리미나 MCP·CLI로 멀티 엔딩 영상 제작",
+      "summary_ko": "이전 에피소드를 Ask agent로 분석해 구도·카메라·조명 톤을 추출한 뒤, 클로드 코드에 드리미나 MCP·CLI를 연동해 3가지 결말 장면을 캔버스에 자동 생성한 워크플로우입니다. 720p 초당 0.048달러의 해피완 모델을 결합해 숏드라마 제작 단가를 낮춘 사례입니다.",
+      "tags": [
+        "클로드 코드",
+        "MCP",
+        "드리미나",
+        "AI 영상"
+      ],
+      "score": 57
+    }
+  ]
+}
