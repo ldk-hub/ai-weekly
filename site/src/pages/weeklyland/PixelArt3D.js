@@ -304,6 +304,65 @@ export function getPixelFacadeTexture(variant = "glassBlue", { repeatX = 1, repe
       ctx.fillRect(x, 22, 4, 6);
       ctx.fillRect(x + 1, 6, 2, 6);
     }
+  } else if (variant === "koreanShop") {
+    // 서울 근린상가 (1층 편의점/카페/식당 유리 쇼윈도 + 2~5층 타일·간판)
+    ctx.fillStyle = "#d6cfc7";
+    ctx.fillRect(0, 0, 32, 64);
+    // Upper floor tile grid & office windows
+    for (let y = 4; y < 44; y += 10) {
+      ctx.fillStyle = "#b8afa4";
+      ctx.fillRect(0, y + 8, 32, 1);
+      for (const wx of [3, 12, 21]) {
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(wx, y, 7, 6);
+        ctx.fillStyle = (wx + y) % 5 === 0 ? "#fef08a" : "#7dd3fc";
+        ctx.fillRect(wx + 1, y + 1, 5, 4);
+      }
+    }
+    // 1F Colorful Korean storefront signboard band + glass entrance
+    ctx.fillStyle = "#0284c7";
+    ctx.fillRect(0, 45, 32, 5);
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(3, 47, 10, 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(16, 47, 12, 2);
+    // Warm lit 1F shop interior
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(2, 51, 28, 12);
+    ctx.fillStyle = "#fde68a";
+    ctx.fillRect(3, 52, 16, 10);
+    ctx.fillStyle = "#bae6fd";
+    ctx.fillRect(21, 52, 8, 11);
+  } else if (variant === "koreanApt") {
+    // 한국형 대단지 아파트 (여의도 시범아파트 · 마포 · 영등포 베란다 창문 그리드!)
+    ctx.fillStyle = "#e8e5df";
+    ctx.fillRect(0, 0, 32, 64);
+    // Accent apartment color band at top
+    ctx.fillStyle = "#2563eb";
+    ctx.fillRect(0, 0, 32, 4);
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(0, 4, 32, 2);
+    for (let y = 8; y < 60; y += 6) {
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(0, y + 4, 32, 1);
+      for (const wx of [2, 12, 22]) {
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(wx, y, 8, 4);
+        const lit = ((wx * 7 + y * 11) % 3) !== 0;
+        ctx.fillStyle = lit ? "#fef3c7" : "#93c5fd";
+        ctx.fillRect(wx + 1, y + 1, 6, 2);
+      }
+    }
+  } else if (variant === "fkiLouver") {
+    // 여의도 FKI타워 (전경련회관) 사선 태양광 루버 커튼월
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(0, 0, 32, 64);
+    for (let y = 0; y < 64; y += 4) {
+      ctx.fillStyle = (y % 8 === 0) ? "#60a5fa" : "#38bdf8";
+      ctx.fillRect(0, y, 32, 2);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect((y % 16), y, 8, 1);
+    }
   } else if (variant === "graniteClassic") {
     // 국회의사당 · 세종문화회관 · 광화문 화강암 석조 파사드
     ctx.fillStyle = "#e2ded8";

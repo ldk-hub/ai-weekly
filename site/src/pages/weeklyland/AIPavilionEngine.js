@@ -2,11 +2,11 @@ import * as THREE from "three";
 import { createToonMaterial, addToonOutline, getCarnivalStripeTexture, safeDisposeObjectTree } from "./ToonMaterials.js";
 
 const MEGA_BILLBOARD_SPECS = [
-  { key: "plugins", title: "인기 플러그인", kicker: "PLUGINS TAB", accent: "#ff7657", x: -108, z: -108, rotY: 0.78 },
-  { key: "news", title: "AI 뉴스", kicker: "AI NEWS TAB", accent: "#38bdf8", x: 108, z: -108, rotY: -0.78 },
-  { key: "social", title: "소셜 피드", kicker: "SOCIAL TAB", accent: "#f472b6", x: -108, z: 118, rotY: 2.35 },
-  { key: "starboard", title: "스타보드", kicker: "STARBOARD TAB", accent: "#fbbf24", x: 108, z: 118, rotY: -2.35 },
-  { key: "benchmarks", title: "점유율 · 성능", kicker: "BENCHMARKS TAB", accent: "#34d399", x: 0, z: -246, rotY: 0 },
+  { key: "plugins", title: "인기 플러그인", kicker: "PLUGINS TAB · 여의도", accent: "#ff7657", x: -48, z: 274, rotY: 0.25 },
+  { key: "news", title: "AI 뉴스", kicker: "AI NEWS TAB · 광화문", accent: "#38bdf8", x: -82, z: -286, rotY: 0.45 },
+  { key: "social", title: "소셜 피드", kicker: "SOCIAL TAB · 영등포", accent: "#f472b6", x: -242, z: 342, rotY: 0.35 },
+  { key: "starboard", title: "스타보드", kicker: "STARBOARD TAB · 여의도", accent: "#fbbf24", x: 138, z: 242, rotY: -0.45 },
+  { key: "benchmarks", title: "점유율 · 성능", kicker: "BENCHMARKS TAB · 종로", accent: "#34d399", x: 162, z: -268, rotY: -0.35 },
 ];
 
 /**

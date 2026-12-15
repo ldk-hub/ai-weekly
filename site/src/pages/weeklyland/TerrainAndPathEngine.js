@@ -108,7 +108,7 @@ export class TerrainAndPathEngine {
     this.terrainGeo.setAttribute("color", this.colorAttr);
 
     const grassTex = getCartoonGrassTexture();
-    const rep = Math.max(18, Math.round(this.size / 16));
+    const rep = Math.max(24, Math.round(this.size / 14));
     grassTex.repeat.set(rep, rep);
 
     this.terrainMat = createToonMaterial(0xffffff, {
@@ -154,7 +154,7 @@ export class TerrainAndPathEngine {
     }
     waterGeo.setAttribute("color", new THREE.BufferAttribute(wColors, 3));
 
-    this.waterTex = getPixelWaterTexture(48);
+    this.waterTex = getPixelWaterTexture(72);
     this.waterMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       vertexColors: true,
@@ -216,15 +216,23 @@ export class TerrainAndPathEngine {
 
       if (h < this.waterLevel + 0.14) {
         tmp.copy(cPond);
-      } else if (h < 0.28 && distCenter < 26) {
-        const plazaMix = THREE.MathUtils.clamp(1 - distCenter / 26, 0, 1);
-        tmp.copy(cGrass).lerp(cSand, plazaMix * 0.55);
-      } else if (h > 3.6) {
-        const rockMix = THREE.MathUtils.clamp((h - 3.6) / 3.8, 0, 1);
+      } else if (h > 2.2) {
+        const rockMix = THREE.MathUtils.clamp((h - 2.2) / 5.5, 0, 1);
         tmp.copy(cLush).lerp(cRock, rockMix);
       } else {
-        const lushMix = THREE.MathUtils.clamp(Math.max(0, h) / 3.6, 0, 1);
+        const lushMix = THREE.MathUtils.clamp(Math.max(0, h) / 2.2, 0, 1);
         tmp.copy(cGrass).lerp(cLush, lushMix);
+        // Real Seoul green park polygons painted directly into terrain vertex colors (0 extra draw calls!)
+        const inYeouidoPark = wx >= -86 && wx <= -42 && wz >= 122 && wz <= 284;
+        const inHangangPark = wx >= -210 && wx <= 216 && wz >= 104 && wz <= 128;
+        const inGyeongbokGarden = wx >= -118 && wx <= 42 && wz >= -412 && wz <= -336;
+        const inTapgolPark = Math.hypot(wx - 134, wz + 228) < 18;
+        if (inYeouidoPark || inHangangPark || inGyeongbokGarden || inTapgolPark) {
+          tmp.setRGB(0.24, 0.57, 0.27);
+        } else if (wx >= -54 && wx <= -18 && wz >= -312 && wz <= -200) {
+          // 광화문광장 따뜻한 화강암 석재 바닥
+          tmp.setRGB(0.68, 0.65, 0.59);
+        }
       }
       col.setXYZ(i, tmp.r, tmp.g, tmp.b);
     }
@@ -260,20 +268,23 @@ export class TerrainAndPathEngine {
   }
 
   /**
-   * Returns dry walkable Y height including elevated Han River, Saetgang & Cheonggyecheon bridges.
+   * Returns dry walkable Y height including elevated Han River, Saetgang & Cheonggyecheon bridges (960m scale).
    */
   getWalkableHeightAt(x, z) {
     const h = this.getHeightAt(x, z);
     if (h >= this.waterLevel + 0.15) return h;
-    // Check if standing on a Han River / Saetgang / Cheonggyecheon bridge corridor
     const onHanBridge =
-      (Math.abs(x - (-108)) < 5.5 && z >= -4 && z <= 70) ||
-      (Math.abs(x - (-34)) < 6.0 && z >= -2 && z <= 72) ||
-      (Math.abs(x - 60) < 5.5 && z >= 0 && z <= 72) ||
-      (Math.abs(x - (-96)) < 5.0 && z >= 156 && z <= 200) ||
-      (Math.abs(x - 74) < 5.0 && z >= 156 && z <= 200) ||
-      (Math.abs(z - (-98)) < 7.5 && (Math.abs(x - (-12)) < 5 || Math.abs(x - 38) < 5 || Math.abs(x - 114) < 5 || Math.abs(x - 168) < 5));
-    if (onHanBridge) return this.waterLevel + 2.52;
+      (Math.abs(x - (-196)) < 7.0 && z >= -16 && z <= 116) ||
+      (Math.abs(x - (-56)) < 7.5 && z >= -10 && z <= 122) ||
+      (Math.abs(x - 116) < 7.0 && z >= 0 && z <= 122) ||
+      (Math.abs(x - (-176)) < 6.5 && z >= 284 && z <= 360) ||
+      (Math.abs(x - 24) < 6.5 && z >= 288 && z <= 366) ||
+      (Math.abs(x - 146) < 6.5 && z >= 282 && z <= 356) ||
+      (Math.abs(z - (-186)) < 9.5 && (
+        Math.abs(x - (-36)) < 6 || Math.abs(x - 58) < 6 || Math.abs(x - 134) < 6 ||
+        Math.abs(x - 210) < 6 || Math.abs(x - 296) < 6 || Math.abs(x - 372) < 6
+      ));
+    if (onHanBridge) return this.waterLevel + 2.65;
     return this.waterLevel + 0.15;
   }
 
@@ -334,12 +345,12 @@ export class TerrainAndPathEngine {
     this.walkNodePathId = [];
     this.walkEdges.clear();
 
-    // Iconic Real Seoul Stone Plazas (광화문광장, 서울광장, 여의도광장, 영등포역 광장)
+    // Iconic Real Seoul Stone Plazas (광화문광장, 서울광장, 여의도광장, 영등포역 광장 — 960m scale!)
     const hubPlazas = [
-      { x: -18, z: -140, w: 18, d: 46, style: "pastel_pink" }, // 광화문광장
-      { x: -18, z: -76, w: 20, d: 18, style: "pastel_pink" },  // 서울광장
-      { x: 16, z: 128, w: 22, d: 18, style: "pastel_pink" },   // 여의도역 금융광장
-      { x: -132, z: 208, w: 20, d: 16, style: "brick" },       // 영등포역 광장
+      { x: -36, z: -264, w: 30, d: 88, style: "pastel_pink" }, // 광화문광장 (세종대로)
+      { x: -36, z: -144, w: 34, d: 28, style: "pastel_pink" }, // 서울광장
+      { x: 24, z: 224, w: 34, d: 26, style: "pastel_pink" },   // 여의도역 금융광장
+      { x: -216, z: 376, w: 32, d: 24, style: "brick" },       // 영등포역 광장
     ];
     for (const hub of hubPlazas) {
       if (Math.abs(hub.x) > this.size * 0.48 || Math.abs(hub.z) > this.size * 0.48) continue;

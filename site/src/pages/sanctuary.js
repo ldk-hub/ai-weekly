@@ -128,12 +128,12 @@ class WeeklyLandApp {
     const ambientLight = new THREE.AmbientLight(0xfff5e4, 0.58);
     const hemiLight = new THREE.HemisphereLight(0xcbe8ff, 0x6f8c67, 0.66);
     const dirLight = new THREE.DirectionalLight(0xfff2d6, 2.15);
-    dirLight.position.set(78, 108, 62);
+    dirLight.position.set(140, 196, 118);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
-    dirLight.shadow.camera.near = 10;
-    dirLight.shadow.camera.far = 420;
-    const d = 138;
+    dirLight.shadow.camera.near = 15;
+    dirLight.shadow.camera.far = 720;
+    const d = 240;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
@@ -156,7 +156,7 @@ class WeeklyLandApp {
 
     if (this.publisher.isLocalDev()) {
       const draft = await this.worldState.loadDraft().catch(() => null);
-      if (draft && draft.schemaVersion >= 4 && draft.parkMeta?.seoulRebuild === true) {
+      if (draft && draft.schemaVersion >= 5 && draft.parkMeta?.seoulScale === 960) {
         this.worldState.data = draft;
         this.worldState.dirty = true;
       }
@@ -526,7 +526,9 @@ class WeeklyLandApp {
           triangles: info.triangles || 0,
           activeStageId: app.activeStageId,
           seoulMode: app.perf?.pixelRetro ? "Retro-2D-Pixel-3D" : "HD-2D-Pixel-3D",
+          seoulScaleM: app.terrain?.size || 960,
           seoulLandmarks: app.seoul?.landmarkCount || 0,
+          urbanBlocks: app.seoul?.urbanBlockCount || 0,
           subwayLineCount: app.subway?.instances?.size || 0,
           rideCount: app.flatRide?.rides?.size || 0,
           coasterCount: app.coaster?.instances?.size || 0,
@@ -546,8 +548,9 @@ class WeeklyLandApp {
           { name: "player_finite_coords", pass: Boolean(kin.finiteCoords) },
           { name: "camera_finite_coords", pass: Boolean(camPos && Number.isFinite(camPos.x) && Number.isFinite(camPos.y) && Number.isFinite(camPos.z)) },
           { name: "rides_removed", pass: (app.flatRide?.rides?.size || 0) === 0 && (app.coaster?.instances?.size || 0) === 0 },
-          { name: "subway_lines_active", pass: (app.subway?.instances?.size || 0) >= 2 },
-          { name: "seoul_landmarks_loaded", pass: (app.seoul?.landmarkCount || 0) >= 30 },
+          { name: "subway_lines_active", pass: (app.subway?.instances?.size || 0) >= 3 },
+          { name: "seoul_landmarks_loaded", pass: (app.seoul?.landmarkCount || 0) >= 50 },
+          { name: "urban_blocks_populated", pass: (app.seoul?.urbanBlockCount || 0) >= 80 },
           { name: "minimap_ready", pass: Boolean(app.minimap?.canvas) },
           { name: "collectibles_finite", pass: Boolean(craftStats.collectiblesFinite) },
           { name: "collectibles_count", pass: (craftStats.totalCoins || 0) === 24 && (craftStats.totalEmblems || 0) === 4 },
@@ -1242,7 +1245,10 @@ class WeeklyLandApp {
     if (this.crowd.player.riding) this.leaveAttraction();
     const next = this.cameraRig.mode === "drone" ? "guest_third" : "drone";
     this.cameraRig.setMode(next);
-    if (next === "drone") this.cameraRig.focusOn(new THREE.Vector3(0, 6, -10), 92);
+    if (next === "drone") {
+      const p = this.crowd?.player?.pos;
+      this.cameraRig.focusOn(new THREE.Vector3(p?.x ?? 24, 8, p?.z ?? 220), 108);
+    }
     this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
   }
 

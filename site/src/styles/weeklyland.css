@@ -244,11 +244,27 @@ body.wl-park-page #sanctuary-canvas {
   .wl-minimap-dock {
     top: 112px;
     right: 8px;
-    width: 158px;
+    width: 212px;
     padding: 7px;
   }
+  .wl-minimap-dock.is-collapsed {
+    width: auto;
+    padding: 6px 8px;
+  }
+  .wl-minimap-dock.is-collapsed .wl-minimap-zone,
+  .wl-minimap-dock.is-collapsed #btn-minimap-zoom,
+  .wl-minimap-dock.is-collapsed #btn-minimap-expand {
+    display: none;
+  }
+  .wl-minimap-head {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .wl-minimap-title {
+    white-space: nowrap;
+  }
   .wl-minimap-dock.is-expanded {
-    width: min(88vw, 300px);
+    width: min(90vw, 300px);
   }
   .wl-minimap-chips {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1918,7 +1934,8 @@ body.wl-park-page #sanctuary-canvas {
   }
 
   .wl-toast {
-    top: 56px;
+    top: 64px;
+    bottom: auto;
     max-width: calc(100% - 20px);
     font-size: 12px;
     text-align: center;

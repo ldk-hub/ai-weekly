@@ -330,7 +330,7 @@ export class CartoonSkyDecor {
       depthWrite: false,
       fog: false,
     });
-    this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(740, 32, 20), skyMat);
+    this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(1320, 32, 20), skyMat);
     this.skyDome.renderOrder = -10;
     this.skyDome.frustumCulled = false;
     this.group.add(this.skyDome);
@@ -372,9 +372,9 @@ export class CartoonSkyDecor {
     for (let i = 0; i < 30; i++) {
       const cGroup = new THREE.Group();
       const angle = (i / 30) * Math.PI * 2 + (i % 2) * 0.12;
-      const radius = 84 + (i % 5) * 46;
-      const y = 48 + (i % 5) * 10;
-      const scaleMul = 1.15 + (i % 3) * 0.42;
+      const radius = 140 + (i % 5) * 68;
+      const y = 74 + (i % 5) * 14;
+      const scaleMul = 1.45 + (i % 3) * 0.55;
 
       const puffs = [
         [0, 0, 0, 10.0, 2.6, 5.2],

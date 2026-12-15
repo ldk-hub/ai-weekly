@@ -10,8 +10,8 @@ import * as THREE from "three";
 export class ParkCameraRig {
   constructor(domElement, aspect = 16 / 9) {
     this.domElement = domElement;
-    this.camera = new THREE.PerspectiveCamera(52, aspect, 0.15, 980);
-    this.worldBound = 248;
+    this.camera = new THREE.PerspectiveCamera(52, aspect, 0.2, 1750);
+    this.worldBound = 462;
 
     this.mode = "guest_third"; // guest_third | drone | architect | ride_pov | ride_chase
     this.azimuth = 0.0;
@@ -78,8 +78,8 @@ export class ParkCameraRig {
   setMode(nextMode) {
     this.mode = nextMode;
     if (nextMode === "drone" || nextMode === "architect") {
-      this.targetPitch = Math.max(0.45, Math.min(1.22, this.targetPitch));
-      this.targetDistance = THREE.MathUtils.clamp(this.targetDistance, 22, 95);
+      this.targetPitch = Math.max(0.42, Math.min(1.22, this.targetPitch));
+      this.targetDistance = THREE.MathUtils.clamp(this.targetDistance, 24, 185);
       this._baseFov = 48;
       this.camera.fov = 48;
       this.camera.updateProjectionMatrix();
@@ -100,9 +100,9 @@ export class ParkCameraRig {
     }
   }
 
-  focusOn(pos, dist = 36) {
+  focusOn(pos, dist = 48) {
     this.targetFocus.copy(pos);
-    this.targetDistance = THREE.MathUtils.clamp(dist, 12, 110);
+    this.targetDistance = THREE.MathUtils.clamp(dist, 12, 185);
   }
 
   getGroundBasis() {

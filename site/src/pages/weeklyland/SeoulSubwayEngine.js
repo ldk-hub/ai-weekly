@@ -142,7 +142,7 @@ export class SeoulSubwayEngine {
   }
 
   _buildLine(lineDef) {
-    const sampled = buildSubwayTrackSamples(lineDef, 260);
+    const sampled = buildSubwayTrackSamples(lineDef, 320);
     if (!sampled) return;
 
     const root = new THREE.Group();
@@ -279,34 +279,33 @@ export class SeoulSubwayEngine {
   }
 
   /**
-   * Iconic Han River Steel Truss Railway Bridge (한강철교) spanning x=+96, z=+6..+66!
+   * Iconic Han River Steel Truss Railway Bridge (한강철교) spanning x=+184, z=+6..+114 (960m scale)!
    */
   _buildHangangRailTruss(root) {
     const steelMat = createToonMaterial(0x1d4ed8);
     const trussG = new THREE.Group();
-    const x = 96;
-    const y = 6.8;
-    for (let z = 10; z <= 62; z += 13) {
-      // Top & side pixel truss portal frames
-      for (const sx of [-2.4, 2.4]) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.4, 0.45), steelMat);
-        post.position.set(x + sx, y + 2.7, z);
+    const x = 184;
+    const y = 7.8;
+    for (let z = 12; z <= 108; z += 16) {
+      for (const sx of [-2.8, 2.8]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.55, 6.2, 0.55), steelMat);
+        post.position.set(x + sx, y + 3.1, z);
         trussG.add(post);
       }
-      const topBar = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.48, 0.48), steelMat);
-      topBar.position.set(x, y + 5.2, z);
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.55, 0.55), steelMat);
+      topBar.position.set(x, y + 6.0, z);
       trussG.add(topBar);
     }
-    for (const sx of [-2.4, 2.4]) {
-      const longTop = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 56), steelMat);
-      longTop.position.set(x + sx, y + 5.2, 36);
+    for (const sx of [-2.8, 2.8]) {
+      const longTop = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 100), steelMat);
+      longTop.position.set(x + sx, y + 6.0, 60);
       trussG.add(longTop);
     }
     const signTex = createPixelSignTexture("한강철교 · 1호선", "HANGANG RAILWAY BRIDGE", {
       bg: "#0f172a", border: "#3b82f6", fg: "#ffffff", subFg: "#fde047",
     });
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.1), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
-    sign.position.set(x, y + 6.7, 36);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 2.6), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
+    sign.position.set(x, y + 7.6, 60);
     sign.rotation.y = Math.PI * 0.5;
     trussG.add(sign);
     root.add(trussG);
