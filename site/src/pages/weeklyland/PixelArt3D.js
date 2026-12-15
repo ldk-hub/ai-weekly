@@ -304,6 +304,38 @@ export function getPixelFacadeTexture(variant = "glassBlue", { repeatX = 1, repe
       ctx.fillRect(x, 22, 4, 6);
       ctx.fillRect(x + 1, 6, 2, 6);
     }
+  } else if (variant === "graniteClassic") {
+    // 국회의사당 · 세종문화회관 · 광화문 화강암 석조 파사드
+    ctx.fillStyle = "#e2ded8";
+    ctx.fillRect(0, 0, 32, 64);
+    for (let y = 0; y < 64; y += 8) {
+      ctx.fillStyle = "#c5bfb7";
+      ctx.fillRect(0, y, 32, 1);
+      for (let x = (y % 16 === 0 ? 0 : 8); x < 32; x += 16) {
+        ctx.fillRect(x, y, 1, 8);
+      }
+    }
+    for (let y = 6; y < 58; y += 14) {
+      for (const wx of [5, 13, 21]) {
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(wx, y, 5, 9);
+        ctx.fillStyle = (wx + y) % 4 === 0 ? "#fde68a" : "#93c5fd";
+        ctx.fillRect(wx + 1, y + 1, 3, 7);
+      }
+    }
+  } else if (variant === "glassSilver") {
+    // IFC · 종로타워 · 서울시청 은청색 모던 글래스
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(0, 0, 32, 64);
+    for (let y = 2; y < 64; y += 4) {
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(0, y + 2, 32, 1);
+      for (let x = 2; x < 30; x += 4) {
+        const h = (x * 13 + y * 7) % 6;
+        ctx.fillStyle = h === 0 ? "#fef9c3" : h < 3 ? "#cbd5e1" : "#94a3b8";
+        ctx.fillRect(x, y, 3, 2);
+      }
+    }
   } else {
     // 잠실 · 강남 · 여의도 블루 글래스 스카이스크래퍼
     ctx.fillStyle = "#1e3a5f";

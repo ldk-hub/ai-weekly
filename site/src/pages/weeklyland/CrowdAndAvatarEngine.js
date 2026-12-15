@@ -778,7 +778,7 @@ export class CrowdAndAvatarEngine {
   }
 
   setSpawnPosition(x, z, facing = Math.PI) {
-    const gy = this.terrain ? Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(x, z)) : 0;
+    const gy = this.terrain ? (this.terrain.getWalkableHeightAt?.(x, z) ?? Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(x, z))) : 0;
     this.player.position.set(x, gy, z);
     this.player.facing = facing;
     this.player.root.position.copy(this.player.position);
@@ -1777,7 +1777,7 @@ export class CrowdAndAvatarEngine {
     const bound = Math.max(142, (this.terrain?.size || 520) * 0.5 - 10);
     const tx = THREE.MathUtils.clamp(worldPos.x, -bound, bound);
     const tz = THREE.MathUtils.clamp(worldPos.z, -bound, bound);
-    const ty = this.terrain ? Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(tx, tz)) : 0;
+    const ty = this.terrain ? (this.terrain.getWalkableHeightAt?.(tx, tz) ?? Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(tx, tz))) : 0;
     this.player.moveTarget = new THREE.Vector3(tx, ty, tz);
     if (this.moveMarker) {
       this.moveMarker.position.set(tx, ty + 0.22, tz);
@@ -1872,7 +1872,7 @@ export class CrowdAndAvatarEngine {
     this._setActorExpression(this.player, "normal");
     if (dropPosition) {
       this.player.position.copy(dropPosition);
-      this.player.position.y = this.terrain.getHeightAt(dropPosition.x, dropPosition.z);
+      this.player.position.y = this.terrain.getWalkableHeightAt?.(dropPosition.x, dropPosition.z) ?? Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(dropPosition.x, dropPosition.z));
       this.player.root.position.copy(this.player.position);
     }
     this.player.root.rotation.y = this.player.facing;
@@ -2002,7 +2002,7 @@ export class CrowdAndAvatarEngine {
         }
       }
 
-      const groundY = Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(this.player.position.x, this.player.position.z));
+      const groundY = this.terrain.getWalkableHeightAt?.(this.player.position.x, this.player.position.z) ?? Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(this.player.position.x, this.player.position.z));
       if (this.player.grounded) {
         this.player.coyoteTimer = 0.11;
         this.player.canDoubleJump = true;
@@ -2098,7 +2098,7 @@ export class CrowdAndAvatarEngine {
       } else {
         const distMove = Math.hypot(rec.targetPos.x - rec.pos.x, rec.targetPos.z - rec.pos.z);
         rec.pos.lerp(rec.targetPos, Math.min(1, stepDt * 9));
-        rec.pos.y = Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(rec.pos.x, rec.pos.z)) + (rec.isBlenderModel ? 0.08 : 0.12);
+        rec.pos.y = (this.terrain.getWalkableHeightAt?.(rec.pos.x, rec.pos.z) ?? Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(rec.pos.x, rec.pos.z))) + (rec.isBlenderModel ? 0.08 : 0.12);
         rec.root.position.copy(rec.pos);
         rec.root.rotation.y = rec.facing;
         const moving = distMove > 0.12;
@@ -2296,7 +2296,7 @@ export class CrowdAndAvatarEngine {
       }
 
       // Expressive Character Animation (Blender Skeletal Rig OR Procedural Fallback)
-      const gy = Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(g.pos.x, g.pos.z));
+      const gy = this.terrain.getWalkableHeightAt?.(g.pos.x, g.pos.z) ?? Math.max(this.terrain.waterLevel + 0.15, this.terrain.getHeightAt(g.pos.x, g.pos.z));
       const p = g.parts;
 
       if (g.isBlenderModel) {

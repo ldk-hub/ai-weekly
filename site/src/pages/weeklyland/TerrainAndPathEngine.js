@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { createToonMaterial, getCartoonGrassTexture, safeDisposeObjectTree } from "./ToonMaterials.js";
 import { STAGE_PALETTES, STAGE_IDS, getBiomeWeightsAt } from "./ParkThemeStages.js";
 import { getPixelRoadTexture, getPixelWaterTexture } from "./PixelArt3D.js";
+import { sampleSeoulRiverCarve } from "./SeoulMapData.js";
 
 const PATH_STYLES = {
   sandstone: { main: 0xffffff, curb: 0x94a3b8 },
@@ -83,11 +84,15 @@ export class TerrainAndPathEngine {
             h += hill.height * k * k;
           }
         }
-        // Subtle perimeter berm framing the park bowl
-        const edgeDist = Math.max(Math.abs(wx), Math.abs(wz)) / (this.size * 0.5);
-        if (edgeDist > 0.84) {
-          const t = (edgeDist - 0.84) / 0.16;
-          h += t * t * 3.8;
+        // Real Seoul rivers/streams carving (Han River, Yeouido Saetgang, Cheonggyecheon, Gyeonghoeru Pond)
+        const riverCarve = sampleSeoulRiverCarve(wx, wz);
+        if (riverCarve < 0) {
+          h = Math.min(h, 0) + riverCarve;
+        }
+        // Subtle perimeter ridge on north mountain backdrop only (keep east/west Han River open!)
+        if (wz < -this.size * 0.44) {
+          const t = (-wz - this.size * 0.44) / (this.size * 0.06);
+          h += t * t * 5.2;
         }
         this.heights[iz * stride + ix] = Number(h.toFixed(3));
       }
@@ -255,6 +260,24 @@ export class TerrainAndPathEngine {
   }
 
   /**
+   * Returns dry walkable Y height including elevated Han River, Saetgang & Cheonggyecheon bridges.
+   */
+  getWalkableHeightAt(x, z) {
+    const h = this.getHeightAt(x, z);
+    if (h >= this.waterLevel + 0.15) return h;
+    // Check if standing on a Han River / Saetgang / Cheonggyecheon bridge corridor
+    const onHanBridge =
+      (Math.abs(x - (-108)) < 5.5 && z >= -4 && z <= 70) ||
+      (Math.abs(x - (-34)) < 6.0 && z >= -2 && z <= 72) ||
+      (Math.abs(x - 60) < 5.5 && z >= 0 && z <= 72) ||
+      (Math.abs(x - (-96)) < 5.0 && z >= 156 && z <= 200) ||
+      (Math.abs(x - 74) < 5.0 && z >= 156 && z <= 200) ||
+      (Math.abs(z - (-98)) < 7.5 && (Math.abs(x - (-12)) < 5 || Math.abs(x - 38) < 5 || Math.abs(x - 114) < 5 || Math.abs(x - 168) < 5));
+    if (onHanBridge) return this.waterLevel + 2.52;
+    return this.waterLevel + 0.15;
+  }
+
+  /**
    * Interactive Architect terrain sculpt brush.
    */
   applyBrush(wx, wz, radius = 9, strength = 0.45, brushMode = "raise") {
@@ -311,21 +334,21 @@ export class TerrainAndPathEngine {
     this.walkNodePathId = [];
     this.walkEdges.clear();
 
-    // Central & Realm Hub Plazas
+    // Iconic Real Seoul Stone Plazas (광화문광장, 서울광장, 여의도광장, 영등포역 광장)
     const hubPlazas = [
-      { x: 0, z: 0, r: 12.2, style: "sandstone" },
-      { x: 176, z: 12, r: 10.6, style: "wood" },
-      { x: -176, z: 12, r: 10.6, style: "brick" },
-      { x: 0, z: -176, r: 10.6, style: "pastel_pink" },
+      { x: -18, z: -140, w: 18, d: 46, style: "pastel_pink" }, // 광화문광장
+      { x: -18, z: -76, w: 20, d: 18, style: "pastel_pink" },  // 서울광장
+      { x: 16, z: 128, w: 22, d: 18, style: "pastel_pink" },   // 여의도역 금융광장
+      { x: -132, z: 208, w: 20, d: 16, style: "brick" },       // 영등포역 광장
     ];
     for (const hub of hubPlazas) {
-      if (Math.abs(hub.x) > this.size * 0.45 || Math.abs(hub.z) > this.size * 0.45) continue;
-      const pStyle = PATH_STYLES[hub.style] || PATH_STYLES.sandstone;
-      const plazaTex = getPixelRoadTexture("pastel_pink");
+      if (Math.abs(hub.x) > this.size * 0.48 || Math.abs(hub.z) > this.size * 0.48) continue;
+      const pStyle = PATH_STYLES[hub.style] || PATH_STYLES.pastel_pink;
+      const plazaTex = getPixelRoadTexture(hub.style);
       const plazaMat = createToonMaterial(pStyle.main, { map: plazaTex });
-      const plazaGeo = new THREE.CylinderGeometry(hub.r, hub.r + 0.4, 0.22, 16);
+      const plazaGeo = new THREE.BoxGeometry(hub.w, 0.24, hub.d);
       const plazaMesh = new THREE.Mesh(plazaGeo, plazaMat);
-      plazaMesh.position.set(hub.x, Math.max(0.08, this.getHeightAt(hub.x, hub.z) + 0.08), hub.z);
+      plazaMesh.position.set(hub.x, Math.max(this.waterLevel + 0.35, this.getHeightAt(hub.x, hub.z) + 0.08), hub.z);
       plazaMesh.receiveShadow = true;
       this.pathGroup.add(plazaMesh);
     }
@@ -430,8 +453,12 @@ export class TerrainAndPathEngine {
       const lz = p.z - right.z * halfW;
       const rx = p.x + right.x * halfW;
       const rz = p.z + right.z * halfW;
-      const ly = Math.max(this.waterLevel + 0.28, this.getHeightAt(lx, lz)) + 0.16 + yOffset;
-      const ry = Math.max(this.waterLevel + 0.28, this.getHeightAt(rx, rz)) + 0.16 + yOffset;
+      const hL = this.getHeightAt(lx, lz);
+      const hR = this.getHeightAt(rx, rz);
+      // Elevate smoothly over Han River / Saetgang / Cheonggyecheon water as walkable bridges!
+      const bridgeDeckY = this.waterLevel + 2.35;
+      const ly = (hL < this.waterLevel + 0.15 ? bridgeDeckY : hL) + 0.16 + yOffset;
+      const ry = (hR < this.waterLevel + 0.15 ? bridgeDeckY : hR) + 0.16 + yOffset;
 
       positions.push(lx, ly, lz, rx, ry, rz);
       normals.push(0, 1, 0, 0, 1, 0);
@@ -457,7 +484,8 @@ export class TerrainAndPathEngine {
     for (let i = 0; i < count; i++) {
       const u = closed ? i / count : i / Math.max(1, count - 1);
       const p = curve.getPointAt(u);
-      p.y = Math.max(this.waterLevel + 0.25, this.getHeightAt(p.x, p.z));
+      const gh = this.getHeightAt(p.x, p.z);
+      p.y = gh < this.waterLevel + 0.15 ? this.waterLevel + 2.5 : gh;
       this.walkWaypoints.push(p);
       this.walkNodePathId.push(pathId);
     }

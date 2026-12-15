@@ -306,7 +306,6 @@ export class CartoonSkyDecor {
     this._buildMoon();
     this._buildFluffyClouds();
     this._buildStormClouds();
-    this._buildHotAirBalloons();
   }
 
   _buildSkyDome() {

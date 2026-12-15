@@ -22,6 +22,8 @@ import { CartoonSkyDecor, getPoolStats } from "./weeklyland/ToonMaterials.js";
 import { STAGE_LIST, STAGE_PALETTES, buildUnifiedParkWorld, getDominantZoneAt } from "./weeklyland/ParkThemeStages.js";
 import { OpenGameCraftEngine, MISSIONS } from "./weeklyland/OpenGameCraftEngine.js";
 import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
+import { SeoulSubwayEngine } from "./weeklyland/SeoulSubwayEngine.js";
+import { SeoulMinimap } from "./weeklyland/SeoulMinimap.js";
 import { initAnalytics } from "../shared/analytics.js";
 
 initAnalytics("sanctuary");
@@ -154,7 +156,7 @@ class WeeklyLandApp {
 
     if (this.publisher.isLocalDev()) {
       const draft = await this.worldState.loadDraft().catch(() => null);
-      if (draft && draft.parkMeta?.unifiedWorld === true && (draft.terrain?.size || 0) >= 480) {
+      if (draft && draft.schemaVersion >= 4 && draft.parkMeta?.seoulRebuild === true) {
         this.worldState.data = draft;
         this.worldState.dirty = true;
       }
@@ -164,15 +166,29 @@ class WeeklyLandApp {
     this.cameraRig.setWorldSize(snap.terrain?.size || 520);
     this.terrain = new TerrainAndPathEngine(this.scene, snap.terrain, snap.paths);
     this.seoul = new SeoulLandmarkEngine(this.scene, this.terrain);
+    this.subway = new SeoulSubwayEngine(this.scene, this.terrain, {
+      onStationAnnounce: (lineId, lineNo, stn) => {
+        if (this.crowd?.player?.riding?.id === lineId) {
+          this.audio.playClick(880);
+          this.hud?.showToast(`🚇 이번 역은 ${lineNo} [${stn.name}] 입니다. [하차]로 내릴 수 있습니다.`, 2600);
+        }
+      },
+    });
     this.coaster = new CoasterEngine(this.scene, this.terrain);
     this.flatRide = new FlatRideEngine(this.scene, this.terrain);
     this.pavilion = new AIPavilionEngine(this.scene, this.terrain);
     this.crowd = new CrowdAndAvatarEngine(this.scene, this.terrain, this.overlayLayer);
     this.dashboard = new PavilionDashboard(this.pavilion);
 
-    this.coaster.syncAll(snap.coasters);
-    this.flatRide.syncAll(snap.rides, snap.scenery);
+    this.coaster.syncAll([]);
+    this.flatRide.syncAll([], []);
     this.pavilion.syncAll(snap.pavilions);
+
+    this.minimap = new SeoulMinimap({
+      canvasId: "wl-minimap-canvas",
+      onTeleport: (tx, tz, label) => this.teleportTo(tx, tz, label),
+      onBoardSubway: (lineId) => this.boardAttraction("subway", lineId),
+    });
 
     const entrance = snap.parkMeta?.entrance || { x: 0, z: 124 };
     this.crowd.setSpawnPosition(entrance.x, entrance.z, Math.PI);
@@ -410,6 +426,31 @@ class WeeklyLandApp {
     this._onEnterRealm(zoneId, { fromFastTravel: true, silent });
   }
 
+  teleportTo(x, z, label = "") {
+    if (this.crowd.player.riding) this.leaveAttraction();
+    if (this.activeGuestId) this._closeGuestCard();
+    const bound = (this.terrain?.size || 520) * 0.5 - 12;
+    const cx = THREE.MathUtils.clamp(Number(x) || 0, -bound, bound);
+    const cz = THREE.MathUtils.clamp(Number(z) || 0, -bound, bound);
+    this.crowd.clearPlayerMoveTarget();
+    this.crowd.setSpawnPosition(cx, cz, Math.PI);
+    const gy = this.terrain?.getWalkableHeightAt?.(cx, cz) ?? 0;
+    if (this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect") {
+      this.cameraRig.focusOn(new THREE.Vector3(cx, gy + 6, cz), 74);
+    } else {
+      this.cameraRig.focus.set(cx, gy + 2.2, cz);
+      this.cameraRig.targetFocus.set(cx, gy + 2.2, cz);
+    }
+    const zone = getDominantZoneAt(cx, cz, this.activeStageId);
+    if (zone.zoneId !== this.activeStageId) {
+      this._onEnterRealm(zone.zoneId, { fromFastTravel: false, silent: false });
+    }
+    if (label) {
+      this.audio.playClick(740);
+      this.hud?.showToast(`📍 ${label} 지점으로 이동했습니다.`, 2400);
+    }
+  }
+
   _bindQuestPanel() {
     const pop = document.getElementById("wl-quest-popover");
     document.getElementById("btn-wl-quest")?.addEventListener("click", () => {
@@ -464,11 +505,11 @@ class WeeklyLandApp {
 
   _triggerCoasterTurbo() {
     if (!this.craft || !this.crowd?.player?.riding) return false;
-    if (this.crowd.player.riding.kind !== "coaster") return false;
-    const seat = this.coaster.getSeatState(this.crowd.player.riding.id, 0, this.crowd.player.riding.carIndex || 0);
+    if (this.crowd.player.riding.kind !== "coaster" && this.crowd.player.riding.kind !== "subway") return false;
+    const seat = this.subway?.getSeatState(this.crowd.player.riding.id, 0, this.crowd.player.riding.carIndex || 0);
     const ok = this.craft.triggerCoasterBoost(seat?.position || this.crowd.player.position);
     if (ok) {
-      this.hud.showToast("LSM 터보 부스트 가동! 코스터가 최고 속도로 질주합니다!", 2200);
+      this.hud.showToast("🚇 서울 전철 급행 부스트 가동! 최고 속도로 한강·도심을 질주합니다!", 2200);
     }
     return ok;
   }
@@ -486,7 +527,10 @@ class WeeklyLandApp {
           activeStageId: app.activeStageId,
           seoulMode: app.perf?.pixelRetro ? "Retro-2D-Pixel-3D" : "HD-2D-Pixel-3D",
           seoulLandmarks: app.seoul?.landmarkCount || 0,
+          subwayLineCount: app.subway?.instances?.size || 0,
+          rideCount: app.flatRide?.rides?.size || 0,
           coasterCount: app.coaster?.instances?.size || 0,
+          minimapReady: Boolean(app.minimap?.canvas),
           guestCount: app.crowd?.getGuestCount?.() || 0,
           audioEnabled: Boolean(app.audio?.enabled),
           kinematics: app.crowd?.getKinematicsTelemetry?.() || { finiteCoords: true },
@@ -501,8 +545,10 @@ class WeeklyLandApp {
         const checks = [
           { name: "player_finite_coords", pass: Boolean(kin.finiteCoords) },
           { name: "camera_finite_coords", pass: Boolean(camPos && Number.isFinite(camPos.x) && Number.isFinite(camPos.y) && Number.isFinite(camPos.z)) },
-          { name: "coasters_active", pass: (app.coaster?.instances?.size || 0) >= 4 },
-          { name: "seoul_landmarks_loaded", pass: (app.seoul?.landmarkCount || 0) >= 20 },
+          { name: "rides_removed", pass: (app.flatRide?.rides?.size || 0) === 0 && (app.coaster?.instances?.size || 0) === 0 },
+          { name: "subway_lines_active", pass: (app.subway?.instances?.size || 0) >= 2 },
+          { name: "seoul_landmarks_loaded", pass: (app.seoul?.landmarkCount || 0) >= 30 },
+          { name: "minimap_ready", pass: Boolean(app.minimap?.canvas) },
           { name: "collectibles_finite", pass: Boolean(craftStats.collectiblesFinite) },
           { name: "collectibles_count", pass: (craftStats.totalCoins || 0) === 24 && (craftStats.totalEmblems || 0) === 4 },
           { name: "missions_count", pass: (craftStats.totalMissions || 0) === 6 },
@@ -660,13 +706,13 @@ class WeeklyLandApp {
       this.cameraRig.setMode("drone");
       this.cameraRig.focusOn(new THREE.Vector3(center.x, 6, center.z), 108);
       this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
-      this.hud.showToast("드론 시점으로 위클리 서울에 입장했습니다! WASD로 여의도·종로·영등포·잠실을 자유롭게 비행하세요.", 4200);
+      this.hud.showToast("드론 시점으로 위클리 서울에 입장했습니다! WASD로 종로·여의도·한강·남산·영등포를 비행하고 우측 미니맵을 클릭해 보세요.", 4200);
     } else {
       this.cameraRig.setMode("guest_third");
       this.cameraRig.targetDistance = 14.5;
       this.cameraRig.targetPitch = 0.34;
       this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
-      this.hud.showToast(`'${pal.name}'에 입장했습니다! 광화문·영등포·잠실 게이트를 지나 서울 전역을 자유롭게 탐험하세요.`, 4400);
+      this.hud.showToast(`'${pal.name}'에 입장했습니다! 상단 1·5호선 버튼이나 우측 서울 미니맵으로 종로·여의도를 자유롭게 오가세요.`, 4400);
     }
     this._showZoneBanner(pal);
     this.chat?.updateZoneLabel(pal.name);
@@ -1055,6 +1101,22 @@ class WeeklyLandApp {
       this.openPavilion(spot.archiveKey);
       return;
     }
+    if (spot.kind === "subway") {
+      this.boardAttraction("subway", spot.id);
+      return;
+    }
+    if (spot.kind === "seoul_landmark") {
+      const pos = spot.pos || this.crowd.player.position;
+      this.crowd.celebratePlayer();
+      if (spot.action === "firework") {
+        this.atmosphere.launchManualFirework(pos.x, pos.z, 5);
+        this.craft?.recordFireworkShow(pos);
+      } else if (spot.action === "bell") {
+        this.audio.playClick(520);
+      }
+      this.hud.showToast(spot.info || spot.label, 3400);
+      return;
+    }
     if (spot.kind === "ride") {
       this.boardAttraction("ride", spot.id);
       return;
@@ -1120,47 +1182,41 @@ class WeeklyLandApp {
   boardAttraction(kind, id) {
     if (this.worldState.mode === "architect") this.toggleArchitectMode(false);
     let targetId = id;
-    if (kind === "coaster") {
-      const realmCoaster = STAGE_PALETTES[this.activeStageId]?.primaryCoasterId;
+    if (kind === "subway" || kind === "coaster") {
+      const realmLine = STAGE_PALETTES[this.activeStageId]?.primarySubwayId || "subway-line-5";
       if (!id || id === "auto") {
-        targetId = (realmCoaster && this.coaster.instances.has(realmCoaster))
-          ? realmCoaster
-          : this.coaster.getPrimaryCoasterId();
+        targetId = this.subway?.instances?.has(realmLine) ? realmLine : "subway-line-5";
       } else {
-        targetId = this.coaster.instances.has(id) ? id : this.coaster.getPrimaryCoasterId();
+        targetId = this.subway?.instances?.has(id) ? id : "subway-line-5";
       }
+      if (!targetId) return;
+      this.crowd.boardRide("coaster", targetId, 0);
+      this.cameraRig.setMode("ride_chase");
+      this.cameraRig.azimuth = 0.28;
+      this.cameraRig.targetAzimuth = 0.28;
+      this.cameraRig.pitch = 0.22;
+      this.cameraRig.targetPitch = 0.22;
+      this.cameraRig.distance = 8.6;
+      this.cameraRig.targetDistance = 8.6;
+      this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
+      this.audio.playClick(740);
+      const lineDef = this.subway?.instances?.get(targetId)?.def;
+      this.hud.showToast(
+        `🚇 ${lineDef?.name || "서울 전철"}에 탑승했습니다! [1인칭 POV]로 기관사 시점을 보거나 Space로 급행 가속하세요.`,
+        4000
+      );
+      this.chat?.updateZoneLabel(`${lineDef?.lineNo || "전철"} 탑승 중`);
+      return;
     }
-    if (!targetId) return;
-    this.crowd.boardRide(kind, targetId, 0);
-    // Start in 3/4 Chase Action Cam so player immediately sees their seated posture, facial expressions & ride reactions!
-    this.cameraRig.setMode("ride_chase");
-    this.cameraRig.azimuth = 0.0;
-    this.cameraRig.targetAzimuth = 0.0;
-    this.cameraRig.pitch = 0.16;
-    this.cameraRig.targetPitch = 0.16;
-    this.cameraRig.distance = 4.8;
-    this.cameraRig.targetDistance = 4.8;
-    this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
-    this.audio.playClick(740);
-    this.hud.showToast(
-      kind === "coaster"
-        ? "코스터 좌석에 착석했습니다! 드래그로 360° 회전하거나 하단 [1인칭 POV]로 전환해 보세요."
-        : "놀이기구에 착석했습니다! 하단에서 [1인칭 POV]·[체이스 캠]을 자유롭게 전환할 수 있습니다.",
-      3800
-    );
-    this.chat?.updateZoneLabel(kind === "coaster" ? "하이퍼 코스터 탑승 중" : "어트랙션 탑승 중");
   }
 
   leaveAttraction() {
     const prev = this.crowd.player.riding;
     if (!prev) return;
-    if (prev.kind === "coaster") {
-      this.coaster.setRideBoost(prev.id, 1.0);
-    }
-    const dropPos =
-      prev.kind === "coaster"
-        ? this.coaster.getStationPosition(prev.id)
-        : this.flatRide.getRidePosition(prev.id).add(new THREE.Vector3(0, 0, 10));
+    this.subway?.setRideBoost(prev.id, 1.0);
+    const dropPos = this.subway
+      ? this.subway.getStationPosition(prev.id)
+      : new THREE.Vector3(16, 1, 138);
     this.crowd.leaveRide(dropPos);
     this.cameraRig.setMode("guest_third");
     this.hud.updateRideTelemetry(null);
@@ -1278,6 +1334,8 @@ class WeeklyLandApp {
       const targets = [
         ...this.crowd.getGuestPickables(),
         ...this.pavilion.pickables,
+        ...(this.subway?.pickables || []),
+        ...(this.seoul?.pickables || []),
         ...this.flatRide.pickables,
       ];
       const hits = this.raycaster.intersectObjects(targets, false);
@@ -1288,6 +1346,19 @@ class WeeklyLandApp {
           return;
         } else if (ud.pickKind === "pavilion" || ud.pickKind === "mega_billboard") {
           this.openPavilion(ud.archiveKey);
+          return;
+        } else if (ud.pickKind === "subway") {
+          this.boardAttraction("subway", ud.id);
+          return;
+        } else if (ud.pickKind === "seoul_landmark") {
+          this._triggerInteraction({
+            kind: "seoul_landmark",
+            id: ud.id,
+            label: ud.label,
+            info: ud.info,
+            action: ud.action,
+            pos: hits[0].point,
+          });
           return;
         } else if (ud.pickKind === "ride") {
           this.boardAttraction("ride", ud.id);
@@ -1375,6 +1446,8 @@ class WeeklyLandApp {
     const pos = this.crowd.player.position;
     const candidates = [
       this.crowd.findNearestGuest(pos, 4.6),
+      this.subway?.findNearestInteractable(pos),
+      this.seoul?.findNearestInteractable(pos),
       this.pavilion.findNearestInteractable(pos),
       this.flatRide.findNearestInteractable(pos),
     ].filter(Boolean);
@@ -1424,6 +1497,7 @@ class WeeklyLandApp {
 
     this.terrain.update(dt, isNight);
     this.seoul?.update(dt, isNight);
+    this.subway?.update(dt, isNight);
     this.skyDecor.update(dt, skyState, this.cameraRig.camera.position);
     this.coaster.update(dt, isNight);
     this.flatRide.update(dt, isNight, this.cameraRig.camera.position);
@@ -1435,7 +1509,7 @@ class WeeklyLandApp {
     const h = this.canvas.clientHeight || 640;
 
     this.crowd.player.root.visible = this.cameraRig.mode !== "ride_pov";
-    this.crowd.update(dt, walkInput, basis, this.coaster, this.flatRide, this.cameraRig.camera, w, h, {
+    this.crowd.update(dt, walkInput, basis, this.subway, this.flatRide, this.cameraRig.camera, w, h, {
       isRaining: this.atmosphere.isRaining(),
     });
 
@@ -1452,14 +1526,12 @@ class WeeklyLandApp {
 
     const riding = this.crowd.player.riding;
     const preStats = this.craft?.getStats() || { boostFactor: 1, boostActive: false };
-    if (riding?.kind === "coaster") {
-      this.coaster.setRideBoost(riding.id, preStats.boostFactor);
+    if (riding?.kind === "coaster" || riding?.kind === "subway") {
+      this.subway?.setRideBoost(riding.id, preStats.boostFactor);
     }
 
     const rideSeat = riding
-      ? riding.kind === "coaster"
-        ? this.coaster.getSeatState(riding.id, 0, riding.carIndex || 0)
-        : this.flatRide.getRideSeatState(riding.id)
+      ? this.subway?.getSeatState(riding.id, 0, riding.carIndex || 0)
       : null;
 
     this.craft?.update(dt, {
@@ -1494,6 +1566,14 @@ class WeeklyLandApp {
       zoneId: this.activeStageId,
     });
     this._updateProximityPrompt();
+    this.minimap?.update({
+      playerPos: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect"
+        ? this.cameraRig.focus
+        : this.crowd.player.position,
+      cameraAzimuth: this.cameraRig.azimuth,
+      zoneName: STAGE_PALETTES[this.activeStageId]?.name || "여의도 · 한강공원",
+      liveTrains: this.subway?.getLiveTrainPositions() || [],
+    });
 
     this._financeUiAccum += dt;
     if (this._financeUiAccum >= 0.85) {

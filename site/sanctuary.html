@@ -132,14 +132,18 @@
         </div>
       </noscript>
 
-      <!-- Top Floating Park Navigation & Mode Switch (Minimal Essential Controls Only) -->
+      <!-- Top Floating Seoul Navigation & Subway Boarding Controls -->
       <div class="wl-topbar">
-        <nav class="wl-hud-panel wl-topbar-group" aria-label="핵심 탑승 액션">
+        <nav class="wl-hud-panel wl-topbar-group" aria-label="서울 전철 탑승">
           <a href="./" class="wl-hud-btn wl-mobile-only" aria-label="AI위클리 홈으로 이동">← 홈</a>
           <h1 class="wl-park-title">위클리 서울</h1>
-          <button type="button" class="wl-hud-btn is-active" data-wl-kind="coaster" data-wl-ride="auto" title="현재 영역의 시그니처 롤러코스터 즉시 탑승">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c4-12 8-12 12 0s6 0 6-6"/><path d="M3 20h18"/></svg>
-            <span>코스터 타보기</span>
+          <button type="button" class="wl-hud-btn is-active" data-wl-kind="subway" data-wl-ride="subway-line-5" title="5호선 전철 탑승 (여의도 ↔ 여의나루 ↔ 광화문 ↔ 종로3가)">
+            <span class="wl-line-dot" style="background:#996CAC" aria-hidden="true"></span>
+            <span>5호선 타기</span>
+          </button>
+          <button type="button" class="wl-hud-btn" data-wl-kind="subway" data-wl-ride="subway-line-1" title="1호선 지상철 탑승 (영등포 ↔ 한강철교 ↔ 서울역 ↔ 종각 ↔ 종로5가)">
+            <span class="wl-line-dot" style="background:#0052A4" aria-hidden="true"></span>
+            <span>1호선 타기</span>
           </button>
         </nav>
 
@@ -165,6 +169,46 @@
           </button>
         </nav>
       </div>
+
+      <!-- Side Interactive 2D Pixel Seoul Minimap Dock -->
+      <aside class="wl-hud-panel wl-minimap-dock" id="wl-minimap-dock" aria-label="실시간 서울 사이드 미니맵">
+        <div class="wl-minimap-head">
+          <div class="wl-minimap-title-wrap">
+            <strong class="wl-minimap-title">서울 미니맵</strong>
+            <span class="wl-minimap-zone" id="wl-minimap-zone">여의도 · 한강공원</span>
+          </div>
+          <div class="wl-minimap-head-btns">
+            <button type="button" class="wl-hud-btn wl-mm-btn" id="btn-minimap-expand" title="미니맵 확대/축소">확대</button>
+            <button type="button" class="wl-hud-btn wl-mm-btn" id="btn-minimap-toggle" title="미니맵 접기/열기">접기</button>
+          </div>
+        </div>
+        <div class="wl-minimap-body">
+          <div class="wl-minimap-canvas-wrap">
+            <canvas id="wl-minimap-canvas" class="wl-minimap-canvas" width="224" height="224" title="클릭한 서울 지점으로 즉시 이동"></canvas>
+            <span class="wl-minimap-compass-n" aria-hidden="true">N</span>
+          </div>
+          <div class="wl-minimap-legend">
+            <span><i style="background:#0052A4"></i>1호선</span>
+            <span><i style="background:#996CAC"></i>5호선</span>
+            <span><i style="background:#0ea5e9"></i>한강</span>
+            <span><i style="background:#facc15"></i>내 위치</span>
+          </div>
+          <div class="wl-minimap-chips" role="group" aria-label="서울 주요 거점 빠른 이동">
+            <button type="button" class="wl-mm-chip" data-mm-poi="poi-gwanghwamun">광화문</button>
+            <button type="button" class="wl-mm-chip" data-mm-poi="poi-gyeongbokgung">경복궁</button>
+            <button type="button" class="wl-mm-chip" data-mm-poi="poi-jonggak">종각</button>
+            <button type="button" class="wl-mm-chip" data-mm-poi="poi-jongno3">종로3가</button>
+            <button type="button" class="wl-mm-chip" data-mm-poi="poi-yeouido">여의도</button>
+            <button type="button" class="wl-mm-chip" data-mm-poi="poi-63">63빌딩</button>
+            <button type="button" class="wl-mm-chip" data-mm-poi="poi-namsan">남산타워</button>
+            <button type="button" class="wl-mm-chip" data-mm-poi="poi-ydp">영등포</button>
+          </div>
+          <div class="wl-minimap-foot">
+            <span class="wl-stat-mono" id="wl-minimap-coords">X 16 · Z 142</span>
+            <span>지도 클릭 시 즉시 이동</span>
+          </div>
+        </div>
+      </aside>
 
       <!-- Park Finance & Economy Popover -->
       <aside class="wl-hud-panel wl-finance-popover" id="wl-finance-popover" aria-label="위클리랜드 공원 재무 및 요금 관리" hidden>
@@ -265,20 +309,20 @@
           <div class="wl-world-compass" aria-label="서울 4대 권역 배치도">
             <button type="button" class="wl-compass-node is-north" data-compass-zone="alpine-winter">
               <span class="wl-stage-swatch" style="background:#f59e0b"></span>
-              <span>북쪽 · 종로 · 광화문</span>
+              <span>북부 메인 · 종로 · 광화문</span>
             </button>
             <div class="wl-compass-mid-row">
               <button type="button" class="wl-compass-node is-west" data-compass-zone="spooky-halloween">
                 <span class="wl-stage-swatch" style="background:#f472b6"></span>
-                <span>서쪽 · 영등포 · 문래</span>
+                <span>서남 · 영등포 · 문래</span>
               </button>
               <button type="button" class="wl-compass-node is-center is-active" data-compass-zone="sunlit-meadow">
                 <span class="wl-stage-swatch" style="background:#38bdf8"></span>
-                <span>중앙 · 여의도 · 한강</span>
+                <span>남부 메인 · 여의도 섬</span>
               </button>
               <button type="button" class="wl-compass-node is-east" data-compass-zone="tropical-lagoon">
-                <span class="wl-stage-swatch" style="background:#06b6d4"></span>
-                <span>동쪽 · 잠실 · 강남</span>
+                <span class="wl-stage-swatch" style="background:#0ea5e9"></span>
+                <span>중부 · 한강 · 남산타워</span>
               </button>
             </div>
           </div>
@@ -351,10 +395,10 @@
       <!-- Park Entrance Welcome & Onboarding Guide Modal (Shown Before Entering) -->
       <div class="wl-welcome-backdrop" id="wl-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="wl-welcome-title">
         <div class="wl-hud-panel wl-welcome-card">
-          <div class="wl-welcome-eyebrow">AI WEEKLY · SEOUL 2D-PIXEL 3D OPEN WORLD</div>
-          <h2 class="wl-welcome-title" id="wl-welcome-title">위클리 서울 2D 픽셀 3D 시티에 오신 것을 환영합니다</h2>
+          <div class="wl-welcome-eyebrow">AI WEEKLY · REAL SEOUL 2D-PIXEL 3D OPEN CITY</div>
+          <h2 class="wl-welcome-title" id="wl-welcome-title">위클리 서울 — 종로·여의도 2D 픽셀 3D 도시</h2>
           <p class="wl-welcome-lead">
-            여의도(63스퀘어·국회의사당·한강) · 종로(광화문·북촌 한옥·보신각) · 영등포(타임스퀘어·문래창작촌) · 잠실·강남(123 타워·석촌호수)과 남산 N서울타워를 2D 픽셀 3D(HD-2D) 스타일로 재해석한 오픈월드입니다.
+            실제 서울 지도를 기반으로 <strong>종로(경복궁·광화문·청계천·보신각·북촌·인사동·광장시장)</strong>와 <strong>여의도 섬(국회의사당·여의도공원·IFC·파크원·63빌딩)</strong>, 한강 4대 교량, 남산타워, 영등포를 2D 픽셀 3D로 리빌딩했습니다. <strong>1호선·5호선 전철</strong>에 직접 탑승해 한강철교와 도심을 누비세요!
           </p>
 
           <div class="wl-welcome-stage-wrap">
@@ -368,12 +412,12 @@
               <span>PC: <code>WASD</code> / 바닥 클릭 이동 · 모바일: <strong>바닥 탭 이동</strong> · 한 손가락 드래그 회전 · 두 손가락 줌</span>
             </div>
             <div class="wl-welcome-item">
-              <strong>놀이기구 · 시설 · AI 손님 상호작용</strong>
-              <span>놀이기구·전광판·상점·AI 손님을 <strong>클릭</strong>하거나 가까이 다가가 <code>E</code> 키로 대화·탑승</span>
+              <strong>서울 전철 1·5호선 실시간 탑승</strong>
+              <span>상단 <strong>1호선/5호선 타기</strong> 또는 지하철역 승강장에서 <code>E</code> 키로 탑승 · 1인칭 POV · <code>Space</code> 급행 가속</span>
             </div>
             <div class="wl-welcome-item">
-              <strong>계절 날씨 &amp; 우산 · 불꽃축제</strong>
-              <span>우하단 계절 버튼으로 <strong>장마·소나기(자동 우산)</strong>, 벚꽃, 눈, 밤 불꽃놀이를 체험하세요</span>
+              <strong>우측 사이드 서울 미니맵</strong>
+              <span>한강·교량·1/5호선 실시간 열차 위치를 확인하고, <strong>지도 클릭 또는 역 버튼</strong>으로 광화문·여의도 즉시 이동</span>
             </div>
             <div class="wl-welcome-item">
               <strong>관리자 세계 건설 (Architect)</strong>
