@@ -18,7 +18,8 @@ import { ParkPublisher } from "./weeklyland/ParkPublisher.js";
 import { ArchitectBuilder } from "./weeklyland/ArchitectBuilder.js";
 import { GuestHudController } from "./weeklyland/GuestHudController.js";
 import { PavilionDashboard } from "./weeklyland/PavilionDashboard.js";
-import { CartoonSkyDecor, getPoolStats } from "./weeklyland/ToonMaterials.js";
+import { getPoolStats } from "./weeklyland/ToonMaterials.js";
+import { RealisticSkyEnvironment, setRealisticNightFactor } from "./weeklyland/RealisticPBRMaterials.js";
 import { STAGE_LIST, STAGE_PALETTES, buildUnifiedParkWorld, getDominantZoneAt } from "./weeklyland/ParkThemeStages.js";
 import { OpenGameCraftEngine, MISSIONS } from "./weeklyland/OpenGameCraftEngine.js";
 import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
@@ -56,10 +57,10 @@ class WeeklyLandApp {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x9bdcff);
-    this.scene.fog = new THREE.FogExp2(0xc4ecff, 0.0022);
-    this.skyDecor = new CartoonSkyDecor(this.scene);
+    this.scene.fog = new THREE.FogExp2(0xc8dcf0, 0.00052);
 
     this.renderer = this._createRenderer(this.canvas);
+    this.skyEnv = new RealisticSkyEnvironment(this.scene, this.renderer);
     this.cameraRig = new ParkCameraRig(
       this.canvas,
       this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight)
@@ -125,28 +126,33 @@ class WeeklyLandApp {
   }
 
   _createLights() {
-    const ambientLight = new THREE.AmbientLight(0xfff5e4, 0.58);
-    const hemiLight = new THREE.HemisphereLight(0xcbe8ff, 0x6f8c67, 0.66);
-    const dirLight = new THREE.DirectionalLight(0xfff2d6, 2.15);
+    const ambientLight = new THREE.AmbientLight(0xf6f8fc, 0.28);
+    const hemiLight = new THREE.HemisphereLight(0xaad4ff, 0x435245, 0.44);
+    const dirLight = new THREE.DirectionalLight(0xfff4e0, 1.98);
     dirLight.position.set(140, 196, 118);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
     dirLight.shadow.camera.near = 15;
-    dirLight.shadow.camera.far = 720;
-    const d = 240;
+    dirLight.shadow.camera.far = 640;
+    const d = 175;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
     dirLight.shadow.camera.bottom = -d;
-    dirLight.shadow.bias = -0.0004;
+    dirLight.shadow.bias = -0.00035;
+    dirLight.shadow.normalBias = 0.04;
 
     this.scene.add(ambientLight, hemiLight, dirLight, dirLight.target);
     return { ambientLight, hemiLight, dirLight };
   }
 
   async boot() {
-    const worldRes = await fetch("data/park_world.json", { cache: "no-cache" });
+    const [worldRes, osmRes] = await Promise.all([
+      fetch("data/park_world.json", { cache: "no-cache" }),
+      fetch("data/seoul_osm_world.json", { cache: "no-cache" }).catch(() => null),
+    ]);
     const rawWorld = await worldRes.json();
+    const osmData = osmRes && osmRes.ok ? await osmRes.json().catch(() => null) : null;
     const unifiedWorld = buildUnifiedParkWorld(rawWorld);
     this.baseMeadowWorld = unifiedWorld;
     this.activeStageId = "sunlit-meadow";
@@ -165,7 +171,7 @@ class WeeklyLandApp {
     const snap = this.worldState.getSnapshot();
     this.cameraRig.setWorldSize(snap.terrain?.size || 520);
     this.terrain = new TerrainAndPathEngine(this.scene, snap.terrain, snap.paths);
-    this.seoul = new SeoulLandmarkEngine(this.scene, this.terrain);
+    this.seoul = new SeoulLandmarkEngine(this.scene, this.terrain, osmData);
     this.subway = new SeoulSubwayEngine(this.scene, this.terrain, {
       onStationAnnounce: (lineId, lineNo, stn) => {
         if (this.crowd?.player?.riding?.id === lineId) {
@@ -189,6 +195,9 @@ class WeeklyLandApp {
       onTeleport: (tx, tz, label) => this.teleportTo(tx, tz, label),
       onBoardSubway: (lineId) => this.boardAttraction("subway", lineId),
     });
+    if (this.seoul?.osmBuildings?.length) {
+      this.minimap.setOSMBuildings(this.seoul.osmBuildings);
+    }
 
     const entrance = snap.parkMeta?.entrance || { x: 0, z: 124 };
     this.crowd.setSpawnPosition(entrance.x, entrance.z, Math.PI);
@@ -525,9 +534,10 @@ class WeeklyLandApp {
           drawCalls: info.calls || 0,
           triangles: info.triangles || 0,
           activeStageId: app.activeStageId,
-          seoulMode: app.perf?.pixelRetro ? "Retro-2D-Pixel-3D" : "HD-2D-Pixel-3D",
+          seoulMode: "Realistic-PBR-OSM-3D",
           seoulScaleM: app.terrain?.size || 960,
           seoulLandmarks: app.seoul?.landmarkCount || 0,
+          osmBuildings: app.seoul?.osmBuildings?.length || 0,
           urbanBlocks: app.seoul?.urbanBlockCount || 0,
           subwayLineCount: app.subway?.instances?.size || 0,
           rideCount: app.flatRide?.rides?.size || 0,
@@ -1246,7 +1256,7 @@ class WeeklyLandApp {
     const next = this.cameraRig.mode === "drone" ? "guest_third" : "drone";
     this.cameraRig.setMode(next);
     if (next === "drone") {
-      const p = this.crowd?.player?.pos;
+      const p = this.crowd?.player?.position;
       this.cameraRig.focusOn(new THREE.Vector3(p?.x ?? 24, 8, p?.z ?? 220), 108);
     }
     this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
@@ -1496,15 +1506,27 @@ class WeeklyLandApp {
 
     const skyState = this.atmosphere.getSkyState();
     const isNight = Boolean(skyState.isNight);
+    const timeKey = this.atmosphere.getTimeKey();
+    const nightFactor = timeKey === "night" ? 1.0 : timeKey === "sunset" ? 0.55 : timeKey === "dawn" ? 0.35 : 0.0;
+    setRealisticNightFactor(nightFactor, this.clock.elapsedTime);
+    if (this.skyEnv) {
+      const elev = timeKey === "night" ? -4 : timeKey === "sunset" ? 5 : timeKey === "dawn" ? 8 : 34;
+      const turb = timeKey === "sunset" ? 6.5 : timeKey === "dawn" ? 4.8 : 2.8;
+      const rayleigh = timeKey === "night" ? 0.45 : timeKey === "sunset" ? 2.6 : 1.45;
+      this.skyEnv.updateAtmosphere({ elevationDeg: elev, azimuthDeg: 145, turbidity: turb, rayleigh, nightFactor });
+    }
+    if (this.lights?.dirLight) {
+      this.lights.dirLight.target.position.set(atmoCenter.x, 0, atmoCenter.z);
+      this.lights.dirLight.position.set(atmoCenter.x + 120, 175, atmoCenter.z + 95);
+    }
     if (this.bloomPass) {
-      const targetStrength = (this.atmosphere.getTimeKey() === "night" ? 0.56 : 0.12) + (skyState.bloomBoost || 0);
+      const targetStrength = (timeKey === "night" ? 0.46 : 0.08) + (skyState.bloomBoost || 0) * 0.5;
       this.bloomPass.strength += (targetStrength - this.bloomPass.strength) * Math.min(1, dt * 4);
     }
 
     this.terrain.update(dt, isNight);
     this.seoul?.update(dt, isNight);
     this.subway?.update(dt, isNight);
-    this.skyDecor.update(dt, skyState, this.cameraRig.camera.position);
     this.coaster.update(dt, isNight);
     this.flatRide.update(dt, isNight, this.cameraRig.camera.position);
     this.pavilion.update(isNight);

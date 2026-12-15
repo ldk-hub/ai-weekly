@@ -1,21 +1,118 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { createToonMaterial, addToonOutline, safeDisposeObjectTree } from "./ToonMaterials.js";
-import { getPixelFacadeTexture, createPixelSignTexture } from "./PixelArt3D.js";
+import { safeDisposeObjectTree } from "./ToonMaterials.js";
+import { getPixelFacadeTexture as _rawTraditionalTex, createPixelSignTexture } from "./PixelArt3D.js";
+import { getArchitecturalPBRMaterial } from "./RealisticPBRMaterials.js";
 import { SEOUL_BRIDGES, getHanRiverCenterZ } from "./SeoulMapData.js";
+import { buildRealOSMSeoulDistricts } from "./SeoulOSMBuilder.js";
 import { buildSeoulUrbanInfill } from "./SeoulUrbanBlocks.js";
 
+// Realistic PBR Material Router — replaces flat 2D toon/pixel blocks with real physical PBR & 3D Interior Mapping!
+const _landmarkPbrPool = new Map();
+const _facadeTagMap = new WeakMap();
+
+function getPixelFacadeTexture(variant, opts) {
+  if (variant === "hanokWall" || variant === "hanokRoof" || variant === "dancheong") {
+    return _rawTraditionalTex(variant, opts);
+  }
+  const tag = { __pbrFacadeVariant: variant };
+  _facadeTagMap.set(tag, variant);
+  return tag;
+}
+
+function addToonOutline() {
+  // Disabled in Realistic PBR 3D mode (clean architectural edges & real shadows instead of black cartoon ink!)
+  return null;
+}
+
+function createToonMaterial(color, extra = {}) {
+  const opts = extra || {};
+  if (opts.map && _facadeTagMap.has(opts.map)) {
+    const v = _facadeTagMap.get(opts.map);
+    if (v === "gold63") {
+      const k = "pbr:gold63";
+      if (_landmarkPbrPool.has(k)) return _landmarkPbrPool.get(k);
+      const m = new THREE.MeshPhysicalMaterial({
+        color: 0xdca842,
+        roughness: 0.10,
+        metalness: 0.88,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        envMapIntensity: 2.1,
+      });
+      m.userData.isSharedPool = true;
+      _landmarkPbrPool.set(k, m);
+      return m;
+    }
+    const mapToArch = {
+      glassBlue: "glass_blue",
+      glassSilver: "glass_silver_gold",
+      redFrame: "glass_silver_gold",
+      fkiLouver: "glass_blue",
+      graniteClassic: "granite_stone",
+      mullaeBrick: "brick_urban",
+      koreanShop: "brick_urban",
+      koreanApt: "korean_apt",
+    };
+    return getArchitecturalPBRMaterial(mapToArch[v] || "glass_blue");
+  }
+
+  const hex = typeof color === "number" ? color : new THREE.Color(color).getHex();
+  const mapId = opts.map ? opts.map.uuid : "none";
+  const side = opts.side ?? THREE.FrontSide;
+  const transp = opts.transparent ? 1 : 0;
+  const opac = opts.opacity ?? 1;
+  const key = `${hex}|${mapId}|${side}|${transp}|${opac}`;
+  if (_landmarkPbrPool.has(key)) return _landmarkPbrPool.get(key);
+
+  // Calibrate realistic physical roughness & metalness by material color role
+  let roughness = 0.72;
+  let metalness = 0.14;
+  if (opts.map) {
+    roughness = 0.84;
+    metalness = 0.05;
+  } else if (hex === 0x7dd3fc || hex === 0x38bdf8) {
+    roughness = 0.09;
+    metalness = 0.72;
+  } else if (hex === 0xdc2626 || hex === 0xef4444 || hex === 0x2563eb || hex === 0x0284c7 || hex === 0xf59e0b) {
+    roughness = 0.28;
+    metalness = 0.68;
+  } else if (hex === 0x14b8a6 || hex === 0x0d9488 || hex === 0x0f766e || hex === 0xb45309) {
+    roughness = 0.40;
+    metalness = 0.62;
+  } else if (hex === 0x16a34a || hex === 0x22c55e) {
+    roughness = 0.92;
+    metalness = 0.02;
+  } else if (hex === 0xe2e8f0 || hex === 0xf8fafc) {
+    roughness = 0.34;
+    metalness = 0.42;
+  }
+
+  const m = new THREE.MeshStandardMaterial({
+    color: hex,
+    roughness,
+    metalness,
+    ...(opts.map ? { map: opts.map } : {}),
+    ...(opts.side !== undefined ? { side: opts.side } : {}),
+    ...(opts.transparent ? { transparent: true, opacity: opts.opacity ?? 0.6 } : {}),
+  });
+  m.userData.isSharedPool = true;
+  _landmarkPbrPool.set(key, m);
+  return m;
+}
+
 /**
- * Real-Geography 960m x 960m Seoul Architectural Landmark, Bridge & Live Street Traffic Engine
- * Features 60+ multi-part real-silhouette Seoul landmarks (Naver/Kakao Map accurate placement)
- * plus 180+ GPU-instanced neighborhood storefronts, apartments, bus shelters, and streetlights!
+ * Real-Geography 960m x 960m Realistic PBR Seoul Architectural Engine
+ * Combines 2,100+ REAL OpenStreetMap extruded PBR buildings (3D Parallax Interior Mapping)
+ * with 80+ high-detail PBR hero landmarks, Han River bridges, 3D volumetric trees & live traffic!
  */
 export class SeoulLandmarkEngine {
-  constructor(scene, terrainEngine) {
+  constructor(scene, terrainEngine, osmData = null) {
     this.scene = scene;
     this.terrain = terrainEngine;
+    this.osmData = osmData;
     this.group = new THREE.Group();
-    this.group.name = "SeoulPixel3D_960m_City";
+    this.group.name = "SeoulRealisticPBR_960m_City";
     this.scene.add(this.group);
 
     this.nightGlowMats = [];
@@ -25,6 +122,7 @@ export class SeoulLandmarkEngine {
     this.interactiveSpots = [];
     this.pickables = [];
     this._landmarkZones = [];
+    this.osmBuildings = [];
     this._time = 0;
     this._lastNight = null;
     this.landmarkCount = 0;
@@ -108,14 +206,21 @@ export class SeoulLandmarkEngine {
     this._buildCentralNamsanAndEuljiro();
     this._buildYeongdeungpoDistrict();
     this._buildHanRiverBridges();
-    // Reserve AI Weekly 4 Pavilion & Subway Station footprints before pouring urban infill!
+    // Reserve AI Weekly 4 Pavilion, Subway Station & Major Plaza footprints before pouring REAL OSM + Infill!
     this._landmarkZones.push(
       { x: -10, z: 244, r: 18 }, { x: -124, z: 242, r: 18 },
       { x: 10, z: -268, r: 18 }, { x: 158, z: 222, r: 18 },
       { x: -64, z: 204, r: 44 }, // 여의도공원 녹지 보존!
-      { x: -36, z: -264, r: 28 } // 광화문광장 개방!
+      { x: -36, z: -264, r: 30 }, // 광화문광장 개방!
+      { x: 24, z: 220, r: 18 }, { x: 64, z: 246, r: 16 }, // 여의도 5·9호선역 승강장 보존!
+      { x: -36, z: -144, r: 22 } // 서울광장 잔디 보존!
     );
-    this.urbanBlockCount = buildSeoulUrbanInfill(this.group, this.terrain, this._landmarkZones, this.nightGlowMats);
+    const osmRes = buildRealOSMSeoulDistricts(this.group, this.terrain, this.osmData, this._landmarkZones, this.nightGlowMats);
+    this.osmBuildings = osmRes.renderedBuildings;
+    const infillCount = buildSeoulUrbanInfill(this.group, this.terrain, this._landmarkZones, this.nightGlowMats, {
+      hasRealOSM: osmRes.count > 100,
+    });
+    this.urbanBlockCount = osmRes.count + infillCount;
     this._optimizeStaticDrawCalls();
     this._buildSeoulTraffic();
   }
@@ -447,16 +552,19 @@ export class SeoulLandmarkEngine {
       footprint: 22,
       interactive: { id: "lm-dongdaemun", label: "흥인지문 (동대문) 관람", info: "종로의 동쪽 끝, 한양도성의 정동문 흥인지문(동대문)과 반원형 옹성입니다." },
     });
-    // DDP 동대문디자인플라자 (실버 곡면 우주선 돔!)
+    // DDP 동대문디자인플라자 (자하 하디드 곡면 알루미늄 쉘!)
     const ddp = new THREE.Group();
     this._addFoundation(ddp, 38, 22, 0x94a3b8);
-    const d1m = new THREE.Mesh(new THREE.BoxGeometry(34, 7.5, 18), createToonMaterial(0xe2e8f0));
-    d1m.position.y = 3.75;
-    addToonOutline(d1m, 1.015, 0x475569);
-    const d2m = new THREE.Mesh(new THREE.BoxGeometry(28, 3.8, 14), createToonMaterial(0xf8fafc));
-    d2m.position.y = 9.2;
+    const ddpMetal = new THREE.MeshStandardMaterial({ color: 0xdce3ec, roughness: 0.22, metalness: 0.86 });
+    const d1m = new THREE.Mesh(new THREE.CylinderGeometry(11, 13.5, 8.5, 24), ddpMetal);
+    d1m.scale.set(1.5, 1, 0.85);
+    d1m.position.y = 4.25;
+    d1m.castShadow = true;
+    const d2m = new THREE.Mesh(new THREE.SphereGeometry(11.2, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), ddpMetal);
+    d2m.scale.set(1.45, 0.52, 0.82);
+    d2m.position.y = 7.2;
     ddp.add(d1m, d2m);
-    this._addSign(ddp, "DDP 동대문디자인플라자", "DONGDAEMUN DESIGN PLAZA", 0, 5.2, 9.25, 14, 2.8, 0, {
+    this._addSign(ddp, "DDP 동대문디자인플라자", "DONGDAEMUN DESIGN PLAZA", 0, 5.2, 11.4, 14, 2.8, 0, {
       bg: "#0f172a", border: "#94a3b8", fg: "#ffffff", subFg: "#cbd5e1",
     });
     this._place(ddp, 388, -158, 0, { footprint: 26 });
@@ -476,20 +584,27 @@ export class SeoulLandmarkEngine {
     hall.castShadow = true;
     addToonOutline(hall, 1.012, 0x334155);
     na.add(hall);
-    // 24 iconic octagonal granite columns around front & back!
+    // 24 iconic cylindrical granite columns around front & back!
+    const colMat = new THREE.MeshStandardMaterial({ color: 0xe6e4de, roughness: 0.72, metalness: 0.08 });
     for (let i = -5; i <= 5; i++) {
       for (const cz of [12.6, -12.6]) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(1.25, 14.4, 1.25), createToonMaterial(0xf8fafc));
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 14.4, 8), colMat);
         col.position.set(i * 3.3, 7.2, cz);
+        col.castShadow = true;
         na.add(col);
       }
     }
-    for (const [w, h, cy] of [[22, 2.4, 15.2], [18.5, 2.8, 17.8], [14, 2.6, 20.5], [8.6, 2.2, 22.9], [4.0, 1.6, 24.8]]) {
-      const d = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), tealDome);
-      d.position.y = cy;
-      addToonOutline(d, 1.018, 0x115e59);
-      na.add(d);
-    }
+    // Authentic smooth oxidized-copper hemisphere dome with vertical ribs!
+    const domeBase = new THREE.Mesh(new THREE.CylinderGeometry(12.2, 12.8, 2.8, 24), colMat);
+    domeBase.position.y = 15.4;
+    const domeShell = new THREE.Mesh(
+      new THREE.SphereGeometry(11.8, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.52),
+      new THREE.MeshStandardMaterial({ color: 0x2a9d8f, roughness: 0.36, metalness: 0.58 })
+    );
+    domeShell.position.y = 16.4;
+    domeShell.scale.set(1, 0.84, 1);
+    domeShell.castShadow = true;
+    na.add(domeBase, domeShell);
     this._addSign(na, "국회의사당 · 여의도", "NATIONAL ASSEMBLY OF KOREA", 0, 10.6, 13.5, 14.5, 3.2, 0, {
       bg: "#134e4a", border: "#2dd4bf", fg: "#f0fdfa", subFg: "#99f6e4",
     });
@@ -540,7 +655,10 @@ export class SeoulLandmarkEngine {
     const hBody = new THREE.Mesh(new THREE.BoxGeometry(28, 16, 20), createToonMaterial(0xffffff, { map: getPixelFacadeTexture("glassSilver", { repeatX: 4, repeatY: 2 }) }));
     hBody.position.y = 8;
     addToonOutline(hBody, 1.012, 0x450a0a);
-    const hRoof = new THREE.Mesh(new THREE.BoxGeometry(24, 3.2, 16), createToonMaterial(0x7dd3fc));
+    const hRoof = new THREE.Mesh(
+      new THREE.BoxGeometry(24, 3.2, 16),
+      new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, roughness: 0.06, metalness: 0.15, transparent: true, opacity: 0.58, envMapIntensity: 1.8 })
+    );
     hRoof.position.y = 17.6;
     const hBeam = new THREE.Mesh(new THREE.BoxGeometry(29, 1.2, 21), createToonMaterial(0xdc2626));
     hBeam.position.y = 15.8;

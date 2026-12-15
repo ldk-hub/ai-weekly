@@ -1,7 +1,17 @@
 import * as THREE from "three";
-import { createToonMaterial, addToonOutline, safeDisposeObjectTree } from "./ToonMaterials.js";
+import { safeDisposeObjectTree } from "./ToonMaterials.js";
 import { createPixelSignTexture } from "./PixelArt3D.js";
 import { SEOUL_SUBWAY_LINES } from "./SeoulMapData.js";
+
+const _pbrSubwayMats = new Map();
+function pbrMat(color, roughness = 0.65, metalness = 0.25) {
+  const k = `${color}|${roughness}|${metalness}`;
+  if (_pbrSubwayMats.has(k)) return _pbrSubwayMats.get(k);
+  const m = new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  m.userData.isSharedPool = true;
+  _pbrSubwayMats.set(k, m);
+  return m;
+}
 
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 
@@ -191,10 +201,10 @@ export class SeoulSubwayEngine {
 
   _buildViaductAndRails(root, sampled) {
     const { frames, lineDef } = sampled;
-    const deckMat = createToonMaterial(0x94a3b8);
-    const trimMat = createToonMaterial(lineDef.color);
-    const railMat = createToonMaterial(0x334155);
-    const pierMat = createToonMaterial(0x64748b);
+    const deckMat = pbrMat(0x8c949e, 0.82, 0.08);
+    const trimMat = pbrMat(lineDef.color, 0.36, 0.55);
+    const railMat = pbrMat(0x3a4350, 0.32, 0.82);
+    const pierMat = pbrMat(0x767f8a, 0.86, 0.05);
 
     const n = frames.length;
     const deckGeo = new THREE.BoxGeometry(3.4, 0.55, 1);
@@ -264,7 +274,7 @@ export class SeoulSubwayEngine {
 
     // Occasional pixel sleepers for texture richness
     const sleepCount = Math.floor(n / 2);
-    const sleepInst = new THREE.InstancedMesh(sleeperGeo, createToonMaterial(0x475569), sleepCount);
+    const sleepInst = new THREE.InstancedMesh(sleeperGeo, pbrMat(0x4b5563, 0.88, 0.06), sleepCount);
     for (let i = 0; i < sleepCount; i++) {
       const f = frames[i * 2];
       const next = frames[(i * 2 + 1) % n];
@@ -282,7 +292,7 @@ export class SeoulSubwayEngine {
    * Iconic Han River Steel Truss Railway Bridge (한강철교) spanning x=+184, z=+6..+114 (960m scale)!
    */
   _buildHangangRailTruss(root) {
-    const steelMat = createToonMaterial(0x1d4ed8);
+    const steelMat = pbrMat(0x28548a, 0.38, 0.78);
     const trussG = new THREE.Group();
     const x = 184;
     const y = 7.8;
@@ -317,19 +327,19 @@ export class SeoulSubwayEngine {
     g.position.set(stn.x, gy, stn.z);
 
     const platY = Math.max(0.8, stn.y - gy - 0.15);
-    const concrete = createToonMaterial(0xe2e8f0);
-    const lineMat = createToonMaterial(lineDef.color);
-    const glassMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.55 });
+    const concrete = pbrMat(0xd4dae2, 0.82, 0.05);
+    const lineMat = pbrMat(lineDef.color, 0.35, 0.52);
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xcbe8ff, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.48 });
 
     // Side platform deck + canopy beside the track
     const deck = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.7, 3.8), concrete);
     deck.position.set(0, platY, 3.8);
-    addToonOutline(deck, 1.02, 0x334155);
+    deck.receiveShadow = true;
     g.add(deck);
 
     // Platform support piers to ground
     for (const sx of [-4.2, 4.2]) {
-      const col = new THREE.Mesh(new THREE.BoxGeometry(0.9, platY + 1.5, 2.4), createToonMaterial(0x64748b));
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.9, platY + 1.5, 2.4), pbrMat(0x6c7582, 0.85, 0.06));
       col.position.set(sx, (platY - 1.5) * 0.5, 3.8);
       g.add(col);
     }
@@ -340,13 +350,13 @@ export class SeoulSubwayEngine {
     g.add(psd);
 
     // Station Canopy Roof with official Seoul Metro Line color band
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.45, 4.6), createToonMaterial(0xf8fafc));
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.42, 4.6), pbrMat(0xeef2f6, 0.45, 0.35));
     roof.position.set(0, platY + 3.6, 3.8);
-    const band = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.42, 4.75), lineMat);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.38, 4.75), lineMat);
     band.position.set(0, platY + 3.25, 3.8);
     g.add(roof, band);
 
-    // Crisp Pixel Station Signboard (역명판)
+    // Crisp Station Signboard (역명판)
     const signTex = createPixelSignTexture(`${stn.code} ${stn.name}`, `SEOUL METRO ${lineDef.lineNo} · 클릭 탑승`, {
       bg: "#0f172a", border: lineDef.color, fg: "#ffffff", subFg: "#fde047", width: 208, height: 60,
     });
@@ -355,7 +365,7 @@ export class SeoulSubwayEngine {
     g.add(sign);
 
     // Ground-level Entrance Kiosk Sign (출구 폴)
-    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.35, 4.2, 0.35), createToonMaterial(0x1e293b));
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.2, 0.32), pbrMat(0x1e293b, 0.35, 0.8));
     pole.position.set(4.8, 2.1, 6.2);
     const exitTex = createPixelSignTexture(`${lineDef.lineNo} ${stn.name}`, "SUBWAY BOARDING", {
       bg: "#0f172a", border: lineDef.color, fg: "#ffffff", subFg: "#93c5fd", width: 176, height: 52,
@@ -384,35 +394,36 @@ export class SeoulSubwayEngine {
 
   _createSubwayCarMesh(lineDef, isLead, isTail) {
     const g = new THREE.Group();
-    const silver = createToonMaterial(0xe2e8f0);
-    const band = createToonMaterial(lineDef.color);
-    const accent = createToonMaterial(lineDef.accentHex || lineDef.color);
-    const roof = createToonMaterial(0x94a3b8);
+    const silver = pbrMat(0xdbe3ec, 0.24, 0.78);
+    const band = pbrMat(lineDef.color, 0.32, 0.45);
+    const accent = pbrMat(lineDef.accentHex || lineDef.color, 0.32, 0.45);
+    const roof = pbrMat(0x7c8694, 0.48, 0.55);
     const winMat = new THREE.MeshStandardMaterial({
-      color: 0xfef3c7,
-      emissive: 0xfde047,
-      emissiveIntensity: 0.45,
+      color: 0x1e293b,
+      emissive: 0xffd57a,
+      emissiveIntensity: 0.38,
+      roughness: 0.10,
+      metalness: 0.85,
     });
     this.nightLights.push(winMat);
 
-    // Pixel-voxel Seoul Metro car body
+    // Sleek Brushed-Stainless PBR Seoul Metro car body
     const body = new THREE.Mesh(new THREE.BoxGeometry(2.35, 2.45, 4.5), silver);
     body.position.y = 1.45;
-    body.castShadow = true;
-    addToonOutline(body, 1.03, 0x1e293b);
+    body.receiveShadow = true;
     g.add(body);
 
     // Line-colored horizontal livery stripe
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.46, 4.54), band);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.46, 4.54), band);
     stripe.position.y = 1.1;
     g.add(stripe);
 
-    const upperStripe = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.22, 4.54), accent);
+    const upperStripe = new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.22, 4.54), accent);
     upperStripe.position.y = 2.48;
     g.add(upperStripe);
 
-    // Side glowing windows
-    const sideWin = new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.85, 3.65), winMat);
+    // Side reflective glass windows with warm interior lighting
+    const sideWin = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.86, 3.68), winMat);
     sideWin.position.y = 1.82;
     g.add(sideWin);
 
@@ -425,7 +436,7 @@ export class SeoulSubwayEngine {
 
     if (isLead || isTail) {
       const fz = isLead ? 2.28 : -2.28;
-      const cabWin = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.9, 0.08), createToonMaterial(0x0f172a));
+      const cabWin = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.9, 0.08), pbrMat(0x0f172a, 0.08, 0.9));
       cabWin.position.set(0, 1.85, fz);
       g.add(cabWin);
       const headMat = new THREE.MeshBasicMaterial({ color: isLead ? 0xfef9c3 : 0xef4444 });

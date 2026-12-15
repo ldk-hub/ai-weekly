@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI위클리: 위클리 서울 2D 픽셀 3D 시티</title>
-<meta name="description" content="여의도·종로·광화문·영등포·문래·잠실·강남 등 실제 서울을 2D 픽셀 3D(HD-2D) 형태로 구현한 AI위클리 인터랙티브 오픈월드 도시." />
+<title>AI위클리: 위클리 서울 실사 PBR 3D 시티</title>
+<meta name="description" content="실측 OpenStreetMap 서울 건물 폴리곤과 PBR 유리 반사·3D Interior Mapping·HDRI 대기 산란으로 구현한 AI위클리 960m 리얼 3D 서울 오픈월드." />
 <meta name="theme-color" content="#f4f5f9" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#080d18" media="(prefers-color-scheme: dark)" />
 <script>try{const t=localStorage.getItem('aiw-theme')||'dark';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.removeAttribute('media');m.content=t==='dark'?'#080d18':'#f4f5f9';});}catch(e){}</script>
@@ -303,13 +303,13 @@
         <div class="wl-hud-panel wl-stage-modal-card">
           <div class="wl-fin-head" style="margin-bottom:10px;">
             <div>
-              <div class="wl-welcome-eyebrow" style="margin-bottom:4px;">SEOUL HD-2D PIXEL 3D · 960M REAL-SCALE CITY</div>
-              <h2 class="wl-section-heading" style="margin:0;font-size:18px;">위클리 서울 · 4대 권역 지하철/도시 지도</h2>
+              <div class="wl-welcome-eyebrow" style="margin-bottom:4px;">REALISTIC PBR · REAL OSM SEOUL 960M CITY</div>
+              <h2 class="wl-section-heading" style="margin:0;font-size:18px;">위클리 서울 · 실측 3D 권역 &amp; 지하철 지도</h2>
             </div>
             <button type="button" class="wl-hud-btn" id="btn-stage-close">닫기</button>
           </div>
           <p class="wl-welcome-lead" style="margin-bottom:12px;font-size:12.5px;">
-            여의도 섬·종로 광화문·한강 남산·영등포 문래 4대 서울 권역이 네이버·카카오맵 실측 동선 기반 960m 2D 픽셀 3D 오픈월드로 연결되었습니다. 1·5·9호선 전철과 서울 간선버스가 달리는 거리를 걸어 동네 한 바퀴를 돌거나 원하는 권역을 눌러 즉시 이동하세요.
+            실제 OpenStreetMap 건물 폴리곤 2,100+동과 물리 기반 PBR 유리 반사·3D 실내 깊이감(Interior Mapping)·HDRI 대기 하늘로 여의도·종로·광화문·남산·영등포를 리얼 3D 서울로 구현했습니다.
           </p>
           <div class="wl-world-compass" aria-label="서울 4대 권역 배치도">
             <button type="button" class="wl-compass-node is-north" data-compass-zone="alpine-winter">
@@ -400,10 +400,10 @@
       <!-- Park Entrance Welcome & Onboarding Guide Modal (Shown Before Entering) -->
       <div class="wl-welcome-backdrop" id="wl-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="wl-welcome-title">
         <div class="wl-hud-panel wl-welcome-card">
-          <div class="wl-welcome-eyebrow">AI WEEKLY · 960M REAL SEOUL 2D-PIXEL 3D OPEN CITY</div>
-          <h2 class="wl-welcome-title" id="wl-welcome-title">위클리 서울 — 네이버·카카오맵 실측 960m 서울 동네 산책</h2>
+          <div class="wl-welcome-eyebrow">AI WEEKLY · REALISTIC PBR 3D SEOUL · REAL OSM DATA</div>
+          <h2 class="wl-welcome-title" id="wl-welcome-title">위클리 서울 — 실측 OSM · 실사 PBR 3D 서울 오픈월드</h2>
           <p class="wl-welcome-lead">
-            실제 네이버·카카오맵 지형과 도로망을 기반으로 <strong>종로(경복궁·광화문·청계천·보신각·종로타워·인사동·북촌·세운상가·광장시장·DDP)</strong>와 <strong>여의도 섬(국회의사당·파크원·더현대·IFC·LG트윈타워·63스퀘어·시범아파트)</strong>, 영등포·문래·남산을 960m 대도시로 스케일업했습니다. <strong>1·5·9호선 전철</strong>을 타거나 아파트·상가 골목을 걸어 동네 한 바퀴를 돌아보세요!
+            실제 OpenStreetMap(OpenFreeMap) <strong>서울 건물 폴리곤 2,100+동</strong>과 <strong>물리 기반 PBR 유리 반사 · 3D 실내 패럴랙스 창문(Interior Mapping) · 물리 대기 산란 하늘 · 입체 3D 가로수</strong>로 종로·광화문·여의도·영등포·남산을 전면 리빌딩했습니다. <strong>1·5·9호선 전철</strong>을 타거나 실측 거리를 걸어 동네 한 바퀴를 돌아보세요!
           </p>
 
           <div class="wl-welcome-stage-wrap">

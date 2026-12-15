@@ -1,7 +1,11 @@
 import * as THREE from "three";
-import { createToonMaterial, getCartoonGrassTexture, safeDisposeObjectTree } from "./ToonMaterials.js";
+import { safeDisposeObjectTree } from "./ToonMaterials.js";
 import { STAGE_PALETTES, STAGE_IDS, getBiomeWeightsAt } from "./ParkThemeStages.js";
-import { getPixelRoadTexture, getPixelWaterTexture } from "./PixelArt3D.js";
+import {
+  getRealisticRoadPBRSet,
+  getRealisticGroundPBRSet,
+  getRealisticWaterNormalMap,
+} from "./RealisticPBRMaterials.js";
 import { sampleSeoulRiverCarve } from "./SeoulMapData.js";
 
 const PATH_STYLES = {
@@ -107,13 +111,19 @@ export class TerrainAndPathEngine {
     this.colorAttr = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
     this.terrainGeo.setAttribute("color", this.colorAttr);
 
-    const grassTex = getCartoonGrassTexture();
-    const rep = Math.max(24, Math.round(this.size / 14));
-    grassTex.repeat.set(rep, rep);
+    const groundSet = getRealisticGroundPBRSet();
+    const rep = Math.max(36, Math.round(this.size / 12));
+    groundSet.map.repeat.set(rep, rep);
+    groundSet.normalMap.repeat.set(rep, rep);
 
-    this.terrainMat = createToonMaterial(0xffffff, {
+    this.terrainMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
       vertexColors: true,
-      map: grassTex,
+      map: groundSet.map,
+      normalMap: groundSet.normalMap,
+      normalScale: new THREE.Vector2(0.42, 0.42),
+      roughness: 0.92,
+      metalness: 0.02,
     });
 
     this.terrainMesh = new THREE.Mesh(this.terrainGeo, this.terrainMat);
@@ -154,15 +164,17 @@ export class TerrainAndPathEngine {
     }
     waterGeo.setAttribute("color", new THREE.BufferAttribute(wColors, 3));
 
-    this.waterTex = getPixelWaterTexture(72);
+    this.waterTex = getRealisticWaterNormalMap();
     this.waterMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
+      color: 0x1a5f82,
       vertexColors: true,
-      map: this.waterTex,
-      roughness: 0.24,
-      metalness: 0.18,
+      normalMap: this.waterTex,
+      normalScale: new THREE.Vector2(0.55, 0.55),
+      roughness: 0.08,
+      metalness: 0.24,
+      envMapIntensity: 1.95,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.92,
     });
     this.waterMesh = new THREE.Mesh(waterGeo, this.waterMat);
     this.waterMesh.position.y = this.waterLevel;
@@ -354,9 +366,15 @@ export class TerrainAndPathEngine {
     ];
     for (const hub of hubPlazas) {
       if (Math.abs(hub.x) > this.size * 0.48 || Math.abs(hub.z) > this.size * 0.48) continue;
-      const pStyle = PATH_STYLES[hub.style] || PATH_STYLES.pastel_pink;
-      const plazaTex = getPixelRoadTexture(hub.style);
-      const plazaMat = createToonMaterial(pStyle.main, { map: plazaTex });
+      const plazaSet = getRealisticRoadPBRSet(hub.style);
+      const plazaMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: plazaSet.map,
+        normalMap: plazaSet.normalMap,
+        normalScale: new THREE.Vector2(0.35, 0.35),
+        roughness: 0.82,
+        metalness: 0.06,
+      });
       const plazaGeo = new THREE.BoxGeometry(hub.w, 0.24, hub.d);
       const plazaMesh = new THREE.Mesh(plazaGeo, plazaMat);
       plazaMesh.position.set(hub.x, Math.max(this.waterLevel + 0.35, this.getHeightAt(hub.x, hub.z) + 0.08), hub.z);
@@ -369,14 +387,22 @@ export class TerrainAndPathEngine {
       if (pts.length < 2) continue;
 
       const palette = PATH_STYLES[pathDef.style] || PATH_STYLES.sandstone;
-      const roadTex = getPixelRoadTexture(pathDef.style || "sandstone");
-      const pathMat = createToonMaterial(palette.main, {
-        map: roadTex,
+      const roadSet = getRealisticRoadPBRSet(pathDef.style || "sandstone");
+      const pathMat = new THREE.MeshStandardMaterial({
+        color: palette.main,
+        map: roadSet.map,
+        normalMap: roadSet.normalMap,
+        normalScale: new THREE.Vector2(0.45, 0.45),
+        roughness: 0.78,
+        metalness: 0.08,
         side: THREE.DoubleSide,
         polygonOffset: true,
         polygonOffsetFactor: -2,
       });
-      const curbMat = createToonMaterial(palette.curb, {
+      const curbMat = new THREE.MeshStandardMaterial({
+        color: palette.curb,
+        roughness: 0.84,
+        metalness: 0.06,
         side: THREE.DoubleSide,
         polygonOffset: true,
         polygonOffsetFactor: -1,

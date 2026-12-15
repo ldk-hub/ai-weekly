@@ -24,6 +24,7 @@ export class SeoulMinimap {
     this.followZoom = false; // Toggle between 1x Full Seoul & 2.4x Neighborhood Walk Zoom!
     this._bgSize = 480;
     this._bgCanvas = null;
+    this._osmBuildings = [];
     this._lastFocus = { x: 24, z: 224 };
     this._coordEl = document.getElementById("wl-minimap-coords");
     this._zoneEl = document.getElementById("wl-minimap-zone");
@@ -39,6 +40,11 @@ export class SeoulMinimap {
         if (toggleBtn) toggleBtn.textContent = "지도";
       }
     }
+  }
+
+  setOSMBuildings(buildings = []) {
+    this._osmBuildings = Array.isArray(buildings) ? buildings : [];
+    if (this.canvas && this.ctx) this._renderStaticBaseMap();
   }
 
   _worldToBg(wx, wz) {
@@ -137,6 +143,25 @@ export class SeoulMinimap {
     ctx.moveTo(cg1x, cg1y);
     ctx.lineTo(cg2x, cg2y);
     ctx.stroke();
+
+    // 4.5 REAL OpenStreetMap Seoul Building Footprints (authentic Naver/Kakao dark map detail!)
+    if (this._osmBuildings.length) {
+      ctx.fillStyle = "rgba(100, 116, 139, 0.42)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = 0.6;
+      for (const b of this._osmBuildings) {
+        const pts = b.p;
+        if (!pts || pts.length < 3) continue;
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          const [bx, by] = this._worldToBg(pts[i][0], pts[i][1]);
+          if (i === 0) ctx.moveTo(bx, by);
+          else ctx.lineTo(bx, by);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
 
     // 5. 주요 서울 도로망 (세종대로·종로·을지로·여의대로·의사당대로·국제금융로 등)
     ctx.strokeStyle = "rgba(226, 232, 240, 0.42)";

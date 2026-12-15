@@ -31,6 +31,14 @@ assert.ok(world.paths.length >= 16, "Real Seoul street network must be populated
 assert.equal(world.pavilions.length, 4, "AI Weekly 4 archive pavilions must be preserved");
 assert.equal(buildUnifiedParkWorld(world).paths.length, world.paths.length, "buildUnifiedParkWorld must be idempotent");
 
+// 1.5 Validate Real OpenStreetMap Seoul Static Dataset (seoul_osm_world.json)
+const osmWorld = JSON.parse(fs.readFileSync(path.join(rootDir, "site/public/data/seoul_osm_world.json"), "utf8"));
+assert.ok(Array.isArray(osmWorld.buildings) && osmWorld.buildings.length >= 1500, `Expected >= 1500 real OSM Seoul buildings, got ${osmWorld.buildings?.length}`);
+for (const b of osmWorld.buildings.slice(0, 100)) {
+  assert.ok(Array.isArray(b.p) && b.p.length >= 3, "Each OSM building must have >= 3 polygon vertices");
+  assert.ok(Number.isFinite(b.h) && b.h > 2, "Each OSM building must have positive finite height");
+}
+
 // 2. Validate Seoul Subway Line 1, Line 5 & Line 9 Express splines, finite frames & real stations
 assert.ok(SEOUL_SUBWAY_LINES.length >= 3, "Must define Seoul Subway Lines 1, 5, and 9");
 const subwaySummaries = {};
