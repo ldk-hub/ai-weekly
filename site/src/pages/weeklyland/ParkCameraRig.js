@@ -87,6 +87,12 @@ export class ParkCameraRig {
       this._baseFov = 70;
       this.camera.fov = 70;
       this.camera.updateProjectionMatrix();
+    } else if (nextMode === "car_chase") {
+      this.targetDistance = 11.4;
+      this.targetPitch = 0.27;
+      this._baseFov = 55;
+      this.camera.fov = 55;
+      this.camera.updateProjectionMatrix();
     } else if (nextMode === "ride_chase") {
       this._baseFov = 58;
       this.camera.fov = 58;
@@ -123,7 +129,7 @@ export class ParkCameraRig {
         this.camera.position.z += Math.sin(this._shakeTime * 41.0) * amp * 0.6 * shake;
       }
     }
-    const extraFov = this.mode === "ride_pov" ? 14 : this.mode === "ride_chase" ? 10 : this.mode === "guest_third" ? 6 : 0;
+    const extraFov = this.mode === "ride_pov" ? 14 : this.mode === "car_chase" ? 18 : this.mode === "ride_chase" ? 10 : this.mode === "guest_third" ? 6 : 0;
     const targetFov = this._baseFov + extraFov * this.boostFovFactor;
     if (Math.abs(this.camera.fov - targetFov) > 0.05) {
       this.camera.fov += (targetFov - this.camera.fov) * Math.min(1, stepDt * 8.5);
@@ -131,9 +137,45 @@ export class ParkCameraRig {
     }
   }
 
-  update(dt, { playerPos, rideSeat, panInput }) {
+  update(dt, { playerPos, rideSeat, carState, panInput }) {
     const stepDt = Math.min(dt, 0.05);
     const damp = 1 - Math.exp(-10 * stepDt);
+
+    if (this.mode === "car_chase" && carState) {
+      // Elastic RayCity-style chase camera behind car heading with drift swing & nitro pullback!
+      const speed01 = Math.min(1, Math.abs(carState.speed || 0) / 68);
+      const behindAzimuth = (carState.heading || 0) + Math.PI;
+      if (!this.isOrbitDragging && Math.abs(carState.speed || 0) > 1.5) {
+        let diff = ((behindAzimuth - this.targetAzimuth + Math.PI) % (Math.PI * 2)) - Math.PI;
+        if (diff < -Math.PI) diff += Math.PI * 2;
+        this.targetAzimuth += diff * Math.min(1, stepDt * (3.8 + speed01 * 4.5));
+      }
+      this.azimuth += (this.targetAzimuth - this.azimuth) * Math.min(1, stepDt * 9);
+      this.pitch += (THREE.MathUtils.clamp(this.targetPitch, 0.14, 0.92) - this.pitch) * damp;
+      const desiredDist = THREE.MathUtils.clamp(this.targetDistance + speed01 * 2.2 + (carState.boosting ? 1.8 : 0), 7.5, 22);
+      this.distance += (desiredDist - this.distance) * Math.min(1, stepDt * 6);
+
+      const fwdX = Math.sin(carState.heading || 0);
+      const fwdZ = Math.cos(carState.heading || 0);
+      this.targetFocus.set(
+        carState.x + fwdX * (2.6 + speed01 * 2.4),
+        carState.y + 1.65,
+        carState.z + fwdZ * (2.6 + speed01 * 2.4)
+      );
+      this.focus.lerp(this.targetFocus, 1 - Math.exp(-13 * stepDt));
+
+      const horiz = Math.cos(this.pitch) * this.distance;
+      const vert = Math.sin(this.pitch) * this.distance;
+      this.camera.position.set(
+        this.focus.x + Math.sin(this.azimuth) * horiz,
+        Math.max(carState.y + 1.5, this.focus.y + vert),
+        this.focus.z + Math.cos(this.azimuth) * horiz
+      );
+      this.camera.up.set(0, 1, 0);
+      this.camera.lookAt(this.focus);
+      this._applyDynamicFovAndTrauma(stepDt);
+      return;
+    }
 
     if (this.mode === "ride_pov" && rideSeat) {
       const eyePos = rideSeat.position.clone().addScaledVector(rideSeat.up, 0.52).addScaledVector(rideSeat.tangent, 0.35);

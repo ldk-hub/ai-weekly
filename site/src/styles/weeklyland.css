@@ -579,6 +579,164 @@ body.wl-park-page #sanctuary-canvas {
   display: none;
 }
 
+/* RayCity Motorsport Digital Speedometer & Nitro Cluster HUD */
+.wl-car-hud {
+  position: absolute;
+  bottom: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  background: rgba(9, 14, 26, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: auto;
+  max-width: min(94vw, 720px);
+}
+.wl-car-hud[hidden] {
+  display: none;
+}
+.wl-car-hud.is-boosting {
+  border-color: rgba(56, 189, 248, 0.92);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.42), 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.wl-car-speed-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 12px;
+  border-right: 1px solid rgba(148, 163, 184, 0.22);
+}
+.wl-car-gear {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
+.wl-car-kmh-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 82px;
+}
+.wl-car-kmh {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: -0.03em;
+}
+.wl-car-unit {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+.wl-car-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 170px;
+}
+.wl-car-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+.wl-car-bar-lbl {
+  min-width: 66px;
+  font-weight: 700;
+  font-family: "JetBrains Mono", monospace;
+  white-space: nowrap;
+}
+.wl-car-bar-lbl kbd {
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 9px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #7dd3fc;
+}
+.wl-car-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+.wl-car-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 70ms linear;
+}
+.wl-car-fill.is-rpm {
+  background: linear-gradient(90deg, #22c55e 0%, #eab308 65%, #ef4444 100%);
+}
+.wl-car-fill.is-nitro {
+  background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 55%, #f97316 100%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+}
+.wl-car-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wl-car-status-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: #bae6fd;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  white-space: nowrap;
+}
+.wl-mob-btn.is-nitro {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.88), rgba(249, 115, 22, 0.88));
+  color: #ffffff;
+  border-color: rgba(125, 211, 252, 0.7);
+}
+@media (max-width: 900px) {
+  .wl-car-hud {
+    bottom: 84px;
+    padding: 7px 10px;
+    gap: 8px;
+  }
+  .wl-car-kmh {
+    font-size: 22px;
+  }
+  .wl-car-kmh-wrap {
+    min-width: 58px;
+  }
+  .wl-car-gear {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+  .wl-car-bars {
+    min-width: 116px;
+  }
+  .wl-car-actions {
+    display: none;
+  }
+}
+
 .wl-interact-prompt {
   position: absolute;
   bottom: 72px;

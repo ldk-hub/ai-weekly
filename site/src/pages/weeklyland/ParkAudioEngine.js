@@ -42,6 +42,7 @@ export class ParkAudioEngine {
       const now = this.ctx.currentTime;
       this.windGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       this.rainGain?.gain.setTargetAtTime(0.0001, now, 0.08);
+      this.carEngineGain?.gain.setTargetAtTime(0.0001, now, 0.08);
     }
     return this.enabled;
   }
@@ -99,6 +100,30 @@ export class ParkAudioEngine {
     rGain.connect(ctx.destination);
     rSrc.start();
     this.rainGain = rGain;
+
+    // 3. RayCity Procedural Car Engine Synth (dual detuned sawtooth/triangle -> warm lowpass)
+    const engOsc = ctx.createOscillator();
+    engOsc.type = "sawtooth";
+    engOsc.frequency.value = 55;
+    const engSub = ctx.createOscillator();
+    engSub.type = "triangle";
+    engSub.frequency.value = 110;
+    const engFilter = ctx.createBiquadFilter();
+    engFilter.type = "lowpass";
+    engFilter.frequency.value = 260;
+    engFilter.Q.value = 1.6;
+    const engGain = ctx.createGain();
+    engGain.gain.value = 0.0001;
+    engOsc.connect(engFilter);
+    engSub.connect(engFilter);
+    engFilter.connect(engGain);
+    engGain.connect(ctx.destination);
+    engOsc.start();
+    engSub.start();
+    this.carEngineOsc = engOsc;
+    this.carEngineSub = engSub;
+    this.carEngineFilter = engFilter;
+    this.carEngineGain = engGain;
   }
 
   playClick(freq = 540) {
@@ -508,6 +533,66 @@ export class ParkAudioEngine {
       this.windGain.gain.setTargetAtTime(amb.gain, now, 0.25);
       this.windFilter.frequency.setTargetAtTime(amb.freq, now, 0.25);
     }
+  }
+
+  /** RayCity dynamic car engine pitch & turbo roar synced to RPM & booster! */
+  updateCarEngine({ active = false, rpm01 = 0.14, speedKmh = 0, boosting = false, drifting = false } = {}) {
+    if (!this.ctx || !this.carEngineGain) return;
+    const now = this.ctx.currentTime;
+    if (!this.enabled || !active) {
+      this.carEngineGain.gain.setTargetAtTime(0.0001, now, 0.09);
+      return;
+    }
+    const baseHz = 44 + rpm01 * 128 + (boosting ? 36 : 0);
+    this.carEngineOsc.frequency.setTargetAtTime(baseHz, now, 0.05);
+    this.carEngineSub.frequency.setTargetAtTime(baseHz * 2.01, now, 0.05);
+    this.carEngineFilter.frequency.setTargetAtTime(220 + rpm01 * 760 + (boosting ? 580 : 0), now, 0.06);
+    const vol = 0.018 + Math.min(0.032, (speedKmh / 240) * 0.026) + (boosting ? 0.014 : 0);
+    this.carEngineGain.gain.setTargetAtTime(vol, now, 0.06);
+
+    if (this.windGain && this.windFilter) {
+      const spd01 = Math.min(1, speedKmh / 260);
+      this.windGain.gain.setTargetAtTime(boosting ? 0.048 : drifting ? 0.034 : spd01 * 0.024, now, 0.08);
+      this.windFilter.frequency.setTargetAtTime(drifting ? 1350 : 320 + spd01 * 980 + (boosting ? 450 : 0), now, 0.08);
+    }
+  }
+
+  playCarJump(isDouble = false) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = isDouble ? "sawtooth" : "triangle";
+    osc.frequency.setValueAtTime(isDouble ? 240 : 140, now);
+    osc.frequency.exponentialRampToValueAtTime(isDouble ? 780 : 520, now + 0.16);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.065, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + 0.20);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.22);
+  }
+
+  playCarLand(impact01 = 0.5) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(110 + impact01 * 40, now);
+    osc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.05 + impact01 * 0.04, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + 0.16);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.18);
   }
 
   dispose() {

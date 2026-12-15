@@ -25,6 +25,7 @@ import { OpenGameCraftEngine, MISSIONS } from "./weeklyland/OpenGameCraftEngine.
 import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
 import { SeoulSubwayEngine } from "./weeklyland/SeoulSubwayEngine.js";
 import { SeoulMinimap } from "./weeklyland/SeoulMinimap.js";
+import { RayCityVehicleEngine, SEOUL_JUMP_RAMPS } from "./weeklyland/RayCityVehicleEngine.js";
 import { initAnalytics } from "../shared/analytics.js";
 
 initAnalytics("sanctuary");
@@ -172,6 +173,30 @@ class WeeklyLandApp {
     this.cameraRig.setWorldSize(snap.terrain?.size || 520);
     this.terrain = new TerrainAndPathEngine(this.scene, snap.terrain, snap.paths);
     this.seoul = new SeoulLandmarkEngine(this.scene, this.terrain, osmData);
+    this.vehicle = new RayCityVehicleEngine(this.scene, this.terrain, {
+      osmBuildings: this.seoul?.osmBuildings || [],
+      onJump: (isDouble, pos) => {
+        this.audio.playCarJump(isDouble);
+        this.craft?.feedback(isDouble ? "medium" : "small", pos, isDouble ? "AIR BOOST JUMP!" : "RAY JUMP!");
+      },
+      onLand: (impact01, pos) => {
+        this.audio.playCarLand(impact01);
+        if (impact01 > 0.35) this.cameraRig.addTrauma(Math.min(0.45, impact01 * 0.42));
+        this.craft?.spawnDustPuff(pos, 6);
+      },
+      onRampLaunch: (ramp, pos) => {
+        this.audio.playCarJump(true);
+        this.cameraRig.addTrauma(0.32);
+        this.craft?.feedback("medium", pos, "SUPER RAMP JUMP! +24% NITRO");
+        if (ramp?.name) this.hud?.showToast(`🚀 ${ramp.name} 도약! 니트로 +24% 충전!`, 2400);
+      },
+      onBoostStart: (pos) => {
+        this.audio.playTurboBoost();
+        this.cameraRig.addTrauma(0.22);
+        this.craft?.feedback("medium", pos, "NITRO BOOSTER!");
+      },
+    });
+    this._carHudHold = { boost: false, jumpPulse: false };
     this.subway = new SeoulSubwayEngine(this.scene, this.terrain, {
       onStationAnnounce: (lineId, lineNo, stn) => {
         if (this.crowd?.player?.riding?.id === lineId) {
@@ -316,6 +341,7 @@ class WeeklyLandApp {
     this._bindWorldEvents();
     this._bindAtmosphereButtons();
     this._bindPerfOptimizer();
+    this._bindRayCityControls();
     this._bindInteractPrompt();
     this._bindStageSelector();
     this._bindFinancePanel();
@@ -417,6 +443,9 @@ class WeeklyLandApp {
     const sp = pal.spawn || pal.center || { x: 0, z: 118, facing: Math.PI };
     this.crowd.clearPlayerMoveTarget();
     this.crowd.setSpawnPosition(sp.x, sp.z, sp.facing ?? Math.PI);
+    if (this.vehicle?.active) {
+      this.vehicle.teleportTo(sp.x, sp.z, sp.facing ?? Math.PI);
+    }
 
     const gy = this.terrain ? Math.max(this.terrain.waterLevel + 0.2, this.terrain.getHeightAt(sp.x, sp.z)) : 0;
     const lookX = pal.center?.x ?? sp.x;
@@ -443,6 +472,9 @@ class WeeklyLandApp {
     const cz = THREE.MathUtils.clamp(Number(z) || 0, -bound, bound);
     this.crowd.clearPlayerMoveTarget();
     this.crowd.setSpawnPosition(cx, cz, Math.PI);
+    if (this.vehicle?.active) {
+      this.vehicle.teleportTo(cx, cz, Math.PI);
+    }
     const gy = this.terrain?.getWalkableHeightAt?.(cx, cz) ?? 0;
     if (this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect") {
       this.cameraRig.focusOn(new THREE.Vector3(cx, gy + 6, cz), 74);
@@ -534,12 +566,14 @@ class WeeklyLandApp {
           drawCalls: info.calls || 0,
           triangles: info.triangles || 0,
           activeStageId: app.activeStageId,
-          seoulMode: "Realistic-PBR-OSM-3D",
+          seoulMode: "RayCity-Realistic-PBR-OSM-3D",
           seoulScaleM: app.terrain?.size || 960,
           seoulLandmarks: app.seoul?.landmarkCount || 0,
           osmBuildings: app.seoul?.osmBuildings?.length || 0,
           urbanBlocks: app.seoul?.urbanBlockCount || 0,
           subwayLineCount: app.subway?.instances?.size || 0,
+          rayCity: app.vehicle?.getTelemetry?.() || null,
+          jumpRampsCount: SEOUL_JUMP_RAMPS.length,
           rideCount: app.flatRide?.rides?.size || 0,
           coasterCount: app.coaster?.instances?.size || 0,
           minimapReady: Boolean(app.minimap?.canvas),
@@ -562,6 +596,8 @@ class WeeklyLandApp {
           { name: "seoul_landmarks_loaded", pass: (app.seoul?.landmarkCount || 0) >= 50 },
           { name: "urban_blocks_populated", pass: (app.seoul?.urbanBlockCount || 0) >= 80 },
           { name: "minimap_ready", pass: Boolean(app.minimap?.canvas) },
+          { name: "raycity_vehicle_ready", pass: Boolean(app.vehicle?.getTelemetry?.()?.finiteCoords) },
+          { name: "raycity_jump_ramps_loaded", pass: SEOUL_JUMP_RAMPS.length >= 6 },
           { name: "collectibles_finite", pass: Boolean(craftStats.collectiblesFinite) },
           { name: "collectibles_count", pass: (craftStats.totalCoins || 0) === 24 && (craftStats.totalEmblems || 0) === 4 },
           { name: "missions_count", pass: (craftStats.totalMissions || 0) === 6 },
@@ -701,11 +737,12 @@ class WeeklyLandApp {
   }
 
   _bindWelcomeGate() {
-    document.getElementById("btn-wl-enter-park")?.addEventListener("click", () => this._enterPark("guest"));
+    document.getElementById("btn-wl-enter-park")?.addEventListener("click", () => this._enterPark("drive"));
+    document.getElementById("btn-wl-enter-walk")?.addEventListener("click", () => this._enterPark("guest"));
     document.getElementById("btn-wl-enter-drone")?.addEventListener("click", () => this._enterPark("drone"));
   }
 
-  _enterPark(mode = "guest") {
+  _enterPark(mode = "drive") {
     if (this.hasEntered) return;
     this.hasEntered = true;
     const modal = document.getElementById("wl-welcome-modal");
@@ -719,19 +756,135 @@ class WeeklyLandApp {
       this.cameraRig.setMode("drone");
       this.cameraRig.focusOn(new THREE.Vector3(center.x, 6, center.z), 108);
       this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
-      this.hud.showToast("드론 시점으로 위클리 서울에 입장했습니다! WASD로 종로·여의도·한강·남산·영등포를 비행하고 우측 미니맵을 클릭해 보세요.", 4200);
+      this.hud.showToast("드론 시점으로 위클리 서울에 입장했습니다! WASD로 비행하거나 상단 [드라이브]로 출격해 보세요.", 4200);
+    } else if (mode === "drive") {
+      this.toggleDriveMode(true, { silent: true });
+      this.hud.showToast(
+        "🏎️ 레이시티 드라이브 출격! WASD 주행 · Space 2단 유압점프 · Shift 니트로 부스터 · C 차량교체 · V 도보하차",
+        4800
+      );
     } else {
+      this.toggleDriveMode(false, { silent: true });
       this.cameraRig.setMode("guest_third");
       this.cameraRig.targetDistance = 14.5;
       this.cameraRig.targetPitch = 0.34;
       this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
-      this.hud.showToast(`'${pal.name}'에 입장했습니다! 상단 1·5호선 버튼이나 우측 서울 미니맵으로 종로·여의도를 자유롭게 오가세요.`, 4400);
+      this.hud.showToast(`'${pal.name}' 도보 산책 모드! 상단 [드라이브] 또는 V 키로 언제든 차에 탑승할 수 있습니다.`, 4400);
     }
     this._showZoneBanner(pal);
     this.chat?.updateZoneLabel(pal.name);
     const mobPad = document.getElementById("wl-mobile-pad");
-    if (mobPad && mode === "guest") mobPad.hidden = false;
+    if (mobPad && (mode === "guest" || mode === "drive")) mobPad.hidden = false;
     this.canvas.focus?.();
+  }
+
+  _bindRayCityControls() {
+    document.getElementById("btn-wl-drive-toggle")?.addEventListener("click", () => {
+      if (!this.hasEntered) this._enterPark("drive");
+      else this.toggleDriveMode(!this.vehicle?.active);
+    });
+    document.getElementById("btn-wl-car-cycle")?.addEventListener("click", () => this.cycleRayCityCar());
+    document.getElementById("btn-car-swap")?.addEventListener("click", () => this.cycleRayCityCar());
+    document.getElementById("btn-car-exit")?.addEventListener("click", () => this.toggleDriveMode(false));
+
+    const bindHoldBoost = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const setBoost = (on) => { this._carHudHold.boost = on; };
+      el.addEventListener("pointerdown", (e) => { e.stopPropagation(); setBoost(true); });
+      el.addEventListener("pointerup", () => setBoost(false));
+      el.addEventListener("pointerleave", () => setBoost(false));
+      el.addEventListener("pointercancel", () => setBoost(false));
+    };
+    bindHoldBoost("btn-car-nitro");
+    bindHoldBoost("btn-mob-boost");
+
+    document.getElementById("btn-car-jump")?.addEventListener("click", () => {
+      if (this.vehicle?.active) this._carHudHold.jumpPulse = true;
+    });
+  }
+
+  toggleDriveMode(forceDrive, { silent = false } = {}) {
+    if (!this.vehicle) return;
+    const next = typeof forceDrive === "boolean" ? forceDrive : !this.vehicle.active;
+    if (next) {
+      if (this.worldState.mode === "architect") this.toggleArchitectMode(false);
+      if (this.crowd.player.riding) this.leaveAttraction();
+      const p = this.crowd.player.position;
+      this.vehicle.enterCar(p.x, p.z, this.vehicle.state.heading || Math.PI);
+      if (this.crowd?.player?.root) this.crowd.player.root.visible = false;
+      this.cameraRig.setMode("car_chase");
+      this.cameraRig.targetAzimuth = this.vehicle.state.heading + Math.PI;
+      this.cameraRig.azimuth = this.cameraRig.targetAzimuth;
+      if (!silent) {
+        this.audio.playClick(760);
+        this.hud.showToast(`🏎️ ${this.vehicle.spec.name} 탑승! Space 유압점프 · Shift 부스터 · C 차량교체`, 3200);
+      }
+    } else {
+      if (this.vehicle.active) {
+        const dropPos = this.vehicle.exitCar();
+        this.crowd.setSpawnPosition(dropPos.x, dropPos.z, Math.PI);
+      }
+      if (this.crowd?.player?.root) this.crowd.player.root.visible = true;
+      if (this.cameraRig.mode === "car_chase") {
+        this.cameraRig.setMode("guest_third");
+      }
+      this.audio.updateCarEngine({ active: false });
+      if (!silent) {
+        this.audio.playClick(540);
+        this.hud.showToast("🚶 도보 산책 모드로 전환했습니다. V 키로 다시 차량에 탑승할 수 있습니다.", 2800);
+      }
+    }
+    this._syncCarHudVisibility();
+    this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
+  }
+
+  cycleRayCityCar() {
+    if (!this.vehicle) return;
+    const spec = this.vehicle.cycleCar(1);
+    const lbl = document.getElementById("wl-car-cycle-label");
+    if (lbl) lbl.textContent = spec.name.split(" ")[0];
+    this.audio.playClick(820);
+    if (!this.vehicle.active && this.hasEntered) {
+      this.toggleDriveMode(true, { silent: true });
+    }
+    this.hud.showToast(`🚗 차고 변경: ${spec.name} — ${spec.subtitle}`, 2600);
+  }
+
+  _syncCarHudVisibility() {
+    const active = Boolean(this.vehicle?.active && this.cameraRig.mode === "car_chase");
+    const hud = document.getElementById("wl-car-hud");
+    if (hud) hud.hidden = !active;
+    const mobBoost = document.getElementById("btn-mob-boost");
+    if (mobBoost) mobBoost.hidden = !active;
+    const topBtn = document.getElementById("btn-wl-drive-toggle");
+    const topLbl = document.getElementById("wl-drive-toggle-label");
+    if (topBtn) topBtn.classList.toggle("is-active", active);
+    if (topLbl) topLbl.textContent = active ? "드라이브 ON" : "드라이브 타기";
+  }
+
+  _updateCarHud(tele) {
+    if (!tele || !tele.active) return;
+    const hud = document.getElementById("wl-car-hud");
+    if (hud) hud.classList.toggle("is-boosting", Boolean(tele.boosting));
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setT("wl-car-kmh", String(tele.kmh));
+    setT("wl-car-gear", tele.gear);
+    setT("wl-car-nitro-pct", `${tele.nitro}%`);
+    const rpmFill = document.getElementById("wl-car-rpm-fill");
+    if (rpmFill) rpmFill.style.width = `${Math.round(tele.rpm01 * 100)}%`;
+    const nitroFill = document.getElementById("wl-car-nitro-fill");
+    if (nitroFill) nitroFill.style.width = `${tele.nitro}%`;
+    const status = document.getElementById("wl-car-status");
+    if (status) {
+      status.textContent = tele.boosting
+        ? "🔥 NITRO BOOSTING!"
+        : !tele.grounded
+          ? `✈️ AIR ${tele.airTime.toFixed(1)}s ${tele.jumpsUsed === 1 ? "· 2단 점프!" : ""}`
+          : tele.drifting
+            ? "⚡ DRIFT! NITRO 충전 중"
+            : "점프 Space · 2단 가능";
+    }
   }
 
   _bindMobileControls() {
@@ -781,7 +934,11 @@ class WeeklyLandApp {
 
     document.getElementById("btn-mob-jump")?.addEventListener("click", () => {
       if (!this.hasEntered) return;
-      this.crowd.celebratePlayer();
+      if (this.vehicle?.active) {
+        this._carHudHold.jumpPulse = true;
+      } else {
+        this.crowd.celebratePlayer();
+      }
     });
     document.getElementById("btn-mob-season")?.addEventListener("click", () => {
       const labels = this.atmosphere.cycleSeasonMode();
@@ -1194,6 +1351,7 @@ class WeeklyLandApp {
 
   boardAttraction(kind, id) {
     if (this.worldState.mode === "architect") this.toggleArchitectMode(false);
+    if (this.vehicle?.active) this.toggleDriveMode(false, { silent: true });
     let targetId = id;
     if (kind === "subway" || kind === "coaster") {
       const realmLine = STAGE_PALETTES[this.activeStageId]?.primarySubwayId || "subway-line-5";
@@ -1253,12 +1411,16 @@ class WeeklyLandApp {
 
   toggleDroneCamera() {
     if (this.crowd.player.riding) this.leaveAttraction();
+    if (this.vehicle?.active && this.cameraRig.mode !== "drone") {
+      this.toggleDriveMode(false, { silent: true });
+    }
     const next = this.cameraRig.mode === "drone" ? "guest_third" : "drone";
     this.cameraRig.setMode(next);
     if (next === "drone") {
       const p = this.crowd?.player?.position;
       this.cameraRig.focusOn(new THREE.Vector3(p?.x ?? 24, 8, p?.z ?? 220), 108);
     }
+    this._syncCarHudVisibility();
     this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
   }
 
@@ -1316,7 +1478,15 @@ class WeeklyLandApp {
           this._triggerCoasterTurbo();
           return;
         }
+        if (this.vehicle?.active) {
+          ev?.preventDefault();
+          if (down && !ev?.repeat) this._carHudHold.jumpPulse = true;
+        }
         this.keys.jump = down;
+      } else if (down && code === "KeyV" && this.worldState.mode === "guest") {
+        this.toggleDriveMode(!this.vehicle?.active);
+      } else if (down && code === "KeyC" && this.worldState.mode === "guest") {
+        this.cycleRayCityCar();
       } else if (down && code === "KeyE" && this.worldState.mode === "guest" && this.nearbySpot) {
         this._triggerInteraction(this.nearbySpot);
       } else if (down && code === "Escape") {
@@ -1531,12 +1701,40 @@ class WeeklyLandApp {
     this.flatRide.update(dt, isNight, this.cameraRig.camera.position);
     this.pavilion.update(isNight);
 
+    const isDriving = Boolean(this.hasEntered && this.vehicle?.active && this.cameraRig.mode === "car_chase");
+    let carTele = null;
+    if (isDriving) {
+      const carInput = {
+        forward: this.keys.forward || (this.keys.analogY || 0) > 0.18,
+        backward: this.keys.backward || (this.keys.analogY || 0) < -0.18,
+        left: this.keys.left || (this.keys.analogX || 0) < -0.18,
+        right: this.keys.right || (this.keys.analogX || 0) > 0.18,
+        boost: this.keys.sprint || this._carHudHold.boost,
+        jump: this.keys.jump || this._carHudHold.jumpPulse,
+      };
+      this._carHudHold.jumpPulse = false;
+      this.vehicle.update(dt, carInput, isNight);
+      carTele = this.vehicle.getTelemetry();
+      this.crowd.player.position.set(this.vehicle.state.x, this.vehicle.state.y, this.vehicle.state.z);
+      this._updateCarHud(carTele);
+      this.audio.updateCarEngine({
+        active: true,
+        rpm01: carTele.rpm01,
+        speedKmh: carTele.kmh,
+        boosting: carTele.boosting,
+        drifting: carTele.drifting,
+      });
+    } else {
+      this.vehicle?.update(dt, {}, isNight);
+      this.audio.updateCarEngine({ active: false });
+    }
+
     const basis = this.cameraRig.getGroundBasis();
     const walkInput = this.hasEntered && this.cameraRig.mode === "guest_third" ? this.keys : null;
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || 640;
 
-    this.crowd.player.root.visible = this.cameraRig.mode !== "ride_pov";
+    this.crowd.player.root.visible = !isDriving && this.cameraRig.mode !== "ride_pov";
     this.crowd.update(dt, walkInput, basis, this.subway, this.flatRide, this.cameraRig.camera, w, h, {
       isRaining: this.atmosphere.isRaining(),
     });
@@ -1571,18 +1769,21 @@ class WeeklyLandApp {
       viewportH: h,
     });
     const craftStats = this.craft?.getStats() || preStats;
-    const boostFov01 = craftStats.boostActive
-      ? 1.0
-      : riding?.kind === "coaster" && rideSeat
-        ? Math.max(0, Math.min(0.6, (rideSeat.speedKmh - 65) / 80))
-        : this.keys.sprint && !riding && this.hasEntered
-          ? 0.65
-          : 0;
+    const boostFov01 = isDriving && carTele
+      ? (carTele.boosting ? 1.0 : Math.min(0.45, carTele.kmh / 260))
+      : craftStats.boostActive
+        ? 1.0
+        : riding?.kind === "coaster" && rideSeat
+          ? Math.max(0, Math.min(0.6, (rideSeat.speedKmh - 65) / 80))
+          : this.keys.sprint && !riding && this.hasEntered
+            ? 0.65
+            : 0;
     this.cameraRig.setSpeedBoostFactor(boostFov01);
 
     this.cameraRig.update(dt, {
       playerPos: this.crowd.player.position,
       rideSeat,
+      carState: isDriving ? this.vehicle.state : null,
       panInput: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect" ? this.keys : null,
     });
 

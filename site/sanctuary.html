@@ -134,10 +134,16 @@
 
       <!-- Top Floating Seoul Navigation & Subway Boarding Controls -->
       <div class="wl-topbar">
-        <nav class="wl-hud-panel wl-topbar-group" aria-label="서울 전철 탑승">
+        <nav class="wl-hud-panel wl-topbar-group" aria-label="레이시티 드라이브 및 서울 전철 탑승">
           <a href="./" class="wl-hud-btn wl-mobile-only" aria-label="AI위클리 홈으로 이동">← 홈</a>
           <h1 class="wl-park-title">위클리 서울</h1>
-          <button type="button" class="wl-hud-btn is-active" data-wl-kind="subway" data-wl-ride="subway-line-5" title="5호선 전철 탑승 (여의도 ↔ 여의나루 ↔ 광화문 ↔ 종로3가 ↔ 을지로4가)">
+          <button type="button" class="wl-hud-btn is-active" id="btn-wl-drive-toggle" title="레이시티 자동차 드라이브 / 도보 전환 (V)">
+            <span id="wl-drive-toggle-label">드라이브 ON</span>
+          </button>
+          <button type="button" class="wl-hud-btn" id="btn-wl-car-cycle" title="스포츠카 · 전기차 · 슈퍼카 · SUV · 터보택시 차고 교체 (C)">
+            <span id="wl-car-cycle-label">RAY-GT</span>
+          </button>
+          <button type="button" class="wl-hud-btn" data-wl-kind="subway" data-wl-ride="subway-line-5" title="5호선 전철 탑승 (여의도 ↔ 여의나루 ↔ 광화문 ↔ 종로3가 ↔ 을지로4가)">
             <span class="wl-line-dot" style="background:#996CAC" aria-hidden="true"></span>
             <span>5호선</span>
           </button>
@@ -379,6 +385,35 @@
         </div>
       </aside>
 
+      <!-- RayCity Motorsport Digital Cluster HUD (Speed, Gear, RPM, Nitro Booster, Car Jump) -->
+      <aside class="wl-hud-panel wl-car-hud" id="wl-car-hud" aria-label="레이시티 차량 주행 계기판" hidden>
+        <div class="wl-car-speed-block">
+          <div class="wl-car-gear" id="wl-car-gear">N</div>
+          <div class="wl-car-kmh-wrap">
+            <strong class="wl-car-kmh" id="wl-car-kmh">0</strong>
+            <span class="wl-car-unit">KM/H</span>
+          </div>
+        </div>
+        <div class="wl-car-bars">
+          <div class="wl-car-bar-row">
+            <span class="wl-car-bar-lbl">RPM</span>
+            <div class="wl-car-track"><div class="wl-car-fill is-rpm" id="wl-car-rpm-fill" style="width:14%"></div></div>
+          </div>
+          <div class="wl-car-bar-row">
+            <span class="wl-car-bar-lbl">NITRO <kbd>Shift</kbd></span>
+            <div class="wl-car-track"><div class="wl-car-fill is-nitro" id="wl-car-nitro-fill" style="width:100%"></div></div>
+            <span class="wl-stat-mono" id="wl-car-nitro-pct">100%</span>
+          </div>
+        </div>
+        <div class="wl-car-actions">
+          <span class="wl-car-status-pill" id="wl-car-status">점프 Space · 2단 가능</span>
+          <button type="button" class="wl-hud-btn is-active" id="btn-car-nitro" title="니트로 부스터 발사 (Shift)">부스터</button>
+          <button type="button" class="wl-hud-btn" id="btn-car-jump" title="유압 자동차 점프 / 2단 점프 (Space)">점프</button>
+          <button type="button" class="wl-hud-btn" id="btn-car-swap" title="차량 변경 (C)">차량교체</button>
+          <button type="button" class="wl-hud-btn" id="btn-car-exit" title="도보 산책으로 전환 (V)">도보하차</button>
+        </div>
+      </aside>
+
       <!-- Live Toast & Night Fireworks Banner -->
       <div class="wl-hud-panel wl-toast" id="wl-toast" role="status" aria-live="polite" hidden></div>
       <div class="sc-festival-banner" id="sanctuary-festival-banner" role="status" aria-live="polite" hidden>
@@ -400,43 +435,46 @@
       <!-- Park Entrance Welcome & Onboarding Guide Modal (Shown Before Entering) -->
       <div class="wl-welcome-backdrop" id="wl-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="wl-welcome-title">
         <div class="wl-hud-panel wl-welcome-card">
-          <div class="wl-welcome-eyebrow">AI WEEKLY · REALISTIC PBR 3D SEOUL · REAL OSM DATA</div>
-          <h2 class="wl-welcome-title" id="wl-welcome-title">위클리 서울 — 실측 OSM · 실사 PBR 3D 서울 오픈월드</h2>
+          <div class="wl-welcome-eyebrow">AI WEEKLY · RAYCITY REALISTIC PBR 3D SEOUL</div>
+          <h2 class="wl-welcome-title" id="wl-welcome-title">위클리 서울: RAYCITY — 실측 도심 오픈월드 드라이브</h2>
           <p class="wl-welcome-lead">
-            실제 OpenStreetMap(OpenFreeMap) <strong>서울 건물 폴리곤 2,100+동</strong>과 <strong>물리 기반 PBR 유리 반사 · 3D 실내 패럴랙스 창문(Interior Mapping) · 물리 대기 산란 하늘 · 입체 3D 가로수</strong>로 종로·광화문·여의도·영등포·남산을 전면 리빌딩했습니다. <strong>1·5·9호선 전철</strong>을 타거나 실측 거리를 걸어 동네 한 바퀴를 돌아보세요!
+            전설의 서울 오픈월드 레이싱 <strong>레이시티(RayCity)</strong> 감성을 <strong>실측 OpenStreetMap 서울 건물 2,130+동 · PBR 유리 반사 · 3D Interior Mapping</strong> 위에 재현했습니다. 5종의 슈퍼카·EV·터보택시로 <strong>여의도·광화문·종로·청계천·한강대교</strong>를 질주하며 <strong>유압 2단 점프(Space)</strong>와 <strong>니트로 부스터(Shift)</strong>, 도심 점프대 8개소를 정복하세요!
           </p>
 
           <div class="wl-welcome-stage-wrap">
-            <div class="wl-welcome-stage-label">시작 동네 선택 (입장 후 자유롭게 걸어서 모든 서울 권역 이동 가능)</div>
+            <div class="wl-welcome-stage-label">출격 구역 선택 (드라이브·도보·전철 언제든 자유 전환)</div>
             <div class="wl-stage-grid" id="wl-welcome-stage-grid"></div>
           </div>
 
           <div class="wl-welcome-grid">
             <div class="wl-welcome-item">
-              <strong>동네 산책 · 시점 조작 (PC &amp; 모바일)</strong>
-              <span>PC: <code>WASD</code> / 바닥 클릭 이동 · 모바일: <strong>바닥 탭 이동</strong> · 한 손가락 드래그 회전 · 두 손가락 줌</span>
+              <strong>레이시티 주행 · 드리프트 (WASD)</strong>
+              <span><code>W/S</code> 가속·브레이크 · <code>A/D</code> 고속 조향 &amp; 드리프트(니트로 고속 충전!) · <code>C</code> 5종 차량 즉시 교체</span>
             </div>
             <div class="wl-welcome-item">
-              <strong>서울 전철 1·5·9호선 실시간 탑승</strong>
-              <span>상단 <strong>1호선/5호선/9호선</strong> 버튼 또는 지하철역 승강장에서 <code>E</code> 키 탑승 · 1인칭 POV · <code>Space</code> 급행 가속</span>
+              <strong>시그니처 2단 점프 &amp; 니트로 부스터</strong>
+              <span><code>Space</code> 유압 자동차 점프(공중 1회 더 2단 점프!) · <code>Shift</code> 290km/h 애프터버너 부스터 · 8개 도심 점프대</span>
             </div>
             <div class="wl-welcome-item">
-              <strong>네이버·카카오식 동네줌 사이드 미니맵</strong>
-              <span>우측 미니맵 <strong>동네줌(2.4x)</strong>으로 내 주변 골목과 1·5·9호선 열차를 실시간 추적하고, <strong>지도 클릭</strong>으로 즉시 이동</span>
+              <strong>도보 산책 &amp; 서울 전철 1·5·9호선</strong>
+              <span><code>V</code> 키로 차에서 내려 도보 산책 전환 · 상단 <strong>1·5·9호선</strong> 탑승 · 2.4배 <strong>동네줌 미니맵</strong> 클릭 워프</span>
             </div>
             <div class="wl-welcome-item">
-              <strong>실측 랜드마크 60+ &amp; 아파트·상가 골목</strong>
-              <span>시범·브라이튼·문래 아파트 단지와 180+ 동네 상가·횡단보도·버스정류장 사이를 걸어 다니며 서울을 탐험합니다</span>
+              <strong>실측 OSM 2,130동 · PBR 서울 야경</strong>
+              <span>여의도 IFC·파크원·63스퀘어·광화문·청계천 실측 필지 + 3D 실내 창문 셰이더(야간 자동 점등!)</span>
             </div>
           </div>
 
           <div class="wl-welcome-actions">
             <button type="button" class="wl-hud-btn is-active wl-welcome-enter-btn" id="btn-wl-enter-park">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              <span>위클리 서울 입장하기</span>
+              <span>레이시티 드라이브 출격</span>
+            </button>
+            <button type="button" class="wl-hud-btn" id="btn-wl-enter-walk">
+              <span>도보로 산책하기</span>
             </button>
             <button type="button" class="wl-hud-btn" id="btn-wl-enter-drone">
-              <span>드론 시점으로 둘러보기</span>
+              <span>드론 조망</span>
             </button>
           </div>
         </div>
@@ -524,6 +562,7 @@
         </div>
       </div>
       <div class="wl-mobile-actions" id="wl-mobile-actions" aria-label="모바일 빠른 조작">
+        <button type="button" class="wl-hud-panel wl-mob-btn is-nitro" id="btn-mob-boost">부스터</button>
         <button type="button" class="wl-hud-panel wl-mob-btn" id="btn-mob-jump">점프</button>
         <button type="button" class="wl-hud-panel wl-mob-btn" id="btn-mob-season">날씨</button>
         <button type="button" class="wl-hud-panel wl-mob-btn is-accent" id="btn-mob-chat">

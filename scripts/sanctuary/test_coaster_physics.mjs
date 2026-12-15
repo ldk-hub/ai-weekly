@@ -14,6 +14,11 @@ import {
   evaluateMissionProgress,
   computeBoostFactor,
 } from "../../site/src/pages/weeklyland/OpenGameCraftEngine.js";
+import {
+  RAYCITY_CARS,
+  SEOUL_JUMP_RAMPS,
+  stepRayCityKinematics,
+} from "../../site/src/pages/weeklyland/RayCityVehicleEngine.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../..");
@@ -99,8 +104,47 @@ assert.equal(evalRes.vipJustUnlocked, true, "VIP crown must unlock when all 6 mi
 assert.equal(computeBoostFactor(0), 1.0);
 assert.ok(computeBoostFactor(1.1) > 1.3 && computeBoostFactor(1.1) <= 1.45, "Active express boost factor bounded");
 
-console.log("[PASS] Real Seoul City, Subway 1&5, Geography & OpenGame craft tests passed:", {
+// 5. Validate RayCity Vehicle Kinematics (Acceleration, Nitro Booster, Car Jump & Mid-Air Double Jump!)
+assert.ok(RAYCITY_CARS.length >= 5, "Must define 5 RayCity PBR cars");
+assert.ok(SEOUL_JUMP_RAMPS.length >= 8, "Must define 8 Seoul urban jump ramps");
+const carState = {
+  x: 24, y: 0, z: 268, vy: 0, speed: 0, heading: Math.PI,
+  grounded: true, coyoteTimer: 0.12, jumpBufferTimer: 0, jumpsUsed: 0,
+  airTime: 0, airFlipTimer: 0, rampCooldown: 0, nitro: 100,
+  boosting: false, drifting: false, braking: false,
+  driftAngle: 0, steerVisual: 0, bodyRoll: 0, bodyPitch: 0, bounceOffset: 0,
+  wheelSpin: 0, kmh: 0, gear: "N", rpm01: 0.14,
+};
+const gt = RAYCITY_CARS[0];
+// Accelerate with Nitro Booster for 1.2s
+for (let i = 0; i < 40; i++) {
+  stepRayCityKinematics(carState, { forward: true, boost: true }, gt, 0.03, { groundY: 0 });
+}
+assert.ok(carState.kmh >= 200, `Expected nitro top speed >= 200 km/h, got ${carState.kmh}`);
+assert.ok(carState.nitro < 100 && carState.nitro > 0, "Nitro must consume cleanly during boost");
+assert.ok(["4", "5", "6"].includes(carState.gear), `Expected high gear, got ${carState.gear}`);
+
+// Trigger RayCity Hydraulic Jump + Mid-Air Double Jump!
+const j1 = stepRayCityKinematics(carState, { forward: true, jumpPressed: true }, gt, 0.03, { groundY: 0 });
+assert.equal(j1.jumped, true, "Car must jump on Space");
+assert.equal(carState.grounded, false, "Car must leave ground after jump");
+stepRayCityKinematics(carState, { forward: true }, gt, 0.03, { groundY: 0 });
+const j2 = stepRayCityKinematics(carState, { forward: true, jumpPressed: true }, gt, 0.03, { groundY: 0 });
+assert.equal(j2.doubleJumped, true, "Car must support mid-air double jump");
+assert.ok(carState.y > 0.8 && Number.isFinite(carState.y), "Car altitude must be positive & finite");
+
+// Simulate landing back to ground
+for (let i = 0; i < 80; i++) {
+  stepRayCityKinematics(carState, { forward: true }, gt, 0.03, { groundY: 0 });
+}
+assert.equal(carState.grounded, true, "Car must land cleanly back on ground");
+assert.equal(carState.jumpsUsed, 0, "Jumps must reset on landing");
+
+console.log("[PASS] RayCity Real-OSM PBR Seoul, Subway 1&5&9, Driving/Jump/Nitro & OpenGame craft tests passed:", {
   subwayLines: subwaySummaries,
+  osmBuildings: osmWorld.buildings.length,
+  rayCityCars: RAYCITY_CARS.length,
+  jumpRamps: SEOUL_JUMP_RAMPS.length,
   roads: world.paths.length,
   rides: world.rides.length,
   collectibles: collectibles.length,
