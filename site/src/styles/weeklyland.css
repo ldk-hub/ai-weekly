@@ -64,6 +64,11 @@ body.wl-park-page #sanctuary-canvas {
   cursor: crosshair;
 }
 
+.wl-canvas.is-pixel-retro {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
 .wl-overlay-layer {
   position: absolute;
   inset: 0;
@@ -353,7 +358,7 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-toast {
   position: absolute;
-  top: 104px;
+  bottom: 120px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 32;
@@ -361,6 +366,8 @@ body.wl-park-page #sanctuary-canvas {
   font-size: 13px;
   font-weight: 500;
   pointer-events: none;
+  max-width: min(92vw, 560px);
+  text-align: center;
 }
 
 .wl-toast[hidden] {

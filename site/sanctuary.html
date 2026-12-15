@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI위클리: 위클리랜드 3D 테마파크</title>
-<meta name="description" content="관리자는 3D 롤러코스터와 테마파크 세계를 건설하고, 방문객은 플래닛코스터처럼 1인칭 POV 탑승과 AI위클리 4대 파빌리온을 탐험하는 풀 3D 테마파크 위클리랜드." />
+<title>AI위클리: 위클리 서울 2D 픽셀 3D 시티</title>
+<meta name="description" content="여의도·종로·광화문·영등포·문래·잠실·강남 등 실제 서울을 2D 픽셀 3D(HD-2D) 형태로 구현한 AI위클리 인터랙티브 오픈월드 도시." />
 <meta name="theme-color" content="#f4f5f9" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#080d18" media="(prefers-color-scheme: dark)" />
 <script>try{const t=localStorage.getItem('aiw-theme')||'dark';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.removeAttribute('media');m.content=t==='dark'?'#080d18':'#f4f5f9';});}catch(e){}</script>
@@ -17,8 +17,8 @@
 <link rel="canonical" href="https://ldk-hub.github.io/ai-weekly/sanctuary" />
 <link rel="ard" href="./.well-known/ard.json" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AI위클리: 위클리랜드 3D 테마파크" />
-<meta property="og:description" content="풀 3D 스플라인 롤러코스터 빌더와 1인칭 POV 탑승, 실시간 멀티유저 동승 및 AI위클리 파빌리온을 결합한 3D 테마파크" />
+<meta property="og:title" content="AI위클리: 위클리 서울 2D 픽셀 3D 시티" />
+<meta property="og:description" content="여의도 63빌딩·종로 광화문·남산타워·영등포 타임스퀘어·잠실 123타워를 2D 픽셀 3D로 탐험하는 AI위클리 서울 오픈월드" />
 <meta property="og:url" content="https://ldk-hub.github.io/ai-weekly/sanctuary" />
 <meta property="og:image" content="https://ldk-hub.github.io/ai-weekly/og.png" />
 <meta property="og:locale" content="ko_KR" />
@@ -112,7 +112,7 @@
       </nav>
       <div class="brand-actions">
         <a href="sanctuary" class="sanctuary-entry-btn is-active" aria-current="page" aria-label="위클리월드 3D 테마파크">
-          <span>위클리랜드 3D</span>
+          <span>위클리 서울 3D</span>
         </a>
         <button class="theme-toggle" id="theme-toggle" title="테마 전환" type="button">라이트</button>
         <a class="gh-btn" href="https://github.com/ldk-hub/ai-weekly" target="_blank" rel="noopener">GitHub</a>
@@ -136,7 +136,7 @@
       <div class="wl-topbar">
         <nav class="wl-hud-panel wl-topbar-group" aria-label="핵심 탑승 액션">
           <a href="./" class="wl-hud-btn wl-mobile-only" aria-label="AI위클리 홈으로 이동">← 홈</a>
-          <h1 class="wl-park-title">위클리랜드</h1>
+          <h1 class="wl-park-title">위클리 서울</h1>
           <button type="button" class="wl-hud-btn is-active" data-wl-kind="coaster" data-wl-ride="auto" title="현재 영역의 시그니처 롤러코스터 즉시 탑승">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c4-12 8-12 12 0s6 0 6-6"/><path d="M3 20h18"/></svg>
             <span>코스터 타보기</span>
@@ -151,9 +151,9 @@
           <button type="button" class="wl-hud-btn wl-finance-btn" id="btn-wl-finance" title="공원 수익·요금·탑승 현황 보기">
             <span id="wl-finance-balance">₩250,000</span>
           </button>
-          <button type="button" class="wl-hud-btn wl-zone-pill-btn" id="btn-wl-stage" title="위클리랜드 통합 대륙 지도 · 영역 빠른 이동">
+          <button type="button" class="wl-hud-btn wl-zone-pill-btn" id="btn-wl-stage" title="서울 4대 권역 지도 · 빠른 이동">
             <span class="wl-zone-dot" id="wl-stage-btn-dot" aria-hidden="true"></span>
-            <span id="wl-stage-btn-label">썬릿 초원</span>
+            <span id="wl-stage-btn-label">여의도 · 한강</span>
           </button>
           <button type="button" class="wl-hud-btn" id="btn-wl-drone" title="드론 조망 카메라 전환">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -171,7 +171,7 @@
         <div class="wl-fin-head">
           <div>
             <strong class="wl-section-heading" style="margin:0;">공원 재무 · 티켓 경제</strong>
-            <div class="wl-fin-stage-sub" id="wl-fin-stage-name">위클리 썬릿 초원</div>
+            <div class="wl-fin-stage-sub" id="wl-fin-stage-name">여의도 · 한강공원</div>
           </div>
           <button type="button" class="wl-hud-btn" id="btn-fin-close">닫기</button>
         </div>
@@ -223,7 +223,7 @@
         <div class="wl-fin-head">
           <div>
             <strong class="wl-section-heading" style="margin:0;">스타 러시 · 스탬프 랠리</strong>
-            <div class="wl-fin-stage-sub">4대 대륙 탐험 · 스타 수집 · 코스터 터보 챌린지</div>
+            <div class="wl-fin-stage-sub">서울 4대 권역 탐험 · 스타 수집 · 한강 코스터 터보 챌린지</div>
           </div>
           <button type="button" class="wl-hud-btn" id="btn-quest-close">닫기</button>
         </div>
@@ -254,31 +254,31 @@
         <div class="wl-hud-panel wl-stage-modal-card">
           <div class="wl-fin-head" style="margin-bottom:10px;">
             <div>
-              <div class="wl-welcome-eyebrow" style="margin-bottom:4px;">UNIFIED GRAND WORLD · 520M CONTINENT</div>
-              <h2 class="wl-section-heading" style="margin:0;font-size:18px;">위클리랜드 통합 대륙 · 영역 지도</h2>
+              <div class="wl-welcome-eyebrow" style="margin-bottom:4px;">SEOUL HD-2D PIXEL 3D · 520M OPEN CITY</div>
+              <h2 class="wl-section-heading" style="margin:0;font-size:18px;">위클리 서울 · 4대 권역 지하철/도시 지도</h2>
             </div>
             <button type="button" class="wl-hud-btn" id="btn-stage-close">닫기</button>
           </div>
           <p class="wl-welcome-lead" style="margin-bottom:12px;font-size:12.5px;">
-            4개의 테마 세계가 하나의 520m 대륙으로 완벽히 통합되었습니다. 연결 도로와 포털 아치를 통해 직접 걸어가거나, 원하는 영역을 눌러 즉시 이동하면 하늘·날씨·조명·사운드가 해당 테마로 실시간 전환됩니다.
+            여의도·종로 광화문·영등포 문래·잠실 강남 4대 서울 권역이 하나의 2D 픽셀 3D 오픈월드로 연결되었습니다. 서울 160번 간선버스·해치 택시가 달리는 도로를 따라 직접 걷거나 원하는 권역을 눌러 즉시 이동하세요.
           </p>
-          <div class="wl-world-compass" aria-label="통합 대륙 4대 권역 배치도">
+          <div class="wl-world-compass" aria-label="서울 4대 권역 배치도">
             <button type="button" class="wl-compass-node is-north" data-compass-zone="alpine-winter">
-              <span class="wl-stage-swatch" style="background:#7dd3fc"></span>
-              <span>북쪽 · 알파인 윈터</span>
+              <span class="wl-stage-swatch" style="background:#f59e0b"></span>
+              <span>북쪽 · 종로 · 광화문</span>
             </button>
             <div class="wl-compass-mid-row">
               <button type="button" class="wl-compass-node is-west" data-compass-zone="spooky-halloween">
-                <span class="wl-stage-swatch" style="background:#a855f7"></span>
-                <span>서쪽 · 스푸키 매너</span>
+                <span class="wl-stage-swatch" style="background:#f472b6"></span>
+                <span>서쪽 · 영등포 · 문래</span>
               </button>
               <button type="button" class="wl-compass-node is-center is-active" data-compass-zone="sunlit-meadow">
-                <span class="wl-stage-swatch" style="background:#65d472"></span>
-                <span>중앙 · 썬릿 초원</span>
+                <span class="wl-stage-swatch" style="background:#38bdf8"></span>
+                <span>중앙 · 여의도 · 한강</span>
               </button>
               <button type="button" class="wl-compass-node is-east" data-compass-zone="tropical-lagoon">
                 <span class="wl-stage-swatch" style="background:#06b6d4"></span>
-                <span>동쪽 · 트로피컬 라군</span>
+                <span>동쪽 · 잠실 · 강남</span>
               </button>
             </div>
           </div>
@@ -288,9 +288,9 @@
 
       <!-- Cinematic Seamless Realm Entry Banner -->
       <div class="wl-zone-banner" id="wl-zone-banner" role="status" aria-live="polite" hidden>
-        <div class="wl-zone-banner-badge" id="wl-zone-banner-badge">CENTRAL HUB</div>
-        <div class="wl-zone-banner-title" id="wl-zone-banner-title">위클리 썬릿 초원</div>
-        <div class="wl-zone-banner-sub" id="wl-zone-banner-sub">화창한 파스텔 초원 · 스타보드 하이퍼 코스터</div>
+        <div class="wl-zone-banner-badge" id="wl-zone-banner-badge">CENTRAL SEOUL</div>
+        <div class="wl-zone-banner-title" id="wl-zone-banner-title">여의도 · 한강공원</div>
+        <div class="wl-zone-banner-sub" id="wl-zone-banner-sub">63스퀘어 · 파크원 · 윤중로 벚꽃길 · 여의도 한강 하이퍼 코스터</div>
       </div>
 
       <!-- Ride POV Telemetry Bar -->
@@ -351,11 +351,10 @@
       <!-- Park Entrance Welcome & Onboarding Guide Modal (Shown Before Entering) -->
       <div class="wl-welcome-backdrop" id="wl-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="wl-welcome-title">
         <div class="wl-hud-panel wl-welcome-card">
-          <div class="wl-welcome-eyebrow">AI WEEKLY · UNIFIED 520M 3D THEME PARK WORLD</div>
-          <h2 class="wl-welcome-title" id="wl-welcome-title">위클리랜드 통합 대륙에 오신 것을 환영합니다</h2>
+          <div class="wl-welcome-eyebrow">AI WEEKLY · SEOUL 2D-PIXEL 3D OPEN WORLD</div>
+          <h2 class="wl-welcome-title" id="wl-welcome-title">위클리 서울 2D 픽셀 3D 시티에 오신 것을 환영합니다</h2>
           <p class="wl-welcome-lead">
-            썬릿 초원·트로피컬 라군·스푸키 할로윈·알파인 윈터 4개 테마 세계가 하나로 연결된 520m 오픈월드 테마파크입니다.
-            각 영역 포털을 지나 진입하면 지형·하늘·날씨·조명·사운드가 실시간으로 해당 테마로 변합니다.
+            여의도(63스퀘어·국회의사당·한강) · 종로(광화문·북촌 한옥·보신각) · 영등포(타임스퀘어·문래창작촌) · 잠실·강남(123 타워·석촌호수)과 남산 N서울타워를 2D 픽셀 3D(HD-2D) 스타일로 재해석한 오픈월드입니다.
           </p>
 
           <div class="wl-welcome-stage-wrap">
@@ -385,7 +384,7 @@
           <div class="wl-welcome-actions">
             <button type="button" class="wl-hud-btn is-active wl-welcome-enter-btn" id="btn-wl-enter-park">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              <span>위클리랜드 입장하기</span>
+              <span>위클리 서울 입장하기</span>
             </button>
             <button type="button" class="wl-hud-btn" id="btn-wl-enter-drone">
               <span>드론 시점으로 둘러보기</span>
@@ -450,7 +449,7 @@
         <div class="sc-chat-head">
           <div class="sc-chat-status">
             <span class="sc-chat-dot" id="chat-status-dot" aria-hidden="true"></span>
-            <span class="sc-chat-zone" id="chat-zone-label">위클리랜드 중앙 광장</span>
+            <span class="sc-chat-zone" id="chat-zone-label">여의도 · 한강공원</span>
             <span class="sc-chat-count" id="chat-online-count">1명 접속</span>
           </div>
           <div class="sc-chat-head-right">
@@ -534,6 +533,10 @@
           <label style="display:flex;justify-content:space-between;align-items:center;">
             <span>계절 날씨 (눈·벚꽃)</span>
             <input type="checkbox" id="opt-perf-weather" checked />
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>도트 레트로 픽셀 (2x)</span>
+            <input type="checkbox" id="opt-perf-pixel" />
           </label>
           <label class="wl-field-row" style="margin:0;">
             <div class="wl-field-label"><span>AI 관람객 수</span><span id="opt-perf-guests-lbl" class="wl-stat-mono">24명</span></div>

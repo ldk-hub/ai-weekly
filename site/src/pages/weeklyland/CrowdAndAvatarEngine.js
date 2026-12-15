@@ -69,9 +69,9 @@ const RIDE_REACTION_LINES = {
     "비켜 비켜~ 내가 1등이다!!",
   ],
   chill: [
-    "위클리랜드 전경이 한눈에 보여요~",
-    "바람도 선선하고 완전 힐링된다♪",
-    "여기서 사진 찍으면 인생샷 각인데!",
+    "여의도랑 남산 N서울타워가 한눈에 보여요~",
+    "한강 바람이 선선하고 완전 힐링된다♪",
+    "63빌딩 배경으로 사진 찍으면 인생샷 각인데!",
   ],
 };
 
@@ -175,11 +175,11 @@ const UMBRELLA_PAIRS = [
 ];
 
 const PERSONAS = [
-  { key: "thrill", label: "스릴 매니아", pref: ["ride", "coaster"], favRide: "스타보드 하이퍼 코스터" },
-  { key: "foodie", label: "공원 미식가", pref: ["food", "bench"], favRide: "아이스크림 카페" },
-  { key: "photo", label: "포토그래퍼", pref: ["photo", "ride"], favRide: "위클리 동화 성" },
-  { key: "tech", label: "AI 덕후", pref: ["pavilion", "billboard"], favRide: "AI위클리 파빌리온" },
-  { key: "chill", label: "여유 산책러", pref: ["bench", "photo", "ride"], favRide: "위클리 대관람차" },
+  { key: "thrill", label: "스릴 매니아", pref: ["ride", "coaster"], favRide: "여의도 한강 하이퍼 코스터" },
+  { key: "foodie", label: "서울 미식가", pref: ["food", "bench"], favRide: "종로3가 포차 · 한강 라면" },
+  { key: "photo", label: "포토그래퍼", pref: ["photo", "ride"], favRide: "남산 N서울타워" },
+  { key: "tech", label: "AI 덕후", pref: ["pavilion", "billboard"], favRide: "여의도 AI위클리 파빌리온" },
+  { key: "chill", label: "한강 산책러", pref: ["bench", "photo", "ride"], favRide: "여의도 서울링 대관람차" },
 ];
 
 const GUEST_NAMES = [
@@ -189,11 +189,11 @@ const GUEST_NAMES = [
 ];
 
 const CHAT_PAIRS = [
-  ["안녕! 하이퍼 코스터 타봤어?", "응! 뱅크턴 구간 진짜 짜릿해!"],
-  ["저기 동화 성 앞에서 사진 찍을까?", "좋아! 불꽃놀이 때 또 찍자!"],
-  ["아이스크림 카페 민트초코 맛있대!", "오 나도 먹으러 가야겠다!"],
-  ["오늘 AI위클리 1위 플러그인 봤어?", "방금 전광판에서 확인했지!"],
-  ["대관람차 위에서 공원 다 보이더라!", "노을 질 때 타면 최고겠네!"],
+  ["안녕! 여의도 한강 하이퍼 코스터 타봤어?", "응! 63빌딩 옆으로 지나갈 때 진짜 짜릿해!"],
+  ["저기 남산 N서울타워 앞에서 사진 찍을까?", "좋아! 광화문 들렀다가 북촌 한옥마을도 가자!"],
+  ["영등포 문래창작촌 네온거리 엄청 예쁘대!", "오 160번 버스 타고 영등포 타임스퀘어 가자!"],
+  ["오늘 AI위클리 1위 플러그인 봤어?", "방금 여의도 메가 전광판에서 확인했지!"],
+  ["잠실 석촌호수에 거대 픽셀 러버덕 떴더라!", "123 스카이타워 야경 보면서 대관람차 타자!"],
 ];
 
 const STATE_LABELS = {

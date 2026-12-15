@@ -21,6 +21,7 @@ import { PavilionDashboard } from "./weeklyland/PavilionDashboard.js";
 import { CartoonSkyDecor, getPoolStats } from "./weeklyland/ToonMaterials.js";
 import { STAGE_LIST, STAGE_PALETTES, buildUnifiedParkWorld, getDominantZoneAt } from "./weeklyland/ParkThemeStages.js";
 import { OpenGameCraftEngine, MISSIONS } from "./weeklyland/OpenGameCraftEngine.js";
+import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
 import { initAnalytics } from "../shared/analytics.js";
 
 initAnalytics("sanctuary");
@@ -88,6 +89,7 @@ class WeeklyLandApp {
       shadows: true,
       outlines: true,
       weather: true,
+      pixelRetro: false,
       guests: 24,
       fpsFrames: 0,
       fpsAccum: 0,
@@ -161,6 +163,7 @@ class WeeklyLandApp {
     const snap = this.worldState.getSnapshot();
     this.cameraRig.setWorldSize(snap.terrain?.size || 520);
     this.terrain = new TerrainAndPathEngine(this.scene, snap.terrain, snap.paths);
+    this.seoul = new SeoulLandmarkEngine(this.scene, this.terrain);
     this.coaster = new CoasterEngine(this.scene, this.terrain);
     this.flatRide = new FlatRideEngine(this.scene, this.terrain);
     this.pavilion = new AIPavilionEngine(this.scene, this.terrain);
@@ -209,7 +212,7 @@ class WeeklyLandApp {
       },
       onVipUnlocked: () => {
         this.crowd.setPlayerVipCrown(true);
-        this.hud?.showToast("위클리랜드 6대 미션 올클리어! 황금 VIP 왕관이 장착되었습니다!", 4500);
+        this.hud?.showToast("위클리 서울 6대 미션 올클리어! 황금 VIP 왕관이 장착되었습니다!", 4500);
       },
       onQuestChange: (stats) => this._updateQuestUi(stats),
     });
@@ -281,7 +284,7 @@ class WeeklyLandApp {
       z: pInit.position.z,
       facing: pInit.facing,
       action: "Idle",
-      zone: "위클리랜드 정문 광장",
+      zone: "여의도 · 한강공원 정문",
       riding: null,
     }, true, true);
 
@@ -481,6 +484,8 @@ class WeeklyLandApp {
           drawCalls: info.calls || 0,
           triangles: info.triangles || 0,
           activeStageId: app.activeStageId,
+          seoulMode: app.perf?.pixelRetro ? "Retro-2D-Pixel-3D" : "HD-2D-Pixel-3D",
+          seoulLandmarks: app.seoul?.landmarkCount || 0,
           coasterCount: app.coaster?.instances?.size || 0,
           guestCount: app.crowd?.getGuestCount?.() || 0,
           audioEnabled: Boolean(app.audio?.enabled),
@@ -497,6 +502,7 @@ class WeeklyLandApp {
           { name: "player_finite_coords", pass: Boolean(kin.finiteCoords) },
           { name: "camera_finite_coords", pass: Boolean(camPos && Number.isFinite(camPos.x) && Number.isFinite(camPos.y) && Number.isFinite(camPos.z)) },
           { name: "coasters_active", pass: (app.coaster?.instances?.size || 0) >= 4 },
+          { name: "seoul_landmarks_loaded", pass: (app.seoul?.landmarkCount || 0) >= 20 },
           { name: "collectibles_finite", pass: Boolean(craftStats.collectiblesFinite) },
           { name: "collectibles_count", pass: (craftStats.totalCoins || 0) === 24 && (craftStats.totalEmblems || 0) === 4 },
           { name: "missions_count", pass: (craftStats.totalMissions || 0) === 6 },
@@ -549,7 +555,7 @@ class WeeklyLandApp {
       el.classList.toggle("is-active", el.dataset.compassZone === zoneId);
     });
     const finStage = document.getElementById("wl-fin-stage-name");
-    if (finStage) finStage.textContent = `통합 대륙 · 현재: ${pal.name}`;
+    if (finStage) finStage.textContent = `위클리 서울 · 현재: ${pal.name}`;
     this.chat?.updateZoneLabel(pal.name);
   }
 
@@ -611,7 +617,7 @@ class WeeklyLandApp {
     if (!pop || pop.hidden) return;
 
     const setT = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-    setT("wl-fin-stage-name", `통합 대륙 · 현재: ${STAGE_PALETTES[this.activeStageId]?.name || "위클리 썬릿 초원"}`);
+    setT("wl-fin-stage-name", `위클리 서울 · 현재: ${STAGE_PALETTES[this.activeStageId]?.name || "여의도 · 한강공원"}`);
     setT("wl-fin-balance", `₩${eco.balance.toLocaleString()}`);
     setT("wl-fin-revenue", `₩${eco.totalRevenue.toLocaleString()}`);
     setT("wl-fin-sales", `${eco.ticketsSold}매 · ${eco.snacksSold}건`);
@@ -654,13 +660,13 @@ class WeeklyLandApp {
       this.cameraRig.setMode("drone");
       this.cameraRig.focusOn(new THREE.Vector3(center.x, 6, center.z), 108);
       this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
-      this.hud.showToast("드론 시점으로 통합 대륙에 입장했습니다! WASD로 4개 테마 영역을 자유롭게 비행하세요.", 4200);
+      this.hud.showToast("드론 시점으로 위클리 서울에 입장했습니다! WASD로 여의도·종로·영등포·잠실을 자유롭게 비행하세요.", 4200);
     } else {
       this.cameraRig.setMode("guest_third");
       this.cameraRig.targetDistance = 14.5;
       this.cameraRig.targetPitch = 0.34;
       this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
-      this.hud.showToast(`'${pal.name}'에 입장했습니다! 동·서·북 포털 아치를 지나면 각 영역의 테마로 실시간 전환됩니다.`, 4400);
+      this.hud.showToast(`'${pal.name}'에 입장했습니다! 광화문·영등포·잠실 게이트를 지나 서울 전역을 자유롭게 탐험하세요.`, 4400);
     }
     this._showZoneBanner(pal);
     this.chat?.updateZoneLabel(pal.name);
@@ -845,10 +851,10 @@ class WeeklyLandApp {
     const phase = ev.phase || ev.type;
     if (phase === "announcing" || phase === "countdown") {
       banner.hidden = false;
-      text.textContent = `잠시 후 위클리랜드 밤하늘에 불꽃축제가 시작됩니다! (${ev.countdown}초 전)`;
+      text.textContent = `잠시 후 여의도 한강 밤하늘에 서울 불꽃축제가 시작됩니다! (${ev.countdown}초 전)`;
     } else if (phase === "show" || phase === "start") {
       banner.hidden = false;
-      text.textContent = "위클리랜드 야간 불꽃축제가 시작되었습니다!";
+      text.textContent = "여의도 한강 야간 불꽃축제가 시작되었습니다!";
       this.audio.playFireworkBoom();
     } else if (phase === "burst") {
       this.audio.playFireworkBoom();
@@ -942,6 +948,10 @@ class WeeklyLandApp {
       this.perf.weather = Boolean(ev.target.checked);
       this.atmosphere.setWeatherEnabled(this.perf.weather);
     });
+    document.getElementById("opt-perf-pixel")?.addEventListener("change", (ev) => {
+      this.perf.pixelRetro = Boolean(ev.target.checked);
+      this._applyPixelRetroMode();
+    });
     document.getElementById("opt-perf-guests")?.addEventListener("input", (ev) => {
       const n = Number(ev.target.value);
       this.perf.guests = n;
@@ -950,6 +960,19 @@ class WeeklyLandApp {
       this.crowd.setGuestLimit(n);
       this.hud.updateParkStat(1 + (this.chat?.peers?.size || 0), this.crowd.getGuestCount());
     });
+  }
+
+  _applyPixelRetroMode() {
+    const retro = Boolean(this.perf.pixelRetro);
+    this.canvas.classList.toggle("is-pixel-retro", retro);
+    const pr = retro ? 0.42 : (this.perf.preset === "high" ? Math.min(window.devicePixelRatio || 1, 2) : this.perf.preset === "balanced" ? Math.min(window.devicePixelRatio || 1, 1.35) : 1);
+    this.renderer.setPixelRatio(pr);
+    const parent = this.canvas.parentElement;
+    const w = parent?.clientWidth || window.innerWidth;
+    const h = parent?.clientHeight || 640;
+    this.renderer.setSize(w, h, false);
+    this.composer.setSize(w, h);
+    this.hud?.showToast(retro ? "2D 도트 레트로(2x) 픽셀 모드가 활성화되었습니다!" : "HD-2D 선명 픽셀 3D 모드로 전환되었습니다.");
   }
 
   _applyOutlineVisibility(visible) {
@@ -1048,7 +1071,7 @@ class WeeklyLandApp {
       this.crowd.celebratePlayer();
       this.craft?.recordFireworkShow(pos);
       const snap = this.worldState.getSnapshot();
-      this.hud.showToast(`위클리 동화 성 도착! 현재 어트랙션 ${snap.rides.length}종 · 코스터 ${snap.coasters.length}기 운영 중!`);
+      this.hud.showToast(`남산 N서울타워 도착! 현재 서울 전역 어트랙션 ${snap.rides.length}종 · 코스터 ${snap.coasters.length}기 운영 중!`);
     } else if (spot.action === "balloon") {
       const equipped = this.crowd.togglePlayerBalloon();
       this.crowd.celebratePlayer();
@@ -1142,7 +1165,7 @@ class WeeklyLandApp {
     this.cameraRig.setMode("guest_third");
     this.hud.updateRideTelemetry(null);
     this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
-    this.chat?.updateZoneLabel("위클리랜드 중앙 광장");
+    this.chat?.updateZoneLabel(STAGE_PALETTES[this.activeStageId]?.name || "여의도 · 한강공원");
   }
 
   openPavilion(archiveKey) {
@@ -1400,6 +1423,7 @@ class WeeklyLandApp {
     }
 
     this.terrain.update(dt, isNight);
+    this.seoul?.update(dt, isNight);
     this.skyDecor.update(dt, skyState, this.cameraRig.camera.position);
     this.coaster.update(dt, isNight);
     this.flatRide.update(dt, isNight, this.cameraRig.camera.position);
@@ -1498,7 +1522,7 @@ class WeeklyLandApp {
               Boolean(p.moveTarget)
             ? "Walk"
             : "Idle",
-        zone: p.riding ? "어트랙션 탑승" : (STAGE_PALETTES[this.activeStageId]?.name || "위클리랜드 통합 대륙"),
+        zone: p.riding ? "어트랙션 탑승" : (STAGE_PALETTES[this.activeStageId]?.name || "여의도 · 한강공원"),
         riding: p.riding,
       });
     }

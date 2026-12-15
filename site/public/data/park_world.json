@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
   "parkMeta": {
-    "name": "위클리랜드 통합 대륙 · WeeklyLand Grand World",
+    "name": "위클리 서울 2D 픽셀 3D · Weekly Seoul City",
     "updatedAt": "2026-11-24T23:57:26.474Z",
     "author": "ldk-hub",
-    "themePreset": "unified-continent",
+    "themePreset": "seoul-pixel-3d",
     "unifiedWorld": true,
-    "stageName": "위클리랜드 4대 테마 통합 대륙",
+    "stageName": "서울 4대 권역 2D 픽셀 3D 시티",
     "entrance": {
       "x": 0,
       "z": 124
@@ -617,7 +617,7 @@
   "coasters": [
     {
       "id": "coaster-starboard-hyper",
-      "name": "스타보드 하이퍼 코스터",
+      "name": "여의도 한강 하이퍼 코스터",
       "dataBinding": "stars_top_gainer",
       "trackColor": "#ff7657",
       "spineColor": "#fff7eb",
@@ -693,7 +693,7 @@
     },
     {
       "id": "coaster-atlantis-lagoon",
-      "name": "아틀란티스 아쿠아 런치 코스터",
+      "name": "석촌호수 아쿠아 런치 코스터",
       "realmId": "tropical-lagoon",
       "trackColor": "#06b6d4",
       "spineColor": "#fde047",
@@ -762,7 +762,7 @@
     },
     {
       "id": "coaster-draken-spooky",
-      "name": "드라켄 90° 미드나잇 다이브",
+      "name": "영등포 네온 90° 다이브 코스터",
       "realmId": "spooky-halloween",
       "trackColor": "#dc2626",
       "spineColor": "#fef3c7",
@@ -838,7 +838,7 @@
     },
     {
       "id": "coaster-texpress-alpine",
-      "name": "알파인 T-Express 우든 코스터",
+      "name": "종로 한옥 T-Express 우든 코스터",
       "realmId": "alpine-winter",
       "trackColor": "#b45309",
       "spineColor": "#fef3c7",
@@ -917,7 +917,7 @@
     {
       "id": "ride-ferris",
       "type": "ferris_wheel",
-      "name": "위클리 대관람차",
+      "name": "여의도 서울링 대관람차",
       "x": -54,
       "z": -12,
       "rotY": 0.45,
@@ -926,7 +926,7 @@
     {
       "id": "ride-drop",
       "type": "drop_tower",
-      "name": "프론티어 벤치마크 드롭",
+      "name": "여의도 63 벤치마크 드롭",
       "x": 54,
       "z": -16,
       "rotY": -0.3,
@@ -935,7 +935,7 @@
     {
       "id": "ride-carousel",
       "type": "carousel",
-      "name": "클로드 그랜드 회전목마",
+      "name": "여의도 한강 그랜드 회전목마",
       "x": 0,
       "z": 0,
       "rotY": 0,
@@ -1016,7 +1016,7 @@
     {
       "id": "ride-skytower",
       "type": "sky_tower",
-      "name": "하늘 전망대 타워",
+      "name": "여의도 파크원 스카이타워",
       "x": 74,
       "z": 26,
       "rotY": 0,
@@ -1079,7 +1079,7 @@
     {
       "id": "ride-trop-swans",
       "type": "swan_boats_pond",
-      "name": "에메랄드 백조 보트",
+      "name": "석촌호수 백조 보트",
       "x": 218,
       "z": 42,
       "rotY": 0,
@@ -1097,7 +1097,7 @@
     {
       "id": "ride-trop-ferris",
       "type": "ferris_wheel",
-      "name": "선셋 비치 대관람차",
+      "name": "석촌호수 선셋 대관람차",
       "x": 224,
       "z": -12,
       "rotY": -0.4,
@@ -1142,7 +1142,7 @@
     {
       "id": "ride-spooky-haunted",
       "type": "haunted_house",
-      "name": "유령의 집 스푸키 매너",
+      "name": "문래동 미스터리 팩토리",
       "x": -176,
       "z": -64,
       "rotY": 0,
@@ -1196,7 +1196,7 @@
     {
       "id": "ride-spooky-drop",
       "type": "drop_tower",
-      "name": "공포의 드롭타워",
+      "name": "영등포 네온 드롭타워",
       "x": -212,
       "z": -52,
       "rotY": 0.3,
@@ -1223,7 +1223,7 @@
     {
       "id": "ride-alpine-carousel",
       "type": "carousel",
-      "name": "눈꽃 그랜드 회전목마",
+      "name": "광화문 전통 회전목마",
       "x": 0,
       "z": -176,
       "rotY": 0,
@@ -1232,7 +1232,7 @@
     {
       "id": "ride-alpine-train",
       "type": "mini_train_station",
-      "name": "북극 익스프레스 미니열차",
+      "name": "종로 1호선 픽셀 미니열차",
       "x": -54,
       "z": -156,
       "rotY": 0,
@@ -1259,7 +1259,7 @@
     {
       "id": "ride-alpine-skytower",
       "type": "sky_tower",
-      "name": "알파인 전망대 타워",
+      "name": "북악산 스카이 전망대",
       "x": 58,
       "z": -192,
       "rotY": 0,
@@ -1306,7 +1306,7 @@
     {
       "id": "pav-plugins",
       "archiveKey": "plugins",
-      "title": "인기 플러그인 공방",
+      "title": "여의도 인기 플러그인 공방",
       "accent": "#ff7657",
       "x": -24,
       "z": 26,
@@ -1315,7 +1315,7 @@
     {
       "id": "pav-news",
       "archiveKey": "news",
-      "title": "AI 뉴스 아이맥스 극장",
+      "title": "여의도 AI 뉴스 시네마",
       "accent": "#38bdf8",
       "x": 24,
       "z": 26,
@@ -1324,7 +1324,7 @@
     {
       "id": "pav-social",
       "archiveKey": "social",
-      "title": "소셜 피드 가든 라운지",
+      "title": "한강 소셜 피드 라운지",
       "accent": "#f472b6",
       "x": -28,
       "z": -26,
@@ -1333,7 +1333,7 @@
     {
       "id": "pav-benchmarks",
       "archiveKey": "benchmarks",
-      "title": "벤치마크 천문 관측소",
+      "title": "63 벤치마크 관측소",
       "accent": "#34d399",
       "x": 28,
       "z": -26,

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createToonMaterial, addToonOutline, getCarnivalStripeTexture, safeDisposeObjectTree } from "./ToonMaterials.js";
+import { createPixelTreeMesh, getPixelFacadeTexture, createPixelSignTexture } from "./PixelArt3D.js";
 import {
   EXTENDED_INTERACTIVE_SCENERY,
   buildExtendedRide,
@@ -9,15 +10,15 @@ import {
 } from "./ExtendedRidesPack.js";
 
 export const INTERACTIVE_SCENERY = {
-  fairy_castle: { label: "위클리 동화 성 구경하기", action: "castle" },
-  cafe_icecream: { label: "딸기 아이스크림 사먹기", action: "icecream" },
-  popcorn_cart: { label: "카라멜 팝콘 사먹기", action: "popcorn" },
-  balloon_stall: { label: "파스텔 풍선 장착/해제", action: "balloon" },
-  firework_launcher: { label: "불꽃 폭죽 즉시 발사!", action: "firework" },
-  fountain: { label: "분수대에 소원 빌기", action: "fountain" },
-  heart_photozone: { label: "하트 포토존 기념촬영", action: "photo" },
-  mascot_statue: { label: "클로드 동상 인사하기", action: "statue" },
-  kiosk: { label: "파크 스낵 구매하기", action: "snack" },
+  fairy_castle: { label: "남산 N서울타워 전망대 · 불꽃 점화", action: "castle" },
+  cafe_icecream: { label: "여의도 젤라또·아이스크림 사먹기", action: "icecream" },
+  popcorn_cart: { label: "한강 떡볶이·스낵 트럭 이용하기", action: "popcorn" },
+  balloon_stall: { label: "서울 풍선 장착/해제", action: "balloon" },
+  firework_launcher: { label: "여의도 한강 불꽃축제 발사!", action: "firework" },
+  fountain: { label: "청계·여의도 분수대 소원 빌기", action: "fountain" },
+  heart_photozone: { label: "I·SEOUL 포토존 기념촬영", action: "photo" },
+  mascot_statue: { label: "클로드 해치 동상 인사하기", action: "statue" },
+  kiosk: { label: "한강 라면·편의점 이용하기", action: "snack" },
   ...EXTENDED_INTERACTIVE_SCENERY,
 };
 
@@ -1197,53 +1198,74 @@ export class FlatRideEngine {
     const gold = createToonMaterial(0xffd166);
 
     // Underground stone terrace plinth so castle never floats on hills
-    const skirt = new THREE.Mesh(new THREE.BoxGeometry(15.2, 3.6, 12.2), createToonMaterial(0xd6d3d1));
+    // 남산 N서울타워 & 팔각정 (2D 픽셀-3D 서울 중앙 랜드마크)
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(16.0, 3.6, 13.0), createToonMaterial(0x64748b));
     skirt.position.y = -1.6;
     skirt.receiveShadow = true;
     root.add(skirt);
 
-    const keep = new THREE.Mesh(new THREE.BoxGeometry(12, 8, 9), wall);
-    keep.position.y = 4;
-    keep.castShadow = true;
-    addToonOutline(keep, 1.025);
-    root.add(keep);
+    // Namsan Plaza Stone Deck + Octagonal Palgakjeong Pavilion base
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(14.0, 1.8, 11.4), createToonMaterial(0xe7e5e4));
+    deck.position.y = 0.9;
+    deck.receiveShadow = true;
+    addToonOutline(deck, 1.02, 0x334155);
+    root.add(deck);
 
-    // Grand central spire
-    const midTower = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.8, 12, 12), wall);
-    midTower.position.y = 12;
-    midTower.castShadow = true;
-    addToonOutline(midTower, 1.03);
-    root.add(midTower);
+    // Traditional Palgakjeong Pavilion beside tower base
+    const pavWall = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.8, 4.4), createToonMaterial(0x991b1b));
+    pavWall.position.set(-4.4, 3.2, 2.2);
+    const pavRoof = new THREE.Mesh(
+      new THREE.BoxGeometry(5.6, 1.2, 5.6),
+      createToonMaterial(0xffffff, { map: getPixelFacadeTexture("hanokRoof", { repeatX: 2, repeatY: 1 }) })
+    );
+    pavRoof.position.set(-4.4, 5.1, 2.2);
+    root.add(pavWall, pavRoof);
 
-    const midSpire = new THREE.Mesh(new THREE.ConeGeometry(3.2, 7.5, 12), pinkRoof);
-    midSpire.position.y = 21.5;
-    midSpire.castShadow = true;
-    addToonOutline(midSpire, 1.035);
-    root.add(midSpire);
+    // N Seoul Tower Voxel-Pixel Concrete Shaft
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(3.2, 24.0, 3.2), createToonMaterial(0xf8fafc));
+    shaft.position.y = 13.8;
+    shaft.castShadow = true;
+    addToonOutline(shaft, 1.025, 0x334155);
+    root.add(shaft);
 
-    const star = new THREE.Mesh(new THREE.OctahedronGeometry(1.1, 0), gold);
-    star.position.y = 26;
-    addToonOutline(star, 1.08);
-    root.add(star);
+    // Glowing Observatory Pod (blue/cyan pixel glass + signature red/gold LED band!)
+    const obsGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(7.2, 4.2, 7.2),
+      createToonMaterial(0xffffff, { map: getPixelFacadeTexture("glassBlue", { repeatX: 2, repeatY: 1 }) })
+    );
+    obsGlass.position.y = 26.8;
+    obsGlass.castShadow = true;
+    addToonOutline(obsGlass, 1.02, 0x0f172a);
+    root.add(obsGlass);
 
-    // 4 Corner turrets
-    for (const [tx, tz] of [[-5.6, -4.0], [5.6, -4.0], [-5.6, 4.0], [5.6, 4.0]]) {
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, 11, 10), wall);
-      t.position.set(tx, 5.5, tz);
-      t.castShadow = true;
-      addToonOutline(t, 1.04);
-      root.add(t);
+    const obsGlow = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.9 });
+    this.nightLights.push(obsGlow);
+    const ledRing = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.75, 7.6), obsGlow);
+    ledRing.position.y = 29.2;
+    root.add(ledRing);
 
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(2.1, 4.6, 10), roof);
-      cone.position.set(tx, 13.3, tz);
-      addToonOutline(cone, 1.045);
-      root.add(cone);
-    }
+    const obsCap = new THREE.Mesh(new THREE.BoxGeometry(5.0, 2.0, 5.0), createToonMaterial(0xe2e8f0));
+    obsCap.position.y = 30.4;
+    root.add(obsCap);
 
-    // Castle arch gate
-    const gate = new THREE.Mesh(new THREE.BoxGeometry(3.4, 4.2, 0.5), createToonMaterial(0x4a3552));
-    gate.position.set(0, 2.1, 4.4);
-    root.add(gate);
+    // Iconic Red & White Broadcast Antenna Spire
+    const antenna = new THREE.Mesh(new THREE.BoxGeometry(0.85, 11.0, 0.85), createToonMaterial(0xef4444));
+    antenna.position.y = 36.8;
+    root.add(antenna);
+
+    const tipGlow = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 1.1 });
+    this.nightLights.push(tipGlow);
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), tipGlow);
+    tip.position.y = 42.6;
+    root.add(tip);
+
+    // Pixel N Seoul Tower Signboard
+    const signTex = createPixelSignTexture("N SEOUL TOWER", "남산 서울타워 · 236m", {
+      bg: "#0f172a", border: "#38bdf8", fg: "#ffffff", subFg: "#fde047",
+    });
+    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 2.1), new THREE.MeshBasicMaterial({ map: signTex }));
+    signFace.position.set(1.6, 3.8, 5.82);
+    root.add(signFace);
   }
 
   _buildGarlandArch(root) {
@@ -1447,22 +1469,7 @@ export class FlatRideEngine {
   }
 
   _buildPalmTree(root) {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.44, 5.2, 8), createToonMaterial(0xb07c4f));
-    trunk.position.y = 2.6;
-    trunk.rotation.z = 0.12;
-    addToonOutline(trunk, 1.06);
-    root.add(trunk);
-
-    const leafMat = createToonMaterial(0x4ade80);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const frond = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.16, 2.6), leafMat);
-      frond.position.set(Math.cos(a) * 1.15 - 0.3, 5.1, Math.sin(a) * 1.15);
-      frond.rotation.y = -a + Math.PI * 0.5;
-      frond.rotation.x = 0.35;
-      addToonOutline(frond, 1.06);
-      root.add(frond);
-    }
+    root.add(createPixelTreeMesh("zelkova", 6.2));
   }
 
   _buildGrandArch(root) {
@@ -1524,7 +1531,9 @@ export class FlatRideEngine {
     arch.castShadow = true;
     root.add(arch);
 
-    const signTex = this._makeTextCanvas("WEEKLYLAND · 위클리랜드", "MAIN ENTRANCE · 3D THEME PARK", "#1a1714", "#fcf9f3", "#ff7657");
+    const signTex = createPixelSignTexture("WEEKLY SEOUL · 위클리 서울", "YEOUIDO · JONGNO · YEONGDEUNGPO · JAMSIL", {
+      bg: "#0f172a", border: "#38bdf8", fg: "#f8fafc", subFg: "#fde047", width: 256, height: 64,
+    });
     const sign = new THREE.Mesh(new THREE.BoxGeometry(8.6, 1.6, 0.42), stoneMat);
     sign.position.set(0, 7.2, 0.35);
     root.add(sign);
@@ -1539,39 +1548,67 @@ export class FlatRideEngine {
   }
 
   /**
-   * Builds a themed 3D Realm Gateway Portal Arch marking the border into Tropical, Spooky, or Alpine realms.
+   * Builds a themed 2D-Pixel-3D Seoul District Gateway Portal Arch:
+   * - alpine (North): 광화문 (Gwanghwamun Gate) traditional Giwa & Dancheong gate
+   * - spooky (West): 영등포 · 문래창작촌 neon steel truss gateway
+   * - tropical (East): 잠실 · 강남 · 성수 sky bridge neon gateway
    */
   _buildZonePortalArch(root, theme) {
+    if (theme === "alpine") {
+      // 광화문(光化門) 픽셀 3D 성문
+      const granite = createToonMaterial(0xe7e5e4);
+      const roofMat = createToonMaterial(0xffffff, { map: getPixelFacadeTexture("hanokRoof", { repeatX: 3, repeatY: 1 }) });
+      const danMat = createToonMaterial(0xffffff, { map: getPixelFacadeTexture("dancheong", { repeatX: 3, repeatY: 1 }) });
+      for (const sx of [-5.2, 5.2]) {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(3.2, 6.2, 3.2), granite);
+        pier.position.set(sx, 3.1, 0);
+        pier.castShadow = true;
+        addToonOutline(pier, 1.025, 0x334155);
+        root.add(pier);
+      }
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(13.8, 1.6, 3.2), granite);
+      lintel.position.y = 6.6;
+      root.add(lintel);
+      const upper = new THREE.Mesh(new THREE.BoxGeometry(12.2, 2.2, 2.8), danMat);
+      upper.position.y = 8.4;
+      root.add(upper);
+      const roof1 = new THREE.Mesh(new THREE.BoxGeometry(15.0, 1.3, 4.6), roofMat);
+      roof1.position.y = 10.0;
+      const roof2 = new THREE.Mesh(new THREE.BoxGeometry(12.4, 1.3, 3.2), roofMat);
+      roof2.position.y = 11.3;
+      root.add(roof1, roof2);
+      const signTex = createPixelSignTexture("光化門 · 종로 광화문", "NORTH SEOUL · BUKCHON HANOK", {
+        bg: "#1c1917", border: "#f59e0b", fg: "#fef3c7", subFg: "#fde047", width: 224, height: 60,
+      });
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.75), new THREE.MeshBasicMaterial({ map: signTex }));
+      front.position.set(0, 8.4, 1.5);
+      const back = front.clone();
+      back.rotation.y = Math.PI;
+      back.position.z = -1.5;
+      root.add(front, back);
+      return;
+    }
+
     const specs = {
       tropical: {
-        pillar: 0xfde68a,
+        pillar: 0xe0f2fe,
         arch: 0x06b6d4,
         glow: 0x22d3ee,
-        bg: "#083344",
+        bg: "#082f49",
         fg: "#ecfeff",
         accent: "#22d3ee",
-        title: "TROPICAL LAGOON · 트로피컬 라군",
-        sub: "EAST REALM · EMERALD BEACH & COASTER",
+        title: "잠실 · 강남 · 성수",
+        sub: "EAST SEOUL · 123 TOWER & LAKE",
       },
       spooky: {
-        pillar: 0x3b2f63,
-        arch: 0x7e22ce,
-        glow: 0xf97316,
+        pillar: 0x334155,
+        arch: 0xec4899,
+        glow: 0xf472b6,
         bg: "#1e1033",
-        fg: "#f5f3ff",
-        accent: "#c084fc",
-        title: "SPOOKY MANOR · 스푸키 할로윈",
-        sub: "WEST REALM · TWILIGHT THRILL VALLEY",
-      },
-      alpine: {
-        pillar: 0xe0f2fe,
-        arch: 0x38bdf8,
-        glow: 0xbae6fd,
-        bg: "#0c2d48",
-        fg: "#f0f9ff",
-        accent: "#7dd3fc",
-        title: "ALPINE WINTER · 알파인 윈터",
-        sub: "NORTH REALM · SNOWY PEAKS & T-EXPRESS",
+        fg: "#fdf4ff",
+        accent: "#f472b6",
+        title: "영등포 · 문래창작촌",
+        sub: "WEST SEOUL · TIMES SQUARE & NEON",
       },
     };
     const s = specs[theme] || specs.tropical;
@@ -1584,30 +1621,32 @@ export class FlatRideEngine {
     });
     this.nightLights.push(glowMat);
 
-    for (const sx of [-4.4, 4.4]) {
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 7.6, 12), pillarMat);
-      col.position.set(sx, 3.8, 0);
+    for (const sx of [-4.6, 4.6]) {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(1.3, 8.2, 1.3), pillarMat);
+      col.position.set(sx, 4.1, 0);
       col.castShadow = true;
-      addToonOutline(col, 1.045);
+      addToonOutline(col, 1.035, 0x0f172a);
       root.add(col);
 
-      const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), glowMat);
-      cap.position.set(sx, 8.2, 0);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.9, 1.6), glowMat);
+      cap.position.set(sx, 8.5, 0);
       root.add(cap);
     }
 
-    const span = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.42, 10, 26, Math.PI), archMat);
-    span.position.set(0, 6.2, 0);
-    span.castShadow = true;
-    root.add(span);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(10.8, 1.1, 1.2), archMat);
+    beam.position.set(0, 8.0, 0);
+    beam.castShadow = true;
+    root.add(beam);
 
-    const signTex = this._makeTextCanvas(s.title, s.sub, s.bg, s.fg, s.accent);
-    const signBox = new THREE.Mesh(new THREE.BoxGeometry(8.8, 1.65, 0.42), pillarMat);
-    signBox.position.set(0, 7.4, 0);
+    const signTex = createPixelSignTexture(s.title, s.sub, {
+      bg: s.bg, border: s.accent, fg: s.fg, subFg: "#fde047", width: 224, height: 60,
+    });
+    const signBox = new THREE.Mesh(new THREE.BoxGeometry(8.8, 1.9, 0.42), pillarMat);
+    signBox.position.set(0, 8.1, 0);
     root.add(signBox);
 
-    const frontFace = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.4), new THREE.MeshBasicMaterial({ map: signTex }));
-    frontFace.position.set(0, 7.4, 0.24);
+    const frontFace = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.65), new THREE.MeshBasicMaterial({ map: signTex }));
+    frontFace.position.set(0, 8.1, 0.24);
     root.add(frontFace);
     const backFace = frontFace.clone();
     backFace.rotation.y = Math.PI;
@@ -1706,42 +1745,9 @@ export class FlatRideEngine {
   }
 
   _buildTree(root, type) {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.42, 2.4, 8), createToonMaterial(0x8d5b3c));
-    trunk.position.y = 1.2;
-    trunk.castShadow = true;
-    addToonOutline(trunk, 1.08);
-    root.add(trunk);
-
-    if (type === "tree_pine") {
-      const mat = createToonMaterial(0x3ba874);
-      for (let i = 0; i < 3; i++) {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(2.2 - i * 0.45, 2.4, 10), mat);
-        cone.position.y = 2.5 + i * 1.4;
-        cone.castShadow = true;
-        addToonOutline(cone, 1.05);
-        root.add(cone);
-      }
-      return;
-    }
-
-    const mainColor = type === "tree_sakura" ? 0xffb3d9 : 0x52c77c;
-    const hiColor = type === "tree_sakura" ? 0xffd6ec : 0x7de39c;
-    const mainMat = createToonMaterial(mainColor);
-    const hiMat = createToonMaterial(hiColor);
-    const puffs = [
-      [0, 3.6, 0, 1.65, mainMat],
-      [-1.05, 3.05, 0.5, 1.22, mainMat],
-      [1.05, 3.1, -0.45, 1.25, mainMat],
-      [0.25, 4.35, 0.35, 1.15, hiMat],
-      [-0.4, 3.2, -0.9, 1.18, hiMat],
-    ];
-    for (const [px, py, pz, r, mat] of puffs) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), mat);
-      puff.position.set(px, py, pz);
-      puff.castShadow = true;
-      addToonOutline(puff, 1.055);
-      root.add(puff);
-    }
+    const variant = type === "tree_pine" ? "pine" : type === "tree_sakura" ? "sakura" : "ginkgo";
+    const h = type === "tree_pine" ? 6.8 : 5.8;
+    root.add(createPixelTreeMesh(variant, h));
   }
 
   _buildLampPost(root) {

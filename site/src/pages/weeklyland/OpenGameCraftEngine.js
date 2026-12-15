@@ -7,12 +7,12 @@ export const TURBO_DURATION_SEC = 2.2;
 export const TURBO_COOLDOWN_SEC = 5.5;
 
 export const MISSIONS = [
-  { id: "coaster_boost", title: "코스터 터보 질주", desc: "코스터 탑승 중 스페이스바 또는 [터보 부스트] 발동", rewardWon: 10000 },
-  { id: "realm_explorer", title: "4대 대륙 일주", desc: "썬릿·라군·할로윈·알파인 4개 테마 권역 모두 탐험", rewardWon: 12000 },
-  { id: "star_collector", title: "스타 러시 10", desc: "공원 전역의 3D 스타 코인 10개 이상 수집", rewardWon: 10000 },
-  { id: "pavilion_visit", title: "AI 아카이브 탐방", desc: "AI위클리 파빌리온 또는 메가 전광판 열람", rewardWon: 8000 },
-  { id: "guest_social", title: "AI 관람객과 교감", desc: "AI 손님을 클릭해 인사·풍선·사진·추천 소통", rewardWon: 8000 },
-  { id: "firework_show", title: "축제 불꽃 점화", desc: "불꽃 발사대 또는 동화 성에서 폭죽 발사", rewardWon: 10000 },
+  { id: "coaster_boost", title: "한강 코스터 터보 질주", desc: "코스터 탑승 중 스페이스바 또는 [터보 부스트] 발동", rewardWon: 10000 },
+  { id: "realm_explorer", title: "서울 4대 권역 일주", desc: "여의도·종로·영등포·잠실 4개 서울 권역 모두 탐험", rewardWon: 12000 },
+  { id: "star_collector", title: "서울 스타 러시 10", desc: "서울 전역의 3D 스타 코인 10개 이상 수집", rewardWon: 10000 },
+  { id: "pavilion_visit", title: "AI 아카이브 탐방", desc: "여의도 AI위클리 파빌리온 또는 메가 전광판 열람", rewardWon: 8000 },
+  { id: "guest_social", title: "서울 시민과 교감", desc: "AI 서울 시민을 클릭해 인사·풍선·사진·추천 소통", rewardWon: 8000 },
+  { id: "firework_show", title: "여의도 불꽃축제 점화", desc: "불꽃 발사대 또는 남산 N서울타워에서 폭죽 발사", rewardWon: 10000 },
 ];
 
 export const STAR_COLLECTIBLE_SPOTS = [
@@ -23,7 +23,7 @@ export const STAR_COLLECTIBLE_SPOTS = [
   { id: "coin-sm-4", zoneId: "sunlit-meadow", kind: "coin", x: 0, z: 36 },
   { id: "coin-sm-5", zoneId: "sunlit-meadow", kind: "coin", x: -42, z: 14 },
   { id: "coin-sm-6", zoneId: "sunlit-meadow", kind: "coin", x: 42, z: 14 },
-  { id: "emblem-sm", zoneId: "sunlit-meadow", kind: "emblem", label: "썬릿 엠블럼", x: 0, z: -24 },
+  { id: "emblem-sm", zoneId: "sunlit-meadow", kind: "emblem", label: "여의도 엠블럼", x: 0, z: -24 },
   // Tropical Lagoon (6 coins + 1 emblem)
   { id: "coin-tl-1", zoneId: "tropical-lagoon", kind: "coin", x: 126, z: 6 },
   { id: "coin-tl-2", zoneId: "tropical-lagoon", kind: "coin", x: 152, z: -12 },
@@ -31,7 +31,7 @@ export const STAR_COLLECTIBLE_SPOTS = [
   { id: "coin-tl-4", zoneId: "tropical-lagoon", kind: "coin", x: 186, z: -14 },
   { id: "coin-tl-5", zoneId: "tropical-lagoon", kind: "coin", x: 192, z: 30 },
   { id: "coin-tl-6", zoneId: "tropical-lagoon", kind: "coin", x: 204, z: 8 },
-  { id: "emblem-tl", zoneId: "tropical-lagoon", kind: "emblem", label: "라군 엠블럼", x: 176, z: 12 },
+  { id: "emblem-tl", zoneId: "tropical-lagoon", kind: "emblem", label: "잠실·강남 엠블럼", x: 176, z: 12 },
   // Spooky Halloween (6 coins + 1 emblem)
   { id: "coin-sh-1", zoneId: "spooky-halloween", kind: "coin", x: -126, z: 6 },
   { id: "coin-sh-2", zoneId: "spooky-halloween", kind: "coin", x: -152, z: -12 },
@@ -39,7 +39,7 @@ export const STAR_COLLECTIBLE_SPOTS = [
   { id: "coin-sh-4", zoneId: "spooky-halloween", kind: "coin", x: -186, z: -14 },
   { id: "coin-sh-5", zoneId: "spooky-halloween", kind: "coin", x: -192, z: 30 },
   { id: "coin-sh-6", zoneId: "spooky-halloween", kind: "coin", x: -204, z: 8 },
-  { id: "emblem-sh", zoneId: "spooky-halloween", kind: "emblem", label: "할로윈 엠블럼", x: -176, z: 12 },
+  { id: "emblem-sh", zoneId: "spooky-halloween", kind: "emblem", label: "영등포 엠블럼", x: -176, z: 12 },
   // Alpine Winter (6 coins + 1 emblem)
   { id: "coin-aw-1", zoneId: "alpine-winter", kind: "coin", x: 0, z: -128 },
   { id: "coin-aw-2", zoneId: "alpine-winter", kind: "coin", x: -22, z: -154 },
@@ -47,14 +47,14 @@ export const STAR_COLLECTIBLE_SPOTS = [
   { id: "coin-aw-4", zoneId: "alpine-winter", kind: "coin", x: -26, z: -192 },
   { id: "coin-aw-5", zoneId: "alpine-winter", kind: "coin", x: 26, z: -192 },
   { id: "coin-aw-6", zoneId: "alpine-winter", kind: "coin", x: 0, z: -214 },
-  { id: "emblem-aw", zoneId: "alpine-winter", kind: "emblem", label: "알파인 엠블럼", x: 0, z: -176 },
+  { id: "emblem-aw", zoneId: "alpine-winter", kind: "emblem", label: "종로·광화문 엠블럼", x: 0, z: -176 },
 ];
 
 const REALM_ACCENTS = {
-  "sunlit-meadow": 0xfacc15,
+  "sunlit-meadow": 0x38bdf8,
   "tropical-lagoon": 0x22d3ee,
-  "spooky-halloween": 0xc084fc,
-  "alpine-winter": 0x7dd3fc,
+  "spooky-halloween": 0xf472b6,
+  "alpine-winter": 0xf59e0b,
 };
 
 export function createDefaultQuestState() {
@@ -362,7 +362,7 @@ export class OpenGameCraftEngine {
     if (!this.state.visitedRealms.includes(zoneId)) {
       this.state.visitedRealms = [...this.state.visitedRealms, zoneId];
       this.state.score += 200;
-      this.feedback("medium", worldPos, "새 대륙 탐험! +200");
+      this.feedback("medium", worldPos, "새 서울 권역 탐험! +200");
       this._checkMissions(worldPos);
     }
   }

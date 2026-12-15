@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { createToonMaterial, getCartoonGrassTexture, safeDisposeObjectTree } from "./ToonMaterials.js";
 import { STAGE_PALETTES, STAGE_IDS, getBiomeWeightsAt } from "./ParkThemeStages.js";
+import { getPixelRoadTexture, getPixelWaterTexture } from "./PixelArt3D.js";
 
 const PATH_STYLES = {
-  sandstone: { main: 0xffe8c2, curb: 0xd9a76a },
-  wood: { main: 0xc98a55, curb: 0x7c4d2b },
-  pastel_pink: { main: 0xffd1e6, curb: 0xf472b6 },
-  brick: { main: 0xe89a78, curb: 0x9a4a32 },
+  sandstone: { main: 0xffffff, curb: 0x94a3b8 },
+  wood: { main: 0xffffff, curb: 0x6e4323 },
+  pastel_pink: { main: 0xffffff, curb: 0xd6cbc1 },
+  brick: { main: 0xffffff, curb: 0x5c221b },
 };
 
 /**
@@ -148,13 +149,15 @@ export class TerrainAndPathEngine {
     }
     waterGeo.setAttribute("color", new THREE.BufferAttribute(wColors, 3));
 
+    this.waterTex = getPixelWaterTexture(48);
     this.waterMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       vertexColors: true,
-      roughness: 0.18,
-      metalness: 0.25,
+      map: this.waterTex,
+      roughness: 0.24,
+      metalness: 0.18,
       transparent: true,
-      opacity: 0.84,
+      opacity: 0.88,
     });
     this.waterMesh = new THREE.Mesh(waterGeo, this.waterMat);
     this.waterMesh.position.y = this.waterLevel;
@@ -318,8 +321,9 @@ export class TerrainAndPathEngine {
     for (const hub of hubPlazas) {
       if (Math.abs(hub.x) > this.size * 0.45 || Math.abs(hub.z) > this.size * 0.45) continue;
       const pStyle = PATH_STYLES[hub.style] || PATH_STYLES.sandstone;
-      const plazaMat = createToonMaterial(pStyle.main);
-      const plazaGeo = new THREE.CylinderGeometry(hub.r, hub.r + 0.4, 0.22, 32);
+      const plazaTex = getPixelRoadTexture("pastel_pink");
+      const plazaMat = createToonMaterial(pStyle.main, { map: plazaTex });
+      const plazaGeo = new THREE.CylinderGeometry(hub.r, hub.r + 0.4, 0.22, 16);
       const plazaMesh = new THREE.Mesh(plazaGeo, plazaMat);
       plazaMesh.position.set(hub.x, Math.max(0.08, this.getHeightAt(hub.x, hub.z) + 0.08), hub.z);
       plazaMesh.receiveShadow = true;
@@ -331,7 +335,9 @@ export class TerrainAndPathEngine {
       if (pts.length < 2) continue;
 
       const palette = PATH_STYLES[pathDef.style] || PATH_STYLES.sandstone;
+      const roadTex = getPixelRoadTexture(pathDef.style || "sandstone");
       const pathMat = createToonMaterial(palette.main, {
+        map: roadTex,
         side: THREE.DoubleSide,
         polygonOffset: true,
         polygonOffsetFactor: -2,
@@ -403,10 +409,13 @@ export class TerrainAndPathEngine {
   _buildRibbonGeometry(curve, samples, halfW, yOffset = 0.0) {
     const positions = [];
     const normals = [];
+    const uvs = [];
     const indices = [];
     const up = new THREE.Vector3(0, 1, 0);
     const tangent = new THREE.Vector3();
     const right = new THREE.Vector3();
+    const totalLen = Math.max(4, curve.getLength());
+    const vTiles = totalLen / 4.2;
 
     for (let i = 0; i <= samples; i++) {
       const u = i / samples;
@@ -426,6 +435,7 @@ export class TerrainAndPathEngine {
 
       positions.push(lx, ly, lz, rx, ry, rz);
       normals.push(0, 1, 0, 0, 1, 0);
+      uvs.push(0, u * vTiles, 1, u * vTiles);
 
       if (i < samples) {
         const base = i * 2;
@@ -437,6 +447,7 @@ export class TerrainAndPathEngine {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     geo.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
     geo.setIndex(indices);
     return geo;
   }
@@ -559,6 +570,10 @@ export class TerrainAndPathEngine {
 
   update(dt, isNight) {
     this._waterTime += dt;
+    if (this.waterTex) {
+      this.waterTex.offset.x = (this._waterTime * 0.035) % 1;
+      this.waterTex.offset.y = (this._waterTime * 0.015) % 1;
+    }
     if (this.waterMesh) {
       this.waterMesh.position.y = this.waterLevel + Math.sin(this._waterTime * 1.4) * 0.03;
       if (this.unifiedBiomeMode) {

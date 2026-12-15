@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { getPixelGroundTexture } from "./PixelArt3D.js";
 
 let _gradientMap = null;
 const _stripeTextures = new Map();
@@ -137,40 +138,8 @@ export function getCarnivalStripeTexture(colorA = "#ff7657", colorB = "#fff7eb",
  */
 export function getCartoonGrassTexture() {
   if (_grassTexture) return _grassTexture;
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, 256, 256);
-
-  // Gentle organic meadow dabs (multiplied with vertexColors)
-  for (let i = 0; i < 140; i++) {
-    const x = (i * 53) % 256;
-    const y = (i * 97) % 256;
-    ctx.fillStyle = i % 3 === 0 ? "rgba(255,255,255,0.22)" : "rgba(215,245,210,0.20)";
-    ctx.beginPath();
-    ctx.ellipse(x, y, 10, 4, (i % 5) * 0.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // Tiny pastel wildflowers
-  const flowerColors = ["#ffe599", "#ffb3c6", "#ffffff", "#bde0fe"];
-  for (let i = 0; i < 24; i++) {
-    const x = (i * 71 + 19) % 240 + 8;
-    const y = (i * 43 + 11) % 240 + 8;
-    ctx.fillStyle = flowerColors[i % flowerColors.length];
-    ctx.beginPath();
-    ctx.arc(x, y, 2.3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(18, 18);
-  _grassTexture = tex;
-  return tex;
+  _grassTexture = getPixelGroundTexture(32);
+  return _grassTexture;
 }
 
 const SKY_VERTEX_SHADER = /* glsl */ `
@@ -398,23 +367,22 @@ export class CartoonSkyDecor {
       emissiveIntensity: 0.16,
       fog: true,
     });
-    const puffGeo = new THREE.SphereGeometry(1, 12, 10);
+    // Crisp voxel/pixel block clouds matching Seoul HD-2D Pixel-3D aesthetic
+    const puffGeo = new THREE.BoxGeometry(1, 1, 1);
 
     for (let i = 0; i < 30; i++) {
       const cGroup = new THREE.Group();
       const angle = (i / 30) * Math.PI * 2 + (i % 2) * 0.12;
       const radius = 84 + (i % 5) * 46;
-      const y = 44 + (i % 5) * 10;
+      const y = 48 + (i % 5) * 10;
       const scaleMul = 1.15 + (i % 3) * 0.42;
 
       const puffs = [
-        [0, 0, 0, 5.2, 3.1, 3.8],
-        [-4.0, -0.6, 0.4, 3.8, 2.4, 3.0],
-        [4.1, -0.5, -0.3, 4.0, 2.5, 3.1],
-        [1.2, 1.8, 0.2, 3.2, 2.4, 2.8],
-        [-1.9, 1.4, -0.4, 2.9, 2.2, 2.6],
-        [-6.6, -1.0, 0.1, 2.4, 1.6, 2.2],
-        [6.8, -0.9, -0.2, 2.5, 1.7, 2.2],
+        [0, 0, 0, 10.0, 2.6, 5.2],
+        [-4.2, -0.4, 0.3, 6.4, 2.0, 4.2],
+        [4.4, -0.4, -0.3, 6.8, 2.0, 4.2],
+        [0.8, 1.8, 0.1, 5.8, 2.2, 4.0],
+        [-2.2, 1.4, -0.3, 4.6, 1.8, 3.4],
       ];
       for (const [px, py, pz, sx, sy, sz] of puffs) {
         const m = new THREE.Mesh(puffGeo, this.cloudMat);
