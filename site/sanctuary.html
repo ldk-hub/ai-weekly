@@ -137,10 +137,7 @@
         <nav class="wl-hud-panel wl-topbar-group" aria-label="레이시티 드라이브 및 서울 전철 탑승">
           <a href="./" class="wl-hud-btn wl-mobile-only" aria-label="AI위클리 홈으로 이동">← 홈</a>
           <h1 class="wl-park-title">위클리 서울</h1>
-          <button type="button" class="wl-hud-btn is-active" id="btn-wl-drive-toggle" title="레이시티 자동차 드라이브 / 도보 전환 (V)">
-            <span id="wl-drive-toggle-label">드라이브 ON</span>
-          </button>
-          <button type="button" class="wl-hud-btn" id="btn-wl-car-cycle" title="스포츠카 · 전기차 · 슈퍼카 · SUV · 터보택시 차고 교체 (C)">
+          <button type="button" class="wl-hud-btn is-active" id="btn-wl-car-cycle" title="블렌더 상용디자인(노로고) 5종 차량 교체 (C)">
             <span id="wl-car-cycle-label">RAY-GT</span>
           </button>
           <button type="button" class="wl-hud-btn" data-wl-kind="subway" data-wl-ride="subway-line-5" title="5호선 전철 탑승 (여의도 ↔ 여의나루 ↔ 광화문 ↔ 종로3가 ↔ 을지로4가)">
@@ -158,7 +155,7 @@
         </nav>
 
         <nav class="wl-hud-panel wl-topbar-group" aria-label="시점 및 세계 건설 모드">
-          <span class="wl-stat-mono" id="wl-park-stat">방문자 1 · AI 24</span>
+          <span class="wl-stat-mono" id="wl-park-stat">드라이버 1 · AI 차량 28</span>
           <button type="button" class="wl-hud-btn wl-quest-btn" id="btn-wl-quest" title="스타 러시 스코어 · 6대 스탬프 미션 랠리">
             <span id="wl-quest-badge">★ 0 · 0/6</span>
           </button>
@@ -215,7 +212,7 @@
             <button type="button" class="wl-mm-chip" data-mm-poi="poi-ydp">영등포</button>
           </div>
           <div class="wl-minimap-foot">
-            <span class="wl-stat-mono" id="wl-minimap-coords">X 24 · Z 244</span>
+            <span class="wl-stat-mono" id="wl-minimap-coords">X 28 · Z 276</span>
             <span>지도 클릭 시 즉시 이동</span>
           </div>
         </div>
@@ -409,8 +406,7 @@
           <span class="wl-car-status-pill" id="wl-car-status">점프 Space · 2단 가능</span>
           <button type="button" class="wl-hud-btn is-active" id="btn-car-nitro" title="니트로 부스터 발사 (Shift)">부스터</button>
           <button type="button" class="wl-hud-btn" id="btn-car-jump" title="유압 자동차 점프 / 2단 점프 (Space)">점프</button>
-          <button type="button" class="wl-hud-btn" id="btn-car-swap" title="차량 변경 (C)">차량교체</button>
-          <button type="button" class="wl-hud-btn" id="btn-car-exit" title="도보 산책으로 전환 (V)">도보하차</button>
+          <button type="button" class="wl-hud-btn" id="btn-car-swap" title="블렌더 상용디자인 5종 차량 변경 (C)">차량교체</button>
         </div>
       </aside>
 
@@ -438,26 +434,26 @@
           <div class="wl-welcome-eyebrow">AI WEEKLY · RAYCITY REALISTIC PBR 3D SEOUL</div>
           <h2 class="wl-welcome-title" id="wl-welcome-title">위클리 서울: RAYCITY — 실측 도심 오픈월드 드라이브</h2>
           <p class="wl-welcome-lead">
-            전설의 서울 오픈월드 레이싱 <strong>레이시티(RayCity)</strong> 감성을 <strong>실측 OpenStreetMap 서울 건물 2,130+동 · PBR 유리 반사 · 3D Interior Mapping</strong> 위에 재현했습니다. 5종의 슈퍼카·EV·터보택시로 <strong>여의도·광화문·종로·청계천·한강대교</strong>를 질주하며 <strong>유압 2단 점프(Space)</strong>와 <strong>니트로 부스터(Shift)</strong>, 도심 점프대 8개소를 정복하세요!
+            전설의 서울 오픈월드 레이싱 <strong>레이시티(RayCity)</strong> 감성을 <strong>블렌더(Blender) 정밀 모델링 노로고 상용차 5종 · 광폭 4~6차선 서울 간선도로 · 실시간 AI 도심 트래픽 28대+</strong>와 <strong>실측 OSM 서울 건물 2,130+동</strong> 위에 구현했습니다. 건물 간섭 없이 탁 트인 여의대로·광화문·한강대교를 질주하세요!
           </p>
 
           <div class="wl-welcome-stage-wrap">
-            <div class="wl-welcome-stage-label">출격 구역 선택 (드라이브·도보·전철 언제든 자유 전환)</div>
+            <div class="wl-welcome-stage-label">출격 구역 선택 (오픈월드 드라이브 · 드론 조망 · 1·5·9호선 전철 자유 전환)</div>
             <div class="wl-stage-grid" id="wl-welcome-stage-grid"></div>
           </div>
 
           <div class="wl-welcome-grid">
             <div class="wl-welcome-item">
-              <strong>레이시티 주행 · 드리프트 (WASD)</strong>
-              <span><code>W/S</code> 가속·브레이크 · <code>A/D</code> 고속 조향 &amp; 드리프트(니트로 고속 충전!) · <code>C</code> 5종 차량 즉시 교체</span>
+              <strong>블렌더 노로고 상용차 5종 (WASD · C)</strong>
+              <span><code>W/S</code> 가속·브레이크 · <code>A/D</code> 고속 조향 &amp; 드리프트 · <code>C</code> 패스트백 GT·EV 해치·슈퍼카·SUV·터보택시 즉시 교체</span>
             </div>
             <div class="wl-welcome-item">
               <strong>시그니처 2단 점프 &amp; 니트로 부스터</strong>
-              <span><code>Space</code> 유압 자동차 점프(공중 1회 더 2단 점프!) · <code>Shift</code> 290km/h 애프터버너 부스터 · 8개 도심 점프대</span>
+              <span><code>Space</code> 유압 자동차 점프(공중 1회 더 2단 점프!) · <code>Shift</code> 300km/h 애프터버너 부스터 · 8개 도심 점프대</span>
             </div>
             <div class="wl-welcome-item">
-              <strong>도보 산책 &amp; 서울 전철 1·5·9호선</strong>
-              <span><code>V</code> 키로 차에서 내려 도보 산책 전환 · 상단 <strong>1·5·9호선</strong> 탑승 · 2.4배 <strong>동네줌 미니맵</strong> 클릭 워프</span>
+              <strong>광폭 4~6차선 도로 &amp; 살아있는 AI 트래픽</strong>
+              <span>건물·가로수 도로 간섭 0건! 양방향 우측통행 AI 승용차·택시·서울 파란버스가 함께 달리는 도심 + <strong>1·5·9호선 전철</strong></span>
             </div>
             <div class="wl-welcome-item">
               <strong>실측 OSM 2,130동 · PBR 서울 야경</strong>
@@ -469,9 +465,6 @@
             <button type="button" class="wl-hud-btn is-active wl-welcome-enter-btn" id="btn-wl-enter-park">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               <span>레이시티 드라이브 출격</span>
-            </button>
-            <button type="button" class="wl-hud-btn" id="btn-wl-enter-walk">
-              <span>도보로 산책하기</span>
             </button>
             <button type="button" class="wl-hud-btn" id="btn-wl-enter-drone">
               <span>드론 조망</span>
@@ -571,10 +564,10 @@
         </button>
       </div>
 
-      <!-- Bottom-Right Avatar, Time, Season, Audio & Performance Capsule -->
-      <div class="wl-hud-panel wl-atmo-capsule" role="group" aria-label="아바타·시간·계절·성능 설정">
-        <button type="button" class="wl-hud-btn" id="btn-wl-avatar" title="3D 아바타 캐릭터 변경 (블렌더 6종)">
-          <span id="wl-avatar-label">세라 · 스트리트</span>
+      <!-- Bottom-Right Vehicle, Time, Season, Audio & Performance Capsule -->
+      <div class="wl-hud-panel wl-atmo-capsule" role="group" aria-label="차량·시간·계절·성능 설정">
+        <button type="button" class="wl-hud-btn" id="btn-wl-avatar" title="블렌더 상용디자인 5종 차량 변경 (C)">
+          <span id="wl-avatar-label">RAY-GT 패스트백</span>
         </button>
         <button type="button" class="wl-hud-btn" id="btn-atmo-time" title="일출/맑은 낮/감성 노을/별빛 밤/자동 전환">
           <span id="atmo-time-text">맑은 낮</span>
@@ -625,10 +618,6 @@
           <label style="display:flex;justify-content:space-between;align-items:center;">
             <span>도트 레트로 픽셀 (2x)</span>
             <input type="checkbox" id="opt-perf-pixel" />
-          </label>
-          <label class="wl-field-row" style="margin:0;">
-            <div class="wl-field-label"><span>AI 관람객 수</span><span id="opt-perf-guests-lbl" class="wl-stat-mono">24명</span></div>
-            <input type="range" id="opt-perf-guests" class="wl-range" min="4" max="24" step="4" value="24" />
           </label>
         </div>
       </aside>

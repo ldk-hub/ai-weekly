@@ -452,24 +452,24 @@ export function getRealisticRoadPBRSet(style = "sandstone") {
     }
     ctx.putImageData(img, 0, 0);
 
-    // Concrete sidewalk curb edges
+    // Raised concrete sidewalk curbs & crisp white outer road shoulder lines
     ctx.fillStyle = "#949aa3";
-    ctx.fillRect(0, 0, 14, size);
-    ctx.fillRect(size - 14, 0, 14, size);
-    ctx.fillStyle = "#cbd5e1";
-    ctx.fillRect(14, 0, 4, size);
-    ctx.fillRect(size - 18, 0, 4, size);
+    ctx.fillRect(0, 0, 12, size);
+    ctx.fillRect(size - 12, 0, 12, size);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(14, 0, 3, size);
+    ctx.fillRect(size - 17, 0, 3, size);
 
-    // Double yellow center line (Korean urban arterial!)
-    ctx.fillStyle = "#eab308";
+    // Double yellow center median line (4-6 lane Seoul RayCity arterial!)
+    ctx.fillStyle = "#facc15";
     ctx.fillRect(size * 0.5 - 4, 0, 3, size);
     ctx.fillRect(size * 0.5 + 1, 0, 3, size);
 
-    // Dashed white lane dividers
-    ctx.fillStyle = "rgba(241, 245, 249, 0.85)";
-    for (let y = 12; y < size; y += 64) {
-      ctx.fillRect(size * 0.27, y, 3, 30);
-      ctx.fillRect(size * 0.73 - 3, y, 3, 30);
+    // 4-Lane crisp dashed white lane dividers (2 lanes each direction!)
+    ctx.fillStyle = "rgba(241, 245, 249, 0.88)";
+    for (let y = 10; y < size; y += 56) {
+      ctx.fillRect(Math.round(size * 0.275), y, 3, 28);
+      ctx.fillRect(Math.round(size * 0.725) - 3, y, 3, 28);
     }
   }
 

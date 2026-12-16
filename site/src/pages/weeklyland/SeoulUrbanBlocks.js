@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { createPixelSignTexture } from "./PixelArt3D.js";
 import { getArchitecturalPBRMaterial } from "./RealisticPBRMaterials.js";
-import { SEOUL_PATHS, sampleSeoulRiverCarve } from "./SeoulMapData.js";
+import { getClearanceToSeoulRoads, sampleSeoulRiverCarve } from "./SeoulMapData.js";
 
 /**
  * Deterministic PRNG so Seoul neighborhood blocks stay identical across sessions.
@@ -14,24 +14,6 @@ function mulberry32(seed) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-function distToNearestRoad(x, z) {
-  let minD = Infinity;
-  for (const road of SEOUL_PATHS) {
-    const pts = road.points;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [ax, az] = pts[i];
-      const [bx, bz] = pts[i + 1];
-      const dx = bx - ax;
-      const dz = bz - az;
-      const lenSq = dx * dx + dz * dz || 1;
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / lenSq));
-      const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t)) - (road.width || 6) * 0.5;
-      if (d < minD) minD = d;
-    }
-  }
-  return minD;
 }
 
 /**
@@ -47,7 +29,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     if (Math.abs(x) > 438 || Math.abs(z) > 438) return false;
     if (sampleSeoulRiverCarve(x, z) < -0.15) return false;
     if (terrain && terrain.getHeightAt(x, z) > 5.5) return false;
-    if (distToNearestRoad(x, z) < radius * 0.65) return false;
+    if (getClearanceToSeoulRoads(x, z) < radius + 3.2) return false;
     for (const lz of landmarkZones) {
       if (Math.hypot(x - lz.x, z - lz.z) < (lz.r || 22) + radius * 0.5) return false;
     }
@@ -204,14 +186,14 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
   cwInst.instanceMatrix.needsUpdate = true;
   group.add(cwInst);
 
-  // Sleek Modern PBR Steel & Glass Seoul Bus Shelters (중앙버스정류장)
+  // Sleek Modern PBR Steel & Glass Seoul Bus Shelters placed cleanly ON WIDE SIDEWALKS (never inside lanes!)
   const busStops = [
-    { x: -28, z: -242, name: "광화문 버스정류장", rot: Math.PI * 0.5 },
-    { x: 92, z: -206, name: "종로2가 정류장", rot: 0 },
-    { x: 248, z: -206, name: "종로4가 정류장", rot: 0 },
-    { x: 14, z: 186, name: "여의도환승센터", rot: Math.PI * 0.5 },
-    { x: -124, z: 206, name: "국회의사당 정류장", rot: 0 },
-    { x: -160, z: 368, name: "영등포역 정류장", rot: 0 },
+    { x: -22, z: -242, name: "광화문 버스정류장", rot: Math.PI * 0.5 },
+    { x: 92, z: -201, name: "종로2가 정류장", rot: 0 },
+    { x: 248, z: -201, name: "종로4가 정류장", rot: 0 },
+    { x: 10, z: 256, name: "여의도환승센터", rot: Math.PI * 0.5 },
+    { x: -124, z: 201, name: "국회의사당 정류장", rot: 0 },
+    { x: -158, z: 350, name: "영등포역 정류장", rot: 0 },
   ];
   const shelterSteel = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.32, metalness: 0.78 });
   const shelterGlass = new THREE.MeshPhysicalMaterial({ color: 0xcbe8ff, roughness: 0.08, metalness: 0.1, transmission: 0.65, transparent: true, opacity: 0.52 });
@@ -236,19 +218,20 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     group.add(g);
   }
 
-  // 4. GPU-Instanced Realistic Metallic Streetlights (120 lamps lining main Seoul avenues!)
+  // 4. GPU-Instanced Realistic Metallic Streetlights placed CLEANLY OUTSIDE widened 18~21m road curbs!
   const lampCoords = [];
-  for (let z = -300; z <= -40; z += 28) lampCoords.push([-43, z], [-29, z]);
-  for (let x = -30; x <= 360; x += 32) lampCoords.push([x, -221], [x, -207]);
-  for (let x = -196; x <= 196; x += 32) lampCoords.push([x, 207], [x, 222]);
-  for (let z = 124; z <= 310; z += 30) lampCoords.push([16, z], [32, z]);
+  for (let z = -300; z <= -40; z += 30) lampCoords.push([-48.5, z], [-23.5, z]); // 세종대로 (width 21m -> +-12.5m)
+  for (let x = -18; x <= 354; x += 34) lampCoords.push([x, -225.2], [x, -202.8]); // 종로 (width 18.5m -> +-11.2m)
+  for (let x = -192; x <= 192; x += 34) lampCoords.push([x, 202.5], [x, 235.5]); // 의사당대로
+  for (let z = 236; z <= 346; z += 28) lampCoords.push([12.2, z], [35.8, z]); // 여의대로 남부 (width 20m -> +-11.8m)
+  const safeLamps = lampCoords.filter(([lx, lz]) => getClearanceToSeoulRoads(lx, lz) >= 0.8 && sampleSeoulRiverCarve(lx, lz) >= -0.15);
 
-  const poleGeo = new THREE.CylinderGeometry(0.11, 0.16, 1, 6);
-  const poleInst = new THREE.InstancedMesh(poleGeo, new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.82 }), lampCoords.length);
+  const poleGeo = new THREE.CylinderGeometry(0.12, 0.18, 1, 6);
+  const poleInst = new THREE.InstancedMesh(poleGeo, new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.82 }), safeLamps.length);
   const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff7dc, emissive: 0xffc864, emissiveIntensity: 0.75, roughness: 0.2 });
   nightGlowMats.push(bulbMat);
-  const bulbInst = new THREE.InstancedMesh(boxGeo, bulbMat, lampCoords.length);
-  lampCoords.forEach(([lx, lz], i) => {
+  const bulbInst = new THREE.InstancedMesh(boxGeo, bulbMat, safeLamps.length);
+  safeLamps.forEach(([lx, lz], i) => {
     const gy = groundY(lx, lz);
     dummy.position.set(lx, gy + 2.8, lz);
     dummy.rotation.set(0, 0, 0);
@@ -288,7 +271,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     ...Array.from({ length: 24 }, (_, i) => ({ x: -348 + i * 16, z: 392 + (i % 2) * 16, v: "ginkgo", h: 6.6 })),
   ];
 
-  const validTrees = treeSpots.filter((t) => sampleSeoulRiverCarve(t.x, t.z) >= -0.2);
+  const validTrees = treeSpots.filter((t) => sampleSeoulRiverCarve(t.x, t.z) >= -0.2 && getClearanceToSeoulRoads(t.x, t.z) >= 2.2);
   if (validTrees.length) {
     // 1) Shared 3D Bark Trunk InstancedMesh (1 draw call for all 300+ trunks!)
     const trunkGeo = new THREE.CylinderGeometry(0.16, 0.28, 1.0, 6);

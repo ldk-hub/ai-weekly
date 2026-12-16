@@ -61,10 +61,7 @@ export class GuestHudController {
     this.els.btnArchitect?.addEventListener("click", () => this.cb.onToggleArchitect?.());
 
     this.els.btnAvatar?.addEventListener("click", () => {
-      this.avatarIdx = (this.avatarIdx + 1) % AVATAR_KEYS.length;
-      const key = AVATAR_KEYS[this.avatarIdx];
-      if (this.els.avatarLabel) this.els.avatarLabel.textContent = AVATAR_LABELS[key] || key;
-      this.cb.onChangeAvatar?.(key);
+      this.cb.onChangeAvatar?.();
     });
 
     this.els.btnAudio?.addEventListener("click", () => {
@@ -111,9 +108,9 @@ export class GuestHudController {
     }
   }
 
-  updateParkStat(onlineUsers, aiGuests) {
+  updateParkStat(onlineUsers, aiVehicles) {
     if (this.els.guestStat) {
-      this.els.guestStat.textContent = `방문자 ${onlineUsers} · AI 관람객 ${aiGuests}`;
+      this.els.guestStat.textContent = `드라이버 ${onlineUsers} · AI 차량 ${aiVehicles}`;
     }
   }
 

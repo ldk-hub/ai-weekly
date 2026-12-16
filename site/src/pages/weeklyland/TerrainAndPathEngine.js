@@ -286,15 +286,15 @@ export class TerrainAndPathEngine {
     const h = this.getHeightAt(x, z);
     if (h >= this.waterLevel + 0.15) return h;
     const onHanBridge =
-      (Math.abs(x - (-196)) < 7.0 && z >= -16 && z <= 116) ||
-      (Math.abs(x - (-56)) < 7.5 && z >= -10 && z <= 122) ||
-      (Math.abs(x - 116) < 7.0 && z >= 0 && z <= 122) ||
-      (Math.abs(x - (-176)) < 6.5 && z >= 284 && z <= 360) ||
-      (Math.abs(x - 24) < 6.5 && z >= 288 && z <= 366) ||
-      (Math.abs(x - 146) < 6.5 && z >= 282 && z <= 356) ||
-      (Math.abs(z - (-186)) < 9.5 && (
-        Math.abs(x - (-36)) < 6 || Math.abs(x - 58) < 6 || Math.abs(x - 134) < 6 ||
-        Math.abs(x - 210) < 6 || Math.abs(x - 296) < 6 || Math.abs(x - 372) < 6
+      (Math.abs(x - (-196)) < 10.5 && z >= -18 && z <= 118) ||
+      (Math.abs(x - (-56)) < 11.5 && z >= -12 && z <= 124) ||
+      (Math.abs(x - 116) < 10.5 && z >= 0 && z <= 124) ||
+      (Math.abs(x - (-176)) < 9.5 && z >= 282 && z <= 362) ||
+      (Math.abs(x - 24) < 10.0 && z >= 286 && z <= 368) ||
+      (Math.abs(x - 146) < 9.5 && z >= 280 && z <= 358) ||
+      (Math.abs(z - (-186)) < 10.5 && (
+        Math.abs(x - (-36)) < 11.5 || Math.abs(x - 58) < 8 || Math.abs(x - 134) < 8 ||
+        Math.abs(x - 210) < 8 || Math.abs(x - 296) < 8 || Math.abs(x - 372) < 8
       ));
     if (onHanBridge) return this.waterLevel + 2.65;
     return this.waterLevel + 0.15;
@@ -397,7 +397,7 @@ export class TerrainAndPathEngine {
         metalness: 0.08,
         side: THREE.DoubleSide,
         polygonOffset: true,
-        polygonOffsetFactor: -2,
+        polygonOffsetFactor: -3,
       });
       const curbMat = new THREE.MeshStandardMaterial({
         color: palette.curb,
@@ -405,20 +405,22 @@ export class TerrainAndPathEngine {
         metalness: 0.06,
         side: THREE.DoubleSide,
         polygonOffset: true,
-        polygonOffsetFactor: -1,
+        polygonOffsetFactor: 2,
       });
 
       const curve = new THREE.CatmullRomCurve3(pts, Boolean(pathDef.closed), "centripetal", 0.35);
       const samples = Math.max(28, pts.length * 14);
       const halfW = (pathDef.width || 4.2) * 0.5;
-      const ribbonGeo = this._buildRibbonGeometry(curve, samples, halfW, 0.04);
+      const ribbonGeo = this._buildRibbonGeometry(curve, samples, halfW, 0.08);
       const mesh = new THREE.Mesh(ribbonGeo, pathMat);
       mesh.receiveShadow = true;
+      mesh.renderOrder = 2;
       this.pathGroup.add(mesh);
 
-      const borderGeo = this._buildRibbonGeometry(curve, samples, halfW + 0.34, 0.0);
+      const borderGeo = this._buildRibbonGeometry(curve, samples, halfW + 0.42, -0.05);
       const borderMesh = new THREE.Mesh(borderGeo, curbMat);
       borderMesh.receiveShadow = true;
+      borderMesh.renderOrder = 1;
       this.pathGroup.add(borderMesh);
 
       this._extractWalkNodes(curve, Math.max(12, Math.round(curve.getLength() / 4.2)), Boolean(pathDef.closed), pathDef.id || `p-${this.walkWaypoints.length}`);

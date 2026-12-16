@@ -24,7 +24,7 @@ export const STAGE_PALETTES = {
     defaultSeason: "spring",
     preferredTimeOfDay: 0.45,
     center: { x: 24, z: 214 },
-    spawn: { x: 24, z: 268, facing: Math.PI },
+    spawn: { x: 28, z: 276, facing: Math.PI },
     primarySubwayId: "subway-line-5",
     waterColorDay: 0x1e88b8,
     waterColorNight: 0x0f2d4c,
@@ -218,20 +218,28 @@ export const SEOUL_PAVILIONS = [
  */
 export function buildUnifiedParkWorld(baseWorld) {
   if (baseWorld?.schemaVersion >= 5 && baseWorld?.parkMeta?.seoulScale === 960) {
-    return cloneBase(baseWorld);
+    const cloned = cloneBase(baseWorld);
+    const minW = Array.isArray(cloned.paths) && cloned.paths.length
+      ? Math.min(...cloned.paths.map((p) => Number(p.width) || 0))
+      : 0;
+    if (minW < 11) {
+      cloned.paths = cloneBase(SEOUL_PATHS);
+      cloned.parkMeta.entrance = { x: 28, z: 276 };
+    }
+    return cloned;
   }
   return {
     schemaVersion: 5,
     parkMeta: {
-      name: "위클리 서울 960m · Real Seoul 2D-Pixel-3D City",
+      name: "위클리 서울 960m · RayCity Real-OSM PBR 3D City",
       updatedAt: new Date().toISOString(),
       author: "ldk-hub",
-      themePreset: "seoul-real-960m-pixel-3d",
+      themePreset: "seoul-real-960m-raycity-pbr",
       unifiedWorld: true,
       seoulRebuild: true,
       seoulScale: 960,
-      stageName: "실제 서울 960m 대도시 (종로 · 여의도 · 한강 · 영등포)",
-      entrance: { x: 24, z: 256 },
+      stageName: "실제 서울 960m 광폭 도로 · 레이시티 오픈월드 (종로 · 여의도 · 한강 · 영등포)",
+      entrance: { x: 28, z: 276 },
     },
     terrain: {
       size: SEOUL_WORLD_SIZE,

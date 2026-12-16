@@ -1,17 +1,17 @@
 {
   "schemaVersion": 5,
   "parkMeta": {
-    "name": "위클리 서울 960m · Real Seoul 2D-Pixel-3D City",
-    "updatedAt": "2026-12-15T07:30:27.037Z",
+    "name": "위클리 서울 960m · RayCity Real-OSM PBR 3D City",
+    "updatedAt": "2026-12-15T23:57:01.536Z",
     "author": "ldk-hub",
-    "themePreset": "seoul-real-960m-pixel-3d",
+    "themePreset": "seoul-real-960m-raycity-pbr",
     "unifiedWorld": true,
     "seoulRebuild": true,
     "seoulScale": 960,
-    "stageName": "실제 서울 960m 대도시 (종로 · 여의도 · 한강 · 영등포)",
+    "stageName": "실제 서울 960m 광폭 도로 · 레이시티 오픈월드 (종로 · 여의도 · 한강 · 영등포)",
     "entrance": {
-      "x": 24,
-      "z": 256
+      "x": 28,
+      "z": 276
     }
   },
   "terrain": {
@@ -67,7 +67,7 @@
     {
       "id": "road-yeouidaero",
       "name": "여의대로",
-      "width": 8.6,
+      "width": 20,
       "style": "sandstone",
       "points": [
         [
@@ -103,7 +103,7 @@
     {
       "id": "road-uisadang",
       "name": "의사당대로",
-      "width": 7.8,
+      "width": 18.5,
       "style": "sandstone",
       "points": [
         [
@@ -135,7 +135,7 @@
     {
       "id": "road-gukjegeumyung",
       "name": "국제금융로",
-      "width": 6.4,
+      "width": 15,
       "style": "sandstone",
       "points": [
         [
@@ -171,8 +171,8 @@
     {
       "id": "road-yunjungno",
       "name": "여의서로 · 윤중로",
-      "width": 5.8,
-      "style": "pastel_pink",
+      "width": 13.5,
+      "style": "sandstone",
       "points": [
         [
           -216,
@@ -211,8 +211,8 @@
     {
       "id": "road-yeouidopark",
       "name": "여의공원로",
-      "width": 5.2,
-      "style": "wood",
+      "width": 13,
+      "style": "sandstone",
       "points": [
         [
           -64,
@@ -235,7 +235,7 @@
     {
       "id": "road-seogang-axis",
       "name": "서강대교·국회대로",
-      "width": 7,
+      "width": 16,
       "style": "sandstone",
       "points": [
         [
@@ -275,7 +275,7 @@
     {
       "id": "road-wonhyo-axis",
       "name": "원효대교·63로",
-      "width": 6.8,
+      "width": 16,
       "style": "sandstone",
       "points": [
         [
@@ -311,7 +311,7 @@
     {
       "id": "road-gangbyeon",
       "name": "강변북로",
-      "width": 7.8,
+      "width": 18,
       "style": "sandstone",
       "points": [
         [
@@ -347,8 +347,8 @@
     {
       "id": "road-sejongdaero",
       "name": "세종대로",
-      "width": 9.2,
-      "style": "pastel_pink",
+      "width": 21,
+      "style": "sandstone",
       "points": [
         [
           -56,
@@ -387,7 +387,7 @@
     {
       "id": "road-jongro",
       "name": "종로",
-      "width": 8.2,
+      "width": 18.5,
       "style": "sandstone",
       "points": [
         [
@@ -423,8 +423,8 @@
     {
       "id": "road-yulgokro",
       "name": "율곡로 · 북촌길",
-      "width": 5.8,
-      "style": "pastel_pink",
+      "width": 14,
+      "style": "sandstone",
       "points": [
         [
           -36,
@@ -455,8 +455,8 @@
     {
       "id": "road-insadong",
       "name": "인사동길 · 삼일대로",
-      "width": 5,
-      "style": "brick",
+      "width": 13,
+      "style": "sandstone",
       "points": [
         [
           134,
@@ -483,8 +483,8 @@
     {
       "id": "road-donhwamun",
       "name": "돈화문로 · 세운축",
-      "width": 5.2,
-      "style": "brick",
+      "width": 13,
+      "style": "sandstone",
       "points": [
         [
           210,
@@ -511,39 +511,39 @@
     {
       "id": "road-cheonggye-n",
       "name": "청계천로",
-      "width": 4.4,
-      "style": "wood",
+      "width": 11.5,
+      "style": "sandstone",
       "points": [
         [
           -44,
-          -175
+          -172
         ],
         [
           58,
-          -175
+          -172
         ],
         [
           134,
-          -175
+          -172
         ],
         [
           210,
-          -175
+          -172
         ],
         [
           296,
-          -175
+          -172
         ],
         [
           372,
-          -175
+          -172
         ]
       ]
     },
     {
       "id": "road-euljiro",
       "name": "을지로",
-      "width": 6.8,
+      "width": 16,
       "style": "sandstone",
       "points": [
         [
@@ -579,8 +579,8 @@
     {
       "id": "road-namsan-loop",
       "name": "남산순환로",
-      "width": 4.8,
-      "style": "wood",
+      "width": 11.5,
+      "style": "sandstone",
       "points": [
         [
           58,
@@ -607,8 +607,8 @@
     {
       "id": "road-yeongdeungpo",
       "name": "경인로 · 영중로",
-      "width": 7.4,
-      "style": "brick",
+      "width": 16.5,
+      "style": "sandstone",
       "points": [
         [
           -344,
@@ -643,8 +643,8 @@
     {
       "id": "road-mullae-loop",
       "name": "문래창작촌길",
-      "width": 5,
-      "style": "brick",
+      "width": 12,
+      "style": "sandstone",
       "points": [
         [
           -344,

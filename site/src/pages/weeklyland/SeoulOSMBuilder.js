@@ -4,25 +4,7 @@ import {
   ARCHETYPE_NAMES,
   getArchitecturalPBRMaterial,
 } from "./RealisticPBRMaterials.js";
-import { sampleSeoulRiverCarve, SEOUL_PATHS } from "./SeoulMapData.js";
-
-function distToMainRoad(x, z) {
-  let minD = Infinity;
-  for (const road of SEOUL_PATHS) {
-    const pts = road.points;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [ax, az] = pts[i];
-      const [bx, bz] = pts[i + 1];
-      const dx = bx - ax;
-      const dz = bz - az;
-      const lenSq = dx * dx + dz * dz || 1;
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / lenSq));
-      const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t)) - (road.width || 6) * 0.5;
-      if (d < minD) minD = d;
-    }
-  }
-  return minD;
-}
+import { sampleSeoulRiverCarve, isPolygonClearOfRoads, SEOUL_SUBWAY_LINES } from "./SeoulMapData.js";
 
 function normalizeGeo(rawGeo) {
   const g = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo;
@@ -63,11 +45,32 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     cx /= pts.length;
     cz /= pts.length;
 
-    // Keep rivers, streams, mountains & main plaza axes completely clean
+    // Keep rivers, streams, mountains, subway viaducts & EVERY widened RayCity boulevard 100% clear (checks ALL vertices & edges!)
     if (Math.abs(cx) > 450 || Math.abs(cz) > 450) continue;
     if (sampleSeoulRiverCarve(cx, cz) < -0.15) continue;
+    if (pts.some(([px, pz]) => sampleSeoulRiverCarve(px, pz) < -0.15)) continue;
     if (terrain && terrain.getHeightAt(cx, cz) > 6.0) continue;
-    if (distToMainRoad(cx, cz) < 2.2) continue;
+    if (!isPolygonClearOfRoads(pts, 5.5)) continue;
+
+    // Also keep elevated subway viaduct corridors & stations cleanly free of intersecting OSM towers!
+    let nearSubway = false;
+    for (const line of SEOUL_SUBWAY_LINES) {
+      const tpts = line.trackPoints || [];
+      for (let i = 0; i < tpts.length; i++) {
+        const a = tpts[i];
+        const b = tpts[(i + 1) % tpts.length];
+        const dx = b.x - a.x;
+        const dz = b.z - a.z;
+        const lenSq = dx * dx + dz * dz || 1;
+        const t = Math.max(0, Math.min(1, ((cx - a.x) * dx + (cz - a.z) * dz) / lenSq));
+        if (Math.hypot(cx - (a.x + dx * t), cz - (a.z + dz * t)) < 9.0) {
+          nearSubway = true;
+          break;
+        }
+      }
+      if (nearSubway) break;
+    }
+    if (nearSubway) continue;
 
     // Skip polygons inside handcrafted Hero PBR Landmark plots so hero architecture shines cleanly!
     let insideHero = false;

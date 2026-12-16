@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { safeDisposeObjectTree } from "./ToonMaterials.js";
 import { createPixelSignTexture } from "./PixelArt3D.js";
-import { SEOUL_SUBWAY_LINES } from "./SeoulMapData.js";
+import { SEOUL_SUBWAY_LINES, getClearanceToSeoulRoads } from "./SeoulMapData.js";
 
 const _pbrSubwayMats = new Map();
 function pbrMat(color, roughness = 0.65, metalness = 0.25) {
@@ -19,7 +19,7 @@ const WORLD_UP = new THREE.Vector3(0, 1, 0);
  * Pure deterministic spline sampler for Seoul Subway Lines (tested in unit tests).
  */
 export function buildSubwayTrackSamples(lineDef, sampleCount = 260) {
-  const pts = (lineDef?.trackPoints || []).map((p) => new THREE.Vector3(p.x, p.y, p.z));
+  const pts = (lineDef?.trackPoints || []).map((p) => new THREE.Vector3(p.x, Math.max(6.8, (p.y || 5.5) + 1.8), p.z));
   if (pts.length < 4) return null;
 
   const curve = new THREE.CatmullRomCurve3(pts, true, "centripetal", 0.35);
@@ -246,7 +246,7 @@ export class SeoulSubwayEngine {
         inst.setMatrixAt(i, dummy.matrix);
       }
 
-      if (i % 7 === 0) {
+      if (i % 7 === 0 && getClearanceToSeoulRoads(f.pos.x, f.pos.z) >= 0.8) {
         pierPositions.push(f.pos);
       }
     }
@@ -326,22 +326,25 @@ export class SeoulSubwayEngine {
     const gy = this._groundY(stn.x, stn.z);
     g.position.set(stn.x, gy, stn.z);
 
-    const platY = Math.max(0.8, stn.y - gy - 0.15);
+    const elevatedY = Math.max(6.8, (stn.y || 5.5) + 1.8);
+    const platY = Math.max(2.4, elevatedY - gy - 0.15);
     const concrete = pbrMat(0xd4dae2, 0.82, 0.05);
     const lineMat = pbrMat(lineDef.color, 0.35, 0.52);
     const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xcbe8ff, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.48 });
 
-    // Side platform deck + canopy beside the track
+    // Side platform deck + canopy beside the track (high clearance so cars zoom right beneath!)
     const deck = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.7, 3.8), concrete);
     deck.position.set(0, platY, 3.8);
     deck.receiveShadow = true;
     g.add(deck);
 
-    // Platform support piers to ground
-    for (const sx of [-4.2, 4.2]) {
-      const col = new THREE.Mesh(new THREE.BoxGeometry(0.9, platY + 1.5, 2.4), pbrMat(0x6c7582, 0.85, 0.06));
-      col.position.set(sx, (platY - 1.5) * 0.5, 3.8);
-      g.add(col);
+    // Support columns only if off asphalt roadway
+    if (getClearanceToSeoulRoads(stn.x, stn.z + 3.8) >= 0.5) {
+      for (const sx of [-4.2, 4.2]) {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.9, platY + 1.5, 2.4), pbrMat(0x6c7582, 0.85, 0.06));
+        col.position.set(sx, (platY - 1.5) * 0.5, 3.8);
+        g.add(col);
+      }
     }
 
     // Screen doors (PSD)

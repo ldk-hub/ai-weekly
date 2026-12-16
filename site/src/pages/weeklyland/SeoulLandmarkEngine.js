@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { safeDisposeObjectTree } from "./ToonMaterials.js";
 import { getPixelFacadeTexture as _rawTraditionalTex, createPixelSignTexture } from "./PixelArt3D.js";
 import { getArchitecturalPBRMaterial } from "./RealisticPBRMaterials.js";
-import { SEOUL_BRIDGES, getHanRiverCenterZ } from "./SeoulMapData.js";
+import { SEOUL_BRIDGES, getHanRiverCenterZ, getClearanceToSeoulRoads, sampleSeoulRiverCarve } from "./SeoulMapData.js";
 import { buildRealOSMSeoulDistricts } from "./SeoulOSMBuilder.js";
 import { buildSeoulUrbanInfill } from "./SeoulUrbanBlocks.js";
 
@@ -135,13 +135,76 @@ export class SeoulLandmarkEngine {
     return this.terrain ? Math.max(this.terrain.waterLevel + 0.12, this.terrain.getHeightAt(x, z)) : 0;
   }
 
-  _place(obj, x, z, rotY = 0, { yOffset = 0, footprint = 20, interactive = null } = {}) {
-    const gy = this._groundY(x, z) + yOffset;
-    obj.position.set(x, gy, z);
+  _place(obj, x, z, rotY = 0, { yOffset = 0, footprint = 20, interactive = null, allowOnRoad = false } = {}) {
+    let px = x;
+    let pz = z;
+    // Automatically push roadside hero buildings (checking ALL 4 footprint corners!) cleanly behind widened 4-6 lane Seoul roads & rivers!
+    const isCeremonialGateOrPlaza =
+      allowOnRoad ||
+      ["lm-gwanghwamun", "lm-dongdaemun", "lm-sejong", "lm-sungnyemun"].includes(interactive?.id) ||
+      (Math.abs(x - (-36)) < 12 && z >= -312 && z <= -140) || // 세종대로 중앙 광장 축 (광화문·세종·이순신·소라탑·서울광장)
+      (Math.abs(x - (-64)) < 10 && Math.abs(z - 204) < 12);   // 여의도공원
+
+    if (!isCeremonialGateOrPlaza) {
+      obj.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(obj);
+      const sz = new THREE.Vector3();
+      box.getSize(sz);
+      const halfW = Math.min(26, Math.max(footprint * 0.38, (Number.isFinite(sz.x) ? sz.x : footprint) * 0.5));
+      const halfD = Math.min(26, Math.max(footprint * 0.38, (Number.isFinite(sz.z) ? sz.z : footprint) * 0.5));
+
+      const evalLotClearance = (cx, cz) => {
+        const samples = [
+          [cx, cz],
+          [cx - halfW, cz - halfD],
+          [cx + halfW, cz - halfD],
+          [cx - halfW, cz + halfD],
+          [cx + halfW, cz + halfD],
+          [cx, cz - halfD],
+          [cx, cz + halfD],
+          [cx - halfW, cz],
+          [cx + halfW, cz],
+        ];
+        let minC = Infinity;
+        for (const [sx, szp] of samples) {
+          if (Math.abs(sx) > 445 || Math.abs(szp) > 445) return -999;
+          if (sampleSeoulRiverCarve(sx, szp) < -0.15) return -50;
+          const c = getClearanceToSeoulRoads(sx, szp);
+          if (c < minC) minC = c;
+        }
+        return minC;
+      };
+
+      const needClear = 3.2;
+      let bestClear = evalLotClearance(px, pz);
+      if (bestClear < needClear) {
+        let bestX = px;
+        let bestZ = pz;
+        for (let dist = 4; dist <= 48; dist += 3) {
+          for (let k = 0; k < 16; k++) {
+            const ang = (k / 16) * Math.PI * 2;
+            const nx = x + Math.cos(ang) * dist;
+            const nz = z + Math.sin(ang) * dist;
+            const c = evalLotClearance(nx, nz);
+            if (c > bestClear) {
+              bestClear = c;
+              bestX = nx;
+              bestZ = nz;
+            }
+          }
+          if (bestClear >= needClear) break;
+        }
+        px = bestX;
+        pz = bestZ;
+      }
+    }
+
+    const gy = this._groundY(px, pz) + yOffset;
+    obj.position.set(px, gy, pz);
     obj.rotation.y = rotY;
     this.group.add(obj);
     this.landmarkCount++;
-    this._landmarkZones.push({ x, z, r: footprint });
+    this._landmarkZones.push({ x: px, z: pz, r: footprint });
     if (interactive) {
       obj.traverse((ch) => {
         if (ch.isMesh && !ch.userData.isToonOutline) {
@@ -161,7 +224,7 @@ export class SeoulLandmarkEngine {
         label: interactive.label,
         info: interactive.info,
         action: interactive.action || "info",
-        pos: new THREE.Vector3(x, gy, z),
+        pos: new THREE.Vector3(px, gy, pz),
         radius: interactive.radius || 16,
       });
     }
@@ -436,7 +499,7 @@ export class SeoulLandmarkEngine {
     this._place(this._createSkyscraper(24, 34, 18, "graniteClassic", "정부서울청사", "GOV COMPLEX SEOUL", "#38bdf8"), -104, -296, 0, { footprint: 22 });
     this._place(this._createClassicHall(28, 16, 20, "세종문화회관", "SEJONG CENTER FOR ARTS", "#f59e0b"), -104, -254, 0, { footprint: 24 });
     this._place(this._createSkyscraper(22, 30, 18, "glassBlue", "KT 광화문 WEST", "KT GWANGHWAMUN", "#ef4444"), -102, -210, 0, { footprint: 20 });
-    this._place(this._createSkyscraper(22, 38, 18, "glassSilver", "SFC 서울파이낸스센터", "SEOUL FINANCE CENTER", "#60a5fa"), -88, -168, 0, { footprint: 20 });
+    this._place(this._createSkyscraper(22, 38, 18, "glassSilver", "SFC 서울파이낸스센터", "SEOUL FINANCE CENTER", "#60a5fa"), -94, -158, 0, { footprint: 20 });
 
     this._place(this._createClassicHall(22, 15, 16, "대한민국역사박물관", "HISTORY MUSEUM", "#38bdf8"), 28, -288, 0, { footprint: 20 });
     this._place(this._createSkyscraper(22, 36, 18, "glassBlue", "KT 광화문 EAST", "KT EAST TOWER", "#0ea5e9"), 30, -252, 0, { footprint: 20 });
@@ -445,8 +508,8 @@ export class SeoulLandmarkEngine {
     this._addSign(kyobo, "사람이 온다는 건 실은 어마어마한 일이다", "광화문 글판 · 교보생명", 0, 22, 9.25, 17, 4.2, 0, {
       bg: "#fef9c3", border: "#15803d", fg: "#14532d", subFg: "#166534", width: 256, height: 64,
     });
-    this._place(kyobo, 30, -216, 0, { footprint: 22 });
-    this._place(this._createSkyscraper(20, 32, 16, "graniteClassic", "동아미디어센터", "ILMIN MUSEUM", "#f97316"), 24, -176, 0, { footprint: 18 });
+    this._place(kyobo, 26, -242, 0, { footprint: 22 });
+    this._place(this._createSkyscraper(20, 32, 16, "graniteClassic", "동아미디어센터", "ILMIN MUSEUM", "#f97316"), 28, -112, 0, { footprint: 18 });
 
     // 5) 청계광장 소라탑(-46, -186) + 청계천 6대 보행교
     const sora = new THREE.Group();
@@ -908,19 +971,9 @@ export class SeoulLandmarkEngine {
   }
 
   // =========================================================================
-  // 6. 움직이는 서울 간선버스 · 해치 택시 · 한강 유람선 (960m scale!)
+  // 6. 한강 유람선 (도로 교통은 Blender PBR 멀티레인 AI 트래픽 엔진이 전담!)
   // =========================================================================
   _buildSeoulTraffic() {
-    this.vehicles.push(
-      { mesh: this._createSeoulBus("160"), axis: "x", laneOffset: -212.2, min: -108, max: 356, pos: 40, dir: 1, speed: 13.5 },
-      { mesh: this._createSeoulBus("261"), axis: "x", laneOffset: 215.8, min: -186, max: 186, pos: -30, dir: 1, speed: 12.5 },
-      { mesh: this._createSeoulBus("470"), axis: "x", laneOffset: -142.2, min: -24, max: 288, pos: 120, dir: -1, speed: 12.0 },
-      { mesh: this._createHaechiTaxi(), axis: "z", laneOffset: -54.0, min: -52, max: 118, pos: 42, dir: -1, speed: 15.5 },
-      { mesh: this._createHaechiTaxi(), axis: "z", laneOffset: -34.0, min: -296, max: -106, pos: -188, dir: 1, speed: 14.5 },
-      { mesh: this._createHaechiTaxi(), axis: "z", laneOffset: 26.0, min: 130, max: 350, pos: 210, dir: 1, speed: 14.0 }
-    );
-    for (const v of this.vehicles) this.group.add(v.mesh);
-
     for (const [startX, dir] of [[-260, 1], [80, -1], [280, -1]]) {
       const boat = this._createHangangCruise();
       this.group.add(boat);

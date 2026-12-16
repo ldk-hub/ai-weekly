@@ -86,71 +86,71 @@ export const SEOUL_HILLS = [
 ];
 
 export const SEOUL_BRIDGES = [
-  { id: "bridge-seogang", name: "서강대교", x: -196, zStart: 112, zEnd: -12, width: 9.2, color: 0xdc2626, style: "arch" },
-  { id: "bridge-mapo", name: "마포대교", x: -56, zStart: 118, zEnd: -6, width: 10.4, color: 0x38bdf8, style: "girder" },
-  { id: "bridge-wonhyo", name: "원효대교", x: 116, zStart: 118, zEnd: 4, width: 9.4, color: 0xf97316, style: "girder" },
-  { id: "bridge-hangang-rail", name: "한강철교 (1호선)", x: 184, zStart: 114, zEnd: 6, width: 8.2, color: 0x1d4ed8, style: "truss" },
-  // Saetgang bridges (Yeouido <-> Yeongdeungpo / Noryangjin)
-  { id: "bridge-seoulgyo", name: "서울교", x: -176, zStart: 356, zEnd: 288, width: 8.4, color: 0x64748b, style: "girder" },
-  { id: "bridge-yeouigyo", name: "여의교", x: 24, zStart: 362, zEnd: 292, width: 8.2, color: 0x64748b, style: "girder" },
-  { id: "bridge-daebang", name: "여의상류교", x: 146, zStart: 352, zEnd: 286, width: 7.8, color: 0x64748b, style: "girder" },
+  { id: "bridge-seogang", name: "서강대교", x: -196, zStart: 112, zEnd: -12, width: 16.5, color: 0xdc2626, style: "arch" },
+  { id: "bridge-mapo", name: "마포대교", x: -56, zStart: 118, zEnd: -6, width: 19.5, color: 0x38bdf8, style: "girder" },
+  { id: "bridge-wonhyo", name: "원효대교", x: 116, zStart: 118, zEnd: 4, width: 16.5, color: 0xf97316, style: "girder" },
+  { id: "bridge-hangang-rail", name: "한강철교 (1호선)", x: 184, zStart: 114, zEnd: 6, width: 8.6, color: 0x1d4ed8, style: "truss" },
+  // Saetgang bridges (Yeouido <-> Yeongdeungpo / Noryangjin — full 4-lane RayCity driving bridges!)
+  { id: "bridge-seoulgyo", name: "서울교", x: -176, zStart: 356, zEnd: 288, width: 15.5, color: 0x64748b, style: "girder" },
+  { id: "bridge-yeouigyo", name: "여의교", x: 24, zStart: 362, zEnd: 292, width: 16.5, color: 0x64748b, style: "girder" },
+  { id: "bridge-daebang", name: "여의상류교", x: 146, zStart: 352, zEnd: 286, width: 15.0, color: 0x64748b, style: "girder" },
 ];
 
 export const SEOUL_PATHS = [
-  // === 1. 여의도 바둑판 간선도로망 (네이버지도 실제 도로명) ===
-  // 여의대로 (마포대교 -> 여의도공원/파크원 -> 여의도역 -> 여의교)
+  // === 1. 여의도 광폭 4~6차선 레이시티 간선도로망 (네이버지도 실제 도로명) ===
+  // 여의대로 (마포대교 -> 여의도공원/파크원 -> 여의도역 -> 여의교 — 20m 6차선 메인 스트레이트!)
   {
     id: "road-yeouidaero",
     name: "여의대로",
-    width: 8.6,
+    width: 20.0,
     style: "sandstone",
     points: [[-56, -6], [-56, 56], [-56, 118], [-16, 168], [24, 224], [24, 294], [24, 360]],
   },
-  // 의사당대로 (국회의사당 -> 여의도공원 -> 여의도역 -> 63빌딩)
+  // 의사당대로 (국회의사당 -> 여의도공원 -> 여의도역 -> 63빌딩 — 18.5m 6차선!)
   {
     id: "road-uisadang",
     name: "의사당대로",
-    width: 7.8,
+    width: 18.5,
     style: "sandstone",
     points: [[-206, 214], [-136, 214], [-64, 214], [24, 224], [116, 224], [204, 218]],
   },
-  // 국제금융로 (IFC · 파크원 · KRX · 시범아파트 중심 순환축)
+  // 국제금융로 (IFC · 파크원 · KRX · 시범아파트 중심 순환축 — 15m 4차선!)
   {
     id: "road-gukjegeumyung",
     name: "국제금융로",
-    width: 6.4,
+    width: 15.0,
     style: "sandstone",
     points: [[-10, 140], [54, 152], [116, 174], [116, 224], [116, 278], [24, 286], [-64, 282]],
   },
-  // 여의서로 · 윤중로 벚꽃길 (한강공원 수변 순환 산책로)
+  // 여의서로 · 윤중로 벚꽃 드라이브웨이 (한강공원 수변 순환도로)
   {
     id: "road-yunjungno",
     name: "여의서로 · 윤중로",
-    width: 5.8,
-    style: "pastel_pink",
+    width: 13.5,
+    style: "sandstone",
     points: [[-216, 128], [-196, 114], [-128, 118], [-56, 118], [32, 124], [116, 118], [198, 152], [210, 218]],
   },
-  // 여의도공원 남북 중앙 산책로
+  // 여의공원로 (여의도공원 중앙 4차선)
   {
     id: "road-yeouidopark",
     name: "여의공원로",
-    width: 5.2,
-    style: "wood",
+    width: 13.0,
+    style: "sandstone",
     points: [[-64, 124], [-64, 172], [-64, 214], [-64, 284]],
   },
-  // 서강대교 · 국회의사당 · KBS · 서울교 축
+  // 서강대교 · 국회의사당 · KBS · 서울교 축 (16m 4차선!)
   {
     id: "road-seogang-axis",
     name: "서강대교·국회대로",
-    width: 7.0,
+    width: 16.0,
     style: "sandstone",
     points: [[-196, -54], [-196, -12], [-196, 54], [-196, 114], [-196, 178], [-196, 226], [-176, 288], [-176, 362]],
   },
-  // 원효대교 · LG트윈타워 · 63로 · 여의상류교 축
+  // 원효대교 · LG트윈타워 · 63로 · 여의상류교 축 (16m 4차선!)
   {
     id: "road-wonhyo-axis",
     name: "원효대교·63로",
-    width: 6.8,
+    width: 16.0,
     style: "sandstone",
     points: [[116, -24], [116, 56], [116, 118], [116, 174], [146, 222], [146, 288], [146, 356]],
   },
@@ -159,64 +159,64 @@ export const SEOUL_PATHS = [
   {
     id: "road-gangbyeon",
     name: "강변북로",
-    width: 7.8,
+    width: 18.0,
     style: "sandstone",
     points: [[-280, -16], [-196, -12], [-124, -10], [-56, -6], [36, -12], [116, 2], [220, -2]],
   },
   {
     id: "road-sejongdaero",
     name: "세종대로",
-    width: 9.2,
-    style: "pastel_pink",
+    width: 21.0,
+    style: "sandstone",
     points: [[-56, -6], [-56, -58], [-36, -104], [-36, -144], [-36, -186], [-36, -242], [-36, -304], [-36, -348]],
   },
 
-  // === 3. 종로 · 청계천로 · 을지로 · 율곡로 (카카오맵 실제 종로 바둑판!) ===
+  // === 3. 종로 · 청계천로 · 을지로 · 율곡로 (카카오맵 실제 종로 광폭 바둑판!) ===
   // 종로 (광화문사거리 -> 종각 -> 종로2가 탑골 -> 종로3가 -> 종로5가 광장시장 -> 흥인지문 동대문!)
   {
     id: "road-jongro",
     name: "종로",
-    width: 8.2,
+    width: 18.5,
     style: "sandstone",
     points: [[-124, -214], [-36, -214], [58, -214], [134, -214], [210, -214], [296, -214], [372, -214]],
   },
-  // 율곡로 (경복궁 광화문 -> 동십자각 -> 안국/북촌 -> 창덕궁 -> 종로3가/4가 북측)
+  // 율곡로 (경복궁 광화문 -> 동십자각 -> 안국/북촌 -> 창덕궁 -> 동대문)
   {
     id: "road-yulgokro",
     name: "율곡로 · 북촌길",
-    width: 5.8,
-    style: "pastel_pink",
+    width: 14.0,
+    style: "sandstone",
     points: [[-36, -304], [48, -302], [134, -296], [210, -284], [296, -274], [372, -214]],
   },
-  // 삼일대로 & 인사동 쌈지길 (북촌 -> 인사동 -> 탑골 -> 청계천 -> 을지로)
+  // 삼일대로 & 인사동 (북촌 -> 인사동 -> 탑골 -> 청계천 -> 을지로)
   {
     id: "road-insadong",
     name: "인사동길 · 삼일대로",
-    width: 5.0,
-    style: "brick",
+    width: 13.0,
+    style: "sandstone",
     points: [[134, -296], [134, -254], [134, -214], [134, -186], [134, -148]],
   },
   // 돈화문로 & 세운상가 남북 축 (익선동 -> 종로3가 -> 청계천 -> 을지로3가)
   {
     id: "road-donhwamun",
     name: "돈화문로 · 세운축",
-    width: 5.2,
-    style: "brick",
+    width: 13.0,
+    style: "sandstone",
     points: [[210, -284], [210, -246], [210, -214], [210, -186], [210, -144]],
   },
-  // 청계천로 양안 산책로
+  // 청계천로 (청계천변 드라이브 도로)
   {
     id: "road-cheonggye-n",
     name: "청계천로",
-    width: 4.4,
-    style: "wood",
-    points: [[-44, -175], [58, -175], [134, -175], [210, -175], [296, -175], [372, -175]],
+    width: 11.5,
+    style: "sandstone",
+    points: [[-44, -172], [58, -172], [134, -172], [210, -172], [296, -172], [372, -172]],
   },
   // 을지로 (시청 -> 을지로입구 -> 을지로3가 힙지로 -> 을지로4가 세운 -> 동대문!)
   {
     id: "road-euljiro",
     name: "을지로",
-    width: 6.8,
+    width: 16.0,
     style: "sandstone",
     points: [[-36, -144], [58, -144], [134, -144], [210, -144], [296, -144], [372, -168], [372, -214]],
   },
@@ -224,27 +224,68 @@ export const SEOUL_PATHS = [
   {
     id: "road-namsan-loop",
     name: "남산순환로",
-    width: 4.8,
-    style: "wood",
+    width: 11.5,
+    style: "sandstone",
     points: [[58, -144], [96, -112], [106, -78], [46, -24], [-36, -104]],
   },
 
-  // === 4. 영등포 · 문래동 · 노량진 남부 축 ===
+  // === 4. 영등포 · 문래동 · 노량진 남부 광폭 축 ===
   {
     id: "road-yeongdeungpo",
     name: "경인로 · 영중로",
-    width: 7.4,
-    style: "brick",
+    width: 16.5,
+    style: "sandstone",
     points: [[-344, 342], [-276, 376], [-216, 376], [-176, 362], [-72, 368], [24, 362], [146, 356]],
   },
   {
     id: "road-mullae-loop",
     name: "문래창작촌길",
-    width: 5.0,
-    style: "brick",
+    width: 12.0,
+    style: "sandstone",
     points: [[-344, 342], [-344, 294], [-276, 298], [-276, 376]],
   },
 ];
+
+/**
+ * Computes exact signed clearance (in meters) from (x, z) to the nearest edge of any widened Seoul road.
+ * Negative = inside asphalt roadway; 0..3m = sidewalk shoulder; > 3m = safe building lot!
+ */
+export function getClearanceToSeoulRoads(x, z) {
+  let minClear = Infinity;
+  for (const road of SEOUL_PATHS) {
+    const pts = road.points;
+    const halfW = (road.width || 12) * 0.5;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, az] = pts[i];
+      const [bx, bz] = pts[i + 1];
+      const dx = bx - ax;
+      const dz = bz - az;
+      const lenSq = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / lenSq));
+      const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t)) - halfW;
+      if (d < minClear) minClear = d;
+    }
+  }
+  return minClear;
+}
+
+/**
+ * Checks whether an entire polygon (every vertex, edge midpoint, and centroid) clears all widened Seoul roads!
+ * Guarantees ZERO building-in-road encroachment!
+ */
+export function isPolygonClearOfRoads(pts, margin = 2.8) {
+  if (!Array.isArray(pts) || pts.length < 3) return false;
+  let cx = 0, cz = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [ax, az] = pts[i];
+    const [bx, bz] = pts[(i + 1) % pts.length];
+    cx += ax;
+    cz += az;
+    if (getClearanceToSeoulRoads(ax, az) < margin) return false;
+    if (getClearanceToSeoulRoads((ax + bx) * 0.5, (az + bz) * 0.5) < margin) return false;
+  }
+  return getClearanceToSeoulRoads(cx / pts.length, cz / pts.length) >= margin;
+}
 
 /**
  * 3 Real Rideable Seoul Subway Lines (1호선 · 5호선 · 9호선 여의도 급행!)

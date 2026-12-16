@@ -1,103 +1,138 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { SEOUL_PATHS } from "./SeoulMapData.js";
 
 /**
- * RayCity-Inspired Seoul Open-World Arcade Vehicle Specs (5 PBR Cars!)
+ * RayCity-Inspired Seoul Open-World Commercial-Design (Unbranded) Blender PBR Vehicles
  */
 export const RAYCITY_CARS = [
   {
     id: "ray-gt",
-    name: "RAY-GT 쿠페",
-    subtitle: "레이시티 클래식 스포츠 GT",
-    bodyColor: 0xd92638,
+    glbPath: "models/cars/ray-gt.glb",
+    name: "RAY-GT 패스트백",
+    subtitle: "크림슨 레드 스포츠 GT (블렌더 PBR)",
+    bodyColor: 0xc91b28,
     accentColor: 0x111827,
     rimColor: 0xe2e8f0,
     style: "coupe",
-    maxSpeed: 54,     // ~216 km/h display
-    boostSpeed: 74,   // ~296 km/h display
-    accel: 34,
-    boostAccel: 62,
+    maxSpeed: 56,     // ~224 km/h
+    boostSpeed: 76,   // ~304 km/h
+    accel: 36,
+    boostAccel: 66,
     turnRate: 2.35,
-    jumpVel: 16.4,
-    doubleJumpVel: 13.8,
+    jumpVel: 16.6,
+    doubleJumpVel: 14.0,
   },
   {
     id: "seoul-n",
+    glbPath: "models/cars/seoul-n.glb",
     name: "SEOUL-N EV",
-    subtitle: "퍼포먼스 블루 일렉트릭",
-    bodyColor: 0x3b82f6,
+    subtitle: "퍼포먼스 블루 일렉트릭 해치 (블렌더 PBR)",
+    bodyColor: 0x4584c7,
     accentColor: 0xef4444,
     rimColor: 0x1e293b,
     style: "hatch",
-    maxSpeed: 56,
-    boostSpeed: 76,
-    accel: 39,
-    boostAccel: 66,
+    maxSpeed: 58,
+    boostSpeed: 78,
+    accel: 41,
+    boostAccel: 68,
     turnRate: 2.55,
-    jumpVel: 15.8,
-    doubleJumpVel: 13.5,
+    jumpVel: 16.0,
+    doubleJumpVel: 13.6,
   },
   {
     id: "han-v12",
+    glbPath: "models/cars/han-v12.glb",
     name: "HAN-V12 스파이더",
-    subtitle: "한강 미드십 슈퍼카",
+    subtitle: "한강 미드십 슈퍼카 (블렌더 PBR)",
     bodyColor: 0xeab308,
     accentColor: 0x0f172a,
-    rimColor: 0xf8fafc,
+    rimColor: 0x1e293b,
     style: "supercar",
-    maxSpeed: 61,
-    boostSpeed: 82,
-    accel: 38,
-    boostAccel: 70,
+    maxSpeed: 63,
+    boostSpeed: 84,
+    accel: 40,
+    boostAccel: 72,
     turnRate: 2.45,
-    jumpVel: 15.2,
-    doubleJumpVel: 13.2,
+    jumpVel: 15.4,
+    doubleJumpVel: 13.4,
   },
   {
     id: "seoul-g",
+    glbPath: "models/cars/seoul-g.glb",
     name: "SEOUL-G SUV",
-    subtitle: "하이점프 도심 럭셔리 SUV",
-    bodyColor: 0x1e2430,
+    subtitle: "옵시디언 럭셔리 오프로드 SUV (블렌더 PBR)",
+    bodyColor: 0x181c24,
     accentColor: 0x94a3b8,
     rimColor: 0xcbd5e1,
     style: "suv",
-    maxSpeed: 50,
-    boostSpeed: 68,
-    accel: 31,
-    boostAccel: 56,
-    turnRate: 2.15,
-    jumpVel: 19.2,
-    doubleJumpVel: 15.5,
+    maxSpeed: 52,
+    boostSpeed: 70,
+    accel: 32,
+    boostAccel: 58,
+    turnRate: 2.18,
+    jumpVel: 19.4,
+    doubleJumpVel: 15.8,
   },
   {
     id: "taxi-turbo",
+    glbPath: "models/cars/taxi-turbo.glb",
     name: "해치 터보 택시",
-    subtitle: "서울 모범 튜닝 드리프트 택시",
-    bodyColor: 0xf97316,
+    subtitle: "서울 모범 튜닝 세단 택시 (블렌더 PBR)",
+    bodyColor: 0xea580c,
     accentColor: 0x0f172a,
-    rimColor: 0xfef08a,
+    rimColor: 0xe2e8f0,
     style: "taxi",
-    maxSpeed: 53,
-    boostSpeed: 73,
-    accel: 36,
-    boostAccel: 64,
+    maxSpeed: 55,
+    boostSpeed: 75,
+    accel: 38,
+    boostAccel: 66,
     turnRate: 2.68,
-    jumpVel: 17.0,
-    doubleJumpVel: 14.2,
+    jumpVel: 17.2,
+    doubleJumpVel: 14.4,
   },
 ];
 
 /**
- * 8 Strategic Seoul Urban Jump Ramps & Nitro Boost Gates (RayCity Signature!)
+ * 8 Strategic Seoul Urban Jump Ramps positioned neatly on wide right-hand express lanes
+ * (leaves adjacent passing lanes wide open for cruising & AI traffic!).
  */
 export const SEOUL_JUMP_RAMPS = [
-  { id: "ramp-yeouidaero", name: "여의대로 하이점프 램프", x: 24, z: 238, rotY: Math.PI, length: 14, width: 7.4, height: 3.4, launchBoost: 18 },
-  { id: "ramp-hangang-park", name: "여의도 한강 물빛 도약대", x: -16, z: 124, rotY: Math.PI * 0.5, length: 14, width: 7.0, height: 3.6, launchBoost: 20 },
-  { id: "ramp-mapo-n", name: "마포대교 북단 부스트 램프", x: -56, z: 18, rotY: Math.PI, length: 15, width: 7.6, height: 3.6, launchBoost: 19 },
-  { id: "ramp-wonhyo-s", name: "원효대교 남단 점프대", x: 64, z: 108, rotY: Math.PI, length: 15, width: 7.4, height: 3.8, launchBoost: 20 },
-  { id: "ramp-gwanghwamun", name: "세종대로 광화문 도약대", x: -36, z: -158, rotY: Math.PI, length: 14, width: 7.6, height: 3.4, launchBoost: 18 },
-  { id: "ramp-cheonggye", name: "청계천 수로 점프대", x: 96, z: -175, rotY: -Math.PI * 0.5, length: 13, width: 6.8, height: 3.5, launchBoost: 19 },
-  { id: "ramp-jongno2", name: "종로2가 보신각 점프대", x: 112, z: -214, rotY: Math.PI * 0.5, length: 14, width: 7.2, height: 3.4, launchBoost: 18 },
-  { id: "ramp-ydp", name: "영등포 경인로 부스트 램프", x: -176, z: 368, rotY: -Math.PI * 0.5, length: 14, width: 7.4, height: 3.4, launchBoost: 18 },
+  { id: "ramp-yeouidaero", name: "여의대로 하이점프 램프", x: 29.2, z: 244, rotY: Math.PI, length: 15, width: 6.4, height: 3.4, launchBoost: 18 },
+  { id: "ramp-hangang-park", name: "여의도 한강 물빛 도약대", x: -16, z: 120.5, rotY: Math.PI * 0.5, length: 14, width: 6.2, height: 3.6, launchBoost: 20 },
+  { id: "ramp-mapo-n", name: "마포대교 북단 부스트 램프", x: -51.2, z: 22, rotY: Math.PI, length: 15, width: 6.6, height: 3.6, launchBoost: 19 },
+  { id: "ramp-wonhyo-s", name: "원효대교 남단 점프대", x: 120.2, z: 96, rotY: Math.PI, length: 15, width: 6.4, height: 3.8, launchBoost: 20 },
+  { id: "ramp-gwanghwamun", name: "세종대로 광화문 도약대", x: -30.5, z: -158, rotY: Math.PI, length: 15, width: 6.6, height: 3.4, launchBoost: 18 },
+  { id: "ramp-cheonggye", name: "청계천 수로 점프대", x: 96, z: -172, rotY: -Math.PI * 0.5, length: 14, width: 6.0, height: 3.5, launchBoost: 19 },
+  { id: "ramp-jongno2", name: "종로2가 보신각 점프대", x: 112, z: -209.5, rotY: Math.PI * 0.5, length: 15, width: 6.4, height: 3.4, launchBoost: 18 },
+  { id: "ramp-ydp", name: "영등포 경인로 부스트 램프", x: -176, z: 365.5, rotY: -Math.PI * 0.5, length: 15, width: 6.4, height: 3.4, launchBoost: 18 },
+];
+
+// Realistic Korean urban traffic paint colors applied to cloned Blender cars
+const TRAFFIC_PAINT_PALETTE = [
+  0xf1f5f9, // Pearl White (가장 흔한 서울 흰색 승용차)
+  0x94a3b8, // Metallic Silver
+  0x334155, // Urban Charcoal Gray
+  0x0f172a, // Obsidian Black Sedan
+  0x1e3a5f, // Midnight Navy
+  0xea580c, // Seoul Haechi Orange Taxi
+  0x475569, // Titanium Gray
+  0x7f1d1d, // Deep Burgundy
+];
+
+const TRAFFIC_ROAD_IDS = [
+  "road-yeouidaero",
+  "road-uisadang",
+  "road-gukjegeumyung",
+  "road-yunjungno",
+  "road-seogang-axis",
+  "road-wonhyo-axis",
+  "road-gangbyeon",
+  "road-sejongdaero",
+  "road-jongro",
+  "road-yulgokro",
+  "road-euljiro",
+  "road-yeongdeungpo",
 ];
 
 /**
@@ -152,7 +187,6 @@ export function stepRayCityKinematics(state, input, spec, dt, {
     else state.speed -= Math.sign(state.speed) * drag * stepDt;
   }
 
-  // Softly bleed overspeed after booster ends
   if (!state.boosting && state.speed > spec.maxSpeed) {
     state.speed = Math.max(spec.maxSpeed, state.speed - 22 * stepDt);
   }
@@ -171,9 +205,8 @@ export function stepRayCityKinematics(state, input, spec, dt, {
   state.drifting = isDrifting;
   const targetDriftAngle = isDrifting ? steer * 0.26 * Math.min(1, (state.speed - 16) / 30) : 0;
   state.driftAngle += (targetDriftAngle - state.driftAngle) * Math.min(1, stepDt * 9);
-  state.steerVisual += (steer * 0.44 - state.steerVisual) * Math.min(1, stepDt * 14);
+  state.steerVisual += (steer * 0.42 - state.steerVisual) * Math.min(1, stepDt * 14);
 
-  // Nitro Recharge (passive + drift bonus + high-speed cruise bonus!)
   if (!state.boosting) {
     const passiveRate = 7.5 + (isDrifting ? 24.0 : 0) + (state.speed > 34 ? 4.5 : 0);
     state.nitro = Math.min(100, state.nitro + passiveRate * stepDt);
@@ -187,7 +220,7 @@ export function stepRayCityKinematics(state, input, spec, dt, {
   state.x = Math.max(-worldBound, Math.min(worldBound, state.x));
   state.z = Math.max(-worldBound, Math.min(worldBound, state.z));
 
-  // 4. RayCity Hydraulic Car Jump + Double Jump + Ramp Launch!
+  // 4. RayCity Hydraulic Car Jump + Double Jump + Ramp Launch
   if (input.jumpPressed) {
     state.jumpBufferTimer = 0.12;
   }
@@ -222,7 +255,6 @@ export function stepRayCityKinematics(state, input, spec, dt, {
     }
   }
 
-  // Vertical Gravity & Suspension Landing
   const gravity = 34.0;
   state.vy -= gravity * stepDt;
   state.y += state.vy * stepDt;
@@ -246,19 +278,17 @@ export function stepRayCityKinematics(state, input, spec, dt, {
     state.airTime += stepDt;
   }
 
-  // Spring suspension & body pitch/roll dynamics
   state.bounceOffset += (0 - state.bounceOffset) * Math.min(1, stepDt * 12);
   if (state.airFlipTimer > 0) state.airFlipTimer = Math.max(0, state.airFlipTimer - stepDt);
 
   const targetRoll = state.grounded ? -steer * Math.min(1, Math.abs(state.speed) / 28) * 0.095 : 0;
   const targetPitch = state.grounded
-    ? (state.boosting ? -0.06 : throttle > 0 ? -0.032 : state.braking ? 0.055 : 0) + (rampSupport ? -rampSupport.slopePitch : 0)
+    ? (state.boosting ? -0.055 : throttle > 0 ? -0.028 : state.braking ? 0.052 : 0) + (rampSupport ? -rampSupport.slopePitch : 0)
     : Math.max(-0.28, Math.min(0.24, -state.vy * 0.014));
   state.bodyRoll += (targetRoll - state.bodyRoll) * Math.min(1, stepDt * 10);
   state.bodyPitch += (targetPitch - state.bodyPitch) * Math.min(1, stepDt * 9);
 
-  // Wheel rotation & 6-speed gearbox telemetry (scale world speed -> iconic RayCity KM/H!)
-  state.wheelSpin += state.speed * stepDt * 2.1;
+  state.wheelSpin += state.speed * stepDt * 2.2;
   const kmh = Math.round(Math.abs(state.speed) * 4.0);
   state.kmh = kmh;
   if (state.speed < -0.6) {
@@ -268,7 +298,7 @@ export function stepRayCityKinematics(state, input, spec, dt, {
     state.gear = "N";
     state.rpm01 = 0.14;
   } else {
-    const thresholds = [0, 42, 84, 132, 182, 232, 330];
+    const thresholds = [0, 44, 88, 136, 188, 240, 340];
     let g = 1;
     for (let i = 1; i <= 6; i++) {
       if (kmh >= thresholds[i - 1]) g = i;
@@ -279,11 +309,10 @@ export function stepRayCityKinematics(state, input, spec, dt, {
     state.rpm01 = Math.max(0.24, Math.min(1.0, 0.24 + ((kmh - low) / Math.max(1, high - low)) * 0.74 + (state.boosting ? 0.12 : 0)));
   }
 
-  // Finite coordinate safety guard
   if (!Number.isFinite(state.x) || !Number.isFinite(state.y) || !Number.isFinite(state.z)) {
     state.x = 24;
     state.y = Math.max(0, groundY);
-    state.z = 266;
+    state.z = 276;
     state.speed = 0;
     state.vy = 0;
   }
@@ -292,7 +321,7 @@ export function stepRayCityKinematics(state, input, spec, dt, {
 }
 
 /**
- * RayCity Seoul Open-World PBR Vehicle, Ramp & VFX Engine
+ * RayCity Seoul Open-World Blender-PBR Vehicle, Multi-Lane AI Traffic & Jump Ramp Engine
  */
 export class RayCityVehicleEngine {
   constructor(scene, terrainEngine, {
@@ -313,16 +342,20 @@ export class RayCityVehicleEngine {
     this.group.name = "RayCity_Seoul_Vehicles";
     this.scene.add(this.group);
 
+    this.trafficGroup = new THREE.Group();
+    this.trafficGroup.name = "RayCity_Seoul_AI_Traffic";
+    this.group.add(this.trafficGroup);
+
     this.active = false;
     this.carIndex = 0;
     this.spec = RAYCITY_CARS[0];
     this.state = {
       x: 24,
       y: 0,
-      z: 268,
+      z: 276,
       vy: 0,
       speed: 0,
-      heading: Math.PI, // facing North up Yeouidaero toward IFC/Gwanghwamun!
+      heading: Math.PI, // Facing North up wide 20m Yeouidaero!
       grounded: true,
       coyoteTimer: 0.12,
       jumpBufferTimer: 0,
@@ -354,7 +387,7 @@ export class RayCityVehicleEngine {
     this._wheels = [];
     this._frontSteerPivots = [];
     this._flameMeshes = [];
-    this._brakeMat = null;
+    this._brakeMats = [];
     this._headlightBeam = null;
     this._shadowBlob = null;
     this._ramps = [];
@@ -362,8 +395,16 @@ export class RayCityVehicleEngine {
     this._gridCell = 24;
     this._time = 0;
 
+    // Blender GLB Model Cache & Living AI Seoul Traffic Pool
+    this._gltfLoader = new GLTFLoader();
+    this._glbCache = new Map();
+    this._glbLoadedCount = 0;
+    this._trafficAgents = [];
+    this._tmpVecA = new THREE.Vector3();
+    this._tmpVecB = new THREE.Vector3();
+
     // Pooled VFX particles (zero per-frame allocations!)
-    this._vfxCount = 56;
+    this._vfxCount = 64;
     this._vfxPool = [];
     this._vfxCursor = 0;
     this._vfxDummy = new THREE.Object3D();
@@ -373,11 +414,240 @@ export class RayCityVehicleEngine {
     this._buildJumpRamps();
     this._buildVfxPool();
     this._rebuildCarMesh();
+    this._preloadBlenderModels();
   }
 
   _groundY(x, z) {
     if (!this.terrain) return 0;
     return Math.max(this.terrain.waterLevel + 0.18, this.terrain.getWalkableHeightAt(x, z));
+  }
+
+  _preloadBlenderModels() {
+    const entries = [
+      ...RAYCITY_CARS.map((c) => ({ id: c.id, path: c.glbPath })),
+      { id: "seoul-bus", path: "models/cars/seoul-bus.glb" },
+    ];
+    for (const item of entries) {
+      this._gltfLoader.load(
+        item.path,
+        (gltf) => {
+          const root = gltf.scene;
+          root.traverse((ch) => {
+            if (ch.isMesh) {
+              ch.castShadow = true;
+              ch.receiveShadow = true;
+            }
+          });
+          this._glbCache.set(item.id, root);
+          this._glbLoadedCount++;
+          // Hot-swap player's current car to real Blender GLB the instant it finishes loading!
+          if (item.id === this.spec.id) {
+            this._rebuildCarMesh();
+          }
+          // Once key cars + bus load, populate or upgrade living multi-lane AI Seoul traffic!
+          if (this._glbLoadedCount >= 3 && this._trafficAgents.length === 0) {
+            this._buildLivingAITraffic();
+          } else if (this._trafficAgents.length > 0) {
+            this._upgradeTrafficMeshesForId(item.id);
+          }
+        },
+        undefined,
+        () => {
+          // Graceful fallback to procedural PBR car if offline/missing
+        }
+      );
+    }
+  }
+
+  _cloneCarGLB(id, paintHexOverride = null) {
+    const template = this._glbCache.get(id);
+    if (!template) return null;
+    const clone = template.clone(true);
+    const wheels = [];
+    const frontSteerPivots = [];
+    const brakeMats = [];
+
+    // Re-wrap front wheels in steering pivots cleanly without disturbing wheel hub origin!
+    const wheelNodes = [];
+    clone.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.castShadow = false;
+        obj.receiveShadow = true;
+        if (Array.isArray(obj.material)) {
+          obj.material = obj.material.map((m) => this._tuneClonedMat(m, paintHexOverride, brakeMats));
+        } else if (obj.material) {
+          obj.material = this._tuneClonedMat(obj.material, paintHexOverride, brakeMats);
+        }
+      }
+      if (/^(Wheel|BusWheel)_/.test(obj.name)) {
+        wheelNodes.push(obj);
+      }
+    });
+
+    for (const wObj of wheelNodes) {
+      const parent = wObj.parent;
+      if (!parent) continue;
+      if (wObj.name === "Wheel_FL" || wObj.name === "Wheel_FR") {
+        const pivot = new THREE.Group();
+        pivot.position.copy(wObj.position);
+        wObj.position.set(0, 0, 0);
+        parent.add(pivot);
+        pivot.add(wObj);
+        frontSteerPivots.push(pivot);
+      }
+      wheels.push(wObj);
+    }
+
+    return { model: clone, wheels, frontSteerPivots, brakeMats };
+  }
+
+  _tuneClonedMat(mat, paintHexOverride, brakeMats) {
+    const isPaint = mat.name && mat.name.startsWith("CarPaint");
+    const isTail = mat.name && mat.name.startsWith("LEDTaillight");
+    if (isPaint && paintHexOverride !== null) {
+      const m = mat.clone();
+      m.color.setHex(paintHexOverride);
+      m.envMapIntensity = 1.45;
+      return m;
+    }
+    if (isTail) {
+      const m = mat.clone();
+      brakeMats.push(m);
+      return m;
+    }
+    if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
+      mat.envMapIntensity = mat.name?.includes("Glass") ? 1.8 : 1.35;
+    }
+    return mat;
+  }
+
+  /**
+   * Spawns 28 living Blender PBR Seoul Traffic Cars & Blue Buses cruising along BOTH lanes
+   * of all 12 widened Seoul boulevards & Han River bridges!
+   */
+  _buildLivingAITraffic() {
+    while (this.trafficGroup.children.length > 0) {
+      this.trafficGroup.remove(this.trafficGroup.children[0]);
+    }
+    this._trafficAgents = [];
+
+    const validRoads = SEOUL_PATHS.filter((r) => TRAFFIC_ROAD_IDS.includes(r.id) && r.points.length >= 2);
+    const carModelPool = ["ray-gt", "seoul-n", "taxi-turbo", "seoul-g", "han-v12", "seoul-bus"];
+
+    let seedIdx = 0;
+    for (const road of validRoads) {
+      const pts = road.points.map(([x, z]) => new THREE.Vector3(x, 0, z));
+      const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal", 0.3);
+      const totalLen = curve.getLength();
+      if (totalLen < 50) continue;
+
+      // 2~3 cars per boulevard driving in opposite Korean right-hand lanes!
+      const carsOnRoad = totalLen > 240 ? 3 : 2;
+      for (let i = 0; i < carsOnRoad; i++) {
+        const dir = i % 2 === 0 ? 1 : -1;
+        const laneHalf = Math.max(3.2, (road.width || 14) * 0.25);
+        const modelChoice = seedIdx % 6 === 5 ? "seoul-bus" : carModelPool[seedIdx % 5];
+        const paintOverride =
+          modelChoice === "seoul-bus" || modelChoice === "taxi-turbo"
+            ? null
+            : TRAFFIC_PAINT_PALETTE[seedIdx % TRAFFIC_PAINT_PALETTE.length];
+
+        const wrap = new THREE.Group();
+        const glb = this._cloneCarGLB(modelChoice, paintOverride) || this._cloneCarGLB([...this._glbCache.keys()][0], paintOverride);
+        let wheels = [];
+        if (glb) {
+          wrap.add(glb.model);
+          wheels = glb.wheels;
+        }
+        this.trafficGroup.add(wrap);
+
+        const baseSpeed = modelChoice === "seoul-bus" ? 11.5 : 14.5 + (seedIdx % 5) * 2.2;
+        this._trafficAgents.push({
+          id: `traffic-${seedIdx}`,
+          modelId: modelChoice,
+          paintOverride,
+          loadedModelId: glb ? modelChoice : null,
+          mesh: wrap,
+          wheels,
+          curve,
+          totalLen,
+          laneOffset: laneHalf,
+          dir,
+          s: ((i + 0.35) / carsOnRoad) * totalLen,
+          speed: baseSpeed,
+          baseSpeed,
+          radius: modelChoice === "seoul-bus" ? 2.5 : 1.75,
+          x: 0,
+          y: 0,
+          z: 0,
+        });
+        seedIdx++;
+      }
+    }
+  }
+
+  _upgradeTrafficMeshesForId(loadedId) {
+    for (const ag of this._trafficAgents) {
+      if (ag.modelId !== loadedId || ag.loadedModelId === loadedId) continue;
+      const glb = this._cloneCarGLB(loadedId, ag.paintOverride);
+      if (!glb) continue;
+      while (ag.mesh.children.length > 0) ag.mesh.remove(ag.mesh.children[0]);
+      ag.mesh.add(glb.model);
+      ag.wheels = glb.wheels;
+      ag.loadedModelId = loadedId;
+    }
+  }
+
+  _updateLivingAITraffic(dt) {
+    if (!this._trafficAgents.length) return;
+    const pState = this.state;
+    const playerActive = this.active;
+
+    for (const ag of this._trafficAgents) {
+      // Advance smoothly along road spline and wrap at boulevard ends
+      ag.s += ag.dir * ag.speed * dt;
+      if (ag.s > ag.totalLen) ag.s -= ag.totalLen;
+      if (ag.s < 0) ag.s += ag.totalLen;
+
+      const u = THREE.MathUtils.clamp(ag.s / Math.max(1, ag.totalLen), 0.002, 0.998);
+      ag.curve.getPointAt(u, this._tmpVecA);
+      ag.curve.getTangentAt(u, this._tmpVecB).normalize();
+      if (ag.dir < 0) this._tmpVecB.negate();
+
+      // Korean right-hand traffic offset: right vector = (-tz, 0, tx) in XZ plane!
+      const rx = -this._tmpVecB.z;
+      const rz = this._tmpVecB.x;
+      const wx = this._tmpVecA.x + rx * ag.laneOffset;
+      const wz = this._tmpVecA.z + rz * ag.laneOffset;
+      const wy = this._groundY(wx, wz);
+
+      ag.x = wx;
+      ag.y = wy;
+      ag.z = wz;
+      ag.mesh.position.set(wx, wy, wz);
+      ag.mesh.rotation.y = Math.atan2(this._tmpVecB.x, this._tmpVecB.z);
+
+      for (const w of ag.wheels) {
+        w.rotation.x += ag.speed * dt * 2.1;
+      }
+
+      // Smooth player-car vs AI traffic arcade bump (jump cleanly OVER traffic with Space!)
+      if (playerActive && Math.abs(pState.y - wy) < 2.0) {
+        const dx = pState.x - wx;
+        const dz = pState.z - wz;
+        const dist = Math.hypot(dx, dz);
+        const minDist = ag.radius + 1.65;
+        if (dist < minDist && dist > 0.001) {
+          const nx = dx / dist;
+          const nz = dz / dist;
+          const pen = minDist - dist;
+          pState.x += nx * pen;
+          pState.z += nz * pen;
+          pState.speed *= 0.78;
+          this._spawnVfx(pState.x - nx * 1.1, pState.y + 0.8, pState.z - nz * 1.1, 0xfbbf24, 0.48);
+        }
+      }
+    }
   }
 
   _indexOSMBuildings(buildings = []) {
@@ -433,12 +703,10 @@ export class RayCityVehicleEngine {
           const dist = Math.hypot(rx, rz);
           const minDist = b.r + carRadius;
           if (dist < minDist) {
-            // Allow landing on top of low buildings if car jumped high enough!
             if (s.y >= b.topY - 1.35) {
               if (b.topY > roofFloorY) roofFloorY = b.topY;
               continue;
             }
-            // Smooth tangential slide push-out (never dead-stop or get stuck!)
             const inv = dist > 0.001 ? 1 / dist : 1;
             const nx = dist > 0.001 ? rx * inv : 1;
             const nz = dist > 0.001 ? rz * inv : 0;
@@ -484,7 +752,6 @@ export class RayCityVehicleEngine {
       g.position.set(r.x, gy, r.z);
       g.rotation.y = r.rotY;
 
-      // Wedge ramp geometry grounded cleanly into asphalt (inclines along local +Z from y=0 to y=r.height!)
       const slopeLen = Math.hypot(r.length, r.height);
       const pitch = Math.atan2(r.height, r.length);
       const deck = new THREE.Mesh(new THREE.BoxGeometry(r.width, 0.32, slopeLen), deckMat);
@@ -493,28 +760,21 @@ export class RayCityVehicleEngine {
       deck.receiveShadow = true;
       g.add(deck);
 
-      // Solid structural under-wedge support so ramp sits flush on road
       const backWall = new THREE.Mesh(new THREE.BoxGeometry(r.width - 0.3, r.height, 0.6), steelMat);
       backWall.position.set(0, r.height * 0.5 - 0.05, r.length * 0.48);
       g.add(backWall);
 
-      // Glowing neon side rails
       for (const sx of [-r.width * 0.5, r.width * 0.5]) {
         const rail = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.55, slopeLen), neonMat);
         rail.position.set(sx, r.height * 0.5 + 0.3, 0);
         rail.rotation.x = -pitch;
         g.add(rail);
-
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.42, r.height, 0.42), steelMat);
-        leg.position.set(sx * 0.9, r.height * 0.5, r.length * 0.48);
-        g.add(leg);
       }
 
-      // Animated yellow boost chevrons along ramp deck
       for (let k = -1; k <= 1; k++) {
         const bar = new THREE.Mesh(new THREE.BoxGeometry(r.width * 0.58, 0.08, 0.55), boostChevronMat);
         const zOff = k * (r.length * 0.26);
-        const yOff = ((zOff + r.length * 0.5) / r.length) * r.height + 0.2;
+        const yOff = ((zOff + r.length * 0.5) / r.length) * r.height + 0.16;
         bar.position.set(0, yOff, zOff);
         bar.rotation.x = -pitch;
         g.add(bar);
@@ -529,14 +789,13 @@ export class RayCityVehicleEngine {
     for (const r of this._ramps) {
       const dx = x - r.x;
       const dz = z - r.z;
-      // Transform into ramp local frame (ramp goes -length/2 -> +length/2 along local +Z)
       const lx = dx * r.cosR + dz * r.sinR;
       const lz = -dx * r.sinR + dz * r.cosR;
       if (Math.abs(lx) <= r.width * 0.55 && lz >= -r.length * 0.52 && lz <= r.length * 0.52) {
         const frac = THREE.MathUtils.clamp((lz + r.length * 0.5) / r.length, 0, 1);
         return {
           ramp: r,
-          y: r.gy + frac * r.height + 0.16,
+          y: r.gy + frac * r.height + 0.14,
           slopePitch: r.pitch,
           atLip: frac > 0.78,
         };
@@ -608,7 +867,7 @@ export class RayCityVehicleEngine {
   }
 
   /**
-   * Builds a sculpted, high-gloss PBR clearcoat sports car / SUV / Seoul Turbo Taxi!
+   * Builds player vehicle using real Blender 5.3 sculpted GLB when loaded (seamless fallback during 1st frame).
    */
   _rebuildCarMesh() {
     if (this._carRoot) {
@@ -617,19 +876,18 @@ export class RayCityVehicleEngine {
     this._wheels = [];
     this._frontSteerPivots = [];
     this._flameMeshes = [];
+    this._brakeMats = [];
 
     const spec = this.spec;
     const isSuv = spec.style === "suv";
-    const isSuper = spec.style === "supercar";
-
     const root = new THREE.Group();
     root.name = `RayCityCar_${spec.id}`;
     this._carRoot = root;
 
-    // Grounded soft contact shadow blob (stays on ground even during huge RayCity jumps!)
+    // Grounded soft contact shadow blob (stays on asphalt while car jumps sky-high!)
     const shadowGeo = new THREE.PlaneGeometry(3.2, 5.8);
     shadowGeo.rotateX(-Math.PI / 2);
-    const shadowMat = new THREE.MeshBasicMaterial({ color: 0x050810, transparent: true, opacity: 0.42, depthWrite: false });
+    const shadowMat = new THREE.MeshBasicMaterial({ color: 0x050810, transparent: true, opacity: 0.44, depthWrite: false });
     this._shadowBlob = new THREE.Mesh(shadowGeo, shadowMat);
     this._shadowBlob.position.y = 0.06;
     root.add(this._shadowBlob);
@@ -638,117 +896,42 @@ export class RayCityVehicleEngine {
     this._chassisPivot = chassis;
     root.add(chassis);
 
-    // Clearcoat Automotive Paint PBR Material (reflects HDRI sky & Seoul glass skyline!)
-    const paintMat = new THREE.MeshPhysicalMaterial({
-      color: spec.bodyColor,
-      metalness: 0.68,
-      roughness: 0.16,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
-      envMapIntensity: 1.6,
-    });
-    const carbonMat = new THREE.MeshStandardMaterial({ color: spec.accentColor, roughness: 0.34, metalness: 0.62 });
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0c1420,
-      roughness: 0.05,
-      metalness: 0.88,
-      clearcoat: 1.0,
-      envMapIntensity: 1.9,
-    });
-    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.12, metalness: 0.94 });
-    const tireMat = new THREE.MeshStandardMaterial({ color: 0x171a20, roughness: 0.88, metalness: 0.05 });
-    const rimMat = new THREE.MeshStandardMaterial({ color: spec.rimColor, roughness: 0.22, metalness: 0.86 });
-    const headMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 1.8 });
-    this._brakeMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0xff1e2e, emissiveIntensity: 0.85 });
-
-    const bodyW = isSuv ? 2.18 : 2.12;
-    const bodyH = isSuv ? 0.98 : isSuper ? 0.56 : 0.68;
-    const bodyL = isSuv ? 4.65 : 4.78;
-    const baseY = isSuv ? 0.86 : 0.64;
-
-    // 1. Sculpted Main Widebody Lower Tub
-    const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(bodyW, bodyH, bodyL), paintMat);
-    lowerBody.position.y = baseY;
-    lowerBody.castShadow = true;
-    lowerBody.receiveShadow = true;
-    chassis.add(lowerBody);
-
-    // Front aerodynamic splitter & rear carbon diffuser
-    const splitter = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.14, 0.14, 0.85), carbonMat);
-    splitter.position.set(0, baseY - bodyH * 0.44, bodyL * 0.5 - 0.24);
-    const diffuser = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.08, 0.24, 0.52), carbonMat);
-    diffuser.position.set(0, baseY - bodyH * 0.36, -bodyL * 0.5 + 0.15);
-    chassis.add(splitter, diffuser);
-
-    // Sculpted Hood Slope
-    const hood = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.92, 0.22, 1.55), paintMat);
-    hood.position.set(0, baseY + bodyH * 0.46, 1.35);
-    hood.rotation.x = 0.09;
-    chassis.add(hood);
-
-    // 2. Cabin Greenhouse (tinted panoramic glass + metallic roof)
-    const cabW = isSuv ? 1.94 : 1.76;
-    const cabH = isSuv ? 0.86 : isSuper ? 0.48 : 0.58;
-    const cabL = isSuv ? 2.85 : 2.28;
-    const cabZ = isSuv ? -0.35 : -0.18;
-    const cabinGlass = new THREE.Mesh(new THREE.BoxGeometry(cabW, cabH, cabL), glassMat);
-    cabinGlass.position.set(0, baseY + bodyH * 0.5 + cabH * 0.46, cabZ);
-    cabinGlass.castShadow = true;
-    const roofCap = new THREE.Mesh(new THREE.BoxGeometry(cabW * 0.92, 0.11, cabL * 0.78), paintMat);
-    roofCap.position.set(0, baseY + bodyH * 0.5 + cabH * 0.92, cabZ - 0.08);
-    chassis.add(cabinGlass, roofCap);
-
-    // Rear GT Wing Spoiler (except SUV which gets roof rack)
-    if (!isSuv) {
-      const wingY = baseY + bodyH * 0.5 + (isSuper ? 0.44 : 0.38);
-      const wing = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.08, 0.10, 0.44), carbonMat);
-      wing.position.set(0, wingY, -bodyL * 0.5 + 0.28);
-      wing.rotation.x = 0.12;
-      chassis.add(wing);
-      for (const sx of [-0.62, 0.62]) {
-        const strut = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.38, 0.22), carbonMat);
-        strut.position.set(sx, wingY - 0.2, -bodyL * 0.5 + 0.28);
-        chassis.add(strut);
-      }
-    }
-
-    // Iconic Seoul Taxi Roof Lamp if Taxi-Turbo!
-    if (spec.style === "taxi") {
-      const lamp = new THREE.Mesh(
-        new THREE.BoxGeometry(0.68, 0.24, 0.32),
-        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.5 })
+    const glb = this._cloneCarGLB(spec.id, null);
+    if (glb) {
+      glb.model.traverse((o) => {
+        if (o.isMesh) o.castShadow = true;
+      });
+      chassis.add(glb.model);
+      this._wheels = glb.wheels;
+      this._frontSteerPivots = glb.frontSteerPivots;
+      this._brakeMats = glb.brakeMats;
+    } else {
+      // Lightweight placeholder only for the first ~30ms while Blender GLB streams in
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(2.0, isSuv ? 1.2 : 0.85, 4.7),
+        new THREE.MeshPhysicalMaterial({ color: spec.bodyColor, metalness: 0.72, roughness: 0.16, clearcoat: 1.0 })
       );
-      lamp.position.set(0, baseY + bodyH * 0.5 + cabH + 0.16, cabZ + 0.1);
-      chassis.add(lamp);
+      body.position.y = 0.75;
+      chassis.add(body);
     }
-
-    // 3. LED Headlights + Full-Width Cyber LED Taillight Bar + Night Headlight Cones
-    for (const sx of [-0.74, 0.74]) {
-      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.12), headMat);
-      hl.position.set(sx, baseY + 0.08, bodyL * 0.5 + 0.02);
-      chassis.add(hl);
-    }
-    const tailBar = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.9, 0.16, 0.12), this._brakeMat);
-    tailBar.position.set(0, baseY + 0.12, -bodyL * 0.5 - 0.02);
-    chassis.add(tailBar);
 
     // Translucent volumetric headlight ground beams (visible at dusk/night!)
-    const beamGeo = new THREE.ConeGeometry(2.6, 15, 10, 1, true);
+    const beamGeo = new THREE.ConeGeometry(2.8, 17, 10, 1, true);
     beamGeo.rotateX(-Math.PI * 0.5);
     const beamMat = new THREE.MeshBasicMaterial({
       color: 0xe0f2fe,
       transparent: true,
-      opacity: 0.12,
+      opacity: 0.14,
       side: THREE.DoubleSide,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
     this._headlightBeam = new THREE.Mesh(beamGeo, beamMat);
-    this._headlightBeam.position.set(0, baseY - 0.1, bodyL * 0.5 + 7.5);
+    this._headlightBeam.position.set(0, 0.56, 2.4 + 8.5);
     this._headlightBeam.visible = false;
     chassis.add(this._headlightBeam);
 
-    // 4. Dual Chrome Exhaust Pipes + Animated RayCity Nitro Afterburner Jet Cones!
+    // Animated Dual RayCity Nitro Afterburner Jet Cones mounted cleanly at rear exhausts!
     const outerFlameMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       transparent: true,
@@ -763,51 +946,20 @@ export class RayCityVehicleEngine {
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    for (const sx of [-0.56, 0.56]) {
-      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.36, 10), chromeMat);
-      pipe.rotation.x = Math.PI * 0.5;
-      pipe.position.set(sx, baseY - bodyH * 0.32, -bodyL * 0.5 - 0.12);
-      chassis.add(pipe);
-
+    const exhaustY = isSuv ? 0.42 : 0.28;
+    for (const sx of [-0.52, 0.52]) {
       const flameGroup = new THREE.Group();
-      flameGroup.position.set(sx, baseY - bodyH * 0.32, -bodyL * 0.5 - 0.3);
-      const outerCone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 2.2, 8), outerFlameMat);
+      flameGroup.position.set(sx, exhaustY, -2.42);
+      const outerCone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 2.25, 8), outerFlameMat);
       outerCone.rotation.x = -Math.PI * 0.5;
-      outerCone.position.z = -1.1;
-      const innerCone = new THREE.Mesh(new THREE.ConeGeometry(0.13, 1.35, 8), innerFlameMat);
+      outerCone.position.z = -1.12;
+      const innerCone = new THREE.Mesh(new THREE.ConeGeometry(0.12, 1.38, 8), innerFlameMat);
       innerCone.rotation.x = -Math.PI * 0.5;
       innerCone.position.z = -0.68;
       flameGroup.add(outerCone, innerCone);
       flameGroup.visible = false;
       chassis.add(flameGroup);
       this._flameMeshes.push(flameGroup);
-    }
-
-    // 5. 4 PBR Alloy Wheels with Independent Front Steering Pivots!
-    const wheelR = isSuv ? 0.48 : 0.40;
-    const wheelW = 0.34;
-    const wheelGeo = new THREE.CylinderGeometry(wheelR, wheelR, wheelW, 14);
-    wheelGeo.rotateZ(Math.PI * 0.5);
-    const rimGeo = new THREE.CylinderGeometry(wheelR * 0.62, wheelR * 0.62, wheelW + 0.03, 8);
-    rimGeo.rotateZ(Math.PI * 0.5);
-
-    const wheelCoords = [
-      [-bodyW * 0.52, wheelR, 1.48, true],
-      [bodyW * 0.52, wheelR, 1.48, true],
-      [-bodyW * 0.52, wheelR, -1.42, false],
-      [bodyW * 0.52, wheelR, -1.42, false],
-    ];
-    for (const [wx, wy, wz, isFront] of wheelCoords) {
-      const steerPivot = new THREE.Group();
-      steerPivot.position.set(wx, wy, wz);
-      const wheelGrp = new THREE.Group();
-      const tire = new THREE.Mesh(wheelGeo, tireMat);
-      const rim = new THREE.Mesh(rimGeo, rimMat);
-      wheelGrp.add(tire, rim);
-      steerPivot.add(wheelGrp);
-      root.add(steerPivot);
-      this._wheels.push(wheelGrp);
-      if (isFront) this._frontSteerPivots.push(steerPivot);
     }
 
     root.visible = this.active;
@@ -839,13 +991,13 @@ export class RayCityVehicleEngine {
     this.state.boosting = false;
     this.state.drifting = false;
     if (this._carRoot) this._carRoot.visible = false;
-    return new THREE.Vector3(this.state.x + 2.6, this._groundY(this.state.x + 2.6, this.state.z), this.state.z);
+    return new THREE.Vector3(this.state.x, this._groundY(this.state.x, this.state.z), this.state.z);
   }
 
   teleportTo(x, z, heading = Math.PI) {
     const gy = this._groundY(x, z);
     this.state.x = x;
-    this.state.y = gy + 0.4;
+    this.state.y = gy + 0.35;
     this.state.z = z;
     this.state.vy = 0;
     this.state.speed = 0;
@@ -861,16 +1013,6 @@ export class RayCityVehicleEngine {
     return this.spec;
   }
 
-  selectCarById(id) {
-    const idx = RAYCITY_CARS.findIndex((c) => c.id === id);
-    if (idx >= 0) {
-      this.carIndex = idx;
-      this.spec = RAYCITY_CARS[idx];
-      this._rebuildCarMesh();
-    }
-    return this.spec;
-  }
-
   getPositionVector(target = new THREE.Vector3()) {
     return target.set(this.state.x, this.state.y, this.state.z);
   }
@@ -880,6 +1022,8 @@ export class RayCityVehicleEngine {
       active: this.active,
       carId: this.spec.id,
       carName: this.spec.name,
+      blenderModelsLoaded: this._glbLoadedCount,
+      aiTrafficCount: this._trafficAgents.length,
       kmh: this.state.kmh,
       gear: this.state.gear,
       rpm01: this.state.rpm01,
@@ -900,6 +1044,7 @@ export class RayCityVehicleEngine {
   update(dt, input = {}, isNight = false) {
     this._time += dt;
     this._updateVfx(dt);
+    this._updateLivingAITraffic(dt);
     if (!this.active) return null;
 
     const jumpHeld = Boolean(input.jump);
@@ -930,7 +1075,6 @@ export class RayCityVehicleEngine {
       this.state.maxKmhReached = this.state.kmh;
     }
 
-    // Trigger VFX & callbacks!
     const s = this.state;
     const fx = Math.sin(s.heading);
     const fz = Math.cos(s.heading);
@@ -960,11 +1104,10 @@ export class RayCityVehicleEngine {
       this.onBoostStart?.(this.getPositionVector());
     }
 
-    // Continuous Nitro exhaust sparks & Drift rear-wheel sparks!
     if (s.boosting) {
       this._spawnVfx(
         s.x - fx * 2.7 + (Math.random() - 0.5) * 0.9,
-        s.y + 0.45,
+        s.y + 0.42,
         s.z - fz * 2.7 + (Math.random() - 0.5) * 0.9,
         Math.random() < 0.65 ? 0x38bdf8 : 0xf97316,
         0.48,
@@ -997,7 +1140,6 @@ export class RayCityVehicleEngine {
     this._carRoot.position.set(s.x, s.y, s.z);
     this._carRoot.rotation.y = s.heading + s.driftAngle;
 
-    // Chassis bounce, pitch, roll & double-jump air flourish!
     const flipPitch = s.airFlipTimer > 0 ? Math.sin((s.airFlipTimer / 0.55) * Math.PI) * -0.35 : 0;
     this._chassisPivot.position.y = s.bounceOffset;
     this._chassisPivot.rotation.x = s.bodyPitch + flipPitch;
@@ -1006,7 +1148,6 @@ export class RayCityVehicleEngine {
     for (const w of this._wheels) w.rotation.x = s.wheelSpin;
     for (const p of this._frontSteerPivots) p.rotation.y = s.steerVisual;
 
-    // Grounded contact shadow dynamically scales down & fades as you jump sky-high!
     if (this._shadowBlob) {
       const groundAtCar = this._groundY(s.x, s.z);
       const heightAbove = Math.max(0, s.y - groundAtCar);
@@ -1016,9 +1157,8 @@ export class RayCityVehicleEngine {
       this._shadowBlob.material.opacity = Math.max(0.12, 0.44 - heightAbove * 0.02);
     }
 
-    // Brake light flare, night headlight beams & roaring dual nitro flames!
-    if (this._brakeMat) {
-      this._brakeMat.emissiveIntensity = s.braking ? 3.2 : isNight ? 1.4 : 0.75;
+    for (const bm of this._brakeMats) {
+      bm.emissiveIntensity = s.braking ? 4.2 : isNight ? 2.4 : 1.4;
     }
     if (this._headlightBeam) {
       this._headlightBeam.visible = Boolean(isNight);

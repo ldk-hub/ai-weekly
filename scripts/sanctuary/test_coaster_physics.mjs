@@ -4,7 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSubwayTrackSamples } from "../../site/src/pages/weeklyland/SeoulSubwayEngine.js";
-import { SEOUL_SUBWAY_LINES, sampleSeoulRiverCarve, getHanRiverCenterZ } from "../../site/src/pages/weeklyland/SeoulMapData.js";
+import {
+  SEOUL_SUBWAY_LINES,
+  sampleSeoulRiverCarve,
+  getHanRiverCenterZ,
+  getClearanceToSeoulRoads,
+  isPolygonClearOfRoads,
+} from "../../site/src/pages/weeklyland/SeoulMapData.js";
 import { buildUnifiedParkWorld, getBiomeWeightsAt, getDominantZoneAt } from "../../site/src/pages/weeklyland/ParkThemeStages.js";
 import {
   MISSIONS,
@@ -33,8 +39,38 @@ assert.equal(world.terrain.size, 960, "Terrain size must be 960m");
 assert.equal(world.rides.length, 0, "All amusement rides must be removed");
 assert.equal(world.coasters.length, 0, "All theme-park coasters must be removed");
 assert.ok(world.paths.length >= 16, "Real Seoul street network must be populated (16+ roads)");
+const roadWidths = world.paths.map((p) => Number(p.width) || 0);
+assert.ok(Math.min(...roadWidths) >= 11, `All Seoul driving roads must be >= 11m wide, got min ${Math.min(...roadWidths)}`);
+assert.ok(Math.max(...roadWidths) >= 20, `Main Seoul avenues must be >= 20m wide, got max ${Math.max(...roadWidths)}`);
 assert.equal(world.pavilions.length, 4, "AI Weekly 4 archive pavilions must be preserved");
 assert.equal(buildUnifiedParkWorld(world).paths.length, world.paths.length, "buildUnifiedParkWorld must be idempotent");
+
+// 1.2 Validate Road-Building Clearance Helpers & Blender Unbranded GLB Assets
+assert.ok(getClearanceToSeoulRoads(24, 250) < 0, "Center of Yeouidaero must have negative road clearance");
+assert.equal(
+  isPolygonClearOfRoads([[20, 246], [28, 246], [28, 254], [20, 254]], 3.0),
+  false,
+  "Building polygon encroaching on Yeouidaero must be rejected"
+);
+assert.equal(
+  isPolygonClearOfRoads([[72, 186], [82, 186], [82, 196], [72, 196]], 3.0),
+  true,
+  "Off-road Yeouido building lot must be accepted"
+);
+
+const expectedGlbs = ["ray-gt.glb", "seoul-n.glb", "han-v12.glb", "seoul-g.glb", "taxi-turbo.glb", "seoul-bus.glb"];
+for (const fname of expectedGlbs) {
+  const fpath = path.join(rootDir, "site/public/models/cars", fname);
+  assert.ok(fs.existsSync(fpath), `Missing Blender GLB car model: ${fname}`);
+  const size = fs.statSync(fpath).size;
+  assert.ok(size > 50_000, `Blender GLB ${fname} looks too small (${size} bytes)`);
+}
+
+// 1.3 Validate Pedestrian Walking Mode Removed from sanctuary.html
+const sanctuaryHtml = fs.readFileSync(path.join(rootDir, "site/sanctuary.html"), "utf8");
+assert.equal(sanctuaryHtml.includes("btn-wl-enter-walk"), false, "Walking entry button must be removed");
+assert.equal(sanctuaryHtml.includes("btn-car-exit"), false, "Exit-to-walk button must be removed");
+assert.equal(sanctuaryHtml.includes("btn-wl-drive-toggle"), false, "Walk/drive toggle button must be removed");
 
 // 1.5 Validate Real OpenStreetMap Seoul Static Dataset (seoul_osm_world.json)
 const osmWorld = JSON.parse(fs.readFileSync(path.join(rootDir, "site/public/data/seoul_osm_world.json"), "utf8"));
