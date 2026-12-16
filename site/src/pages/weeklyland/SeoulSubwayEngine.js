@@ -201,13 +201,13 @@ export class SeoulSubwayEngine {
 
   _buildViaductAndRails(root, sampled) {
     const { frames, lineDef } = sampled;
-    const deckMat = pbrMat(0x8c949e, 0.82, 0.08);
-    const trimMat = pbrMat(lineDef.color, 0.36, 0.55);
+    const deckMat = pbrMat(0x6e7682, 0.86, 0.06);
+    const trimMat = pbrMat(lineDef.color, 0.42, 0.48);
     const railMat = pbrMat(0x3a4350, 0.32, 0.82);
-    const pierMat = pbrMat(0x767f8a, 0.86, 0.05);
+    const pierMat = pbrMat(0x636b76, 0.88, 0.04);
 
     const n = frames.length;
-    const deckGeo = new THREE.BoxGeometry(3.4, 0.55, 1);
+    const deckGeo = new THREE.BoxGeometry(3.4, 0.62, 1);
     const railGeo = new THREE.BoxGeometry(0.16, 0.18, 1);
     const sleeperGeo = new THREE.BoxGeometry(2.6, 0.14, 0.42);
     const pierGeo = new THREE.BoxGeometry(1.1, 1, 1.1);
@@ -215,7 +215,8 @@ export class SeoulSubwayEngine {
     const deckInst = new THREE.InstancedMesh(deckGeo, deckMat, n);
     const railLInst = new THREE.InstancedMesh(railGeo, railMat, n);
     const railRInst = new THREE.InstancedMesh(railGeo, railMat, n);
-    const trimInst = new THREE.InstancedMesh(new THREE.BoxGeometry(3.56, 0.24, 1), trimMat, n);
+    // Refined slim metallic line-color safety rail instead of bright thick plastic band!
+    const trimInst = new THREE.InstancedMesh(new THREE.BoxGeometry(3.48, 0.10, 1), trimMat, n);
 
     const dummy = new THREE.Object3D();
     const lookPos = new THREE.Vector3();

@@ -1,10 +1,10 @@
 asset_path,priority,reuse_count,source,license,notes
-site/public/models/cars/ray-gt.glb,P0-focal,6,Blender 5.3 unbranded commercial fastback GT,Project Original,Interior cabin + translucent tinted glass + Korean plate + 4 wheel pivots
-site/public/models/cars/seoul-n.glb,P0-focal,6,Blender 5.3 unbranded performance EV hatch,Project Original,Parametric pixel LED + interior cabin + red lower aero lip
-site/public/models/cars/han-v12.glb,P0-focal,6,Blender 5.3 unbranded mid-engine supercar,Project Original,Swan-neck carbon GT wing + interior cabin + rear louvers
-site/public/models/cars/seoul-g.glb,P0-focal,6,Blender 5.3 unbranded boxy luxury SUV,Project Original,Round halo LED + side running boards + spare tire case + interior
-site/public/models/cars/taxi-turbo.glb,P0-focal,7,Blender 5.3 unbranded Seoul Haechi turbo taxi,Project Original,Horizon DRL + taxi roof lamp + yellow Korean plate + interior
-site/public/models/cars/seoul-bus.glb,P1-instanced,6,Blender 5.3 unbranded Seoul Blue City Bus,Project Original,LED destination board + 4 independent wheels
+site/public/models/cars/ray-gt.glb,P0-focal,6,jiaxiantao/3d-car-viewing fastback GT (Blender 5.3 debranded + LOD),MIT,Real artist-sculpted fastback GT with 4 wheel pivots & 0 brand logos + lod_ray-gt.glb
+site/public/models/cars/seoul-n.glb,P0-focal,6,jiaxiantao/3d-car-viewing sport coupe (Blender 5.3 debranded + LOD),MIT,Real artist-sculpted performance sky-blue coupe with 4 wheel pivots & 0 logos + lod_seoul-n.glb
+site/public/models/cars/han-v12.glb,P0-focal,6,mrdoob/three.js ferrari.glb (Blender 5.3 debranded + LOD),MIT,Real artist-sculpted mid-engine supercar with 4 wheel pivots & 0 logos + lod_han-v12.glb
+site/public/models/cars/seoul-g.glb,P0-focal,6,jiaxiantao/3d-car-viewing luxury boxy SUV (Blender 5.3 debranded + LOD),MIT,Real artist-sculpted obsidian luxury SUV with 4 wheel pivots & 0 logos + lod_seoul-g.glb
+site/public/models/cars/taxi-turbo.glb,P0-focal,7,jiaxiantao/3d-car-viewing sport coupe + Seoul taxi lamp (Blender 5.3 debranded + LOD),MIT,Haechi orange Seoul sports taxi with glowing roof sign & 0 logos + lod_taxi-turbo.glb
+site/public/models/cars/seoul-bus.glb,P1-instanced,6,nexu-io/opengame city_bus.glb (Blender 5.3 Seoul Blue Bus PBR),OpenGame MIT/CC0,Beveled multi-part Seoul Intercity Blue Bus with LED route sign & glass windows
 site/public/models/opengame/cargo_van.glb,P1-instanced,6,nexu-io/opengame templates/game-kits/props/glb/vehicles/cargo_van.glb,OpenGame MIT/CC0,AI Seoul delivery traffic (+X aligned to +Z)
 site/public/models/opengame/checkpoint_gantry.glb,P1-instanced,3,nexu-io/opengame templates/game-kits/props/glb/obstacles/checkpoint_gantry.glb,OpenGame MIT/CC0,Expressway overhead start/bridge portals (21m span x 9.2m height)
 site/public/models/opengame/rescue_speedboat.glb,P1-instanced,3,nexu-io/opengame templates/game-kits/props/glb/vehicles/rescue_speedboat.glb,OpenGame MIT/CC0,Han River animated cruise boats
@@ -22,4 +22,4 @@ site/public/textures/pbr/asphalt_*.jpg,P2-env,18,Poly Haven CC0 asphalt_04 (512p
 site/public/textures/pbr/grass_*.jpg,P2-env,1,Poly Haven CC0 leafy_grass (512px opt),CC0 1.0,960m terrain park grass & natural ground PBR
 site/public/textures/pbr/paver_*.jpg,P2-env,4,Poly Haven CC0 patterned_concrete_pavers_03 (512px opt),CC0 1.0,Gwanghwamun / Seoul / Yeouido stone plaza PBR
 site/public/textures/pbr/brick_*.jpg,P2-env,1,Poly Haven CC0 brick_wall_003 (512px opt),CC0 1.0,Yeongdeungpo plaza & Mullae brick PBR
-site/public/textures/facades/facade_*_{diff,nor,rough,emit}.jpg,P2-env,840,Nano Banana + OpenGame game-textures.md toroidal Sobel PBR derivation,Project Original,5 seamless photorealistic Seoul building facade PBR sets (world-space projected)
+site/public/textures/facades/facade_*_{diff,nor,rough,emit}.jpg,P2-env,860,Nano Banana + OpenGame game-textures.md toroidal Sobel PBR derivation,Project Original,7 seamless photorealistic Seoul building facade PBR sets (glass_blue/gold, korean_apt, granite, brick, hanok_palace, luxury_mall)

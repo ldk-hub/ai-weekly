@@ -327,7 +327,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
   lampFallback.add(poleInst);
   group.add(lampFallback, bulbInst);
   instanceGLBProp(group, "models/props/street_lamp_01.glb", lampPlacements, {
-    castShadow: true,
+    castShadow: false,
     receiveShadow: true,
     fallbackGroup: lampFallback,
     category: "prop",
@@ -344,7 +344,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     .filter(([x, z]) => getClearanceToSeoulRoads(x, z) >= 1.8 && sampleSeoulRiverCarve(x, z) >= -0.15)
     .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 1.0 }));
   instanceGLBProp(group, "models/props/modular_street_seating.glb", benchPlacements, {
-    castShadow: true,
+    castShadow: false,
     receiveShadow: true,
     category: "prop",
   });
@@ -360,7 +360,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     .filter(([x, z]) => getClearanceToSeoulRoads(x, z) >= 0.4 && sampleSeoulRiverCarve(x, z) >= -0.15)
     .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 1.0 }));
   instanceGLBProp(group, "models/props/concrete_road_barrier_02.glb", barrierPlacements, {
-    castShadow: true,
+    castShadow: false,
     receiveShadow: true,
     category: "prop",
   });

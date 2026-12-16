@@ -231,21 +231,28 @@ export class TerrainAndPathEngine {
       if (h < this.waterLevel + 0.14) {
         tmp.copy(cPond);
       } else if (h > 2.2) {
-        const rockMix = THREE.MathUtils.clamp((h - 2.2) / 5.5, 0, 1);
-        tmp.copy(cLush).lerp(cRock, rockMix);
+        // Namsan, Bugaksan & Inwangsan forested mountain slopes -> rich natural Korean pine forest green + granite rock peaks
+        const rockMix = THREE.MathUtils.clamp((h - 3.5) / 8.5, 0, 1);
+        tmp.setRGB(0.22, 0.46, 0.24).lerp(new THREE.Color(0.46, 0.48, 0.47), rockMix);
       } else {
-        const lushMix = THREE.MathUtils.clamp(Math.max(0, h) / 2.2, 0, 1);
-        tmp.copy(cGrass).lerp(cLush, lushMix);
-        // Real Seoul green park polygons painted directly into terrain vertex colors (0 extra draw calls!)
-        const inYeouidoPark = wx >= -86 && wx <= -42 && wz >= 122 && wz <= 284;
-        const inHangangPark = wx >= -210 && wx <= 216 && wz >= 104 && wz <= 128;
-        const inGyeongbokGarden = wx >= -118 && wx <= 42 && wz >= -412 && wz <= -336;
-        const inTapgolPark = Math.hypot(wx - 134, wz + 228) < 18;
-        if (inYeouidoPark || inHangangPark || inGyeongbokGarden || inTapgolPark) {
-          tmp.setRGB(0.24, 0.57, 0.27);
-        } else if (wx >= -54 && wx <= -18 && wz >= -312 && wz <= -200) {
+        // Real Seoul urban city blocks sit on warm architectural granite/concrete sidewalks — NOT flat pale green grass!
+        // Rich deep green Poly Haven turf is reserved authentically for parks, riverside lawns & palace gardens!
+        const inYeouidoPark = wx >= -88 && wx <= -40 && wz >= 122 && wz <= 286;
+        const inHangangPark = wx >= -230 && wx <= 230 && wz >= 102 && wz <= 130;
+        const inSaetgangPark = wx >= -200 && wx <= 210 && wz >= 302 && wz <= 338;
+        const inGyeongbokGarden = wx >= -124 && wx <= 48 && wz >= -420 && wz <= -332;
+        const inTapgolPark = Math.hypot(wx - 134, wz + 228) < 20;
+        const inNamsanBase = Math.hypot(wx - 106, wz + 78) < 76;
+        const inGwanghwamunPlaza = wx >= -54 && wx <= -18 && wz >= -312 && wz <= -196;
+        if (inYeouidoPark || inHangangPark || inSaetgangPark || inGyeongbokGarden || inTapgolPark || inNamsanBase) {
+          tmp.setRGB(0.26, 0.54, 0.27);
+        } else if (inGwanghwamunPlaza) {
           // 광화문광장 따뜻한 화강암 석재 바닥
-          tmp.setRGB(0.68, 0.65, 0.59);
+          tmp.setRGB(0.66, 0.63, 0.57);
+        } else {
+          // 여의도 금융가·종로·마포·영등포 도심 화강석/콘크리트 보도 블록 (미세 지형 명암 포함)
+          const urbanShade = 0.50 + Math.sin(wx * 0.04) * 0.02 + Math.cos(wz * 0.04) * 0.02;
+          tmp.setRGB(urbanShade * 1.02, urbanShade * 1.03, urbanShade * 1.06);
         }
       }
       col.setXYZ(i, tmp.r, tmp.g, tmp.b);

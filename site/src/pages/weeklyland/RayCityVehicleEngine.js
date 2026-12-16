@@ -10,8 +10,9 @@ export const RAYCITY_CARS = [
   {
     id: "ray-gt",
     glbPath: "models/cars/ray-gt.glb",
+    lodPath: "models/cars/lod_ray-gt.glb",
     name: "RAY-GT 패스트백",
-    subtitle: "크림슨 레드 스포츠 GT (블렌더 PBR)",
+    subtitle: "크림슨 레드 스포츠 GT (실사 3D PBR)",
     bodyColor: 0xc91b28,
     accentColor: 0x111827,
     rimColor: 0xe2e8f0,
@@ -27,8 +28,9 @@ export const RAYCITY_CARS = [
   {
     id: "seoul-n",
     glbPath: "models/cars/seoul-n.glb",
-    name: "SEOUL-N EV",
-    subtitle: "퍼포먼스 블루 일렉트릭 해치 (블렌더 PBR)",
+    lodPath: "models/cars/lod_seoul-n.glb",
+    name: "SEOUL-N 쿠페",
+    subtitle: "퍼포먼스 블루 스포츠 쿠페 (실사 3D PBR)",
     bodyColor: 0x4584c7,
     accentColor: 0xef4444,
     rimColor: 0x1e293b,
@@ -44,8 +46,9 @@ export const RAYCITY_CARS = [
   {
     id: "han-v12",
     glbPath: "models/cars/han-v12.glb",
+    lodPath: "models/cars/lod_han-v12.glb",
     name: "HAN-V12 스파이더",
-    subtitle: "한강 미드십 슈퍼카 (블렌더 PBR)",
+    subtitle: "한강 미드십 슈퍼카 (실사 3D PBR)",
     bodyColor: 0xeab308,
     accentColor: 0x0f172a,
     rimColor: 0x1e293b,
@@ -61,8 +64,9 @@ export const RAYCITY_CARS = [
   {
     id: "seoul-g",
     glbPath: "models/cars/seoul-g.glb",
+    lodPath: "models/cars/lod_seoul-g.glb",
     name: "SEOUL-G SUV",
-    subtitle: "옵시디언 럭셔리 오프로드 SUV (블렌더 PBR)",
+    subtitle: "옵시디언 럭셔리 오프로드 SUV (실사 3D PBR)",
     bodyColor: 0x181c24,
     accentColor: 0x94a3b8,
     rimColor: 0xcbd5e1,
@@ -78,8 +82,9 @@ export const RAYCITY_CARS = [
   {
     id: "taxi-turbo",
     glbPath: "models/cars/taxi-turbo.glb",
+    lodPath: "models/cars/lod_taxi-turbo.glb",
     name: "해치 터보 택시",
-    subtitle: "서울 모범 튜닝 세단 택시 (블렌더 PBR)",
+    subtitle: "서울 해치 오렌지 스포츠 택시 (실사 3D PBR)",
     bodyColor: 0xea580c,
     accentColor: 0x0f172a,
     rimColor: 0xe2e8f0,
@@ -396,9 +401,10 @@ export class RayCityVehicleEngine {
     this._gridCell = 24;
     this._time = 0;
 
-    // Blender GLB Model Cache & Living AI Seoul Traffic Pool
+    // Blender GLB Model Cache (Full Hero GLBs for player + Ultra-Lean LOD GLBs for 36 AI traffic cars!)
     this._gltfLoader = new GLTFLoader();
     this._glbCache = new Map();
+    this._lodCache = new Map();
     this._glbLoadedCount = 0;
     this._trafficAgents = [];
     this._tmpVecA = new THREE.Vector3();
@@ -419,23 +425,47 @@ export class RayCityVehicleEngine {
   }
 
   _groundY(x, z) {
-    if (!this.terrain) return 0;
-    return Math.max(this.terrain.waterLevel + 0.18, this.terrain.getWalkableHeightAt(x, z));
+    if (!this.terrain) return 0.25;
+    // Road asphalt ribbons sit at terrainY + 0.24m — add +0.25m so ALL tires rest 100% flush ON TOP of asphalt!
+    return Math.max(this.terrain.waterLevel + 0.18, this.terrain.getWalkableHeightAt(x, z)) + 0.25;
   }
 
   _preloadBlenderModels() {
-    const entries = [
-      ...RAYCITY_CARS.map((c) => ({ id: c.id, path: c.glbPath, isKit: false })),
+    // 1. Load Full Showroom Hero GLBs for player's selectable fleet (high-poly sculpted bodywork + 4 spinning hubs!)
+    for (const car of RAYCITY_CARS) {
+      this._gltfLoader.load(
+        car.glbPath,
+        (gltf) => {
+          const root = gltf.scene;
+          root.traverse((ch) => {
+            if (ch.isMesh) {
+              ch.castShadow = true;
+              ch.receiveShadow = true;
+            }
+          });
+          this._glbCache.set(car.id, root);
+          this._glbLoadedCount++;
+          if (car.id === this.spec.id) {
+            this._rebuildCarMesh();
+          }
+        },
+        undefined,
+        () => {}
+      );
+    }
+
+    // 2. Load Ultra-Lean AI Traffic LOD GLBs (~3.4k tris, 4 draw calls per car) + OpenGame Bus & Cargo Van!
+    const trafficEntries = [
+      ...RAYCITY_CARS.map((c) => ({ id: c.id, path: c.lodPath || c.glbPath, isKit: false })),
       { id: "seoul-bus", path: "models/cars/seoul-bus.glb", isKit: false },
       { id: "cargo-van", path: "models/opengame/cargo_van.glb", isKit: true },
     ];
-    for (const item of entries) {
+    for (const item of trafficEntries) {
       this._gltfLoader.load(
         item.path,
         (gltf) => {
           const root = gltf.scene;
           if (item.isKit) {
-            // Normalize OpenGame Built-In Cargo Van (+X forward -> +Z forward via -PI/2!) with realistic per-part PBR!
             const box = new THREE.Box3().setFromObject(root);
             const sz = new THREE.Vector3();
             box.getSize(sz);
@@ -464,40 +494,33 @@ export class RayCityVehicleEngine {
               else if (n.includes("bumper")) ch.material = vanMats.trim;
               else if (n.includes("stripe")) ch.material = vanMats.stripe;
               else ch.material = vanMats.paint;
-              ch.castShadow = true;
+              ch.castShadow = false;
               ch.receiveShadow = true;
             });
             wrapped.add(root);
-            this._glbCache.set(item.id, wrapped);
+            this._lodCache.set(item.id, wrapped);
             recordLoadedPropAsset("opengame");
           } else {
             root.traverse((ch) => {
               if (ch.isMesh) {
-                ch.castShadow = true;
+                ch.castShadow = false;
                 ch.receiveShadow = true;
               }
             });
-            this._glbCache.set(item.id, root);
+            this._lodCache.set(item.id, root);
+            if (item.id === "seoul-bus") this._glbLoadedCount++;
           }
-          this._glbLoadedCount++;
-          // Hot-swap player's current car to real Blender GLB the instant it finishes loading!
-          if (item.id === this.spec.id) {
-            this._rebuildCarMesh();
-          }
-          // Once key cars + bus load, populate or upgrade living multi-lane AI Seoul traffic!
-          if (this._glbLoadedCount >= 3 && this._trafficAgents.length === 0) {
+          if (this._lodCache.size >= 3 && this._trafficAgents.length === 0) {
             this._buildLivingAITraffic();
           } else if (this._trafficAgents.length > 0) {
             this._upgradeTrafficMeshesForId(item.id);
           }
         },
         undefined,
-        () => {
-          // Graceful fallback to procedural PBR car if offline/missing
-        }
+        () => {}
       );
     }
-    this._mountOpenGameRoadGantries();
+    // Keep spawn & Seoul avenues unobstructed by chunky arcade gates (real Seoul skyline shines!)
   }
 
   /**
@@ -525,7 +548,7 @@ export class RayCityVehicleEngine {
           else if (n.includes("marker")) ch.material = neonGold;
           else if (n.includes("header")) ch.material = headerMat;
           else ch.material = steelMat;
-          ch.castShadow = true;
+          ch.castShadow = false;
         });
         const box = new THREE.Box3().setFromObject(src);
         const sz = new THREE.Vector3();
@@ -546,8 +569,8 @@ export class RayCityVehicleEngine {
     );
   }
 
-  _cloneCarGLB(id, paintHexOverride = null) {
-    const template = this._glbCache.get(id);
+  _cloneCarGLB(id, paintHexOverride = null, { useLod = false } = {}) {
+    const template = useLod ? (this._lodCache.get(id) || this._glbCache.get(id)) : this._glbCache.get(id);
     if (!template) return null;
     const clone = template.clone(true);
     const wheels = [];
@@ -650,7 +673,7 @@ export class RayCityVehicleEngine {
             : TRAFFIC_PAINT_PALETTE[seedIdx % TRAFFIC_PAINT_PALETTE.length];
 
         const wrap = new THREE.Group();
-        const glb = this._cloneCarGLB(modelChoice, paintOverride) || this._cloneCarGLB([...this._glbCache.keys()][0], paintOverride);
+        const glb = this._cloneCarGLB(modelChoice, paintOverride, { useLod: true }) || this._cloneCarGLB([...this._lodCache.keys()][0], paintOverride, { useLod: true });
         let wheels = [];
         if (glb) {
           wrap.add(glb.model);
@@ -686,7 +709,7 @@ export class RayCityVehicleEngine {
   _upgradeTrafficMeshesForId(loadedId) {
     for (const ag of this._trafficAgents) {
       if (ag.modelId !== loadedId || ag.loadedModelId === loadedId) continue;
-      const glb = this._cloneCarGLB(loadedId, ag.paintOverride);
+      const glb = this._cloneCarGLB(loadedId, ag.paintOverride, { useLod: true });
       if (!glb) continue;
       while (ag.mesh.children.length > 0) ag.mesh.remove(ag.mesh.children[0]);
       ag.mesh.add(glb.model);
@@ -981,12 +1004,31 @@ export class RayCityVehicleEngine {
     root.name = `RayCityCar_${spec.id}`;
     this._carRoot = root;
 
-    // Grounded soft contact shadow blob (stays on asphalt while car jumps sky-high!)
-    const shadowGeo = new THREE.PlaneGeometry(3.2, 5.8);
+    // Grounded soft feathered radial-gradient oval contact shadow (no hard rectangular edges on asphalt!)
+    if (!this._softShadowTex) {
+      const sc = document.createElement("canvas");
+      sc.width = 128;
+      sc.height = 128;
+      const sctx = sc.getContext("2d");
+      const grad = sctx.createRadialGradient(64, 64, 10, 64, 64, 62);
+      grad.addColorStop(0.0, "rgba(4, 7, 14, 0.85)");
+      grad.addColorStop(0.55, "rgba(4, 7, 14, 0.42)");
+      grad.addColorStop(0.85, "rgba(4, 7, 14, 0.08)");
+      grad.addColorStop(1.0, "rgba(4, 7, 14, 0.0)");
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 128, 128);
+      this._softShadowTex = new THREE.CanvasTexture(sc);
+    }
+    const shadowGeo = new THREE.PlaneGeometry(3.1, 5.6);
     shadowGeo.rotateX(-Math.PI / 2);
-    const shadowMat = new THREE.MeshBasicMaterial({ color: 0x050810, transparent: true, opacity: 0.44, depthWrite: false });
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: this._softShadowTex,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+    });
     this._shadowBlob = new THREE.Mesh(shadowGeo, shadowMat);
-    this._shadowBlob.position.y = 0.06;
+    this._shadowBlob.position.y = 0.05;
     root.add(this._shadowBlob);
 
     const chassis = new THREE.Group();

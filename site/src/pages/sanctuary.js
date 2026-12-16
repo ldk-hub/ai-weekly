@@ -127,21 +127,21 @@ class WeeklyLandApp {
   }
 
   _createLights() {
-    const ambientLight = new THREE.AmbientLight(0xf6f8fc, 0.28);
-    const hemiLight = new THREE.HemisphereLight(0xaad4ff, 0x435245, 0.44);
-    const dirLight = new THREE.DirectionalLight(0xfff4e0, 1.98);
-    dirLight.position.set(140, 196, 118);
+    const ambientLight = new THREE.AmbientLight(0xf6f8fc, 0.26);
+    const hemiLight = new THREE.HemisphereLight(0xb2d8ff, 0x3b444e, 0.46);
+    const dirLight = new THREE.DirectionalLight(0xfff4e0, 2.38);
+    dirLight.position.set(125, 185, 108);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
     dirLight.shadow.camera.near = 15;
-    dirLight.shadow.camera.far = 640;
-    const d = 175;
+    dirLight.shadow.camera.far = 540;
+    const d = 120;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
     dirLight.shadow.camera.bottom = -d;
     dirLight.shadow.bias = -0.00035;
-    dirLight.shadow.normalBias = 0.04;
+    dirLight.shadow.normalBias = 0.035;
 
     this.scene.add(ambientLight, hemiLight, dirLight, dirLight.target);
     return { ambientLight, hemiLight, dirLight };
@@ -272,14 +272,14 @@ class WeeklyLandApp {
     }
     this.vehicle.enterCar(entrance.x, entrance.z, Math.PI);
     this.cameraRig.setMode("car_chase");
-    this.cameraRig.focus.set(entrance.x, 2.2, entrance.z);
-    this.cameraRig.targetFocus.set(entrance.x, 2.2, entrance.z);
+    this.cameraRig.focus.set(entrance.x, 1.35, entrance.z);
+    this.cameraRig.targetFocus.set(entrance.x, 1.35, entrance.z);
     this.cameraRig.azimuth = 0;
     this.cameraRig.targetAzimuth = 0;
-    this.cameraRig.distance = 12.2;
-    this.cameraRig.targetDistance = 12.2;
-    this.cameraRig.pitch = 0.24;
-    this.cameraRig.targetPitch = 0.24;
+    this.cameraRig.distance = 8.8;
+    this.cameraRig.targetDistance = 8.8;
+    this.cameraRig.pitch = 0.19;
+    this.cameraRig.targetPitch = 0.19;
 
     this.atmosphere = new SanctuaryAtmosphere(this.scene, this.lights, {}, {
       onFestivalEvent: (ev) => this._handleFestivalEvent(ev),
@@ -1615,12 +1615,11 @@ class WeeklyLandApp {
       tele.textContent = `Draw ${info.calls} · Tri ${Math.round(info.triangles / 1000)}k · Pool ${pool.toonMaterials}mat`;
     }
 
-    if (this.perf.autoGuard && fps < 24) {
+    if (this.perf.autoGuard && fps < 12) {
       this.perf.lowFpsStreak++;
-      if (this.perf.lowFpsStreak >= 4) {
+      if (this.perf.lowFpsStreak >= 12) {
         this.perf.lowFpsStreak = 0;
         if (this.perf.preset === "high") this.applyPerfPreset("balanced");
-        else if (this.perf.preset === "balanced") this.applyPerfPreset("low");
       }
     } else {
       this.perf.lowFpsStreak = 0;

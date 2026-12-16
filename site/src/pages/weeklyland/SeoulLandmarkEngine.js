@@ -12,10 +12,7 @@ import { buildSeoulUrbanInfill } from "./SeoulUrbanBlocks.js";
 const _landmarkPbrPool = new Map();
 const _facadeTagMap = new WeakMap();
 
-function getPixelFacadeTexture(variant, opts) {
-  if (variant === "hanokWall" || variant === "hanokRoof" || variant === "dancheong") {
-    return _rawTraditionalTex(variant, opts);
-  }
+function getPixelFacadeTexture(variant) {
   const tag = { __pbrFacadeVariant: variant };
   _facadeTagMap.set(tag, variant);
   return tag;
@@ -30,6 +27,16 @@ function createToonMaterial(color, extra = {}) {
   const opts = extra || {};
   if (opts.map && _facadeTagMap.has(opts.map)) {
     const v = _facadeTagMap.get(opts.map);
+    if (v === "hanokRoof") {
+      // Deep charcoal Korean Giwa ceramic roof tile PBR (eliminates flat 2D pixel roof stripes!)
+      const k = "pbr:hanokRoofGiwa";
+      if (!_landmarkPbrPool.has(k)) {
+        const m = new THREE.MeshStandardMaterial({ color: 0x262d38, roughness: 0.58, metalness: 0.24, envMapIntensity: 0.95 });
+        m.userData.isSharedPool = true;
+        _landmarkPbrPool.set(k, m);
+      }
+      return _landmarkPbrPool.get(k);
+    }
     if (v === "gold63") {
       return getArchitecturalPBRMaterial("glass_silver_gold");
     }
@@ -42,6 +49,9 @@ function createToonMaterial(color, extra = {}) {
       mullaeBrick: "brick_urban",
       koreanShop: "brick_urban",
       koreanApt: "korean_apt",
+      hanokWall: "hanok_palace",
+      dancheong: "hanok_palace",
+      luxuryMall: "luxury_mall",
     };
     return getArchitecturalPBRMaterial(mapToArch[v] || "glass_blue");
   }
@@ -70,8 +80,14 @@ function createToonMaterial(color, extra = {}) {
     roughness = 0.40;
     metalness = 0.62;
   } else if (hex === 0x16a34a || hex === 0x22c55e) {
-    roughness = 0.92;
-    metalness = 0.02;
+    // Natural urban park turf instead of neon plastic green
+    const kNaturalGrass = `naturalGrass:${hex}`;
+    if (!_landmarkPbrPool.has(kNaturalGrass)) {
+      const gm = new THREE.MeshStandardMaterial({ color: 0x35693d, roughness: 0.94, metalness: 0.02 });
+      gm.userData.isSharedPool = true;
+      _landmarkPbrPool.set(kNaturalGrass, gm);
+    }
+    return _landmarkPbrPool.get(kNaturalGrass);
   } else if (hex === 0xe2e8f0 || hex === 0xf8fafc) {
     roughness = 0.34;
     metalness = 0.42;
@@ -357,24 +373,24 @@ export class SeoulLandmarkEngine {
   _buildJongnoMainDistrict() {
     const roofMat = createToonMaterial(0xffffff, { map: getPixelFacadeTexture("hanokRoof", { repeatX: 4, repeatY: 1 }) });
     const danMat = createToonMaterial(0xffffff, { map: getPixelFacadeTexture("dancheong", { repeatX: 4, repeatY: 1 }) });
-    const granite = createToonMaterial(0xe7e5e4);
+    const granite = new THREE.MeshStandardMaterial({ color: 0xb6afa4, roughness: 0.86, metalness: 0.05 });
+    const stoneWallMat = new THREE.MeshStandardMaterial({ color: 0xa8a094, roughness: 0.88, metalness: 0.04 });
 
-    // 1) 경복궁 근정전 (이중 월대 + 품계석 + 중층 팔작지붕 + 궁장 담장, -36, -372)
+    // 1) 경복궁 근정전 (이중 월대 + 품계석 + 중층 팔작지붕 + Nano Banana 실사 단청·목조 파사드, -36, -372)
     const palace = new THREE.Group();
-    this._addFoundation(palace, 48, 36, 0x94a3b8);
+    this._addFoundation(palace, 48, 36, 0x78716c);
     const w1 = new THREE.Mesh(new THREE.BoxGeometry(42, 2.2, 28), granite);
     w1.position.y = 1.1;
     const w2 = new THREE.Mesh(new THREE.BoxGeometry(34, 2.0, 22), granite);
     w2.position.y = 3.2;
-    const h1 = new THREE.Mesh(new THREE.BoxGeometry(28, 6.8, 17), createToonMaterial(0x991b1b));
+    const h1 = new THREE.Mesh(new THREE.BoxGeometry(28, 6.8, 17), danMat);
     h1.position.y = 7.6;
     h1.castShadow = true;
-    addToonOutline(h1, 1.012, 0x450a0a);
     const d1 = new THREE.Mesh(new THREE.BoxGeometry(29, 1.4, 18), danMat);
     d1.position.y = 11.2;
     const e1 = new THREE.Mesh(new THREE.BoxGeometry(34, 1.8, 22), roofMat);
     e1.position.y = 12.6;
-    const h2 = new THREE.Mesh(new THREE.BoxGeometry(20, 4.8, 12), createToonMaterial(0x991b1b));
+    const h2 = new THREE.Mesh(new THREE.BoxGeometry(20, 4.8, 12), danMat);
     h2.position.y = 15.8;
     const e2 = new THREE.Mesh(new THREE.BoxGeometry(26, 2.2, 16.5), roofMat);
     e2.position.y = 19.2;
@@ -411,9 +427,9 @@ export class SeoulLandmarkEngine {
       addToonOutline(pier, 1.016, 0x334155);
       ghm.add(pier);
     }
-    // Flanking palace stone walls (궁장)
+    // Flanking palace stone walls (궁장 — warm weathered historic granite masonry!)
     for (const wx of [-36, 36]) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(38, 4.8, 2.2), createToonMaterial(0xd6d3d1));
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(38, 4.8, 2.2), stoneWallMat);
       wall.position.set(wx, 2.4, 0);
       const cap = new THREE.Mesh(new THREE.BoxGeometry(39, 0.9, 3.0), roofMat);
       cap.position.set(wx, 5.2, 0);
@@ -701,22 +717,23 @@ export class SeoulLandmarkEngine {
     // 5) 파크원 (Parc1 69층 84m + 53층 66m 레드 외부 X-브레이싱 철골!) + 더현대 서울 아트리움!
     this._place(this._createParc1MegaTower(18, 84, 18, "PARC·1 TOWER 1 (69F)", "YEOUIDO LANDMARK"), 72, 162, 0, { footprint: 18 });
     this._place(this._createParc1MegaTower(16, 66, 16, "PARC·1 TOWER 2 (53F)", "FAIRMONT SEOUL"), 94, 184, 0, { footprint: 16 });
-    // 더현대 서울 (대형 유리 천창 아트리움 + 빨간 사인!)
+    // 더현대 서울 (Nano Banana 샴페인 테라코타 루버·부티크 글래스 파사드 + 대형 유리 천창 아트리움!)
     const hyundai = new THREE.Group();
     this._addFoundation(hyundai, 30, 22, 0x475569);
-    const hBody = new THREE.Mesh(new THREE.BoxGeometry(28, 16, 20), createToonMaterial(0xffffff, { map: getPixelFacadeTexture("glassSilver", { repeatX: 4, repeatY: 2 }) }));
+    const hBody = new THREE.Mesh(new THREE.BoxGeometry(28, 16, 20), createToonMaterial(0xffffff, { map: getPixelFacadeTexture("luxuryMall", { repeatX: 4, repeatY: 2 }) }));
     hBody.position.y = 8;
-    addToonOutline(hBody, 1.012, 0x450a0a);
+    hBody.castShadow = true;
+    hBody.receiveShadow = true;
     const hRoof = new THREE.Mesh(
-      new THREE.BoxGeometry(24, 3.2, 16),
-      new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, roughness: 0.06, metalness: 0.15, transparent: true, opacity: 0.58, envMapIntensity: 1.8 })
+      new THREE.BoxGeometry(24, 2.8, 16),
+      new THREE.MeshPhysicalMaterial({ color: 0x263f57, roughness: 0.08, metalness: 0.32, transparent: true, opacity: 0.72, envMapIntensity: 1.9 })
     );
-    hRoof.position.y = 17.6;
-    const hBeam = new THREE.Mesh(new THREE.BoxGeometry(29, 1.2, 21), createToonMaterial(0xdc2626));
-    hBeam.position.y = 15.8;
+    hRoof.position.y = 17.4;
+    const hBeam = new THREE.Mesh(new THREE.BoxGeometry(28.6, 0.65, 20.6), new THREE.MeshStandardMaterial({ color: 0x881b20, roughness: 0.36, metalness: 0.70 }));
+    hBeam.position.y = 16.0;
     hyundai.add(hBody, hRoof, hBeam);
     this._addSign(hyundai, "THE HYUNDAI SEOUL", "더현대 서울 · 사운즈포레스트", 0, 10, 10.3, 15.5, 3.4, 0, {
-      bg: "#7f1d1d", border: "#ef4444", fg: "#ffffff", subFg: "#fecaca",
+      bg: "#1e1214", border: "#b91c1c", fg: "#ffffff", subFg: "#e2e8f0",
     });
     this._place(hyundai, 62, 198, 0, {
       footprint: 22,
@@ -892,7 +909,7 @@ export class SeoulLandmarkEngine {
     // 영등포 타임스퀘어 + 신세계백화점 (-282, +388)
     const ts = new THREE.Group();
     this._addFoundation(ts, 36, 22, 0x334155);
-    const glass = createToonMaterial(0xffffff, { map: getPixelFacadeTexture("glassBlue", { repeatX: 4, repeatY: 3 }) });
+    const glass = createToonMaterial(0xffffff, { map: getPixelFacadeTexture("luxuryMall", { repeatX: 4, repeatY: 3 }) });
     const body = new THREE.Mesh(new THREE.BoxGeometry(34, 18, 18), glass);
     body.position.y = 9;
     addToonOutline(body, 1.012, 0x1e1b4b);
@@ -1007,7 +1024,7 @@ export class SeoulLandmarkEngine {
     const g = new THREE.Group();
     this._addFoundation(g, w + 4, d + 4, 0x475569);
     const redMat = createToonMaterial(0xffffff, { map: getPixelFacadeTexture("redFrame", { repeatX: 3, repeatY: Math.round(h / 7) }) });
-    const redSteel = createToonMaterial(0xdc2626);
+    const redSteel = new THREE.MeshStandardMaterial({ color: 0x991b22, roughness: 0.34, metalness: 0.72, envMapIntensity: 1.25 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), redMat);
     body.position.y = h * 0.5;
     body.castShadow = true;
@@ -1056,9 +1073,10 @@ export class SeoulLandmarkEngine {
 
   _createTraditionalGate(title, sub, width, withOngseong = false) {
     const g = new THREE.Group();
-    const granite = createToonMaterial(0xd6d3d1);
+    const granite = new THREE.MeshStandardMaterial({ color: 0xb0a89d, roughness: 0.86, metalness: 0.05 });
     const roofMat = createToonMaterial(0xffffff, { map: getPixelFacadeTexture("hanokRoof", { repeatX: 3, repeatY: 1 }) });
-    this._addFoundation(g, width + 4, 10, 0x94a3b8);
+    const danMat = createToonMaterial(0xffffff, { map: getPixelFacadeTexture("dancheong", { repeatX: 3, repeatY: 1 }) });
+    this._addFoundation(g, width + 4, 10, 0x78716c);
     for (const sx of [-width * 0.34, width * 0.34]) {
       const p = new THREE.Mesh(new THREE.BoxGeometry(width * 0.3, 6.2, 7.2), granite);
       p.position.set(sx, 3.1, 0);
@@ -1066,7 +1084,7 @@ export class SeoulLandmarkEngine {
     }
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(width, 2.0, 7.4), granite);
     lintel.position.y = 7.0;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(width * 0.82, 3.6, 5.6), createToonMaterial(0x991b1b));
+    const body = new THREE.Mesh(new THREE.BoxGeometry(width * 0.82, 3.6, 5.6), danMat);
     body.position.y = 9.8;
     const roof = new THREE.Mesh(new THREE.BoxGeometry(width * 1.08, 2.2, 8.2), roofMat);
     roof.position.y = 12.6;

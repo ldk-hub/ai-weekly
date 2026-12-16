@@ -96,6 +96,36 @@
       "asset": "models/opengame/credit_coin.glb",
       "source": "https://github.com/nexu-io/opengame/blob/main/templates/game-kits/props/glb/pickups/credit_coin.glb",
       "license": "OpenGame MIT / CC0 Prop Kit"
+    },
+    {
+      "asset": "models/cars/han-v12.glb (+ lod_han-v12.glb)",
+      "source": "https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/ferrari.glb (debranded & normalized in Blender 5.3)",
+      "license": "MIT License"
+    },
+    {
+      "asset": "models/cars/ray-gt.glb (+ lod_ray-gt.glb)",
+      "source": "https://github.com/jiaxiantao/3d-car-viewing (debranded & normalized in Blender 5.3)",
+      "license": "MIT License"
+    },
+    {
+      "asset": "models/cars/seoul-n.glb, taxi-turbo.glb (+ lod_*.glb)",
+      "source": "https://github.com/jiaxiantao/3d-car-viewing (debranded & normalized in Blender 5.3)",
+      "license": "MIT License"
+    },
+    {
+      "asset": "models/cars/seoul-g.glb (+ lod_seoul-g.glb)",
+      "source": "https://github.com/jiaxiantao/3d-car-viewing (debranded & normalized in Blender 5.3)",
+      "license": "MIT License"
+    },
+    {
+      "asset": "models/cars/seoul-bus.glb",
+      "source": "https://github.com/nexu-io/opengame/blob/main/templates/game-kits/props/glb/vehicles/city_bus.glb (Seoul Blue Bus PBR conversion)",
+      "license": "OpenGame MIT / CC0 Prop Kit"
+    },
+    {
+      "asset": "textures/facades/facade_{glass_blue,glass_gold,korean_apt,granite_office,brick_urban,hanok_palace,luxury_mall}_{diff,nor,rough,emit}.jpg",
+      "source": "Nano Banana (Gemini Image Generation) + OpenGame game-textures.md toroidal Sobel PBR derivation",
+      "license": "Project Original"
     }
   ]
 }

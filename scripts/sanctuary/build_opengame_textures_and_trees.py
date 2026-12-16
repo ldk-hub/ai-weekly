@@ -137,6 +137,16 @@ def build_facade_pbr(name, src_file, kind):
         glass_mask = np.clip((0.46 - lum) * 6.0, 0.0, 1.0)
         rough = 0.78 * (1.0 - glass_mask) + 0.12 * glass_mask
         nor_str = 3.2
+    elif kind == "hanok_palace":
+        # Dark wooden lattice windows & shadows vs bright lime plaster / granite base
+        glass_mask = np.clip((0.40 - lum) * 3.5, 0.0, 0.55)
+        rough = 0.86 * (1.0 - glass_mask) + 0.48 * glass_mask
+        nor_str = 3.2
+    elif kind == "luxury_mall":
+        # Warm champagne glass bays vs fluted terracotta louvers
+        glass_mask = np.clip((0.56 - lum) * 4.2, 0.0, 1.0)
+        rough = 0.72 * (1.0 - glass_mask) + 0.10 * glass_mask
+        nor_str = 2.8
     else:  # brick_urban
         # Dark recessed studio windows (low redness + low lum) vs terracotta red brick (high r - b)
         brick_ness = np.clip((r - b) * 4.5, 0.0, 1.0)
@@ -363,6 +373,8 @@ FACADE_MAP = [
     ("facade_korean_apt", "raw_facade_korean_apt_1797381389263.jpg", "korean_apt"),
     ("facade_granite_office", "raw_facade_granite_office_1797381389664.jpg", "granite_stone"),
     ("facade_brick_urban", "raw_facade_brick_commercial_1797381485714.jpg", "brick_urban"),
+    ("facade_hanok_palace", "raw_facade_hanok_palace_1797383111037.jpg", "hanok_palace"),
+    ("facade_luxury_mall", "raw_facade_luxury_mall_1797383147056.jpg", "luxury_mall"),
 ]
 for name, fname, kind in FACADE_MAP:
     build_facade_pbr(name, fname, kind)

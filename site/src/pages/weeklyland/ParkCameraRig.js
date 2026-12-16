@@ -88,10 +88,10 @@ export class ParkCameraRig {
       this.camera.fov = 70;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "car_chase") {
-      this.targetDistance = 11.4;
-      this.targetPitch = 0.27;
-      this._baseFov = 55;
-      this.camera.fov = 55;
+      this.targetDistance = 8.8;
+      this.targetPitch = 0.19;
+      this._baseFov = 54;
+      this.camera.fov = 54;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "ride_chase") {
       this._baseFov = 58;
@@ -151,16 +151,16 @@ export class ParkCameraRig {
         this.targetAzimuth += diff * Math.min(1, stepDt * (3.8 + speed01 * 4.5));
       }
       this.azimuth += (this.targetAzimuth - this.azimuth) * Math.min(1, stepDt * 9);
-      this.pitch += (THREE.MathUtils.clamp(this.targetPitch, 0.14, 0.92) - this.pitch) * damp;
-      const desiredDist = THREE.MathUtils.clamp(this.targetDistance + speed01 * 2.2 + (carState.boosting ? 1.8 : 0), 7.5, 22);
+      this.pitch += (THREE.MathUtils.clamp(this.targetPitch, 0.12, 0.92) - this.pitch) * damp;
+      const desiredDist = THREE.MathUtils.clamp(this.targetDistance + speed01 * 2.2 + (carState.boosting ? 1.8 : 0), 6.2, 20);
       this.distance += (desiredDist - this.distance) * Math.min(1, stepDt * 6);
 
       const fwdX = Math.sin(carState.heading || 0);
       const fwdZ = Math.cos(carState.heading || 0);
       this.targetFocus.set(
-        carState.x + fwdX * (2.6 + speed01 * 2.4),
-        carState.y + 1.65,
-        carState.z + fwdZ * (2.6 + speed01 * 2.4)
+        carState.x + fwdX * (1.8 + speed01 * 2.2),
+        carState.y + 1.25,
+        carState.z + fwdZ * (1.8 + speed01 * 2.2)
       );
       this.focus.lerp(this.targetFocus, 1 - Math.exp(-13 * stepDt));
 
@@ -168,7 +168,7 @@ export class ParkCameraRig {
       const vert = Math.sin(this.pitch) * this.distance;
       this.camera.position.set(
         this.focus.x + Math.sin(this.azimuth) * horiz,
-        Math.max(carState.y + 1.5, this.focus.y + vert),
+        Math.max(carState.y + 1.15, this.focus.y + vert),
         this.focus.z + Math.cos(this.azimuth) * horiz
       );
       this.camera.up.set(0, 1, 0);

@@ -102,6 +102,28 @@ const ARCHETYPE_SPECS = {
     envIntensity: 0.78,
     norStrength: 0.78,
   },
+  // 5: 경복궁·광화문·보신각·북촌 전통 한옥 목조·단청·화강석 기단
+  hanok_palace: {
+    prefix: "textures/facades/facade_hanok_palace",
+    tileW: 12.0,
+    tileH: 9.5,
+    fallbackColor: [0.52, 0.22, 0.18],
+    wallMetalness: 0.05,
+    glassMetalness: 0.22,
+    envIntensity: 0.68,
+    norStrength: 0.82,
+  },
+  // 6: 더현대 서울·타임스퀘어·여의도 럭셔리 백화점 샴페인 테라코타·아트리움 글래스
+  luxury_mall: {
+    prefix: "textures/facades/facade_luxury_mall",
+    tileW: 16.0,
+    tileH: 14.0,
+    fallbackColor: [0.76, 0.70, 0.62],
+    wallMetalness: 0.28,
+    glassMetalness: 0.78,
+    envIntensity: 1.32,
+    norStrength: 0.62,
+  },
 };
 
 export const ARCHETYPE_NAMES = [
@@ -110,6 +132,8 @@ export const ARCHETYPE_NAMES = [
   "korean_apt",
   "granite_stone",
   "brick_urban",
+  "hanok_palace",
+  "luxury_mall",
 ];
 
 function createSolidFallbackTexture(r, g, b, isSRGB = false) {
@@ -492,9 +516,9 @@ export function getRealisticGroundPBRSet() {
   img.crossOrigin = "anonymous";
   img.onload = () => {
     ctx.drawImage(img, 0, 0, size, size);
-    // Gentle neutral luminance lift so Three.js vertexColors multiply cleanly without turning muddy dark
+    // Preserve rich Poly Haven surface micro-detail with a light neutral calibration lift
     ctx.globalCompositeOperation = "screen";
-    ctx.fillStyle = "rgba(150, 154, 148, 0.52)";
+    ctx.fillStyle = "rgba(180, 184, 180, 0.22)";
     ctx.fillRect(0, 0, size, size);
     ctx.globalCompositeOperation = "source-over";
     map.needsUpdate = true;

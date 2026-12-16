@@ -58,12 +58,24 @@ assert.equal(
   "Off-road Yeouido building lot must be accepted"
 );
 
-const expectedGlbs = ["ray-gt.glb", "seoul-n.glb", "han-v12.glb", "seoul-g.glb", "taxi-turbo.glb", "seoul-bus.glb"];
+const expectedGlbs = [
+  "ray-gt.glb",
+  "seoul-n.glb",
+  "han-v12.glb",
+  "seoul-g.glb",
+  "taxi-turbo.glb",
+  "lod_ray-gt.glb",
+  "lod_seoul-n.glb",
+  "lod_han-v12.glb",
+  "lod_seoul-g.glb",
+  "lod_taxi-turbo.glb",
+  "seoul-bus.glb",
+];
 for (const fname of expectedGlbs) {
   const fpath = path.join(rootDir, "site/public/models/cars", fname);
   assert.ok(fs.existsSync(fpath), `Missing Blender GLB car model: ${fname}`);
   const size = fs.statSync(fpath).size;
-  assert.ok(size > 50_000, `Blender GLB ${fname} looks too small (${size} bytes)`);
+  assert.ok(size > 40_000, `Blender GLB ${fname} looks too small (${size} bytes)`);
 }
 
 // 1.25 Validate OpenGame Photorealistic Asset Pipeline (Poly Haven HDRIs, PBR Ground, Facades, 3D Props & OpenGame Kits)
@@ -80,6 +92,8 @@ for (const rel of [
   "site/public/textures/facades/facade_korean_apt_diff.jpg",
   "site/public/textures/facades/facade_granite_office_diff.jpg",
   "site/public/textures/facades/facade_brick_urban_diff.jpg",
+  "site/public/textures/facades/facade_hanok_palace_diff.jpg",
+  "site/public/textures/facades/facade_luxury_mall_diff.jpg",
   "site/public/models/props/street_lamp_01.glb",
   "site/public/models/props/island_tree_01.glb",
   "site/public/models/props/jacaranda_tree.glb",

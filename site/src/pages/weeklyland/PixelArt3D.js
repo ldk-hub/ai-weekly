@@ -416,49 +416,69 @@ export function getPixelFacadeTexture(variant = "glassBlue", { repeatX = 1, repe
 }
 
 /**
- * Crisp 2D Pixel-Art Korean Signboard / Subway Exit Texture.
+ * Crisp High-Resolution Modern Seoul Architectural LED / Brushed-Metal Signage Texture.
+ * Replaces jagged 2D pixel stickers with anti-aliased 3x HD typography & refined slim metallic trim!
  */
 export function createPixelSignTexture(title, subtitle = "", {
-  bg = "#0f172a",
+  bg = "#0b1120",
   border = "#38bdf8",
   fg = "#f8fafc",
-  subFg = "#fde047",
+  subFg = "#cbd5e1",
   width = 160,
   height = 56,
 } = {}) {
-  const key = `sign:${title}:${subtitle}:${bg}:${border}:${fg}:${width}:${height}`;
+  const key = `hdSign:${title}:${subtitle}:${bg}:${border}:${fg}:${width}:${height}`;
   if (_texCache.has(key)) return _texCache.get(key);
 
-  const { c, ctx } = makePixelCanvas(width, height);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
+  const scale = 3;
+  const cw = Math.min(768, Math.max(320, Math.round(width * scale)));
+  const ch = Math.min(256, Math.max(96, Math.round(height * scale)));
+  const c = document.createElement("canvas");
+  c.width = cw;
+  c.height = ch;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
 
-  // Double retro pixel border
+  // Sleek anodized architectural metallic-slate gradient panel
+  const grad = ctx.createLinearGradient(0, 0, 0, ch);
+  grad.addColorStop(0, bg);
+  grad.addColorStop(1, "#070b14");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, cw, ch);
+
+  // Subtle top highlight sheen + refined thin metallic accent bar (zero retro pixel studs!)
+  ctx.fillStyle = "rgba(255,255,255,0.06)";
+  ctx.fillRect(0, 0, cw, Math.round(ch * 0.45));
   ctx.fillStyle = border;
-  ctx.fillRect(0, 0, width, 4);
-  ctx.fillRect(0, height - 4, width, 4);
-  ctx.fillRect(0, 0, 4, height);
-  ctx.fillRect(width - 4, 0, 4, height);
-  // Corner pixel studs
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(4, 4, 3, 3);
-  ctx.fillRect(width - 7, 4, 3, 3);
-  ctx.fillRect(4, height - 7, 3, 3);
-  ctx.fillRect(width - 7, height - 7, 3, 3);
+  ctx.fillRect(0, 0, cw, Math.max(4, Math.round(ch * 0.055)));
+  ctx.fillStyle = "rgba(255,255,255,0.14)";
+  ctx.fillRect(0, ch - 3, cw, 3);
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  ctx.shadowColor = "rgba(0,0,0,0.55)";
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 2;
+
+  const titlePx = Math.round(ch * (subtitle ? 0.34 : 0.44));
   ctx.fillStyle = fg;
-  ctx.font = subtitle ? "bold 18px 'JetBrains Mono', monospace" : "bold 22px 'JetBrains Mono', monospace";
-  ctx.fillText(title, width * 0.5, subtitle ? height * 0.38 : height * 0.52);
+  ctx.font = `700 ${titlePx}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif`;
+  ctx.fillText(title, cw * 0.5, subtitle ? ch * 0.40 : ch * 0.54, cw * 0.90);
 
   if (subtitle) {
+    const subPx = Math.round(ch * 0.19);
     ctx.fillStyle = subFg;
-    ctx.font = "bold 11px 'JetBrains Mono', monospace";
-    ctx.fillText(subtitle, width * 0.5, height * 0.74);
+    ctx.font = `600 ${subPx}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif`;
+    ctx.fillText(subtitle, cw * 0.5, ch * 0.76, cw * 0.90);
   }
 
-  const tex = finalizePixelTexture(c, { wrap: false });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
   _texCache.set(key, tex);
   return tex;
 }
