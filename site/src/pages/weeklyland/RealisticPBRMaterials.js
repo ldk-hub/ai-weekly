@@ -1,10 +1,15 @@
 import * as THREE from "three";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
+import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 
 /**
- * Weekly Seoul — Photorealistic PBR Architectural Materials,
- * Physical Sky + PMREM HDRI Environment Reflection,
- * and True 3D Parallax Interior Mapping Shader (inspired by three-fenestra).
+ * Weekly Seoul — OpenGame Photorealistic PBR Architectural, Ground, Road & HDRI Pipeline
+ * Combines:
+ *  1. Poly Haven CC0 1K Real Sky HDRIs (day / sunset / urban night) via RGBELoader + PMREMGenerator
+ *  2. Poly Haven CC0 Scanned PBR Ground/Road/Plaza/Brick texture sets (Albedo + NormalGL + Roughness)
+ *  3. Nano Banana + OpenGame game-textures.md Seamless Seoul Architectural Facade PBR Sets
+ *     (512x512 Albedo + Toroidal Sobel Normal + Calibrated Glass/Wall Roughness + Selective Night Emissive)
+ *     projected cleanly in World Space across all irregular real OSM ExtrudeGeometry polygons!
  */
 
 const _sharedUniforms = {
@@ -14,6 +19,24 @@ const _sharedUniforms = {
 
 const _archMaterials = new Map();
 const _pbrTexCache = new Map();
+const _texLoader = new THREE.TextureLoader();
+
+const _assetStats = {
+  hdriLoaded: 0,
+  facadeMapsLoaded: 0,
+  pbrGroundLoaded: 0,
+  propsLoaded: 0,
+  opengameKitsLoaded: 0,
+};
+
+export function recordLoadedPropAsset(category = "prop") {
+  if (category === "opengame") _assetStats.opengameKitsLoaded++;
+  else _assetStats.propsLoaded++;
+}
+
+export function getRealisticAssetStats() {
+  return { ..._assetStats };
+}
 
 export function setRealisticNightFactor(night01, elapsedSec = 0) {
   _sharedUniforms.uNightFactor.value = THREE.MathUtils.clamp(Number(night01) || 0, 0, 1);
@@ -21,88 +44,63 @@ export function setRealisticNightFactor(night01, elapsedSec = 0) {
 }
 
 /**
- * Architectural PBR archetypes matching real Korean urban Seoul facades.
+ * Architectural PBR archetypes mapped to OpenGame seamless photorealistic Seoul facade PBR maps!
  */
 const ARCHETYPE_SPECS = {
-  // 0: 여의도 IFC · 금융가 현대 블루 커튼월 유리 타워
+  // 0: 여의도 IFC · 금융가 블루-실버 커튼월 초고층 타워
   glass_blue: {
-    wallColor: [0.11, 0.17, 0.25],
-    glassTint: [0.06, 0.15, 0.26],
-    mullionColor: [0.22, 0.27, 0.34],
-    floorH: 2.75,
-    bayW: 2.35,
-    winRatioX: 0.84,
-    winRatioY: 0.72,
-    wallRoughness: 0.38,
-    wallMetalness: 0.58,
-    glassRoughness: 0.10,
-    glassMetalness: 0.78,
-    envIntensity: 0.95,
-    warmBias: 0.35,
+    prefix: "textures/facades/facade_glass_blue",
+    tileW: 18.0,
+    tileH: 18.0,
+    fallbackColor: [0.16, 0.24, 0.34],
+    wallMetalness: 0.32,
+    glassMetalness: 0.72,
+    envIntensity: 1.25,
+    norStrength: 0.55,
   },
-  // 1: 63스퀘어 · 파크원 · LG트윈 · 종로타워 메탈릭 실버/골드 커튼월
+  // 1: 63스퀘어 · 파크원 · 콘래드 샴페인 골드/브론즈 커튼월 타워
   glass_silver_gold: {
-    wallColor: [0.34, 0.34, 0.33],
-    glassTint: [0.13, 0.20, 0.27],
-    mullionColor: [0.46, 0.45, 0.43],
-    floorH: 2.9,
-    bayW: 2.5,
-    winRatioX: 0.86,
-    winRatioY: 0.74,
-    wallRoughness: 0.32,
-    wallMetalness: 0.70,
-    glassRoughness: 0.09,
-    glassMetalness: 0.82,
-    envIntensity: 1.05,
-    warmBias: 0.55,
+    prefix: "textures/facades/facade_glass_gold",
+    tileW: 15.0,
+    tileH: 14.5,
+    fallbackColor: [0.56, 0.48, 0.38],
+    wallMetalness: 0.45,
+    glassMetalness: 0.78,
+    envIntensity: 1.35,
+    norStrength: 0.58,
   },
-  // 2: 여의도 시범·브라이튼·마포·영등포 한국 대단지 아파트 (따뜻한 미색 콘크리트 + 깊은 베란다 창호)
+  // 2: 여의도 시범·브라이튼·마포·영등포 한국 대단지 아파트
   korean_apt: {
-    wallColor: [0.72, 0.70, 0.65],
-    glassTint: [0.09, 0.14, 0.19],
-    mullionColor: [0.30, 0.32, 0.35],
-    floorH: 2.45,
-    bayW: 3.6,
-    winRatioX: 0.70,
-    winRatioY: 0.58,
-    wallRoughness: 0.86,
+    prefix: "textures/facades/facade_korean_apt",
+    tileW: 24.0,
+    tileH: 25.0,
+    fallbackColor: [0.74, 0.72, 0.68],
     wallMetalness: 0.04,
-    glassRoughness: 0.14,
-    glassMetalness: 0.58,
-    envIntensity: 0.72,
-    warmBias: 0.85,
-  },
-  // 3: 광화문·종로 화강석 석재 오피스·관공서·은행
-  granite_stone: {
-    wallColor: [0.56, 0.54, 0.49],
-    glassTint: [0.07, 0.11, 0.16],
-    mullionColor: [0.22, 0.21, 0.20],
-    floorH: 2.7,
-    bayW: 2.6,
-    winRatioX: 0.64,
-    winRatioY: 0.56,
-    wallRoughness: 0.78,
-    wallMetalness: 0.08,
-    glassRoughness: 0.12,
-    glassMetalness: 0.68,
-    envIntensity: 0.85,
-    warmBias: 0.50,
-  },
-  // 4: 을지로·인사동·문래·동네 근린상가 & 적벽돌 빌라 (1층 쇼윈도 + 따뜻한 상층 창문)
-  brick_urban: {
-    wallColor: [0.48, 0.25, 0.20],
-    glassTint: [0.09, 0.13, 0.17],
-    mullionColor: [0.18, 0.16, 0.15],
-    floorH: 2.5,
-    bayW: 2.6,
-    winRatioX: 0.60,
-    winRatioY: 0.54,
-    wallRoughness: 0.88,
-    wallMetalness: 0.04,
-    glassRoughness: 0.15,
     glassMetalness: 0.52,
-    envIntensity: 0.68,
-    warmBias: 0.90,
+    envIntensity: 0.85,
+    norStrength: 0.65,
+  },
+  // 3: 광화문·종로 화강석 석재 오피스·관공서
+  granite_stone: {
+    prefix: "textures/facades/facade_granite_office",
+    tileW: 13.0,
+    tileH: 11.2,
+    fallbackColor: [0.62, 0.59, 0.54],
+    wallMetalness: 0.06,
+    glassMetalness: 0.62,
+    envIntensity: 0.92,
+    norStrength: 0.72,
+  },
+  // 4: 을지로·인사동·문래 적벽돌 근린상가·스튜디오
+  brick_urban: {
+    prefix: "textures/facades/facade_brick_urban",
+    tileW: 11.5,
+    tileH: 11.0,
+    fallbackColor: [0.56, 0.31, 0.25],
+    wallMetalness: 0.04,
+    glassMetalness: 0.48,
+    envIntensity: 0.78,
+    norStrength: 0.78,
   },
 };
 
@@ -114,36 +112,78 @@ export const ARCHETYPE_NAMES = [
   "brick_urban",
 ];
 
+function createSolidFallbackTexture(r, g, b, isSRGB = false) {
+  const data = new Uint8Array([
+    Math.round(r * 255),
+    Math.round(g * 255),
+    Math.round(b * 255),
+    255,
+  ]);
+  const tex = new THREE.DataTexture(data, 1, 1, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function loadSeamlessTexture(url, fallbackRgb, isSRGB = false, onLoadCb = null) {
+  const fallback = createSolidFallbackTexture(fallbackRgb[0], fallbackRgb[1], fallbackRgb[2], isSRGB);
+  const loaded = _texLoader.load(
+    url,
+    (tex) => {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      tex.anisotropy = 8;
+      tex.needsUpdate = true;
+      onLoadCb?.(tex);
+    },
+    undefined,
+    () => {
+      // Keep clean fallback if offline
+    }
+  );
+  loaded.wrapS = THREE.RepeatWrapping;
+  loaded.wrapT = THREE.RepeatWrapping;
+  loaded.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  loaded.anisotropy = 8;
+  return { tex: loaded, fallback };
+}
+
 /**
- * Creates a pooled MeshStandardMaterial enhanced with World-Space Architectural Facades
- * and True 3D Parallax Interior Mapping (fake 3D rooms behind every glass window pane!).
- * Zero UV stretching on arbitrary real OpenStreetMap ExtrudeGeometry polygons!
+ * Pooled Photorealistic World-Space Architectural PBR Material.
+ * Projects real 512x512 seamless Seoul architectural Albedo + Normal + Roughness + Night Emissive
+ * maps cleanly across ALL real OSM ExtrudeGeometry polygons (zero UV stretching!) and hero towers.
  */
 export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
   const key = ARCHETYPE_SPECS[archetypeKey] ? archetypeKey : "glass_blue";
   if (_archMaterials.has(key)) return _archMaterials.get(key);
 
   const spec = ARCHETYPE_SPECS[key];
+  const diffTex = loadSeamlessTexture(`${spec.prefix}_diff.jpg`, spec.fallbackColor, true, () => {
+    _assetStats.facadeMapsLoaded++;
+  }).tex;
+  const norTex = loadSeamlessTexture(`${spec.prefix}_nor.jpg`, [0.5, 0.5, 1.0], false).tex;
+  const roughTex = loadSeamlessTexture(`${spec.prefix}_rough.jpg`, [0.55, 0.55, 0.55], false).tex;
+  const emitTex = loadSeamlessTexture(`${spec.prefix}_emit.jpg`, [0.0, 0.0, 0.0], true).tex;
+
   const mat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: spec.wallRoughness,
+    roughness: 0.65,
     metalness: spec.wallMetalness,
     envMapIntensity: spec.envIntensity,
   });
 
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uNightFactor = _sharedUniforms.uNightFactor;
-    shader.uniforms.uWallColor = { value: new THREE.Vector3(...spec.wallColor) };
-    shader.uniforms.uGlassTint = { value: new THREE.Vector3(...spec.glassTint) };
-    shader.uniforms.uMullionColor = { value: new THREE.Vector3(...spec.mullionColor) };
-    shader.uniforms.uFloorH = { value: spec.floorH };
-    shader.uniforms.uBayW = { value: spec.bayW };
-    shader.uniforms.uWinRatio = { value: new THREE.Vector2(spec.winRatioX, spec.winRatioY) };
-    shader.uniforms.uWallRM = { value: new THREE.Vector2(spec.wallRoughness, spec.wallMetalness) };
-    shader.uniforms.uGlassRM = { value: new THREE.Vector2(spec.glassRoughness, spec.glassMetalness) };
-    shader.uniforms.uWarmBias = { value: spec.warmBias };
-    shader.uniforms.uIsBrick = { value: key === "brick_urban" ? 1.0 : 0.0 };
-    shader.uniforms.uIsApt = { value: key === "korean_apt" ? 1.0 : 0.0 };
+    shader.uniforms.uFacadeDiff = { value: diffTex };
+    shader.uniforms.uFacadeNor = { value: norTex };
+    shader.uniforms.uFacadeRough = { value: roughTex };
+    shader.uniforms.uFacadeEmit = { value: emitTex };
+    shader.uniforms.uTileMeters = { value: new THREE.Vector2(spec.tileW, spec.tileH) };
+    shader.uniforms.uMetalRange = { value: new THREE.Vector2(spec.wallMetalness, spec.glassMetalness) };
+    shader.uniforms.uNorStrength = { value: spec.norStrength };
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -174,78 +214,18 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
         varying vec3 vArchWorldPos;
         varying vec3 vArchWorldNormal;
         uniform float uNightFactor;
-        uniform vec3 uWallColor;
-        uniform vec3 uGlassTint;
-        uniform vec3 uMullionColor;
-        uniform float uFloorH;
-        uniform float uBayW;
-        uniform vec2 uWinRatio;
-        uniform vec2 uWallRM;
-        uniform vec2 uGlassRM;
-        uniform float uWarmBias;
-        uniform float uIsBrick;
-        uniform float uIsApt;
+        uniform sampler2D uFacadeDiff;
+        uniform sampler2D uFacadeNor;
+        uniform sampler2D uFacadeRough;
+        uniform sampler2D uFacadeEmit;
+        uniform vec2 uTileMeters;
+        uniform vec2 uMetalRange;
+        uniform float uNorStrength;
 
         float archHash21(vec2 p) {
           p = fract(p * vec2(123.34, 456.21));
           p += dot(p, p + 45.32);
           return fract(p.x * p.y);
-        }
-
-        // True 3D Parallax Interior Room Raycaster (zero extra geometry!)
-        vec3 sampleInteriorRoom(vec2 cellUv, vec2 roomId, vec3 worldPos, vec3 nWorld, out float roomEmit) {
-          vec3 upV = vec3(0.0, 1.0, 0.0);
-          vec3 tanU = normalize(cross(upV, nWorld) + vec3(0.0001, 0.0, 0.0001));
-          vec3 viewWorld = normalize(worldPos - cameraPosition);
-
-          // Project view ray into local room coordinates (x: [-1,1], y: [-1,1], z: depth [0..1.4])
-          vec3 rDir = vec3(dot(viewWorld, tanU), dot(viewWorld, upV), -dot(viewWorld, nWorld));
-          rDir.z = max(0.22, abs(rDir.z));
-          vec2 pos2 = cellUv * 2.0 - 1.0;
-
-          // Ray-box intersection against interior walls (x=+-1, y=+-1, back z=1.35)
-          vec2 tSide = (sign(rDir.xy) - pos2) / (rDir.xy + vec2(0.0001));
-          float tBack = 1.35 / rDir.z;
-          float tHit = min(min(tSide.x, tSide.y), tBack);
-          vec3 hit = vec3(pos2, 0.0) + rDir * tHit;
-
-          float rnd = archHash21(roomId);
-          float rnd2 = archHash21(roomId + vec2(19.7, 73.1));
-
-          // Per-room blind/curtain height for organic variation
-          float blindCut = mix(0.68, 0.96, rnd2);
-          bool isBlind = cellUv.y > blindCut && rnd2 > 0.35;
-
-          // Interior room color palette (warm apartment vs crisp office)
-          vec3 warmRoom = vec3(1.00, 0.84, 0.60);
-          vec3 coolRoom = vec3(0.80, 0.90, 1.00);
-          vec3 roomTint = mix(coolRoom, warmRoom, step(1.0 - uWarmBias, rnd));
-
-          // Room surface shading (bright ceiling light, darker floor, soft wall depth)
-          float shade = 0.52;
-          if (hit.y > 0.94) {
-            // Ceiling with recessed light fixture
-            float lamp = step(abs(hit.x), 0.55) * step(abs(hit.z - 0.65), 0.32);
-            shade = mix(0.65, 1.35, lamp);
-          } else if (hit.y < -0.94) {
-            shade = 0.24; // floor
-          } else if (hit.z > 1.30) {
-            // Back wall with subtle partition/desk shadow
-            shade = mix(0.36, 0.72, smoothstep(-0.85, 0.55, hit.y));
-          } else {
-            shade = 0.45 * (1.0 - hit.z * 0.28);
-          }
-
-          if (isBlind) {
-            shade = 0.58;
-            roomTint = mix(roomTint, vec3(0.92, 0.90, 0.86), 0.55);
-          }
-
-          // Dynamic day/night room illumination probability
-          float litThresh = mix(0.72, 0.24, uNightFactor);
-          float isLit = step(litThresh, rnd);
-          roomEmit = isLit * mix(0.14, 0.92, uNightFactor) * shade;
-          return roomTint * shade * mix(0.32, 1.0, isLit * 0.6 + 0.4);
         }`
       )
       .replace(
@@ -253,90 +233,70 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
         `#include <map_fragment>
         vec3 archN = normalize(vArchWorldNormal);
         float isRoof = step(0.65, archN.y);
-        float archIsGlass = 0.0;
+        float archRoughOut = 0.88;
+        float archMetalOut = 0.04;
         vec3 archEmitColor = vec3(0.0);
 
         if (isRoof > 0.5) {
-          // Realistic concrete/gravel building rooftop with subtle parapet darkening
-          float roofNoise = archHash21(floor(vArchWorldPos.xz * 0.8));
-          vec3 roofBase = mix(vec3(0.34, 0.36, 0.38), vec3(0.42, 0.43, 0.44), roofNoise);
+          // Photorealistic concrete/gravel architectural rooftop slab with parapet edge darkening
+          float n1 = archHash21(floor(vArchWorldPos.xz * 0.65));
+          float n2 = archHash21(floor(vArchWorldPos.xz * 2.2));
+          vec3 roofBase = mix(vec3(0.32, 0.34, 0.36), vec3(0.45, 0.46, 0.47), n1 * 0.65 + n2 * 0.35);
           diffuseColor.rgb = roofBase;
         } else {
-          // Seamless world-space facade coordinates (works cleanly on all real OSM polygon angles!)
+          // Seamless world-space metric facade coordinates (0 stretching on arbitrary OSM polygons!)
           float horizCoord = abs(archN.x) > abs(archN.z) ? vArchWorldPos.z : vArchWorldPos.x;
           float vertCoord = max(0.0, vArchWorldPos.y);
+          float bldgSeed = archHash21(floor(vArchWorldPos.xz * 0.045));
+          vec2 facUv = vec2((horizCoord + bldgSeed * 6.0) / uTileMeters.x, vertCoord / uTileMeters.y);
 
-          // Subtle per-building tone shift so neighboring buildings never look identical
-          float bldgSeed = archHash21(floor(vArchWorldPos.xz * 0.07));
-          vec3 wallTint = uWallColor * mix(0.86, 1.14, bldgSeed);
+          vec3 texDiff = texture2D(uFacadeDiff, facUv).rgb;
+          vec3 texNor = texture2D(uFacadeNor, facUv).rgb * 2.0 - 1.0;
+          float texRough = clamp(texture2D(uFacadeRough, facUv).r, 0.08, 0.96);
+          vec3 texEmit = texture2D(uFacadeEmit, facUv).rgb;
 
-          // Ground floor retail/lobby band (0m..3.4m)
-          bool isGroundFloor = vertCoord < 3.4;
-          float curFloorH = isGroundFloor ? 3.4 : uFloorH;
-          float fIdx = floor(vertCoord / curFloorH);
-          float bIdx = floor(horizCoord / uBayW);
-          vec2 cellUv = vec2(fract(horizCoord / uBayW), fract(vertCoord / curFloorH));
+          // Subtle per-building architectural hue/value variation so neighboring towers feel distinct
+          vec3 toneVar = mix(vec3(0.90, 0.91, 0.93), vec3(1.08, 1.06, 1.03), bldgSeed);
 
-          // Window opening mask with crisp mullions
-          vec2 halfW = uWinRatio * 0.5;
-          if (isGroundFloor) {
-            halfW = vec2(0.42, 0.39);
-          }
-          vec2 dWin = abs(cellUv - vec2(0.5, 0.52));
-          float inWin = step(dWin.x, halfW.x) * step(dWin.y, halfW.y);
+          // Crisp micro-relief shading derived from OpenGame toroidal Sobel Normal Map
+          vec3 lightDirRef = normalize(vec3(0.55, 0.72, 0.42));
+          vec3 tanU = normalize(cross(vec3(0.0, 1.0, 0.0), archN) + vec3(0.0001, 0.0, 0.0001));
+          vec3 tanV = vec3(0.0, 1.0, 0.0);
+          vec3 worldMicroN = normalize(archN + (tanU * texNor.x + tanV * texNor.y) * uNorStrength);
+          float microLit = mix(0.84, 1.14, clamp(dot(worldMicroN, lightDirRef) * 0.5 + 0.5, 0.0, 1.0));
 
-          // Thin metallic frame border around each window + center mullion bar
-          float inFrame = step(dWin.x, halfW.x + 0.045) * step(dWin.y, halfW.y + 0.05) * (1.0 - inWin);
-          float centerMullion = inWin * (step(abs(cellUv.x - 0.5), 0.024) + (uIsApt > 0.5 ? step(abs(cellUv.y - 0.42), 0.03) : 0.0));
-          centerMullion = min(1.0, centerMullion);
+          // Ground-floor contact ambient occlusion (realistic street grounding)
+          float groundAO = mix(0.68, 1.0, smoothstep(0.0, 3.0, vertCoord));
 
-          if (inWin > 0.5 && centerMullion < 0.5) {
-            archIsGlass = 1.0;
-            vec2 winLocalUv = clamp((cellUv - (vec2(0.5, 0.52) - halfW)) / (halfW * 2.0), 0.0, 1.0);
-            vec2 roomId = vec2(bIdx + floor(vArchWorldPos.x * 0.05) * 13.0, fIdx + floor(vArchWorldPos.z * 0.05) * 7.0);
-            float roomEmit = 0.0;
-            vec3 interiorCol = sampleInteriorRoom(winLocalUv, roomId, vArchWorldPos, archN, roomEmit);
+          // Glass mask derived from calibrated roughness map (glass < 0.24 roughness)
+          float glassMask = smoothstep(0.32, 0.14, texRough);
+          vec3 vDir = normalize(cameraPosition - vArchWorldPos);
+          float ndotv = clamp(abs(dot(archN, vDir)), 0.0, 1.0);
+          // GLSL NaN firewall per OpenGame game-3d-animation.md: pow(max(0.001, ...))
+          float fresnel = pow(max(0.001, 1.0 - ndotv), 3.0);
 
-            // Ground floor warm convenience-store / cafe / lobby showcase glow!
-            if (isGroundFloor) {
-              roomEmit = max(roomEmit, mix(0.28, 1.15, uNightFactor));
-              interiorCol = mix(interiorCol, vec3(1.0, 0.88, 0.68), 0.45);
-            }
+          vec3 baseRgb = texDiff * toneVar * microLit * groundAO;
+          // Subtle sky/horizon Fresnel sheen on glass panes
+          vec3 skySheen = mix(vec3(0.52, 0.68, 0.86), vec3(0.10, 0.16, 0.28), uNightFactor);
+          diffuseColor.rgb = mix(baseRgb, mix(baseRgb, skySheen, clamp(fresnel * 0.48, 0.0, 0.52)), glassMask);
 
-            // Physical Fresnel blend: grazing angle reflects sky/tint, straight-on reveals 3D room!
-            vec3 vDir = normalize(cameraPosition - vArchWorldPos);
-            float fresnel = pow(1.0 - clamp(abs(dot(archN, vDir)), 0.0, 1.0), 3.0);
-            diffuseColor.rgb = mix(interiorCol * 0.72 + uGlassTint * 0.35, uGlassTint * 1.15, clamp(fresnel * 0.8 + 0.18, 0.0, 0.92));
-            archEmitColor = interiorCol * roomEmit * (1.0 - fresnel * 0.5);
-          } else if (inFrame > 0.5 || centerMullion > 0.5) {
-            diffuseColor.rgb = uMullionColor;
-          } else {
-            // Subtle architectural panel seams, brick courses, or floor slab bands
-            float slabLine = smoothstep(0.05, 0.0, cellUv.y) + smoothstep(0.95, 1.0, cellUv.y);
-            float stoneTex = archHash21(floor(vec2(horizCoord * 1.4, vertCoord * 1.6)));
-            if (uIsBrick > 0.5) {
-              float brickRow = floor(vertCoord * 5.5);
-              float brickCol = floor(horizCoord * 2.5 + mod(brickRow, 2.0) * 0.5);
-              float br = archHash21(vec2(brickCol, brickRow));
-              wallTint *= mix(0.84, 1.12, br);
-            } else {
-              wallTint *= mix(0.94, 1.04, stoneTex);
-            }
-            // Subtle vertical ambient occlusion near ground contact (0m..2.8m)
-            float groundAO = mix(0.68, 1.0, smoothstep(0.0, 2.8, vertCoord));
-            diffuseColor.rgb = wallTint * (1.0 - slabLine * 0.16) * groundAO;
-          }
+          archRoughOut = texRough;
+          archMetalOut = mix(uMetalRange.x, uMetalRange.y, glassMask);
+
+          // Warm ground-floor retail/lobby glow + selective night office/apartment illumination!
+          float lobbyGlow = (1.0 - smoothstep(2.4, 4.2, vertCoord)) * glassMask * mix(0.22, 0.85, uNightFactor);
+          archEmitColor = texEmit * mix(0.06, 1.38, uNightFactor) + vec3(1.0, 0.86, 0.62) * lobbyGlow;
         }`
       )
       .replace(
         "#include <roughnessmap_fragment>",
         `#include <roughnessmap_fragment>
-        roughnessFactor = isRoof > 0.5 ? 0.92 : mix(uWallRM.x, uGlassRM.x, archIsGlass);`
+        roughnessFactor = archRoughOut;`
       )
       .replace(
         "#include <metalnessmap_fragment>",
         `#include <metalnessmap_fragment>
-        metalnessFactor = isRoof > 0.5 ? 0.04 : mix(uWallRM.y, uGlassRM.y, archIsGlass);`
+        metalnessFactor = archMetalOut;`
       )
       .replace(
         "#include <emissivemap_fragment>",
@@ -351,8 +311,7 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
 }
 
 /**
- * Generates a paired Albedo + Normal + Roughness high-res procedural PBR texture set
- * (zero external image downloads, crisp 512x512 detail for roads, sidewalks, grass, water!).
+ * Procedural normal helper used only as instant frame-0 fallback while Poly Haven PBR loads.
  */
 function buildProceduralNormalFromHeight(heightBuf, size, strength = 2.2) {
   const data = new Uint8Array(size * size * 4);
@@ -364,7 +323,7 @@ function buildProceduralNormalFromHeight(heightBuf, size, strength = 2.2) {
       const invLen = 1 / Math.hypot(dx, dy, 1);
       const nx = (-dx * invLen) * 0.5 + 0.5;
       const ny = (-dy * invLen) * 0.5 + 0.5;
-      const nz = (invLen) * 0.5 + 0.5;
+      const nz = invLen * 0.5 + 0.5;
       const idx = (y * size + x) * 4;
       data[idx] = Math.round(nx * 255);
       data[idx + 1] = Math.round(ny * 255);
@@ -384,93 +343,61 @@ function hash2d(x, y) {
   return n - Math.floor(n);
 }
 
+function drawKoreanHighwayMarkings(ctx, size) {
+  // Authentic deep Korean dark asphalt tarmac glaze over Poly Haven scanned aggregate grain
+  ctx.fillStyle = "rgba(12, 16, 22, 0.56)";
+  ctx.fillRect(0, 0, size, size);
+
+  // Outer road shoulder white solid lines (leaves asphalt edge dark & clean!)
+  ctx.fillStyle = "rgba(236, 242, 248, 0.88)";
+  ctx.fillRect(Math.round(size * 0.035), 0, Math.max(3, Math.round(size * 0.012)), size);
+  ctx.fillRect(Math.round(size * 0.953), 0, Math.max(3, Math.round(size * 0.012)), size);
+
+  // Iconic Korean Double Yellow Center Median Line!
+  const mid = Math.round(size * 0.5);
+  const yw = Math.max(3, Math.round(size * 0.012));
+  ctx.fillStyle = "#facc15";
+  ctx.fillRect(mid - yw - 2, 0, yw, size);
+  ctx.fillRect(mid + 2, 0, yw, size);
+
+  // Crisp 4-6 Lane Dashed White Lane Dividers (2 lanes each direction!)
+  ctx.fillStyle = "rgba(241, 245, 249, 0.86)";
+  const step = Math.round(size * 0.22);
+  const dash = Math.round(size * 0.11);
+  const lw = Math.max(3, Math.round(size * 0.011));
+  for (let y = Math.round(step * 0.2); y < size; y += step) {
+    ctx.fillRect(Math.round(size * 0.268), y, lw, dash);
+    ctx.fillRect(Math.round(size * 0.732) - lw, y, lw, dash);
+  }
+}
+
 /**
- * Realistic Korean Asphalt Road PBR texture set (albedo + normalMap + roughness).
+ * Photorealistic Seoul Road & Plaza PBR Texture Sets powered by Poly Haven CC0 1K scans!
+ *  - sandstone -> Poly Haven asphalt_04 (Albedo + NormalGL + Roughness) + Korean 4-6 lane markings
+ *  - pastel_pink -> Poly Haven patterned_concrete_pavers_03 (Gwanghwamun / Yeouido / Seoul Stone Plazas!)
+ *  - brick -> Poly Haven brick_wall_003 (Yeongdeungpo / Mullae Brick Plaza!)
  */
 export function getRealisticRoadPBRSet(style = "sandstone") {
   const key = `roadPBR:${style}`;
   if (_pbrTexCache.has(key)) return _pbrTexCache.get(key);
 
-  const size = 256;
+  const size = 512;
   const c = document.createElement("canvas");
   c.width = size;
   c.height = size;
   const ctx = c.getContext("2d");
-  const hBuf = new Float32Array(size * size);
 
-  if (style === "wood") {
-    // 청계천·남산·한강 공원 데크 산책로
-    ctx.fillStyle = "#6e5239";
+  // Instant frame-0 base before Poly Haven scanned JPG swaps in cleanly
+  if (style === "pastel_pink") {
+    ctx.fillStyle = "#9e9a92";
     ctx.fillRect(0, 0, size, size);
-    for (let y = 0; y < size; y += 16) {
-      ctx.fillStyle = y % 32 === 0 ? "#7a5b3e" : "#644830";
-      ctx.fillRect(0, y + 1, size, 14);
-      ctx.fillStyle = "#3f2c1c";
-      ctx.fillRect(0, y, size, 1);
-    }
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        hBuf[y * size + x] = (y % 16 === 0 ? 0.1 : 0.65) + hash2d(x * 0.3, y * 0.1) * 0.15;
-      }
-    }
-  } else if (style === "pastel_pink") {
-    // 광화문·세종대로 화강암 판석 보행광장
-    ctx.fillStyle = "#a8a49c";
+  } else if (style === "brick") {
+    ctx.fillStyle = "#7a4438";
     ctx.fillRect(0, 0, size, size);
-    for (let y = 0; y < size; y += 32) {
-      for (let x = 0; x < size; x += 32) {
-        const v = 152 + Math.floor(hash2d(x, y) * 24);
-        ctx.fillStyle = `rgb(${v},${v - 2},${v - 6})`;
-        ctx.fillRect(x + 1, y + 1, 30, 30);
-      }
-    }
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const seam = (x % 32 === 0 || y % 32 === 0) ? 0.1 : 0.7;
-        hBuf[y * size + x] = seam + hash2d(x, y) * 0.12;
-      }
-    }
   } else {
-    // 실제 서울 도심 아스팔트 도로 + 양측 화강석 연석 + 중앙선 + 점선 차선
     ctx.fillStyle = "#2b3038";
     ctx.fillRect(0, 0, size, size);
-
-    // Fine asphalt aggregate grain
-    const img = ctx.getImageData(0, 0, size, size);
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const n = hash2d(x * 1.1, y * 1.1);
-        const wear = Math.sin((x / size) * Math.PI * 4) * 5;
-        const g = Math.max(26, Math.min(72, 42 + (n - 0.5) * 18 + wear));
-        const idx = (y * size + x) * 4;
-        img.data[idx] = g;
-        img.data[idx + 1] = g + 2;
-        img.data[idx + 2] = g + 6;
-        img.data[idx + 3] = 255;
-        hBuf[y * size + x] = 0.5 + (n - 0.5) * 0.3;
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-
-    // Raised concrete sidewalk curbs & crisp white outer road shoulder lines
-    ctx.fillStyle = "#949aa3";
-    ctx.fillRect(0, 0, 12, size);
-    ctx.fillRect(size - 12, 0, 12, size);
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillRect(14, 0, 3, size);
-    ctx.fillRect(size - 17, 0, 3, size);
-
-    // Double yellow center median line (4-6 lane Seoul RayCity arterial!)
-    ctx.fillStyle = "#facc15";
-    ctx.fillRect(size * 0.5 - 4, 0, 3, size);
-    ctx.fillRect(size * 0.5 + 1, 0, 3, size);
-
-    // 4-Lane crisp dashed white lane dividers (2 lanes each direction!)
-    ctx.fillStyle = "rgba(241, 245, 249, 0.88)";
-    for (let y = 10; y < size; y += 56) {
-      ctx.fillRect(Math.round(size * 0.275), y, 3, 28);
-      ctx.fillRect(Math.round(size * 0.725) - 3, y, 3, 28);
-    }
+    drawKoreanHighwayMarkings(ctx, size);
   }
 
   const map = new THREE.CanvasTexture(c);
@@ -479,39 +406,60 @@ export function getRealisticRoadPBRSet(style = "sandstone") {
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
 
-  const normalMap = buildProceduralNormalFromHeight(hBuf, size, 1.4);
-  const set = { map, normalMap };
+  const prefix = style === "pastel_pink" ? "paver" : style === "brick" ? "brick" : "asphalt";
+  const normalMap = _texLoader.load(`textures/pbr/${prefix}_nor.jpg`, (t) => {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.NoColorSpace;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+  });
+  normalMap.wrapS = THREE.RepeatWrapping;
+  normalMap.wrapT = THREE.RepeatWrapping;
+  normalMap.colorSpace = THREE.NoColorSpace;
+
+  const roughnessMap = _texLoader.load(`textures/pbr/${prefix}_rough.jpg`, (t) => {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.NoColorSpace;
+    t.needsUpdate = true;
+  });
+  roughnessMap.wrapS = THREE.RepeatWrapping;
+  roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.colorSpace = THREE.NoColorSpace;
+
+  // Load Poly Haven scanned Diffuse image & composite Korean lane markings on top for asphalt!
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    ctx.drawImage(img, 0, 0, size, size);
+    if (style !== "pastel_pink" && style !== "brick" && style !== "wood") {
+      drawKoreanHighwayMarkings(ctx, size);
+    }
+    map.needsUpdate = true;
+    _assetStats.pbrGroundLoaded++;
+  };
+  img.src = `textures/pbr/${prefix}_diff.jpg`;
+
+  const set = { map, normalMap, roughnessMap };
   _pbrTexCache.set(key, set);
   return set;
 }
 
 /**
- * Realistic PBR Urban Ground & Park Lawn Texture Set (replaces cartoon grass!).
+ * Photorealistic Urban Park Grass & Natural Ground PBR Texture Set (Poly Haven CC0 `leafy_grass`)!
+ * Brightened slightly into neutral luminance so terrain vertexColors tint Yeouido Park, Hangang Park,
+ * Namsan forests, and Gwanghwamun plazas naturally without crushing shadow detail!
  */
 export function getRealisticGroundPBRSet() {
   if (_pbrTexCache.has("groundPBR")) return _pbrTexCache.get("groundPBR");
-  const size = 256;
+  const size = 512;
   const c = document.createElement("canvas");
   c.width = size;
   c.height = size;
   const ctx = c.getContext("2d");
-  const img = ctx.createImageData(size, size);
-  const hBuf = new Float32Array(size * size);
-
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const n1 = hash2d(x * 0.5, y * 0.5);
-      const n2 = hash2d(Math.floor(x / 8), Math.floor(y / 8));
-      const v = 210 + Math.round((n1 - 0.5) * 26 + (n2 - 0.5) * 18);
-      const idx = (y * size + x) * 4;
-      img.data[idx] = Math.min(255, Math.max(155, v));
-      img.data[idx + 1] = Math.min(255, Math.max(158, v + 2));
-      img.data[idx + 2] = Math.min(255, Math.max(155, v - 1));
-      img.data[idx + 3] = 255;
-      hBuf[y * size + x] = 0.5 + (n1 - 0.5) * 0.25 + (n2 - 0.5) * 0.25;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
+  ctx.fillStyle = "#b8c0b4";
+  ctx.fillRect(0, 0, size, size);
 
   const map = new THREE.CanvasTexture(c);
   map.wrapS = THREE.RepeatWrapping;
@@ -519,14 +467,48 @@ export function getRealisticGroundPBRSet() {
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
 
-  const normalMap = buildProceduralNormalFromHeight(hBuf, size, 1.1);
-  const set = { map, normalMap };
+  const normalMap = _texLoader.load("textures/pbr/grass_nor.jpg", (t) => {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.NoColorSpace;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+  });
+  normalMap.wrapS = THREE.RepeatWrapping;
+  normalMap.wrapT = THREE.RepeatWrapping;
+  normalMap.colorSpace = THREE.NoColorSpace;
+
+  const roughnessMap = _texLoader.load("textures/pbr/grass_rough.jpg", (t) => {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.NoColorSpace;
+    t.needsUpdate = true;
+  });
+  roughnessMap.wrapS = THREE.RepeatWrapping;
+  roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.colorSpace = THREE.NoColorSpace;
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    ctx.drawImage(img, 0, 0, size, size);
+    // Gentle neutral luminance lift so Three.js vertexColors multiply cleanly without turning muddy dark
+    ctx.globalCompositeOperation = "screen";
+    ctx.fillStyle = "rgba(150, 154, 148, 0.52)";
+    ctx.fillRect(0, 0, size, size);
+    ctx.globalCompositeOperation = "source-over";
+    map.needsUpdate = true;
+    _assetStats.pbrGroundLoaded++;
+  };
+  img.src = "textures/pbr/grass_diff.jpg";
+
+  const set = { map, normalMap, roughnessMap };
   _pbrTexCache.set("groundPBR", set);
   return set;
 }
 
 /**
- * Realistic Reflective Animated Han River Water Normal Map (512x512 layered sine waves).
+ * Realistic Reflective Animated Han River Water Normal Map (256x256 layered waves).
  */
 export function getRealisticWaterNormalMap() {
   if (_pbrTexCache.has("waterNormal")) return _pbrTexCache.get("waterNormal");
@@ -551,8 +533,10 @@ export function getRealisticWaterNormalMap() {
 }
 
 /**
- * Physical Atmospheric Scattering Sky + PMREM HDRI Environment Reflection Controller.
- * Gives every glass building, subway train, and Han River water REAL sky/sun reflections!
+ * Photorealistic Poly Haven CC0 1K HDRI Sky & PMREM Reflection Environment!
+ * Boots instantaneously with physical scattering Sky, then hot-swaps into REAL 360-deg HDRI skies
+ * (day_puresky_1k.hdr / sunset_puresky_1k.hdr / night_urban_1k.hdr) for true cloud reflections
+ * on every glass skyscraper and every clearcoat Blender commercial vehicle!
  */
 export class RealisticSkyEnvironment {
   constructor(scene, renderer) {
@@ -573,7 +557,59 @@ export class RealisticSkyEnvironment {
 
     this._envRT = null;
     this._lastPresetKey = "";
+    this._activeSlot = "day";
+    this._hdriRTs = new Map();
+    this._hdriRaw = new Map();
+
     this.updateAtmosphere({ elevationDeg: 34, azimuthDeg: 145, turbidity: 3.2, rayleigh: 1.5, nightFactor: 0 });
+    this._preloadRealHDRIs();
+  }
+
+  _preloadRealHDRIs() {
+    const loader = new RGBELoader();
+    const sources = [
+      ["day", "textures/hdri/day_puresky_1k.hdr"],
+      ["sunset", "textures/hdri/sunset_puresky_1k.hdr"],
+      ["night", "textures/hdri/night_urban_1k.hdr"],
+    ];
+    for (const [slot, url] of sources) {
+      loader.load(
+        url,
+        (hdrTex) => {
+          hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+          const rt = this.pmrem.fromEquirectangular(hdrTex);
+          this._hdriRTs.set(slot, rt);
+          this._hdriRaw.set(slot, hdrTex);
+          _assetStats.hdriLoaded = this._hdriRTs.size;
+          if (slot === this._activeSlot) {
+            this._applyRealHdri(slot);
+          }
+        },
+        undefined,
+        () => {
+          // Graceful fallback to physical Sky shader if offline
+        }
+      );
+    }
+  }
+
+  _applyRealHdri(slot) {
+    const rt = this._hdriRTs.get(slot);
+    const raw = this._hdriRaw.get(slot);
+    if (!rt || !raw) return false;
+    this.scene.environment = rt.texture;
+    if (slot === "night") {
+      // Keep pure deep night sky backdrop (avoid urban HDRI trees on horizon) while using real urban night HDRI for PBR reflections!
+      this.scene.background = new THREE.Color(0x070d1c);
+      this.scene.environmentIntensity = 0.48;
+      this.sky.visible = false;
+    } else {
+      this.scene.background = raw;
+      this.scene.backgroundIntensity = slot === "sunset" ? 0.92 : 1.0;
+      this.scene.environmentIntensity = slot === "sunset" ? 0.85 : 0.98;
+      this.sky.visible = false;
+    }
+    return true;
   }
 
   updateAtmosphere({
@@ -585,6 +621,19 @@ export class RealisticSkyEnvironment {
     mieDirectionalG = 0.82,
     nightFactor = 0,
   } = {}) {
+    const slot = nightFactor >= 0.78 ? "night" : nightFactor >= 0.25 ? "sunset" : "day";
+    const slotChanged = slot !== this._activeSlot;
+    this._activeSlot = slot;
+
+    if (this._hdriRTs.has(slot)) {
+      if (slotChanged || this.sky.visible) {
+        this._applyRealHdri(slot);
+      }
+      return;
+    }
+
+    // Fallback physical Sky until real HDRI finishes streaming
+    this.sky.visible = true;
     const phi = THREE.MathUtils.degToRad(90 - elevationDeg);
     const theta = THREE.MathUtils.degToRad(azimuthDeg);
     this._sunVec.setFromSphericalCoords(1, phi, theta);
@@ -598,7 +647,6 @@ export class RealisticSkyEnvironment {
       u.sunPosition.value.copy(this._sunVec);
     }
 
-    // Re-bake PMREM HDRI environment only when solar band changes meaningfully (zero per-frame stall!)
     const bucketKey = `${Math.round(elevationDeg / 6)}_${Math.round(nightFactor * 4)}`;
     if (bucketKey !== this._lastPresetKey) {
       this._lastPresetKey = bucketKey;
@@ -606,12 +654,14 @@ export class RealisticSkyEnvironment {
       if (this._envRT) this._envRT.dispose();
       this._envRT = nextRT;
       this.scene.environment = nextRT.texture;
-      this.scene.environmentIntensity = THREE.MathUtils.lerp(0.56, 0.24, nightFactor);
+      this.scene.environmentIntensity = THREE.MathUtils.lerp(0.68, 0.28, nightFactor);
     }
   }
 
   dispose() {
     if (this._envRT) this._envRT.dispose();
+    for (const rt of this._hdriRTs.values()) rt.dispose();
+    for (const tex of this._hdriRaw.values()) tex.dispose();
     this.pmrem.dispose();
   }
 }

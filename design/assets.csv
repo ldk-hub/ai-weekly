@@ -1,0 +1,25 @@
+asset_path,priority,reuse_count,source,license,notes
+site/public/models/cars/ray-gt.glb,P0-focal,6,Blender 5.3 unbranded commercial fastback GT,Project Original,Interior cabin + translucent tinted glass + Korean plate + 4 wheel pivots
+site/public/models/cars/seoul-n.glb,P0-focal,6,Blender 5.3 unbranded performance EV hatch,Project Original,Parametric pixel LED + interior cabin + red lower aero lip
+site/public/models/cars/han-v12.glb,P0-focal,6,Blender 5.3 unbranded mid-engine supercar,Project Original,Swan-neck carbon GT wing + interior cabin + rear louvers
+site/public/models/cars/seoul-g.glb,P0-focal,6,Blender 5.3 unbranded boxy luxury SUV,Project Original,Round halo LED + side running boards + spare tire case + interior
+site/public/models/cars/taxi-turbo.glb,P0-focal,7,Blender 5.3 unbranded Seoul Haechi turbo taxi,Project Original,Horizon DRL + taxi roof lamp + yellow Korean plate + interior
+site/public/models/cars/seoul-bus.glb,P1-instanced,6,Blender 5.3 unbranded Seoul Blue City Bus,Project Original,LED destination board + 4 independent wheels
+site/public/models/opengame/cargo_van.glb,P1-instanced,6,nexu-io/opengame templates/game-kits/props/glb/vehicles/cargo_van.glb,OpenGame MIT/CC0,AI Seoul delivery traffic (+X aligned to +Z)
+site/public/models/opengame/checkpoint_gantry.glb,P1-instanced,3,nexu-io/opengame templates/game-kits/props/glb/obstacles/checkpoint_gantry.glb,OpenGame MIT/CC0,Expressway overhead start/bridge portals (21m span x 9.2m height)
+site/public/models/opengame/rescue_speedboat.glb,P1-instanced,3,nexu-io/opengame templates/game-kits/props/glb/vehicles/rescue_speedboat.glb,OpenGame MIT/CC0,Han River animated cruise boats
+site/public/models/opengame/credit_coin.glb,P1-instanced,24,nexu-io/opengame templates/game-kits/props/glb/pickups/credit_coin.glb,OpenGame MIT/CC0,Metallic gold Star Rush collectible coins
+site/public/models/props/street_lamp_01.glb,P1-instanced,88,Poly Haven CC0 street_lamp_01 (Blender WebP opt),CC0 1.0,GPU-instanced architectural Seoul streetlamps
+site/public/models/props/island_tree_01.glb,P1-instanced,220,Poly Haven CC0 island_tree_01 bark/leaf textures + lean 3D mesh,CC0 1.0,GPU-instanced Zelkova/Pine/Ginkgo park & mountain trees
+site/public/models/props/jacaranda_tree.glb,P1-instanced,52,Poly Haven CC0 jacaranda_tree bark/leaf textures + lean 3D mesh,CC0 1.0,GPU-instanced Yeouido Yunjung-ro spring cherry blossom trees
+site/public/models/props/modular_street_seating.glb,P1-instanced,16,Poly Haven CC0 modular_street_seating (Blender WebP opt),CC0 1.0,GPU-instanced sidewalk & park benches
+site/public/models/props/concrete_road_barrier_02.glb,P1-instanced,11,Poly Haven CC0 concrete_road_barrier_02 (Blender WebP opt),CC0 1.0,GPU-instanced concrete safety barriers beside urban jump ramps
+site/public/models/props/exterior_aircon_unit.glb,P1-instanced,180,Poly Haven CC0 exterior_aircon_unit (Blender WebP opt),CC0 1.0,GPU-instanced rooftop AC condensers on OSM Seoul buildings
+site/public/textures/hdri/day_puresky_1k.hdr,P2-env,1,Poly Haven CC0 aristea_wreck_puresky,CC0 1.0,Daylight sky dome + PMREM IBL reflections
+site/public/textures/hdri/sunset_puresky_1k.hdr,P2-env,1,Poly Haven CC0 belfast_sunset_puresky,CC0 1.0,Golden-hour sunset sky + PMREM IBL
+site/public/textures/hdri/night_urban_1k.hdr,P2-env,1,Poly Haven CC0 blaubeuren_night,CC0 1.0,Urban night sky + PMREM IBL
+site/public/textures/pbr/asphalt_*.jpg,P2-env,18,Poly Haven CC0 asphalt_04 (512px opt),CC0 1.0,Road asphalt diffuse/normal/roughness + Korean 4-6 lane markings
+site/public/textures/pbr/grass_*.jpg,P2-env,1,Poly Haven CC0 leafy_grass (512px opt),CC0 1.0,960m terrain park grass & natural ground PBR
+site/public/textures/pbr/paver_*.jpg,P2-env,4,Poly Haven CC0 patterned_concrete_pavers_03 (512px opt),CC0 1.0,Gwanghwamun / Seoul / Yeouido stone plaza PBR
+site/public/textures/pbr/brick_*.jpg,P2-env,1,Poly Haven CC0 brick_wall_003 (512px opt),CC0 1.0,Yeongdeungpo plaza & Mullae brick PBR
+site/public/textures/facades/facade_*_{diff,nor,rough,emit}.jpg,P2-env,840,Nano Banana + OpenGame game-textures.md toroidal Sobel PBR derivation,Project Original,5 seamless photorealistic Seoul building facade PBR sets (world-space projected)

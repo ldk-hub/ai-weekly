@@ -427,6 +427,123 @@ def consolidate_car_hierarchy(wheel_names):
     join_mesh_list(chassis_parts, "CarChassis", origin_loc=(0.0, 0.0, 0.0))
 
 
+def make_korean_plate_image(name, is_taxi=False):
+    """Generates a crisp, realistic Korean license plate texture (zero brand logos!) via NumPy."""
+    import numpy as np
+    W, H = 256, 64
+    arr = np.ones((H, W, 4), dtype=np.float32)
+    if is_taxi:
+        arr[:, :, 0] = 0.96
+        arr[:, :, 1] = 0.72
+        arr[:, :, 2] = 0.06
+    else:
+        arr[:, :, 0] = 0.94
+        arr[:, :, 1] = 0.95
+        arr[:, :, 2] = 0.97
+        # Iconic modern Korean hologram blue vertical strip on left edge
+        arr[4:H-4, 4:24, 0] = 0.08
+        arr[4:H-4, 4:24, 1] = 0.34
+        arr[4:H-4, 4:24, 2] = 0.78
+
+    # Crisp dark metal outer border
+    arr[0:3, :, 0:3] = 0.12
+    arr[H-3:H, :, 0:3] = 0.12
+    arr[:, 0:3, 0:3] = 0.12
+    arr[:, W-3:W, 0:3] = 0.12
+
+    # Crisp 7-segment style digit glyphs ("345 8291" / "31 5024") — pure geometric, zero logos!
+    FONT = {
+        "0": ["111", "101", "101", "101", "111"],
+        "1": ["010", "110", "010", "010", "111"],
+        "2": ["111", "001", "111", "100", "111"],
+        "3": ["111", "001", "111", "001", "111"],
+        "4": ["101", "101", "111", "001", "001"],
+        "5": ["111", "100", "111", "001", "111"],
+        "6": ["111", "100", "111", "101", "111"],
+        "7": ["111", "001", "010", "010", "010"],
+        "8": ["111", "101", "111", "101", "111"],
+        "9": ["111", "101", "111", "001", "111"],
+        "-": ["000", "000", "111", "000", "000"],
+        " ": ["000", "000", "000", "000", "000"],
+    }
+    text = "31-5024" if is_taxi else "348-8291"
+    start_x = 34 if not is_taxi else 30
+    cell_w, cell_h = 7, 7
+    for idx, ch in enumerate(text):
+        pat = FONT.get(ch, FONT[" "])
+        ox = start_x + idx * (cell_w * 3 + 6)
+        oy = 14
+        for r, row in enumerate(pat):
+            for c, bit in enumerate(row):
+                if bit == "1":
+                    y0 = H - 1 - (oy + (r + 1) * cell_h)
+                    y1 = H - 1 - (oy + r * cell_h)
+                    x0 = ox + c * cell_w
+                    x1 = ox + (c + 1) * cell_w
+                    arr[max(3, y0):min(H-3, y1), max(3, x0):min(W-3, x1), 0:3] = 0.06
+
+    img = bpy.data.images.new(name, width=W, height=H, alpha=True)
+    img.pixels.foreach_set(arr.ravel())
+    img.pack()
+    return img
+
+
+def make_plate_mat(name, is_taxi=False):
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf.inputs["Metallic"].default_value = 0.25
+    bsdf.inputs["Roughness"].default_value = 0.28
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = make_korean_plate_image(name + "_Img", is_taxi=is_taxi)
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    return mat
+
+
+def add_cabin_interior(spec, mats):
+    """Adds a realistic dark sculpted cabin interior visible behind semi-transparent glossy tinted glass!"""
+    W = spec["width"]
+    z_floor = spec["z_floor"]
+    z_belt = spec["z_belt"]
+    gs = spec["glass_stations"]
+    if len(gs) < 4:
+        return
+    y_fb = gs[0][0]
+    y_rb = gs[-1][0]
+    mid_y = (y_fb + y_rb) * 0.5
+
+    # Dark interior tub floor & center console
+    create_box("CabinFloor", (W * 0.76, abs(y_rb - y_fb) * 0.92, 0.12), (0, mid_y, z_floor + 0.16), mat=mats["interior"], bevel=0.02)
+    create_box("CenterConsole", (0.28, abs(y_rb - y_fb) * 0.65, 0.34), (0, mid_y - 0.08, z_floor + 0.38), mat=mats["interior"], bevel=0.03)
+
+    # Sculpted Dashboard Cowl + Glowing Infotainment Display!
+    dash_y = y_fb + 0.34
+    create_box("DashboardCowl", (W * 0.72, 0.48, 0.32), (0, dash_y, z_belt - 0.12), mat=mats["interior"], bevel=0.04)
+    create_box("InfotainmentScreen", (0.44, 0.04, 0.18), (0.04, dash_y + 0.18, z_belt + 0.04), rot=(0.2, 0, 0), mat=mats["screen"], bevel=0.01)
+
+    # Driver Left-Side Steering Wheel (Korean left-hand drive!)
+    bpy.ops.mesh.primitive_torus_add(
+        major_radius=0.17,
+        minor_radius=0.022,
+        major_segments=18,
+        minor_segments=8,
+        location=(-W * 0.21, dash_y + 0.28, z_belt - 0.02),
+        rotation=(math.radians(68), 0, 0),
+    )
+    sw = bpy.context.active_object
+    sw.name = "SteeringWheel"
+    sw.data.materials.append(mats["interior"])
+    set_smooth(sw)
+
+    # Twin Contoured Front Sport Bucket Seats + Headrests
+    seat_y = mid_y + 0.05
+    for sx in (-1, 1):
+        create_box(f"SeatBase_{sx}", (0.46, 0.48, 0.16), (sx * W * 0.21, seat_y, z_floor + 0.34), mat=mats["seat"], bevel=0.04)
+        create_box(f"SeatBack_{sx}", (0.44, 0.16, 0.56), (sx * W * 0.21, seat_y + 0.22, z_floor + 0.64), rot=(-0.22, 0, 0), mat=mats["seat"], bevel=0.04)
+        create_box(f"Headrest_{sx}", (0.24, 0.12, 0.18), (sx * W * 0.21, seat_y + 0.30, z_floor + 0.96), rot=(-0.15, 0, 0), mat=mats["seat"], bevel=0.03)
+
+
 def add_greenhouse_pillars_and_roof(spec, mats):
     """
     Adds crisp sculpted painted Roof Cap, A-Pillars (windshield frame), B-Pillars (door post),
@@ -504,7 +621,7 @@ def add_greenhouse_pillars_and_roof(spec, mats):
             0.06, 0.11, mats["trim"],
         )
 
-    # 5. Flush Modern Commercial Door Handles + Side Window Chrome Beltline Trim!
+    # 5. Flush Modern Commercial Door Handles + Side Window Chrome Beltline Trim + Roof Shark-Fin Antenna + CHMSL!
     W = spec["width"]
     z_belt = spec["z_belt"]
     handle_ys = (0.05,) if spec["style"] in ("coupe", "supercar") else (-0.18, 0.72)
@@ -519,26 +636,53 @@ def add_greenhouse_pillars_and_roof(spec, mats):
                    (sx * ((w_fb + w_rb) * 0.5 + 0.025), belt_mid, (z_fb + z_rb) * 0.5 + 0.01),
                    mat=mats["chrome"], bevel=0.01)
 
+    # Shark-fin roof antenna & high-mount rear brake LED bar (CHMSL)
+    create_box("SharkFinAntenna", (0.04, 0.18, 0.08), (0, y_rt - 0.12, z_rt + 0.055), rot=(-0.28, 0, 0), mat=mats["paint"], bevel=0.01)
+    create_box("RearCHMSL", (0.48, 0.05, 0.032), (0, y_rt - 0.02, z_rt - 0.015), mat=mats["taillight"], bevel=0.008)
+
+    # Sculpted Fender Wheel-Arch Brow Flares (tucked neatly around wheel opening without covering alloy rims!)
+    wheel_r = spec["wheel_r"]
+    for wy in (spec["wheel_y_front"], spec["wheel_y_rear"]):
+        for sx in (-1, 1):
+            bpy.ops.mesh.primitive_torus_add(
+                major_radius=wheel_r * 1.18,
+                minor_radius=0.030,
+                major_segments=20,
+                minor_segments=8,
+                location=(sx * (W * 0.435), wy, wheel_r * 1.04),
+                rotation=(0, math.pi * 0.5, 0),
+            )
+            flare = bpy.context.active_object
+            flare.name = f"ArchFlare_{sx}_{wy:.1f}"
+            for v in flare.data.vertices:
+                if v.co.x > 0.02:
+                    v.co.x = 0.02
+            flare.data.materials.append(mats["trim"] if spec["style"] in ("suv", "hatch") else mats["paint"])
+            set_smooth(flare)
+
 
 def build_and_export_car(spec):
     clear_scene()
     mats = {
-        "paint": make_pbr_mat("CarPaint", spec["body_rgb"], metallic=spec.get("metallic", 0.72), roughness=spec.get("roughness", 0.14), coat=1.0, coat_rough=0.05),
-        "glass": make_pbr_mat("CarGlass", (0.022, 0.042, 0.072), metallic=0.45, roughness=0.04, coat=1.0, coat_rough=0.02),
-        "trim": make_pbr_mat("GlossTrim", (0.045, 0.05, 0.06), metallic=0.35, roughness=0.24),
-        "carbon": make_pbr_mat("CarbonFiber", (0.075, 0.085, 0.10), metallic=0.45, roughness=0.30, coat=0.6),
-        "grille": make_pbr_mat("FrontGrille", (0.025, 0.03, 0.035), metallic=0.25, roughness=0.45),
-        "chrome": make_pbr_mat("Chrome", (0.86, 0.88, 0.90), metallic=0.96, roughness=0.10),
-        "tire": make_pbr_mat("RubberTire", (0.042, 0.045, 0.048), metallic=0.02, roughness=0.88),
-        "rim": make_pbr_mat("AlloyRim", spec["rim_rgb"], metallic=0.92, roughness=0.16),
-        "brake": make_pbr_mat("BrakeRotor", (0.28, 0.30, 0.33), metallic=0.82, roughness=0.36),
-        "caliper": make_pbr_mat("BrakeCaliper", spec["caliper_rgb"], metallic=0.55, roughness=0.24, coat=0.7),
-        "headlight": make_pbr_mat("LEDHeadlight", (0.95, 0.98, 1.0), metallic=0.1, roughness=0.08, emission=(0.92, 0.97, 1.0), emission_strength=3.6),
-        "taillight": make_pbr_mat("LEDTaillight", (0.90, 0.06, 0.08), metallic=0.15, roughness=0.12, emission=(1.0, 0.08, 0.08), emission_strength=2.8),
-        "plate_white": make_pbr_mat("KoreanPlate", (0.92, 0.94, 0.96), metallic=0.05, roughness=0.40),
-        "plate_taxi": make_pbr_mat("TaxiPlate", (0.95, 0.72, 0.06), metallic=0.05, roughness=0.40),
-        "accent_red": make_pbr_mat("AccentRed", (0.88, 0.10, 0.12), metallic=0.45, roughness=0.24, coat=0.8),
-        "taxi_lamp": make_pbr_mat("TaxiLamp", (1.0, 0.90, 0.35), metallic=0.05, roughness=0.20, emission=(1.0, 0.85, 0.25), emission_strength=2.4),
+        "paint": make_pbr_mat("CarPaint", spec["body_rgb"], metallic=spec.get("metallic", 0.78), roughness=spec.get("roughness", 0.11), coat=1.0, coat_rough=0.04),
+        "glass": make_pbr_mat("CarGlass", (0.02, 0.04, 0.065), metallic=0.18, roughness=0.03, coat=1.0, coat_rough=0.02, alpha=0.52),
+        "interior": make_pbr_mat("CabinInterior", (0.04, 0.042, 0.048), metallic=0.08, roughness=0.78),
+        "seat": make_pbr_mat("LeatherSeat", (0.09, 0.085, 0.085), metallic=0.05, roughness=0.62),
+        "screen": make_pbr_mat("DashScreen", (0.12, 0.55, 0.92), emission=(0.18, 0.62, 1.0), emission_strength=1.4),
+        "trim": make_pbr_mat("GlossTrim", (0.04, 0.045, 0.055), metallic=0.38, roughness=0.22),
+        "carbon": make_pbr_mat("CarbonFiber", (0.07, 0.08, 0.095), metallic=0.48, roughness=0.28, coat=0.7),
+        "grille": make_pbr_mat("FrontGrille", (0.02, 0.025, 0.03), metallic=0.32, roughness=0.42),
+        "chrome": make_pbr_mat("Chrome", (0.88, 0.90, 0.92), metallic=0.98, roughness=0.08),
+        "tire": make_pbr_mat("RubberTire", (0.038, 0.040, 0.044), metallic=0.02, roughness=0.88),
+        "rim": make_pbr_mat("AlloyRim", spec["rim_rgb"], metallic=0.94, roughness=0.14),
+        "brake": make_pbr_mat("BrakeRotor", (0.30, 0.32, 0.35), metallic=0.84, roughness=0.34),
+        "caliper": make_pbr_mat("BrakeCaliper", spec["caliper_rgb"], metallic=0.58, roughness=0.22, coat=0.8),
+        "headlight": make_pbr_mat("LEDHeadlight", (0.96, 0.99, 1.0), metallic=0.1, roughness=0.06, emission=(0.94, 0.98, 1.0), emission_strength=4.2),
+        "taillight": make_pbr_mat("LEDTaillight", (0.92, 0.05, 0.07), metallic=0.15, roughness=0.10, emission=(1.0, 0.08, 0.08), emission_strength=3.2),
+        "plate_white": make_plate_mat("KoreanPlate", is_taxi=False),
+        "plate_taxi": make_plate_mat("TaxiPlate", is_taxi=True),
+        "accent_red": make_pbr_mat("AccentRed", (0.88, 0.10, 0.12), metallic=0.45, roughness=0.22, coat=0.85),
+        "taxi_lamp": make_pbr_mat("TaxiLamp", (1.0, 0.90, 0.35), metallic=0.05, roughness=0.18, emission=(1.0, 0.85, 0.25), emission_strength=2.8),
     }
 
     # 1. Sculpted Curved LOWER Automotive Bodywork Shell (clamped cleanly to beltline so dark glass greenhouse is 100% exposed!)
@@ -547,13 +691,16 @@ def build_and_export_car(spec):
         lower_stations.append((y, wb, wm, wbt, wbt * 0.88, zb, zm, zbt, zbt + 0.035))
     create_lofted_shell("CarBodyLower", lower_stations, mats["paint"], subsurf_levels=2)
 
-    # 2. Crisp Sculpted Dark Tinted Panoramic Glass Greenhouse (windshield, wrap-around side glass & sloped rear glass!)
+    # 2. Dark Sculpted Cabin Interior (Dashboard, Steering Wheel, Sport Bucket Seats & Headrests!)
+    add_cabin_interior(spec, mats)
+
+    # 3. Crisp Sculpted Semi-Transparent Glossy Tinted Glass Greenhouse!
     create_lofted_shell("CarGreenhouse", spec["glass_stations"], mats["glass"], subsurf_levels=1)
 
-    # 3. Painted Roof Rails, Panoramic Sunroof, Crisp A/B/C Pillars & Door Handles!
+    # 4. Painted Roof Rails, Panoramic Sunroof, Crisp A/B/C Pillars, Wheel-Arch Flares & Door Handles!
     add_greenhouse_pillars_and_roof(spec, mats)
 
-    # 4. Commercial-Grade Trim, Grilles, Headlights, Taillights, Exhausts & 4 Recessed Deep-Dish Wheels
+    # 5. Commercial-Grade Trim, Grilles, Headlights, Taillights, Korean Plates, Exhausts & 4 Recessed Deep-Dish Wheels
     add_common_car_details(spec, mats)
     consolidate_car_hierarchy(["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"])
 

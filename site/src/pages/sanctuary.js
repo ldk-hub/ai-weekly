@@ -19,7 +19,7 @@ import { ArchitectBuilder } from "./weeklyland/ArchitectBuilder.js";
 import { GuestHudController } from "./weeklyland/GuestHudController.js";
 import { PavilionDashboard } from "./weeklyland/PavilionDashboard.js";
 import { getPoolStats } from "./weeklyland/ToonMaterials.js";
-import { RealisticSkyEnvironment, setRealisticNightFactor } from "./weeklyland/RealisticPBRMaterials.js";
+import { RealisticSkyEnvironment, setRealisticNightFactor, getRealisticAssetStats } from "./weeklyland/RealisticPBRMaterials.js";
 import { STAGE_LIST, STAGE_PALETTES, buildUnifiedParkWorld, getDominantZoneAt } from "./weeklyland/ParkThemeStages.js";
 import { OpenGameCraftEngine, MISSIONS } from "./weeklyland/OpenGameCraftEngine.js";
 import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
@@ -576,6 +576,7 @@ class WeeklyLandApp {
           urbanBlocks: app.seoul?.urbanBlockCount || 0,
           subwayLineCount: app.subway?.instances?.size || 0,
           rayCity: app.vehicle?.getTelemetry?.() || null,
+          opengameAssets: getRealisticAssetStats(),
           jumpRampsCount: SEOUL_JUMP_RAMPS.length,
           rideCount: app.flatRide?.rides?.size || 0,
           coasterCount: app.coaster?.instances?.size || 0,
@@ -591,6 +592,7 @@ class WeeklyLandApp {
         const camPos = app.cameraRig?.camera?.position;
         const craftStats = app.craft?.getStats() || {};
         const carTele = app.vehicle?.getTelemetry?.() || {};
+        const ogAssets = getRealisticAssetStats();
         const paths = app.worldState?.getSnapshot?.()?.paths || [];
         const minRoadW = paths.length ? Math.min(...paths.map((p) => Number(p.width) || 0)) : 0;
         const overflowX = Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -604,6 +606,16 @@ class WeeklyLandApp {
           { name: "minimap_ready", pass: Boolean(app.minimap?.canvas) },
           { name: "raycity_vehicle_ready", pass: Boolean(carTele.finiteCoords) },
           { name: "blender_cars_loaded", pass: (carTele.blenderModelsLoaded || 0) >= 5 },
+          {
+            name: "opengame_realistic_assets_loaded",
+            pass:
+              (ogAssets.hdriLoaded || 0) >= 1 &&
+              (ogAssets.facadeMapsLoaded || 0) >= 4 &&
+              (ogAssets.pbrGroundLoaded || 0) >= 2 &&
+              (ogAssets.propsLoaded || 0) >= 4 &&
+              (ogAssets.opengameKitsLoaded || 0) >= 2,
+            ogAssets,
+          },
           { name: "ai_traffic_active", pass: (carTele.aiTrafficCount || 0) >= 20 },
           {
             name: "walking_mode_removed",

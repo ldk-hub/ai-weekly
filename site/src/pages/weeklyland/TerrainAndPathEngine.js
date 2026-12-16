@@ -115,14 +115,16 @@ export class TerrainAndPathEngine {
     const rep = Math.max(36, Math.round(this.size / 12));
     groundSet.map.repeat.set(rep, rep);
     groundSet.normalMap.repeat.set(rep, rep);
+    if (groundSet.roughnessMap) groundSet.roughnessMap.repeat.set(rep, rep);
 
     this.terrainMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       vertexColors: true,
       map: groundSet.map,
       normalMap: groundSet.normalMap,
-      normalScale: new THREE.Vector2(0.42, 0.42),
-      roughness: 0.92,
+      normalScale: new THREE.Vector2(0.55, 0.55),
+      ...(groundSet.roughnessMap ? { roughnessMap: groundSet.roughnessMap } : {}),
+      roughness: 0.94,
       metalness: 0.02,
     });
 
@@ -371,8 +373,9 @@ export class TerrainAndPathEngine {
         color: 0xffffff,
         map: plazaSet.map,
         normalMap: plazaSet.normalMap,
-        normalScale: new THREE.Vector2(0.35, 0.35),
-        roughness: 0.82,
+        normalScale: new THREE.Vector2(0.52, 0.52),
+        ...(plazaSet.roughnessMap ? { roughnessMap: plazaSet.roughnessMap } : {}),
+        roughness: 0.86,
         metalness: 0.06,
       });
       const plazaGeo = new THREE.BoxGeometry(hub.w, 0.24, hub.d);
@@ -392,9 +395,10 @@ export class TerrainAndPathEngine {
         color: palette.main,
         map: roadSet.map,
         normalMap: roadSet.normalMap,
-        normalScale: new THREE.Vector2(0.45, 0.45),
-        roughness: 0.78,
-        metalness: 0.08,
+        normalScale: new THREE.Vector2(0.62, 0.62),
+        ...(roadSet.roughnessMap ? { roughnessMap: roadSet.roughnessMap } : {}),
+        roughness: 0.84,
+        metalness: 0.06,
         side: THREE.DoubleSide,
         polygonOffset: true,
         polygonOffsetFactor: -3,

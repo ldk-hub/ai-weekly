@@ -1,5 +1,7 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { createToonMaterial, addToonOutline, safeDisposeObjectTree } from "./ToonMaterials.js";
+import { recordLoadedPropAsset } from "./RealisticPBRMaterials.js";
 
 export const QUEST_STORAGE_KEY = "wl-quest-state-v1";
 export const COMBO_WINDOW_SEC = 5.5;
@@ -241,6 +243,44 @@ export class OpenGameCraftEngine {
         pos: new THREE.Vector3(s.x, s.y, s.z),
       };
     });
+
+    // Hot-upgrade Star Rush coins with OpenGame Built-In Prop Kit `credit_coin.glb` (metallic gold PBR!)
+    new GLTFLoader().load(
+      "models/opengame/credit_coin.glb",
+      (gltf) => {
+        const goldPbr = new THREE.MeshStandardMaterial({
+          color: 0xfacc15,
+          emissive: 0xd97706,
+          emissiveIntensity: 0.45,
+          roughness: 0.20,
+          metalness: 0.88,
+          fog: false,
+        });
+        const src = gltf.scene;
+        src.traverse((ch) => {
+          if (ch.isMesh) {
+            ch.material = goldPbr;
+            ch.castShadow = false;
+          }
+        });
+        const box = new THREE.Box3().setFromObject(src);
+        const sz = new THREE.Vector3();
+        box.getSize(sz);
+        const normScale = 1.15 / Math.max(0.2, Math.max(sz.x, sz.y, sz.z));
+        for (const c of this.collectibles) {
+          if (c.kind === "emblem") continue;
+          const coinClone = src.clone(true);
+          coinClone.scale.setScalar(normScale);
+          coinClone.position.y = -0.35;
+          c.root.remove(c.mesh);
+          c.root.add(coinClone);
+          c.mesh = coinClone;
+        }
+        recordLoadedPropAsset("opengame");
+      },
+      undefined,
+      () => {}
+    );
   }
 
   _initParticlePool() {

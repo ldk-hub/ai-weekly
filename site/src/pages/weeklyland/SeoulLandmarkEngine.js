@@ -1,8 +1,9 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { safeDisposeObjectTree } from "./ToonMaterials.js";
 import { getPixelFacadeTexture as _rawTraditionalTex, createPixelSignTexture } from "./PixelArt3D.js";
-import { getArchitecturalPBRMaterial } from "./RealisticPBRMaterials.js";
+import { getArchitecturalPBRMaterial, recordLoadedPropAsset } from "./RealisticPBRMaterials.js";
 import { SEOUL_BRIDGES, getHanRiverCenterZ, getClearanceToSeoulRoads, sampleSeoulRiverCarve } from "./SeoulMapData.js";
 import { buildRealOSMSeoulDistricts } from "./SeoulOSMBuilder.js";
 import { buildSeoulUrbanInfill } from "./SeoulUrbanBlocks.js";
@@ -30,19 +31,7 @@ function createToonMaterial(color, extra = {}) {
   if (opts.map && _facadeTagMap.has(opts.map)) {
     const v = _facadeTagMap.get(opts.map);
     if (v === "gold63") {
-      const k = "pbr:gold63";
-      if (_landmarkPbrPool.has(k)) return _landmarkPbrPool.get(k);
-      const m = new THREE.MeshPhysicalMaterial({
-        color: 0xdca842,
-        roughness: 0.10,
-        metalness: 0.88,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.08,
-        envMapIntensity: 2.1,
-      });
-      m.userData.isSharedPool = true;
-      _landmarkPbrPool.set(k, m);
-      return m;
+      return getArchitecturalPBRMaterial("glass_silver_gold");
     }
     const mapToArch = {
       glassBlue: "glass_blue",
@@ -1256,12 +1245,41 @@ export class SeoulLandmarkEngine {
     const g = new THREE.Group();
     const hull = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.3, 10.5), createToonMaterial(0xf8fafc));
     hull.position.y = 0.65;
-    addToonOutline(hull, 1.035, 0x0f172a);
     const deck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 7.2), createToonMaterial(0x38bdf8));
     deck.position.set(0, 1.85, -0.2);
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.0, 3.6), createToonMaterial(0xfef08a));
-    cabin.position.set(0, 2.95, 0.5);
-    g.add(hull, deck, cabin);
+    g.add(hull, deck);
+
+    // Hot-swap Han River cruise boats with OpenGame Built-In Prop Kit `rescue_speedboat.glb`!
+    new GLTFLoader().load(
+      "models/opengame/rescue_speedboat.glb",
+      (gltf) => {
+        const boat = gltf.scene;
+        const hullMat = new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.16, metalness: 0.22, clearcoat: 0.95, envMapIntensity: 1.65 });
+        const accentMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.26, metalness: 0.55 });
+        const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0c1e35, roughness: 0.05, metalness: 0.3, clearcoat: 1.0, envMapIntensity: 2.0 });
+        const navMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.8 });
+        boat.traverse((ch) => {
+          if (!ch.isMesh) return;
+          const n = (ch.name || "").toLowerCase();
+          if (n.includes("windscreen")) ch.material = glassMat;
+          else if (n.includes("navigation")) ch.material = navMat;
+          else if (n.includes("chine") || n.includes("motor") || n.includes("seat")) ch.material = accentMat;
+          else ch.material = hullMat;
+          ch.castShadow = true;
+        });
+        const box = new THREE.Box3().setFromObject(boat);
+        const sz = new THREE.Vector3();
+        box.getSize(sz);
+        const sc = 11.5 / Math.max(0.5, Math.max(sz.x, sz.z));
+        boat.scale.setScalar(sc);
+        boat.rotation.y = -Math.PI * 0.5;
+        while (g.children.length > 0) g.remove(g.children[0]);
+        g.add(boat);
+        recordLoadedPropAsset("opengame");
+      },
+      undefined,
+      () => {}
+    );
     return g;
   }
 

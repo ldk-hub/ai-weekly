@@ -1,0 +1,101 @@
+{
+  "generatedAt": "2026-12-16T00:36:28.900Z",
+  "workflow": "nexu-io/opengame",
+  "assets": [
+    {
+      "asset": "textures/hdri/day_puresky_1k.hdr",
+      "source": "https://polyhaven.com/a/aristea_wreck_puresky",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "textures/hdri/sunset_puresky_1k.hdr",
+      "source": "https://polyhaven.com/a/belfast_sunset_puresky",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "textures/hdri/night_urban_1k.hdr",
+      "source": "https://polyhaven.com/a/blaubeuren_night",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "textures/pbr/asphalt_*.jpg",
+      "source": "https://polyhaven.com/a/asphalt_04",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "textures/pbr/grass_*.jpg",
+      "source": "https://polyhaven.com/a/leafy_grass",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "textures/pbr/paver_*.jpg",
+      "source": "https://polyhaven.com/a/patterned_concrete_pavers_03",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "textures/pbr/brick_*.jpg",
+      "source": "https://polyhaven.com/a/brick_wall_003",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "models/props/street_lamp_01.glb",
+      "source": "https://polyhaven.com/a/street_lamp_01",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "models/props/island_tree_01.glb",
+      "source": "https://polyhaven.com/a/island_tree_01",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "models/props/jacaranda_tree.glb",
+      "source": "https://polyhaven.com/a/jacaranda_tree",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "models/props/concrete_road_barrier_02.glb",
+      "source": "https://polyhaven.com/a/concrete_road_barrier_02",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "models/props/modular_street_seating.glb",
+      "source": "https://polyhaven.com/a/modular_street_seating",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "models/props/exterior_aircon_unit.glb",
+      "source": "https://polyhaven.com/a/exterior_aircon_unit",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "models/opengame/cargo_van.glb",
+      "source": "https://github.com/nexu-io/opengame/blob/main/templates/game-kits/props/glb/vehicles/cargo_van.glb",
+      "license": "OpenGame MIT / CC0 Prop Kit"
+    },
+    {
+      "asset": "models/opengame/city_bus.glb",
+      "source": "https://github.com/nexu-io/opengame/blob/main/templates/game-kits/props/glb/vehicles/city_bus.glb",
+      "license": "OpenGame MIT / CC0 Prop Kit"
+    },
+    {
+      "asset": "models/opengame/rescue_speedboat.glb",
+      "source": "https://github.com/nexu-io/opengame/blob/main/templates/game-kits/props/glb/vehicles/rescue_speedboat.glb",
+      "license": "OpenGame MIT / CC0 Prop Kit"
+    },
+    {
+      "asset": "models/opengame/track_ramp.glb",
+      "source": "https://github.com/nexu-io/opengame/blob/main/templates/game-kits/props/glb/obstacles/track_ramp.glb",
+      "license": "OpenGame MIT / CC0 Prop Kit"
+    },
+    {
+      "asset": "models/opengame/checkpoint_gantry.glb",
+      "source": "https://github.com/nexu-io/opengame/blob/main/templates/game-kits/props/glb/obstacles/checkpoint_gantry.glb",
+      "license": "OpenGame MIT / CC0 Prop Kit"
+    },
+    {
+      "asset": "models/opengame/credit_coin.glb",
+      "source": "https://github.com/nexu-io/opengame/blob/main/templates/game-kits/props/glb/pickups/credit_coin.glb",
+      "license": "OpenGame MIT / CC0 Prop Kit"
+    }
+  ]
+}

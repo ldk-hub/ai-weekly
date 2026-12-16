@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { SEOUL_PATHS } from "./SeoulMapData.js";
+import { recordLoadedPropAsset } from "./RealisticPBRMaterials.js";
 
 /**
  * RayCity-Inspired Seoul Open-World Commercial-Design (Unbranded) Blender PBR Vehicles
@@ -424,21 +425,60 @@ export class RayCityVehicleEngine {
 
   _preloadBlenderModels() {
     const entries = [
-      ...RAYCITY_CARS.map((c) => ({ id: c.id, path: c.glbPath })),
-      { id: "seoul-bus", path: "models/cars/seoul-bus.glb" },
+      ...RAYCITY_CARS.map((c) => ({ id: c.id, path: c.glbPath, isKit: false })),
+      { id: "seoul-bus", path: "models/cars/seoul-bus.glb", isKit: false },
+      { id: "cargo-van", path: "models/opengame/cargo_van.glb", isKit: true },
     ];
     for (const item of entries) {
       this._gltfLoader.load(
         item.path,
         (gltf) => {
           const root = gltf.scene;
-          root.traverse((ch) => {
-            if (ch.isMesh) {
+          if (item.isKit) {
+            // Normalize OpenGame Built-In Cargo Van (+X forward -> +Z forward via -PI/2!) with realistic per-part PBR!
+            const box = new THREE.Box3().setFromObject(root);
+            const sz = new THREE.Vector3();
+            box.getSize(sz);
+            const sc = 4.9 / Math.max(0.5, Math.max(sz.x, sz.z));
+            const wrapped = new THREE.Group();
+            root.scale.setScalar(sc);
+            root.rotation.y = -Math.PI * 0.5;
+            const vanMats = {
+              paint: new THREE.MeshPhysicalMaterial({ name: "CarPaint_Van", color: 0xf1f5f9, roughness: 0.20, metalness: 0.35, clearcoat: 0.85, envMapIntensity: 1.65 }),
+              trim: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.4 }),
+              stripe: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.25, metalness: 0.5 }),
+              tire: new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.88, metalness: 0.04 }),
+              rim: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.88 }),
+              glass: new THREE.MeshPhysicalMaterial({ name: "CarGlass_Van", color: 0x0b1624, roughness: 0.05, metalness: 0.2, clearcoat: 1.0, envMapIntensity: 2.1 }),
+              head: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef6ff, emissiveIntensity: 3.2, roughness: 0.1 }),
+              tail: new THREE.MeshStandardMaterial({ name: "LEDTaillight_Van", color: 0xdc2626, emissive: 0xff1f2d, emissiveIntensity: 2.4, roughness: 0.12 }),
+            };
+            root.traverse((ch) => {
+              if (!ch.isMesh) return;
+              const n = (ch.name || "").toLowerCase();
+              if (n.includes("tire")) ch.material = vanMats.tire;
+              else if (n.includes("hub")) ch.material = vanMats.rim;
+              else if (n.includes("windshield")) ch.material = vanMats.glass;
+              else if (n.includes("headlamp")) ch.material = vanMats.head;
+              else if (n.includes("tail")) ch.material = vanMats.tail;
+              else if (n.includes("bumper")) ch.material = vanMats.trim;
+              else if (n.includes("stripe")) ch.material = vanMats.stripe;
+              else ch.material = vanMats.paint;
               ch.castShadow = true;
               ch.receiveShadow = true;
-            }
-          });
-          this._glbCache.set(item.id, root);
+            });
+            wrapped.add(root);
+            this._glbCache.set(item.id, wrapped);
+            recordLoadedPropAsset("opengame");
+          } else {
+            root.traverse((ch) => {
+              if (ch.isMesh) {
+                ch.castShadow = true;
+                ch.receiveShadow = true;
+              }
+            });
+            this._glbCache.set(item.id, root);
+          }
           this._glbLoadedCount++;
           // Hot-swap player's current car to real Blender GLB the instant it finishes loading!
           if (item.id === this.spec.id) {
@@ -457,6 +497,53 @@ export class RayCityVehicleEngine {
         }
       );
     }
+    this._mountOpenGameRoadGantries();
+  }
+
+  /**
+   * Mounts 3 sleek OpenGame Built-In `checkpoint_gantry.glb` overhead Seoul RayCity expressway portals
+   * spanning cleanly OVER our widened 20m boulevards (clear height > 7.8m so buses & cars pass effortlessly!).
+   */
+  _mountOpenGameRoadGantries() {
+    const portals = [
+      { x: 24, z: 256, rotY: 0, span: 24.2 },       // 여의대로 6차선 스타트 게이트 (양 기둥 인도 배치!)
+      { x: -56, z: 108, rotY: 0, span: 23.0 },      // 마포대교 여의도 진입 게이트
+      { x: -36, z: -168, rotY: 0, span: 24.8 },     // 세종대로 광화문 게이트
+    ];
+    this._gltfLoader.load(
+      "models/opengame/checkpoint_gantry.glb",
+      (gltf) => {
+        const src = gltf.scene;
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.30, metalness: 0.86, envMapIntensity: 1.5 });
+        const headerMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.38, metalness: 0.72, envMapIntensity: 1.2 });
+        const neonCyan = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.85, roughness: 0.15 });
+        const neonGold = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 1.55, roughness: 0.18 });
+        src.traverse((ch) => {
+          if (!ch.isMesh) return;
+          const n = (ch.name || "").toLowerCase();
+          if (n.includes("direction")) ch.material = neonCyan;
+          else if (n.includes("marker")) ch.material = neonGold;
+          else if (n.includes("header")) ch.material = headerMat;
+          else ch.material = steelMat;
+          ch.castShadow = true;
+        });
+        const box = new THREE.Box3().setFromObject(src);
+        const sz = new THREE.Vector3();
+        box.getSize(sz);
+        for (const p of portals) {
+          const clone = src.clone(true);
+          const sx = p.span / Math.max(0.5, sz.x);
+          const sy = 9.2 / Math.max(0.5, sz.y);
+          clone.scale.set(sx, sy, Math.min(sx, 2.2));
+          clone.position.set(p.x, this._groundY(p.x, p.z), p.z);
+          clone.rotation.y = p.rotY;
+          this.group.add(clone);
+        }
+        recordLoadedPropAsset("opengame");
+      },
+      undefined,
+      () => {}
+    );
   }
 
   _cloneCarGLB(id, paintHexOverride = null) {
@@ -504,10 +591,20 @@ export class RayCityVehicleEngine {
   _tuneClonedMat(mat, paintHexOverride, brakeMats) {
     const isPaint = mat.name && mat.name.startsWith("CarPaint");
     const isTail = mat.name && mat.name.startsWith("LEDTaillight");
-    if (isPaint && paintHexOverride !== null) {
+    const isGlass = mat.name && mat.name.includes("Glass");
+    if (isPaint) {
       const m = mat.clone();
-      m.color.setHex(paintHexOverride);
-      m.envMapIntensity = 1.45;
+      if (paintHexOverride !== null) m.color.setHex(paintHexOverride);
+      m.envMapIntensity = 1.95;
+      return m;
+    }
+    if (isGlass) {
+      const m = mat.clone();
+      m.transparent = true;
+      m.opacity = 0.50;
+      m.roughness = 0.04;
+      m.envMapIntensity = 2.25;
+      m.depthWrite = false;
       return m;
     }
     if (isTail) {
@@ -516,7 +613,7 @@ export class RayCityVehicleEngine {
       return m;
     }
     if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
-      mat.envMapIntensity = mat.name?.includes("Glass") ? 1.8 : 1.35;
+      mat.envMapIntensity = 1.45;
     }
     return mat;
   }
@@ -532,7 +629,7 @@ export class RayCityVehicleEngine {
     this._trafficAgents = [];
 
     const validRoads = SEOUL_PATHS.filter((r) => TRAFFIC_ROAD_IDS.includes(r.id) && r.points.length >= 2);
-    const carModelPool = ["ray-gt", "seoul-n", "taxi-turbo", "seoul-g", "han-v12", "seoul-bus"];
+    const carModelPool = ["ray-gt", "seoul-n", "taxi-turbo", "seoul-g", "han-v12", "cargo-van", "seoul-bus"];
 
     let seedIdx = 0;
     for (const road of validRoads) {
@@ -546,7 +643,7 @@ export class RayCityVehicleEngine {
       for (let i = 0; i < carsOnRoad; i++) {
         const dir = i % 2 === 0 ? 1 : -1;
         const laneHalf = Math.max(3.2, (road.width || 14) * 0.25);
-        const modelChoice = seedIdx % 6 === 5 ? "seoul-bus" : carModelPool[seedIdx % 5];
+        const modelChoice = carModelPool[seedIdx % carModelPool.length];
         const paintOverride =
           modelChoice === "seoul-bus" || modelChoice === "taxi-turbo"
             ? null

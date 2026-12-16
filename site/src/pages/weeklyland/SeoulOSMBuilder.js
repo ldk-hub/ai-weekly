@@ -4,6 +4,7 @@ import {
   ARCHETYPE_NAMES,
   getArchitecturalPBRMaterial,
 } from "./RealisticPBRMaterials.js";
+import { instanceGLBProp } from "./SeoulUrbanBlocks.js";
 import { sampleSeoulRiverCarve, isPolygonClearOfRoads, SEOUL_SUBWAY_LINES } from "./SeoulMapData.js";
 
 function normalizeGeo(rawGeo) {
@@ -157,23 +158,20 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     group.add(mesh);
   }
 
-  // Instanced Rooftop Mechanical Penthouses (1 draw call!)
+  // Instanced Real Photoscanned Poly Haven Outdoor AC / HVAC Units on Seoul Rooftops!
   if (hvacSpots.length) {
-    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-    const hvacMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.72, metalness: 0.35 });
-    const inst = new THREE.InstancedMesh(boxGeo, hvacMat, hvacSpots.length);
-    const dummy = new THREE.Object3D();
-    hvacSpots.forEach((u, idx) => {
-      dummy.position.set(u.x, u.y + u.h * 0.5, u.z);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(u.w, u.h, u.d);
-      dummy.updateMatrix();
-      inst.setMatrixAt(idx, dummy.matrix);
+    const acPlacements = hvacSpots.slice(0, 180).map((u, i) => ({
+      x: u.x,
+      y: u.y,
+      z: u.z,
+      ry: (i % 4) * Math.PI * 0.5,
+      scale: Math.max(1.25, Math.min(2.4, u.h * 0.85)),
+    }));
+    instanceGLBProp(group, "models/props/exterior_aircon_unit.glb", acPlacements, {
+      castShadow: false,
+      receiveShadow: true,
+      category: "prop",
     });
-    inst.instanceMatrix.needsUpdate = true;
-    inst.castShadow = true;
-    inst.receiveShadow = true;
-    group.add(inst);
   }
 
   // Instanced Red Skyscraper Aviation Warning Beacons (1 draw call!)

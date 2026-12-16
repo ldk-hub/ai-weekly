@@ -66,6 +66,37 @@ for (const fname of expectedGlbs) {
   assert.ok(size > 50_000, `Blender GLB ${fname} looks too small (${size} bytes)`);
 }
 
+// 1.25 Validate OpenGame Photorealistic Asset Pipeline (Poly Haven HDRIs, PBR Ground, Facades, 3D Props & OpenGame Kits)
+for (const rel of [
+  "site/public/textures/hdri/day_puresky_1k.hdr",
+  "site/public/textures/hdri/sunset_puresky_1k.hdr",
+  "site/public/textures/hdri/night_urban_1k.hdr",
+  "site/public/textures/pbr/asphalt_diff.jpg",
+  "site/public/textures/pbr/asphalt_nor.jpg",
+  "site/public/textures/pbr/grass_diff.jpg",
+  "site/public/textures/pbr/paver_diff.jpg",
+  "site/public/textures/facades/facade_glass_blue_diff.jpg",
+  "site/public/textures/facades/facade_glass_gold_diff.jpg",
+  "site/public/textures/facades/facade_korean_apt_diff.jpg",
+  "site/public/textures/facades/facade_granite_office_diff.jpg",
+  "site/public/textures/facades/facade_brick_urban_diff.jpg",
+  "site/public/models/props/street_lamp_01.glb",
+  "site/public/models/props/island_tree_01.glb",
+  "site/public/models/props/jacaranda_tree.glb",
+  "site/public/models/props/modular_street_seating.glb",
+  "site/public/models/props/concrete_road_barrier_02.glb",
+  "site/public/models/props/exterior_aircon_unit.glb",
+  "site/public/models/opengame/cargo_van.glb",
+  "site/public/models/opengame/rescue_speedboat.glb",
+  "site/public/models/opengame/checkpoint_gantry.glb",
+  "site/public/models/opengame/credit_coin.glb",
+  "site/public/models/ASSET_PROVENANCE.json",
+]) {
+  const full = path.join(rootDir, rel);
+  assert.ok(fs.existsSync(full), `Missing OpenGame realistic asset: ${rel}`);
+  assert.ok(fs.statSync(full).size > 2_000, `OpenGame asset too small: ${rel}`);
+}
+
 // 1.3 Validate Pedestrian Walking Mode Removed from sanctuary.html
 const sanctuaryHtml = fs.readFileSync(path.join(rootDir, "site/sanctuary.html"), "utf8");
 assert.equal(sanctuaryHtml.includes("btn-wl-enter-walk"), false, "Walking entry button must be removed");

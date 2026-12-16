@@ -1,7 +1,81 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { createPixelSignTexture } from "./PixelArt3D.js";
-import { getArchitecturalPBRMaterial } from "./RealisticPBRMaterials.js";
+import { getArchitecturalPBRMaterial, recordLoadedPropAsset } from "./RealisticPBRMaterials.js";
 import { getClearanceToSeoulRoads, sampleSeoulRiverCarve } from "./SeoulMapData.js";
+
+const _propLoader = new GLTFLoader();
+
+/**
+ * Loads an optimized Poly Haven / OpenGame .glb prop ONCE and renders all placements
+ * via GPU InstancedMesh (1 draw call per prop mesh!), seamlessly replacing lightweight fallback meshes!
+ */
+export function instanceGLBProp(
+  parentGroup,
+  url,
+  placements,
+  { castShadow = true, receiveShadow = true, fallbackGroup = null, category = "prop", materialTweak = null } = {}
+) {
+  if (!placements || !placements.length) return;
+  _propLoader.load(
+    url,
+    (gltf) => {
+      const dummy = new THREE.Object3D();
+      const tmpColor = new THREE.Color();
+      let created = 0;
+      gltf.scene.updateMatrixWorld(true);
+      gltf.scene.traverse((ch) => {
+        if (!ch.isMesh || !ch.geometry) return;
+        const geo = ch.geometry.clone();
+        geo.applyMatrix4(ch.matrixWorld);
+        const mat = Array.isArray(ch.material)
+          ? ch.material.map((m) => {
+              const cm = m.clone();
+              materialTweak?.(cm);
+              return cm;
+            })
+          : (() => {
+              const cm = ch.material.clone();
+              materialTweak?.(cm);
+              return cm;
+            })();
+        const inst = new THREE.InstancedMesh(geo, mat, placements.length);
+        inst.castShadow = castShadow;
+        inst.receiveShadow = receiveShadow;
+        let hasColor = false;
+        placements.forEach((p, idx) => {
+          dummy.position.set(p.x, p.y, p.z);
+          dummy.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0);
+          const sx = p.sx ?? p.scale ?? 1;
+          const sy = p.sy ?? p.scale ?? 1;
+          const sz = p.sz ?? p.scale ?? 1;
+          dummy.scale.set(sx, sy, sz);
+          dummy.updateMatrix();
+          inst.setMatrixAt(idx, dummy.matrix);
+          if (p.color !== undefined) {
+            tmpColor.setHex(p.color);
+            inst.setColorAt(idx, tmpColor);
+            hasColor = true;
+          }
+        });
+        inst.instanceMatrix.needsUpdate = true;
+        if (hasColor && inst.instanceColor) inst.instanceColor.needsUpdate = true;
+        parentGroup.add(inst);
+        created++;
+      });
+      if (created > 0) {
+        recordLoadedPropAsset(category);
+        if (fallbackGroup && fallbackGroup.parent) {
+          fallbackGroup.parent.remove(fallbackGroup);
+        }
+      }
+    },
+    undefined,
+    () => {
+      // Keep fallback cleanly if offline
+    }
+  );
+}
 
 /**
  * Deterministic PRNG so Seoul neighborhood blocks stay identical across sessions.
@@ -218,112 +292,146 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     group.add(g);
   }
 
-  // 4. GPU-Instanced Realistic Metallic Streetlights placed CLEANLY OUTSIDE widened 18~21m road curbs!
+  // 4. REAL Photoscanned Poly Haven CC0 3D Street Lamps (`street_lamp_01.glb`) outside widened 18~21m road curbs!
   const lampCoords = [];
-  for (let z = -300; z <= -40; z += 30) lampCoords.push([-48.5, z], [-23.5, z]); // 세종대로 (width 21m -> +-12.5m)
-  for (let x = -18; x <= 354; x += 34) lampCoords.push([x, -225.2], [x, -202.8]); // 종로 (width 18.5m -> +-11.2m)
-  for (let x = -192; x <= 192; x += 34) lampCoords.push([x, 202.5], [x, 235.5]); // 의사당대로
-  for (let z = 236; z <= 346; z += 28) lampCoords.push([12.2, z], [35.8, z]); // 여의대로 남부 (width 20m -> +-11.8m)
+  for (let z = -300; z <= -40; z += 30) lampCoords.push([-48.5, z, Math.PI * 0.5], [-23.5, z, -Math.PI * 0.5]); // 세종대로
+  for (let x = -18; x <= 354; x += 34) lampCoords.push([x, -225.2, 0], [x, -202.8, Math.PI]); // 종로
+  for (let x = -192; x <= 192; x += 34) lampCoords.push([x, 202.5, 0], [x, 235.5, Math.PI]); // 의사당대로
+  for (let z = 236; z <= 346; z += 28) lampCoords.push([12.2, z, Math.PI * 0.5], [35.8, z, -Math.PI * 0.5]); // 여의대로 남부
   const safeLamps = lampCoords.filter(([lx, lz]) => getClearanceToSeoulRoads(lx, lz) >= 0.8 && sampleSeoulRiverCarve(lx, lz) >= -0.15);
 
+  const lampFallback = new THREE.Group();
   const poleGeo = new THREE.CylinderGeometry(0.12, 0.18, 1, 6);
   const poleInst = new THREE.InstancedMesh(poleGeo, new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.82 }), safeLamps.length);
-  const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff7dc, emissive: 0xffc864, emissiveIntensity: 0.75, roughness: 0.2 });
+  const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff7dc, emissive: 0xffc864, emissiveIntensity: 0.95, roughness: 0.2 });
   nightGlowMats.push(bulbMat);
-  const bulbInst = new THREE.InstancedMesh(boxGeo, bulbMat, safeLamps.length);
-  safeLamps.forEach(([lx, lz], i) => {
+  const bulbInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.28, 8, 6), bulbMat, safeLamps.length);
+  const lampPlacements = [];
+  safeLamps.forEach(([lx, lz, lrot], i) => {
     const gy = groundY(lx, lz);
-    dummy.position.set(lx, gy + 2.8, lz);
+    dummy.position.set(lx, gy + 3.4, lz);
     dummy.rotation.set(0, 0, 0);
-    dummy.scale.set(1, 5.6, 1);
+    dummy.scale.set(1, 6.8, 1);
     dummy.updateMatrix();
     poleInst.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.set(lx, gy + 5.7, lz);
-    dummy.scale.set(0.85, 0.24, 0.42);
+    dummy.position.set(lx, gy + 7.1, lz);
+    dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
     bulbInst.setMatrixAt(i, dummy.matrix);
+
+    lampPlacements.push({ x: lx, y: gy, z: lz, ry: lrot || 0, scale: 1.0 });
   });
   poleInst.instanceMatrix.needsUpdate = true;
   bulbInst.instanceMatrix.needsUpdate = true;
-  group.add(poleInst, bulbInst);
+  lampFallback.add(poleInst);
+  group.add(lampFallback, bulbInst);
+  instanceGLBProp(group, "models/props/street_lamp_01.glb", lampPlacements, {
+    castShadow: true,
+    receiveShadow: true,
+    fallbackGroup: lampFallback,
+    category: "prop",
+  });
 
-  // 5. REAL 3D VOLUMETRIC PBR TREES (300+ Multi-Crown Trees in ONLY 5 GPU-Instanced Draw Calls!)
+  // 4.5 REAL Photoscanned Poly Haven CC0 Sidewalk Benches (`modular_street_seating.glb`) & Road Barriers (`concrete_road_barrier_02.glb`)!
+  const benchRaw = [
+    [-49, -278, Math.PI * 0.5], [-49, -252, Math.PI * 0.5], [-22, -278, -Math.PI * 0.5], [-22, -252, -Math.PI * 0.5],
+    [-48, 178, 0], [-48, 224, 0], [-74, 178, Math.PI], [-74, 224, Math.PI],
+    [-12, 128, 0], [18, 128, 0], [56, 128, 0], [92, 128, 0],
+    [10, 240, Math.PI * 0.5], [10, 268, Math.PI * 0.5], [38, 250, -Math.PI * 0.5], [38, 278, -Math.PI * 0.5],
+  ];
+  const benchPlacements = benchRaw
+    .filter(([x, z]) => getClearanceToSeoulRoads(x, z) >= 1.8 && sampleSeoulRiverCarve(x, z) >= -0.15)
+    .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 1.0 }));
+  instanceGLBProp(group, "models/props/modular_street_seating.glb", benchPlacements, {
+    castShadow: true,
+    receiveShadow: true,
+    category: "prop",
+  });
+
+  const barrierRaw = [
+    [35.2, 244, Math.PI * 0.5], [35.2, 248, Math.PI * 0.5], [35.2, 240, Math.PI * 0.5],
+    [-46.2, 22, Math.PI * 0.5], [-46.2, 26, Math.PI * 0.5],
+    [-23.5, -158, Math.PI * 0.5], [-23.5, -162, Math.PI * 0.5],
+    [126.5, 96, Math.PI * 0.5], [126.5, 100, Math.PI * 0.5],
+    [-176, 354, 0], [-172, 354, 0],
+  ];
+  const barrierPlacements = barrierRaw
+    .filter(([x, z]) => getClearanceToSeoulRoads(x, z) >= 0.4 && sampleSeoulRiverCarve(x, z) >= -0.15)
+    .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 1.0 }));
+  instanceGLBProp(group, "models/props/concrete_road_barrier_02.glb", barrierPlacements, {
+    castShadow: true,
+    receiveShadow: true,
+    category: "prop",
+  });
+
+  // 5. REAL Photoscanned-Textured Organic 3D Seoul Trees (`island_tree_01.glb` & `jacaranda_tree.glb`)!
   const treeSpots = [
     // 여의도 윤중로 한강변 벚꽃 터널 (40그루)
-    ...Array.from({ length: 40 }, (_, i) => ({ x: -224 + i * 11.5, z: 110 + (i % 2) * 8, v: "sakura", h: 6.2 + (i % 3) * 0.8 })),
+    ...Array.from({ length: 40 }, (_, i) => ({ x: -224 + i * 11.5, z: 110 + (i % 2) * 8, v: "sakura", h: 7.4 + (i % 3) * 0.9 })),
     // 여의도공원 숲 (42그루)
-    ...[-82, -68, -54, -40].flatMap((x) => [128, 146, 164, 182, 224, 242, 260, 278].map((z) => ({ x, z, v: (x + z) % 3 === 0 ? "pine" : "zelkova", h: 7.4 }))),
+    ...[-82, -68, -54, -40].flatMap((x) => [128, 146, 164, 182, 224, 242, 260, 278].map((z) => ({ x, z, v: (x + z) % 3 === 0 ? "pine" : "zelkova", h: 8.4 }))),
     // 여의도 샛강 & 아파트 가로수 (28그루)
-    ...Array.from({ length: 16 }, (_, i) => ({ x: 76 + i * 11, z: 254 + (i % 2) * 18, v: "zelkova", h: 6.4 })),
-    ...Array.from({ length: 12 }, (_, i) => ({ x: -165 + i * 26, z: 290, v: "sakura", h: 6.2 })),
-    // 광화문·세종대로·종로·청계천 은행나무 & 버드나무 (52그루)
-    ...[-51, -21].flatMap((x) => [-298, -276, -254, -232, -198, -166, -132].map((z) => ({ x, z, v: "ginkgo", h: 7.2 }))),
-    ...Array.from({ length: 18 }, (_, i) => ({ x: 6 + i * 22, z: -226, v: "ginkgo", h: 6.8 })),
-    ...Array.from({ length: 16 }, (_, i) => ({ x: -24 + i * 26, z: -173, v: "zelkova", h: 6.0 })),
-    // 북악산·인왕산·낙산·남산 울창한 3D 소나무 숲 (108그루!)
-    ...Array.from({ length: 44 }, (_, i) => ({ x: -290 + i * 16, z: -404 + (i % 5) * 12, v: "pine", h: 9.5 + (i % 3) * 1.4 })),
+    ...Array.from({ length: 16 }, (_, i) => ({ x: 76 + i * 11, z: 254 + (i % 2) * 18, v: "zelkova", h: 7.6 })),
+    ...Array.from({ length: 12 }, (_, i) => ({ x: -165 + i * 26, z: 290, v: "sakura", h: 7.4 })),
+    // 광화문·세종대로·종로·청계천 은행나무 & 느티나무 (52그루)
+    ...[-51, -21].flatMap((x) => [-298, -276, -254, -232, -198, -166, -132].map((z) => ({ x, z, v: "ginkgo", h: 8.0 }))),
+    ...Array.from({ length: 18 }, (_, i) => ({ x: 6 + i * 22, z: -226, v: "ginkgo", h: 7.8 })),
+    ...Array.from({ length: 16 }, (_, i) => ({ x: -24 + i * 26, z: -173, v: "zelkova", h: 7.2 })),
+    // 북악산·인왕산·낙산·남산 울창한 3D 산림 (108그루!)
+    ...Array.from({ length: 44 }, (_, i) => ({ x: -290 + i * 16, z: -404 + (i % 5) * 12, v: "pine", h: 10.2 + (i % 3) * 1.4 })),
     ...Array.from({ length: 40 }, (_, i) => {
       const a = (i / 40) * Math.PI * 2;
       const r = 16 + (i % 5) * 11;
-      return { x: 106 + Math.cos(a) * r, z: -78 + Math.sin(a) * r, v: "pine", h: 8.6 + (i % 3) * 1.1 };
+      return { x: 106 + Math.cos(a) * r, z: -78 + Math.sin(a) * r, v: "pine", h: 9.4 + (i % 3) * 1.2 };
     }),
-    ...Array.from({ length: 24 }, (_, i) => ({ x: -348 + i * 16, z: 392 + (i % 2) * 16, v: "ginkgo", h: 6.6 })),
+    ...Array.from({ length: 24 }, (_, i) => ({ x: -348 + i * 16, z: 392 + (i % 2) * 16, v: "ginkgo", h: 7.6 })),
   ];
 
-  const validTrees = treeSpots.filter((t) => sampleSeoulRiverCarve(t.x, t.z) >= -0.2 && getClearanceToSeoulRoads(t.x, t.z) >= 2.2);
+  const validTrees = treeSpots.filter((t) => sampleSeoulRiverCarve(t.x, t.z) >= -0.2 && getClearanceToSeoulRoads(t.x, t.z) >= 2.6);
   if (validTrees.length) {
-    // 1) Shared 3D Bark Trunk InstancedMesh (1 draw call for all 300+ trunks!)
+    // Lightweight fallback while GLB trees stream (<150ms)
+    const treeFallback = new THREE.Group();
     const trunkGeo = new THREE.CylinderGeometry(0.16, 0.28, 1.0, 6);
     trunkGeo.translate(0, 0.5, 0);
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.92, metalness: 0.02 });
-    const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, validTrees.length);
-    trunkInst.castShadow = true;
+    const trunkInst = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.92 }), validTrees.length);
     validTrees.forEach((t, idx) => {
-      const gy = groundY(t.x, t.z);
-      const trunkH = t.h * 0.42;
-      dummy.position.set(t.x, gy, t.z);
+      dummy.position.set(t.x, groundY(t.x, t.z), t.z);
       dummy.rotation.set(0, (idx * 1.3) % 6.28, 0);
-      dummy.scale.set(t.h * 0.16, trunkH, t.h * 0.16);
+      dummy.scale.set(t.h * 0.14, t.h * 0.42, t.h * 0.14);
       dummy.updateMatrix();
       trunkInst.setMatrixAt(idx, dummy.matrix);
     });
     trunkInst.instanceMatrix.needsUpdate = true;
-    group.add(trunkInst);
+    treeFallback.add(trunkInst);
+    group.add(treeFallback);
 
-    // 2) 4 Organic 3D Foliage Crown InstancedMeshes (pine cones + lush deciduous 3-lobe canopies!)
-    const crownPalette = {
-      pine: { color: 0x1f4d2c, geo: new THREE.ConeGeometry(0.42, 0.95, 7), tiers: [[0, 0.55, 0, 1.0], [0, 0.80, 0, 0.78], [0, 1.02, 0, 0.55]] },
-      zelkova: { color: 0x2f6e38, geo: new THREE.IcosahedronGeometry(0.36, 1), tiers: [[0, 0.68, 0, 1.0], [0.18, 0.58, 0.12, 0.74], [-0.16, 0.60, -0.14, 0.76]] },
-      ginkgo: { color: 0xd9a11e, geo: new THREE.IcosahedronGeometry(0.34, 1), tiers: [[0, 0.70, 0, 0.98], [0.15, 0.58, -0.12, 0.74], [-0.15, 0.62, 0.14, 0.74]] },
-      sakura: { color: 0xf2b5cc, geo: new THREE.IcosahedronGeometry(0.35, 1), tiers: [[0, 0.66, 0, 1.02], [0.17, 0.56, 0.13, 0.78], [-0.16, 0.58, -0.13, 0.76]] },
-    };
+    const sakuraList = validTrees
+      .filter((t) => t.v === "sakura")
+      .map((t, i) => ({ x: t.x, y: groundY(t.x, t.z), z: t.z, ry: (i * 1.7) % 6.28, scale: t.h / 7.8 }));
 
-    for (const [variant, cfg] of Object.entries(crownPalette)) {
-      const list = validTrees.filter((t) => t.v === variant);
-      if (!list.length) continue;
-      const mat = new THREE.MeshStandardMaterial({
-        color: cfg.color,
-        roughness: 0.86,
-        metalness: 0.02,
-      });
-      const inst = new THREE.InstancedMesh(cfg.geo, mat, list.length * cfg.tiers.length);
-      inst.castShadow = true;
-      inst.receiveShadow = true;
-      let idx = 0;
-      for (const t of list) {
-        const gy = groundY(t.x, t.z);
-        for (const [ox, oy, oz, sc] of cfg.tiers) {
-          dummy.position.set(t.x + ox * t.h, gy + oy * t.h, t.z + oz * t.h);
-          dummy.rotation.set(0, (idx * 0.9) % 6.28, 0);
-          dummy.scale.setScalar(t.h * sc);
-          dummy.updateMatrix();
-          inst.setMatrixAt(idx++, dummy.matrix);
-        }
-      }
-      inst.instanceMatrix.needsUpdate = true;
-      group.add(inst);
-    }
+    const greenList = validTrees
+      .filter((t) => t.v !== "sakura")
+      .map((t, i) => ({
+        x: t.x,
+        y: groundY(t.x, t.z),
+        z: t.z,
+        ry: (i * 1.37) % 6.28,
+        scale: t.h / 8.6,
+        color: t.v === "ginkgo" ? 0xf3d27a : t.v === "pine" ? 0x9ec49e : 0xdff2d8,
+      }));
+
+    instanceGLBProp(group, "models/props/island_tree_01.glb", greenList, {
+      castShadow: true,
+      receiveShadow: true,
+      fallbackGroup: treeFallback,
+      category: "prop",
+    });
+    instanceGLBProp(group, "models/props/jacaranda_tree.glb", sakuraList, {
+      castShadow: true,
+      receiveShadow: true,
+      category: "prop",
+    });
   }
 
   return builtCount;
