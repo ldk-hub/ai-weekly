@@ -112,6 +112,30 @@ assert.equal(computeSubSteps(500, 0.05), 8);
   assert.ok(landed && s.grounded && s.y === 0, "must land back on the ground");
 }
 
+// 9.5. 부스터 사용량/충전 밸런스 검증 (소모 38/s, 최소 점화 18%, 저속 자연충전 3.2/s)
+{
+  const car = SEOUL_CARS[0];
+  const s = {
+    x: 0, y: 0, z: 0, vy: 0, speed: 15, heading: 0, velHeading: 0, grounded: true, coyoteTimer: 0.12,
+    jumpBufferTimer: 0, jumpsUsed: 0, airTime: 0, airFlipTimer: 0, rampCooldown: 0, nitro: 100,
+    boosting: false, drifting: false, handbrakeDrifting: false, driftTime: 0, driftBoostTimer: 0,
+    braking: false, driftAngle: 0, steerVisual: 0, bodyRoll: 0, bodyPitch: 0, bounceOffset: 0,
+    wheelSpin: 0, kmh: 0, gear: "N", rpm01: 0.14,
+  };
+  for (let i = 0; i < 20; i++) stepSeoulVehicleKinematics(s, { forward: true, boost: true }, car, 0.05, { groundY: 0 });
+  assert.ok(s.nitro >= 60 && s.nitro <= 64, `1s boost must burn ~38 nitro, left=${s.nitro}`);
+
+  s.nitro = 15;
+  s.boosting = false;
+  stepSeoulVehicleKinematics(s, { forward: true, boost: true }, car, 0.05, { groundY: 0 });
+  assert.equal(s.boosting, false, "boost must not ignite below 18% nitro");
+
+  s.speed = 0;
+  const startNitro = s.nitro;
+  for (let i = 0; i < 20; i++) stepSeoulVehicleKinematics(s, {}, car, 0.05, { groundY: 0 });
+  assert.ok(s.nitro - startNitro <= 3.5, `1s idle regen must be restrained (<=3.5), got ${s.nitro - startNitro}`);
+}
+
 // 10. 실제 런타임 Blender GLB 자산 무결성 (site/public/models/cars/): 휠 4개(전방 +Z) + 필수 머티리얼 규약
 {
   const fs = await import("node:fs");

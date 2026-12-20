@@ -59,10 +59,67 @@ function unpackRoad(raw) {
   return { w: Number(raw?.w) || 4, cls: 2, isBridge: false, p: raw?.p || [] };
 }
 
+function createOSMRoadTexture(kind = "major") {
+  if (typeof document === "undefined") return null;
+  const w = kind === "major" ? 512 : 256;
+  const h = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  // Korean granite-asphalt base with subtle aggregate variation
+  ctx.fillStyle = kind === "major" ? "#303640" : kind === "bridge" ? "#3f4856" : "#3a404a";
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1800; i++) {
+    const gx = (i * 73) % w;
+    const gy = (i * 137) % h;
+    const shade = 40 + ((i * 19) % 28);
+    ctx.fillStyle = `rgba(${shade},${shade + 4},${shade + 10},0.35)`;
+    ctx.fillRect(gx, gy, 2, 2);
+  }
+
+  // Concrete shoulder/curb edge + outer white lines
+  if (kind === "major" || kind === "bridge") {
+    ctx.fillStyle = "#9ca3af";
+    ctx.fillRect(0, 0, 14, h);
+    ctx.fillRect(w - 14, 0, 14, h);
+    ctx.fillStyle = "#e5e7eb";
+    ctx.fillRect(22, 0, 7, h);
+    ctx.fillRect(w - 29, 0, 7, h);
+    // Double yellow Korean center line
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(w * 0.5 - 9, 0, 5, h);
+    ctx.fillRect(w * 0.5 + 4, 0, 5, h);
+    // Dashed white lane dividers (4-lane feel)
+    ctx.fillStyle = "rgba(241,245,249,0.9)";
+    for (let y = 12; y < h; y += 64) {
+      ctx.fillRect(w * 0.25 - 3, y, 6, 32);
+      ctx.fillRect(w * 0.75 - 3, y, 6, 32);
+    }
+  } else {
+    // Neighborhood street curb edge + faint dashed center line
+    ctx.fillStyle = "#64748b";
+    ctx.fillRect(0, 0, 8, h);
+    ctx.fillRect(w - 8, 0, 8, h);
+    ctx.fillStyle = "rgba(250,204,21,0.58)";
+    for (let y = 16; y < h; y += 64) {
+      ctx.fillRect(w * 0.5 - 3, y, 6, 28);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 /**
  * Extrudes 13,500+ REAL OpenStreetMap Seoul buildings across the entire 4600m Line 2 circle
  * into only 7 batched PBR draw calls (zero UV stretching, world-space seamless facades),
- * plus clipped real surface & bridge roads (2 draw calls), rooftop AC units & red beacons!
+ * plus dense 3-tier textured OSM roads (major, local, bridge decks), rooftop AC units & red beacons!
  */
 export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = [], nightGlowMats = []) {
   if (!osmData || !Array.isArray(osmData.buildings) || !osmData.buildings.length) {
@@ -211,9 +268,10 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     group.add(bInst);
   }
 
-  // Clipped Real OSM Arterial & Secondary Roads (split cleanly into Surface & Bridge draw calls — zero twist!)
+  // Clipped Real OSM Road Network (3-tier hierarchy: local alleys -> major arterials -> bridge decks, zero z-fighting!)
   if (Array.isArray(osmData.roads) && osmData.roads.length) {
-    const surfaceGeos = [];
+    const majorGeos = [];
+    const localGeos = [];
     const bridgeGeos = [];
     const waterDeckY = (terrain?.waterLevel ?? -0.8) + 3.05;
 
@@ -221,7 +279,10 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       const road = unpackRoad(rawR);
       const pts = road.p;
       if (pts.length < 2) continue;
-      const halfW = Math.max(1.2, Math.min(3.8, road.w * 0.45));
+      const isLocal = !road.isBridge && road.cls >= 4;
+      const halfW = isLocal
+        ? Math.max(1.15, Math.min(2.3, road.w * 0.48))
+        : Math.max(1.8, Math.min(4.8, road.w * 0.56));
       const positions = [];
       const uvs = [];
       const indices = [];
@@ -240,16 +301,17 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
         const rz = dx;
         if (i > 0) accDist += Math.hypot(px - prev[0], pz - prev[1]);
         const gh = groundY(px, pz);
-        const py = road.isBridge ? Math.max(gh + 0.35, waterDeckY) : gh + 0.14;
+        const py = road.isBridge ? Math.max(gh + 0.35, waterDeckY) : gh + (isLocal ? 0.06 : 0.09);
         positions.push(px - rx * halfW, py, pz - rz * halfW);
         positions.push(px + rx * halfW, py, pz + rz * halfW);
-        uvs.push(0, accDist * 0.08, 1, accDist * 0.08);
+        uvs.push(0, accDist * (isLocal ? 0.10 : 0.08), 1, accDist * (isLocal ? 0.10 : 0.08));
       }
 
       const vCount = positions.length / 3;
       if (vCount < 4) continue;
       for (let i = 0; i < vCount - 2; i += 2) {
-        indices.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
+        // CCW upward-facing winding (+Y normal so FrontSide road ribbons are visible!)
+        indices.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
@@ -257,24 +319,50 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       g.setIndex(indices);
       g.computeVertexNormals();
       if (road.isBridge) bridgeGeos.push(normalizeGeo(g));
-      else surfaceGeos.push(normalizeGeo(g));
+      else if (isLocal) localGeos.push(normalizeGeo(g));
+      else majorGeos.push(normalizeGeo(g));
     }
 
-    if (surfaceGeos.length) {
-      const merged = mergeGeometries(surfaceGeos, false);
-      for (const g of surfaceGeos) g.dispose();
+    if (localGeos.length) {
+      const merged = mergeGeometries(localGeos, false);
+      for (const g of localGeos) g.dispose();
       if (merged) {
+        const localTex = createOSMRoadTexture("local");
         const mesh = new THREE.Mesh(
           merged,
           new THREE.MeshStandardMaterial({
-            color: 0x303640,
-            roughness: 0.88,
-            metalness: 0.05,
+            map: localTex,
+            color: localTex ? 0xffffff : 0x3a404a,
+            roughness: 0.90,
+            metalness: 0.04,
             polygonOffset: true,
             polygonOffsetFactor: -1,
           })
         );
         mesh.receiveShadow = true;
+        mesh.renderOrder = 0;
+        mesh.name = "SeoulOSM_LocalRoads";
+        group.add(mesh);
+      }
+    }
+    if (majorGeos.length) {
+      const merged = mergeGeometries(majorGeos, false);
+      for (const g of majorGeos) g.dispose();
+      if (merged) {
+        const majorTex = createOSMRoadTexture("major");
+        const mesh = new THREE.Mesh(
+          merged,
+          new THREE.MeshStandardMaterial({
+            map: majorTex,
+            color: majorTex ? 0xffffff : 0x303640,
+            roughness: 0.86,
+            metalness: 0.05,
+            polygonOffset: true,
+            polygonOffsetFactor: -2,
+          })
+        );
+        mesh.receiveShadow = true;
+        mesh.renderOrder = 1;
         mesh.name = "SeoulOSM_SecondaryRoads";
         group.add(mesh);
       }
@@ -283,16 +371,21 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       const merged = mergeGeometries(bridgeGeos, false);
       for (const g of bridgeGeos) g.dispose();
       if (merged) {
+        const bridgeTex = createOSMRoadTexture("bridge");
         const mesh = new THREE.Mesh(
           merged,
           new THREE.MeshStandardMaterial({
-            color: 0x454e5c,
+            map: bridgeTex,
+            color: bridgeTex ? 0xffffff : 0x454e5c,
             roughness: 0.80,
             metalness: 0.14,
             side: THREE.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: -2,
           })
         );
         mesh.receiveShadow = true;
+        mesh.renderOrder = 1;
         mesh.name = "SeoulOSM_BridgeDecks";
         group.add(mesh);
       }

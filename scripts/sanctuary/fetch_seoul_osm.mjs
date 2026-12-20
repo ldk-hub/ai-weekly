@@ -670,7 +670,7 @@ async function main() {
       }
     }
 
-    // 3. Real Major Roads & Bridges (motorway / trunk / primary / secondary)
+    // 3. Real Seoul Road Network & Bridges (motorway / trunk / primary / secondary / tertiary / minor)
     if (layers.transportation) {
       const tl = layers.transportation;
       const ext = tl.extent;
@@ -678,11 +678,21 @@ async function main() {
         const f = decodeMvtFeature(rf, tl.keys, tl.values);
         if (f.geomType !== 2) continue;
         const cls = f.props.class;
-        if (!["motorway", "trunk", "primary", "secondary"].includes(cls)) continue;
+        if (!["motorway", "trunk", "primary", "secondary", "tertiary", "minor"].includes(cls)) continue;
         if (f.props.brunnel === "tunnel") continue; // Don't paint underground tunnels on surface!
         const isBridge = f.props.brunnel === "bridge";
-        const w = cls === "motorway" ? 7.4 : cls === "trunk" ? 6.8 : cls === "primary" ? 5.6 : 4.2;
-        const cId = cls === "motorway" ? 0 : cls === "trunk" ? 1 : cls === "primary" ? 2 : 3;
+        const w =
+          cls === "motorway" ? 7.8 :
+          cls === "trunk" ? 7.2 :
+          cls === "primary" ? 6.0 :
+          cls === "secondary" ? 4.8 :
+          cls === "tertiary" ? 3.6 : 2.8;
+        const cId =
+          cls === "motorway" ? 0 :
+          cls === "trunk" ? 1 :
+          cls === "primary" ? 2 :
+          cls === "secondary" ? 3 :
+          cls === "tertiary" ? 4 : 5;
         for (const line of f.rings) {
           if (line.length < 2) continue;
           const projPts = line.map(([px, py]) => {
@@ -690,7 +700,7 @@ async function main() {
             return project(lat, lon);
           });
           for (const chunk of splitInBoundsLine(projPts, HALF - 60)) {
-            const simp = simplifyLine(chunk, 7.0);
+            const simp = simplifyLine(chunk, cls === "minor" ? 5.0 : 4.0);
             if (simp.length >= 2) {
               roadList.push({ w, c: cId, b: isBridge ? 1 : 0, p: simp });
             }
@@ -746,7 +756,7 @@ async function main() {
   const roadGrid = new Map();
   for (const r of roadList) {
     if (r.b === 1) continue; // bridges cross water
-    const halfW = r.w * 0.5 + 1.0; // road half-width + realistic sidewalk clearance
+    const halfW = r.w * 0.5 + (r.c >= 5 ? 0.35 : r.c >= 4 ? 0.65 : 1.0); // class-scaled sidewalk clearance
     for (let i = 0; i < r.p.length - 1; i++) {
       const [ax, az] = r.p[i];
       const [bx, bz] = r.p[i + 1];
@@ -867,15 +877,15 @@ async function main() {
     if (kept.length >= 13500) break;
   }
 
-  // Filter minor roads lightly so JSON stays snappy (<3.5MB) while keeping ALL motorways/trunks/primaries/bridges & dense secondaries
-  const majorRoads = roadList.filter((r) => r.b === 1 || r.c <= 2);
-  const secRoads = roadList.filter((r) => r.b === 0 && r.c === 3);
-  const keptRoads = [...majorRoads, ...secRoads.slice(0, 1400)].map((r) => {
-    // [w, c, b, x0, z0, x1, z1, ...]
-    const flat = [r.w, r.c, r.b];
-    for (const [px, pz] of r.p) flat.push(Math.round(px * 2) / 2, Math.round(pz * 2) / 2);
-    return flat;
-  });
+  // Keep ALL real motorway/trunk/primary/secondary/tertiary/minor roads across Seoul (no west-biased slice truncation!)
+  const keptRoads = [...roadList]
+    .sort((a, b) => (b.b - a.b) || (a.c - b.c))
+    .map((r) => {
+      // [w, c, b, x0, z0, x1, z1, ...]
+      const flat = [r.w, r.c, r.b];
+      for (const [px, pz] of r.p) flat.push(Math.round(px * 2) / 2, Math.round(pz * 2) / 2);
+      return flat;
+    });
 
   const payload = {
     schemaVersion: 3,

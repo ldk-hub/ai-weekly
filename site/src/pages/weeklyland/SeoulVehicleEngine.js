@@ -147,7 +147,7 @@ export function stepSeoulVehicleKinematics(state, input, spec, dt, {
 
   const throttle = (input.forward ? 1 : 0) - (input.backward ? 1 : 0);
   const steer = (input.left ? 1 : 0) - (input.right ? 1 : 0);
-  const wantsBoost = Boolean(input.boost) && state.nitro > (state.boosting ? 1.5 : 8.0);
+  const wantsBoost = Boolean(input.boost) && state.nitro > (state.boosting ? 2.0 : 18.0);
   const wantsDrift = Boolean(input.drift) && state.grounded && Math.abs(state.speed) > 9.0;
 
   if (wantsBoost && !state.boosting) events.boostStarted = true;
@@ -162,7 +162,7 @@ export function stepSeoulVehicleKinematics(state, input, spec, dt, {
   if (state.boosting) {
     const thrust = spec.boostAccel * (throttle < 0 ? 0.5 : 1.0);
     state.speed += thrust * stepDt;
-    state.nitro = Math.max(0, state.nitro - 22.0 * stepDt);
+    state.nitro = Math.max(0, state.nitro - 38.0 * stepDt);
   } else if (throttle > 0) {
     const accelScale = state.speed < 0 ? 2.4 : 1.0 - Math.max(0, state.speed / targetTop) * 0.42;
     state.speed += spec.accel * accelScale * stepDt;
@@ -207,9 +207,9 @@ export function stepSeoulVehicleKinematics(state, input, spec, dt, {
   } else {
     if (wasHandbrakeDrifting && state.driftTime >= 0.45 && state.speed > 8) {
       // Drift-release mini-turbo exit burst (still hard-capped at boostCap!)
-      state.driftBoostTimer = 0.55;
-      state.speed = Math.min(boostCap, state.speed + 6.5);
-      state.nitro = Math.min(100, state.nitro + 12);
+      state.driftBoostTimer = 0.42;
+      state.speed = Math.min(boostCap, state.speed + 4.8);
+      state.nitro = Math.min(100, state.nitro + 6);
       events.driftBoosted = true;
     }
     state.driftTime = 0;
@@ -226,7 +226,7 @@ export function stepSeoulVehicleKinematics(state, input, spec, dt, {
   state.steerVisual += (steer * 0.42 - state.steerVisual) * Math.min(1, stepDt * 14);
 
   if (!state.boosting) {
-    const passiveRate = 7.0 + (wantsDrift ? 34.0 : isAutoSlip ? 18.0 : 0) + (state.speed > 24 ? 3.5 : 0);
+    const passiveRate = 3.2 + (wantsDrift ? 18.0 : isAutoSlip ? 7.5 : 0) + (state.speed > 26 ? 2.0 : 0);
     state.nitro = Math.min(100, state.nitro + passiveRate * stepDt);
   }
 
@@ -274,7 +274,7 @@ export function stepSeoulVehicleKinematics(state, input, spec, dt, {
       events.landed = true;
       events.landingImpact = Math.min(1, impact / 26);
       state.bounceOffset = -Math.min(0.24, impact * 0.012);
-      state.nitro = Math.min(100, state.nitro + Math.min(16, state.airTime * 9));
+      state.nitro = Math.min(100, state.nitro + Math.min(8, state.airTime * 5));
     }
     state.vy = 0;
     state.grounded = true;

@@ -157,9 +157,9 @@ export class SeoulSubwayEngine {
       metalness: 0.88,
     });
     this._sharedTrainWinMat.userData.isSharedPool = true;
-    this._glassMatElev = new THREE.MeshPhysicalMaterial({ color: 0xcbe8ff, roughness: 0.06, metalness: 0.14, transparent: true, opacity: 0.48 });
+    this._glassMatElev = new THREE.MeshPhysicalMaterial({ color: 0x4b7fa3, roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.36, depthWrite: false });
     this._glassMatElev.userData.isSharedPool = true;
-    this._glassMatCanopy = new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.56 });
+    this._glassMatCanopy = new THREE.MeshPhysicalMaterial({ color: 0x3b6e94, roughness: 0.14, metalness: 0.32, transparent: true, opacity: 0.38, depthWrite: false });
     this._glassMatCanopy.userData.isSharedPool = true;
     this._pickHitboxMat = new THREE.MeshBasicMaterial({ visible: false });
     this._pickHitboxMat.userData.isSharedPool = true;
@@ -693,8 +693,8 @@ export class SeoulSubwayEngine {
     const g = new THREE.Group();
     const gy = this._groundY(stn.x, stn.z);
     // Shift slightly to sidewalk edge so underground station entrances never block the driving lane center!
-    const sideX = stn.x + (stn.trackRightX || 1) * 7.8;
-    const sideZ = stn.z + (stn.trackRightZ || 0) * 7.8;
+    const sideX = stn.x + (stn.trackRightX || 1) * 10.6;
+    const sideZ = stn.z + (stn.trackRightZ || 0) * 10.6;
     const eg = this._groundY(sideX, sideZ);
     g.position.set(sideX, eg, sideZ);
     g.rotation.y = stn.yaw || 0;
@@ -715,11 +715,11 @@ export class SeoulSubwayEngine {
       post.position.set(sx, 1.5, 2.4);
       g.add(wall, post);
     }
-    const canopy = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 5.4, 10, 1, false, 0, Math.PI), glassMat);
+    const canopy = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 4.9, 10, 1, false, 0, Math.PI), glassMat);
     canopy.rotation.z = Math.PI * 0.5;
     canopy.rotation.y = Math.PI * 0.5;
     canopy.scale.set(1, 0.42, 1);
-    canopy.position.y = 2.6;
+    canopy.position.set(0, 2.55, -0.05);
     const lineHeader = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.55, 0.35), bandMat);
     lineHeader.position.set(0, 2.75, 2.55);
 
@@ -727,7 +727,7 @@ export class SeoulSubwayEngine {
       bg: "#0f172a", border: lineDef.color, fg: "#ffffff", subFg: "#fde047", width: 224, height: 60,
     });
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.15), new THREE.MeshBasicMaterial({ map: totemTex, side: THREE.DoubleSide }));
-    sign.position.set(0, 3.65, 2.55);
+    sign.position.set(0, 3.85, 2.68);
     g.add(base, stairHole, canopy, lineHeader, sign);
 
     this._registerStationPicking(g, lineDef, stn, gy, { w: 4.4, h: 4.8, d: 6.4, y: 2.2 });
