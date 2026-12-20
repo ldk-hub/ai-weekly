@@ -187,10 +187,41 @@ assert.equal(j2.doubleJumped, true);
 for (let i = 0; i < 80; i++) stepSeoulVehicleKinematics(carState, { forward: true }, gt, 0.03, { groundY: 0 });
 assert.equal(carState.grounded, true);
 
+// 6. Validate Realistic Free 3D Reference Models & License Provenance (Poly Haven CC0 + Khronos CC-BY-4.0 + OpenGame)
+const requiredRealisticModels = [
+  "site/public/models/props/korean_public_payphone_01.glb",
+  "site/public/models/props/fire_hydrant.glb",
+  "site/public/models/props/utility_box_02.glb",
+  "site/public/models/props/metal_trash_can.glb",
+  "site/public/models/props/street_lamp_02.glb",
+  "site/public/models/props/outdoor_table_chair_set_01.glb",
+  "site/public/models/props/wooden_picnic_table.glb",
+  "site/public/models/props/planter_box_01.glb",
+  "site/public/models/props/standing_chalkboard_01.glb",
+  "site/public/models/props/modular_chainlink_fence.glb",
+  "site/public/models/props/boulder_01.glb",
+  "site/public/models/props/shrub_04.glb",
+  "site/public/models/props/ocean_buoy.glb",
+  "site/public/models/props/pine_tree_seoul.glb",
+  "site/public/models/props/traffic_cone.glb",
+  "site/public/models/cars/lod_seoul-ev.glb",
+  "site/public/models/opengame/rooftop_module.glb",
+  "site/public/models/opengame/checkpoint_gantry.glb",
+];
+for (const relPath of requiredRealisticModels) {
+  const full = path.join(rootDir, relPath);
+  assert.ok(fs.existsSync(full), `Missing realistic 3D model: ${relPath}`);
+  const bytes = fs.statSync(full).size;
+  assert.ok(bytes >= 10_000 && bytes <= 600_000, `Unexpected GLB size for ${relPath}: ${bytes} bytes`);
+}
+const provenance = JSON.parse(fs.readFileSync(path.join(rootDir, "site/public/models/ASSET_PROVENANCE.json"), "utf8"));
+assert.ok(Array.isArray(provenance.assets) && provenance.assets.length >= 36, `ASSET_PROVENANCE.json must list all realistic 3D assets, got ${provenance.assets?.length}`);
+
 console.log("[PASS] 4600m Full-Circle Line 2 Seoul, 13.5k OSM buildings, 18 bridges, 0 jump ramps, clean LODs & physics passed:", {
   worldSize: SEOUL_WORLD_SIZE,
   osmBuildings: osmWorld.buildings.length,
   osmRoads: osmWorld.roads.length,
   bridges: SEOUL_BRIDGES.length,
+  realisticModelsVerified: requiredRealisticModels.length,
   subwayLines: subwaySummaries,
 });

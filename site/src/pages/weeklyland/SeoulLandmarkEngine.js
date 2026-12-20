@@ -10,9 +10,11 @@ import {
   getHanRiverCenterZ,
   getClearanceToSeoulRoads,
   sampleSeoulRiverCarve,
+  resolveSeoulBridgeSpans,
+  evalBridgeElevationAtS,
 } from "./SeoulMapData.js";
 import { buildRealOSMSeoulDistricts } from "./SeoulOSMBuilder.js";
-import { buildSeoulUrbanInfill } from "./SeoulUrbanBlocks.js";
+import { buildSeoulUrbanInfill, instanceGLBProp } from "./SeoulUrbanBlocks.js";
 import { rectToPolygon } from "./CarCollision.js";
 
 const _matPool = new Map();
@@ -257,6 +259,7 @@ export class SeoulLandmarkEngine {
 
     this._optimizeStaticDrawCalls();
     this._buildHanRiverCruises();
+    this._buildSeoulRoadGantriesAndBuoys();
   }
 
   _optimizeStaticDrawCalls() {
@@ -770,103 +773,192 @@ export class SeoulLandmarkEngine {
     this._place(this._createSkyscraper(13, 37.8, 10, "glass_silver_gold"), 1691.5, -219.8, 0.05, { footprint: 12 });
   }
 
+  /**
+   * 물리 경사로 함수(evalBridgeElevationAtS)와 100% 동일한 양단 슬로프 램프·교대·난간 생성.
+   */
+  _addBridgeRampSection(parent, rb, sA, sB, roadMat, pierMat, accentMat, stripeMat, deckOffset = 0.14) {
+    const segs = 10;
+    const hw = rb.width * 0.5;
+    const sMin = Math.min(sA, sB);
+    const sMax = Math.max(sA, sB);
+    const totalLen = sMax - sMin;
+    if (totalLen < 1) return;
+
+    const yBot = Math.min(rb.hStart, rb.hEnd, 0) - 1.6;
+    const topPos = [];
+    const sidePos = [];
+    const stripePos = [];
+    const stripeHW = 0.24;
+
+    const pushTri = (arr, a, b, c) => {
+      arr.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    };
+
+    for (let i = 0; i < segs; i++) {
+      const s0 = sMin + (i / segs) * totalLen;
+      const s1 = sMin + ((i + 1) / segs) * totalLen;
+      const y0 = evalBridgeElevationAtS(rb, s0) + deckOffset;
+      const y1 = evalBridgeElevationAtS(rb, s1) + deckOffset;
+      const ds = s1 - s0;
+      const dy = y1 - y0;
+      const segLen = Math.hypot(ds, dy);
+      const pitchX = -Math.atan2(dy, ds);
+      const midS = (s0 + s1) * 0.5;
+      const midY = (y0 + y1) * 0.5;
+
+      // 상판 경사로 아스팔트 면 (+Y 법선)
+      const tl0 = [-hw, y0, s0];
+      const tr0 = [hw, y0, s0];
+      const tl1 = [-hw, y1, s1];
+      const tr1 = [hw, y1, s1];
+      pushTri(topPos, tl0, tl1, tr1);
+      pushTri(topPos, tl0, tr1, tr0);
+
+      // 중앙 황색 안내선
+      const sl0 = [-stripeHW, y0 + 0.025, s0];
+      const sr0 = [stripeHW, y0 + 0.025, s0];
+      const sl1 = [-stripeHW, y1 + 0.025, s1];
+      const sr1 = [stripeHW, y1 + 0.025, s1];
+      pushTri(stripePos, sl0, sl1, sr1);
+      pushTri(stripePos, sl0, sr1, sr0);
+
+      // 좌·우 콘크리트 옹벽 교대(지표 아래까지 밀착해 공중 부유 방지)
+      const bl0 = [-hw, yBot, s0];
+      const bl1 = [-hw, yBot, s1];
+      const br0 = [hw, yBot, s0];
+      const br1 = [hw, yBot, s1];
+      pushTri(sidePos, br0, tr0, tr1);
+      pushTri(sidePos, br0, tr1, br1);
+      pushTri(sidePos, bl0, tl1, tl0);
+      pushTri(sidePos, bl0, bl1, tl1);
+
+      // 경사를 따라 자연스럽게 높아지는 양측 난간 연석
+      const kHeight = Math.max(0.25, Math.min(1, (midY - Math.min(rb.hStart, rb.hEnd)) / Math.max(0.5, rb.deckY - Math.min(rb.hStart, rb.hEnd))));
+      const railH = 0.28 + 0.57 * kHeight;
+      for (const sx of [-(hw + 0.18), hw + 0.18]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.42, railH, segLen + 0.18), accentMat);
+        rail.position.set(sx, midY + railH * 0.42, midS);
+        rail.rotation.x = pitchX;
+        parent.add(rail);
+      }
+    }
+
+    const mkMesh = (arr, mat, recv = true) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(arr, 3));
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.receiveShadow = recv;
+      return mesh;
+    };
+    parent.add(mkMesh(topPos, roadMat, true));
+    parent.add(mkMesh(sidePos, pierMat, true));
+    parent.add(mkMesh(stripePos, stripeMat, false));
+  }
+
   // =========================================================================
-  // 8. 한강 교량 14개 (도로교) + 샛강 교량 3개 — 정확한 회전 (x1,z1)->(x2,z2)
+  // 8. 한강 교량 14개 (도로교) + 샛강 교량 3개 — 실측 강폭 연동 + 양단 진입 경사로
   // =========================================================================
   _buildHanRiverBridges() {
     const waterY = this.terrain?.waterLevel ?? -0.8;
-    const deckY = waterY + 2.55;
     const pierMat = pbrMat(0x8a94a3, 0.82, 0.12);
     const roadMat = pbrMat(0x282d35, 0.86, 0.05);
+    const stripeMat = pbrMat(0xfacc15, 0.72, 0.05);
+    const resolvedBridges = this.terrain?.getResolvedBridges?.()
+      || resolveSeoulBridgeSpans((x, z) => (this.terrain ? this.terrain.getHeightAt(x, z) : 0), waterY);
 
-    for (const br of SEOUL_BRIDGES) {
-      if (br.style === "truss") continue; // 한강철교는 SeoulSubwayEngine이 전담!
-      const dx = br.x2 - br.x1;
-      const dz = br.z2 - br.z1;
-      const len = Math.hypot(dx, dz);
-      if (len < 10) continue;
-      const midX = (br.x1 + br.x2) * 0.5;
-      const midZ = (br.z1 + br.z2) * 0.5;
-      const yaw = Math.atan2(dx, dz);
+    for (const rb of resolvedBridges) {
+      const spanLen = Math.max(8, rb.deckEnd - rb.deckStart);
+      const spanMid = (rb.deckStart + rb.deckEnd) * 0.5;
+      const deckTopY = rb.deckY + 0.14;
 
+      // 로컬 원점을 (x1, 0, z1), +Z를 교량 축 s 방향으로 정렬해 물리 좌표계와 1:1 일치
       const g = new THREE.Group();
-      g.position.set(midX, deckY, midZ);
-      g.rotation.y = yaw;
+      g.position.set(rb.x1, 0, rb.z1);
+      g.rotation.y = rb.yaw;
 
-      const accent = pbrMat(br.color, 0.34, 0.65);
+      const accent = pbrMat(rb.color, 0.34, 0.65);
 
-      // Bridge road deck + concrete curb box-girder underneath
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(br.width, 0.72, len + 8), roadMat);
-      deck.position.y = -0.2;
+      // 1. 수면 횡단 메인 평탄 상판 + 하부 박스거더 + 중앙선
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(rb.width, 0.52, spanLen + 0.4), roadMat);
+      deck.position.set(0, deckTopY - 0.26, spanMid);
       deck.receiveShadow = true;
-      const girder = new THREE.Mesh(new THREE.BoxGeometry(br.width * 0.9, 1.35, len + 4), pierMat);
-      girder.position.y = -1.2;
-      g.add(deck, girder);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, spanLen), stripeMat);
+      stripe.position.set(0, deckTopY + 0.015, spanMid);
+      const girder = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.88, 1.15, spanLen), pierMat);
+      girder.position.set(0, deckTopY - 0.52 - 0.575, spanMid);
+      g.add(deck, stripe, girder);
 
-      // Side parapets & streetlights
-      for (const sx of [-br.width * 0.5, br.width * 0.5]) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.95, len + 6), accent);
-        rail.position.set(sx, 0.55, 0);
+      // 2. 메인 스팬 양측 난간(도로 폭 바깥에 배치해 차선 간섭 차단)
+      for (const sx of [-(rb.width * 0.5 + 0.18), rb.width * 0.5 + 0.18]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.85, spanLen + 0.4), accent);
+        rail.position.set(sx, deckTopY + 0.38, spanMid);
         g.add(rail);
       }
 
-      // Piers extending deep into riverbed
-      const pierCount = Math.max(3, Math.floor(len / 34));
+      // 3. 양단 진입/진출 매끄러운 경사로 + 콘크리트 교대
+      this._addBridgeRampSection(g, rb, rb.rampStart, rb.deckStart, roadMat, pierMat, accent, stripeMat, 0.14);
+      this._addBridgeRampSection(g, rb, rb.deckEnd, rb.rampEnd, roadMat, pierMat, accent, stripeMat, 0.14);
+
+      // 4. 강바닥까지 지지하는 교각(Piers)
+      const pierCount = Math.max(3, Math.floor(spanLen / 34));
+      const pierH = Math.max(3.0, deckTopY - 1.2 - (waterY - 4.6));
       for (let i = 1; i < pierCount; i++) {
-        const pz = -len * 0.5 + (i / pierCount) * len;
-        const pier = new THREE.Mesh(new THREE.BoxGeometry(br.width * 0.82, 6.2, 2.2), pierMat);
-        pier.position.set(0, -4.4, pz);
+        const pz = rb.deckStart + (i / pierCount) * spanLen;
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.82, pierH, 2.2), pierMat);
+        pier.position.set(0, deckTopY - 1.2 - pierH * 0.5, pz);
         g.add(pier);
       }
 
-      if (br.style === "arch") {
-        // 서강대교 · 양화대교 · 한강대교 아치!
-        const archR = Math.min(34, len * 0.16);
-        for (const sx of [-br.width * 0.46, br.width * 0.46]) {
+      // 5. 교량별 시그니처 상부 구조물(메인 스팬 중앙 기준)
+      if (rb.style === "arch") {
+        // 서강대교 · 양화대교 · 한강대교 아치
+        const archR = Math.min(34, spanLen * 0.16);
+        for (const sx of [-rb.width * 0.48, rb.width * 0.48]) {
           const arch = new THREE.Mesh(new THREE.TorusGeometry(archR, 0.65, 8, 22, Math.PI), accent);
           arch.rotation.y = Math.PI * 0.5;
-          arch.position.set(sx, 0.3, 0);
+          arch.position.set(sx, deckTopY + 0.25, spanMid);
           g.add(arch);
         }
-      } else if (br.style === "cable") {
-        // 올림픽대교 시그니처 4방향 성화 주탑 사장교!
+      } else if (rb.style === "cable") {
+        // 올림픽대교 시그니처 4방향 성화 주탑 사장교
         const pylon = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.4, 24, 4), pbrMat(0xe5e7eb, 0.45, 0.35));
-        pylon.position.y = 11.5;
+        pylon.position.set(0, deckTopY + 11.5, spanMid);
         const torch = new THREE.Mesh(new THREE.ConeGeometry(2.6, 4.2, 8), pbrMat(0xd97706, 0.3, 0.72, { emissive: 0xf59e0b, emissiveIntensity: 0.45 }));
-        torch.position.y = 24.5;
+        torch.position.set(0, deckTopY + 24.5, spanMid);
         this.nightGlowMats.push(torch.material);
         g.add(pylon, torch);
         for (let k = 1; k <= 5; k++) {
-          const cz = k * (len * 0.085);
+          const cz = k * (spanLen * 0.085);
           for (const dir of [-1, 1]) {
-            const pA = new THREE.Vector3(0, 20.5, 0);
-            const pB = new THREE.Vector3(0, 0.6, dir * cz);
+            const pA = new THREE.Vector3(0, deckTopY + 20.5, spanMid);
+            const pB = new THREE.Vector3(0, deckTopY + 0.6, spanMid + dir * cz);
             g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pA, pB]), new THREE.LineBasicMaterial({ color: 0xe2e8f0 })));
           }
         }
-      } else if (br.style === "truss_road") {
+      } else if (rb.style === "truss_road") {
         // 성수·동호·동작 강철 트러스교 상부 골조
-        for (const sx of [-br.width * 0.46, br.width * 0.46]) {
-          const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.45, len * 0.88), accent);
-          topBar.position.set(sx, 4.8, 0);
+        for (const sx of [-rb.width * 0.48, rb.width * 0.48]) {
+          const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.45, spanLen * 0.88), accent);
+          topBar.position.set(sx, deckTopY + 4.8, spanMid);
           g.add(topBar);
         }
-        const steps = Math.max(6, Math.floor(len / 22));
+        const steps = Math.max(6, Math.floor(spanLen / 22));
         for (let i = 0; i <= steps; i++) {
-          const z = -len * 0.44 + (i / steps) * (len * 0.88);
-          for (const sx of [-br.width * 0.46, br.width * 0.46]) {
+          const z = spanMid - spanLen * 0.44 + (i / steps) * (spanLen * 0.88);
+          for (const sx of [-rb.width * 0.48, rb.width * 0.48]) {
             const post = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.8, 0.32), accent);
-            post.position.set(sx, 2.4, z);
+            post.position.set(sx, deckTopY + 2.4, z);
             g.add(post);
           }
         }
-      } else if (br.style === "double_rainbow") {
-        // 반포대교 달빛 무지개 분수 하단 발광 띠!
+      } else if (rb.style === "double_rainbow") {
+        // 반포대교 달빛 무지개 분수 하단 발광 띠
         const rainbowMat = pbrMat(0x38bdf8, 0.2, 0.2, { emissive: 0x0ea5e9, emissiveIntensity: 1.05 });
         this.nightGlowMats.push(rainbowMat);
-        for (const sx of [-br.width * 0.52, br.width * 0.52]) {
-          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, len * 0.88), rainbowMat);
-          strip.position.set(sx, -0.5, 0);
+        for (const sx of [-rb.width * 0.54, rb.width * 0.54]) {
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, spanLen * 0.88), rainbowMat);
+          strip.position.set(sx, deckTopY - 0.55, spanMid);
           g.add(strip);
         }
       }
@@ -881,6 +973,87 @@ export class SeoulLandmarkEngine {
       const boat = this._createHangangCruise();
       this.group.add(boat);
       this.boats.push({ mesh: boat, x: startX, dir, minX: -1900, maxX: 1900, speed: 12.0 });
+    }
+  }
+
+  /**
+   * Places Poly Haven CC0 marine channel buoys along the Han River navigation lane
+   * and OpenGame MIT/CC0 highway overhead traffic gantries spanning Seoul's main boulevards!
+   */
+  _buildSeoulRoadGantriesAndBuoys() {
+    const waterY = this.terrain?.waterLevel ?? -0.8;
+    const buoyPlacements = [];
+    for (let x = -1700; x <= 1700; x += 220) {
+      const rz = getHanRiverCenterZ(x);
+      for (const side of [-26, 26]) {
+        const bz = rz + side;
+        if (sampleSeoulRiverCarve(x, bz) < -0.25) {
+          buoyPlacements.push({
+            x,
+            y: waterY - 0.35,
+            z: bz,
+            ry: ((x + side) * 0.03) % 6.28,
+            scale: 1.05,
+          });
+        }
+      }
+    }
+    if (buoyPlacements.length) {
+      instanceGLBProp(this.group, "models/props/ocean_buoy.glb", buoyPlacements, {
+        castShadow: false,
+        receiveShadow: true,
+        category: "prop",
+      });
+    }
+
+    // Overhead Seoul boulevard traffic sign gantries (spanned cleanly over 11~12m wide boulevards!)
+    const gantrySpecs = [
+      // 테헤란로 (강남 -> 역삼 -> 삼성 COEX)
+      { x: 560, z: 595, ry: Math.atan2(165, -64) },
+      { x: 965, z: 438, ry: Math.atan2(233, -91) },
+      // 올림픽로 (종합운동장 -> 잠실 롯데타워)
+      { x: 1615, z: 305, ry: Math.atan2(253, -29) },
+      // 강남대로
+      { x: 465, z: 552, ry: Math.atan2(44, 146) },
+      // 광화문 세종대로
+      { x: -408, z: -965, ry: 0 },
+      // 여의대로
+      { x: -1337, z: 145, ry: 0.12 },
+    ];
+    const gantryPlacements = gantrySpecs
+      .filter((g) => sampleSeoulRiverCarve(g.x, g.z) >= -0.1)
+      .map((g) => ({
+        x: g.x,
+        y: this._groundY(g.x, g.z),
+        z: g.z,
+        ry: g.ry,
+        sx: 3.15,
+        sy: 2.35,
+        sz: 1.85,
+      }));
+    if (gantryPlacements.length) {
+      instanceGLBProp(this.group, "models/opengame/checkpoint_gantry.glb", gantryPlacements, {
+        castShadow: false,
+        receiveShadow: true,
+        category: "opengame",
+        materialTweak: (m) => {
+          const n = (m.name || "").toLowerCase();
+          if (n.includes("emissive")) {
+            m.color.setHex(0x38bdf8);
+            m.emissive.setHex(0x0ea5e9);
+            m.emissiveIntensity = 1.1;
+            this.nightGlowMats.push(m);
+          } else if (n.includes("accent")) {
+            m.color.setHex(0x0f5132); // Authentic Korean highway green overhead sign board
+            m.roughness = 0.42;
+            m.metalness = 0.25;
+          } else {
+            m.color.setHex(0x475569); // Galvanized urban steel gantry truss
+            m.roughness = 0.45;
+            m.metalness = 0.72;
+          }
+        },
+      });
     }
   }
 

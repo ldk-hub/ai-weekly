@@ -9,9 +9,13 @@ import {
 import {
   sampleSeoulRiverCarve,
   sampleSeoulLandmask,
-  isOnSeoulBridge,
+  resolveSeoulBridgeSpans,
+  sampleResolvedBridgesHeight,
+  computeRampedPolylineElevations,
   SEOUL_WORLD_SIZE,
   SEOUL_WATER_LEVEL,
+  SEOUL_BRIDGE_DECK_OFFSET,
+  SEOUL_BRIDGE_RAMP_LEN,
 } from "./SeoulMapData.js";
 
 const PATH_STYLES = {
@@ -49,6 +53,12 @@ export class TerrainAndPathEngine {
 
     this.walkWaypoints = [];
     this.walkEdges = new Map();
+    this._resolvedBridges = [];
+    this._pathDeckSegments = [];
+    this._externalDeckSegments = [];
+    this._deckGrid = new Map();
+    this._deckCell = 40;
+    this._deckStamp = 0;
     this._waterTime = 0;
     this.themePalette = STAGE_PALETTES["sunlit-meadow"];
     this.unifiedBiomeMode = true;
@@ -56,6 +66,7 @@ export class TerrainAndPathEngine {
     this._waterTintNight = new THREE.Color(0x0b223a);
 
     this._initHeights(terrainConfig);
+    this._refreshResolvedBridges();
     this._buildTerrainMesh();
     this._buildWaterMesh();
     this.rebuildPaths(pathsConfig);
@@ -241,16 +252,126 @@ export class TerrainAndPathEngine {
     return hx0 + (hx1 - hx0) * tz;
   }
 
+  _refreshResolvedBridges() {
+    this._resolvedBridges = resolveSeoulBridgeSpans(
+      (x, z) => this.getHeightAt(x, z),
+      this.waterLevel
+    );
+  }
+
+  getResolvedBridges() {
+    return this._resolvedBridges;
+  }
+
   /**
-   * Returns dry drivable/walkable Y height including ALL 17 Han River & Saetgang bridges!
+   * OSM 수상 교량 등 외부 고가 주행 세그먼트를 지형 공용 덱 인덱스에 등록한다.
+   * @param {Array<{ax:number, az:number, ay:number, bx:number, bz:number, by:number, halfW:number}>} segments
+   */
+  registerExternalDeckSegments(segments = []) {
+    this._externalDeckSegments = Array.isArray(segments) ? segments : [];
+    this._rebuildDeckGrid();
+  }
+
+  _rebuildDeckGrid() {
+    const grid = new Map();
+    const cell = this._deckCell;
+    const insert = (list) => {
+      for (const s of list || []) {
+        const pad = (s.halfW || 4) + 2.5;
+        const minX = Math.min(s.ax, s.bx) - pad;
+        const maxX = Math.max(s.ax, s.bx) + pad;
+        const minZ = Math.min(s.az, s.bz) - pad;
+        const maxZ = Math.max(s.az, s.bz) + pad;
+        const entry = {
+          ax: s.ax,
+          az: s.az,
+          ay: s.ay,
+          bx: s.bx,
+          bz: s.bz,
+          by: s.by,
+          halfW: s.halfW || 4,
+          minX,
+          maxX,
+          minZ,
+          maxZ,
+          stamp: -1,
+        };
+        const gx0 = Math.floor(minX / cell);
+        const gx1 = Math.floor(maxX / cell);
+        const gz0 = Math.floor(minZ / cell);
+        const gz1 = Math.floor(maxZ / cell);
+        for (let gx = gx0; gx <= gx1; gx++) {
+          for (let gz = gz0; gz <= gz1; gz++) {
+            const key = `${gx},${gz}`;
+            let arr = grid.get(key);
+            if (!arr) { arr = []; grid.set(key, arr); }
+            arr.push(entry);
+          }
+        }
+      }
+    };
+    insert(this._pathDeckSegments);
+    insert(this._externalDeckSegments);
+    this._deckGrid = grid;
+    this._deckStamp = 0;
+  }
+
+  /**
+   * 17개 한강·샛강 교량(양단 경사로 포함) + 수상 간선도로(강변북로·올림픽대로·테헤란로 등) +
+   * OSM 수상 교량 상판 위의 연속 주행 높이를 O(1) 공간 격자로 조회한다.
+   */
+  getBridgeDeckHeightAt(x, z, pad = 2.4) {
+    let best = sampleResolvedBridgesHeight(this._resolvedBridges, x, z, pad);
+    if (this._deckGrid.size > 0) {
+      const gx = Math.floor(x / this._deckCell);
+      const gz = Math.floor(z / this._deckCell);
+      const list = this._deckGrid.get(`${gx},${gz}`);
+      if (list) {
+        this._deckStamp++;
+        const stamp = this._deckStamp;
+        for (const seg of list) {
+          if (seg.stamp === stamp) continue;
+          seg.stamp = stamp;
+          if (x < seg.minX || x > seg.maxX || z < seg.minZ || z > seg.maxZ) continue;
+          const dx = seg.bx - seg.ax;
+          const dz = seg.bz - seg.az;
+          const len = Math.hypot(dx, dz);
+          if (len < 1e-4) continue;
+          const ux = dx / len;
+          const uz = dz / len;
+          const rx = x - seg.ax;
+          const rz = z - seg.az;
+          const proj = rx * ux + rz * uz;
+          // 원형 엔드캡 돌출(halfW)이 앞뒤 인접 세그먼트 경사로 높이를 조기 스냅하지 않도록 축 방향 경계를 0.35m로 제한
+          if (proj < -0.35 || proj > len + 0.35) continue;
+          const perp = Math.abs(rx * -uz + rz * ux);
+          if (perp <= seg.halfW + 1.4) {
+            const t = Math.max(0, Math.min(1, proj / len));
+            let y = seg.ay + (seg.by - seg.ay) * t;
+            if (perp > seg.halfW) {
+              const hDry = this.getHeightAt(x, z);
+              if (hDry >= this.waterLevel + 0.35 && y > hDry) {
+                y = y + (hDry - y) * ((perp - seg.halfW) / 1.4);
+              }
+            }
+            if (best === null || y > best) best = y;
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  /**
+   * 지형 + 모든 교량/경사로/수상 간선도로를 통합한 연속 주행 가능 높이를 반환한다.
    */
   getWalkableHeightAt(x, z) {
     const h = this.getHeightAt(x, z);
-    if (h >= this.waterLevel + 0.15) return h;
-    if (isOnSeoulBridge(x, z, 2.8)) {
-      return this.waterLevel + 3.2;
+    const deckY = this.getBridgeDeckHeightAt(x, z);
+    if (deckY !== null) {
+      return Math.max(h, deckY);
     }
-    return this.waterLevel + 0.15;
+    return Math.max(this.waterLevel + 0.15, h);
   }
 
   applyBrush(wx, wz, radius = 18, strength = 0.5, brushMode = "raise") {
@@ -288,6 +409,7 @@ export class TerrainAndPathEngine {
     this.waterLevel = terrainConfig?.waterLevel ?? SEOUL_WATER_LEVEL;
     if (this.waterMesh) this.waterMesh.position.y = this.waterLevel;
     this._initHeights(terrainConfig);
+    this._refreshResolvedBridges();
     this._syncGeometryFromHeights();
     this.rebuildPaths(pathsConfig || []);
   }
@@ -300,6 +422,7 @@ export class TerrainAndPathEngine {
     this.walkWaypoints = [];
     this.walkNodePathId = [];
     this.walkEdges.clear();
+    this._pathDeckSegments = [];
 
     // Real Seoul Landmark Stone Plazas (4600m unified coordinates)
     const hubPlazas = [
@@ -360,22 +483,41 @@ export class TerrainAndPathEngine {
       });
 
       const curve = new THREE.CatmullRomCurve3(pts, Boolean(pathDef.closed), "centripetal", 0.25);
-      const samples = Math.max(40, Math.min(260, Math.round(curve.getLength() / 16)));
+      const samples = Math.max(48, Math.min(520, Math.round(curve.getLength() / 10)));
       const halfW = (pathDef.width || 10.0) * 0.5;
-      const ribbonGeo = this._buildRibbonGeometry(curve, samples, halfW, 0.12);
+      const profile = this._sampleRampedRibbonProfile(curve, samples, halfW);
+      const ribbonGeo = this._buildRibbonGeometryFromProfile(profile, halfW, 0.12);
       const mesh = new THREE.Mesh(ribbonGeo, pathMat);
       mesh.receiveShadow = true;
       mesh.renderOrder = 2;
       this.pathGroup.add(mesh);
 
-      const borderGeo = this._buildRibbonGeometry(curve, samples, halfW + 0.65, 0.0);
+      const borderGeo = this._buildRibbonGeometryFromProfile(profile, halfW + 0.65, 0.0);
       const borderMesh = new THREE.Mesh(borderGeo, curbMat);
       borderMesh.receiveShadow = true;
       borderMesh.renderOrder = 1;
       this.pathGroup.add(borderMesh);
 
+      for (let i = 0; i < profile.samples.length - 1; i++) {
+        const a = profile.samples[i];
+        const b = profile.samples[i + 1];
+        if (a.elev > a.groundH + 0.04 || b.elev > b.groundH + 0.04 || a.groundH < this.waterLevel + 0.35 || b.groundH < this.waterLevel + 0.35) {
+          this._pathDeckSegments.push({
+            ax: a.x,
+            az: a.z,
+            ay: a.elev,
+            bx: b.x,
+            bz: b.z,
+            by: b.elev,
+            halfW: halfW + 1.2,
+          });
+        }
+      }
+
       this._extractWalkNodes(curve, Math.max(12, Math.min(80, Math.round(curve.getLength() / 42))), Boolean(pathDef.closed), pathDef.id || `p-${this.walkWaypoints.length}`);
     }
+
+    this._rebuildDeckGrid();
 
     if (this.walkWaypoints.length < 4) {
       for (let i = 0; i < 8; i++) {
@@ -411,16 +553,13 @@ export class TerrainAndPathEngine {
     }
   }
 
-  _buildRibbonGeometry(curve, samples, halfW, yOffset = 0.0) {
-    const positions = [];
-    const normals = [];
-    const uvs = [];
-    const indices = [];
+  _sampleRampedRibbonProfile(curve, samples, halfW) {
     const up = new THREE.Vector3(0, 1, 0);
     const tangent = new THREE.Vector3();
     const right = new THREE.Vector3();
     const totalLen = Math.max(10, curve.getLength());
-    const vTiles = totalLen / 14.0;
+    const rawPts = [];
+    const frames = [];
 
     for (let i = 0; i <= samples; i++) {
       const u = i / samples;
@@ -430,22 +569,72 @@ export class TerrainAndPathEngine {
       if (tangent.lengthSq() < 1e-5) tangent.set(0, 0, 1);
       tangent.normalize();
       right.crossVectors(tangent, up).normalize();
+      rawPts.push([p.x, p.z]);
+      frames.push({ u, x: p.x, z: p.z, rx: right.x, rz: right.z });
+    }
 
-      const lx = p.x - right.x * halfW;
-      const lz = p.z - right.z * halfW;
-      const rx = p.x + right.x * halfW;
-      const rz = p.z + right.z * halfW;
-      const hL = this.getHeightAt(lx, lz);
-      const hR = this.getHeightAt(rx, rz);
-      const bridgeDeckY = this.waterLevel + 3.05;
-      const ly = (hL < this.waterLevel + 0.18 ? bridgeDeckY : hL) + 0.18 + yOffset;
-      const ry = (hR < this.waterLevel + 0.18 ? bridgeDeckY : hR) + 0.18 + yOffset;
+    // 좌·우 차선 끝단 중 어느 한쪽이라도 수면에 걸리면 수면 교량 구간으로 판정
+    const sampleMinH = (x, z, idx) => {
+      const f = frames[idx];
+      const hC = this.getHeightAt(x, z);
+      const hL = this.getHeightAt(x - f.rx * halfW, z - f.rz * halfW);
+      const hR = this.getHeightAt(x + f.rx * halfW, z + f.rz * halfW);
+      return Math.min(hC, hL, hR);
+    };
+    let cursor = 0;
+    const ramped = computeRampedPolylineElevations(
+      rawPts,
+      (x, z) => sampleMinH(x, z, cursor++),
+      this.waterLevel,
+      { deckY: this.waterLevel + SEOUL_BRIDGE_DECK_OFFSET, rampLen: SEOUL_BRIDGE_RAMP_LEN }
+    );
+
+    const out = [];
+    for (let i = 0; i <= samples; i++) {
+      const f = frames[i];
+      const hC = this.getHeightAt(f.x, f.z);
+      const hL = this.getHeightAt(f.x - f.rx * halfW, f.z - f.rz * halfW);
+      const hR = this.getHeightAt(f.x + f.rx * halfW, f.z + f.rz * halfW);
+      const brY = sampleResolvedBridgesHeight(this._resolvedBridges, f.x, f.z, 2.0);
+      const elev = Math.max(ramped.elev[i], brY ?? -Infinity, hC);
+      out.push({
+        u: f.u,
+        x: f.x,
+        z: f.z,
+        rx: f.rx,
+        rz: f.rz,
+        groundH: Math.min(hC, hL, hR),
+        elev,
+        hL,
+        hR,
+      });
+    }
+    return { totalLen, samples: out };
+  }
+
+  _buildRibbonGeometryFromProfile(profile, halfW, yOffset = 0.0) {
+    const positions = [];
+    const normals = [];
+    const uvs = [];
+    const indices = [];
+    const vTiles = profile.totalLen / 14.0;
+    const list = profile.samples;
+
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i];
+      const lx = s.x - s.rx * halfW;
+      const lz = s.z - s.rz * halfW;
+      const rx = s.x + s.rx * halfW;
+      const rz = s.z + s.rz * halfW;
+      const baseElev = s.elev;
+      const ly = Math.max(baseElev, s.hL) + 0.18 + yOffset;
+      const ry = Math.max(baseElev, s.hR) + 0.18 + yOffset;
 
       positions.push(lx, ly, lz, rx, ry, rz);
       normals.push(0, 1, 0, 0, 1, 0);
-      uvs.push(0, u * vTiles, 1, u * vTiles);
+      uvs.push(0, s.u * vTiles, 1, s.u * vTiles);
 
-      if (i < samples) {
+      if (i < list.length - 1) {
         const base = i * 2;
         indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
       }
@@ -464,8 +653,7 @@ export class TerrainAndPathEngine {
     for (let i = 0; i < count; i++) {
       const u = closed ? i / count : i / Math.max(1, count - 1);
       const p = curve.getPointAt(u);
-      const gh = this.getHeightAt(p.x, p.z);
-      p.y = gh < this.waterLevel + 0.15 ? this.waterLevel + 3.2 : gh;
+      p.y = this.getWalkableHeightAt(p.x, p.z);
       this.walkWaypoints.push(p);
       this.walkNodePathId.push(pathId);
     }

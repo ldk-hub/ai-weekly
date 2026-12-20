@@ -8,6 +8,20 @@ import {
   computeSubSteps,
 } from "../../site/src/pages/weeklyland/CarCollision.js";
 import { stepSeoulVehicleKinematics, SEOUL_CARS } from "../../site/src/pages/weeklyland/SeoulVehicleEngine.js";
+import {
+  installOSMLandmask,
+  sampleSeoulRiverCarve,
+  resolveSeoulBridgeSpans,
+  sampleResolvedBridgesHeight,
+  computeRampedPolylineElevations,
+  isPolygonClearOfRoads,
+  SEOUL_BRIDGES,
+  SEOUL_HILLS,
+  SEOUL_WORLD_SIZE,
+  SEOUL_WORLD_RES,
+  SEOUL_WATER_LEVEL,
+  SEOUL_BRIDGE_DECK_OFFSET,
+} from "../../site/src/pages/weeklyland/SeoulMapData.js";
 
 const R = 1.65;
 const mkState = (over = {}) => ({ x: 0, y: 0, z: 0, heading: 0, speed: 0, ...over });
@@ -157,4 +171,112 @@ assert.equal(computeSubSteps(500, 0.05), 8);
   }
 }
 
-console.log("CarCollision + Seoul vehicle kinematics tests passed");
+// 11. 전 한강·샛강 교량(17개) 연속 경사로 등판, 무수면단절, 진입로 건물 차단 해제 & 폴리라인 램프 검증
+{
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const osmPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../site/public/data/seoul_osm_world.json");
+  const osm = JSON.parse(fs.readFileSync(osmPath, "utf8"));
+  installOSMLandmask(osm);
+
+  const size = SEOUL_WORLD_SIZE;
+  const res = SEOUL_WORLD_RES;
+  const stride = res + 1;
+  const waterLevel = SEOUL_WATER_LEVEL;
+  const heights = new Float32Array(stride * stride);
+  for (let iz = 0; iz <= res; iz++) {
+    const wz = (iz / res - 0.5) * size;
+    for (let ix = 0; ix <= res; ix++) {
+      const wx = (ix / res - 0.5) * size;
+      let h = 0;
+      for (const hill of SEOUL_HILLS) {
+        const d = Math.hypot(wx - hill.x, wz - hill.z);
+        if (d < hill.radius) {
+          const k = Math.cos((d / hill.radius) * Math.PI * 0.5);
+          h += hill.height * k * k;
+        }
+      }
+      const rc = sampleSeoulRiverCarve(wx, wz);
+      if (rc < 0) h = Math.min(0, h) + rc;
+      heights[iz * stride + ix] = Number(h.toFixed(3));
+    }
+  }
+  const getHeightAt = (x, z) => {
+    const half = size * 0.5;
+    const fx = Math.max(0, Math.min(1, (x + half) / size)) * res;
+    const fz = Math.max(0, Math.min(1, (z + half) / size)) * res;
+    const x0 = Math.floor(fx), z0 = Math.floor(fz);
+    const x1 = Math.min(res, x0 + 1), z1 = Math.min(res, z0 + 1);
+    const tx = fx - x0, tz = fz - z0;
+    const h00 = heights[z0 * stride + x0], h10 = heights[z0 * stride + x1];
+    const h01 = heights[z1 * stride + x0], h11 = heights[z1 * stride + x1];
+    return (h00 + (h10 - h00) * tx) + ((h01 + (h11 - h01) * tx) - (h00 + (h10 - h00) * tx)) * tz;
+  };
+
+  const resolved = resolveSeoulBridgeSpans(getHeightAt, waterLevel);
+  const expectedRoadBridges = SEOUL_BRIDGES.filter((b) => b.style !== "truss").length;
+  assert.equal(resolved.length, expectedRoadBridges, "all 17 road bridges must resolve");
+
+  const mockTerrain = {
+    waterLevel,
+    getHeightAt,
+    getBridgeDeckHeightAt: (x, z) => sampleResolvedBridgesHeight(resolved, x, z, 2.4),
+    getWalkableHeightAt(x, z) {
+      const h = getHeightAt(x, z);
+      const deckY = this.getBridgeDeckHeightAt(x, z);
+      return deckY !== null ? Math.max(h, deckY) : Math.max(waterLevel + 0.15, h);
+    },
+  };
+
+  const targetDeckY = waterLevel + SEOUL_BRIDGE_DECK_OFFSET;
+  for (const rb of resolved) {
+    let prevY = null;
+    let maxStep = 0;
+    let maxY = -Infinity;
+    for (let s = rb.rampStart; s <= rb.rampEnd; s += 2) {
+      const x = rb.x1 + rb.ux * s;
+      const z = rb.z1 + rb.uz * s;
+      const y = mockTerrain.getWalkableHeightAt(x, z);
+      assert.equal(isWaterAt(mockTerrain, x, z), false, `${rb.id}: water trap at s=${s}`);
+      if (y > maxY) maxY = y;
+      if (prevY !== null) {
+        const dy = Math.abs(y - prevY);
+        if (dy > maxStep) maxStep = dy;
+      }
+      prevY = y;
+    }
+    assert.ok(maxY >= targetDeckY - 0.01, `${rb.id}: must reach deck height ${targetDeckY}, got ${maxY}`);
+    assert.ok(maxStep <= 0.35, `${rb.id}: ramp must be smooth (maxStep=${maxStep.toFixed(2)}m per 2m)`);
+  }
+
+  // OSM 건물 필터가 17개 교량 상판·진입 램프를 막는 건물을 0건으로 제거하는지 검증
+  let blockedCount = 0;
+  for (const rawB of osm.buildings) {
+    const pts = [];
+    for (let i = 3; i + 1 < rawB.length; i += 2) pts.push([rawB[i], rawB[i + 1]]);
+    if (pts.length < 3 || !isPolygonClearOfRoads(pts, 1.4)) continue;
+    let cx = 0, cz = 0;
+    for (const [px, pz] of pts) { cx += px; cz += pz; }
+    cx /= pts.length; cz /= pts.length;
+    if (sampleResolvedBridgesHeight(resolved, cx, cz, 0.5) !== null) blockedCount++;
+  }
+  assert.equal(blockedCount, 0, `no OSM building may stand on bridge deck or approach ramp, found ${blockedCount}`);
+
+  // 폴리라인 램프: 육지 구간은 평탄 유지, 수면 횡단 구간은 매끄럽게 등판
+  const dryRes = computeRampedPolylineElevations([[0, 0], [20, 0], [40, 0]], () => 0, waterLevel);
+  assert.equal(dryRes.hasElevated, false, "dry-land polyline must not float");
+
+  const riverPts = [];
+  for (let x = 0; x <= 120; x += 4) riverPts.push([x, 0]);
+  const wetRes = computeRampedPolylineElevations(riverPts, (x) => (x >= 44 && x <= 76 ? -2.5 : 0), waterLevel);
+  assert.equal(wetRes.hasElevated, true, "water-crossing polyline must elevate");
+  for (let i = 1; i < wetRes.elev.length; i++) {
+    assert.ok(Math.abs(wetRes.elev[i] - wetRes.elev[i - 1]) <= 0.55, `smooth polyline ramp at i=${i}`);
+  }
+  assert.ok(wetRes.elev[Math.floor(riverPts.length / 2)] >= targetDeckY - 0.01, "mid-river must be at deckY");
+  assert.equal(wetRes.elev[0], 0, "dry approach start stays flush at 0");
+  assert.equal(wetRes.elev[wetRes.elev.length - 1], 0, "dry approach end stays flush at 0");
+}
+
+console.log("CarCollision + Seoul vehicle kinematics + 17-bridge ramp tests passed");

@@ -11,7 +11,7 @@ import {
 const _propLoader = new GLTFLoader();
 
 /**
- * Loads a Poly Haven / OpenGame .glb prop ONCE and renders all placements via GPU InstancedMesh!
+ * Loads a Poly Haven / Khronos / OpenGame .glb prop ONCE and renders all placements via GPU InstancedMesh!
  */
 export function instanceGLBProp(
   parentGroup,
@@ -32,8 +32,8 @@ export function instanceGLBProp(
         const geo = ch.geometry.clone();
         geo.applyMatrix4(ch.matrixWorld);
         const mat = Array.isArray(ch.material)
-          ? ch.material.map((m) => { const cm = m.clone(); materialTweak?.(cm); return cm; })
-          : (() => { const cm = ch.material.clone(); materialTweak?.(cm); return cm; })();
+          ? ch.material.map((m) => { const cm = m.clone(); materialTweak?.(cm, ch); return cm; })
+          : (() => { const cm = ch.material.clone(); materialTweak?.(cm, ch); return cm; })();
         const inst = new THREE.InstancedMesh(geo, mat, placements.length);
         inst.castShadow = castShadow;
         inst.receiveShadow = receiveShadow;
@@ -76,20 +76,24 @@ function mulberry32(seed) {
 }
 
 /**
- * 4600m Seoul PBR Street Furniture, Streetlamps, Cherry Blossoms, Park Forests & Fallback Blocks.
- * Spreads Poly Haven CC0 3D trees, benches, lamps & concrete barriers across ALL districts:
- * Gangnam/Teheran-ro, Jamsil/Seokchon Lake, Seoul Forest/Seongsu, Yeouido, Noryangjin, Jongno/Gwanghwamun,
- * Namsan, Hongdae/Sinchon, Yeongdeungpo & Sindorim!
+ * 4600m Seoul Photorealistic Street Furniture, Korean Sidewalk Props, Trees, Conifers & Park Dioramas.
+ * Spreads 19 free CC0 / CC-BY-4.0 / MIT photorealistic 3D models (Poly Haven + Khronos + OpenGame)
+ * across Gangnam/Teheran-ro, COEX, Jamsil/Seokchon Lake, Seoul Forest/Seongsu, Yeouido,
+ * Noryangjin, Jongno/Gwanghwamun, Namsan, Hongdae/Sinchon, Yeongdeungpo & Sindorim!
  */
 export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightGlowMats = [], { hasRealOSM = false } = {}) {
   const halfBound = (terrain?.size || SEOUL_WORLD_SIZE) * 0.5 - 60;
   const groundY = (x, z) => (terrain ? Math.max(terrain.waterLevel + 0.12, terrain.getHeightAt(x, z)) : 0);
   const rand = mulberry32(20261220);
 
+  const isDryLand = (x, z, maxH = 8.0) =>
+    Math.abs(x) <= halfBound &&
+    Math.abs(z) <= halfBound &&
+    sampleSeoulRiverCarve(x, z) >= -0.12 &&
+    (!terrain || terrain.getHeightAt(x, z) <= maxH);
+
   const isClear = (x, z, radius = 8) => {
-    if (Math.abs(x) > halfBound || Math.abs(z) > halfBound) return false;
-    if (sampleSeoulRiverCarve(x, z) < -0.15) return false;
-    if (terrain && terrain.getHeightAt(x, z) > 8.0) return false;
+    if (!isDryLand(x, z, 8.0)) return false;
     if (getClearanceToSeoulRoads(x, z) < radius + 2.0) return false;
     for (const lz of landmarkZones) {
       if (Math.hypot(x - lz.x, z - lz.z) < (lz.r || 18) + radius * 0.4) return false;
@@ -140,44 +144,72 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     }
   }
 
-  // 1. Roadside PBR Streetlamps: crisp low-poly instanced boulevard lamps (~24 tris each!) + 36 hero GLB lamps at major plazas
-  // Cuts streetlight GPU load from ~775k triangles down to ~80k triangles with fuller visual coverage!
-  const lampPlacements = [];
+  // =========================================================================
+  // 1. Realistic Roadside Streetlamps (Poly Haven CC0 street_lamp_01 & street_lamp_02)
+  //    + Low-poly fallback poles only for distant outer highway stretches
+  // =========================================================================
+  const heroBoulevardIds = new Set([
+    "road-teheran",
+    "road-gangnamdaero",
+    "road-yeongdongdaero",
+    "road-songpadaero",
+    "road-sejong",
+    "road-jongno",
+    "road-yeouidaero",
+  ]);
+  const heroLampV1 = [];
+  const heroLampV2 = [];
+  const outerLamps = [];
+
   for (const road of SEOUL_PATHS) {
-    const hw = (road.width || 10.6) * 0.5 + 1.15;
+    const hw = (road.width || 10.6) * 0.5 + 1.25;
+    const isHeroRoad = heroBoulevardIds.has(road.id);
     const pts = road.points;
     for (let i = 0; i < pts.length - 1; i++) {
       const [ax, az] = pts[i];
       const [bx, bz] = pts[i + 1];
       const len = Math.hypot(bx - ax, bz - az);
-      if (len < 36) continue;
+      if (len < 28) continue;
       const tx = (bx - ax) / len;
       const tz = (bz - az) / len;
       const nx = -tz;
       const nz = tx;
-      const step = Math.max(62, Math.min(110, len / 2.5));
-      for (let d = 28; d < len - 22 && lampPlacements.length < 220; d += step) {
+      const step = isHeroRoad ? 44 : Math.max(66, Math.min(115, len / 2.2));
+      for (let d = 16; d < len - 14; d += step) {
         const px = ax + tx * d;
         const pz = az + tz * d;
         for (const side of [-1, 1]) {
           const lx = px + nx * hw * side;
           const lz = pz + nz * hw * side;
-          if (Math.abs(lx) > halfBound || Math.abs(lz) > halfBound) continue;
-          if (sampleSeoulRiverCarve(lx, lz) < -0.15) continue;
-          if (getClearanceToSeoulRoads(lx, lz) < 0.55) continue;
-          lampPlacements.push({ x: lx, y: groundY(lx, lz), z: lz, ry: Math.atan2(nx * -side, nz * -side), scale: 0.72 });
+          if (!isDryLand(lx, lz, 7.5)) continue;
+          if (getClearanceToSeoulRoads(lx, lz) < 0.75) continue;
+          const entry = {
+            x: lx,
+            y: groundY(lx, lz),
+            z: lz,
+            ry: Math.atan2(nx * -side, nz * -side),
+            scale: 0.74,
+          };
+          if (isHeroRoad && heroLampV2.length < 76) {
+            heroLampV2.push(entry);
+          } else if (heroLampV1.length < 44) {
+            heroLampV1.push(entry);
+          } else if (outerLamps.length < 180) {
+            outerLamps.push(entry);
+          }
         }
       }
     }
   }
-  if (lampPlacements.length) {
+
+  if (outerLamps.length) {
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38, metalness: 0.78 });
     const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff7dc, emissive: 0xffc864, emissiveIntensity: 0.9, roughness: 0.25 });
     nightGlowMats.push(bulbMat);
-    const poleInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.16, 5.2, 6), poleMat, lampPlacements.length);
-    const armInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.12, 1.3), poleMat, lampPlacements.length);
-    const bulbInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 0.14, 0.42), bulbMat, lampPlacements.length);
-    lampPlacements.forEach((p, i) => {
+    const poleInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.16, 5.2, 6), poleMat, outerLamps.length);
+    const armInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.12, 1.3), poleMat, outerLamps.length);
+    const bulbInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 0.14, 0.42), bulbMat, outerLamps.length);
+    outerLamps.forEach((p, i) => {
       dummy.position.set(p.x, p.y + 2.6, p.z);
       dummy.rotation.set(0, p.ry, 0);
       dummy.scale.setScalar(1);
@@ -199,74 +231,335 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     armInst.instanceMatrix.needsUpdate = true;
     bulbInst.instanceMatrix.needsUpdate = true;
     group.add(poleInst, armInst, bulbInst);
-
-    // Keep Poly Haven detailed street_lamp_01.glb strictly around hero plazas (32 lamps max)
-    const heroLamps = lampPlacements.filter((_, idx) => idx % Math.max(1, Math.floor(lampPlacements.length / 32)) === 0).slice(0, 32);
-    instanceGLBProp(group, "models/props/street_lamp_01.glb", heroLamps, {
-      castShadow: false,
-      receiveShadow: true,
-      category: "prop",
-    });
   }
 
-  // 2. Sidewalk Benches & Concrete Safety Barriers around Hero Plazas (Gangnam, Jamsil, Yeouido, Gwanghwamun, Noryangjin)
+  // Hero Photoscanned CC0 Streetlamps along Gangnam, Gwanghwamun, Yeouido, COEX & Jamsil
+  instanceGLBProp(group, "models/props/street_lamp_02.glb", heroLampV2, {
+    castShadow: false,
+    receiveShadow: true,
+    category: "prop",
+    materialTweak: (m) => {
+      if (m.name && m.name.includes("SeoulLampGlow")) nightGlowMats.push(m);
+    },
+  });
+  instanceGLBProp(group, "models/props/street_lamp_01.glb", heroLampV1, {
+    castShadow: false,
+    receiveShadow: true,
+    category: "prop",
+  });
+
+  // =========================================================================
+  // 2. Korean Urban Sidewalk Furniture & Street Realism Props (GPU Instanced!)
+  //    Walks major boulevards right outside road curbs so players immediately
+  //    see authentic Seoul street density while driving!
+  // =========================================================================
+  const payphoneSpots = [];
+  const hydrantSpots = [];
+  const utilityBoxSpots = [];
+  const trashCanSpots = [];
+  const planterSpots = [];
+  const coneSpots = [];
+  const chalkboardSpots = [];
+  const fenceSpots = [];
+
+  let curbSeq = 0;
+  for (const road of SEOUL_PATHS) {
+    const isHero = heroBoulevardIds.has(road.id);
+    const hw = (road.width || 10.6) * 0.5 + 1.85;
+    const pts = road.points;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, az] = pts[i];
+      const [bx, bz] = pts[i + 1];
+      const len = Math.hypot(bx - ax, bz - az);
+      if (len < 34) continue;
+      const tx = (bx - ax) / len;
+      const tz = (bz - az) / len;
+      const nx = -tz;
+      const nz = tx;
+      const step = isHero ? 32 : 78;
+      for (let d = 12; d < len - 12; d += step) {
+        const px = ax + tx * d;
+        const pz = az + tz * d;
+        const side = curbSeq % 2 === 0 ? 1 : -1;
+        const sx = px + nx * (hw + 0.45) * side;
+        const sz = pz + nz * (hw + 0.45) * side;
+        curbSeq++;
+        if (!isDryLand(sx, sz, 6.5)) continue;
+        if (getClearanceToSeoulRoads(sx, sz) < 1.15) continue;
+
+        const faceRoadYaw = Math.atan2(nx * -side, nz * -side);
+        const alongRoadYaw = Math.atan2(tx, tz);
+        const gy = groundY(sx, sz);
+        const slot = curbSeq % 7;
+
+        if (slot === 0 && payphoneSpots.length < 36) {
+          payphoneSpots.push({ x: sx, y: gy, z: sz, ry: faceRoadYaw, scale: 0.92 });
+        } else if (slot === 1 && hydrantSpots.length < 48) {
+          hydrantSpots.push({ x: sx, y: gy, z: sz, ry: faceRoadYaw, scale: 1.02 });
+        } else if (slot === 2 && utilityBoxSpots.length < 44) {
+          utilityBoxSpots.push({ x: sx, y: gy, z: sz, ry: faceRoadYaw, scale: 0.96 });
+        } else if (slot === 3 && trashCanSpots.length < 52) {
+          trashCanSpots.push({ x: sx, y: gy, z: sz, ry: faceRoadYaw, scale: 1.0 });
+        } else if (slot === 4 && planterSpots.length < 54) {
+          planterSpots.push({ x: sx, y: gy, z: sz, ry: alongRoadYaw, scale: 1.18 });
+        } else if (slot === 5 && chalkboardSpots.length < 34 && isHero) {
+          chalkboardSpots.push({ x: sx, y: gy, z: sz, ry: faceRoadYaw + 0.35, scale: 0.96 });
+        } else if (slot === 6 && coneSpots.length < 42) {
+          // Pair two realistic retroreflective traffic cones along curb/shoulder
+          coneSpots.push({ x: sx, y: gy, z: sz, ry: 0, scale: 1.0 });
+          const c2x = sx + tx * 1.4;
+          const c2z = sz + tz * 1.4;
+          if (isDryLand(c2x, c2z, 6.5) && getClearanceToSeoulRoads(c2x, c2z) >= 1.0) {
+            coneSpots.push({ x: c2x, y: groundY(c2x, c2z), z: c2z, ry: 0.4, scale: 1.0 });
+          }
+        }
+      }
+    }
+  }
+
+  // Hero Spawn & Plaza Curated Anchors (Gangnam Station, Gwanghwamun Plaza, Yeouido, COEX, Jamsil)
+  // Ensures rich street-level detail is IMMEDIATELY visible along Gangnam Teheran-ro forward sightline!
+  const plazaAnchors = [
+    // Gangnam Station & Teheran-ro forward spawn corridor (spawn at 487,623 facing SW along Teheran-ro toward 420,648!)
+    { kind: "payphone", x: 465, z: 622, ry: 0.38 },
+    { kind: "payphone", x: 452, z: 645, ry: -2.75 },
+    { kind: "planter", x: 470, z: 620, ry: -0.38 },
+    { kind: "planter", x: 458, z: 625, ry: -0.38 },
+    { kind: "planter", x: 468, z: 639, ry: -0.38 },
+    { kind: "planter", x: 444, z: 648, ry: -0.38 },
+    { kind: "trash", x: 462, z: 623, ry: 0.38 },
+    { kind: "trash", x: 460, z: 642, ry: -2.75 },
+    { kind: "hydrant", x: 474, z: 636, ry: -2.75 },
+    { kind: "hydrant", x: 448, z: 629, ry: 0.38 },
+    { kind: "utility", x: 455, z: 626, ry: 0.38 },
+    { kind: "chalkboard", x: 466, z: 641, ry: -2.4 },
+    { kind: "chalkboard", x: 442, z: 630, ry: 0.7 },
+    { kind: "cone", x: 472, z: 637, ry: 0.2 },
+    { kind: "cone", x: 470, z: 638, ry: 0.6 },
+    // Gwanghwamun Plaza (-408, -1042)
+    { kind: "payphone", x: -421, z: -1032, ry: Math.PI * 0.5 },
+    { kind: "payphone", x: -395, z: -1054, ry: -Math.PI * 0.5 },
+    { kind: "planter", x: -418, z: -1040, ry: 0 },
+    { kind: "planter", x: -418, z: -1048, ry: 0 },
+    { kind: "planter", x: -398, z: -1040, ry: 0 },
+    { kind: "planter", x: -398, z: -1048, ry: 0 },
+    { kind: "trash", x: -420, z: -1044, ry: Math.PI * 0.5 },
+    { kind: "trash", x: -396, z: -1044, ry: -Math.PI * 0.5 },
+    { kind: "hydrant", x: -423, z: -1036, ry: Math.PI * 0.5 },
+    { kind: "utility", x: -393, z: -1034, ry: -Math.PI * 0.5 },
+    { kind: "chalkboard", x: -393, z: -1049, ry: -1.1 },
+    // Yeouido Plaza & AI Pavilion (-1337, 56)
+    { kind: "payphone", x: -1344, z: 46, ry: 0.4 },
+    { kind: "planter", x: -1350, z: 38, ry: 0 },
+    { kind: "planter", x: -1358, z: 38, ry: 0 },
+    { kind: "trash", x: -1346, z: 50, ry: 0.2 },
+    { kind: "chalkboard", x: -1352, z: 44, ry: 0.5 },
+    // COEX Samseong Plaza (1005, 342)
+    { kind: "payphone", x: 1018, z: 346, ry: -0.3 },
+    { kind: "planter", x: 1012, z: 338, ry: -0.3 },
+    { kind: "planter", x: 1020, z: 335, ry: -0.3 },
+    { kind: "trash", x: 1014, z: 349, ry: 0 },
+    // Jamsil Seokchon Lake & Lotte Plaza (1768, 355)
+    { kind: "payphone", x: 1756, z: 348, ry: 0.2 },
+    { kind: "planter", x: 1762, z: 350, ry: 0 },
+    { kind: "planter", x: 1776, z: 350, ry: 0 },
+    { kind: "trash", x: 1760, z: 356, ry: 0.2 },
+    { kind: "chalkboard", x: 1774, z: 358, ry: -0.4 },
+  ];
+
+  for (const a of plazaAnchors) {
+    if (!isDryLand(a.x, a.z, 7.5)) continue;
+    if (getClearanceToSeoulRoads(a.x, a.z) < 0.9) continue;
+    const item = { x: a.x, y: groundY(a.x, a.z), z: a.z, ry: a.ry || 0 };
+    if (a.kind === "payphone") payphoneSpots.push({ ...item, scale: 0.94 });
+    else if (a.kind === "hydrant") hydrantSpots.push({ ...item, scale: 1.05 });
+    else if (a.kind === "utility") utilityBoxSpots.push({ ...item, scale: 0.98 });
+    else if (a.kind === "trash") trashCanSpots.push({ ...item, scale: 1.0 });
+    else if (a.kind === "planter") planterSpots.push({ ...item, scale: 1.24 });
+    else if (a.kind === "chalkboard") chalkboardSpots.push({ ...item, scale: 0.98 });
+    else if (a.kind === "cone") coneSpots.push({ ...item, scale: 1.0 });
+  }
+
+  // Chainlink safety fences along Hangang park edges & rail/work zones
+  const fenceLines = [
+    { x: -1240, z: -90, dx: 2.0, dz: 0.3, count: 6, ry: -0.15 },
+    { x: 620, z: -360, dx: 2.0, dz: 0.2, count: 6, ry: -0.10 },
+    { x: -1085, z: 222, dx: 2.0, dz: 0.1, count: 5, ry: -0.05 },
+    { x: 1712, z: 270, dx: 1.9, dz: 0.4, count: 5, ry: -0.20 },
+    { x: 462, z: 604, dx: 1.9, dz: -0.5, count: 4, ry: 0.26 },
+  ];
+  for (const fl of fenceLines) {
+    for (let k = 0; k < fl.count; k++) {
+      const fx = fl.x + fl.dx * k;
+      const fz = fl.z + fl.dz * k;
+      if (!isDryLand(fx, fz, 7.5) || getClearanceToSeoulRoads(fx, fz) < 1.3) continue;
+      fenceSpots.push({ x: fx, y: groundY(fx, fz), z: fz, ry: fl.ry, scale: 0.85 });
+    }
+  }
+
+  instanceGLBProp(group, "models/props/korean_public_payphone_01.glb", payphoneSpots, {
+    castShadow: false, receiveShadow: true, category: "prop",
+    materialTweak: (m) => { if (m.name && m.name.includes("BoothSignGlow")) nightGlowMats.push(m); },
+  });
+  instanceGLBProp(group, "models/props/fire_hydrant.glb", hydrantSpots, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+  instanceGLBProp(group, "models/props/utility_box_02.glb", utilityBoxSpots, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+  instanceGLBProp(group, "models/props/metal_trash_can.glb", trashCanSpots, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+  instanceGLBProp(group, "models/props/planter_box_01.glb", planterSpots, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+  instanceGLBProp(group, "models/props/traffic_cone.glb", coneSpots, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+  instanceGLBProp(group, "models/props/standing_chalkboard_01.glb", chalkboardSpots, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+  instanceGLBProp(group, "models/props/modular_chainlink_fence.glb", fenceSpots, {
+    castShadow: false,
+    receiveShadow: true,
+    category: "prop",
+    materialTweak: (m) => {
+      const n = (m.name || "").toLowerCase();
+      if (n.includes("wire")) {
+        m.transparent = true;
+        m.alphaTest = 0.18;
+        m.opacity = 0.92;
+        m.depthWrite = false;
+        m.side = THREE.DoubleSide;
+        if (m.isMeshStandardMaterial) {
+          m.color.setHex(0xcbd5e1);
+          m.metalness = 0.65;
+          m.roughness = 0.42;
+        }
+      }
+    },
+  });
+
+  // =========================================================================
+  // 3. Sidewalk Benches, Outdoor Cafe Terraces, Park Picnic Tables & Barriers
+  // =========================================================================
   const benchRaw = [
-    [474, 610, 0], [502, 636, Math.PI],
-    [1028, 336, 0.3], [1058, 356, 0.3],
-    [1768, 352, 0], [1802, 352, 0], [1852, 376, Math.PI * 0.5],
-    [-424, -1042, Math.PI * 0.5], [-392, -1042, -Math.PI * 0.5],
-    [-1290, 82, 0], [-1310, 42, 0], [-1074, 240, 0],
+    // Gangnam & Teheran-ro
+    [474, 610, 0.35], [480, 608, 0.35], [502, 636, -2.8], [508, 634, -2.8],
+    [638, 566, 0.35], [662, 554, -2.8],
+    // COEX Samseong
+    [1024, 336, 0.3], [1034, 332, 0.3], [1058, 356, 0.3], [1066, 352, 0.3],
+    // Jamsil & Seokchon Lake
+    [1756, 352, 0], [1768, 352, 0], [1786, 352, 0], [1802, 352, 0],
+    [1834, 362, 0.4], [1852, 376, Math.PI * 0.5], [1852, 396, Math.PI * 0.5],
+    // Gwanghwamun Plaza (both sides facing plaza axis!)
+    [-422, -1028, Math.PI * 0.5], [-422, -1042, Math.PI * 0.5], [-422, -1056, Math.PI * 0.5], [-422, -1072, Math.PI * 0.5],
+    [-394, -1028, -Math.PI * 0.5], [-394, -1042, -Math.PI * 0.5], [-394, -1056, -Math.PI * 0.5], [-394, -1072, -Math.PI * 0.5],
+    // Yeouido Park & Hangang
+    [-1290, 82, 0], [-1310, 42, 0], [-1342, 54, 0.2], [-1360, 46, -0.2], [-1412, -24, 0.1],
+    // Noryangjin & Seoul Forest
+    [-1074, 240, 0], [-1092, 238, 0], [648, -402, 0.4], [674, -412, -0.5], [660, -392, 0],
   ];
   const benchPlacements = benchRaw
-    .filter(([x, z]) => getClearanceToSeoulRoads(x, z) >= 1.2 && sampleSeoulRiverCarve(x, z) >= -0.15)
-    .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 0.78 }));
+    .filter(([x, z]) => isDryLand(x, z, 7.5) && getClearanceToSeoulRoads(x, z) >= 1.1)
+    .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 0.84 }));
   instanceGLBProp(group, "models/props/modular_street_seating.glb", benchPlacements, {
     castShadow: false, receiveShadow: true, category: "prop",
   });
 
+  // Outdoor Cafe Table & Chair Sets (Seongsu, Gangnam, Gwanghwamun, Yeouido, COEX, Seokchon Lake)
+  const cafeRaw = [
+    [461, 619, 0.3], [450, 623, 0.5], [457, 646, -0.4], [466, 613, 0.3], [509, 639, -0.4],
+    [-390, -1036, 0.2], [-390, -1046, -0.2], [-426, -1036, 0.1], [-426, -1050, 0.4],
+    [-1350, 48, 0.3], [-1356, 44, -0.2], [-1346, 36, 0.1],
+    [1010, 348, 0.3], [1018, 344, -0.2], [1024, 340, 0.4],
+    [1762, 360, 0.2], [1772, 360, -0.3], [1782, 360, 0.1],
+    [682, -412, 0.4], [692, -406, -0.2], [704, -398, 0.1], [728, -396, 0.3],
+  ];
+  const cafePlacements = cafeRaw
+    .filter(([x, z]) => isDryLand(x, z, 7.5) && getClearanceToSeoulRoads(x, z) >= 1.2)
+    .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 1.05 }));
+  instanceGLBProp(group, "models/props/outdoor_table_chair_set_01.glb", cafePlacements, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+
+  // Wooden Park Picnic Tables (Hangang Parks, Yeouido Park, Seoul Forest, Seokchon Lake)
+  const picnicRaw = [
+    [-1280, 66, 0.2], [-1296, 52, -0.3], [-1272, 42, 0.1], [-1318, 22, 0.4],
+    [-1415, -72, 0.1], [-1390, -78, -0.2], [-1365, -72, 0.2],
+    [640, -418, 0.3], [658, -424, -0.1], [676, -428, 0.2], [652, -384, -0.4], [678, -386, 0.1],
+    [1748, 378, 0.2], [1754, 412, -0.2], [1868, 386, 0.3], [1862, 414, -0.1],
+    [-210, 290, 0.1], [-180, 295, -0.2], [290, -180, 0.3], [320, -172, -0.1],
+  ];
+  const picnicPlacements = picnicRaw
+    .filter(([x, z]) => isDryLand(x, z, 7.5) && getClearanceToSeoulRoads(x, z) >= 1.4)
+    .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 0.92 }));
+  instanceGLBProp(group, "models/props/wooden_picnic_table.glb", picnicPlacements, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+
+  // Concrete Safety Barriers paired with Traffic Cones at major road junctions & plaza edges
   const barrierRaw = [
-    [478, 618, 0.35], [482, 616, 0.35],
-    [1086, 382, 0.32], [1090, 380, 0.32],
-    [1738, 286, 0.25], [-1346, 98, 0.1], [-1018, 256, 0],
+    [478, 618, 0.35], [482, 616, 0.35], [496, 631, 0.35], [500, 629, 0.35],
+    [1086, 382, 0.32], [1090, 380, 0.32], [1042, 360, 0.32],
+    [1738, 286, 0.25], [1742, 284, 0.25], [1786, 344, 0],
+    [-424, -1018, 0], [-392, -1018, 0], [-424, -1086, 0], [-392, -1086, 0],
+    [-1346, 98, 0.1], [-1342, 98, 0.1], [-1018, 256, 0], [-1014, 256, 0],
   ];
   const barrierPlacements = barrierRaw
-    .filter(([x, z]) => sampleSeoulRiverCarve(x, z) >= -0.15)
-    .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 0.8 }));
+    .filter(([x, z]) => isDryLand(x, z, 7.5) && getClearanceToSeoulRoads(x, z) >= 0.85)
+    .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 0.84 }));
   instanceGLBProp(group, "models/props/concrete_road_barrier_02.glb", barrierPlacements, {
     castShadow: false, receiveShadow: true, category: "prop",
   });
 
-  // 3. Real 3D Photoscanned Seoul Trees (balanced density for smooth 60fps real-time rendering!)
+  // =========================================================================
+  // 4. Photoscanned Real Conifers (Namsan Pines), Broadleaf Trees, Shrubs & Boulders!
+  // =========================================================================
   const treeSpots = [];
-  // 석촌호수 벚꽃 둘레길 (36그루)
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2;
+  const pineSpots = [];
+
+  // 석촌호수 벚꽃 둘레길 (38그루)
+  for (let i = 0; i < 38; i++) {
+    const a = (i / 38) * Math.PI * 2;
     treeSpots.push({ x: 1812 + Math.cos(a) * 66, z: 395 + Math.sin(a) * 44, v: "sakura", h: 5.8 + (i % 3) * 0.7 });
   }
-  // 여의도 윤중로·한강공원 벚꽃 (24그루)
-  for (let i = 0; i < 24; i++) {
-    treeSpots.push({ x: -1520 + i * 22, z: -48 + Math.sin(i * 0.44) * 34, v: "sakura", h: 6.0 + (i % 3) * 0.6 });
+  // 여의도 윤중로·한강공원 벚꽃 (28그루)
+  for (let i = 0; i < 28; i++) {
+    treeSpots.push({ x: -1540 + i * 20, z: -48 + Math.sin(i * 0.44) * 34, v: "sakura", h: 6.0 + (i % 3) * 0.6 });
   }
-  // 서울숲 숲 (32그루)
-  for (let i = 0; i < 32; i++) {
-    const a = (i / 32) * Math.PI * 8;
-    const r = 16 + (i / 32) * 95;
-    treeSpots.push({ x: 660 + Math.cos(a) * r, z: -408 + Math.sin(a) * r, v: i % 4 === 0 ? "ginkgo" : "zelkova", h: 6.8 + (i % 3) * 0.9 });
+  // 서울숲 숲 (34그루 활엽 + 12그루 실사 소나무)
+  for (let i = 0; i < 34; i++) {
+    const a = (i / 34) * Math.PI * 8;
+    const r = 16 + (i / 34) * 98;
+    const tx = 660 + Math.cos(a) * r;
+    const tz = -408 + Math.sin(a) * r;
+    if (i % 3 === 0) pineSpots.push({ x: tx, z: tz, h: 7.4 + (i % 3) * 1.0 });
+    else treeSpots.push({ x: tx, z: tz, v: i % 4 === 0 ? "ginkgo" : "zelkova", h: 6.8 + (i % 3) * 0.9 });
   }
-  // 남산 소나무 숲 (36그루)
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 10;
-    const r = 24 + (i / 36) * 145;
-    treeSpots.push({ x: -208 + Math.cos(a) * r, z: -559 + Math.sin(a) * r, v: "pine", h: 7.4 + (i % 3) * 1.1 });
+  // 남산 진짜 실사 침엽수/소나무 숲 (48그루 — Poly Haven CC0 pine_tree_seoul.glb!)
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 10;
+    const r = 22 + (i / 48) * 158;
+    pineSpots.push({ x: -208 + Math.cos(a) * r, z: -559 + Math.sin(a) * r, h: 7.2 + (i % 4) * 1.1 });
   }
-  // 광화문·테헤란로 은행나무 가로수 (24그루)
+  // 광화문 북악 기슭 & 사육신공원 소나무 (16그루)
   for (let i = 0; i < 8; i++) {
-    treeSpots.push({ x: 430 + i * 110, z: 604 - i * 29, v: "ginkgo", h: 6.0 });
-    treeSpots.push({ x: 436 + i * 110, z: 642 - i * 29, v: "ginkgo", h: 6.0 });
+    pineSpots.push({ x: -460 + i * 16, z: -1240 - (i % 2) * 18, h: 7.6 + (i % 3) * 0.8 });
+    pineSpots.push({ x: -920 + (i % 4) * 18, z: 280 + Math.floor(i / 4) * 24, h: 6.8 + (i % 3) * 0.7 });
+  }
+  // 강남 테헤란로·광화문 세종대로·여의도 가로수 (고밀도 대로변 가로수!)
+  for (let i = 0; i < 16; i++) {
+    treeSpots.push({ x: 390 + i * 54, z: 626 - i * 14.5 - 12, v: "ginkgo", h: 6.2 });
+    treeSpots.push({ x: 396 + i * 54, z: 626 - i * 14.5 + 14, v: "ginkgo", h: 6.2 });
+  }
+  for (let i = 0; i < 12; i++) {
+    treeSpots.push({ x: -427, z: -1160 + i * 32, v: "ginkgo", h: 6.3 });
+    treeSpots.push({ x: -389, z: -1160 + i * 32, v: "ginkgo", h: 6.3 });
   }
   for (let i = 0; i < 8; i++) {
-    treeSpots.push({ x: -426, z: -1160 + i * 48, v: "ginkgo", h: 6.2 });
-    treeSpots.push({ x: -390, z: -1160 + i * 48, v: "ginkgo", h: 6.2 });
+    treeSpots.push({ x: -1366 + i * 14, z: 68, v: "zelkova", h: 6.2 });
+    treeSpots.push({ x: -1366 + i * 14, z: 26, v: "zelkova", h: 6.2 });
   }
 
   const validTrees = treeSpots.filter(
@@ -274,7 +567,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
       Math.abs(t.x) <= halfBound &&
       Math.abs(t.z) <= halfBound &&
       sampleSeoulRiverCarve(t.x, t.z) >= -0.15 &&
-      getClearanceToSeoulRoads(t.x, t.z) >= 2.2
+      getClearanceToSeoulRoads(t.x, t.z) >= 2.0
   );
   if (validTrees.length) {
     const sakuraList = validTrees
@@ -288,7 +581,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
         z: t.z,
         ry: (i * 1.37) % 6.28,
         scale: t.h / 9.2,
-        color: t.v === "ginkgo" ? 0xe8cc7a : t.v === "pine" ? 0x90b890 : 0xcde4c6,
+        color: t.v === "ginkgo" ? 0xe8cc7a : 0xcde4c6,
       }));
     instanceGLBProp(group, "models/props/island_tree_01.glb", greenList, {
       castShadow: false, receiveShadow: true, category: "prop",
@@ -297,6 +590,118 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
       castShadow: false, receiveShadow: true, category: "prop",
     });
   }
+
+  // Real Photoscanned Conifer Pines (Namsan, Bugaksan, Seoul Forest, Sayuksin Park)
+  const validPines = pineSpots
+    .filter(
+      (t) =>
+        Math.abs(t.x) <= halfBound &&
+        Math.abs(t.z) <= halfBound &&
+        sampleSeoulRiverCarve(t.x, t.z) >= -0.15 &&
+        getClearanceToSeoulRoads(t.x, t.z) >= 2.2
+    )
+    .map((t, i) => {
+      const s = t.h / 8.4;
+      return {
+        x: t.x,
+        y: groundY(t.x, t.z) - 0.1,
+        z: t.z,
+        ry: (i * 1.93) % 6.28,
+        sx: s * 1.32,
+        sy: s,
+        sz: s * 1.32,
+      };
+    });
+  instanceGLBProp(group, "models/props/pine_tree_seoul.glb", validPines, {
+    castShadow: false,
+    receiveShadow: true,
+    category: "prop",
+    materialTweak: (m) => {
+      m.transparent = false;
+      m.alphaTest = 0.32;
+      m.side = THREE.DoubleSide;
+    },
+  });
+
+  // Photoscanned Park & Street-Tree Understory Shrubs + Lush Foliage Planted inside EVERY Planter Box!
+  const shrubPlacements = [];
+  for (let i = 0; i < planterSpots.length; i++) {
+    const pl = planterSpots[i];
+    shrubPlacements.push({
+      x: pl.x,
+      y: pl.y + 0.52,
+      z: pl.z,
+      ry: pl.ry + (i % 3) * 0.7,
+      sx: 0.76,
+      sy: 0.72,
+      sz: 0.76,
+    });
+  }
+  for (let i = 0; i < validTrees.length && shrubPlacements.length < 115; i += 3) {
+    const t = validTrees[i];
+    const ox = Math.cos(i * 2.1) * 1.5;
+    const oz = Math.sin(i * 2.1) * 1.5;
+    const sx = t.x + ox;
+    const sz = t.z + oz;
+    if (getClearanceToSeoulRoads(sx, sz) < 1.3 || sampleSeoulRiverCarve(sx, sz) < -0.1) continue;
+    shrubPlacements.push({
+      x: sx,
+      y: groundY(sx, sz),
+      z: sz,
+      ry: (i * 1.1) % 6.28,
+      scale: 0.72 + (i % 3) * 0.22,
+    });
+  }
+  // Extra lush plaza shrubs around Gwanghwamun, Yeouido, Gangnam & Seokchon Lake
+  for (const [sx, sz, sc] of [
+    [-419, -1034, 0.9], [-419, -1060, 1.0], [-397, -1034, 0.9], [-397, -1060, 1.0],
+    [474, 608, 0.85], [504, 639, 0.9], [-1346, 36, 0.95], [1768, 364, 1.0],
+  ]) {
+    if (isDryLand(sx, sz, 7.5) && getClearanceToSeoulRoads(sx, sz) >= 1.1) {
+      shrubPlacements.push({ x: sx, y: groundY(sx, sz), z: sz, ry: sx * 0.1, scale: sc });
+    }
+  }
+  instanceGLBProp(group, "models/props/shrub_04.glb", shrubPlacements, {
+    castShadow: false,
+    receiveShadow: true,
+    category: "prop",
+    materialTweak: (m) => {
+      m.transparent = false;
+      m.alphaTest = 0.30;
+      m.side = THREE.DoubleSide;
+    },
+  });
+
+  // Photoscanned Landscape Boulders (Namsan ridge, Han River banks, Seoul Forest, Seokchon Lake)
+  const boulderPlacements = [];
+  const boulderAnchors = [
+    // Namsan mountain outcrops
+    [-245, -595, 1.6], [-185, -520, 1.8], [-228, -510, 1.4], [-165, -585, 1.5], [-265, -545, 1.7],
+    [-195, -610, 1.5], [-145, -545, 1.3], [-255, -618, 1.6],
+    // Seoul Forest & Seokchon Lake garden rocks
+    [645, -405, 1.2], [678, -418, 1.1], [666, -386, 1.3], [634, -424, 1.0],
+    [1756, 386, 1.1], [1866, 398, 1.2], [1810, 442, 1.3], [1780, 344, 0.9],
+    // Yeouido Park & Hangang riverside boulders
+    [-1282, 74, 1.1], [-1305, 48, 1.0], [-1432, -62, 1.3], [-1395, -68, 1.2],
+    [-1082, 228, 1.1], [-892, 312, 1.4], [-880, 292, 1.2],
+    // Gwanghwamun & Gyeongbokgung garden stones
+    [-424, -1148, 1.0], [-390, -1148, 1.0], [-432, -1178, 1.2], [-380, -1178, 1.2],
+  ];
+  for (let i = 0; i < boulderAnchors.length; i++) {
+    const [bx, bz, sc] = boulderAnchors[i];
+    if (Math.abs(bx) > halfBound || Math.abs(bz) > halfBound) continue;
+    if (sampleSeoulRiverCarve(bx, bz) < -0.15 || getClearanceToSeoulRoads(bx, bz) < 2.2) continue;
+    boulderPlacements.push({
+      x: bx,
+      y: groundY(bx, bz) - 0.12,
+      z: bz,
+      ry: (i * 1.45) % 6.28,
+      scale: sc,
+    });
+  }
+  instanceGLBProp(group, "models/props/boulder_01.glb", boulderPlacements, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
 
   return builtCount;
 }

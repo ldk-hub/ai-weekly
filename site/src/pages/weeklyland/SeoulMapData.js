@@ -10,6 +10,10 @@
 export const SEOUL_WORLD_SIZE = 4600;
 export const SEOUL_WORLD_RES = 200;
 export const SEOUL_WATER_LEVEL = -0.8;
+/** 교량 주행 상판 높이 오프셋 및 진입 경사로 길이(SSOT: 물리·랜드마크·도로 리본 공용) */
+export const SEOUL_BRIDGE_DECK_OFFSET = 2.8;
+export const SEOUL_BRIDGE_DECK_Y = SEOUL_WATER_LEVEL + SEOUL_BRIDGE_DECK_OFFSET;
+export const SEOUL_BRIDGE_RAMP_LEN = 26;
 
 // Single uniform distortion-free affine projection shared with scripts/sanctuary/fetch_seoul_osm.mjs
 export const SEOUL_PROJECTION = {
@@ -204,7 +208,217 @@ export const SEOUL_BRIDGES = [
   { id: "bridge-daebanggyo", name: "대방교", x1: -1180.0, z1: 170.0, x2: -1135.0, z2: 255.0, width: 9.2, color: 0x64748b, style: "girder" },
 ];
 
+let _activeResolvedBridges = null;
+
+function _smoothstep01(t) {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+}
+
+/**
+ * 실제 지형 높이맵과 OSM 한강·샛강 수면 경계를 기준으로 모든 도로 교량의
+ * 평탄 구간([deckStart, deckEnd])과 양단 경사로([rampStart, rampEnd])를 해석한다.
+ */
+export function resolveSeoulBridgeSpans(getHeightAt, waterLevel = SEOUL_WATER_LEVEL) {
+  const deckY = waterLevel + SEOUL_BRIDGE_DECK_OFFSET;
+  const waterThresh = waterLevel + 0.45;
+  const resolved = [];
+
+  for (const br of SEOUL_BRIDGES) {
+    if (br.style === "truss") continue; // 철도 전용 교량 제외
+    const dx = br.x2 - br.x1;
+    const dz = br.z2 - br.z1;
+    const len = Math.hypot(dx, dz);
+    if (len < 10) continue;
+    const ux = dx / len;
+    const uz = dz / len;
+    const yaw = Math.atan2(dx, dz);
+
+    // 양단 좌표가 수면·제방 경사 안에 있으면 육지(h >= waterThresh)까지 연속 확장
+    let d1 = 0;
+    while (d1 > -100 && getHeightAt(br.x1 + ux * d1, br.z1 + uz * d1) < waterThresh) d1 -= 2;
+    let d2 = len;
+    while (d2 < len + 100 && getHeightAt(br.x1 + ux * d2, br.z1 + uz * d2) < waterThresh) d2 += 2;
+
+    let innerStart = null;
+    let innerEnd = null;
+    for (let d = d1; d <= d2; d += 2) {
+      if (getHeightAt(br.x1 + ux * d, br.z1 + uz * d) < waterThresh) {
+        if (innerStart === null) innerStart = d;
+        innerEnd = d;
+      }
+    }
+
+    let deckStart;
+    let deckEnd;
+    let rampLen;
+    if (innerStart !== null) {
+      deckStart = innerStart - 4;
+      deckEnd = innerEnd + 4;
+      rampLen = SEOUL_BRIDGE_RAMP_LEN;
+    } else {
+      // 샛강 등 지형 해상도상 평탄한 교량도 양단 경사로를 갖춘 완만한 고가 교량으로 연결
+      rampLen = Math.min(SEOUL_BRIDGE_RAMP_LEN, len * 0.28);
+      deckStart = Math.max(rampLen, len * 0.25);
+      deckEnd = Math.min(len - rampLen, len * 0.75);
+    }
+
+    const rampStart = deckStart - rampLen;
+    const rampEnd = deckEnd + rampLen;
+    const sx = br.x1 + ux * rampStart;
+    const sz = br.z1 + uz * rampStart;
+    const ex = br.x1 + ux * rampEnd;
+    const ez = br.z1 + uz * rampEnd;
+    const hStart = Math.max(waterLevel + 0.35, getHeightAt(sx, sz));
+    const hEnd = Math.max(waterLevel + 0.35, getHeightAt(ex, ez));
+
+    const hw = br.width * 0.5 + 4;
+    const minX = Math.min(sx, ex) - hw;
+    const maxX = Math.max(sx, ex) + hw;
+    const minZ = Math.min(sz, ez) - hw;
+    const maxZ = Math.max(sz, ez) + hw;
+
+    resolved.push({
+      ...br,
+      len,
+      ux,
+      uz,
+      yaw,
+      deckY,
+      deckStart,
+      deckEnd,
+      rampStart,
+      rampEnd,
+      rampLen,
+      hStart,
+      hEnd,
+      minX,
+      maxX,
+      minZ,
+      maxZ,
+    });
+  }
+
+  _activeResolvedBridges = resolved;
+  return resolved;
+}
+
+export function getActiveResolvedBridges() {
+  return _activeResolvedBridges;
+}
+
+/** 해석된 교량 축 좌표 s에서의 매끄러운 상판/경사로 주행 높이 반환 */
+export function evalBridgeElevationAtS(rb, s) {
+  if (s < rb.rampStart || s > rb.rampEnd) return null;
+  if (s >= rb.deckStart && s <= rb.deckEnd) return rb.deckY;
+  if (s < rb.deckStart) {
+    const u = (s - rb.rampStart) / Math.max(1e-4, rb.deckStart - rb.rampStart);
+    return rb.hStart + (rb.deckY - rb.hStart) * _smoothstep01(u);
+  }
+  const u = (rb.rampEnd - s) / Math.max(1e-4, rb.rampEnd - rb.deckEnd);
+  return rb.hEnd + (rb.deckY - rb.hEnd) * _smoothstep01(u);
+}
+
+/** 월드 (x, z)가 해석된 교량 본선 또는 진입 경사로 위에 있으면 해당 주행 높이를 반환 */
+export function sampleResolvedBridgesHeight(resolvedBridges, x, z, pad = 2.6) {
+  if (!resolvedBridges || !resolvedBridges.length) return null;
+  let best = null;
+  for (const rb of resolvedBridges) {
+    if (x < rb.minX - pad || x > rb.maxX + pad || z < rb.minZ - pad || z > rb.maxZ + pad) continue;
+    const rx = x - rb.x1;
+    const rz = z - rb.z1;
+    const s = rx * rb.ux + rz * rb.uz;
+    if (s < rb.rampStart - 1.5 || s > rb.rampEnd + 1.5) continue;
+    const perp = Math.abs(rx * -rb.uz + rz * rb.ux);
+    if (perp > rb.width * 0.5 + pad) continue;
+    const y = evalBridgeElevationAtS(rb, Math.max(rb.rampStart, Math.min(rb.rampEnd, s)));
+    if (y !== null && (best === null || y > best)) best = y;
+  }
+  return best;
+}
+
+/**
+ * 폴리라인([x, z] 배열)을 따라 수면 통과 구간은 deckY로 유지하고,
+ * 수면 경계 전후 rampLen 거리 동안 지형 높이로 매끄럽게 연결하는 경사로 높이를 산출한다.
+ */
+export function computeRampedPolylineElevations(
+  pts,
+  getHeightAt,
+  waterLevel = SEOUL_WATER_LEVEL,
+  { deckY = waterLevel + SEOUL_BRIDGE_DECK_OFFSET, rampLen = SEOUL_BRIDGE_RAMP_LEN, forceBridge = false } = {}
+) {
+  const n = pts.length;
+  const dists = new Float64Array(n);
+  const groundH = new Float64Array(n);
+  const isWater = new Uint8Array(n);
+  const waterThresh = waterLevel + 0.35;
+  let anyWater = false;
+
+  for (let i = 0; i < n; i++) {
+    if (i > 0) {
+      dists[i] = dists[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    }
+    const h = getHeightAt(pts[i][0], pts[i][1]);
+    groundH[i] = h;
+    if (h < waterThresh) {
+      isWater[i] = 1;
+      anyWater = true;
+    }
+  }
+
+  const elev = new Float64Array(n);
+  if (!anyWater && !forceBridge) {
+    for (let i = 0; i < n; i++) elev[i] = groundH[i];
+    return { elev, groundH, dists, hasElevated: false };
+  }
+
+  // 각 정점에서 가장 가까운 수면 정점까지의 경로 거리(앞/뒤 2-pass)
+  const distToWater = new Float64Array(n);
+  distToWater.fill(Infinity);
+  let lastW = -Infinity;
+  for (let i = 0; i < n; i++) {
+    if (isWater[i]) lastW = dists[i];
+    if (lastW > -Infinity) distToWater[i] = Math.min(distToWater[i], dists[i] - lastW);
+  }
+  let nextW = Infinity;
+  for (let i = n - 1; i >= 0; i--) {
+    if (isWater[i]) nextW = dists[i];
+    if (nextW < Infinity) distToWater[i] = Math.min(distToWater[i], nextW - dists[i]);
+  }
+
+  const totalLen = dists[n - 1] || 1;
+  let hasElevated = false;
+  for (let i = 0; i < n; i++) {
+    const gh = groundH[i];
+    const d = distToWater[i];
+    let target = gh;
+    if (d <= 4.0) {
+      target = Math.max(gh, deckY);
+    } else if (d < 4.0 + rampLen) {
+      const u = 1 - (d - 4.0) / rampLen;
+      const baseH = Math.max(waterLevel + 0.35, gh);
+      target = Math.max(gh, baseH + (deckY - baseH) * _smoothstep01(u));
+    }
+    // 수상 OSM 교량의 육지 끝단이 수면과 아주 가까우면 양끝에서 도로면으로 자연스럽게 접지
+    if (forceBridge && !isWater[i] && totalLen > 12) {
+      const endDist = Math.min(dists[i], totalLen - dists[i]);
+      const endRamp = Math.min(rampLen, totalLen * 0.35);
+      if (endDist < endRamp && d > 2.0) {
+        const k = _smoothstep01(endDist / Math.max(1e-4, endRamp));
+        target = Math.max(gh, gh + (target - gh) * k);
+      }
+    }
+    elev[i] = target;
+    if (target > gh + 0.05) hasElevated = true;
+  }
+
+  return { elev, groundH, dists, hasElevated };
+}
+
 export function isOnSeoulBridge(x, z, pad = 2.0) {
+  if (_activeResolvedBridges && _activeResolvedBridges.length) {
+    return sampleResolvedBridgesHeight(_activeResolvedBridges, x, z, pad) !== null;
+  }
   for (const br of SEOUL_BRIDGES) {
     if (br.style === "truss") continue; // Railway-only bridge
     const dx = br.x2 - br.x1;
@@ -390,7 +604,7 @@ export const SEOUL_PATHS = [
   },
 ];
 
-// Fast road clearance helpers for building placement & collision verification
+// Fast road & bridge corridor clearance helpers for building placement & collision verification
 export function getClearanceToSeoulRoads(x, z) {
   let minD = Infinity;
   for (const road of SEOUL_PATHS) {
@@ -404,6 +618,32 @@ export function getClearanceToSeoulRoads(x, z) {
       const lenSq = dx * dx + dz * dz || 1;
       const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / lenSq));
       const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t)) - hw;
+      if (d < minD) minD = d;
+    }
+  }
+  const bridges = _activeResolvedBridges;
+  if (bridges && bridges.length) {
+    for (const rb of bridges) {
+      const hw = (rb.width || 10.6) * 0.5 + 1.5;
+      if (x < rb.minX - 18 || x > rb.maxX + 18 || z < rb.minZ - 18 || z > rb.maxZ + 18) continue;
+      const s = (x - rb.x1) * rb.ux + (z - rb.z1) * rb.uz;
+      const sClamped = Math.max(rb.rampStart - 6, Math.min(rb.rampEnd + 6, s));
+      const px = rb.x1 + rb.ux * sClamped;
+      const pz = rb.z1 + rb.uz * sClamped;
+      const d = Math.hypot(x - px, z - pz) - hw;
+      if (d < minD) minD = d;
+    }
+  } else {
+    for (const br of SEOUL_BRIDGES) {
+      if (br.style === "truss") continue;
+      const dx = br.x2 - br.x1;
+      const dz = br.z2 - br.z1;
+      const len = Math.hypot(dx, dz) || 1;
+      const ux = dx / len;
+      const uz = dz / len;
+      const s = (x - br.x1) * ux + (z - br.z1) * uz;
+      const sClamped = Math.max(-SEOUL_BRIDGE_RAMP_LEN, Math.min(len + SEOUL_BRIDGE_RAMP_LEN, s));
+      const d = Math.hypot(x - (br.x1 + ux * sClamped), z - (br.z1 + uz * sClamped)) - ((br.width || 10.6) * 0.5 + 1.5);
       if (d < minD) minD = d;
     }
   }

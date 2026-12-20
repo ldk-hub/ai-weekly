@@ -8,8 +8,11 @@ import { instanceGLBProp } from "./SeoulUrbanBlocks.js";
 import {
   sampleSeoulRiverCarve,
   isPolygonClearOfRoads,
+  computeRampedPolylineElevations,
   SEOUL_SUBWAY_LINES,
   SEOUL_WORLD_SIZE,
+  SEOUL_WATER_LEVEL,
+  SEOUL_BRIDGE_DECK_OFFSET,
 } from "./SeoulMapData.js";
 
 function normalizeGeo(rawGeo) {
@@ -130,6 +133,7 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
   const groundY = (x, z) => (terrain ? Math.max(terrain.waterLevel + 0.14, terrain.getHeightAt(x, z)) : 0);
   const buckets = ARCHETYPE_NAMES.map(() => []);
   const hvacSpots = [];
+  const rooftopModuleSpots = [];
   const beaconSpots = [];
   const renderedBuildings = [];
 
@@ -213,7 +217,9 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     const archIdx = Math.max(0, Math.min(ARCHETYPE_NAMES.length - 1, b.a));
     buckets[archIdx].push(normalizeGeo(geo));
 
-    if (totalH >= 14 && hvacSpots.length < 360) {
+    if (totalH >= 26 && rooftopModuleSpots.length < 85 && renderedBuildings.length % 3 === 0) {
+      rooftopModuleSpots.push({ x: cx, y: gy + totalH, z: cz, s: Math.min(2.4, 1.15 + totalH * 0.014) });
+    } else if (totalH >= 14 && hvacSpots.length < 260) {
       hvacSpots.push({ x: cx, y: gy + totalH, z: cz, s: Math.min(2.2, 0.9 + totalH * 0.02) });
     }
     if (totalH >= 32) {
@@ -246,6 +252,27 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     );
   }
 
+  // High-rise Rooftop Mechanical / HVAC Penthouse Modules (GPU-instanced OpenGame MIT/CC0 GLB — 1 batch)
+  if (rooftopModuleSpots.length) {
+    instanceGLBProp(
+      group,
+      "models/opengame/rooftop_module.glb",
+      rooftopModuleSpots.map((u, i) => ({ x: u.x, y: u.y, z: u.z, ry: (i % 4) * Math.PI * 0.5, scale: u.s })),
+      {
+        castShadow: false,
+        receiveShadow: true,
+        category: "opengame",
+        materialTweak: (m) => {
+          if (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) {
+            m.color.setHex(0x64748b);
+            m.roughness = 0.62;
+            m.metalness = 0.42;
+          }
+        },
+      }
+    );
+  }
+
   // Skyscraper red aviation warning beacons (1 draw call!)
   if (beaconSpots.length) {
     const bInst = new THREE.InstancedMesh(
@@ -273,16 +300,79 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     const majorGeos = [];
     const localGeos = [];
     const bridgeGeos = [];
-    const waterDeckY = (terrain?.waterLevel ?? -0.8) + 3.05;
+    const osmWaterDeckSegs = [];
+    const waterLevel = terrain?.waterLevel ?? SEOUL_WATER_LEVEL;
+    const rawGroundH = (x, z) => (terrain ? terrain.getHeightAt(x, z) : 0);
+    const waterDeckY = waterLevel + SEOUL_BRIDGE_DECK_OFFSET;
 
     for (const rawR of osmData.roads) {
       const road = unpackRoad(rawR);
-      const pts = road.p;
+      let pts = road.p;
       if (pts.length < 2) continue;
       const isLocal = !road.isBridge && road.cls >= 4;
       const halfW = isLocal
         ? Math.max(1.15, Math.min(2.3, road.w * 0.48))
         : Math.max(1.8, Math.min(4.8, road.w * 0.56));
+
+      // 수상 OSM 교량만 deckY로 올리고 양단에 매끄러운 진입 경사로를 연결(육지 소형 교량은 도로면과 밀착해 공중 단차 제거)
+      let elevArr = null;
+      let isWaterBridge = false;
+      if (road.isBridge) {
+        const ramped = computeRampedPolylineElevations(pts, rawGroundH, waterLevel, {
+          deckY: waterDeckY,
+          rampLen: 20,
+          forceBridge: false,
+        });
+        if (ramped.hasElevated) {
+          isWaterBridge = true;
+          const extPts = pts.slice();
+          const extElev = Array.from(ramped.elev);
+          const rampExt = 18;
+          if (extElev[0] > ramped.groundH[0] + 0.25) {
+            const dx0 = extPts[1][0] - extPts[0][0];
+            const dz0 = extPts[1][1] - extPts[0][1];
+            const l0 = Math.hypot(dx0, dz0) || 1;
+            const ax = extPts[0][0] - (dx0 / l0) * rampExt;
+            const az = extPts[0][1] - (dz0 / l0) * rampExt;
+            const ah = rawGroundH(ax, az);
+            if (ah >= waterLevel + 0.15) {
+              extPts.unshift([ax, az]);
+              extElev.unshift(ah);
+            }
+          }
+          const last = extPts.length - 1;
+          if (extElev[last] > rawGroundH(extPts[last][0], extPts[last][1]) + 0.25) {
+            const dx1 = extPts[last][0] - extPts[last - 1][0];
+            const dz1 = extPts[last][1] - extPts[last - 1][1];
+            const l1 = Math.hypot(dx1, dz1) || 1;
+            const bx = extPts[last][0] + (dx1 / l1) * rampExt;
+            const bz = extPts[last][1] + (dz1 / l1) * rampExt;
+            const bh = rawGroundH(bx, bz);
+            if (bh >= waterLevel + 0.15) {
+              extPts.push([bx, bz]);
+              extElev.push(bh);
+            }
+          }
+          pts = extPts;
+          elevArr = extElev;
+          for (let i = 0; i < pts.length - 1; i++) {
+            const mx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+            const mz = (pts[i][1] + pts[i + 1][1]) * 0.5;
+            // 이미 17개 주요 교량 또는 간선도로 램프가 매끄럽게 덮고 있는 구간은 중복 OSM 조각 등록을 생략해 램프 조기 단차 방지
+            if (terrain?.getBridgeDeckHeightAt?.(mx, mz, 1.5) != null) continue;
+            osmWaterDeckSegs.push({
+              ax: pts[i][0],
+              az: pts[i][1],
+              ay: elevArr[i],
+              bx: pts[i + 1][0],
+              bz: pts[i + 1][1],
+              by: elevArr[i + 1],
+              halfW: halfW + 1.0,
+            });
+          }
+        }
+      }
+
       const positions = [];
       const uvs = [];
       const indices = [];
@@ -301,7 +391,11 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
         const rz = dx;
         if (i > 0) accDist += Math.hypot(px - prev[0], pz - prev[1]);
         const gh = groundY(px, pz);
-        const py = road.isBridge ? Math.max(gh + 0.35, waterDeckY) : gh + (isLocal ? 0.06 : 0.09);
+        const py = isWaterBridge
+          ? Math.max(gh + 0.10, elevArr[i] + 0.16)
+          : road.isBridge
+            ? gh + 0.12
+            : gh + (isLocal ? 0.06 : 0.09);
         positions.push(px - rx * halfW, py, pz - rz * halfW);
         positions.push(px + rx * halfW, py, pz + rz * halfW);
         uvs.push(0, accDist * (isLocal ? 0.10 : 0.08), 1, accDist * (isLocal ? 0.10 : 0.08));
@@ -318,9 +412,13 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
       g.setIndex(indices);
       g.computeVertexNormals();
-      if (road.isBridge) bridgeGeos.push(normalizeGeo(g));
+      if (isWaterBridge) bridgeGeos.push(normalizeGeo(g));
       else if (isLocal) localGeos.push(normalizeGeo(g));
       else majorGeos.push(normalizeGeo(g));
+    }
+
+    if (osmWaterDeckSegs.length && terrain?.registerExternalDeckSegments) {
+      terrain.registerExternalDeckSegments(osmWaterDeckSegs);
     }
 
     if (localGeos.length) {
