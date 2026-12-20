@@ -131,9 +131,75 @@ export function resolveCarCollisions(index, state, radius = 1.65) {
   return result;
 }
 
-/** 수면 판정 (다리 위/육지는 false). terrain: getHeightAt / getWalkableHeightAt / waterLevel */
+/**
+ * 17개 한강·샛강 교량의 수면 횡단 메인 스팬 양측 난간(가드레일) 충돌 해소.
+ * - 진입/진출 램프 입구와 교차 도로는 막지 않고 수면 본선 구간(deckStart..deckEnd)만 측면 이탈을 방지한다.
+ * - 점프(Space)로 난간 상단(deckY + 1.25)을 넘기면 월담을 허용한다.
+ * @returns {{hit:boolean, impact:number}}
+ */
+export function resolveBridgeGuardrails(resolvedBridges, state, radius = 1.05) {
+  const result = { hit: false, impact: 0 };
+  if (!Array.isArray(resolvedBridges) || !resolvedBridges.length) return result;
+
+  for (const rb of resolvedBridges) {
+    if (
+      state.x < rb.minX - radius - 2 ||
+      state.x > rb.maxX + radius + 2 ||
+      state.z < rb.minZ - radius - 2 ||
+      state.z > rb.maxZ + radius + 2
+    ) {
+      continue;
+    }
+    const rx = state.x - rb.x1;
+    const rz = state.z - rb.z1;
+    const s = rx * rb.ux + rz * rb.uz;
+    if (s < rb.deckStart - 1 || s > rb.deckEnd + 1) continue;
+    if (state.y < rb.deckY - 0.8 || state.y > rb.deckY + 1.25) continue;
+
+    const lat = rx * -rb.uz + rz * rb.ux;
+    const absLat = Math.abs(lat);
+    const halfW = (rb.width || 10.6) * 0.5;
+    const maxLat = Math.max(0.8, halfW - 0.05 - radius);
+    if (absLat <= maxLat || absLat > halfW + 0.65) continue;
+
+    const sign = lat >= 0 ? 1 : -1;
+    const pen = absLat - maxLat;
+    // 난간에서 교량 중앙선 쪽으로 향하는 내측 법선
+    const nx = sign * rb.uz;
+    const nz = -sign * rb.ux;
+    state.x += nx * pen;
+    state.z += nz * pen;
+
+    const fx = Math.sin(state.heading);
+    const fz = Math.cos(state.heading);
+    const into = fx * nx + fz * nz;
+    if (into < 0) {
+      const impactSpeed = Math.abs(state.speed) * -into;
+      if (impactSpeed > result.impact) result.impact = impactSpeed;
+      state.speed *= Math.max(0.72, 1 + into * 0.32);
+
+      // 난간을 긁으며 교량 축 방향으로 매끄럽게 슬라이드하도록 헤딩을 완만히 정렬
+      const dirSign = fx * rb.ux + fz * rb.uz >= 0 ? 1 : -1;
+      const bridgeHeading = Math.atan2(rb.ux * dirSign, rb.uz * dirSign);
+      let hDiff = ((bridgeHeading - state.heading + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (hDiff < -Math.PI) hDiff += Math.PI * 2;
+      const align = Math.min(0.45, -into * 0.6);
+      state.heading += hDiff * align;
+      if (Number.isFinite(state.velHeading)) {
+        let vDiff = ((bridgeHeading - state.velHeading + Math.PI) % (Math.PI * 2)) - Math.PI;
+        if (vDiff < -Math.PI) vDiff += Math.PI * 2;
+        state.velHeading += vDiff * align;
+      }
+    }
+    result.hit = true;
+  }
+  return result;
+}
+
+/** 수면 판정 (다리·경사로·수상 고가도로·육지는 false). terrain: getHeightAt / getWalkableHeightAt / getBridgeDeckHeightAt / waterLevel */
 export function isWaterAt(terrain, x, z) {
   if (!terrain?.getHeightAt) return false;
+  if (terrain.getBridgeDeckHeightAt && terrain.getBridgeDeckHeightAt(x, z) !== null) return false;
   const water = terrain.waterLevel ?? -0.6;
   if (terrain.getHeightAt(x, z) >= water + 0.15) return false;
   const walk = terrain.getWalkableHeightAt ? terrain.getWalkableHeightAt(x, z) : water;

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { SEOUL_PATHS, SEOUL_WORLD_SIZE } from "./SeoulMapData.js";
 import { recordLoadedPropAsset } from "./RealisticPBRMaterials.js";
-import { buildCollisionIndex, resolveCarCollisions, isWaterAt, computeSubSteps } from "./CarCollision.js";
+import { buildCollisionIndex, resolveCarCollisions, resolveBridgeGuardrails, isWaterAt, computeSubSteps } from "./CarCollision.js";
 
 const CAR_SCALE = 0.62;
 const BUS_SCALE = 0.58;
@@ -1092,6 +1092,16 @@ export class SeoulVehicleEngine {
         this.state.coyoteTimer = 0.12;
         this.state.jumpsUsed = 0;
         this.state.airTime = 0;
+      }
+
+      // 17개 한강·샛강 교량 본선 측면 가드레일 충돌 해소(측면 추락 방지 + 부드러운 벽면 슬라이드)
+      const railCol = resolveBridgeGuardrails(this.terrain?.getResolvedBridges?.(), this.state, PLAYER_RADIUS);
+      if (railCol.hit) {
+        collidedAny = true;
+        if (railCol.impact > 2.8) {
+          this._spawnVfx(this.state.x, this.state.y + 0.45, this.state.z, 0xfbbf24, 0.3);
+          this.onCollide?.(railCol.impact);
+        }
       }
 
       // Splash into Han River / Seokchon Lake and initiate auto-respawn timer! (bridges remain drivable!)

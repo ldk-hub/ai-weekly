@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildCollisionIndex,
   resolveCarCollisions,
+  resolveBridgeGuardrails,
   rectToPolygon,
   isWaterAt,
   computeSubSteps,
@@ -277,6 +278,67 @@ assert.equal(computeSubSteps(500, 0.05), 8);
   assert.ok(wetRes.elev[Math.floor(riverPts.length / 2)] >= targetDeckY - 0.01, "mid-river must be at deckY");
   assert.equal(wetRes.elev[0], 0, "dry approach start stays flush at 0");
   assert.equal(wetRes.elev[wetRes.elev.length - 1], 0, "dry approach end stays flush at 0");
+
+  // 12. 교량 본선 측면 가드레일 충돌 해소(측면 추락 방지, 점프 월담 허용, 진입 램프/중앙선 무간섭)
+  {
+    const hannam = resolved.find((b) => b.id === "bridge-hannam");
+    assert.ok(hannam, "bridge-hannam must exist");
+    const midS = (hannam.deckStart + hannam.deckEnd) * 0.5;
+    const halfW = hannam.width * 0.5;
+    const carR = 1.05;
+    const maxLat = halfW - 0.05 - carR;
+
+    // 12a. 수면 본선 측면 난간 쪽으로 비스듬히 밀려나도 상판 안쪽으로 복귀하고 침수되지 않아야 함
+    const edgeLat = halfW + 0.15;
+    const driftCar = mkState({
+      x: hannam.x1 + hannam.ux * midS + -hannam.uz * edgeLat,
+      y: hannam.deckY + 0.22,
+      z: hannam.z1 + hannam.uz * midS + hannam.ux * edgeLat,
+      heading: Math.atan2(-hannam.uz, hannam.ux), // 난간 바깥 직각 방향
+      velHeading: Math.atan2(-hannam.uz, hannam.ux),
+      speed: 30,
+    });
+    const railHit = resolveBridgeGuardrails(resolved, driftCar, carR);
+    assert.equal(railHit.hit, true, "guardrail must catch car drifting into bridge edge");
+    assert.ok(railHit.impact > 20, `guardrail impact must register, got ${railHit.impact}`);
+    const clampedLat = (driftCar.x - hannam.x1) * -hannam.uz + (driftCar.z - hannam.z1) * hannam.ux;
+    assert.ok(Math.abs(clampedLat) <= maxLat + 1e-6, `car must be clamped inside lane (${clampedLat.toFixed(2)} <= ${maxLat.toFixed(2)})`);
+    assert.equal(isWaterAt(mockTerrain, driftCar.x, driftCar.z), false, "clamped car remains safely above water");
+
+    // 12b. 점프로 난간 상단(deckY + 1.25 초과)을 넘기면 월담 허용
+    const jumpCar = mkState({
+      x: hannam.x1 + hannam.ux * midS + -hannam.uz * edgeLat,
+      y: hannam.deckY + 1.8,
+      z: hannam.z1 + hannam.uz * midS + hannam.ux * edgeLat,
+      heading: Math.atan2(-hannam.uz, hannam.ux),
+      speed: 25,
+    });
+    assert.equal(resolveBridgeGuardrails(resolved, jumpCar, carR).hit, false, "high jump must clear bridge guardrail");
+
+    // 12c. 진입 경사로 구간(s < deckStart - 1)은 측면 교차도로 주행을 막지 않아야 함
+    const rampS = hannam.rampStart + 6;
+    const rampCar = mkState({
+      x: hannam.x1 + hannam.ux * rampS + -hannam.uz * edgeLat,
+      y: hannam.deckY,
+      z: hannam.z1 + hannam.uz * rampS + hannam.ux * edgeLat,
+      heading: 0,
+      speed: 20,
+    });
+    assert.equal(resolveBridgeGuardrails(resolved, rampCar, carR).hit, false, "approach ramp must not block side cross-traffic");
+
+    // 12d. 모든 17개 교량 중앙선 직진 주행 시 가드레일 오탐 0건
+    for (const rb of resolved) {
+      const sMid = (rb.deckStart + rb.deckEnd) * 0.5;
+      const centerCar = mkState({
+        x: rb.x1 + rb.ux * sMid,
+        y: rb.deckY + 0.22,
+        z: rb.z1 + rb.uz * sMid,
+        heading: rb.yaw,
+        speed: 34,
+      });
+      assert.equal(resolveBridgeGuardrails(resolved, centerCar, carR).hit, false, `${rb.id}: centerline must not hit guardrail`);
+    }
+  }
 }
 
-console.log("CarCollision + Seoul vehicle kinematics + 17-bridge ramp tests passed");
+console.log("CarCollision + Seoul vehicle kinematics + 17-bridge ramp & guardrail tests passed");
