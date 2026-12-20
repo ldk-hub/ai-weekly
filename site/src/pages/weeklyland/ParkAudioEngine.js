@@ -101,7 +101,7 @@ export class ParkAudioEngine {
     rSrc.start();
     this.rainGain = rGain;
 
-    // 3. RayCity Procedural Car Engine Synth (dual detuned sawtooth/triangle -> warm lowpass)
+    // 3. Procedural Car Engine Synth (dual detuned sawtooth/triangle -> warm lowpass)
     const engOsc = ctx.createOscillator();
     engOsc.type = "sawtooth";
     engOsc.frequency.value = 55;
@@ -535,7 +535,7 @@ export class ParkAudioEngine {
     }
   }
 
-  /** RayCity dynamic car engine pitch & turbo roar synced to RPM & booster! */
+  /** Dynamic car engine pitch & turbo roar synced to RPM & booster! */
   updateCarEngine({ active = false, rpm01 = 0.14, speedKmh = 0, boosting = false, drifting = false } = {}) {
     if (!this.ctx || !this.carEngineGain) return;
     const now = this.ctx.currentTime;

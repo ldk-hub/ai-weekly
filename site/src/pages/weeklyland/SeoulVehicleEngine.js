@@ -1,0 +1,1195 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { SEOUL_PATHS, SEOUL_WORLD_SIZE } from "./SeoulMapData.js";
+import { recordLoadedPropAsset } from "./RealisticPBRMaterials.js";
+import { buildCollisionIndex, resolveCarCollisions, isWaterAt, computeSubSteps } from "./CarCollision.js";
+
+const CAR_SCALE = 0.62;
+const BUS_SCALE = 0.58;
+const PLAYER_RADIUS = 1.05;
+const KMH_PER_UNIT = 3.8;
+export const SEOUL_SPEED_LIMIT_KMH = 140;
+export const SEOUL_BOOST_LIMIT_KMH = 180;
+const MAX_NORMAL_SPEED_U = SEOUL_SPEED_LIMIT_KMH / KMH_PER_UNIT;
+const MAX_BOOST_SPEED_U = SEOUL_BOOST_LIMIT_KMH / KMH_PER_UNIT;
+
+/**
+ * Seoul Open-World Unbranded Blender PBR Vehicles (realistic urban speed caps!).
+ * Uses full high-poly hero GLBs for player and verified clean LOD GLBs for AI traffic.
+ */
+export const SEOUL_CARS = [
+  {
+    id: "ray-gt",
+    glbPath: "models/cars/ray-gt.glb",
+    lodPath: "models/cars/lod_ray-gt.glb",
+    name: "RAY-GT 패스트백",
+    subtitle: "크림슨 레드 스포츠 GT (최고 130 / 부스트 170 km/h)",
+    bodyColor: 0xc91b28,
+    accentColor: 0x111827,
+    rimColor: 0xe2e8f0,
+    style: "coupe",
+    maxSpeed: 34.2,
+    boostSpeed: 44.7,
+    accel: 24,
+    boostAccel: 42,
+    turnRate: 2.35,
+    jumpVel: 14.2,
+    doubleJumpVel: 11.8,
+  },
+  {
+    id: "seoul-n",
+    glbPath: "models/cars/seoul-n.glb",
+    lodPath: "models/cars/lod_ray-gt.glb",
+    name: "SEOUL-N 쿠페",
+    subtitle: "퍼포먼스 블루 스포츠 쿠페 (최고 130 / 부스트 171 km/h)",
+    bodyColor: 0x4584c7,
+    accentColor: 0xef4444,
+    rimColor: 0x1e293b,
+    style: "hatch",
+    maxSpeed: 34.2,
+    boostSpeed: 45.0,
+    accel: 26,
+    boostAccel: 44,
+    turnRate: 2.55,
+    jumpVel: 13.8,
+    doubleJumpVel: 11.5,
+  },
+  {
+    id: "han-v12",
+    glbPath: "models/cars/han-v12.glb",
+    lodPath: "models/cars/lod_han-v12.glb",
+    name: "HAN-V12 스파이더",
+    subtitle: "한강 미드십 슈퍼카 (최고 140 / 부스트 180 km/h)",
+    bodyColor: 0xeab308,
+    accentColor: 0x0f172a,
+    rimColor: 0x1e293b,
+    style: "supercar",
+    maxSpeed: 36.8,
+    boostSpeed: 47.4,
+    accel: 27,
+    boostAccel: 46,
+    turnRate: 2.45,
+    jumpVel: 13.6,
+    doubleJumpVel: 11.4,
+  },
+  {
+    id: "seoul-g",
+    glbPath: "models/cars/seoul-g.glb",
+    lodPath: "models/cars/lod_seoul-g.glb",
+    name: "SEOUL-G SUV",
+    subtitle: "옵시디언 럭셔리 오프로드 SUV (최고 110 / 부스트 148 km/h)",
+    bodyColor: 0x181c24,
+    accentColor: 0x94a3b8,
+    rimColor: 0xcbd5e1,
+    style: "suv",
+    maxSpeed: 29.0,
+    boostSpeed: 39.0,
+    accel: 21,
+    boostAccel: 36,
+    turnRate: 2.18,
+    jumpVel: 15.2,
+    doubleJumpVel: 12.6,
+  },
+  {
+    id: "taxi-turbo",
+    glbPath: "models/cars/taxi-turbo.glb",
+    lodPath: "models/cars/lod_ray-gt.glb",
+    name: "해치 터보 택시",
+    subtitle: "서울 해치 오렌지 스포츠 택시 (최고 120 / 부스트 160 km/h)",
+    bodyColor: 0xea580c,
+    accentColor: 0x0f172a,
+    rimColor: 0xe2e8f0,
+    style: "taxi",
+    maxSpeed: 31.6,
+    boostSpeed: 42.1,
+    accel: 25,
+    boostAccel: 40,
+    turnRate: 2.68,
+    jumpVel: 14.4,
+    doubleJumpVel: 12.0,
+  },
+];
+
+const TRAFFIC_PAINT_PALETTE = [
+  0xf1f5f9, // Pearl White
+  0x94a3b8, // Metallic Silver
+  0x334155, // Urban Charcoal Gray
+  0x0f172a, // Obsidian Black
+  0x1e3a5f, // Midnight Navy
+  0xea580c, // Seoul Haechi Orange Taxi
+  0x475569, // Titanium Gray
+  0x7f1d1d, // Deep Burgundy
+];
+
+/**
+ * Pure deterministic Seoul vehicle kinematics step (unit-tested in Node; zero jump ramps!).
+ * Supports explicit handbrake drift (Q), drift-release mini-boost, and hard urban speed caps.
+ */
+export function stepSeoulVehicleKinematics(state, input, spec, dt, {
+  groundY = 0,
+  worldBound = SEOUL_WORLD_SIZE * 0.5 - 30,
+} = {}) {
+  const stepDt = Math.min(Math.max(dt || 0, 0), 0.05);
+  const events = {
+    jumped: false,
+    doubleJumped: false,
+    landed: false,
+    landingImpact: 0,
+    boostStarted: false,
+    driftBoosted: false,
+  };
+
+  if (state.jumpBufferTimer > 0) state.jumpBufferTimer = Math.max(0, state.jumpBufferTimer - stepDt);
+  if (state.coyoteTimer > 0) state.coyoteTimer = Math.max(0, state.coyoteTimer - stepDt);
+  if (state.driftBoostTimer > 0) state.driftBoostTimer = Math.max(0, state.driftBoostTimer - stepDt);
+  if (!Number.isFinite(state.velHeading)) state.velHeading = state.heading;
+  if (!Number.isFinite(state.driftTime)) state.driftTime = 0;
+
+  const throttle = (input.forward ? 1 : 0) - (input.backward ? 1 : 0);
+  const steer = (input.left ? 1 : 0) - (input.right ? 1 : 0);
+  const wantsBoost = Boolean(input.boost) && state.nitro > (state.boosting ? 1.5 : 8.0);
+  const wantsDrift = Boolean(input.drift) && state.grounded && Math.abs(state.speed) > 9.0;
+
+  if (wantsBoost && !state.boosting) events.boostStarted = true;
+  state.boosting = wantsBoost;
+
+  const normalCap = Math.min(spec.maxSpeed, MAX_NORMAL_SPEED_U);
+  const boostCap = Math.min(spec.boostSpeed, MAX_BOOST_SPEED_U);
+  const isOverdrive = state.boosting || (state.driftBoostTimer || 0) > 0;
+  const targetTop = isOverdrive ? boostCap : normalCap;
+
+  // 1. Longitudinal Acceleration, Braking, Drift Scrub & Nitro Booster (hard speed limit!)
+  if (state.boosting) {
+    const thrust = spec.boostAccel * (throttle < 0 ? 0.5 : 1.0);
+    state.speed += thrust * stepDt;
+    state.nitro = Math.max(0, state.nitro - 22.0 * stepDt);
+  } else if (throttle > 0) {
+    const accelScale = state.speed < 0 ? 2.4 : 1.0 - Math.max(0, state.speed / targetTop) * 0.42;
+    state.speed += spec.accel * accelScale * stepDt;
+  } else if (throttle < 0) {
+    if (state.speed > 1.5) state.speed = Math.max(0, state.speed - spec.accel * 2.2 * stepDt);
+    else state.speed = Math.max(-normalCap * 0.35, state.speed - spec.accel * 0.72 * stepDt);
+  } else {
+    const drag = state.grounded ? (wantsDrift ? 9.5 : 13.5) : 3.0;
+    if (Math.abs(state.speed) <= drag * stepDt) state.speed = 0;
+    else state.speed -= Math.sign(state.speed) * drag * stepDt;
+  }
+
+  // Gentle tire scrub when actively sliding sideways in handbrake drift
+  if (wantsDrift && Math.abs(steer) > 0.1) {
+    state.speed *= Math.max(0.88, 1 - 0.16 * stepDt);
+  }
+
+  if (!isOverdrive && state.speed > normalCap) {
+    state.speed = Math.max(normalCap, state.speed - 20 * stepDt);
+  }
+  state.speed = Math.max(-normalCap * 0.35, Math.min(boostCap, state.speed));
+  state.braking = throttle < 0 && state.speed > 2.5;
+
+  // 2. Speed-Responsive Steering, Explicit Handbrake Drift & Velocity Slip Vector
+  const speedRatio = Math.min(1, Math.abs(state.speed) / 11);
+  const reverseSign = state.speed < -0.5 ? -1 : 1;
+  const airSteerFactor = state.grounded ? 1.0 : 0.48;
+  const highSpeedStability = 1.0 - Math.min(0.32, (Math.abs(state.speed) / boostCap) * 0.32);
+  const driftTurnMul = wantsDrift ? 1.62 : 1.0;
+  state.heading += steer * spec.turnRate * driftTurnMul * speedRatio * highSpeedStability * airSteerFactor * reverseSign * stepDt;
+
+  const isAutoSlip = state.grounded && Math.abs(steer) > 0.25 && state.speed > 22;
+  const isDrifting = wantsDrift || isAutoSlip;
+  const wasHandbrakeDrifting = Boolean(state.handbrakeDrifting);
+  state.handbrakeDrifting = wantsDrift;
+  state.drifting = isDrifting;
+
+  if (wantsDrift) {
+    state.driftTime += stepDt;
+    const targetSlip = steer * 0.56 * Math.min(1, Math.abs(state.speed) / 18);
+    state.driftAngle += (targetSlip - state.driftAngle) * Math.min(1, stepDt * 7.5);
+  } else {
+    if (wasHandbrakeDrifting && state.driftTime >= 0.45 && state.speed > 8) {
+      // Drift-release mini-turbo exit burst (still hard-capped at boostCap!)
+      state.driftBoostTimer = 0.55;
+      state.speed = Math.min(boostCap, state.speed + 6.5);
+      state.nitro = Math.min(100, state.nitro + 12);
+      events.driftBoosted = true;
+    }
+    state.driftTime = 0;
+    const targetDriftAngle = isAutoSlip ? steer * 0.22 * Math.min(1, (state.speed - 20) / 18) : 0;
+    state.driftAngle += (targetDriftAngle - state.driftAngle) * Math.min(1, stepDt * 9);
+  }
+
+  // Momentum heading trails nose heading during drift so the car genuinely slides around corners!
+  const desiredVelHeading = state.heading - state.driftAngle * (wantsDrift ? 0.65 : 0.2);
+  let vhDiff = ((desiredVelHeading - state.velHeading + Math.PI) % (Math.PI * 2)) - Math.PI;
+  if (vhDiff < -Math.PI) vhDiff += Math.PI * 2;
+  const gripFollow = wantsDrift ? 3.8 : 11.5;
+  state.velHeading += vhDiff * Math.min(1, stepDt * gripFollow);
+  state.steerVisual += (steer * 0.42 - state.steerVisual) * Math.min(1, stepDt * 14);
+
+  if (!state.boosting) {
+    const passiveRate = 7.0 + (wantsDrift ? 34.0 : isAutoSlip ? 18.0 : 0) + (state.speed > 24 ? 3.5 : 0);
+    state.nitro = Math.min(100, state.nitro + passiveRate * stepDt);
+  }
+
+  // 3. Horizontal Translation along momentum vector (bleed speed on world boundary impact)
+  const moveHeading = wantsDrift ? state.velHeading : state.heading;
+  const rawX = state.x + Math.sin(moveHeading) * state.speed * stepDt;
+  const rawZ = state.z + Math.cos(moveHeading) * state.speed * stepDt;
+  const hitWallX = Math.abs(rawX) > worldBound;
+  const hitWallZ = Math.abs(rawZ) > worldBound;
+  state.x = Math.max(-worldBound, Math.min(worldBound, rawX));
+  state.z = Math.max(-worldBound, Math.min(worldBound, rawZ));
+  if (hitWallX || hitWallZ) {
+    state.speed *= 0.35;
+  }
+
+  // 4. Hydraulic Car Jump + Mid-Air Double Jump (jump ramps permanently removed)
+  if (input.jumpPressed) state.jumpBufferTimer = 0.12;
+  if (state.jumpBufferTimer > 0) {
+    if (state.grounded || state.coyoteTimer > 0) {
+      state.vy = spec.jumpVel;
+      state.grounded = false;
+      state.coyoteTimer = 0;
+      state.jumpBufferTimer = 0;
+      state.jumpsUsed = 1;
+      state.airFlipTimer = 0;
+      events.jumped = true;
+    } else if (state.jumpsUsed === 1) {
+      state.vy = Math.max(state.vy * 0.25, 0) + spec.doubleJumpVel;
+      state.jumpBufferTimer = 0;
+      state.jumpsUsed = 2;
+      state.airFlipTimer = 0.55;
+      state.speed = Math.min(boostCap, state.speed + 3.5);
+      events.doubleJumped = true;
+    }
+  }
+
+  const gravity = 34.0;
+  state.vy -= gravity * stepDt;
+  state.y += state.vy * stepDt;
+
+  if (state.y <= groundY) {
+    const impact = Math.max(0, -state.vy);
+    state.y = groundY;
+    if (!state.grounded && impact > 5.5) {
+      events.landed = true;
+      events.landingImpact = Math.min(1, impact / 26);
+      state.bounceOffset = -Math.min(0.24, impact * 0.012);
+      state.nitro = Math.min(100, state.nitro + Math.min(16, state.airTime * 9));
+    }
+    state.vy = 0;
+    state.grounded = true;
+    state.coyoteTimer = 0.12;
+    state.jumpsUsed = 0;
+    state.airTime = 0;
+  } else {
+    state.grounded = false;
+    state.airTime += stepDt;
+  }
+
+  state.bounceOffset += (0 - state.bounceOffset) * Math.min(1, stepDt * 12);
+  if (state.airFlipTimer > 0) state.airFlipTimer = Math.max(0, state.airFlipTimer - stepDt);
+
+  const targetRoll = state.grounded
+    ? -steer * Math.min(1, Math.abs(state.speed) / 22) * (wantsDrift ? 0.14 : 0.09)
+    : 0;
+  const targetPitch = state.grounded
+    ? (isOverdrive ? -0.05 : throttle > 0 ? -0.025 : state.braking ? 0.05 : 0)
+    : Math.max(-0.26, Math.min(0.22, -state.vy * 0.014));
+  state.bodyRoll += (targetRoll - state.bodyRoll) * Math.min(1, stepDt * 10);
+  state.bodyPitch += (targetPitch - state.bodyPitch) * Math.min(1, stepDt * 9);
+
+  state.wheelSpin += state.speed * stepDt * 2.8;
+  const kmh = Math.min(SEOUL_BOOST_LIMIT_KMH, Math.round(Math.abs(state.speed) * KMH_PER_UNIT));
+  state.kmh = kmh;
+  if (state.speed < -0.6) {
+    state.gear = "R";
+    state.rpm01 = Math.min(1, 0.25 + kmh / 55);
+  } else if (kmh < 2) {
+    state.gear = "N";
+    state.rpm01 = 0.14;
+  } else {
+    const thresholds = [0, 28, 56, 86, 114, 142, 185];
+    let g = 1;
+    for (let i = 1; i <= 6; i++) if (kmh >= thresholds[i - 1]) g = i;
+    state.gear = String(g);
+    const low = thresholds[g - 1];
+    const high = thresholds[g];
+    state.rpm01 = Math.max(0.24, Math.min(1.0, 0.24 + ((kmh - low) / Math.max(1, high - low)) * 0.74 + (isOverdrive ? 0.12 : 0)));
+  }
+
+  if (!Number.isFinite(state.x) || !Number.isFinite(state.y) || !Number.isFinite(state.z)) {
+    state.x = 487.3;
+    state.y = Math.max(0, groundY);
+    state.z = 622.7;
+    state.speed = 0;
+    state.vy = 0;
+    state.velHeading = state.heading;
+  }
+
+  return events;
+}
+
+/**
+ * Seoul 4600m Blender-PBR Vehicle & Multi-Lane AI Traffic Engine
+ * - Realistic 1u=5m proportional scale (CAR_SCALE 0.62, BUS_SCALE 0.58)
+ * - Clean verified LOD pool (zero broken/shattered cars!)
+ * - Exact polygon collision via CarCollision.js + water boundary pushback
+ * - Jump ramps permanently removed
+ */
+export class SeoulVehicleEngine {
+  constructor(scene, terrainEngine, {
+    osmBuildings = [],
+    extraColliders = [],
+    onJump = null,
+    onLand = null,
+    onBoostStart = null,
+    onDriftBoost = null,
+    onCollide = null,
+    onWaterSplash = null,
+    onWaterRespawn = null,
+  } = {}) {
+    this.scene = scene;
+    this.terrain = terrainEngine;
+    this.onJump = onJump;
+    this.onLand = onLand;
+    this.onBoostStart = onBoostStart;
+    this.onDriftBoost = onDriftBoost;
+    this.onCollide = onCollide;
+    this.onWaterSplash = onWaterSplash;
+    this.onWaterRespawn = onWaterRespawn;
+
+    this.worldSize = terrainEngine?.size || SEOUL_WORLD_SIZE;
+    this.worldBound = this.worldSize * 0.5 - 30;
+
+    this.group = new THREE.Group();
+    this.group.name = "Seoul_Vehicles";
+    this.scene.add(this.group);
+
+    this.trafficGroup = new THREE.Group();
+    this.trafficGroup.name = "Seoul_AI_Traffic";
+    this.group.add(this.trafficGroup);
+
+    this.active = false;
+    this.carIndex = 0;
+    this.spec = SEOUL_CARS[0];
+    this.state = {
+      x: 487.3,
+      y: 0,
+      z: 622.7,
+      vy: 0,
+      speed: 0,
+      heading: -Math.PI * 0.38,
+      velHeading: -Math.PI * 0.38,
+      grounded: true,
+      coyoteTimer: 0.12,
+      jumpBufferTimer: 0,
+      jumpsUsed: 0,
+      airTime: 0,
+      airFlipTimer: 0,
+      nitro: 100,
+      boosting: false,
+      drifting: false,
+      handbrakeDrifting: false,
+      driftTime: 0,
+      driftBoostTimer: 0,
+      braking: false,
+      driftAngle: 0,
+      steerVisual: 0,
+      bodyRoll: 0,
+      bodyPitch: 0,
+      bounceOffset: 0,
+      wheelSpin: 0,
+      kmh: 0,
+      gear: "N",
+      rpm01: 0.14,
+      inWater: false,
+      respawnTimer: 0,
+      totalJumps: 0,
+      totalBoosts: 0,
+      maxKmhReached: 0,
+    };
+
+    this._prevJumpHeld = false;
+    this._safeSaveAccum = 0;
+    this._lastSafePos = { x: 487.3, y: 0.25, z: 622.7, heading: -Math.PI * 0.38 };
+    this._skidMax = 140;
+    this._skidCursor = 0;
+    this._skidCooldown = 0;
+    this._skidDummy = new THREE.Object3D();
+    this._carRoot = null;
+    this._chassisPivot = null;
+    this._wheels = [];
+    this._frontSteerPivots = [];
+    this._flameMeshes = [];
+    this._brakeMats = [];
+    this._headlightBeam = null;
+    this._shadowBlob = null;
+    this._collisionIndex = null;
+    this._time = 0;
+
+    this._gltfLoader = new GLTFLoader();
+    this._glbCache = new Map();
+    this._lodCache = new Map();
+    this._glbLoadedCount = 0;
+    this._trafficAgents = [];
+    this._tmpVecA = new THREE.Vector3();
+    this._tmpVecB = new THREE.Vector3();
+
+    this._vfxCount = 64;
+    this._vfxPool = [];
+    this._vfxCursor = 0;
+    this._vfxDummy = new THREE.Object3D();
+    this._vfxColor = new THREE.Color();
+
+    this._buildCollisionWorld(osmBuildings, extraColliders);
+    this._buildVfxPool();
+    this._buildSkidPool();
+    this._rebuildCarMesh();
+    this._preloadBlenderModels();
+  }
+
+  _buildSkidPool() {
+    const geo = new THREE.PlaneGeometry(0.28, 1.05);
+    geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0x0b0f14,
+      transparent: true,
+      opacity: 0.44,
+      depthWrite: false,
+    });
+    this._skidMesh = new THREE.InstancedMesh(geo, mat, this._skidMax);
+    this._skidMesh.frustumCulled = false;
+    for (let i = 0; i < this._skidMax; i++) {
+      this._skidDummy.position.set(0, -999, 0);
+      this._skidDummy.scale.setScalar(0.001);
+      this._skidDummy.updateMatrix();
+      this._skidMesh.setMatrixAt(i, this._skidDummy.matrix);
+    }
+    this._skidMesh.instanceMatrix.needsUpdate = true;
+    this.group.add(this._skidMesh);
+  }
+
+  _stampSkidPair(x, y, z, heading) {
+    if (!this._skidMesh) return;
+    const fx = Math.sin(heading);
+    const fz = Math.cos(heading);
+    const rx = fz;
+    const rz = -fx;
+    for (const side of [-0.56 * CAR_SCALE, 0.56 * CAR_SCALE]) {
+      const idx = this._skidCursor;
+      this._skidCursor = (this._skidCursor + 1) % this._skidMax;
+      this._skidDummy.position.set(x - fx * 0.85 + rx * side, y + 0.035, z - fz * 0.85 + rz * side);
+      this._skidDummy.rotation.set(0, heading, 0);
+      this._skidDummy.scale.set(1, 1, 1);
+      this._skidDummy.updateMatrix();
+      this._skidMesh.setMatrixAt(idx, this._skidDummy.matrix);
+    }
+    this._skidMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  _groundY(x, z) {
+    if (!this.terrain) return 0.25;
+    return Math.max(this.terrain.waterLevel + 0.18, this.terrain.getWalkableHeightAt(x, z)) + 0.22;
+  }
+
+  _buildCollisionWorld(osmBuildings = [], extraColliders = []) {
+    const polys = [];
+    for (const b of osmBuildings || []) {
+      const pts = b?.p;
+      if (!Array.isArray(pts) || pts.length < 3) continue;
+      const cx = b.cx ?? pts[0][0];
+      const cz = b.cz ?? pts[0][1];
+      const gy = this._groundY(cx, cz);
+      polys.push({ pts, topY: gy + (Number(b.h) || 12) });
+    }
+    for (const ex of extraColliders || []) {
+      if (Array.isArray(ex?.pts) && ex.pts.length >= 3 && Number.isFinite(ex.topY)) {
+        polys.push(ex);
+      }
+    }
+    this._collisionIndex = buildCollisionIndex(polys, 28);
+  }
+
+  _preloadBlenderModels() {
+    // 1. Full high-poly sculpted hero GLBs for player fleet
+    for (const car of SEOUL_CARS) {
+      this._gltfLoader.load(
+        car.glbPath,
+        (gltf) => {
+          const root = gltf.scene;
+          root.traverse((ch) => {
+            if (ch.isMesh) {
+              ch.castShadow = true;
+              ch.receiveShadow = true;
+            }
+          });
+          this._glbCache.set(car.id, root);
+          this._glbLoadedCount++;
+          if (car.id === this.spec.id) this._rebuildCarMesh();
+        },
+        undefined,
+        () => {}
+      );
+    }
+
+    // 2. Clean verified AI Traffic LODs only (excludes broken lod_seoul-n.glb & lod_taxi-turbo.glb!)
+    const cleanTrafficEntries = [
+      { id: "ray-gt", path: "models/cars/lod_ray-gt.glb", isKit: false },
+      { id: "han-v12", path: "models/cars/lod_han-v12.glb", isKit: false },
+      { id: "seoul-g", path: "models/cars/lod_seoul-g.glb", isKit: false },
+      { id: "seoul-bus", path: "models/cars/seoul-bus.glb", isKit: false },
+      { id: "cargo-van", path: "models/opengame/cargo_van.glb", isKit: true },
+    ];
+    for (const item of cleanTrafficEntries) {
+      this._gltfLoader.load(
+        item.path,
+        (gltf) => {
+          const root = gltf.scene;
+          if (item.isKit) {
+            const box = new THREE.Box3().setFromObject(root);
+            const sz = new THREE.Vector3(); box.getSize(sz);
+            const sc = 4.8 / Math.max(0.5, Math.max(sz.x, sz.z));
+            const wrapped = new THREE.Group();
+            root.scale.setScalar(sc);
+            root.rotation.y = -Math.PI * 0.5;
+            const vanMats = {
+              paint: new THREE.MeshPhysicalMaterial({ name: "CarPaint_Van", color: 0xf1f5f9, roughness: 0.22, metalness: 0.35, clearcoat: 0.85, envMapIntensity: 1.55 }),
+              trim: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.4 }),
+              stripe: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.25, metalness: 0.5 }),
+              tire: new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.88, metalness: 0.04 }),
+              rim: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.88 }),
+              glass: new THREE.MeshPhysicalMaterial({ name: "CarGlass_Van", color: 0x13263d, roughness: 0.06, metalness: 0.25, clearcoat: 1.0, envMapIntensity: 2.1 }),
+              head: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef6ff, emissiveIntensity: 3.0, roughness: 0.1 }),
+              tail: new THREE.MeshStandardMaterial({ name: "LEDTaillight_Van", color: 0xdc2626, emissive: 0xff1f2d, emissiveIntensity: 2.2, roughness: 0.12 }),
+            };
+            root.traverse((ch) => {
+              if (!ch.isMesh) return;
+              const n = (ch.name || "").toLowerCase();
+              if (n.includes("tire")) ch.material = vanMats.tire;
+              else if (n.includes("hub")) ch.material = vanMats.rim;
+              else if (n.includes("windshield")) ch.material = vanMats.glass;
+              else if (n.includes("headlamp")) ch.material = vanMats.head;
+              else if (n.includes("tail")) ch.material = vanMats.tail;
+              else if (n.includes("bumper")) ch.material = vanMats.trim;
+              else if (n.includes("stripe")) ch.material = vanMats.stripe;
+              else ch.material = vanMats.paint;
+              ch.castShadow = false;
+              ch.receiveShadow = true;
+            });
+            wrapped.add(root);
+            this._lodCache.set(item.id, wrapped);
+            recordLoadedPropAsset("opengame");
+          } else {
+            root.traverse((ch) => {
+              if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = true; }
+            });
+            this._lodCache.set(item.id, root);
+            if (item.id === "seoul-bus") this._glbLoadedCount++;
+          }
+          if (this._lodCache.size >= 3 && this._trafficAgents.length === 0) {
+            this._buildLivingAITraffic();
+          } else if (this._trafficAgents.length > 0) {
+            this._upgradeTrafficMeshesForId(item.id);
+          }
+        },
+        undefined,
+        () => {}
+      );
+    }
+  }
+
+  _cloneCarGLB(id, paintHexOverride = null, { useLod = false, scale = CAR_SCALE } = {}) {
+    const template = useLod ? (this._lodCache.get(id) || this._glbCache.get(id)) : this._glbCache.get(id);
+    if (!template) return null;
+    const clone = template.clone(true);
+    clone.scale.setScalar(scale);
+    const wheels = [];
+    const frontSteerPivots = [];
+    const brakeMats = [];
+    const wheelNodes = [];
+
+    clone.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.castShadow = !useLod;
+        obj.receiveShadow = true;
+        if (Array.isArray(obj.material)) {
+          obj.material = obj.material.map((m) => this._tuneClonedMat(m, paintHexOverride, brakeMats));
+        } else if (obj.material) {
+          obj.material = this._tuneClonedMat(obj.material, paintHexOverride, brakeMats);
+        }
+      }
+      if (/^(Wheel|BusWheel)_/.test(obj.name)) wheelNodes.push(obj);
+    });
+
+    for (const wObj of wheelNodes) {
+      const parent = wObj.parent;
+      if (!parent) continue;
+      if (wObj.name === "Wheel_FL" || wObj.name === "Wheel_FR") {
+        const pivot = new THREE.Group();
+        pivot.position.copy(wObj.position);
+        wObj.position.set(0, 0, 0);
+        parent.add(pivot);
+        pivot.add(wObj);
+        frontSteerPivots.push(pivot);
+      }
+      wheels.push(wObj);
+    }
+
+    return { model: clone, wheels, frontSteerPivots, brakeMats };
+  }
+
+  _tuneClonedMat(mat, paintHexOverride, brakeMats) {
+    const isPaint = mat.name && mat.name.startsWith("CarPaint");
+    const isTail = mat.name && mat.name.startsWith("LEDTaillight");
+    const isGlass = mat.name && mat.name.includes("Glass");
+    if (isPaint) {
+      const m = mat.clone();
+      if (paintHexOverride !== null) m.color.setHex(paintHexOverride);
+      m.envMapIntensity = 1.85;
+      return m;
+    }
+    if (isGlass) {
+      const m = mat.clone();
+      m.transparent = true;
+      m.opacity = 0.68;
+      m.roughness = 0.05;
+      m.envMapIntensity = 2.15;
+      m.depthWrite = false;
+      return m;
+    }
+    if (isTail) {
+      const m = mat.clone();
+      brakeMats.push(m);
+      return m;
+    }
+    if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
+      mat.envMapIntensity = 1.35;
+    }
+    return mat;
+  }
+
+  /**
+   * Spawns ~40 clean AI cars & Seoul blue buses across ALL 17 major Seoul boulevards & Han River bridges!
+   */
+  _buildLivingAITraffic() {
+    while (this.trafficGroup.children.length > 0) {
+      this.trafficGroup.remove(this.trafficGroup.children[0]);
+    }
+    this._trafficAgents = [];
+
+    const cleanPool = ["ray-gt", "han-v12", "seoul-g", "cargo-van", "seoul-bus"];
+    let seedIdx = 0;
+
+    for (const road of SEOUL_PATHS) {
+      if (!road.points || road.points.length < 2) continue;
+      const pts = road.points.map(([x, z]) => new THREE.Vector3(x, 0, z));
+      const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal", 0.3);
+      const totalLen = curve.getLength();
+      if (totalLen < 60) continue;
+
+      const carsOnRoad = totalLen > 1400 ? 3 : 2;
+      if (this._trafficAgents.length >= 36) break;
+      for (let i = 0; i < carsOnRoad; i++) {
+        const dir = i % 2 === 0 ? 1 : -1;
+        const laneHalf = Math.max(2.0, (road.width || 10.6) * 0.24);
+        const modelChoice = cleanPool[seedIdx % cleanPool.length];
+        const paintOverride = modelChoice === "seoul-bus" ? null : TRAFFIC_PAINT_PALETTE[seedIdx % TRAFFIC_PAINT_PALETTE.length];
+        const scale = modelChoice === "seoul-bus" ? BUS_SCALE : CAR_SCALE;
+
+        const wrap = new THREE.Group();
+        const glb = this._cloneCarGLB(modelChoice, paintOverride, { useLod: true, scale })
+          || this._cloneCarGLB([...this._lodCache.keys()][0], paintOverride, { useLod: true, scale });
+        let wheels = [];
+        if (glb) { wrap.add(glb.model); wheels = glb.wheels; }
+        this.trafficGroup.add(wrap);
+
+        const baseSpeed = modelChoice === "seoul-bus" ? 13.5 : 17.5 + (seedIdx % 5) * 2.5;
+        this._trafficAgents.push({
+          id: `traffic-${seedIdx}`,
+          modelId: modelChoice,
+          paintOverride,
+          scale,
+          loadedModelId: glb ? modelChoice : null,
+          mesh: wrap,
+          wheels,
+          curve,
+          totalLen,
+          laneOffset: laneHalf,
+          dir,
+          s: ((i + 0.35) / carsOnRoad) * totalLen,
+          speed: baseSpeed,
+          radius: modelChoice === "seoul-bus" ? 1.5 : 1.05,
+          x: 0,
+          y: 0,
+          z: 0,
+        });
+        seedIdx++;
+      }
+    }
+  }
+
+  _upgradeTrafficMeshesForId(loadedId) {
+    for (const ag of this._trafficAgents) {
+      if (ag.modelId !== loadedId || ag.loadedModelId === loadedId) continue;
+      const glb = this._cloneCarGLB(loadedId, ag.paintOverride, { useLod: true, scale: ag.scale });
+      if (!glb) continue;
+      while (ag.mesh.children.length > 0) ag.mesh.remove(ag.mesh.children[0]);
+      ag.mesh.add(glb.model);
+      ag.wheels = glb.wheels;
+      ag.loadedModelId = loadedId;
+    }
+  }
+
+  _updateLivingAITraffic(dt) {
+    if (!this._trafficAgents.length) return;
+    const pState = this.state;
+    const playerActive = this.active;
+
+    for (const ag of this._trafficAgents) {
+      ag.s += ag.dir * ag.speed * dt;
+      if (ag.s > ag.totalLen) ag.s -= ag.totalLen;
+      if (ag.s < 0) ag.s += ag.totalLen;
+
+      const u = THREE.MathUtils.clamp(ag.s / Math.max(1, ag.totalLen), 0.002, 0.998);
+      ag.curve.getPointAt(u, this._tmpVecA);
+      ag.curve.getTangentAt(u, this._tmpVecB).normalize();
+      if (ag.dir < 0) this._tmpVecB.negate();
+
+      const rx = -this._tmpVecB.z;
+      const rz = this._tmpVecB.x;
+      const wx = this._tmpVecA.x + rx * ag.laneOffset;
+      const wz = this._tmpVecA.z + rz * ag.laneOffset;
+      const wy = this._groundY(wx, wz);
+
+      ag.x = wx; ag.y = wy; ag.z = wz;
+      ag.mesh.position.set(wx, wy, wz);
+      ag.mesh.rotation.y = Math.atan2(this._tmpVecB.x, this._tmpVecB.z);
+      for (const w of ag.wheels) w.rotation.x += ag.speed * dt * 2.6;
+
+      if (playerActive && Math.abs(pState.y - wy) < 1.6) {
+        const dx = pState.x - wx;
+        const dz = pState.z - wz;
+        const dist = Math.hypot(dx, dz);
+        const minDist = ag.radius + PLAYER_RADIUS;
+        if (dist < minDist && dist > 0.001) {
+          const nx = dx / dist;
+          const nz = dz / dist;
+          pState.x += nx * (minDist - dist);
+          pState.z += nz * (minDist - dist);
+          pState.speed *= 0.78;
+          this._spawnVfx(pState.x - nx * 0.7, pState.y + 0.55, pState.z - nz * 0.7, 0xfbbf24, 0.35);
+          this.onCollide?.(Math.abs(pState.speed));
+        }
+      }
+    }
+  }
+
+  _buildVfxPool() {
+    const geo = new THREE.DodecahedronGeometry(0.22, 0);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+    this._vfxMesh = new THREE.InstancedMesh(geo, mat, this._vfxCount);
+    this._vfxMesh.frustumCulled = false;
+    for (let i = 0; i < this._vfxCount; i++) {
+      this._vfxPool.push({ active: false, x: 0, y: -999, z: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.4, scale: 0.1 });
+      this._vfxDummy.position.set(0, -999, 0);
+      this._vfxDummy.scale.setScalar(0.001);
+      this._vfxDummy.updateMatrix();
+      this._vfxMesh.setMatrixAt(i, this._vfxDummy.matrix);
+      this._vfxMesh.setColorAt(i, this._vfxColor.setHex(0x38bdf8));
+    }
+    this._vfxMesh.instanceMatrix.needsUpdate = true;
+    this._vfxMesh.instanceColor.needsUpdate = true;
+    this.group.add(this._vfxMesh);
+  }
+
+  _spawnVfx(x, y, z, colorHex = 0x38bdf8, scale = 0.42, vx = 0, vy = 2.0, vz = 0, life = 0.32) {
+    const p = this._vfxPool[this._vfxCursor];
+    const idx = this._vfxCursor;
+    this._vfxCursor = (this._vfxCursor + 1) % this._vfxCount;
+    p.active = true;
+    p.x = x; p.y = y; p.z = z;
+    p.vx = vx + (Math.random() - 0.5) * 2.2;
+    p.vy = vy + Math.random() * 1.4;
+    p.vz = vz + (Math.random() - 0.5) * 2.2;
+    p.life = life; p.maxLife = life; p.scale = scale;
+    this._vfxMesh.setColorAt(idx, this._vfxColor.setHex(colorHex));
+    if (this._vfxMesh.instanceColor) this._vfxMesh.instanceColor.needsUpdate = true;
+  }
+
+  _updateVfx(dt) {
+    let dirty = false;
+    for (let i = 0; i < this._vfxCount; i++) {
+      const p = this._vfxPool[i];
+      if (!p.active) continue;
+      dirty = true;
+      p.life -= dt;
+      if (p.life <= 0) {
+        p.active = false;
+        this._vfxDummy.position.set(0, -999, 0);
+        this._vfxDummy.scale.setScalar(0.001);
+      } else {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vy -= 7.5 * dt;
+        const t = p.life / p.maxLife;
+        this._vfxDummy.position.set(p.x, p.y, p.z);
+        this._vfxDummy.scale.setScalar(p.scale * t);
+      }
+      this._vfxDummy.updateMatrix();
+      this._vfxMesh.setMatrixAt(i, this._vfxDummy.matrix);
+    }
+    if (dirty) this._vfxMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  _rebuildCarMesh() {
+    if (this._carRoot) this.group.remove(this._carRoot);
+    this._wheels = [];
+    this._frontSteerPivots = [];
+    this._flameMeshes = [];
+    this._brakeMats = [];
+
+    const spec = this.spec;
+    const isSuv = spec.style === "suv";
+    const root = new THREE.Group();
+    root.name = `SeoulCar_${spec.id}`;
+    this._carRoot = root;
+
+    if (!this._softShadowTex) {
+      const sc = document.createElement("canvas");
+      sc.width = 128; sc.height = 128;
+      const sctx = sc.getContext("2d");
+      const grad = sctx.createRadialGradient(64, 64, 10, 64, 64, 62);
+      grad.addColorStop(0.0, "rgba(4, 7, 14, 0.85)");
+      grad.addColorStop(0.55, "rgba(4, 7, 14, 0.42)");
+      grad.addColorStop(0.85, "rgba(4, 7, 14, 0.08)");
+      grad.addColorStop(1.0, "rgba(4, 7, 14, 0.0)");
+      sctx.fillStyle = grad; sctx.fillRect(0, 0, 128, 128);
+      this._softShadowTex = new THREE.CanvasTexture(sc);
+    }
+    const shadowGeo = new THREE.PlaneGeometry(3.1 * CAR_SCALE, 5.6 * CAR_SCALE);
+    shadowGeo.rotateX(-Math.PI / 2);
+    this._shadowBlob = new THREE.Mesh(
+      shadowGeo,
+      new THREE.MeshBasicMaterial({ map: this._softShadowTex, transparent: true, opacity: 0.62, depthWrite: false })
+    );
+    this._shadowBlob.position.y = 0.04;
+    root.add(this._shadowBlob);
+
+    const chassis = new THREE.Group();
+    this._chassisPivot = chassis;
+    root.add(chassis);
+
+    const glb = this._cloneCarGLB(spec.id, null, { scale: CAR_SCALE });
+    if (glb) {
+      chassis.add(glb.model);
+      this._wheels = glb.wheels;
+      this._frontSteerPivots = glb.frontSteerPivots;
+      this._brakeMats = glb.brakeMats;
+    } else {
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(1.9 * CAR_SCALE, (isSuv ? 1.2 : 0.85) * CAR_SCALE, 4.6 * CAR_SCALE),
+        new THREE.MeshPhysicalMaterial({ color: spec.bodyColor, metalness: 0.72, roughness: 0.16, clearcoat: 1.0 })
+      );
+      body.position.y = 0.5;
+      chassis.add(body);
+    }
+
+    const beamGeo = new THREE.ConeGeometry(1.8, 11.5, 10, 1, true);
+    beamGeo.rotateX(-Math.PI * 0.5);
+    this._headlightBeam = new THREE.Mesh(
+      beamGeo,
+      new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    this._headlightBeam.position.set(0, 0.36, 1.5 + 5.7);
+    this._headlightBeam.visible = false;
+    chassis.add(this._headlightBeam);
+
+    const outerFlameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+    const innerFlameMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+    const exhaustY = (isSuv ? 0.42 : 0.28) * CAR_SCALE;
+    for (const sx of [-0.52 * CAR_SCALE, 0.52 * CAR_SCALE]) {
+      const fg = new THREE.Group();
+      fg.position.set(sx, exhaustY, -2.42 * CAR_SCALE);
+      const outer = new THREE.Mesh(new THREE.ConeGeometry(0.14, 1.4, 8), outerFlameMat);
+      outer.rotation.x = -Math.PI * 0.5; outer.position.z = -0.7;
+      const inner = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.85, 8), innerFlameMat);
+      inner.rotation.x = -Math.PI * 0.5; inner.position.z = -0.42;
+      fg.add(outer, inner);
+      fg.visible = false;
+      chassis.add(fg);
+      this._flameMeshes.push(fg);
+    }
+
+    root.visible = this.active;
+    this.group.add(root);
+    this._syncVisualTransform();
+  }
+
+  enterCar(x, z, heading = -Math.PI * 0.38) {
+    this.active = true;
+    const gy = this._groundY(x, z);
+    this.state.x = x; this.state.y = gy; this.state.z = z;
+    this.state.vy = 0; this.state.speed = 0; this.state.heading = heading; this.state.velHeading = heading;
+    this.state.grounded = true; this.state.coyoteTimer = 0.12; this.state.jumpsUsed = 0;
+    this.state.boosting = false; this.state.drifting = false; this.state.handbrakeDrifting = false;
+    this.state.driftTime = 0; this.state.driftBoostTimer = 0;
+    this.state.inWater = false; this.state.respawnTimer = 0;
+    if (!isWaterAt(this.terrain, x, z)) {
+      this._lastSafePos = { x, y: gy, z, heading };
+    }
+    if (this._carRoot) this._carRoot.visible = true;
+    this._syncVisualTransform();
+  }
+
+  exitCar() {
+    this.active = false;
+    this.state.speed = 0; this.state.boosting = false; this.state.drifting = false;
+    if (this._carRoot) this._carRoot.visible = false;
+    return new THREE.Vector3(this.state.x, this._groundY(this.state.x, this.state.z), this.state.z);
+  }
+
+  teleportTo(x, z, heading = Math.PI) {
+    const gy = this._groundY(x, z);
+    this.state.x = x; this.state.y = gy + 0.28; this.state.z = z;
+    this.state.vy = 0; this.state.speed = 0; this.state.heading = heading; this.state.velHeading = heading;
+    this.state.grounded = true; this.state.inWater = false; this.state.respawnTimer = 0;
+    this.state.driftTime = 0; this.state.driftBoostTimer = 0;
+    if (!isWaterAt(this.terrain, x, z)) {
+      this._lastSafePos = { x, y: gy, z, heading };
+    }
+    this._syncVisualTransform();
+  }
+
+  cycleCar(delta = 1) {
+    this.carIndex = (this.carIndex + delta + SEOUL_CARS.length) % SEOUL_CARS.length;
+    this.spec = SEOUL_CARS[this.carIndex];
+    this._rebuildCarMesh();
+    return this.spec;
+  }
+
+  getPositionVector(target = new THREE.Vector3()) {
+    return target.set(this.state.x, this.state.y, this.state.z);
+  }
+
+  getTelemetry() {
+    return {
+      active: this.active,
+      carId: this.spec.id,
+      carName: this.spec.name,
+      blenderModelsLoaded: this._glbLoadedCount,
+      aiTrafficCount: this._trafficAgents.length,
+      kmh: this.state.kmh,
+      gear: this.state.gear,
+      rpm01: this.state.rpm01,
+      nitro: Math.round(this.state.nitro),
+      boosting: this.state.boosting || (this.state.driftBoostTimer || 0) > 0,
+      driftBoostActive: (this.state.driftBoostTimer || 0) > 0,
+      drifting: this.state.drifting,
+      handbrakeDrifting: this.state.handbrakeDrifting,
+      driftTime: Number((this.state.driftTime || 0).toFixed(2)),
+      speedLimitKmh: Math.round(Math.min(this.spec.maxSpeed, MAX_NORMAL_SPEED_U) * KMH_PER_UNIT),
+      boostLimitKmh: Math.round(Math.min(this.spec.boostSpeed, MAX_BOOST_SPEED_U) * KMH_PER_UNIT),
+      inWater: Boolean(this.state.inWater),
+      respawnSec: Number(Math.max(0, this.state.respawnTimer || 0).toFixed(1)),
+      grounded: this.state.grounded,
+      airTime: Number(this.state.airTime.toFixed(2)),
+      jumpsUsed: this.state.jumpsUsed,
+      totalJumps: this.state.totalJumps,
+      totalBoosts: this.state.totalBoosts,
+      maxKmhReached: this.state.maxKmhReached,
+      heading: this.state.heading,
+      finiteCoords: Number.isFinite(this.state.x) && Number.isFinite(this.state.y) && Number.isFinite(this.state.z),
+    };
+  }
+
+  update(dt, input = {}, isNight = false) {
+    this._time += dt;
+    if (this._skidCooldown > 0) this._skidCooldown = Math.max(0, this._skidCooldown - dt);
+    this._updateVfx(dt);
+    this._updateLivingAITraffic(dt);
+    if (!this.active) return null;
+
+    // 0. If submerged in Han River / Seokchon Lake, play brief sink splash then respawn on last safe road!
+    if (this.state.inWater) {
+      this.state.respawnTimer = Math.max(0, this.state.respawnTimer - dt);
+      const waterY = this.terrain?.waterLevel ?? -0.8;
+      this.state.y = waterY - 0.16 + Math.sin(this._time * 9) * 0.06;
+      this.state.bodyPitch = -0.14;
+      this.state.speed *= Math.max(0.8, 1 - dt * 4);
+      this.state.kmh = 0;
+      if (this.state.respawnTimer <= 0) {
+        const safe = this._lastSafePos && !isWaterAt(this.terrain, this._lastSafePos.x, this._lastSafePos.z)
+          ? this._lastSafePos
+          : { x: 487.3, y: this._groundY(487.3, 622.7), z: 622.7, heading: -Math.PI * 0.38 };
+        this.state.x = safe.x;
+        this.state.z = safe.z;
+        this.state.y = this._groundY(safe.x, safe.z) + 0.35;
+        this.state.heading = safe.heading;
+        this.state.velHeading = safe.heading;
+        this.state.vy = 0;
+        this.state.speed = 0;
+        this.state.grounded = true;
+        this.state.inWater = false;
+        this.state.driftTime = 0;
+        this.state.driftAngle = 0;
+        this.state.bodyPitch = 0;
+        this.state.bodyRoll = 0;
+        for (let i = 0; i < 8; i++) this._spawnVfx(safe.x + (Math.random() - 0.5) * 1.4, this.state.y + 0.4, safe.z + (Math.random() - 0.5) * 1.4, 0x38bdf8, 0.42);
+        this.onWaterRespawn?.(this.getPositionVector());
+      }
+      this._syncVisualTransform(isNight);
+      return { jumped: false, doubleJumped: false, landed: false, landingImpact: 0, boostStarted: false, driftBoosted: false };
+    }
+
+    const jumpHeld = Boolean(input.jump);
+    const jumpPressed = jumpHeld && !this._prevJumpHeld;
+    this._prevJumpHeld = jumpHeld;
+
+    const subSteps = computeSubSteps(this.state.speed, dt, 0.9, 8);
+    const subDt = dt / subSteps;
+    let combinedEvents = { jumped: false, doubleJumped: false, landed: false, landingImpact: 0, boostStarted: false, driftBoosted: false };
+    let collidedAny = false;
+
+    for (let step = 0; step < subSteps; step++) {
+      const baseGround = this._groundY(this.state.x, this.state.z);
+      const col = resolveCarCollisions(this._collisionIndex, this.state, PLAYER_RADIUS);
+      if (col.hit) {
+        collidedAny = true;
+        if (col.impact > 3.5) {
+          this._spawnVfx(this.state.x, this.state.y + 0.5, this.state.z, 0xfbbf24, 0.36);
+          this.onCollide?.(col.impact);
+        }
+      }
+      const effectiveGround = Math.max(baseGround, col.roofY);
+
+      const ev = stepSeoulVehicleKinematics(
+        this.state,
+        {
+          forward: Boolean(input.forward),
+          backward: Boolean(input.backward),
+          left: Boolean(input.left),
+          right: Boolean(input.right),
+          boost: Boolean(input.boost),
+          drift: Boolean(input.drift),
+          jumpPressed: step === 0 ? jumpPressed : false,
+        },
+        this.spec,
+        subDt,
+        { groundY: effectiveGround, worldBound: this.worldBound }
+      );
+
+      // Splash into Han River / Seokchon Lake and initiate auto-respawn timer! (bridges remain drivable!)
+      const waterY = this.terrain?.waterLevel ?? -0.8;
+      if (this.state.y <= waterY + 1.05 && isWaterAt(this.terrain, this.state.x, this.state.z)) {
+        this.state.inWater = true;
+        this.state.respawnTimer = 1.05;
+        this.state.speed *= 0.16;
+        this.state.vy = 0;
+        this.state.boosting = false;
+        this.state.drifting = false;
+        this.state.handbrakeDrifting = false;
+        this.state.driftTime = 0;
+        this.state.y = waterY - 0.12;
+        for (let i = 0; i < 18; i++) {
+          this._spawnVfx(
+            this.state.x + (Math.random() - 0.5) * 1.8,
+            waterY + 0.25,
+            this.state.z + (Math.random() - 0.5) * 1.8,
+            Math.random() < 0.55 ? 0xe0f2fe : 0x38bdf8,
+            0.55,
+            (Math.random() - 0.5) * 6,
+            3.6 + Math.random() * 3.0,
+            (Math.random() - 0.5) * 6,
+            0.55
+          );
+        }
+        this.onWaterSplash?.(this.getPositionVector());
+        break;
+      }
+
+      if (ev.jumped) combinedEvents.jumped = true;
+      if (ev.doubleJumped) combinedEvents.doubleJumped = true;
+      if (ev.landed) { combinedEvents.landed = true; combinedEvents.landingImpact = Math.max(combinedEvents.landingImpact, ev.landingImpact); }
+      if (ev.boostStarted) combinedEvents.boostStarted = true;
+      if (ev.driftBoosted) combinedEvents.driftBoosted = true;
+    }
+
+    // Periodically checkpoint last safe dry road / bridge position for water respawn!
+    this._safeSaveAccum += dt;
+    if (!this.state.inWater && this.state.grounded && !collidedAny && this._safeSaveAccum >= 0.35 && !isWaterAt(this.terrain, this.state.x, this.state.z)) {
+      this._safeSaveAccum = 0;
+      this._lastSafePos = { x: this.state.x, y: this.state.y, z: this.state.z, heading: this.state.heading };
+    }
+
+    if (this.state.kmh > this.state.maxKmhReached) this.state.maxKmhReached = this.state.kmh;
+
+    const s = this.state;
+    const fx = Math.sin(s.heading);
+    const fz = Math.cos(s.heading);
+    if (combinedEvents.jumped || combinedEvents.doubleJumped) {
+      s.totalJumps++;
+      const col = combinedEvents.doubleJumped ? 0x38bdf8 : 0xfacc15;
+      for (let i = 0; i < 5; i++) this._spawnVfx(s.x + (Math.random() - 0.5) * 1.2, s.y + 0.25, s.z + (Math.random() - 0.5) * 1.5, col, 0.36);
+      this.onJump?.(combinedEvents.doubleJumped, this.getPositionVector());
+    }
+    if (combinedEvents.landed) {
+      for (let i = 0; i < 5; i++) this._spawnVfx(s.x + (Math.random() - 0.5) * 1.2, s.y + 0.12, s.z + (Math.random() - 0.5) * 1.4, 0xcbd5e1, 0.35);
+      this.onLand?.(combinedEvents.landingImpact, this.getPositionVector());
+    }
+    if (combinedEvents.boostStarted) {
+      s.totalBoosts++;
+      this.onBoostStart?.(this.getPositionVector());
+    }
+    if (combinedEvents.driftBoosted) {
+      s.totalBoosts++;
+      for (let i = 0; i < 8; i++) this._spawnVfx(s.x - fx * 1.2, s.y + 0.35, s.z - fz * 1.2, i % 2 === 0 ? 0xfacc15 : 0x38bdf8, 0.44);
+      this.onDriftBoost?.(this.getPositionVector());
+    }
+
+    if (!s.inWater) {
+      if (s.boosting || (s.driftBoostTimer || 0) > 0) {
+        this._spawnVfx(s.x - fx * 1.7, s.y + 0.3, s.z - fz * 1.7, Math.random() < 0.65 ? 0x38bdf8 : 0xf97316, 0.32, -fx * 8, 0.4, -fz * 8, 0.2);
+      }
+      if (s.drifting && s.grounded) {
+        if (this._skidCooldown <= 0) {
+          this._skidCooldown = 0.045;
+          this._stampSkidPair(s.x, s.y, s.z, s.heading + s.driftAngle * 0.65);
+        }
+        this._spawnVfx(s.x - fx * 1.0, s.y + 0.14, s.z - fz * 1.0, s.handbrakeDrifting ? 0xf8fafc : 0xfef08a, s.handbrakeDrifting ? 0.36 : 0.24, 0, 1.1, 0, 0.3);
+      }
+    }
+
+    this._syncVisualTransform(isNight);
+    return combinedEvents;
+  }
+
+  _syncVisualTransform(isNight = false) {
+    if (!this._carRoot || !this._chassisPivot) return;
+    const s = this.state;
+    this._carRoot.position.set(s.x, s.y, s.z);
+    this._carRoot.rotation.y = s.heading + s.driftAngle;
+
+    const flipPitch = s.airFlipTimer > 0 ? Math.sin((s.airFlipTimer / 0.55) * Math.PI) * -0.35 : 0;
+    this._chassisPivot.position.y = s.bounceOffset;
+    this._chassisPivot.rotation.x = s.bodyPitch + flipPitch;
+    this._chassisPivot.rotation.z = s.bodyRoll;
+
+    for (const w of this._wheels) w.rotation.x = s.wheelSpin;
+    for (const p of this._frontSteerPivots) p.rotation.y = s.steerVisual;
+
+    if (this._shadowBlob) {
+      const groundAtCar = this._groundY(s.x, s.z);
+      const heightAbove = Math.max(0, s.y - groundAtCar);
+      this._shadowBlob.position.y = -heightAbove + 0.05;
+      const sc = Math.max(0.45, 1.0 - heightAbove * 0.03);
+      this._shadowBlob.scale.set(sc, 1, sc);
+      this._shadowBlob.material.opacity = Math.max(0.12, 0.46 - heightAbove * 0.02);
+    }
+
+    for (const bm of this._brakeMats) bm.emissiveIntensity = s.braking ? 4.2 : isNight ? 2.4 : 1.4;
+    if (this._headlightBeam) this._headlightBeam.visible = Boolean(isNight);
+    for (const flame of this._flameMeshes) {
+      const lit = (s.boosting || (s.driftBoostTimer || 0) > 0) && !s.inWater;
+      flame.visible = lit;
+      if (lit) flame.scale.set(1.0, 1.0, 0.88 + Math.sin(this._time * 58) * 0.28);
+    }
+  }
+}

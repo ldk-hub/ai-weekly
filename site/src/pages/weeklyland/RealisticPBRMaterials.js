@@ -570,7 +570,7 @@ export class RealisticSkyEnvironment {
     this.pmrem.compileEquirectangularShader();
 
     this.sky = new Sky();
-    this.sky.scale.setScalar(2600);
+    this.sky.scale.setScalar(9800);
     this.scene.add(this.sky);
 
     this._sunVec = new THREE.Vector3();

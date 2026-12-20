@@ -7,32 +7,33 @@ import {
 } from "./SeoulMapData.js";
 
 /**
- * Weekly Seoul — 960m x 960m Real-Geography 4-District Seamless Biome System
+ * Weekly Seoul — 4600m (23km real scale) Full Line 2 Inner Circle Seamless District System
+ * Keeps legacy 4 mission/theme zone IDs for full save/audio compatibility while adding Gangnam/Jamsil!
  */
 export const UNIFIED_WORLD_SIZE = SEOUL_WORLD_SIZE;
 export const UNIFIED_WORLD_RES = SEOUL_WORLD_RES;
 
 export const STAGE_PALETTES = {
   "sunlit-meadow": {
-    name: "여의도 · 한강공원",
-    shortName: "여의도",
-    badge: "YEOUIDO ISLAND · 960M",
-    direction: "남부 메인 · 여의도 섬",
-    subtitle: "국회의사당 · KBS · 여의도공원 · IFC 3개동 · 파크원/더현대 · LG트윈 · FKI · 63스퀘어 · 시범아파트",
+    name: "여의도 · 노량진 · 한강공원",
+    shortName: "여의도·노량진",
+    badge: "YEOUIDO & NORYANGJIN",
+    direction: "서부 한강 · 여의도·노량진",
+    subtitle: "국회의사당 · IFC · 파크원 · 더현대 · 63스퀘어 · 노량진 수산시장 · 한강철교",
     accentHex: "#38bdf8",
     defaultTime: "day",
     defaultSeason: "spring",
     preferredTimeOfDay: 0.45,
-    center: { x: 24, z: 214 },
-    spawn: { x: 28, z: 276, facing: Math.PI },
-    primarySubwayId: "subway-line-5",
-    waterColorDay: 0x1e88b8,
-    waterColorNight: 0x0f2d4c,
+    center: { x: -1257, z: 9 },
+    spawn: { x: -1337, z: 96, facing: Math.PI },
+    primarySubwayId: "subway-line-2",
+    waterColorDay: 0x165a7a,
+    waterColorNight: 0x0c2238,
     terrainColors: {
-      waterBed: [0.16, 0.44, 0.62],
-      lowGrass: [0.46, 0.56, 0.45],
-      midGrass: [0.28, 0.52, 0.28],
-      highPeak: [0.24, 0.44, 0.26],
+      waterBed: [0.10, 0.28, 0.42],
+      lowGrass: [0.46, 0.48, 0.46],
+      midGrass: [0.24, 0.42, 0.24],
+      highPeak: [0.20, 0.36, 0.22],
     },
     atmosphere: {
       skyZenithTint: 0x1d68d8,
@@ -42,31 +43,31 @@ export const STAGE_PALETTES = {
       ambientTint: 0xeef6ff,
       hemiTint: 0x7cc8ff,
       tintStrength: 0.14,
-      fogDensity: 0.00072,
+      fogDensity: 0.00022,
       nightLightBoost: 0.05,
       bloomBoost: 0.04,
     },
   },
   "alpine-winter": {
-    name: "종로 · 광화문",
-    shortName: "종로 · 광화문",
+    name: "종로 · 광화문 · 을지로 · DDP",
+    shortName: "종로·광화문",
     badge: "JONGNO HISTORIC CORE",
-    direction: "북부 메인 · 경복궁·청계천·동대문",
-    subtitle: "경복궁 근정전 · 광화문광장 · 청계천 · 보신각 · 종로타워 · 북촌·인사동·탑골·익선동·광장시장·흥인지문",
+    direction: "북부 도심 · 경복궁·시청·동대문",
+    subtitle: "경복궁 · 광화문광장 · 시청 · 을지로 · 보신각 · 종로타워 · 북촌 · DDP · 흥인지문",
     accentHex: "#f59e0b",
     defaultTime: "day",
     defaultSeason: "autumn",
     preferredTimeOfDay: 0.44,
-    center: { x: 58, z: -224 },
-    spawn: { x: -36, z: -268, facing: Math.PI },
-    primarySubwayId: "subway-line-1",
-    waterColorDay: 0x2a94c4,
-    waterColorNight: 0x153554,
+    center: { x: -307, z: -886 },
+    spawn: { x: -408, z: -1030, facing: Math.PI },
+    primarySubwayId: "subway-line-2",
+    waterColorDay: 0x1b6284,
+    waterColorNight: 0x10273e,
     terrainColors: {
-      waterBed: [0.22, 0.48, 0.64],
-      lowGrass: [0.54, 0.52, 0.47],
-      midGrass: [0.25, 0.49, 0.25],
-      highPeak: [0.21, 0.41, 0.24],
+      waterBed: [0.12, 0.30, 0.44],
+      lowGrass: [0.50, 0.49, 0.46],
+      midGrass: [0.24, 0.42, 0.23],
+      highPeak: [0.20, 0.36, 0.22],
     },
     atmosphere: {
       skyZenithTint: 0x1d4ed8,
@@ -75,32 +76,32 @@ export const STAGE_PALETTES = {
       sunTint: 0xfff2d2,
       ambientTint: 0xfef7ec,
       hemiTint: 0x93c5fd,
-      tintStrength: 0.28,
-      fogDensity: 0.00078,
-      nightLightBoost: 0.20,
-      bloomBoost: 0.08,
+      tintStrength: 0.22,
+      fogDensity: 0.00024,
+      nightLightBoost: 0.18,
+      bloomBoost: 0.06,
     },
   },
   "tropical-lagoon": {
-    name: "남산 · 한강 · 을지로",
-    shortName: "한강 · 남산",
-    badge: "HAN RIVER & NAMSAN",
-    direction: "중부 · 한강교량·시청·남산타워",
-    subtitle: "한강 본류 · 서강·마포·원효·한강철교(1호선) · 남산 N서울타워 · 서울시청 · 을지로 · 숭례문 · 서울역",
-    accentHex: "#0ea5e9",
+    name: "성수 · 홍대 · 남산 · 용산",
+    shortName: "성수·홍대·남산",
+    badge: "SEONGSU · HONGDAE · NAMSAN",
+    direction: "중부·강북 2호선 축",
+    subtitle: "남산 N서울타워 · 용산 · 홍대입구 · 신촌 · 성수동 · 서울숲 · 건대입구 · 당산철교",
+    accentHex: "#00A84D",
     defaultTime: "day",
     defaultSeason: "spring",
     preferredTimeOfDay: 0.48,
-    center: { x: 24, z: -36 },
-    spawn: { x: -56, z: -4, facing: Math.PI },
-    primarySubwayId: "subway-line-1",
-    waterColorDay: 0x197fb5,
-    waterColorNight: 0x0d2b49,
+    center: { x: 1009, z: -405 },
+    spawn: { x: 1009, z: -405, facing: Math.PI * 0.5 },
+    primarySubwayId: "subway-line-2",
+    waterColorDay: 0x165a7a,
+    waterColorNight: 0x0b2136,
     terrainColors: {
-      waterBed: [0.16, 0.46, 0.66],
-      lowGrass: [0.44, 0.53, 0.43],
-      midGrass: [0.23, 0.50, 0.25],
-      highPeak: [0.19, 0.42, 0.23],
+      waterBed: [0.10, 0.28, 0.42],
+      lowGrass: [0.46, 0.47, 0.45],
+      midGrass: [0.23, 0.42, 0.24],
+      highPeak: [0.18, 0.36, 0.21],
     },
     atmosphere: {
       skyZenithTint: 0x0284c7,
@@ -109,44 +110,78 @@ export const STAGE_PALETTES = {
       sunTint: 0xfff4d4,
       ambientTint: 0xe4f7ff,
       hemiTint: 0x38bdf8,
-      tintStrength: 0.24,
-      fogDensity: 0.00072,
+      tintStrength: 0.18,
+      fogDensity: 0.00022,
+      nightLightBoost: 0.10,
+      bloomBoost: 0.06,
+    },
+  },
+  "gangnam-jamsil": {
+    name: "강남 · 삼성 COEX · 잠실 롯데타워",
+    shortName: "강남·잠실",
+    badge: "GANGNAM & JAMSIL · 555M",
+    direction: "동남 메인 · 테헤란로·잠실",
+    subtitle: "강남역 · 테헤란로 · GFC · 삼성 COEX 무역센터 · 종합운동장 · 석촌호수 · 롯데월드타워 123F",
+    accentHex: "#facc15",
+    defaultTime: "day",
+    defaultSeason: "spring",
+    preferredTimeOfDay: 0.46,
+    center: { x: 1096, z: 387 },
+    spawn: { x: 487, z: 623, facing: -Math.PI * 0.38 },
+    primarySubwayId: "subway-line-2",
+    waterColorDay: 0x175d7d,
+    waterColorNight: 0x0c243a,
+    terrainColors: {
+      waterBed: [0.10, 0.28, 0.44],
+      lowGrass: [0.47, 0.48, 0.47],
+      midGrass: [0.24, 0.44, 0.25],
+      highPeak: [0.20, 0.37, 0.22],
+    },
+    atmosphere: {
+      skyZenithTint: 0x1e40af,
+      skyMidTint: 0x38bdf8,
+      skyHorizonTint: 0xe0f2fe,
+      sunTint: 0xfff4dc,
+      ambientTint: 0xf1f5f9,
+      hemiTint: 0x7dd3fc,
+      tintStrength: 0.16,
+      fogDensity: 0.00021,
       nightLightBoost: 0.12,
       bloomBoost: 0.08,
     },
   },
   "spooky-halloween": {
-    name: "영등포 · 문래창작촌",
-    shortName: "영등포 · 문래",
-    badge: "YEONGDEUNGPO WEST",
-    direction: "서남부 · 샛강 너머 네온·아파트",
-    subtitle: "영등포역(1호선·KTX) · 타임스퀘어·신세계 · 문래동 붉은벽돌 창작촌 & 아파트 주거 동네",
+    name: "영등포 · 신도림 · 사당 · 서울대",
+    shortName: "영등포·관악",
+    badge: "WEST & SOUTH LINE 2 LOOP",
+    direction: "서남부 · 2호선 남서 순환축",
+    subtitle: "영등포 타임스퀘어 · 신도림 디큐브 · 구로디지털 · 신림 · 서울대입구 · 사당역",
     accentHex: "#f472b6",
     defaultTime: "sunset",
     defaultSeason: "autumn",
-    preferredTimeOfDay: 0.72,
-    center: { x: -256, z: 368 },
-    spawn: { x: -206, z: 368, facing: -Math.PI * 0.5 },
-    primarySubwayId: "subway-line-1",
-    waterColorDay: 0x2e456e,
-    waterColorNight: 0x161d3a,
+    preferredTimeOfDay: 0.68,
+    center: { x: -1644, z: 235 },
+    spawn: { x: -1644, z: 235, facing: Math.PI * 0.5 },
+    primarySubwayId: "subway-line-2",
+    waterColorDay: 0x224869,
+    waterColorNight: 0x121c34,
     terrainColors: {
-      waterBed: [0.20, 0.28, 0.42],
-      lowGrass: [0.48, 0.45, 0.47],
-      midGrass: [0.34, 0.44, 0.34],
-      highPeak: [0.28, 0.38, 0.30],
+      waterBed: [0.14, 0.24, 0.38],
+      lowGrass: [0.48, 0.46, 0.47],
+      midGrass: [0.26, 0.40, 0.26],
+      highPeak: [0.22, 0.35, 0.24],
     },
     atmosphere: {
       skyZenithTint: 0x23164a,
-      skyMidTint: 0x7e22ce,
-      skyHorizonTint: 0xec7c56,
-      sunTint: 0xff8c5a,
-      ambientTint: 0xd0b0ee,
+      skyMidTint: 0x6d28d9,
+      skyHorizonTint: 0xea855c,
+      sunTint: 0xffa06b,
+      ambientTint: 0xdcc4ee,
       hemiTint: 0x9362f6,
-      tintStrength: 0.48,
-      fogDensity: 0.00095,
-      nightLightBoost: 0.75,
-      bloomBoost: 0.22,
+      tintStrength: 0.32,
+      fogDensity: 0.00025,
+      nightLightBoost: 0.55,
+      bloomBoost: 0.16,
     },
   },
 };
@@ -160,29 +195,30 @@ function smoothstep(edge0, edge1, x) {
 }
 
 /**
- * 960m Real Seoul spatial district weights:
- * - North (z < -158): 종로 · 광화문 (alpine-winter)
- * - Middle (-158 <= z <= +102): 남산 · 한강 · 을지로 (tropical-lagoon)
- * - South (+102 < z <= +326): 여의도 · 한강공원 (sunlit-meadow)
- * - Southwest (z > +326, x < -20): 영등포 · 문래 (spooky-halloween)
+ * Spatial district weights across the full 4600m real Seoul map!
  */
 export function getBiomeWeightsAt(x, z) {
-  const jongno = 1 - smoothstep(-182, -138, z);
-  const ydp = smoothstep(316, 356, z) * (1 - smoothstep(-80, 40, x));
-  const yeouido = smoothstep(82, 128, z) * (1 - ydp);
-  const riverNamsan = Math.max(0, 1 - jongno - yeouido - ydp);
+  const jongno = 1 - smoothstep(-760, -540, z);
+  const gangnamJamsil = smoothstep(80, 320, x) * smoothstep(-40, 220, z);
+  const westSouth = (1 - smoothstep(-1480, -1200, x)) * smoothstep(140, 320, z) + smoothstep(680, 920, z) * (1 - smoothstep(-100, 180, x));
+  const yeouidoNoryang = smoothstep(-1520, -1380, x) * (1 - smoothstep(-900, -680, x)) * smoothstep(-160, -20, z) * (1 - smoothstep(260, 440, z));
+  const clampedWest = Math.min(1, westSouth);
+  const mid = Math.max(0, 1 - Math.min(1, jongno * 0.8 + gangnamJamsil + clampedWest + yeouidoNoryang));
 
-  const total = jongno + ydp + yeouido + riverNamsan || 1;
-  const weights = {
-    "sunlit-meadow": yeouido / total,
-    "alpine-winter": jongno / total,
-    "tropical-lagoon": riverNamsan / total,
-    "spooky-halloween": ydp / total,
+  const raw = {
+    "sunlit-meadow": Math.max(0, yeouidoNoryang * 1.4),
+    "alpine-winter": Math.max(0, jongno * 0.95),
+    "gangnam-jamsil": Math.max(0, gangnamJamsil * 1.3),
+    "spooky-halloween": Math.max(0, clampedWest * 1.2),
+    "tropical-lagoon": Math.max(0.05, mid),
   };
 
+  const total = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
+  const weights = {};
   let dominant = "sunlit-meadow";
   let best = -1;
   for (const id of STAGE_IDS) {
+    weights[id] = raw[id] / total;
     if (weights[id] > best) {
       best = weights[id];
       dominant = id;
@@ -207,39 +243,28 @@ function cloneBase(obj) {
 }
 
 export const SEOUL_PAVILIONS = [
-  { id: "pav-plugins", archiveKey: "plugins", title: "여의도 AI 플러그인 허브", accent: "#ff7657", x: -10, z: 244, rotY: 0.2 },
-  { id: "pav-news", archiveKey: "news", title: "KBS · 여의도 AI 뉴스관", accent: "#38bdf8", x: -124, z: 242, rotY: -0.3 },
-  { id: "pav-social", archiveKey: "social", title: "광화문 소셜 피드 라운지", accent: "#f472b6", x: 10, z: -268, rotY: 0.15 },
-  { id: "pav-benchmarks", archiveKey: "benchmarks", title: "63 · 종로 벤치마크 관측소", accent: "#34d399", x: 158, z: 222, rotY: -0.35 },
+  { id: "pav-plugins", archiveKey: "plugins", title: "여의도 AI 플러그인 허브", accent: "#ff7657", x: -1355, z: 32, rotY: 0.15 },
+  { id: "pav-news", archiveKey: "news", title: "강남 · COEX AI 뉴스관", accent: "#38bdf8", x: 1005, z: 342, rotY: -0.25 },
+  { id: "pav-social", archiveKey: "social", title: "광화문 소셜 피드 라운지", accent: "#f472b6", x: -348, z: -1052, rotY: 0.1 },
+  { id: "pav-benchmarks", archiveKey: "benchmarks", title: "잠실 롯데 벤치마크 관측소", accent: "#34d399", x: 1705, z: 365, rotY: -0.3 },
 ];
 
-/**
- * Pure Real-Geography Seoul Open-World JSON (Schema v5 — 960m Scale-Up, ZERO amusement rides).
- */
 export function buildUnifiedParkWorld(baseWorld) {
-  if (baseWorld?.schemaVersion >= 5 && baseWorld?.parkMeta?.seoulScale === 960) {
-    const cloned = cloneBase(baseWorld);
-    const minW = Array.isArray(cloned.paths) && cloned.paths.length
-      ? Math.min(...cloned.paths.map((p) => Number(p.width) || 0))
-      : 0;
-    if (minW < 11) {
-      cloned.paths = cloneBase(SEOUL_PATHS);
-      cloned.parkMeta.entrance = { x: 28, z: 276 };
-    }
-    return cloned;
+  if (baseWorld?.schemaVersion >= 6 && baseWorld?.parkMeta?.seoulScale === SEOUL_WORLD_SIZE) {
+    return cloneBase(baseWorld);
   }
   return {
-    schemaVersion: 5,
+    schemaVersion: 6,
     parkMeta: {
-      name: "위클리 서울 960m · RayCity Real-OSM PBR 3D City",
+      name: "위클리 서울 4600m · Real Seoul Line 2 Full-Circle 3D City",
       updatedAt: new Date().toISOString(),
       author: "ldk-hub",
-      themePreset: "seoul-real-960m-raycity-pbr",
+      themePreset: "seoul-real-4600m-line2-pbr",
       unifiedWorld: true,
       seoulRebuild: true,
-      seoulScale: 960,
-      stageName: "실제 서울 960m 광폭 도로 · 레이시티 오픈월드 (종로 · 여의도 · 한강 · 영등포)",
-      entrance: { x: 28, z: 276 },
+      seoulScale: SEOUL_WORLD_SIZE,
+      stageName: "실측 서울 2호선 순환선 전역 (강남 · 잠실 · 노량진 · 종로 · 여의도 · 영등포 · 성수 · 홍대)",
+      entrance: { x: 487.3, z: 622.7 },
     },
     terrain: {
       size: SEOUL_WORLD_SIZE,

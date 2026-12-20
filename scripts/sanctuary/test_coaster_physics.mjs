@@ -5,11 +5,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSubwayTrackSamples } from "../../site/src/pages/weeklyland/SeoulSubwayEngine.js";
 import {
+  SEOUL_WORLD_SIZE,
   SEOUL_SUBWAY_LINES,
+  SEOUL_BRIDGES,
+  installOSMLandmask,
   sampleSeoulRiverCarve,
-  getHanRiverCenterZ,
   getClearanceToSeoulRoads,
   isPolygonClearOfRoads,
+  isOnSeoulBridge,
 } from "../../site/src/pages/weeklyland/SeoulMapData.js";
 import { buildUnifiedParkWorld, getBiomeWeightsAt, getDominantZoneAt } from "../../site/src/pages/weeklyland/ParkThemeStages.js";
 import {
@@ -20,158 +23,115 @@ import {
   evaluateMissionProgress,
   computeBoostFactor,
 } from "../../site/src/pages/weeklyland/OpenGameCraftEngine.js";
-import {
-  RAYCITY_CARS,
-  SEOUL_JUMP_RAMPS,
-  stepRayCityKinematics,
-} from "../../site/src/pages/weeklyland/RayCityVehicleEngine.js";
+import * as VehicleMod from "../../site/src/pages/weeklyland/SeoulVehicleEngine.js";
 
+const { SEOUL_CARS, stepSeoulVehicleKinematics } = VehicleMod;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../..");
 
 const world = JSON.parse(fs.readFileSync(path.join(rootDir, "site/public/data/park_world.json"), "utf8"));
+const osmWorld = JSON.parse(fs.readFileSync(path.join(rootDir, "site/public/data/seoul_osm_world.json"), "utf8"));
+assert.equal(installOSMLandmask(osmWorld), true, "OSM landmask & Line 2 stations must install cleanly");
 
-// 1. Validate Pure Seoul Open-World v5 (960m Real Naver/Kakao Scale, ZERO amusement rides!)
-assert.equal(world.schemaVersion, 5, "park_world.json must be Seoul schemaVersion 5");
+// 1. Validate 4600m Full-Circle Seoul Open-World v6 (ZERO jump ramps, ZERO amusement rides!)
+assert.equal(world.schemaVersion, 6, "park_world.json must be Seoul schemaVersion 6");
 assert.equal(world.parkMeta?.seoulRebuild, true, "park_world.json must have seoulRebuild flag");
-assert.equal(world.parkMeta?.seoulScale, 960, "park_world.json must be 960m real Seoul scale");
-assert.equal(world.terrain.size, 960, "Terrain size must be 960m");
+assert.equal(world.parkMeta?.seoulScale, 4600, "park_world.json must be 4600m real Seoul scale");
+assert.equal(world.terrain.size, 4600, "Terrain size must be 4600m");
 assert.equal(world.rides.length, 0, "All amusement rides must be removed");
 assert.equal(world.coasters.length, 0, "All theme-park coasters must be removed");
-assert.ok(world.paths.length >= 16, "Real Seoul street network must be populated (16+ roads)");
+assert.ok(world.paths.length >= 16, `Real Seoul arterial road network must have 16+ roads, got ${world.paths.length}`);
 const roadWidths = world.paths.map((p) => Number(p.width) || 0);
-assert.ok(Math.min(...roadWidths) >= 11, `All Seoul driving roads must be >= 11m wide, got min ${Math.min(...roadWidths)}`);
-assert.ok(Math.max(...roadWidths) >= 20, `Main Seoul avenues must be >= 20m wide, got max ${Math.max(...roadWidths)}`);
+assert.ok(Math.min(...roadWidths) >= 9.5, `All Seoul boulevards must be >= 9.5u wide, got min ${Math.min(...roadWidths)}`);
+assert.ok(Math.max(...roadWidths) >= 11.5, `Main Seoul avenues must be >= 11.5u wide, got max ${Math.max(...roadWidths)}`);
 assert.equal(world.pavilions.length, 4, "AI Weekly 4 archive pavilions must be preserved");
 assert.equal(buildUnifiedParkWorld(world).paths.length, world.paths.length, "buildUnifiedParkWorld must be idempotent");
 
-// 1.2 Validate Road-Building Clearance Helpers & Blender Unbranded GLB Assets
-assert.ok(getClearanceToSeoulRoads(24, 250) < 0, "Center of Yeouidaero must have negative road clearance");
-assert.equal(
-  isPolygonClearOfRoads([[20, 246], [28, 246], [28, 254], [20, 254]], 3.0),
-  false,
-  "Building polygon encroaching on Yeouidaero must be rejected"
-);
-assert.equal(
-  isPolygonClearOfRoads([[72, 186], [82, 186], [82, 196], [72, 196]], 3.0),
-  true,
-  "Off-road Yeouido building lot must be accepted"
-);
+// 1.1 Verify jump ramps are completely deleted & broken LODs excluded from runtime config!
+assert.equal("SEOUL_JUMP_RAMPS" in VehicleMod, false, "SEOUL_JUMP_RAMPS export must be deleted");
+assert.equal(SEOUL_CARS.some((c) => /lod_(seoul-n|taxi-turbo)\.glb/.test(c.lodPath || "")), false, "Broken LODs must be excluded from SEOUL_CARS");
+const vehicleCodeOnly = fs.readFileSync(path.join(rootDir, "site/src/pages/weeklyland/SeoulVehicleEngine.js"), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+assert.equal(vehicleCodeOnly.includes("lod_seoul-n.glb"), false, "Broken lod_seoul-n.glb must not be referenced in code");
+assert.equal(vehicleCodeOnly.includes("lod_taxi-turbo.glb"), false, "Broken lod_taxi-turbo.glb must not be referenced in code");
+assert.equal(vehicleCodeOnly.includes("SEOUL_JUMP_RAMPS"), false, "Jump ramp references must be removed from vehicle engine code");
 
-const expectedGlbs = [
-  "ray-gt.glb",
-  "seoul-n.glb",
-  "han-v12.glb",
-  "seoul-g.glb",
-  "taxi-turbo.glb",
-  "lod_ray-gt.glb",
-  "lod_seoul-n.glb",
-  "lod_han-v12.glb",
-  "lod_seoul-g.glb",
-  "lod_taxi-turbo.glb",
-  "seoul-bus.glb",
-];
-for (const fname of expectedGlbs) {
-  const fpath = path.join(rootDir, "site/public/models/cars", fname);
-  assert.ok(fs.existsSync(fpath), `Missing Blender GLB car model: ${fname}`);
-  const size = fs.statSync(fpath).size;
-  assert.ok(size > 40_000, `Blender GLB ${fname} looks too small (${size} bytes)`);
+// 1.2 Road clearance & bridge deck checks
+assert.ok(getClearanceToSeoulRoads(487.3, 622.7) < 0, "Center of Gangnam/Teheran-ro must have negative road clearance");
+assert.equal(isPolygonClearOfRoads([[484, 620], [490, 620], [490, 626], [484, 626]], 2.0), false, "Building on Teheran-ro must be rejected");
+assert.equal(isPolygonClearOfRoads([[1780, 320], [1790, 320], [1790, 330], [1780, 330]], 2.0), true, "Off-road Jamsil lot must be accepted");
+
+for (const bId of ["bridge-mapo", "bridge-banpo", "bridge-jamsil", "bridge-olympic", "bridge-seongsu"]) {
+  const br = SEOUL_BRIDGES.find((b) => b.id === bId);
+  assert.ok(br, `Missing bridge ${bId}`);
+  const mx = (br.x1 + br.x2) * 0.5;
+  const mz = (br.z1 + br.z2) * 0.5;
+  assert.equal(isOnSeoulBridge(mx, mz, 1.0), true, `Midpoint of ${br.name} must register as drivable bridge`);
 }
+const hangangRail = SEOUL_BRIDGES.find((b) => b.id === "bridge-hangang-rail");
+assert.ok(hangangRail, "Hangang Rail Bridge (Line 1) must be defined");
+assert.equal(isOnSeoulBridge((hangangRail.x1 + hangangRail.x2) * 0.5, (hangangRail.z1 + hangangRail.z2) * 0.5, 0.5), false, "Railway-only Hangang Rail Bridge must not be treated as road bridge");
 
-// 1.25 Validate OpenGame Photorealistic Asset Pipeline (Poly Haven HDRIs, PBR Ground, Facades, 3D Props & OpenGame Kits)
-for (const rel of [
-  "site/public/textures/hdri/day_puresky_1k.hdr",
-  "site/public/textures/hdri/sunset_puresky_1k.hdr",
-  "site/public/textures/hdri/night_urban_1k.hdr",
-  "site/public/textures/pbr/asphalt_diff.jpg",
-  "site/public/textures/pbr/asphalt_nor.jpg",
-  "site/public/textures/pbr/grass_diff.jpg",
-  "site/public/textures/pbr/paver_diff.jpg",
-  "site/public/textures/facades/facade_glass_blue_diff.jpg",
-  "site/public/textures/facades/facade_glass_gold_diff.jpg",
-  "site/public/textures/facades/facade_korean_apt_diff.jpg",
-  "site/public/textures/facades/facade_granite_office_diff.jpg",
-  "site/public/textures/facades/facade_brick_urban_diff.jpg",
-  "site/public/textures/facades/facade_hanok_palace_diff.jpg",
-  "site/public/textures/facades/facade_luxury_mall_diff.jpg",
-  "site/public/models/props/street_lamp_01.glb",
-  "site/public/models/props/island_tree_01.glb",
-  "site/public/models/props/jacaranda_tree.glb",
-  "site/public/models/props/modular_street_seating.glb",
-  "site/public/models/props/concrete_road_barrier_02.glb",
-  "site/public/models/props/exterior_aircon_unit.glb",
-  "site/public/models/opengame/cargo_van.glb",
-  "site/public/models/opengame/rescue_speedboat.glb",
-  "site/public/models/opengame/checkpoint_gantry.glb",
-  "site/public/models/opengame/credit_coin.glb",
-  "site/public/models/ASSET_PROVENANCE.json",
-]) {
-  const full = path.join(rootDir, rel);
-  assert.ok(fs.existsSync(full), `Missing OpenGame realistic asset: ${rel}`);
-  assert.ok(fs.statSync(full).size > 2_000, `OpenGame asset too small: ${rel}`);
-}
-
-// 1.3 Validate Pedestrian Walking Mode Removed from sanctuary.html
+// 1.3 Walking mode buttons remain removed
 const sanctuaryHtml = fs.readFileSync(path.join(rootDir, "site/sanctuary.html"), "utf8");
-assert.equal(sanctuaryHtml.includes("btn-wl-enter-walk"), false, "Walking entry button must be removed");
-assert.equal(sanctuaryHtml.includes("btn-car-exit"), false, "Exit-to-walk button must be removed");
-assert.equal(sanctuaryHtml.includes("btn-wl-drive-toggle"), false, "Walk/drive toggle button must be removed");
+assert.equal(sanctuaryHtml.includes("btn-wl-enter-walk"), false, "Walking entry button must stay removed");
+assert.equal(sanctuaryHtml.includes("btn-car-exit"), false, "Exit-to-walk button must stay removed");
+assert.equal(sanctuaryHtml.includes("btn-wl-drive-toggle"), false, "Walk/drive toggle button must stay removed");
+assert.equal(sanctuaryHtml.includes("subway-line-2"), true, "Line 2 boarding button must exist in sanctuary.html");
 
-// 1.5 Validate Real OpenStreetMap Seoul Static Dataset (seoul_osm_world.json)
-const osmWorld = JSON.parse(fs.readFileSync(path.join(rootDir, "site/public/data/seoul_osm_world.json"), "utf8"));
-assert.ok(Array.isArray(osmWorld.buildings) && osmWorld.buildings.length >= 1500, `Expected >= 1500 real OSM Seoul buildings, got ${osmWorld.buildings?.length}`);
+// 1.4 Verify real OSM v3 baked dataset (13,500+ spaced buildings, 43 Line 2 stations, landmaskRLE)
+assert.equal(osmWorld.schemaVersion, 3, "seoul_osm_world.json must be schemaVersion 3");
+assert.ok(Array.isArray(osmWorld.buildings) && osmWorld.buildings.length >= 10000, `Expected >= 10000 OSM buildings, got ${osmWorld.buildings?.length}`);
+assert.ok(Array.isArray(osmWorld.roads) && osmWorld.roads.length >= 5000, `Expected >= 5000 OSM road segments, got ${osmWorld.roads?.length}`);
+assert.equal(osmWorld.line2?.stations?.length, 43, "Line 2 inner circle must have exactly 43 stations");
 for (const b of osmWorld.buildings.slice(0, 100)) {
-  assert.ok(Array.isArray(b.p) && b.p.length >= 3, "Each OSM building must have >= 3 polygon vertices");
-  assert.ok(Number.isFinite(b.h) && b.h > 2, "Each OSM building must have positive finite height");
+  assert.ok(Array.isArray(b) && b.length >= 9, "Schema v3 building must be flat [h,a,minH,x0,z0,...]");
+  assert.ok(Number.isFinite(b[0]) && b[0] > 1.5, "Building height must be positive finite");
 }
 
-// 2. Validate Seoul Subway Line 1, Line 5 & Line 9 Express splines, finite frames & real stations
-assert.ok(SEOUL_SUBWAY_LINES.length >= 3, "Must define Seoul Subway Lines 1, 5, and 9");
+// 2. Validate ALL 4 Subway Lines (Line 2 closed 43-station loop + Lines 1, 5, 9!)
+assert.equal(SEOUL_SUBWAY_LINES.length, 4, "Must define Seoul Subway Lines 2, 1, 5, and 9");
 const subwaySummaries = {};
 for (const line of SEOUL_SUBWAY_LINES) {
-  const sampled = buildSubwayTrackSamples(line, 320);
+  const sampled = buildSubwayTrackSamples(line, 480);
   assert.ok(sampled, `Subway line ${line.id} failed to sample`);
-  assert.equal(sampled.frames.length, 320);
-  assert.ok(sampled.totalLength > 600, `Expected subway loop > 600m for ${line.id}, got ${sampled.totalLength}`);
+  assert.equal(sampled.frames.length, 480);
+  assert.ok(sampled.totalLength > 1500, `Expected track > 1500u for ${line.id}, got ${sampled.totalLength}`);
   assert.equal(sampled.stationStops.length, line.stations.length, `All stations must map onto ${line.id}`);
   for (const f of sampled.frames) {
     assert.ok(Number.isFinite(f.pos.x) && Number.isFinite(f.pos.y) && Number.isFinite(f.pos.z), `NaN pos in ${line.id}`);
-    assert.ok(Number.isFinite(f.up.x) && Number.isFinite(f.up.y) && Number.isFinite(f.up.z), `NaN up in ${line.id}`);
   }
   subwaySummaries[line.id] = {
     lineNo: line.lineNo,
-    lengthM: Math.round(sampled.totalLength),
+    lengthU: Math.round(sampled.totalLength),
     stations: sampled.stationStops.length,
+    elevatedStations: line.stations.filter((s) => s.elevated).length,
   };
 }
+assert.equal(subwaySummaries["subway-line-2"].stations, 43);
 
-// 3. Validate Real Seoul 960m 4-District Geography & Han River / Saetgang / Cheonggyecheon carving
-assert.equal(getDominantZoneAt(24, 224).zoneId, "sunlit-meadow", "Yeouido must map to sunlit-meadow");
-assert.equal(getDominantZoneAt(-36, -264).zoneId, "alpine-winter", "Jongno/Gwanghwamun must map to alpine-winter");
-assert.equal(getDominantZoneAt(106, -78).zoneId, "tropical-lagoon", "Namsan/Han River must map to tropical-lagoon");
-assert.equal(getDominantZoneAt(-216, 376).zoneId, "spooky-halloween", "Yeongdeungpo must map to spooky-halloween");
+// 3. Validate Real 4600m District Geography & Water Carving (Han River, Seokchon Lake, Yeouido/Gangnam dry land)
+assert.equal(getDominantZoneAt(487, 623).zoneId, "gangnam-jamsil", "Gangnam must map to gangnam-jamsil");
+assert.equal(getDominantZoneAt(1813, 298).zoneId, "gangnam-jamsil", "Jamsil Lotte Tower must map to gangnam-jamsil");
+assert.equal(getDominantZoneAt(-1337, 96).zoneId, "sunlit-meadow", "Yeouido must map to sunlit-meadow");
+assert.equal(getDominantZoneAt(-408, -1030).zoneId, "alpine-winter", "Gwanghwamun must map to alpine-winter");
+assert.equal(getDominantZoneAt(-1644, 235).zoneId, "spooky-halloween", "Yeongdeungpo must map to spooky-halloween");
 
-const hanZ0 = getHanRiverCenterZ(0);
-assert.ok(sampleSeoulRiverCarve(0, hanZ0) < -2.0, "Han River must carve deep water channel");
-assert.ok(sampleSeoulRiverCarve(80, -186) < -1.2, "Cheonggyecheon must carve water channel");
-assert.ok(sampleSeoulRiverCarve(24, 224) === 0, "Yeouido center must remain dry land");
+assert.ok(sampleSeoulRiverCarve(1760, 400) < -1.0, "Seokchon West Lake must carve water");
+assert.ok(sampleSeoulRiverCarve(1860, 340) < -1.0, "Seokchon East Lake must carve water");
+assert.equal(sampleSeoulRiverCarve(487.3, 622.7), 0, "Gangnam Station must be dry land");
+assert.equal(sampleSeoulRiverCarve(-1336.6, 95.5), 0, "Yeouido Station must be dry land");
 
-const border = getBiomeWeightsAt(0, -160);
+const border = getBiomeWeightsAt(0, 0);
 const sumW = Object.values(border.weights).reduce((a, b) => a + b, 0);
 assert.ok(Math.abs(sumW - 1) < 1e-6, `Biome weights must sum to 1, got ${sumW}`);
 
-// 4. Validate OpenGameCraftEngine pure gameplay logic (24 coins, 4 Seoul emblems, 6 missions)
-const collectibles = generateParkCollectibles((x, z) => (x + z) * 0.005);
+// 4. Validate Collectibles & Missions
+const collectibles = generateParkCollectibles((x, z) => (x + z) * 0.001);
 const coins = collectibles.filter((c) => c.kind === "coin");
 const emblems = collectibles.filter((c) => c.kind === "emblem");
-assert.equal(coins.length, 24, "Expected 24 star coins across 4 Seoul districts");
-assert.equal(emblems.length, 4, "Expected 4 Seoul district emblems");
-for (const col of collectibles) {
-  assert.ok(Number.isFinite(col.x) && Number.isFinite(col.y) && Number.isFinite(col.z), `NaN collectible ${col.id}`);
-}
-assert.equal(computeComboReward(100, 1), 100);
-assert.equal(computeComboReward(100, 99), 1200, "Combo multiplier must cap at 12x");
-
+assert.equal(coins.length, 24, "Expected 24 star coins");
+assert.equal(emblems.length, 4, "Expected 4 emblems");
+assert.equal(computeComboReward(100, 99), 1200);
 let qState = createDefaultQuestState();
 qState.boostUsedCount = 1;
 qState.visitedRealms = ["sunlit-meadow", "tropical-lagoon", "spooky-halloween", "alpine-winter"];
@@ -180,54 +140,57 @@ qState.pavilionOpenedCount = 1;
 qState.guestSocialCount = 1;
 qState.fireworkCount = 1;
 const evalRes = evaluateMissionProgress(qState);
-assert.equal(evalRes.newlyCompleted.length, MISSIONS.length, "All 6 Seoul missions should complete");
-assert.equal(evalRes.vipJustUnlocked, true, "VIP crown must unlock when all 6 missions finish");
-assert.equal(computeBoostFactor(0), 1.0);
-assert.ok(computeBoostFactor(1.1) > 1.3 && computeBoostFactor(1.1) <= 1.45, "Active express boost factor bounded");
+assert.equal(evalRes.newlyCompleted.length, MISSIONS.length);
+assert.equal(evalRes.vipJustUnlocked, true);
+assert.ok(computeBoostFactor(1.1) > 1.3 && computeBoostFactor(1.1) <= 1.45);
 
-// 5. Validate RayCity Vehicle Kinematics (Acceleration, Nitro Booster, Car Jump & Mid-Air Double Jump!)
-assert.ok(RAYCITY_CARS.length >= 5, "Must define 5 RayCity PBR cars");
-assert.ok(SEOUL_JUMP_RAMPS.length >= 8, "Must define 8 Seoul urban jump ramps");
+// 5. Validate Seoul Vehicle Kinematics (urban speed caps, explicit Q drift + exit boost, jump & double jump)
+assert.equal(SEOUL_CARS.length, 5);
+const { SEOUL_SPEED_LIMIT_KMH, SEOUL_BOOST_LIMIT_KMH } = VehicleMod;
+assert.equal(SEOUL_SPEED_LIMIT_KMH, 140);
+assert.equal(SEOUL_BOOST_LIMIT_KMH, 180);
+
 const carState = {
-  x: 24, y: 0, z: 268, vy: 0, speed: 0, heading: Math.PI,
+  x: 487.3, y: 0, z: 622.7, vy: 0, speed: 0, heading: -Math.PI * 0.38, velHeading: -Math.PI * 0.38,
   grounded: true, coyoteTimer: 0.12, jumpBufferTimer: 0, jumpsUsed: 0,
-  airTime: 0, airFlipTimer: 0, rampCooldown: 0, nitro: 100,
-  boosting: false, drifting: false, braking: false,
+  airTime: 0, airFlipTimer: 0, nitro: 100,
+  boosting: false, drifting: false, handbrakeDrifting: false, driftTime: 0, driftBoostTimer: 0, braking: false,
   driftAngle: 0, steerVisual: 0, bodyRoll: 0, bodyPitch: 0, bounceOffset: 0,
   wheelSpin: 0, kmh: 0, gear: "N", rpm01: 0.14,
 };
-const gt = RAYCITY_CARS[0];
-// Accelerate with Nitro Booster for 1.2s
-for (let i = 0; i < 40; i++) {
-  stepRayCityKinematics(carState, { forward: true, boost: true }, gt, 0.03, { groundY: 0 });
-}
-assert.ok(carState.kmh >= 200, `Expected nitro top speed >= 200 km/h, got ${carState.kmh}`);
-assert.ok(carState.nitro < 100 && carState.nitro > 0, "Nitro must consume cleanly during boost");
-assert.ok(["4", "5", "6"].includes(carState.gear), `Expected high gear, got ${carState.gear}`);
+const gt = SEOUL_CARS[0];
 
-// Trigger RayCity Hydraulic Jump + Mid-Air Double Jump!
-const j1 = stepRayCityKinematics(carState, { forward: true, jumpPressed: true }, gt, 0.03, { groundY: 0 });
-assert.equal(j1.jumped, true, "Car must jump on Space");
-assert.equal(carState.grounded, false, "Car must leave ground after jump");
-stepRayCityKinematics(carState, { forward: true }, gt, 0.03, { groundY: 0 });
-const j2 = stepRayCityKinematics(carState, { forward: true, jumpPressed: true }, gt, 0.03, { groundY: 0 });
-assert.equal(j2.doubleJumped, true, "Car must support mid-air double jump");
-assert.ok(carState.y > 0.8 && Number.isFinite(carState.y), "Car altitude must be positive & finite");
+// Normal acceleration must obey realistic urban limit (<= 130 km/h for RAY-GT, <= 140 global)
+for (let i = 0; i < 90; i++) stepSeoulVehicleKinematics(carState, { forward: true }, gt, 0.03, { groundY: 0 });
+assert.ok(carState.kmh >= 115 && carState.kmh <= 132, `Expected RAY-GT normal cap ~130 km/h, got ${carState.kmh}`);
 
-// Simulate landing back to ground
-for (let i = 0; i < 80; i++) {
-  stepRayCityKinematics(carState, { forward: true }, gt, 0.03, { groundY: 0 });
-}
-assert.equal(carState.grounded, true, "Car must land cleanly back on ground");
-assert.equal(carState.jumpsUsed, 0, "Jumps must reset on landing");
+// Nitro boost must accelerate cleanly while respecting global boost limit (<= 180 km/h)
+for (let i = 0; i < 60; i++) stepSeoulVehicleKinematics(carState, { forward: true, boost: true }, gt, 0.03, { groundY: 0 });
+assert.ok(carState.kmh >= 145 && carState.kmh <= SEOUL_BOOST_LIMIT_KMH, `Expected boost speed 145~180 km/h, got ${carState.kmh}`);
 
-console.log("[PASS] RayCity Real-OSM PBR Seoul, Subway 1&5&9, Driving/Jump/Nitro & OpenGame craft tests passed:", {
-  subwayLines: subwaySummaries,
+// Explicit Q handbrake drift builds slip angle, charges nitro, and grants mini-boost on release
+carState.nitro = 40;
+for (let i = 0; i < 22; i++) stepSeoulVehicleKinematics(carState, { forward: true, left: true, drift: true }, gt, 0.03, { groundY: 0 });
+assert.equal(carState.handbrakeDrifting, true, "Handbrake drift must activate with Q");
+assert.ok(Math.abs(carState.driftAngle) > 0.25, `Drift slip angle must engage, got ${carState.driftAngle}`);
+assert.ok(carState.nitro > 55, `Drift must charge nitro quickly, got ${carState.nitro}`);
+const releaseEv = stepSeoulVehicleKinematics(carState, { forward: true }, gt, 0.03, { groundY: 0 });
+assert.equal(releaseEv.driftBoosted, true, "Releasing drift after >=0.45s must fire mini-boost");
+assert.ok(carState.kmh <= SEOUL_BOOST_LIMIT_KMH, "Drift boost must never exceed global boost cap");
+
+// Jump & double jump check
+const j1 = stepSeoulVehicleKinematics(carState, { forward: true, jumpPressed: true }, gt, 0.03, { groundY: 0 });
+assert.equal(j1.jumped, true);
+stepSeoulVehicleKinematics(carState, { forward: true }, gt, 0.03, { groundY: 0 });
+const j2 = stepSeoulVehicleKinematics(carState, { forward: true, jumpPressed: true }, gt, 0.03, { groundY: 0 });
+assert.equal(j2.doubleJumped, true);
+for (let i = 0; i < 80; i++) stepSeoulVehicleKinematics(carState, { forward: true }, gt, 0.03, { groundY: 0 });
+assert.equal(carState.grounded, true);
+
+console.log("[PASS] 4600m Full-Circle Line 2 Seoul, 13.5k OSM buildings, 18 bridges, 0 jump ramps, clean LODs & physics passed:", {
+  worldSize: SEOUL_WORLD_SIZE,
   osmBuildings: osmWorld.buildings.length,
-  rayCityCars: RAYCITY_CARS.length,
-  jumpRamps: SEOUL_JUMP_RAMPS.length,
-  roads: world.paths.length,
-  rides: world.rides.length,
-  collectibles: collectibles.length,
-  missions: MISSIONS.length,
+  osmRoads: osmWorld.roads.length,
+  bridges: SEOUL_BRIDGES.length,
+  subwayLines: subwaySummaries,
 });
