@@ -628,7 +628,7 @@ function createDetailedCartoonGuest(variantIdx = 0) {
  * and Autonomous Multi-State AI Park Guests with Rain Umbrellas & Direct Social Interaction.
  */
 export class CrowdAndAvatarEngine {
-  constructor(scene, terrainEngine, overlayLayerEl) {
+  constructor(scene, terrainEngine, overlayLayerEl, { initialGuests = 24 } = {}) {
     this.scene = scene;
     this.terrain = terrainEngine;
     this.overlayLayer = overlayLayerEl;
@@ -733,7 +733,7 @@ export class CrowdAndAvatarEngine {
     this._frameTick = 0;
 
     this._mountFallbackToPlayer();
-    this._spawnAIGuests(24);
+    if (initialGuests > 0) this._spawnAIGuests(initialGuests);
   }
 
   setSolidColliders(colliders = []) {

@@ -227,7 +227,7 @@ class WeeklyLandApp {
     this.coaster = new CoasterEngine(this.scene, this.terrain);
     this.flatRide = new FlatRideEngine(this.scene, this.terrain);
     this.pavilion = new AIPavilionEngine(this.scene, this.terrain);
-    this.crowd = new CrowdAndAvatarEngine(this.scene, this.terrain, this.overlayLayer);
+    this.crowd = new CrowdAndAvatarEngine(this.scene, this.terrain, this.overlayLayer, { initialGuests: 0 });
     this.dashboard = new PavilionDashboard(this.pavilion);
 
     this.coaster.syncAll([]);
@@ -1772,7 +1772,7 @@ class WeeklyLandApp {
         jump: this.keys.jump || this._carHudHold.jumpPulse,
       };
       this._carHudHold.jumpPulse = false;
-      this.vehicle.update(dt, carInput, isNight);
+      this.vehicle.update(dt, carInput, isNight, this.cameraRig.camera.position);
       carTele = this.vehicle.getTelemetry();
       this.crowd.player.position.set(this.vehicle.state.x, this.vehicle.state.y, this.vehicle.state.z);
       this._updateCarHud(carTele);
@@ -1784,7 +1784,7 @@ class WeeklyLandApp {
         drifting: carTele.drifting,
       });
     } else {
-      this.vehicle?.update(dt, {}, isNight);
+      this.vehicle?.update(dt, {}, isNight, this.cameraRig.camera.position);
       this.audio.updateCarEngine({ active: false });
     }
 

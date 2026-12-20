@@ -740,10 +740,13 @@ export class SeoulVehicleEngine {
     }
   }
 
-  _updateLivingAITraffic(dt) {
+  _updateLivingAITraffic(dt, cameraPos = null) {
     if (!this._trafficAgents.length) return;
     const pState = this.state;
     const playerActive = this.active;
+    const cullX = cameraPos ? cameraPos.x : pState.x;
+    const cullZ = cameraPos ? cameraPos.z : pState.z;
+    const cullDistSq = 480 * 480;
 
     for (const ag of this._trafficAgents) {
       ag.s += ag.dir * ag.speed * dt;
@@ -762,6 +765,9 @@ export class SeoulVehicleEngine {
       const wy = this._groundY(wx, wz);
 
       ag.x = wx; ag.y = wy; ag.z = wz;
+      const dSq = (wx - cullX) * (wx - cullX) + (wz - cullZ) * (wz - cullZ);
+      ag.mesh.visible = dSq <= cullDistSq;
+      if (!ag.mesh.visible) continue;
       ag.mesh.position.set(wx, wy, wz);
       ag.mesh.rotation.y = Math.atan2(this._tmpVecB.x, this._tmpVecB.z);
       for (const w of ag.wheels) w.rotation.x += ag.speed * dt * 2.6;
@@ -1000,11 +1006,11 @@ export class SeoulVehicleEngine {
     };
   }
 
-  update(dt, input = {}, isNight = false) {
+  update(dt, input = {}, isNight = false, cameraPos = null) {
     this._time += dt;
     if (this._skidCooldown > 0) this._skidCooldown = Math.max(0, this._skidCooldown - dt);
     this._updateVfx(dt);
-    this._updateLivingAITraffic(dt);
+    this._updateLivingAITraffic(dt, cameraPos);
     if (!this.active) return null;
 
     // 0. If submerged in Han River / Seokchon Lake, play brief sink splash then respawn on last safe road!

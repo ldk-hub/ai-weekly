@@ -563,7 +563,7 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-toast {
   position: absolute;
-  bottom: 158px;
+  bottom: 204px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 32;

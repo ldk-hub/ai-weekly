@@ -14,6 +14,15 @@ function pbrMat(color, roughness = 0.65, metalness = 0.25, extra = {}) {
   return m;
 }
 
+const _basicSubwayMats = new Map();
+function basicMat(color) {
+  if (_basicSubwayMats.has(color)) return _basicSubwayMats.get(color);
+  const m = new THREE.MeshBasicMaterial({ color });
+  m.userData.isSharedPool = true;
+  _basicSubwayMats.set(color, m);
+  return m;
+}
+
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 
 /**
@@ -140,6 +149,20 @@ export class SeoulSubwayEngine {
     this.pickables = [];
     this.nightLights = [];
     this._lastNight = null;
+    this._sharedTrainWinMat = new THREE.MeshStandardMaterial({
+      color: 0x0d1624,
+      emissive: 0xffd584,
+      emissiveIntensity: 0.04,
+      roughness: 0.08,
+      metalness: 0.88,
+    });
+    this._sharedTrainWinMat.userData.isSharedPool = true;
+    this._glassMatElev = new THREE.MeshPhysicalMaterial({ color: 0xcbe8ff, roughness: 0.06, metalness: 0.14, transparent: true, opacity: 0.48 });
+    this._glassMatElev.userData.isSharedPool = true;
+    this._glassMatCanopy = new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.56 });
+    this._glassMatCanopy.userData.isSharedPool = true;
+    this._pickHitboxMat = new THREE.MeshBasicMaterial({ visible: false });
+    this._pickHitboxMat.userData.isSharedPool = true;
     this._carShellGeo = buildCarShellGeometry(1.96, 2.02, 4.1);
     this._tunnelSleeve = this._buildUndergroundPovSleeve();
     this.group.add(this._tunnelSleeve);
@@ -220,7 +243,7 @@ export class SeoulSubwayEngine {
     this.instances.clear();
     this.interactiveSpots = [];
     this.pickables = [];
-    this.nightLights = [];
+    this.nightLights = [this._sharedTrainWinMat];
   }
 
   getPrimaryCoasterId() {
@@ -526,7 +549,7 @@ export class SeoulSubwayEngine {
     g.rotation.y = Math.atan2(frame.tangent.x, frame.tangent.z);
 
     const wallMat = pbrMat(0x64748b, 0.85, 0.08);
-    const darkMat = new THREE.MeshBasicMaterial({ color: 0x050810 });
+    const darkMat = basicMat(0x050810);
     const leftW = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.6, 8.0), wallMat);
     leftW.position.set(-3.4, 2.3, 0);
     const rightW = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.6, 8.0), wallMat);
@@ -628,7 +651,7 @@ export class SeoulSubwayEngine {
     const concrete = pbrMat(0xd4dae2, 0.82, 0.05);
     const lineMat = pbrMat(lineDef.color, 0.34, 0.45);
     const tactile = pbrMat(0xfacc15, 0.72, 0.05);
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xcbe8ff, roughness: 0.06, metalness: 0.14, transparent: true, opacity: 0.48 });
+    const glassMat = this._glassMatElev;
 
     // Dual-side platforms cleanly aligned alongside the double track!
     for (const side of lineDef.doubleTrack ? [-offsetX, offsetX] : [offsetX]) {
@@ -659,7 +682,7 @@ export class SeoulSubwayEngine {
     sign.position.set(offsetX + 0.2, platY + 4.9, 0);
     g.add(sign);
 
-    this._registerStationPicking(g, lineDef, stn, gy);
+    this._registerStationPicking(g, lineDef, stn, gy, { w: 12, h: platY + 6, d: len, y: (platY + 4) * 0.5 });
     root.add(g);
   }
 
@@ -678,12 +701,12 @@ export class SeoulSubwayEngine {
 
     const frameMat = pbrMat(0x1f2937, 0.35, 0.78);
     const bandMat = pbrMat(lineDef.color, 0.32, 0.45);
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.56 });
+    const glassMat = this._glassMatCanopy;
 
     // Concrete curb surround + dark descending stairwell + glass side walls + arched canopy
     const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.45, 5.4), pbrMat(0x94a3b8, 0.85, 0.06));
     base.position.y = 0.22;
-    const stairHole = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.5, 4.4), new THREE.MeshBasicMaterial({ color: 0x0b0f18 }));
+    const stairHole = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.5, 4.4), basicMat(0x0b0f18));
     stairHole.position.y = 0.26;
     for (const sx of [-1.45, 1.45]) {
       const wall = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.2, 5.0), glassMat);
@@ -707,17 +730,17 @@ export class SeoulSubwayEngine {
     sign.position.set(0, 3.65, 2.55);
     g.add(base, stairHole, canopy, lineHeader, sign);
 
-    this._registerStationPicking(g, lineDef, stn, gy);
+    this._registerStationPicking(g, lineDef, stn, gy, { w: 4.4, h: 4.8, d: 6.4, y: 2.2 });
     root.add(g);
   }
 
-  _registerStationPicking(g, lineDef, stn, gy) {
-    g.traverse((obj) => {
-      if (obj.isMesh && !obj.userData.isToonOutline) {
-        obj.userData = { pickKind: "subway", id: lineDef.id, stationId: stn.id, name: `${lineDef.lineNo} ${stn.name}` };
-        this.pickables.push(obj);
-      }
-    });
+  _registerStationPicking(g, lineDef, stn, gy, box = { w: 6, h: 6, d: 8, y: 3 }) {
+    // Use a single zero-draw-call hitbox so _mergeStaticSubwayMeshes merges all static station parts across Seoul.
+    const hitBox = new THREE.Mesh(new THREE.BoxGeometry(box.w, box.h, box.d), this._pickHitboxMat);
+    hitBox.position.set(0, box.y, 0);
+    hitBox.userData = { pickKind: "subway", id: lineDef.id, stationId: stn.id, name: `${lineDef.lineNo} ${stn.name}` };
+    g.add(hitBox);
+    this.pickables.push(hitBox);
     this.interactiveSpots.push({
       kind: "subway",
       id: lineDef.id,
@@ -741,14 +764,7 @@ export class SeoulSubwayEngine {
     const stripeMat = pbrMat(lineDef.color, 0.30, 0.45);
     const accentMat = pbrMat(lineDef.accentHex || lineDef.color, 0.30, 0.45);
     const hvacMat = pbrMat(0x7c8694, 0.46, 0.58);
-    const winMat = new THREE.MeshStandardMaterial({
-      color: 0x0d1624,
-      emissive: 0xffd584,
-      emissiveIntensity: 0.04,
-      roughness: 0.08,
-      metalness: 0.88,
-    });
-    this.nightLights.push(winMat);
+    const winMat = this._sharedTrainWinMat;
 
     // 1. Sculpted rounded stainless-steel car shell
     const shell = new THREE.Mesh(this._carShellGeo, steel);
@@ -836,7 +852,7 @@ export class SeoulSubwayEngine {
       g.add(mask, cabWin, bumperBar);
 
       const lampCol = isLead ? 0xfefce8 : 0xff2233;
-      const lampMat = new THREE.MeshBasicMaterial({ color: lampCol });
+      const lampMat = basicMat(lampCol);
       for (const hx of [-0.62, 0.62]) {
         const hl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.12), lampMat);
         hl.position.set(hx, 0.82, fz + (isLead ? 0.09 : -0.09));
@@ -850,6 +866,39 @@ export class SeoulSubwayEngine {
         led.position.set(0, 2.02, fz + 0.12);
         g.add(led);
       }
+    }
+
+    // Merge all static child meshes inside this car by shared material (~52 meshes -> ~8!)
+    g.updateMatrixWorld(true);
+    const buckets = new Map();
+    for (const ch of [...g.children]) {
+      if (!ch.isMesh || Array.isArray(ch.material) || !ch.geometry) continue;
+      const key = `${ch.material.uuid}|${ch.castShadow ? 1 : 0}`;
+      let list = buckets.get(key);
+      if (!list) { list = { mat: ch.material, castShadow: ch.castShadow, meshes: [] }; buckets.set(key, list); }
+      list.meshes.push(ch);
+    }
+    for (const bucket of buckets.values()) {
+      if (bucket.meshes.length < 2) continue;
+      const geos = [];
+      for (const m of bucket.meshes) {
+        const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+        geo.applyMatrix4(m.matrix);
+        for (const attr of Object.keys(geo.attributes)) {
+          if (attr !== "position" && attr !== "normal" && attr !== "uv") geo.deleteAttribute(attr);
+        }
+        if (!geo.attributes.normal) geo.computeVertexNormals();
+        if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+        geos.push(geo);
+      }
+      const mergedGeo = mergeGeometries(geos, false);
+      for (const geo of geos) geo.dispose();
+      if (!mergedGeo) continue;
+      const merged = new THREE.Mesh(mergedGeo, bucket.mat);
+      merged.castShadow = bucket.castShadow;
+      merged.receiveShadow = true;
+      for (const m of bucket.meshes) g.remove(m);
+      g.add(merged);
     }
 
     return g;
@@ -985,8 +1034,12 @@ export class SeoulSubwayEngine {
           }
         }
 
+        const ridingUnderground = Boolean(ridingSeat && ridingSeat.underground);
         for (const car of tr.cars) {
           const f = this._sampleFrameAtS(inst, tr.s + car.offsetS);
+          const isSubmerged = f.pos.y < -1.0;
+          car.mesh.visible = !isSubmerged || ridingUnderground;
+          if (!car.mesh.visible) continue;
           const wx = f.pos.x + f.right.x * tr.trackOffset;
           const wz = f.pos.z + f.right.z * tr.trackOffset;
           car.mesh.position.set(wx, f.pos.y + 0.14, wz);
@@ -1002,6 +1055,9 @@ export class SeoulSubwayEngine {
   dispose() {
     this._clear();
     this._carShellGeo?.dispose();
+    this._glassMatElev?.dispose();
+    this._glassMatCanopy?.dispose();
+    this._pickHitboxMat?.dispose();
     this.scene.remove(this.group);
   }
 }
