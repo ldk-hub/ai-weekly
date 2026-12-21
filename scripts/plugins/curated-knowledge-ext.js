@@ -1691,6 +1691,201 @@ module.exports = {
     ],
     use_case: "매일 리셋되는 AI 코딩 구독 토큰을 낭비하지 않고 밤사이 사이드 프로젝트나 백로그 아이디어를 자동 프로토타이핑할 때",
     tags: ["overnight-agent", "token-utilization", "claude-code", "codex", "rust"]
+  },
+  "doorlessai/explainer-video": {
+    category: "skill",
+    title_ko: "Explainer Video — Three.js·Canvas 코드만으로 100+ 유튜브 해설 영상 스타일을 제작하는 스킬",
+    catchphrase: "AI 비디오 API 비용 0원으로 Vox·Kurzgesagt·3Blue1Brown 등 132종 결정론적 1080p MP4 템플릿을 코드 렌더링",
+    summary_ko: "생성형 비디오 모델의 텍스트 깨짐·숫자 환각과 높은 재시도 비용 없이, 순수 Three.js·WebGL·Canvas 코드만으로 1080p MP4 해설 영상을 로컬 렌더링하는 오픈소스(MIT) 에이전트 스킬입니다. Vox·Kurzgesagt·Fern·3Blue1Brown 등 인기 유튜브 채널에서 영감을 받은 100종 이상 스타일과 SaaS 3D 런칭·CLI 데모·쇼츠용 32종 등 총 132개 템플릿을 제공합니다. Claude Code, Codex, Google Antigravity, Cursor에서 프롬프트 한 줄로 스타일 선택부터 음성·자막·사운드·겹침 자동 QA가 포함된 완성 영상을 출력할 수 있습니다.",
+    key_features: [
+      "유튜브 인기 해설 채널 스타일 100+종 및 SaaS·CLI 데모·쇼츠용 32종 등 총 132개 코드 기반 템플릿",
+      "Three.js·WebGL·Canvas 결정론적 렌더링으로 텍스트·차트 왜곡과 AI 비디오 API 과금 완전 제거",
+      "Claude Code·Codex·Google Antigravity·Cursor 연동 및 음성·자막·레이아웃 겹침 자동 QA 지원"
+    ],
+    use_case: "AI 비디오 생성 비용이나 텍스트 깨짐 없이 유튜브 해설·SaaS 3D 런칭·기술 데모 영상을 코드로 정밀 제작할 때",
+    tags: ["explainer-video", "threejs", "webgl", "agent-skills", "claude-code"]
+  },
+  "nexu-io/opentv": {
+    category: "mcp",
+    title_ko: "OpenTV — 200+ 숏드라마·모션 코믹 템플릿과 로컬 코딩 에이전트를 연동한 오픈소스 AI 영상 스튜디오",
+    catchphrase: "Higgsfield·LibTV의 오픈소스 대안으로 20+ 코딩 에이전트 및 저비용/로컬 모델 기반 9:16 영상 리믹스 파이프라인 제공",
+    summary_ko: "Higgsfield 및 LibTV의 오픈소스(Apache-2.0) 대안을 표방하는 AI 영상·숏드라마·모션 코믹 제작 워크벤치입니다. 무한 캔버스 위에서 200개 이상의 숏드라마·모션 코믹 템플릿을 원클릭으로 리믹스할 수 있으며, Claude Code·Codex·DeepSeek 등 20개 이상의 로컬 코딩 에이전트 및 MCP와 연동해 제작 과정을 자동화합니다. 로컬 $0 워크플로우와 저비용 멀티모달 모델을 조합해 ReelShort·DramaBox·TikTok용 9:16 숏폼 영상 제작 단가를 크게 낮추는 것을 목표로 합니다.",
+    key_features: [
+      "200개 이상의 9:16 숏드라마·모션 코믹 템플릿과 원클릭 리믹스 워크플로우 제공",
+      "Claude Code·Codex·DeepSeek 등 20+ 코딩 에이전트 및 MCP·FFmpeg 기반 무한 캔버스 제작 자동화",
+      "로컬 무료 및 저비용 멀티모달 모델 라우팅으로 상용 AI 영상 서비스 대비 제작 비용 절감 지향"
+    ],
+    use_case: "상용 영상 생성 SaaS 구독 부담 없이 코딩 에이전트와 MCP 환경에서 숏드라마·모션 코믹 제작 파이프라인을 구축할 때",
+    tags: ["ai-video", "short-drama", "mcp", "claude-code", "ffmpeg"]
+  },
+  "TiElixir/blender-anything": {
+    category: "skill",
+    title_ko: "blender-anything — 스마트폰 영상을 실측 스케일 Blender 3D 씬으로 재구성하는 에이전트 스킬",
+    catchphrase: "카메라 동선 추정·조명 매칭·실측 치수 변환을 자동 수행하고 모든 객체의 측정·추정 근거를 라벨링",
+    summary_ko: "실제 공간을 스마트폰으로 촬영한 영상만 입력하면 코딩 에이전트가 Python 스크립트와 Blender 5 파이프라인을 구동해 편집 가능한 3D 씬으로 재구성해 주는 오픈소스(MIT) 스킬입니다. 바닥 타일·벽돌·문 높이 등 기준 치수를 활용해 카메라 경로와 벽·바닥·객체를 미터(m) 단위 실측 스케일로 풀고 노출·색감·조명까지 영상에 맞춰 보정합니다. 특히 재구성된 모든 객체가 실측(measured), 추정(estimated), 추측(guessed) 중 어느 단계인지 오차(cm)와 함께 명시해 결과물의 신뢰도를 투명하게 보여줍니다.",
+    key_features: [
+      "스마트폰 영상 기반 카메라 트래킹·조명 매칭 및 미터(m) 단위 실측 스케일 Blender 5 씬 자동 복원",
+      "모든 3D 객체에 measured/estimated/guessed 근거와 오차(cm) 라벨을 부여하는 투명한 검증 구조",
+      "Claude Code 플러그인 및 로컬 Python 3.10+ 스크립트로 구동되며 일반 편집 가능 지오메트리 출력"
+    ],
+    use_case: "실내·외 공간 촬영 영상을 바탕으로 치수 오차가 관리되는 편집 가능한 Blender 3D 배경 씬을 빠르게 만들 때",
+    tags: ["blender", "3d-reconstruction", "camera-tracking", "agent-skills", "claude-code"]
+  },
+  "lmdk321321/AI-API-Gateway-Rankings": {
+    category: "harness",
+    title_ko: "AI API Gateway Rankings — 전 세계 84개 서드파티 AI API 게이트웨이·릴레이 가격 및 품질 비교 목록",
+    catchphrase: "100만 토큰당 할인율·모델 진위 검증·사용자 평가·캐시 적중률 기준으로 84개 API 릴레이를 6개 티어로 분류",
+    summary_ko: "OpenAI·Anthropic·Codex·Claude Code 연동용 서드파티 AI API 게이트웨이 및 릴레이 서비스 84곳을 공식 API 정가 대비 할인율과 품질 기준으로 비교한 공개 랭킹 저장소입니다. 모델 진위 점검(Real/Pending), 사용자 피드백, 프롬프트 캐시 수준 세 가지 축으로 Best Value부터 Caution까지 6개 티어(01~84위)를 구분합니다. 단, 비공식 중계(Reseller) 서비스 비교 자료이므로 프로덕션이나 민감 데이터 워크로드에서는 보안·SLA·약관 리스크를 반드시 별도로 검토해야 합니다.",
+    key_features: [
+      "전 세계 84개 AI API 게이트웨이·릴레이의 100만 토큰당 가격 및 공식 API 대비 할인율 비교",
+      "모델 진위 여부·사용자 평판·캐시 효율 기반 6단계 티어(Best Value~Caution) 분류 체계",
+      "OpenAI·Claude·Codex·Claude Code 호환 서드파티 공급자 탐색용 비후원 무료 등재 목록"
+    ],
+    use_case: "개인 테스트·비교 리서치 목적으로 다양한 서드파티 LLM API 게이트웨이의 가격과 티어 평가를 한눈에 살펴볼 때",
+    tags: ["api-gateway", "llm-pricing", "claude-api", "openai-api", "comparison"]
+  },
+  "danielwh2/ply2d": {
+    category: "skill",
+    title_ko: "ply2d — WebGL 없이 2D 캔버스에서 2.5D 픽셀 아트 스프라이트를 렌더링하는 초경량 엔진·스킬",
+    catchphrase: "6.9 KiB gzip·의존성 0개로 .glb·.obj·.vox·.aseprite 모델을 셰이딩·외곽선이 적용된 가짜 3D 스프라이트로 변환",
+    summary_ko: "별도 WebGL 컨텍스트나 셰이더, 런타임 의존성 없이 일반 2D 캔버스에서 회전 가능한 2.5D(Sprite Stacking) 픽셀 아트 스프라이트를 렌더링하는 TypeScript 엔진(6.9 KiB gzip)이자 코딩 에이전트 스킬입니다. `.glb`, `.obj`, `.vox`, `.aseprite`, PNG 슬라이스 스트립 임포터와 CLI를 지원하며 React 18/19, Godot 4, Phaser 3, Unity용 드롭인 어댑터를 함께 제공합니다. 기존 `sprite-stacking` 스킬에서 출발해 라이브러리·CLI·엔진 어댑터 생태계로 확장된 프로젝트입니다.",
+    key_features: [
+      "6.9 KiB gzip·런타임 의존성 0·무 WebGL CPU 2D 버퍼 기반 셰이딩·외곽선 2.5D 스프라이트 렌더링",
+      "GLB·OBJ·VOX·Aseprite·PNG 슬라이스 임포터 및 React·Godot 4·Phaser 3·Unity 공식 어댑터 포함",
+      "Claude Code·Codex·Cursor·OpenCode·Gemini CLI·Pi 호환 코딩 에이전트 스킬 기본 제공"
+    ],
+    use_case: "WebGL 부담 없이 웹·React·Godot·Phaser·Unity 게임에 회전 가능한 2.5D 픽셀 아트 에셋을 경량 통합할 때",
+    tags: ["sprite-stacking", "pixel-art", "game-engine", "typescript", "agent-skills"]
+  },
+  "papapitufo/atlas": {
+    category: "skill",
+    title_ko: "Atlas — 코드베이스를 중첩 박스와 변경 이력 지도로 시각화하는 Claude Code 플러그인",
+    catchphrase: "아키텍처 계층·DB 테이블·커밋 디프·Claude 변경 턴을 단일 인터랙티브 HTML 지도로 탐색하고 질문까지 연결",
+    summary_ko: "저장소에서 `/atlas`를 실행하면 Claude가 코드 역할별로 모듈을 묶고, 빌더가 실제 import 관계·DB 테이블·외부 서비스·Git 이력을 결합해 단일 인터랙티브 HTML 지도로 그려주는 Claude Code 플러그인입니다. 중첩 박스를 더블클릭해 앱→프론트/백엔드/DB→그룹→파일 순으로 펼쳐볼 수 있고 Drizzle·JPA `@Entity`·SQL·Prisma·Ecto 스키마와 테이블 참조 화살표까지 자동 추적합니다. 또한 Git 커밋 타임라인 위에 Claude의 매 턴 변경분을 보라색 마크로 겹쳐 표시하며, 로컬 라이브 서버(`/atlas live`)로 파일 저장 시 자동 리로드할 수 있습니다.",
+    key_features: [
+      "코드 역할 기반 중첩 박스 드릴다운 및 실제 import·외부 서비스·모듈 경계 게이트웨이 화살표 시각화",
+      "Drizzle·JPA @Entity·SQL·Prisma·Ecto DB 테이블·외래키 자동 파싱 및 코드-테이블 참조 연결",
+      "Git 커밋 타임라인과 Claude 턴별 수정 내역·디프 오버레이 및 `/atlas live` 실시간 리빌드 지원"
+    ],
+    use_case: "처음 접하는 코드베이스의 구조·DB 관계와 Git 커밋 및 Claude 수정 영향을 인터랙티브 지도로 한눈에 파악할 때",
+    tags: ["codebase-map", "claude-code-plugin", "architecture", "git-history", "visualization"]
+  },
+  "JJordan0C/owlr-ai": {
+    category: "agent",
+    title_ko: "owlr — Claude Code·Codex·Gemini의 코드 편집과 구조 지도를 실시간 리플레이하는 IDE 확장",
+    catchphrase: "에이전트별 커서로 파일 수정 과정을 라이브 재생하고 컴포넌트·라우트·DB 연결 지도 위에서 변경 영향을 즉시 확인",
+    summary_ko: "VS Code, Cursor, Antigravity IDE에서 Claude Code, Codex, Gemini가 어떤 파일을 읽고 고치는지 실시간으로 보여주는 오픈소스(MIT) 확장 도구입니다. Follow 모드를 Auto로 두면 에이전트가 읽은 라인과 타이핑하는 편집 내용이 에이전트 이름표 커서와 함께 라이브 리플레이되며, 일시정지·배속·건너뛰기를 지원합니다. 아울러 저장소의 컴포넌트·페이지·HTTP 라우트·DB 연결을 그린 프로젝트 맵 위에서 프롬프트별 구조 변경(Structural Diff)을 강조해 개발자가 코드 전체 맥락을 놓치지 않도록 돕습니다.",
+    key_features: [
+      "Claude Code(오렌지)·Codex(파랑) 등 에이전트 커서 기반 실시간 코드 편집 리플레이 및 재생 속도 제어",
+      "컴포넌트·페이지·HTTP 라우트·DB 호출 관계를 자동 도식화하고 작업 중 활성 노드를 점등하는 프로젝트 맵",
+      "프롬프트 단위 구조적 디프(Structural Diff) 리뷰 및 VS Code·Cursor·Antigravity IDE 지원"
+    ],
+    use_case: "AI 코딩 에이전트가 수정하는 파일과 전체 아키텍처 영향 범위를 터미널 로그 대신 IDE 화면에서 실시간으로 추적·검토할 때",
+    tags: ["vscode-extension", "claude-code", "codex", "codebase-map", "rust"]
+  },
+  "NVlabs/nanolize": {
+    category: "harness",
+    title_ko: "nanolize — 에이전트 코드를 초경량으로 작성·재작성하는 NVIDIA NVlabs 프레임워크 및 스킬",
+    catchphrase: "처음부터 간결한 코드를 쓰게 하는 nano-skill과 기존 저장소 동작을 보존하며 압축하는 nanolize 이중 구성",
+    summary_ko: "NVIDIA 연구진(NVlabs)이 공개한 AI 코딩 에이전트 토큰·코드 효율화 프레임워크입니다. 일반 소프트웨어 및 Code2Video(GLSL·Three.js·Blender·C++) 제작 시 처음부터 간결한 코드를 작성하도록 유도하는 상시 적용 스킬(`nano-coding`, `nano-code2video`)과, 기존 저장소의 선택된 동작을 보존한 채 간결한 nano 저장소로 재작성하는 `nanolize` 워크플로우를 함께 제공합니다. Claude Code, Codex, Gemini/Antigravity, Cursor의 `skills/` 디렉터리에 복사해 데몬 없이 바로 적용할 수 있습니다.",
+    key_features: [
+      "일반 소프트웨어(`nano-coding`)와 절차적 3D·비디오(`nano-code2video`)용 무데몬 에이전트 스킬 제공",
+      "기존 코드베이스의 핵심 동작을 보존하면서 최소한의 간결한 nano 저장소로 압축 리라이팅",
+      "Claude Code·Codex·Gemini/Antigravity·Cursor 다중 하네스 호환 및 온디맨드 참조 로딩 지원"
+    ],
+    use_case: "코딩 에이전트가 만드는 코드의 비대화와 토큰 낭비를 줄이거나 기존 저장소를 핵심 기능만 남긴 경량 구조로 압축할 때",
+    tags: ["token-efficiency", "nvidia", "claude-code", "agent-skills", "coding-agents"]
+  },
+  "sherwinvishesh/Intelligent-Model-Router": {
+    category: "harness",
+    title_ko: "Intelligent Model Router — 프롬프트 난이도를 로컬 판정해 최대 76% 비용을 줄이는 모델 라우터",
+    catchphrase: "외부 전송 없는 로컬 소형 모델(IMR-MODEL)로 24개 작업 유형을 분류해 Haiku·Sonnet·Opus·Fable로 자동 분배",
+    summary_ko: "쉬운 프롬프트까지 최고가 플래그십 모델로 보내는 비용 낭비를 막기 위한 오픈소스(Apache-2.0) 로컬 모델 라우터(`imr`)입니다. 외부 서버나 텔레메트리 없이 사용자 PC에서 도는 경량 모델(IMR-MODEL)이 33,000건의 판정 학습 데이터를 기반으로 24개 작업 유형과 난이도를 분류해 Haiku·Sonnet·Opus·Fable(또는 OpenAI 호환 API 모델) 중 최적 모델로 요청을 보냅니다. 기본 프로필에서 Opus 단일 호출 대비 29%, `max-savings` 모드에서 최대 76% 비용 절감을 제시하며 Claude Code·CLI·Python 환경에 바로 연결됩니다.",
+    key_features: [
+      "100% 로컬 IMR-MODEL 스코어링(외부 전송·텔레메트리 0)으로 24개 작업 유형 및 난이도 실시간 분류",
+      "Haiku·Sonnet·Opus·Fable 4단계 Claude 라우팅 및 OpenAI 호환 API 커스텀 모델 매핑 지원",
+      "Opus 단독 대비 기본 29%, max-savings 최대 76% 비용 절감 프로필과 Claude Code·Python 즉시 연동"
+    ],
+    use_case: "Claude Code나 LLM API의 프롬프트 난이도별 모델을 자동 분배해 품질 저하를 줄이면서 토큰 비용을 크게 절감할 때",
+    tags: ["model-routing", "cost-optimization", "claude-code", "llmops", "local-first"]
+  },
+  "chen9965/shift": {
+    category: "harness",
+    title_ko: "Shift — 경쟁 패치 병렬 실행과 독립 테스트로 버그 수정 품질을 검증하는 에이전트 하네스",
+    catchphrase: "Git worktree 격리 환경에서 두 워커의 패치와 별도 설계 테스트를 비교 판정해 엣지 케이스 누락을 방지",
+    summary_ko: "하나의 버그를 수정할 때 Git worktree로 격리된 환경에서 여러 패치 후보를 병렬 생성하고, 패치를 보지 않은 제3의 워커가 요구사항만으로 독립 테스트를 설계한 뒤 심판(Judge)이 디프와 테스트 근거를 비교해 최종안을 고르는 오픈소스(MIT) 코딩 에이전트 하네스입니다. CLI, 헤드리스 MCP 서버, 웹·데스크톱 앱을 지원해 Claude Code·Codex에서 저비용 모델에 병렬 작업을 위임할 수 있습니다. 자체 벤치마크(DeepSeek V4.1 Flash 1017)에서는 SWE-bench Pro V2 HARD-51 중 48건(94.12%) 해결을 보고했습니다.",
+    key_features: [
+      "Fast Arena 병렬 워크플로우: 독립 패치 2건 생성 + 요구사항 기반 테스트 분리 설계 + Judge 디프 판정",
+      "Git worktree 기반 안전 격리 실행 및 CLI·헤드리스 MCP 서버·웹·데스크톱 멀티 인터페이스 지원",
+      "Claude Code·Codex 등 30+ 코딩 에이전트용 이식 가능 스킬(`npx skills add chen9965/shift`) 제공"
+    ],
+    use_case: "단일 에이전트 패치가 놓치기 쉬운 엣지 케이스 버그를 병렬 경쟁 패치와 독립 테스트 검증으로 안전하게 해결할 때",
+    tags: ["agent-harness", "git-worktree", "mcp-server", "parallel-agents", "claude-code"]
+  },
+  "Jaksenc/icon-design": {
+    category: "skill",
+    title_ko: "Icon Design — 앱 스타일에 맞는 선명한 SVG 아이콘 세트를 설계·검수하는 에이전트 스킬",
+    catchphrase: "기존 앱 아이콘 톤 매칭부터 16px·24px 광학 보정 커스텀 제작, 라이트/다크 배경 시각 점검까지 한 스킬로 해결",
+    summary_ko: "Claude Code, Codex, Cursor에서 제품용 SVG 아이콘을 일관되게 다루기 위한 오픈소스 단일 스킬입니다. 기존 앱의 아이콘 스타일에 맞춰 새 아이콘을 그리거나, 중심이 어긋난 툴바 아이콘 보정, SVG 폴더 감사, 처음부터 커스텀 세트 제작을 지원합니다. 결과물을 전달하기 전에 실제 UI 크기(16px 1.25px 스트로크, 24px 1.5px 스트로크 등)에서 텍스트 옆, 라이트/다크 배경 배치 상태로 시각 검수하는 절차를 내장하고 있습니다.",
+    key_features: [
+      "기존 제품 아이콘 스타일 매칭, 중심 정렬 오류 보정, SVG 디렉터리 감사 및 신규 세트 제작 통합",
+      "16px·24px 실제 UI 크기와 광학 채움 변형(optical filled) 및 라이트/다크 배경 가독성 자동 점검",
+      "Claude Code·Codex·Cursor 플러그인 및 `npx skills add Jaksenc/icon-design -g` 즉시 설치 지원"
+    ],
+    use_case: "웹·앱 디자인 시스템에 어울리는 선명하고 정렬된 커스텀 SVG 아이콘 세트를 코딩 에이전트로 제작·감사할 때",
+    tags: ["icon-design", "svg", "design-systems", "claude-code-plugin", "agent-skills"]
+  },
+  "xzx34/PaperDraw": {
+    category: "harness",
+    title_ko: "PaperDraw — 학술 논문용 그림·표를 병렬 에이전트로 설계·교정하는 전용 하네스",
+    catchphrase: "논문 본문·레퍼런스 도표를 입력받아 여러 독립 아티스트 호출이 초안을 그리고 교정 단계를 거쳐 LaTeX 도표 완성",
+    summary_ko: "Claude Code, Codex 같은 코딩 에이전트가 학술 논문의 Figure 1, 실험 차트, 표(Table)를 제작하도록 특화된 오픈소스(Apache-2.0) 하네스입니다. 메인 대화는 저자와의 소통·조율만 맡아 컨텍스트를 가볍게 유지하고, 기획·드로잉·교정·설치를 각각 필요한 자료만 받는 독립 호출로 분리합니다. 특히 최대 4개의 독립 아티스트(이종 모델군 혼용 가능)가 병렬로 시안을 그려 구도·색감·밀도 선택지를 만들고, 참조 도표(Reference Figure)를 기준으로 완성도를 높이는 워크플로우가 특징입니다.",
+    key_features: [
+      "메인 오케스트레이터와 기획·드로잉·교정·설치 독립 호출 분리로 긴 수정 루프의 컨텍스트 비대화 방지",
+      "최대 4개 독립 아티스트(이종 모델군 혼합 가능) 병렬 시안 생성 후 저자 피드백 기반 반복 교정",
+      "레퍼런스 도표 기반 Figure 1 재구성 및 실험 데이터·결론 중심의 자유 차트·테이블 제작 지원"
+    ],
+    use_case: "학술 논문·기술 리포트의 복잡한 아키텍처 도표(Figure 1)와 실험 그래프·표를 에이전트 협업으로 고품질 제작할 때",
+    tags: ["research-papers", "agent-harness", "figures", "latex", "claude-code"]
+  },
+  "DeadInternetStudios/unslop-godot": {
+    category: "skill",
+    title_ko: "unslop-godot — Godot 4 깨진 GDScript·씬 연결을 찾고 복사본에서 자동 검증하는 스킬",
+    catchphrase: "74개 정적 분석 규칙과 27개 안정 Godot 릴리스 테스트 기반으로 에이전트가 직접 게임을 실행해 수정 검증",
+    summary_ko: "Godot 4 프로젝트에서 export 후 세이브가 깨지는 경로 오류(`res://saves`), 일시정지 메뉴 먹통(`Process Mode`) 등 흔한 GDScript·씬 연결 버그를 탐지하고 수정안을 게임 복사본에서 실행 검증하는 오픈소스(MIT) 에이전트 스킬·MCP 서버입니다. 74개 규칙 카탈로그와 정적 분석 CLI(`unslop.mjs fix --dry-run`)를 제공하며, Claude Code·Codex·Cursor가 로그를 직접 읽어 복사-붙여넣기 없이 버그 수정과 검증을 마칠 수 있도록 돕습니다.",
+    key_features: [
+      "74개 Godot 특화 정적 분석 규칙으로 깨진 GDScript·씬 연결·내보내기/일시정지 버그 사전 탐지",
+      "원본을 보존한 게임 복사본에서 직접 실행 테스트하고 에이전트가 Godot 오류 로그를 직접 판독",
+      "Claude Code·Codex·Cursor 스킬 및 MCP 서버 지원, `--dry-run` 리뷰 티어 기반 안전한 수정 제안"
+    ],
+    use_case: "Godot 4 게임에서 AI 에이전트가 작성한 GDScript·씬 연결 버그를 플레이 전에 정적 감사하고 복사본 실행으로 검증할 때",
+    tags: ["godot", "gdscript", "static-analysis", "claude-code-skill", "mcp-server"]
+  },
+  "blotato/contentskills": {
+    category: "skill",
+    title_ko: "ContentSkills — 숏폼 영상 기획·편집·리뷰 웹앱·SNS 예약을 묶은 AI 에이전트 콘텐츠 스킬팩",
+    catchphrase: "스토리보드 생성과 1,000+ 효과·라이브 프리뷰 승인부터 브랜드 브리프·훅·재가공·예약 발행까지 한 번에 연결",
+    summary_ko: "AI 에이전트(Claude Code·Codex)가 세로형 숏폼 영상을 기획·편집하고 웹 앱 링크를 통해 사람이 라이브 프리뷰·메모·승인을 거쳐 최종 영상을 뽑는 콘텐츠 자동화 스킬 모음집입니다. 1,000개 이상의 효과·테마·자막·차트·트랜지션 프리셋과 함께 브랜드 브리프 작성, 게시물 초안, 채점(Grader), 훅 생성, 원소스 멀티유즈 재가공, SNS 발행·DM 자동화 스킬까지 포함해 에이전시·SaaS 화이트라벨 배포를 지원합니다.",
+    key_features: [
+      "스토리보드 자동 작성 → 웹 앱 라이브 프리뷰·코멘트 승인 → 최종 숏폼 영상 렌더링의 협업 루프",
+      "1,000개 이상의 효과·테마·자막·3D·트랜지션과 풀 비디오 에디터 기능 통합",
+      "브랜드 브리프·글 작성·채점·훅·재가공·SNS 예약 발행·DM 자동화 스킬 및 화이트라벨 배포 지원"
+    ],
+    use_case: "마케팅팀이나 1인 크리에이터가 코딩 에이전트로 숏폼 영상 제작·검수·SNS 배포 워크플로우를 통합 자동화할 때",
+    tags: ["content-skills", "video-editor", "claude-code", "agent-skills", "social-media"]
+  },
+  "JamesDimachkie/make-the-film": {
+    category: "agent",
+    title_ko: "make-the-film — 템플릿·비디오 프레임워크 없이 단편 영상과 사운드를 제작하는 57줄 스킬",
+    catchphrase: "에이전트가 매 작품마다 전용 렌더러와 동기화된 스테레오 사운드를 처음부터 작성하는 4단계 영화 제작 루프",
+    summary_ko: "생성형 비디오 모델이나 Blender·Remotion 템플릿 없이 코딩 에이전트가 Python·NumPy·OpenGL/GLSL 셰이더와 합성 스테레오 오디오를 단일 클럭으로 직접 작성해 단편 영화와 모션 작품을 만들도록 안내하는 오픈소스(Apache-2.0) 57줄 스킬입니다. 36,000단어짜리 장문 가이드와 프리셋을 덜어내고, 인과 서사 두 문장 정의 → 최대 리스크 선행 검증 → 사운드 동기화 워크프린트 → 첫·마지막 프레임 및 전환부 검수의 4단계 작업 루프만 남겨 Claude Code·Codex·Cursor의 창의적 자유도를 높입니다.",
+    key_features: [
+      "고정 템플릿·팔레트·비디오 프레임워크 없이 매 작품 전용 렌더러와 동기화 스테레오 오디오를 직접 작성",
+      "36,000단어 프롬프트를 대체한 57줄 SKILL.md 기반 4단계(인과→리스크 검증→워크프린트→프레임 검수) 루프",
+      "수묵·16비트 픽셀·3D 복셀·클레이메이션·레이마칭 등 다양한 절차적 스타일과 주요 코딩 에이전트 호환"
+    ],
+    use_case: "정형화된 영상 템플릿에서 벗어나 코드 기반 단편 애니메이션과 정밀 싱크 사운드를 처음부터 실험 제작할 때",
+    tags: ["creative-coding", "shaders", "agent-skills", "claude-code", "motion-graphics"]
   }
 };
 

@@ -10,7 +10,7 @@
   <g transform="translate(910, 58)">
     <rect x="0" y="0" width="230" height="36" rx="18" fill="#162032" stroke="#243044" stroke-width="1"/>
     <circle cx="20" cy="18" r="4.5" fill="#3dd6b5"/>
-    <text x="124" y="23" font-size="13" font-weight="600" fill="#f8fafc" text-anchor="middle">2026-12-17 · 선별 20건</text>
+    <text x="124" y="23" font-size="13" font-weight="600" fill="#f8fafc" text-anchor="middle">2026-12-21 · 선별 13건</text>
   </g>
   <text x="60" y="186" font-size="44" font-weight="700" fill="#f8fafc" letter-spacing="-1.2">AI <tspan fill="#3dd6b5">인플루언서</tspan>의 오늘 <tspan fill="#f8e473">한 수</tspan></text>
   <text x="60" y="230" font-size="17" font-weight="500" fill="#94a3b8">매일 골라 정리하는 실전 프롬프트 · 워크플로우 · AI 활용 팁</text>
@@ -18,17 +18,17 @@
     <g transform="translate(60, 276)">
       <rect x="0" y="0" width="347" height="292" rx="18" fill="#111827" stroke="#243044" stroke-width="1.5"/>
       <g clip-path="url(#socCardClip0)">
-        <rect x="22" y="22" width="46" height="24" rx="6" fill="#0284c7"/>
-        <text x="45" y="38" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">X</text>
-        <text x="78" y="38" font-size="13" font-weight="600" fill="#94a3b8">@claudedevs</text>
-        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">Anthropic Rust SDK</text>
-      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">퍼블릭 베타 출시</text>
-        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">앤트로픽이 Rust 환경에서 Messages</text>
-      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">API 전체와 Claude Managed Agents를</text>
-      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">직접 호출할 수 있는 공식 Rust SDK…</text>
+        <rect x="22" y="22" width="103" height="24" rx="6" fill="#db2777"/>
+        <text x="73.5" y="38" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">Instagram</text>
+        <text x="135" y="38" font-size="13" font-weight="600" fill="#94a3b8">@ai.trend.kr</text>
+        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">GPT-6.3 타이핑 추론과 맥</text>
+      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">제미나이 컴퓨터 유…</text>
+        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">GPT-6.3 아스트라가 타자 치는 손</text>
+      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">영상과 소리만으로 입력 글자를</text>
+      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">복원하는 시연이 화제를 모았다…</text>
         <line x1="22" y1="244" x2="325" y2="244" stroke="#243044" stroke-width="1"/>
-        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 87</text>
-        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 3,372</text>
+        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 79</text>
+        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 1,216</text>
       </g>
     </g>
     <g transform="translate(427, 276)">
@@ -36,31 +36,31 @@
       <g clip-path="url(#socCardClip1)">
         <rect x="22" y="22" width="46" height="24" rx="6" fill="#0284c7"/>
         <text x="45" y="38" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">X</text>
-        <text x="78" y="38" font-size="13" font-weight="600" fill="#94a3b8">@anthropicai</text>
-        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">앤트로픽 정렬 블로그</text>
-      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">개편·RL 은폐 행동 분석</text>
-        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">앤트로픽이 Alignment Science Blog를</text>
-      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">Alignment Blog로 확대 개편하며</text>
-      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">모델의 새로운 비정렬 행동에 대…</text>
+        <text x="78" y="38" font-size="13" font-weight="600" fill="#94a3b8">@omarsar0</text>
+        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">공개 벤치마크보다 내</text>
+      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">평가(Evals) 구축…</text>
+        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">좋은 평가(Evals) 체계를 직접 만드는</text>
+      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">역량의 가치가 전례 없이 커졌다. 직접</text>
+      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">돌려보면 이미 충분한 성능의 모델…</text>
         <line x1="22" y1="244" x2="325" y2="244" stroke="#243044" stroke-width="1"/>
-        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 84</text>
-        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 2,569</text>
+        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 75</text>
+        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 167</text>
       </g>
     </g>
     <g transform="translate(794, 276)">
       <rect x="0" y="0" width="347" height="292" rx="18" fill="#111827" stroke="#243044" stroke-width="1.5"/>
       <g clip-path="url(#socCardClip2)">
-        <rect x="22" y="22" width="46" height="24" rx="6" fill="#0284c7"/>
-        <text x="45" y="38" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">X</text>
-        <text x="78" y="38" font-size="13" font-weight="600" fill="#94a3b8">@claudedevs</text>
-        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">클로드 플랫폼 OpenTelemet</text>
-      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">ry 트레이싱 GA</text>
-        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">클로드 플랫폼과 AWS·구글</text>
-      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">클라우드(Anthropic Managed)</text>
-      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">환경에서 OpenTelemetry 트레이싱…</text>
+        <rect x="22" y="22" width="103" height="24" rx="6" fill="#db2777"/>
+        <text x="73.5" y="38" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">Instagram</text>
+        <text x="135" y="38" font-size="13" font-weight="600" fill="#94a3b8">@ai.trend.kr</text>
+        <text x="22" y="82" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">Claude Code 화면·동작을</text>
+      <text x="22" y="109" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">확장하는 클로드 모…</text>
+        <text x="22" y="148" font-size="13" font-weight="500" fill="#cbd5e1">클로드 모드는 앱을 더하듯 Claude</text>
+      <text x="22" y="169" font-size="13" font-weight="500" fill="#cbd5e1">Code에 새 창·버튼·명령어를 추가해</text>
+      <text x="22" y="190" font-size="13" font-weight="500" fill="#cbd5e1">삭제 파일 복구, 메일 발송 전 정지…</text>
         <line x1="22" y1="244" x2="325" y2="244" stroke="#243044" stroke-width="1"/>
-        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 83</text>
-        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 1,155</text>
+        <text x="22" y="270" font-size="12.5" font-weight="700" fill="#3dd6b5">점수 75</text>
+        <text x="325" y="270" font-size="12.5" font-weight="600" fill="#f8e473" text-anchor="end">♥ 176</text>
       </g>
     </g>
   <text x="60" y="602" font-size="12" font-weight="600" fill="#94a3b8">매일 자동 수집 · 한국어 요약 · AI Weekly Social Feed</text>

@@ -9,7 +9,7 @@
   <g transform="translate(930, 64)">
     <rect x="0" y="0" width="210" height="36" rx="18" fill="#f2efe5"/>
     <circle cx="22" cy="18" r="4" fill="#d97757"/>
-    <text x="112" y="23" font-size="13" font-weight="600" fill="#0e0e0e" text-anchor="middle">2026.12.14 · v2026.12.14</text>
+    <text x="112" y="23" font-size="13" font-weight="600" fill="#0e0e0e" text-anchor="middle">2026.12.21 · v2026.12.21</text>
   </g>
   <text x="60" y="200" font-size="48" font-weight="700" fill="#0e0e0e" letter-spacing="-1.5">이번 주 뜨는 도구 TOP 3</text>
   <text x="60" y="245" font-size="18" font-weight="500" fill="#6b6860">매주 월요일 자동 갱신 · ldk-hub.github.io/ai-weekly</text>
@@ -17,45 +17,45 @@
     <g transform="translate(60, 290)">
       <rect x="0" y="0" width="347" height="280" rx="20" fill="#ffeca0" stroke="#0e0e0e" stroke-width="1.5"/>
       <g clip-path="url(#mainCardClip0)">
-        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#01 · HARNESS</text>
-        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">FreeHand — 모델에</text>
-      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">의사결정과 컨텍스…</text>
-        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">약 200단어 런타임 명세와 단일 bash</text>
-      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">도구만으로 5개 벤치마크 최고</text>
-      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">점수·최저 비용·최고 속도를 기록…</text>
+        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#01 · SKILL</text>
+        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">Explainer Video —</text>
+      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">Three.js·Canva…</text>
+        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">AI 비디오 API 비용 0원으로</text>
+      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">Vox·Kurzgesagt·3Blue1Brown 등</text>
+      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">132종 결정론적 1080p MP4 템플릿…</text>
         <g transform="translate(24, 228)">
-          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">microsoft/FreeHand</text>
-          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 11k</text>
+          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">doorlessai/explainer-video</text>
+          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 4.4k</text>
         </g>
       </g>
     </g>
     <g transform="translate(427, 290)">
       <rect x="0" y="0" width="347" height="280" rx="20" fill="#d8edd0" stroke="#0e0e0e" stroke-width="1.5"/>
       <g clip-path="url(#mainCardClip1)">
-        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#02 · AGENT</text>
-        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">100x-engineer-skill —</text>
-      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">프롬프트를 정…</text>
-        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">전직 Cursor 엔지니어가 설계한 정형</text>
-      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">검증 기반의 고신뢰 에이전트 코딩</text>
-      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">스킬</text>
+        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#02 · MCP</text>
+        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">OpenTV — 200+</text>
+      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">숏드라마·모션 코…</text>
+        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">Higgsfield·LibTV의 오픈소스</text>
+      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">대안으로 20+ 코딩 에이전트 및</text>
+      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">저비용/로컬 모델 기반 9:16 영…</text>
         <g transform="translate(24, 228)">
-          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">DeadInternetS…/100x-engineer-s…</text>
-          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 6.8k</text>
+          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">nexu-io/opentv</text>
+          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 1.8k</text>
         </g>
       </g>
     </g>
     <g transform="translate(794, 290)">
       <rect x="0" y="0" width="347" height="280" rx="20" fill="#ffd8bd" stroke="#0e0e0e" stroke-width="1.5"/>
       <g clip-path="url(#mainCardClip2)">
-        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#03 · SKILL</text>
-        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">rust-anything — 기존</text>
-      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">애플리케이션을 동…</text>
-        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">TypeScript·Python·C·Go·Ruby·Java</text>
-      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">앱을 원본 동작 기록과 단계별로</text>
-      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">대조하며 Rust로 재작성</text>
+        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#03 · MCP</text>
+        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">Clipy — AI 코딩</text>
+      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">에이전트에게 화면…</text>
+        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">Claude Code·Codex·Cursor</text>
+      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">에이전트가 버그 녹화 영상과 화면을</text>
+      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">직접 시청하고 분석하도록 연결하…</text>
         <g transform="translate(24, 228)">
-          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">erkamyaman/rust-anything</text>
-          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 17k</text>
+          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">clipy-recorder/clipy</text>
+          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 4.4k</text>
         </g>
       </g>
     </g>
