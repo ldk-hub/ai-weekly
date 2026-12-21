@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Blender 5.3 Headless Automotive PBR Model Generator for Weekly Seoul (RayCity Edition)
+Blender 5.3 Headless Automotive PBR Model Generator for Weekly Seoul
 Generates 5 detailed, UNBRANDED commercial-inspired 3D cars + 1 Seoul Blue City Bus
 as smooth-shaded, curved-bodywork glTF Binary (.glb) assets with named wheel pivots
 (Wheel_FL, Wheel_FR, Wheel_RL, Wheel_RR) and zero brand logos/emblems.

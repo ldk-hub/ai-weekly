@@ -25,7 +25,8 @@ import { OpenGameCraftEngine, MISSIONS } from "./weeklyland/OpenGameCraftEngine.
 import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
 import { SeoulSubwayEngine } from "./weeklyland/SeoulSubwayEngine.js";
 import { SeoulMinimap } from "./weeklyland/SeoulMinimap.js";
-import { RayCityVehicleEngine, SEOUL_JUMP_RAMPS } from "./weeklyland/RayCityVehicleEngine.js";
+import { SeoulVehicleEngine } from "./weeklyland/SeoulVehicleEngine.js";
+import { installOSMLandmask, SEOUL_WORLD_SIZE } from "./weeklyland/SeoulMapData.js";
 import { initAnalytics } from "../shared/analytics.js";
 
 initAnalytics("sanctuary");
@@ -58,7 +59,7 @@ class WeeklyLandApp {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x9bdcff);
-    this.scene.fog = new THREE.FogExp2(0xc8dcf0, 0.00052);
+    this.scene.fog = new THREE.FogExp2(0xc8dcf0, 0.00022);
 
     this.renderer = this._createRenderer(this.canvas);
     this.skyEnv = new RealisticSkyEnvironment(this.scene, this.renderer);
@@ -70,7 +71,7 @@ class WeeklyLandApp {
     this.lights = this._createLights();
     this.audio = new ParkAudioEngine();
 
-    this.keys = { forward: false, backward: false, left: false, right: false, sprint: false, jump: false, analogX: 0, analogY: 0 };
+    this.keys = { forward: false, backward: false, left: false, right: false, sprint: false, drift: false, jump: false, analogX: 0, analogY: 0 };
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
     this.clock = new THREE.Clock();
@@ -133,14 +134,14 @@ class WeeklyLandApp {
     dirLight.position.set(125, 185, 108);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
-    dirLight.shadow.camera.near = 15;
-    dirLight.shadow.camera.far = 540;
-    const d = 120;
+    dirLight.shadow.camera.near = 20;
+    dirLight.shadow.camera.far = 420;
+    const d = 95;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
     dirLight.shadow.camera.bottom = -d;
-    dirLight.shadow.bias = -0.00035;
+    dirLight.shadow.bias = -0.0004;
     dirLight.shadow.normalBias = 0.035;
 
     this.scene.add(ambientLight, hemiLight, dirLight, dirLight.target);
@@ -154,27 +155,32 @@ class WeeklyLandApp {
     ]);
     const rawWorld = await worldRes.json();
     const osmData = osmRes && osmRes.ok ? await osmRes.json().catch(() => null) : null;
+    // Install exact baked OSM Han River / Seokchon Lake / park mask & all 43 Line 2 stations BEFORE terrain & subway build!
+    if (osmData) {
+      installOSMLandmask(osmData);
+    }
     const unifiedWorld = buildUnifiedParkWorld(rawWorld);
     this.baseMeadowWorld = unifiedWorld;
-    this.activeStageId = "sunlit-meadow";
+    this.activeStageId = "gangnam-jamsil";
 
     this.worldState = new ParkWorldState(unifiedWorld);
     this.publisher = new ParkPublisher(this.worldState);
 
     if (this.publisher.isLocalDev()) {
       const draft = await this.worldState.loadDraft().catch(() => null);
-      if (draft && draft.schemaVersion >= 5 && draft.parkMeta?.seoulScale === 960) {
+      if (draft && draft.schemaVersion >= 6 && draft.parkMeta?.seoulScale === SEOUL_WORLD_SIZE) {
         this.worldState.data = draft;
         this.worldState.dirty = true;
       }
     }
 
     const snap = this.worldState.getSnapshot();
-    this.cameraRig.setWorldSize(snap.terrain?.size || 520);
+    this.cameraRig.setWorldSize(snap.terrain?.size || SEOUL_WORLD_SIZE);
     this.terrain = new TerrainAndPathEngine(this.scene, snap.terrain, snap.paths);
     this.seoul = new SeoulLandmarkEngine(this.scene, this.terrain, osmData);
-    this.vehicle = new RayCityVehicleEngine(this.scene, this.terrain, {
+    this.vehicle = new SeoulVehicleEngine(this.scene, this.terrain, {
       osmBuildings: this.seoul?.osmBuildings || [],
+      extraColliders: this.seoul?.landmarkColliders || [],
       onJump: (isDouble, pos) => {
         this.audio.playCarJump(isDouble);
         this.craft?.feedback(isDouble ? "medium" : "small", pos, isDouble ? "AIR BOOST JUMP!" : "RAY JUMP!");
@@ -184,19 +190,32 @@ class WeeklyLandApp {
         if (impact01 > 0.35) this.cameraRig.addTrauma(Math.min(0.45, impact01 * 0.42));
         this.craft?.spawnDustPuff(pos, 6);
       },
-      onRampLaunch: (ramp, pos) => {
-        this.audio.playCarJump(true);
-        this.cameraRig.addTrauma(0.32);
-        this.craft?.feedback("medium", pos, "SUPER RAMP JUMP! +24% NITRO");
-        if (ramp?.name) this.hud?.showToast(`🚀 ${ramp.name} 도약! 니트로 +24% 충전!`, 2400);
-      },
       onBoostStart: (pos) => {
         this.audio.playTurboBoost();
         this.cameraRig.addTrauma(0.22);
         this.craft?.feedback("medium", pos, "NITRO BOOSTER!");
       },
+      onDriftBoost: (pos) => {
+        this.audio.playTurboBoost();
+        this.cameraRig.addTrauma(0.18);
+        this.craft?.feedback("medium", pos, "DRIFT MINI-BOOST!");
+        this.hud?.showToast("⚡ 드리프트 탈출 미니부스트! (+12% 니트로)", 1800);
+      },
+      onCollide: (impact) => {
+        if (impact > 8) this.cameraRig.addTrauma(Math.min(0.28, impact * 0.012));
+      },
+      onWaterSplash: (pos) => {
+        this.audio.playCarLand(0.9);
+        this.cameraRig.addTrauma(0.32);
+        this.craft?.spawnDustPuff(pos, 10);
+        this.hud?.showToast("🌊 한강·호수에 빠졌습니다! 안전 도로로 리스폰합니다...", 1800);
+      },
+      onWaterRespawn: () => {
+        this.audio.playClick(780);
+        this.hud?.showToast("안전 도로로 리스폰 완료!", 1800);
+      },
     });
-    this._carHudHold = { boost: false, jumpPulse: false };
+    this._carHudHold = { boost: false, drift: false, jumpPulse: false };
     this.subway = new SeoulSubwayEngine(this.scene, this.terrain, {
       onStationAnnounce: (lineId, lineNo, stn) => {
         if (this.crowd?.player?.riding?.id === lineId) {
@@ -208,7 +227,7 @@ class WeeklyLandApp {
     this.coaster = new CoasterEngine(this.scene, this.terrain);
     this.flatRide = new FlatRideEngine(this.scene, this.terrain);
     this.pavilion = new AIPavilionEngine(this.scene, this.terrain);
-    this.crowd = new CrowdAndAvatarEngine(this.scene, this.terrain, this.overlayLayer);
+    this.crowd = new CrowdAndAvatarEngine(this.scene, this.terrain, this.overlayLayer, { initialGuests: 0 });
     this.dashboard = new PavilionDashboard(this.pavilion);
 
     this.coaster.syncAll([]);
@@ -224,8 +243,8 @@ class WeeklyLandApp {
       this.minimap.setOSMBuildings(this.seoul.osmBuildings);
     }
 
-    const entrance = snap.parkMeta?.entrance || { x: 28, z: 276 };
-    this.crowd.setSpawnPosition(entrance.x, entrance.z, Math.PI);
+    const entrance = snap.parkMeta?.entrance || { x: 487.3, z: 622.7 };
+    this.crowd.setSpawnPosition(entrance.x, entrance.z, -Math.PI * 0.38);
     this.crowd.setParkWorldContext(snap);
     this.crowd.setGuestLimit(0);
     if (this.crowd?.player?.root) this.crowd.player.root.visible = false;
@@ -270,16 +289,16 @@ class WeeklyLandApp {
     if (this.craft.getStats().vipUnlocked) {
       this.crowd.setPlayerVipCrown(true);
     }
-    this.vehicle.enterCar(entrance.x, entrance.z, Math.PI);
+    this.vehicle.enterCar(entrance.x, entrance.z, -Math.PI * 0.38);
     this.cameraRig.setMode("car_chase");
-    this.cameraRig.focus.set(entrance.x, 1.35, entrance.z);
-    this.cameraRig.targetFocus.set(entrance.x, 1.35, entrance.z);
-    this.cameraRig.azimuth = 0;
-    this.cameraRig.targetAzimuth = 0;
-    this.cameraRig.distance = 8.8;
-    this.cameraRig.targetDistance = 8.8;
-    this.cameraRig.pitch = 0.19;
-    this.cameraRig.targetPitch = 0.19;
+    this.cameraRig.focus.set(entrance.x, 1.0, entrance.z);
+    this.cameraRig.targetFocus.set(entrance.x, 1.0, entrance.z);
+    this.cameraRig.azimuth = -Math.PI * 0.38 + Math.PI;
+    this.cameraRig.targetAzimuth = -Math.PI * 0.38 + Math.PI;
+    this.cameraRig.distance = 6.6;
+    this.cameraRig.targetDistance = 6.6;
+    this.cameraRig.pitch = 0.20;
+    this.cameraRig.targetPitch = 0.20;
 
     this.atmosphere = new SanctuaryAtmosphere(this.scene, this.lights, {}, {
       onFestivalEvent: (ev) => this._handleFestivalEvent(ev),
@@ -294,7 +313,7 @@ class WeeklyLandApp {
       onLeaveRide: () => this.leaveAttraction(),
       onToggleDrone: () => this.toggleDroneCamera(),
       onToggleArchitect: () => this.toggleArchitectMode(),
-      onChangeAvatar: () => this.cycleRayCityCar(),
+      onChangeAvatar: () => this.cycleSeoulCar(),
       onToggleAudio: () => this.audio.toggle(),
       onTurboBoost: () => this._triggerCoasterTurbo(),
     });
@@ -345,7 +364,7 @@ class WeeklyLandApp {
     this._bindWorldEvents();
     this._bindAtmosphereButtons();
     this._bindPerfOptimizer();
-    this._bindRayCityControls();
+    this._bindVehicleControls();
     this._bindInteractPrompt();
     this._bindStageSelector();
     this._bindFinancePanel();
@@ -465,12 +484,13 @@ class WeeklyLandApp {
     }
 
     this._onEnterRealm(zoneId, { fromFastTravel: true, silent });
+    this._syncCarHudVisibility();
   }
 
   teleportTo(x, z, label = "") {
     if (this.crowd.player.riding) this.leaveAttraction();
     if (this.activeGuestId) this._closeGuestCard();
-    const bound = (this.terrain?.size || 520) * 0.5 - 12;
+    const bound = (this.terrain?.size || SEOUL_WORLD_SIZE) * 0.5 - 30;
     const cx = THREE.MathUtils.clamp(Number(x) || 0, -bound, bound);
     const cz = THREE.MathUtils.clamp(Number(z) || 0, -bound, bound);
     this.crowd.clearPlayerMoveTarget();
@@ -480,11 +500,12 @@ class WeeklyLandApp {
     }
     const gy = this.terrain?.getWalkableHeightAt?.(cx, cz) ?? 0;
     if (this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect") {
-      this.cameraRig.focusOn(new THREE.Vector3(cx, gy + 6, cz), 74);
+      this.cameraRig.focusOn(new THREE.Vector3(cx, gy + 12, cz), 130);
     } else {
-      this.cameraRig.focus.set(cx, gy + 2.2, cz);
-      this.cameraRig.targetFocus.set(cx, gy + 2.2, cz);
+      this.cameraRig.focus.set(cx, gy + 1.8, cz);
+      this.cameraRig.targetFocus.set(cx, gy + 1.8, cz);
     }
+    this._syncCarHudVisibility();
     const zone = getDominantZoneAt(cx, cz, this.activeStageId);
     if (zone.zoneId !== this.activeStageId) {
       this._onEnterRealm(zone.zoneId, { fromFastTravel: false, silent: false });
@@ -569,15 +590,16 @@ class WeeklyLandApp {
           drawCalls: info.calls || 0,
           triangles: info.triangles || 0,
           activeStageId: app.activeStageId,
-          seoulMode: "RayCity-Realistic-PBR-OSM-3D",
-          seoulScaleM: app.terrain?.size || 960,
+          seoulMode: "Seoul-Realistic-PBR-OSM-3D",
+          seoulScaleM: app.terrain?.size || SEOUL_WORLD_SIZE,
           seoulLandmarks: app.seoul?.landmarkCount || 0,
           osmBuildings: app.seoul?.osmBuildings?.length || 0,
           urbanBlocks: app.seoul?.urbanBlockCount || 0,
           subwayLineCount: app.subway?.instances?.size || 0,
-          rayCity: app.vehicle?.getTelemetry?.() || null,
+          line2Stations: app.subway?.instances?.get("subway-line-2")?.def?.stations?.length || 0,
+          vehicle: app.vehicle?.getTelemetry?.() || null,
           opengameAssets: getRealisticAssetStats(),
-          jumpRampsCount: SEOUL_JUMP_RAMPS.length,
+          jumpRampsCount: 0,
           rideCount: app.flatRide?.rides?.size || 0,
           coasterCount: app.coaster?.instances?.size || 0,
           minimapReady: Boolean(app.minimap?.canvas),
@@ -600,11 +622,13 @@ class WeeklyLandApp {
           { name: "player_finite_coords", pass: Boolean(kin.finiteCoords) },
           { name: "camera_finite_coords", pass: Boolean(camPos && Number.isFinite(camPos.x) && Number.isFinite(camPos.y) && Number.isFinite(camPos.z)) },
           { name: "rides_removed", pass: (app.flatRide?.rides?.size || 0) === 0 && (app.coaster?.instances?.size || 0) === 0 },
-          { name: "subway_lines_active", pass: (app.subway?.instances?.size || 0) >= 3 },
-          { name: "seoul_landmarks_loaded", pass: (app.seoul?.landmarkCount || 0) >= 50 },
-          { name: "urban_blocks_populated", pass: (app.seoul?.urbanBlockCount || 0) >= 80 },
+          { name: "subway_lines_active", pass: (app.subway?.instances?.size || 0) >= 4 },
+          { name: "line2_43_stations_active", pass: (app.subway?.instances?.get("subway-line-2")?.def?.stations?.length || 0) === 43 },
+          { name: "seoul_landmarks_loaded", pass: (app.seoul?.landmarkCount || 0) >= 45 },
+          { name: "osm_buildings_loaded", pass: (app.seoul?.osmBuildings?.length || 0) >= 8000 },
+          { name: "urban_blocks_populated", pass: (app.seoul?.urbanBlockCount || 0) >= 8000 },
           { name: "minimap_ready", pass: Boolean(app.minimap?.canvas) },
-          { name: "raycity_vehicle_ready", pass: Boolean(carTele.finiteCoords) },
+          { name: "seoul_vehicle_ready", pass: Boolean(carTele.finiteCoords) },
           { name: "blender_cars_loaded", pass: (carTele.blenderModelsLoaded || 0) >= 5 },
           {
             name: "opengame_realistic_assets_loaded",
@@ -612,11 +636,11 @@ class WeeklyLandApp {
               (ogAssets.hdriLoaded || 0) >= 1 &&
               (ogAssets.facadeMapsLoaded || 0) >= 4 &&
               (ogAssets.pbrGroundLoaded || 0) >= 2 &&
-              (ogAssets.propsLoaded || 0) >= 4 &&
-              (ogAssets.opengameKitsLoaded || 0) >= 2,
+              (ogAssets.propsLoaded || 0) >= 3 &&
+              (ogAssets.opengameKitsLoaded || 0) >= 1,
             ogAssets,
           },
-          { name: "ai_traffic_active", pass: (carTele.aiTrafficCount || 0) >= 20 },
+          { name: "ai_traffic_active", pass: (carTele.aiTrafficCount || 0) >= 25 },
           {
             name: "walking_mode_removed",
             pass:
@@ -626,8 +650,8 @@ class WeeklyLandApp {
               !document.getElementById("btn-car-exit") &&
               !document.getElementById("btn-wl-drive-toggle"),
           },
-          { name: "wide_roads_active", pass: paths.length >= 16 && minRoadW >= 11 },
-          { name: "raycity_jump_ramps_loaded", pass: SEOUL_JUMP_RAMPS.length >= 6 },
+          { name: "wide_roads_active", pass: paths.length >= 16 && minRoadW >= 9.5 },
+          { name: "no_jump_ramps", pass: !app.vehicle?._ramps?.length },
           { name: "collectibles_finite", pass: Boolean(craftStats.collectiblesFinite) },
           { name: "collectibles_count", pass: (craftStats.totalCoins || 0) === 24 && (craftStats.totalEmblems || 0) === 4 },
           { name: "missions_count", pass: (craftStats.totalMissions || 0) === 6 },
@@ -790,7 +814,7 @@ class WeeklyLandApp {
     } else {
       this.toggleDriveMode(true, { silent: true });
       this.hud.showToast(
-        "🏎️ 블렌더 PBR 드라이브 출격! WASD 주행 · Space 2단 유압점프 · Shift 니트로 부스터 · C 차량교체",
+        "🏎️ 블렌더 PBR 드라이브 출격! WASD 주행 · Q 드리프트 · Space 점프 · Shift 부스터 · C 차량교체",
         4800
       );
     }
@@ -801,21 +825,23 @@ class WeeklyLandApp {
     this.canvas.focus?.();
   }
 
-  _bindRayCityControls() {
-    document.getElementById("btn-wl-car-cycle")?.addEventListener("click", () => this.cycleRayCityCar());
-    document.getElementById("btn-car-swap")?.addEventListener("click", () => this.cycleRayCityCar());
+  _bindVehicleControls() {
+    document.getElementById("btn-wl-car-cycle")?.addEventListener("click", () => this.cycleSeoulCar());
+    document.getElementById("btn-car-swap")?.addEventListener("click", () => this.cycleSeoulCar());
 
-    const bindHoldBoost = (id) => {
+    const bindHoldBtn = (id, key) => {
       const el = document.getElementById(id);
       if (!el) return;
-      const setBoost = (on) => { this._carHudHold.boost = on; };
-      el.addEventListener("pointerdown", (e) => { e.stopPropagation(); setBoost(true); });
-      el.addEventListener("pointerup", () => setBoost(false));
-      el.addEventListener("pointerleave", () => setBoost(false));
-      el.addEventListener("pointercancel", () => setBoost(false));
+      const setOn = (on) => { this._carHudHold[key] = on; };
+      el.addEventListener("pointerdown", (e) => { e.stopPropagation(); setOn(true); });
+      el.addEventListener("pointerup", () => setOn(false));
+      el.addEventListener("pointerleave", () => setOn(false));
+      el.addEventListener("pointercancel", () => setOn(false));
     };
-    bindHoldBoost("btn-car-nitro");
-    bindHoldBoost("btn-mob-boost");
+    bindHoldBtn("btn-car-nitro", "boost");
+    bindHoldBtn("btn-mob-boost", "boost");
+    bindHoldBtn("btn-car-drift", "drift");
+    bindHoldBtn("btn-mob-drift", "drift");
 
     document.getElementById("btn-car-jump")?.addEventListener("click", () => {
       if (this.vehicle?.active) this._carHudHold.jumpPulse = true;
@@ -859,7 +885,7 @@ class WeeklyLandApp {
     this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
   }
 
-  cycleRayCityCar() {
+  cycleSeoulCar() {
     if (!this.vehicle) return;
     const spec = this.vehicle.cycleCar(1);
     const lbl = document.getElementById("wl-car-cycle-label");
@@ -879,29 +905,42 @@ class WeeklyLandApp {
     if (hud) hud.hidden = !active;
     const mobBoost = document.getElementById("btn-mob-boost");
     if (mobBoost) mobBoost.hidden = !active;
+    const mobDrift = document.getElementById("btn-mob-drift");
+    if (mobDrift) mobDrift.hidden = !active;
   }
 
   _updateCarHud(tele) {
     if (!tele || !tele.active) return;
     const hud = document.getElementById("wl-car-hud");
-    if (hud) hud.classList.toggle("is-boosting", Boolean(tele.boosting));
+    if (hud) {
+      hud.classList.toggle("is-boosting", Boolean(tele.boosting));
+      hud.classList.toggle("is-drifting", Boolean(tele.drifting && !tele.inWater));
+      hud.classList.toggle("is-in-water", Boolean(tele.inWater));
+    }
     const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     setT("wl-car-kmh", String(tele.kmh));
-    setT("wl-car-gear", tele.gear);
+    setT("wl-car-gear", tele.inWater ? "W" : tele.gear);
     setT("wl-car-nitro-pct", `${tele.nitro}%`);
+    setT("wl-car-limit", `LIM ${tele.speedLimitKmh}`);
     const rpmFill = document.getElementById("wl-car-rpm-fill");
     if (rpmFill) rpmFill.style.width = `${Math.round(tele.rpm01 * 100)}%`;
     const nitroFill = document.getElementById("wl-car-nitro-fill");
     if (nitroFill) nitroFill.style.width = `${tele.nitro}%`;
     const status = document.getElementById("wl-car-status");
     if (status) {
-      status.textContent = tele.boosting
-        ? "🔥 NITRO BOOSTING!"
-        : !tele.grounded
-          ? `✈️ AIR ${tele.airTime.toFixed(1)}s ${tele.jumpsUsed === 1 ? "· 2단 점프!" : ""}`
-          : tele.drifting
-            ? "⚡ DRIFT! NITRO 충전 중"
-            : "점프 Space · 2단 가능";
+      status.textContent = tele.inWater
+        ? `🌊 침수! 리스폰 ${tele.respawnSec.toFixed(1)}s`
+        : tele.driftBoostActive
+          ? "⚡ DRIFT BOOST!"
+          : tele.boosting
+            ? `🔥 BOOST (최대 ${tele.boostLimitKmh})`
+            : !tele.grounded
+              ? `✈️ AIR ${tele.airTime.toFixed(1)}s`
+              : tele.handbrakeDrifting
+                ? `⚡ DRIFT ${tele.driftTime.toFixed(1)}s · 충전 중`
+                : tele.drifting
+                  ? "⚡ SLIP DRIFT!"
+                  : `Q 드리프트 · LIM ${tele.speedLimitKmh}`;
     }
   }
 
@@ -1368,15 +1407,17 @@ class WeeklyLandApp {
     if (this.vehicle?.active) this.toggleDriveMode(false, { silent: true });
     let targetId = id;
     if (kind === "subway" || kind === "coaster") {
-      const realmLine = STAGE_PALETTES[this.activeStageId]?.primarySubwayId || "subway-line-5";
+      const realmLine = STAGE_PALETTES[this.activeStageId]?.primarySubwayId || "subway-line-2";
       if (!id || id === "auto") {
-        targetId = this.subway?.instances?.has(realmLine) ? realmLine : "subway-line-5";
+        targetId = this.subway?.instances?.has(realmLine) ? realmLine : "subway-line-2";
       } else {
-        targetId = this.subway?.instances?.has(id) ? id : "subway-line-5";
+        targetId = this.subway?.instances?.has(id) ? id : "subway-line-2";
       }
       if (!targetId) return;
       this.crowd.boardRide("coaster", targetId, 0);
-      this.cameraRig.setMode("ride_chase");
+      this.cameraRig.setMode(
+        this.subway?.getSeatState(targetId, 0, 0)?.underground ? "ride_pov" : "ride_chase"
+      );
       this.cameraRig.azimuth = 0.28;
       this.cameraRig.targetAzimuth = 0.28;
       this.cameraRig.pitch = 0.22;
@@ -1395,18 +1436,22 @@ class WeeklyLandApp {
     }
   }
 
-  leaveAttraction() {
+  leaveAttraction({ enterDrive = true, silent = false } = {}) {
     const prev = this.crowd.player.riding;
     if (!prev) return;
     this.subway?.setRideBoost(prev.id, 1.0);
     const dropPos = this.subway
       ? this.subway.getStationPosition(prev.id)
-      : new THREE.Vector3(28, 1, 276);
+      : new THREE.Vector3(487.3, 1, 622.7);
     this.crowd.leaveRide(dropPos);
     this.hud.updateRideTelemetry(null);
-    this.toggleDriveMode(true, { silent: true });
-    this.hud.showToast("🚗 전철에서 내려 차량 드라이브 모드로 복귀했습니다!", 2400);
-    this.chat?.updateZoneLabel(STAGE_PALETTES[this.activeStageId]?.name || "여의도 · 한강공원");
+    if (enterDrive) {
+      this.toggleDriveMode(true, { silent: true });
+      if (!silent) this.hud.showToast("🚗 전철에서 내려 차량 드라이브 모드로 복귀했습니다!", 2400);
+    } else {
+      this._syncCarHudVisibility();
+    }
+    this.chat?.updateZoneLabel(STAGE_PALETTES[this.activeStageId]?.name || "강남 · 삼성 COEX · 잠실 롯데타워");
   }
 
   openPavilion(archiveKey) {
@@ -1414,7 +1459,7 @@ class WeeklyLandApp {
     this.craft?.recordPavilionVisit(this.crowd?.player?.position);
     const pos = this.pavilion.getPavilionPosition(archiveKey);
     if (!this.crowd.player.riding && this.worldState.mode === "guest") {
-      this.cameraRig.focusOn(pos, 38);
+      this.cameraRig.focusOn(pos, 48);
     }
   }
 
@@ -1424,7 +1469,7 @@ class WeeklyLandApp {
   }
 
   toggleDroneCamera() {
-    if (this.crowd.player.riding) this.leaveAttraction();
+    if (this.crowd.player.riding) this.leaveAttraction({ enterDrive: false, silent: true });
     if (this.cameraRig.mode === "drone") {
       this.toggleDriveMode(true, { silent: true });
       return;
@@ -1434,7 +1479,7 @@ class WeeklyLandApp {
     }
     this.cameraRig.setMode("drone");
     const p = this.crowd?.player?.position;
-    this.cameraRig.focusOn(new THREE.Vector3(p?.x ?? 28, 8, p?.z ?? 240), 108);
+    this.cameraRig.focusOn(new THREE.Vector3(p?.x ?? 487.3, 16, p?.z ?? 622.7), 165);
     this._syncCarHudVisibility();
     this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
   }
@@ -1442,22 +1487,22 @@ class WeeklyLandApp {
   toggleArchitectMode(forceState) {
     const next = typeof forceState === "boolean" ? forceState : this.worldState.mode !== "architect";
     if (next) {
-      if (this.crowd.player.riding) this.leaveAttraction();
+      if (this.crowd.player.riding) this.leaveAttraction({ enterDrive: false, silent: true });
       if (this.vehicle?.active) this.toggleDriveMode(false, { silent: true });
       this.worldState.setMode("architect");
       this.architect.setActive(true);
       this.cameraRig.setMode("architect");
-      this.cameraRig.focusOn(new THREE.Vector3(0, 6, 0), 86);
+      this.cameraRig.focusOn(new THREE.Vector3(0, 16, 0), 220);
       this._syncCarHudVisibility();
       this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
       this.hud.showToast(
-        "관리자(Architect) 모드 — 960m 서울 오픈월드에서 지형·도로·오브젝트를 편집할 수 있습니다."
+        "관리자(Architect) 모드 — 4600m 서울 2호선 전역 오픈월드에서 지형·도로·오브젝트를 편집할 수 있습니다."
       );
     } else {
       this.worldState.setMode("guest");
       this.architect.setActive(false);
       this.toggleDriveMode(true, { silent: true });
-      this.hud.showToast("🚗 레이시티 드라이브 모드로 복귀했습니다.");
+      this.hud.showToast("🚗 서울 드라이브 모드로 복귀했습니다.");
     }
   }
 
@@ -1468,6 +1513,7 @@ class WeeklyLandApp {
       this.keys.left = false;
       this.keys.right = false;
       this.keys.jump = false;
+      this.keys.drift = false;
       this.keys.analogX = 0;
       this.keys.analogY = 0;
     };
@@ -1494,6 +1540,8 @@ class WeeklyLandApp {
         if (down) this.keys.left = false;
       } else if (code === "ShiftLeft" || code === "ShiftRight") {
         this.keys.sprint = down;
+      } else if (code === "KeyQ") {
+        this.keys.drift = down;
       } else if (code === "Space") {
         if (down && this.crowd.player.riding?.kind === "coaster") {
           ev?.preventDefault();
@@ -1506,7 +1554,7 @@ class WeeklyLandApp {
         }
         this.keys.jump = down;
       } else if (down && code === "KeyC" && this.worldState.mode === "guest") {
-        this.cycleRayCityCar();
+        this.cycleSeoulCar();
       } else if (down && code === "KeyE" && this.worldState.mode === "guest" && this.nearbySpot) {
         this._triggerInteraction(this.nearbySpot);
       } else if (down && code === "Escape") {
@@ -1630,7 +1678,7 @@ class WeeklyLandApp {
     const promptBtn = document.getElementById("wl-interact-prompt");
     const labelEl = document.getElementById("wl-interact-label");
     if (!promptBtn || !labelEl) return;
-    if (!this.hasEntered || this.worldState.mode !== "guest" || this.crowd.player.riding) {
+    if (!this.hasEntered || this.worldState.mode !== "guest" || this.crowd.player.riding || this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect") {
       this.nearbySpot = null;
       promptBtn.hidden = true;
       return;
@@ -1702,7 +1750,11 @@ class WeeklyLandApp {
 
     this.terrain.update(dt, isNight);
     this.seoul?.update(dt, isNight);
-    this.subway?.update(dt, isNight);
+    const activeRiding = this.crowd.player.riding;
+    const preRideSeat = activeRiding
+      ? this.subway?.getSeatState(activeRiding.id, 0, activeRiding.carIndex || 0)
+      : null;
+    this.subway?.update(dt, isNight, preRideSeat);
     this.coaster.update(dt, isNight);
     this.flatRide.update(dt, isNight, this.cameraRig.camera.position);
     this.pavilion.update(isNight);
@@ -1716,10 +1768,11 @@ class WeeklyLandApp {
         left: this.keys.left || (this.keys.analogX || 0) < -0.18,
         right: this.keys.right || (this.keys.analogX || 0) > 0.18,
         boost: this.keys.sprint || this._carHudHold.boost,
+        drift: this.keys.drift || this._carHudHold.drift,
         jump: this.keys.jump || this._carHudHold.jumpPulse,
       };
       this._carHudHold.jumpPulse = false;
-      this.vehicle.update(dt, carInput, isNight);
+      this.vehicle.update(dt, carInput, isNight, this.cameraRig.camera.position);
       carTele = this.vehicle.getTelemetry();
       this.crowd.player.position.set(this.vehicle.state.x, this.vehicle.state.y, this.vehicle.state.z);
       this._updateCarHud(carTele);
@@ -1731,7 +1784,7 @@ class WeeklyLandApp {
         drifting: carTele.drifting,
       });
     } else {
-      this.vehicle?.update(dt, {}, isNight);
+      this.vehicle?.update(dt, {}, isNight, this.cameraRig.camera.position);
       this.audio.updateCarEngine({ active: false });
     }
 

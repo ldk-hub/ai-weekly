@@ -49,10 +49,10 @@ const GRIP_RIDE_KINDS = new Set([
 
 const RIDE_REACTION_LINES = {
   thrill: [
-    "으아아아악!! 완전 짜릿해!!",
-    "손 번쩍!! 무중력 최고다!!",
-    "와아아!! 심장 떨어지는 줄 알았어!!",
-    "이야호!! 속도가 미쳤다!!",
+    "와아아!! 잠실 롯데월드타워까지 한눈에 보여요!!",
+    "한강 다리 위를 전철로 건너는 기분 최고다!!",
+    "강남 테헤란로 스카이라인이 진짜 압도적이네!!",
+    "노량진에서 여의도·종로까지 서울이 다 이어져 있어!!",
   ],
   nervous: [
     "오... 엄청 높이 올라간다...!",
@@ -628,7 +628,7 @@ function createDetailedCartoonGuest(variantIdx = 0) {
  * and Autonomous Multi-State AI Park Guests with Rain Umbrellas & Direct Social Interaction.
  */
 export class CrowdAndAvatarEngine {
-  constructor(scene, terrainEngine, overlayLayerEl) {
+  constructor(scene, terrainEngine, overlayLayerEl, { initialGuests = 24 } = {}) {
     this.scene = scene;
     this.terrain = terrainEngine;
     this.overlayLayer = overlayLayerEl;
@@ -733,7 +733,7 @@ export class CrowdAndAvatarEngine {
     this._frameTick = 0;
 
     this._mountFallbackToPlayer();
-    this._spawnAIGuests(24);
+    if (initialGuests > 0) this._spawnAIGuests(initialGuests);
   }
 
   setSolidColliders(colliders = []) {

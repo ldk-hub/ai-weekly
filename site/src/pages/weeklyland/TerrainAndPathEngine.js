@@ -6,50 +6,67 @@ import {
   getRealisticGroundPBRSet,
   getRealisticWaterNormalMap,
 } from "./RealisticPBRMaterials.js";
-import { sampleSeoulRiverCarve } from "./SeoulMapData.js";
+import {
+  sampleSeoulRiverCarve,
+  sampleSeoulLandmask,
+  resolveSeoulBridgeSpans,
+  sampleResolvedBridgesHeight,
+  computeRampedPolylineElevations,
+  SEOUL_WORLD_SIZE,
+  SEOUL_WATER_LEVEL,
+  SEOUL_BRIDGE_DECK_OFFSET,
+  SEOUL_BRIDGE_RAMP_LEN,
+} from "./SeoulMapData.js";
 
 const PATH_STYLES = {
-  sandstone: { main: 0xffffff, curb: 0x94a3b8 },
+  sandstone: { main: 0xffffff, curb: 0x9aa3ae },
   wood: { main: 0xffffff, curb: 0x6e4323 },
   pastel_pink: { main: 0xffffff, curb: 0xd6cbc1 },
   brick: { main: 0xffffff, curb: 0x5c221b },
 };
 
 /**
- * WeeklyLand 3D Terrain, Water & Park Path Engine
- * - 300m x 300m sculpted cartoon terrain with bilinear height sampling
- * - Interactive Architect brush (raise / lower / flatten / pond)
- * - Multi-style cartoon park walkways (double-sided upward normals!) + live path drawing preview
+ * Real-Geography Seoul 4600m x 4600m Terrain, Water & Arterial Road Engine
+ * - Uses baked OpenFreeMap z=14 water/park landmask (exact Han River, Seokchon Lake, Saetgang, Seoul Forest, Olympic Park, Namsan!)
+ * - Deep physical-sky-reflecting Han River water with layered animated wave normals
+ * - Real bridge elevation across all 17 Han River & Saetgang bridges
  */
 export class TerrainAndPathEngine {
   constructor(scene, terrainConfig, pathsConfig = []) {
     this.scene = scene;
-    this.size = terrainConfig?.size || 300;
-    this.res = terrainConfig?.resolution || 72;
-    this.waterLevel = terrainConfig?.waterLevel ?? -0.6;
+    this.size = terrainConfig?.size || SEOUL_WORLD_SIZE;
+    this.res = terrainConfig?.resolution || 200;
+    this.waterLevel = terrainConfig?.waterLevel ?? SEOUL_WATER_LEVEL;
     this.heights = new Float32Array((this.res + 1) * (this.res + 1));
 
     this.group = new THREE.Group();
-    this.group.name = "WeeklyLand_Terrain";
+    this.group.name = "WeeklySeoul_Terrain";
     this.scene.add(this.group);
 
     this.pathGroup = new THREE.Group();
-    this.pathGroup.name = "WeeklyLand_Paths";
+    this.pathGroup.name = "WeeklySeoul_Paths";
     this.group.add(this.pathGroup);
 
     this.previewGroup = new THREE.Group();
-    this.previewGroup.name = "WeeklyLand_PathPreview";
+    this.previewGroup.name = "WeeklySeoul_PathPreview";
     this.group.add(this.previewGroup);
 
     this.walkWaypoints = [];
     this.walkEdges = new Map();
+    this._resolvedBridges = [];
+    this._pathDeckSegments = [];
+    this._externalDeckSegments = [];
+    this._deckGrid = new Map();
+    this._deckCell = 40;
+    this._deckStamp = 0;
     this._waterTime = 0;
     this.themePalette = STAGE_PALETTES["sunlit-meadow"];
     this.unifiedBiomeMode = true;
-    this._waterTintDay = new THREE.Color(0xffffff);
-    this._waterTintNight = new THREE.Color(0x4b6285);
+    this._waterTintDay = new THREE.Color(0x1f6485);
+    this._waterTintNight = new THREE.Color(0x0b223a);
 
     this._initHeights(terrainConfig);
+    this._refreshResolvedBridges();
     this._buildTerrainMesh();
     this._buildWaterMesh();
     this.rebuildPaths(pathsConfig);
@@ -88,15 +105,15 @@ export class TerrainAndPathEngine {
             h += hill.height * k * k;
           }
         }
-        // Real Seoul rivers/streams carving (Han River, Yeouido Saetgang, Cheonggyecheon, Gyeonghoeru Pond)
+        // Carve exact real Han River, Seokchon Lake, Saetgang, Jungnangcheon, Anyangcheon & Dorimcheon!
         const riverCarve = sampleSeoulRiverCarve(wx, wz);
         if (riverCarve < 0) {
-          h = Math.min(h, 0) + riverCarve;
+          h = Math.min(0, h) + riverCarve;
         }
-        // Subtle perimeter ridge on north mountain backdrop only (keep east/west Han River open!)
-        if (wz < -this.size * 0.44) {
-          const t = (-wz - this.size * 0.44) / (this.size * 0.06);
-          h += t * t * 5.2;
+        // Soft far northern Bukhansan backdrop skirt (keeps skyline enclosed naturally!)
+        if (wz < -this.size * 0.42) {
+          const t = (-wz - this.size * 0.42) / (this.size * 0.08);
+          h += t * t * 18.0;
         }
         this.heights[iz * stride + ix] = Number(h.toFixed(3));
       }
@@ -112,7 +129,7 @@ export class TerrainAndPathEngine {
     this.terrainGeo.setAttribute("color", this.colorAttr);
 
     const groundSet = getRealisticGroundPBRSet();
-    const rep = Math.max(36, Math.round(this.size / 12));
+    const rep = Math.max(96, Math.round(this.size / 18));
     groundSet.map.repeat.set(rep, rep);
     groundSet.normalMap.repeat.set(rep, rep);
     if (groundSet.roughnessMap) groundSet.roughnessMap.repeat.set(rep, rep);
@@ -122,9 +139,9 @@ export class TerrainAndPathEngine {
       vertexColors: true,
       map: groundSet.map,
       normalMap: groundSet.normalMap,
-      normalScale: new THREE.Vector2(0.55, 0.55),
+      normalScale: new THREE.Vector2(0.38, 0.38),
       ...(groundSet.roughnessMap ? { roughnessMap: groundSet.roughnessMap } : {}),
-      roughness: 0.94,
+      roughness: 0.92,
       metalness: 0.02,
     });
 
@@ -137,61 +154,37 @@ export class TerrainAndPathEngine {
   }
 
   _buildWaterMesh() {
-    const waterGeo = new THREE.PlaneGeometry(this.size * 0.98, this.size * 0.98, 36, 36);
+    const waterGeo = new THREE.PlaneGeometry(this.size * 0.99, this.size * 0.99, 64, 64);
     waterGeo.rotateX(-Math.PI / 2);
-    const wPos = waterGeo.attributes.position;
-    const wColors = new Float32Array(wPos.count * 3);
-    const tmpCol = new THREE.Color();
-    const palColors = {};
-    for (const id of STAGE_IDS) {
-      palColors[id] = new THREE.Color(STAGE_PALETTES[id].waterColorDay);
-    }
-
-    for (let i = 0; i < wPos.count; i++) {
-      const wx = wPos.getX(i);
-      const wz = wPos.getZ(i);
-      const { weights } = getBiomeWeightsAt(wx, wz);
-      let r = 0, g = 0, b = 0;
-      for (const id of STAGE_IDS) {
-        const w = weights[id];
-        if (w <= 0) continue;
-        r += palColors[id].r * w;
-        g += palColors[id].g * w;
-        b += palColors[id].b * w;
-      }
-      tmpCol.setRGB(r, g, b);
-      wColors[i * 3] = tmpCol.r;
-      wColors[i * 3 + 1] = tmpCol.g;
-      wColors[i * 3 + 2] = tmpCol.b;
-    }
-    waterGeo.setAttribute("color", new THREE.BufferAttribute(wColors, 3));
 
     this.waterTex = getRealisticWaterNormalMap();
-    this.waterMat = new THREE.MeshStandardMaterial({
-      color: 0x1a5f82,
-      vertexColors: true,
+    this.waterTex.repeat.set(160, 160);
+    this.waterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x165270,
       normalMap: this.waterTex,
-      normalScale: new THREE.Vector2(0.55, 0.55),
+      normalScale: new THREE.Vector2(0.62, 0.62),
       roughness: 0.08,
-      metalness: 0.24,
-      envMapIntensity: 1.95,
+      metalness: 0.22,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.09,
+      envMapIntensity: 2.1,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.94,
     });
     this.waterMesh = new THREE.Mesh(waterGeo, this.waterMat);
     this.waterMesh.position.y = this.waterLevel;
     this.waterMesh.receiveShadow = true;
+    this.waterMesh.name = "HanRiverWaterMesh";
     this.group.add(this.waterMesh);
   }
 
   _syncGeometryFromHeights() {
     const pos = this.terrainGeo.attributes.position;
     const col = this.colorAttr;
-    const cSand = new THREE.Color(0xfff0cf);
-    const cGrass = new THREE.Color();
-    const cLush = new THREE.Color();
-    const cRock = new THREE.Color();
-    const cPond = new THREE.Color();
+    const cRock = new THREE.Color(0x314a35);
+    const cPark = new THREE.Color(0x28562d);
+    const cBank = new THREE.Color(0x6b7075); // Han River concrete embankment edge
+    const cBed = new THREE.Color(0x133045);
     const tmp = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
@@ -199,60 +192,34 @@ export class TerrainAndPathEngine {
       pos.setY(i, h);
       const wx = pos.getX(i);
       const wz = pos.getZ(i);
-      const distCenter = Math.hypot(wx, wz);
 
-      if (this.unifiedBiomeMode) {
-        const { weights } = getBiomeWeightsAt(wx, wz);
-        let gr = 0, gg = 0, gb = 0;
-        let mr = 0, mg = 0, mb = 0;
-        let hr = 0, hg = 0, hb = 0;
-        let wr = 0, wg = 0, wb = 0;
-        for (const id of STAGE_IDS) {
-          const w = weights[id];
-          if (w <= 0) continue;
-          const tc = STAGE_PALETTES[id].terrainColors;
-          gr += tc.lowGrass[0] * w; gg += tc.lowGrass[1] * w; gb += tc.lowGrass[2] * w;
-          mr += tc.midGrass[0] * w; mg += tc.midGrass[1] * w; mb += tc.midGrass[2] * w;
-          hr += tc.highPeak[0] * w; hg += tc.highPeak[1] * w; hb += tc.highPeak[2] * w;
-          wr += tc.waterBed[0] * w; wg += tc.waterBed[1] * w; wb += tc.waterBed[2] * w;
-        }
-        cGrass.setRGB(gr, gg, gb);
-        cLush.setRGB(mr, mg, mb);
-        cRock.setRGB(hr, hg, hb);
-        cPond.setRGB(wr, wg, wb);
+      if (h < this.waterLevel - 0.15) {
+        tmp.copy(cBed);
+      } else if (h < this.waterLevel + 0.55) {
+        // Han River concrete riprap / embankment stone transition (no harsh dirt-to-cyan seam!)
+        const t = THREE.MathUtils.clamp((h - (this.waterLevel - 0.15)) / 0.7, 0, 1);
+        tmp.copy(cBed).lerp(cBank, t);
+      } else if (h > 4.0) {
+        const rockMix = THREE.MathUtils.clamp((h - 4.0) / 18.0, 0, 1);
+        tmp.copy(cPark).lerp(cRock, rockMix);
+        // Subtle sunlit mountain ridge variance
+        const ridge = 0.92 + Math.sin(wx * 0.03 + wz * 0.025) * 0.08;
+        tmp.multiplyScalar(ridge);
       } else {
-        const tc = this.themePalette?.terrainColors;
-        cGrass.setRGB(tc ? tc.lowGrass[0] : 0.46, tc ? tc.lowGrass[1] : 0.84, tc ? tc.lowGrass[2] : 0.50);
-        cLush.setRGB(tc ? tc.midGrass[0] : 0.56, tc ? tc.midGrass[1] : 0.89, tc ? tc.midGrass[2] : 0.56);
-        cRock.setRGB(tc ? tc.highPeak[0] : 0.76, tc ? tc.highPeak[1] : 0.72, tc ? tc.highPeak[2] : 0.84);
-        cPond.setRGB(tc ? tc.waterBed[0] : 0.34, tc ? tc.waterBed[1] : 0.72, tc ? tc.waterBed[2] : 0.76);
-      }
-
-      if (h < this.waterLevel + 0.14) {
-        tmp.copy(cPond);
-      } else if (h > 2.2) {
-        // Namsan, Bugaksan & Inwangsan forested mountain slopes -> rich natural Korean pine forest green + granite rock peaks
-        const rockMix = THREE.MathUtils.clamp((h - 3.5) / 8.5, 0, 1);
-        tmp.setRGB(0.22, 0.46, 0.24).lerp(new THREE.Color(0.46, 0.48, 0.47), rockMix);
-      } else {
-        // Real Seoul urban city blocks sit on warm architectural granite/concrete sidewalks — NOT flat pale green grass!
-        // Rich deep green Poly Haven turf is reserved authentically for parks, riverside lawns & palace gardens!
-        const inYeouidoPark = wx >= -88 && wx <= -40 && wz >= 122 && wz <= 286;
-        const inHangangPark = wx >= -230 && wx <= 230 && wz >= 102 && wz <= 130;
-        const inSaetgangPark = wx >= -200 && wx <= 210 && wz >= 302 && wz <= 338;
-        const inGyeongbokGarden = wx >= -124 && wx <= 48 && wz >= -420 && wz <= -332;
-        const inTapgolPark = Math.hypot(wx - 134, wz + 228) < 20;
-        const inNamsanBase = Math.hypot(wx - 106, wz + 78) < 76;
-        const inGwanghwamunPlaza = wx >= -54 && wx <= -18 && wz >= -312 && wz <= -196;
-        if (inYeouidoPark || inHangangPark || inSaetgangPark || inGyeongbokGarden || inTapgolPark || inNamsanBase) {
-          tmp.setRGB(0.26, 0.54, 0.27);
-        } else if (inGwanghwamunPlaza) {
-          // 광화문광장 따뜻한 화강암 석재 바닥
-          tmp.setRGB(0.66, 0.63, 0.57);
+        const landCls = sampleSeoulLandmask(wx, wz);
+        const inGwanghwamun = wx >= -445 && wx <= -370 && wz >= -1140 && wz <= -960;
+        const inYeouidoPark = wx >= -1395 && wx <= -1355 && wz >= -60 && wz <= 140;
+        const inOlympicPark = wx >= 1860 && wx <= 2120 && wz >= 140 && wz <= 360;
+        if (landCls === 2 || inYeouidoPark || inOlympicPark) {
+          // Real OSM park / Seoul Forest / Namsan / Hangang park lawns
+          const gVar = 0.88 + Math.sin(wx * 0.045) * 0.08 + Math.cos(wz * 0.05) * 0.06;
+          tmp.setRGB(0.24 * gVar, 0.46 * gVar, 0.25 * gVar);
+        } else if (inGwanghwamun) {
+          tmp.setRGB(0.64, 0.61, 0.56);
         } else {
-          // 여의도 금융가·종로·마포·영등포 도심 화강석/콘크리트 보도 블록 (미세 지형 명암 포함)
-          const urbanShade = 0.50 + Math.sin(wx * 0.04) * 0.02 + Math.cos(wz * 0.04) * 0.02;
-          tmp.setRGB(urbanShade * 1.02, urbanShade * 1.03, urbanShade * 1.06);
+          // Realistic Seoul granite/asphalt urban ground substrate (eliminates flat cartoon beige dirt!)
+          const uVar = 0.44 + Math.sin(wx * 0.018) * 0.025 + Math.cos(wz * 0.021) * 0.025;
+          tmp.setRGB(uVar * 1.01, uVar * 1.02, uVar * 1.05);
         }
       }
       col.setXYZ(i, tmp.r, tmp.g, tmp.b);
@@ -263,9 +230,6 @@ export class TerrainAndPathEngine {
     this.terrainGeo.computeVertexNormals();
   }
 
-  /**
-   * Bilinear height query in world XZ coordinates.
-   */
   getHeightAt(x, z) {
     const half = this.size * 0.5;
     const fx = THREE.MathUtils.clamp((x + half) / this.size, 0, 1) * this.res;
@@ -288,34 +252,131 @@ export class TerrainAndPathEngine {
     return hx0 + (hx1 - hx0) * tz;
   }
 
-  /**
-   * Returns dry walkable Y height including elevated Han River, Saetgang & Cheonggyecheon bridges (960m scale).
-   */
-  getWalkableHeightAt(x, z) {
-    const h = this.getHeightAt(x, z);
-    if (h >= this.waterLevel + 0.15) return h;
-    const onHanBridge =
-      (Math.abs(x - (-196)) < 10.5 && z >= -18 && z <= 118) ||
-      (Math.abs(x - (-56)) < 11.5 && z >= -12 && z <= 124) ||
-      (Math.abs(x - 116) < 10.5 && z >= 0 && z <= 124) ||
-      (Math.abs(x - (-176)) < 9.5 && z >= 282 && z <= 362) ||
-      (Math.abs(x - 24) < 10.0 && z >= 286 && z <= 368) ||
-      (Math.abs(x - 146) < 9.5 && z >= 280 && z <= 358) ||
-      (Math.abs(z - (-186)) < 10.5 && (
-        Math.abs(x - (-36)) < 11.5 || Math.abs(x - 58) < 8 || Math.abs(x - 134) < 8 ||
-        Math.abs(x - 210) < 8 || Math.abs(x - 296) < 8 || Math.abs(x - 372) < 8
-      ));
-    if (onHanBridge) return this.waterLevel + 2.65;
-    return this.waterLevel + 0.15;
+  _refreshResolvedBridges() {
+    this._resolvedBridges = resolveSeoulBridgeSpans(
+      (x, z) => this.getHeightAt(x, z),
+      this.waterLevel
+    );
+  }
+
+  getResolvedBridges() {
+    return this._resolvedBridges;
   }
 
   /**
-   * Interactive Architect terrain sculpt brush.
+   * OSM 수상 교량 등 외부 고가 주행 세그먼트를 지형 공용 덱 인덱스에 등록한다.
+   * @param {Array<{ax:number, az:number, ay:number, bx:number, bz:number, by:number, halfW:number}>} segments
    */
-  applyBrush(wx, wz, radius = 9, strength = 0.45, brushMode = "raise") {
+  registerExternalDeckSegments(segments = []) {
+    this._externalDeckSegments = Array.isArray(segments) ? segments : [];
+    this._rebuildDeckGrid();
+  }
+
+  _rebuildDeckGrid() {
+    const grid = new Map();
+    const cell = this._deckCell;
+    const insert = (list) => {
+      for (const s of list || []) {
+        const pad = (s.halfW || 4) + 2.5;
+        const minX = Math.min(s.ax, s.bx) - pad;
+        const maxX = Math.max(s.ax, s.bx) + pad;
+        const minZ = Math.min(s.az, s.bz) - pad;
+        const maxZ = Math.max(s.az, s.bz) + pad;
+        const entry = {
+          ax: s.ax,
+          az: s.az,
+          ay: s.ay,
+          bx: s.bx,
+          bz: s.bz,
+          by: s.by,
+          halfW: s.halfW || 4,
+          minX,
+          maxX,
+          minZ,
+          maxZ,
+          stamp: -1,
+        };
+        const gx0 = Math.floor(minX / cell);
+        const gx1 = Math.floor(maxX / cell);
+        const gz0 = Math.floor(minZ / cell);
+        const gz1 = Math.floor(maxZ / cell);
+        for (let gx = gx0; gx <= gx1; gx++) {
+          for (let gz = gz0; gz <= gz1; gz++) {
+            const key = `${gx},${gz}`;
+            let arr = grid.get(key);
+            if (!arr) { arr = []; grid.set(key, arr); }
+            arr.push(entry);
+          }
+        }
+      }
+    };
+    insert(this._pathDeckSegments);
+    insert(this._externalDeckSegments);
+    this._deckGrid = grid;
+    this._deckStamp = 0;
+  }
+
+  /**
+   * 17개 한강·샛강 교량(양단 경사로 포함) + 수상 간선도로(강변북로·올림픽대로·테헤란로 등) +
+   * OSM 수상 교량 상판 위의 연속 주행 높이를 O(1) 공간 격자로 조회한다.
+   */
+  getBridgeDeckHeightAt(x, z, pad = 2.4) {
+    let best = sampleResolvedBridgesHeight(this._resolvedBridges, x, z, pad);
+    if (this._deckGrid.size > 0) {
+      const gx = Math.floor(x / this._deckCell);
+      const gz = Math.floor(z / this._deckCell);
+      const list = this._deckGrid.get(`${gx},${gz}`);
+      if (list) {
+        this._deckStamp++;
+        const stamp = this._deckStamp;
+        for (const seg of list) {
+          if (seg.stamp === stamp) continue;
+          seg.stamp = stamp;
+          if (x < seg.minX || x > seg.maxX || z < seg.minZ || z > seg.maxZ) continue;
+          const dx = seg.bx - seg.ax;
+          const dz = seg.bz - seg.az;
+          const len = Math.hypot(dx, dz);
+          if (len < 1e-4) continue;
+          const ux = dx / len;
+          const uz = dz / len;
+          const rx = x - seg.ax;
+          const rz = z - seg.az;
+          const proj = rx * ux + rz * uz;
+          // 원형 엔드캡 돌출(halfW)이 앞뒤 인접 세그먼트 경사로 높이를 조기 스냅하지 않도록 축 방향 경계를 0.35m로 제한
+          if (proj < -0.35 || proj > len + 0.35) continue;
+          const perp = Math.abs(rx * -uz + rz * ux);
+          if (perp <= seg.halfW + 1.4) {
+            const t = Math.max(0, Math.min(1, proj / len));
+            let y = seg.ay + (seg.by - seg.ay) * t;
+            if (perp > seg.halfW) {
+              const hDry = this.getHeightAt(x, z);
+              if (hDry >= this.waterLevel + 0.35 && y > hDry) {
+                y = y + (hDry - y) * ((perp - seg.halfW) / 1.4);
+              }
+            }
+            if (best === null || y > best) best = y;
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  /**
+   * 지형 + 모든 교량/경사로/수상 간선도로를 통합한 연속 주행 가능 높이를 반환한다.
+   */
+  getWalkableHeightAt(x, z) {
+    const h = this.getHeightAt(x, z);
+    const deckY = this.getBridgeDeckHeightAt(x, z);
+    if (deckY !== null) {
+      return Math.max(h, deckY);
+    }
+    return Math.max(this.waterLevel + 0.15, h);
+  }
+
+  applyBrush(wx, wz, radius = 18, strength = 0.5, brushMode = "raise") {
     const stride = this.res + 1;
     let changed = false;
-
     for (let iz = 0; iz <= this.res; iz++) {
       const vz = (iz / this.res - 0.5) * this.size;
       for (let ix = 0; ix <= this.res; ix++) {
@@ -326,22 +387,17 @@ export class TerrainAndPathEngine {
         const w = falloff * falloff;
         const idx = iz * stride + ix;
         let next = this.heights[idx];
-
-        if (brushMode === "raise") next = Math.min(14, next + strength * w);
-        else if (brushMode === "lower") next = Math.max(-4.2, next - strength * w);
-        else if (brushMode === "pond") next = THREE.MathUtils.lerp(next, -2.4, Math.min(1, w * 0.45));
+        if (brushMode === "raise") next = Math.min(24, next + strength * w);
+        else if (brushMode === "lower") next = Math.max(-4.5, next - strength * w);
+        else if (brushMode === "pond") next = THREE.MathUtils.lerp(next, -2.6, Math.min(1, w * 0.45));
         else if (brushMode === "flatten") next = THREE.MathUtils.lerp(next, 0, Math.min(1, w * 0.55));
-
         if (Math.abs(next - this.heights[idx]) > 1e-4) {
           this.heights[idx] = Number(next.toFixed(3));
           changed = true;
         }
       }
     }
-
-    if (changed) {
-      this._syncGeometryFromHeights();
-    }
+    if (changed) this._syncGeometryFromHeights();
     return changed;
   }
 
@@ -350,9 +406,10 @@ export class TerrainAndPathEngine {
   }
 
   syncFromConfig(terrainConfig, pathsConfig) {
-    this.waterLevel = terrainConfig?.waterLevel ?? -0.6;
+    this.waterLevel = terrainConfig?.waterLevel ?? SEOUL_WATER_LEVEL;
     if (this.waterMesh) this.waterMesh.position.y = this.waterLevel;
     this._initHeights(terrainConfig);
+    this._refreshResolvedBridges();
     this._syncGeometryFromHeights();
     this.rebuildPaths(pathsConfig || []);
   }
@@ -365,13 +422,18 @@ export class TerrainAndPathEngine {
     this.walkWaypoints = [];
     this.walkNodePathId = [];
     this.walkEdges.clear();
+    this._pathDeckSegments = [];
 
-    // Iconic Real Seoul Stone Plazas (광화문광장, 서울광장, 여의도광장, 영등포역 광장 — 960m scale!)
+    // Real Seoul Landmark Stone Plazas (4600m unified coordinates)
     const hubPlazas = [
-      { x: -36, z: -264, w: 30, d: 88, style: "pastel_pink" }, // 광화문광장 (세종대로)
-      { x: -36, z: -144, w: 34, d: 28, style: "pastel_pink" }, // 서울광장
-      { x: 24, z: 224, w: 34, d: 26, style: "pastel_pink" },   // 여의도역 금융광장
-      { x: -216, z: 376, w: 32, d: 24, style: "brick" },       // 영등포역 광장
+      { x: -407, z: -1060, w: 46, d: 145, style: "pastel_pink" }, // 광화문광장
+      { x: -419, z: -841, w: 48, d: 44, style: "pastel_pink" },   // 서울광장
+      { x: -1337, z: 96, w: 42, d: 38, style: "pastel_pink" },    // 여의도역 광장
+      { x: 487, z: 623, w: 44, d: 44, style: "pastel_pink" },     // 강남역 사거리 광장
+      { x: 1096, z: 387, w: 58, d: 46, style: "pastel_pink" },    // 삼성 COEX 광장
+      { x: 1746, z: 290, w: 66, d: 52, style: "pastel_pink" },    // 잠실 롯데타워 광장
+      { x: -1024, z: 262, w: 44, d: 32, style: "brick" },         // 노량진역 광장
+      { x: -1644, z: 235, w: 44, d: 36, style: "brick" },         // 영등포역 광장
     ];
     for (const hub of hubPlazas) {
       if (Math.abs(hub.x) > this.size * 0.48 || Math.abs(hub.z) > this.size * 0.48) continue;
@@ -380,14 +442,15 @@ export class TerrainAndPathEngine {
         color: 0xffffff,
         map: plazaSet.map,
         normalMap: plazaSet.normalMap,
-        normalScale: new THREE.Vector2(0.52, 0.52),
+        normalScale: new THREE.Vector2(0.45, 0.45),
         ...(plazaSet.roughnessMap ? { roughnessMap: plazaSet.roughnessMap } : {}),
         roughness: 0.86,
-        metalness: 0.06,
+        metalness: 0.05,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
       });
-      const plazaGeo = new THREE.BoxGeometry(hub.w, 0.24, hub.d);
-      const plazaMesh = new THREE.Mesh(plazaGeo, plazaMat);
-      plazaMesh.position.set(hub.x, Math.max(this.waterLevel + 0.35, this.getHeightAt(hub.x, hub.z) + 0.08), hub.z);
+      const plazaMesh = new THREE.Mesh(new THREE.BoxGeometry(hub.w, 0.24, hub.d), plazaMat);
+      plazaMesh.position.set(hub.x, Math.max(this.waterLevel + 0.35, this.getHeightAt(hub.x, hub.z) + 0.06), hub.z);
       plazaMesh.receiveShadow = true;
       this.pathGroup.add(plazaMesh);
     }
@@ -402,7 +465,7 @@ export class TerrainAndPathEngine {
         color: palette.main,
         map: roadSet.map,
         normalMap: roadSet.normalMap,
-        normalScale: new THREE.Vector2(0.62, 0.62),
+        normalScale: new THREE.Vector2(0.55, 0.55),
         ...(roadSet.roughnessMap ? { roughnessMap: roadSet.roughnessMap } : {}),
         roughness: 0.84,
         metalness: 0.06,
@@ -419,37 +482,52 @@ export class TerrainAndPathEngine {
         polygonOffsetFactor: 2,
       });
 
-      const curve = new THREE.CatmullRomCurve3(pts, Boolean(pathDef.closed), "centripetal", 0.35);
-      const samples = Math.max(28, pts.length * 14);
-      const halfW = (pathDef.width || 4.2) * 0.5;
-      const ribbonGeo = this._buildRibbonGeometry(curve, samples, halfW, 0.08);
+      const curve = new THREE.CatmullRomCurve3(pts, Boolean(pathDef.closed), "centripetal", 0.25);
+      const samples = Math.max(48, Math.min(520, Math.round(curve.getLength() / 10)));
+      const halfW = (pathDef.width || 10.0) * 0.5;
+      const profile = this._sampleRampedRibbonProfile(curve, samples, halfW);
+      const ribbonGeo = this._buildRibbonGeometryFromProfile(profile, halfW, 0.12);
       const mesh = new THREE.Mesh(ribbonGeo, pathMat);
       mesh.receiveShadow = true;
       mesh.renderOrder = 2;
       this.pathGroup.add(mesh);
 
-      const borderGeo = this._buildRibbonGeometry(curve, samples, halfW + 0.42, -0.05);
+      const borderGeo = this._buildRibbonGeometryFromProfile(profile, halfW + 0.65, 0.0);
       const borderMesh = new THREE.Mesh(borderGeo, curbMat);
       borderMesh.receiveShadow = true;
       borderMesh.renderOrder = 1;
       this.pathGroup.add(borderMesh);
 
-      this._extractWalkNodes(curve, Math.max(12, Math.round(curve.getLength() / 4.2)), Boolean(pathDef.closed), pathDef.id || `p-${this.walkWaypoints.length}`);
+      for (let i = 0; i < profile.samples.length - 1; i++) {
+        const a = profile.samples[i];
+        const b = profile.samples[i + 1];
+        if (a.elev > a.groundH + 0.04 || b.elev > b.groundH + 0.04 || a.groundH < this.waterLevel + 0.35 || b.groundH < this.waterLevel + 0.35) {
+          this._pathDeckSegments.push({
+            ax: a.x,
+            az: a.z,
+            ay: a.elev,
+            bx: b.x,
+            bz: b.z,
+            by: b.elev,
+            halfW: halfW + 1.2,
+          });
+        }
+      }
+
+      this._extractWalkNodes(curve, Math.max(12, Math.min(80, Math.round(curve.getLength() / 42))), Boolean(pathDef.closed), pathDef.id || `p-${this.walkWaypoints.length}`);
     }
+
+    this._rebuildDeckGrid();
 
     if (this.walkWaypoints.length < 4) {
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
-        this.walkWaypoints.push(
-          new THREE.Vector3(Math.cos(a) * 16, this.getHeightAt(Math.cos(a) * 16, Math.sin(a) * 16), Math.sin(a) * 16)
-        );
+        this.walkWaypoints.push(new THREE.Vector3(Math.cos(a) * 40, 0, Math.sin(a) * 40));
         this.walkNodePathId.push("fallback");
       }
       for (let i = 0; i < 8; i++) this._linkNodes(i, (i + 1) % 8);
     }
-
-    // Stitch intersections & adjacent junctions between different paths into 1 connected walk graph!
-    this._stitchIntersections(6.8);
+    this._stitchIntersections(26.0);
   }
 
   setPathPreview(points = []) {
@@ -459,36 +537,29 @@ export class TerrainAndPathEngine {
       ch.material?.dispose?.();
     }
     if (!points.length) return;
-
-    const pinGeo = new THREE.SphereGeometry(0.45, 10, 10);
+    const pinGeo = new THREE.SphereGeometry(0.6, 10, 10);
     const pinMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
     const linePts = [];
-
     for (const [x, z] of points) {
-      const y = Math.max(this.waterLevel + 0.25, this.getHeightAt(x, z)) + 0.35;
+      const y = Math.max(this.waterLevel + 0.25, this.getHeightAt(x, z)) + 0.4;
       const pin = new THREE.Mesh(pinGeo, pinMat);
       pin.position.set(x, y, z);
       this.previewGroup.add(pin);
       linePts.push(new THREE.Vector3(x, y, z));
     }
-
     if (linePts.length >= 2) {
       const lineGeo = new THREE.BufferGeometry().setFromPoints(linePts);
-      const lineMat = new THREE.LineBasicMaterial({ color: 0xfacc15 });
-      this.previewGroup.add(new THREE.Line(lineGeo, lineMat));
+      this.previewGroup.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xfacc15 })));
     }
   }
 
-  _buildRibbonGeometry(curve, samples, halfW, yOffset = 0.0) {
-    const positions = [];
-    const normals = [];
-    const uvs = [];
-    const indices = [];
+  _sampleRampedRibbonProfile(curve, samples, halfW) {
     const up = new THREE.Vector3(0, 1, 0);
     const tangent = new THREE.Vector3();
     const right = new THREE.Vector3();
-    const totalLen = Math.max(4, curve.getLength());
-    const vTiles = totalLen / 4.2;
+    const totalLen = Math.max(10, curve.getLength());
+    const rawPts = [];
+    const frames = [];
 
     for (let i = 0; i <= samples; i++) {
       const u = i / samples;
@@ -498,25 +569,73 @@ export class TerrainAndPathEngine {
       if (tangent.lengthSq() < 1e-5) tangent.set(0, 0, 1);
       tangent.normalize();
       right.crossVectors(tangent, up).normalize();
+      rawPts.push([p.x, p.z]);
+      frames.push({ u, x: p.x, z: p.z, rx: right.x, rz: right.z });
+    }
 
-      const lx = p.x - right.x * halfW;
-      const lz = p.z - right.z * halfW;
-      const rx = p.x + right.x * halfW;
-      const rz = p.z + right.z * halfW;
-      const hL = this.getHeightAt(lx, lz);
-      const hR = this.getHeightAt(rx, rz);
-      // Elevate smoothly over Han River / Saetgang / Cheonggyecheon water as walkable bridges!
-      const bridgeDeckY = this.waterLevel + 2.35;
-      const ly = (hL < this.waterLevel + 0.15 ? bridgeDeckY : hL) + 0.16 + yOffset;
-      const ry = (hR < this.waterLevel + 0.15 ? bridgeDeckY : hR) + 0.16 + yOffset;
+    // 좌·우 차선 끝단 중 어느 한쪽이라도 수면에 걸리면 수면 교량 구간으로 판정
+    const sampleMinH = (x, z, idx) => {
+      const f = frames[idx];
+      const hC = this.getHeightAt(x, z);
+      const hL = this.getHeightAt(x - f.rx * halfW, z - f.rz * halfW);
+      const hR = this.getHeightAt(x + f.rx * halfW, z + f.rz * halfW);
+      return Math.min(hC, hL, hR);
+    };
+    let cursor = 0;
+    const ramped = computeRampedPolylineElevations(
+      rawPts,
+      (x, z) => sampleMinH(x, z, cursor++),
+      this.waterLevel,
+      { deckY: this.waterLevel + SEOUL_BRIDGE_DECK_OFFSET, rampLen: SEOUL_BRIDGE_RAMP_LEN }
+    );
+
+    const out = [];
+    for (let i = 0; i <= samples; i++) {
+      const f = frames[i];
+      const hC = this.getHeightAt(f.x, f.z);
+      const hL = this.getHeightAt(f.x - f.rx * halfW, f.z - f.rz * halfW);
+      const hR = this.getHeightAt(f.x + f.rx * halfW, f.z + f.rz * halfW);
+      const brY = sampleResolvedBridgesHeight(this._resolvedBridges, f.x, f.z, 2.0);
+      const elev = Math.max(ramped.elev[i], brY ?? -Infinity, hC);
+      out.push({
+        u: f.u,
+        x: f.x,
+        z: f.z,
+        rx: f.rx,
+        rz: f.rz,
+        groundH: Math.min(hC, hL, hR),
+        elev,
+        hL,
+        hR,
+      });
+    }
+    return { totalLen, samples: out };
+  }
+
+  _buildRibbonGeometryFromProfile(profile, halfW, yOffset = 0.0) {
+    const positions = [];
+    const normals = [];
+    const uvs = [];
+    const indices = [];
+    const vTiles = profile.totalLen / 14.0;
+    const list = profile.samples;
+
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i];
+      const lx = s.x - s.rx * halfW;
+      const lz = s.z - s.rz * halfW;
+      const rx = s.x + s.rx * halfW;
+      const rz = s.z + s.rz * halfW;
+      const baseElev = s.elev;
+      const ly = Math.max(baseElev, s.hL) + 0.18 + yOffset;
+      const ry = Math.max(baseElev, s.hR) + 0.18 + yOffset;
 
       positions.push(lx, ly, lz, rx, ry, rz);
       normals.push(0, 1, 0, 0, 1, 0);
-      uvs.push(0, u * vTiles, 1, u * vTiles);
+      uvs.push(0, s.u * vTiles, 1, s.u * vTiles);
 
-      if (i < samples) {
+      if (i < list.length - 1) {
         const base = i * 2;
-        // Counter-clockwise upward (+Y) facing triangles so paths are 100% visible from above!
         indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
       }
     }
@@ -534,21 +653,18 @@ export class TerrainAndPathEngine {
     for (let i = 0; i < count; i++) {
       const u = closed ? i / count : i / Math.max(1, count - 1);
       const p = curve.getPointAt(u);
-      const gh = this.getHeightAt(p.x, p.z);
-      p.y = gh < this.waterLevel + 0.15 ? this.waterLevel + 2.5 : gh;
+      p.y = this.getWalkableHeightAt(p.x, p.z);
       this.walkWaypoints.push(p);
       this.walkNodePathId.push(pathId);
     }
     for (let i = 0; i < count; i++) {
       const cur = startIdx + i;
       const next = i + 1 < count ? startIdx + i + 1 : closed ? startIdx : -1;
-      if (next >= 0) {
-        this._linkNodes(cur, next);
-      }
+      if (next >= 0) this._linkNodes(cur, next);
     }
   }
 
-  _stitchIntersections(maxDist = 6.8) {
+  _stitchIntersections(maxDist = 26.0) {
     const n = this.walkWaypoints.length;
     const maxSq = maxDist * maxDist;
     for (let i = 0; i < n; i++) {
@@ -559,9 +675,7 @@ export class TerrainAndPathEngine {
         const pj = this.walkWaypoints[j];
         const dx = pi.x - pj.x;
         const dz = pi.z - pj.z;
-        if (dx * dx + dz * dz <= maxSq) {
-          this._linkNodes(i, j);
-        }
+        if (dx * dx + dz * dz <= maxSq) this._linkNodes(i, j);
       }
     }
   }
@@ -581,60 +695,42 @@ export class TerrainAndPathEngine {
     for (let i = 0; i < this.walkWaypoints.length; i++) {
       const p = this.walkWaypoints[i];
       const dSq = (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z);
-      if (dSq < bestSq) {
-        bestSq = dSq;
-        bestIdx = i;
-      }
+      if (dSq < bestSq) { bestSq = dSq; bestIdx = i; }
     }
     return { index: bestIdx, dist: Math.sqrt(bestSq), position: this.walkWaypoints[bestIdx] };
   }
 
-  /**
-   * Shortest-path BFS along laid park walkways so NPCs NEVER cut across grass fields.
-   */
   findPathRoute(startIdx, goalIdx) {
     const n = this.walkWaypoints.length;
     if (startIdx < 0 || goalIdx < 0 || startIdx >= n || goalIdx >= n) return [];
     if (startIdx === goalIdx) return [goalIdx];
-
     const visited = new Uint8Array(n);
     const parent = new Int32Array(n).fill(-1);
     const queue = [startIdx];
     visited[startIdx] = 1;
     let head = 0;
-
     while (head < queue.length) {
       const cur = queue[head++];
       if (cur === goalIdx) break;
       const neighbors = this.walkEdges.get(cur);
       if (!neighbors) continue;
-      for (let k = 0; k < neighbors.length; k++) {
-        const nxt = neighbors[k];
-        if (!visited[nxt]) {
-          visited[nxt] = 1;
-          parent[nxt] = cur;
-          queue.push(nxt);
-        }
+      for (const nxt of neighbors) {
+        if (!visited[nxt]) { visited[nxt] = 1; parent[nxt] = cur; queue.push(nxt); }
       }
     }
-
     if (!visited[goalIdx]) return [];
     const route = [];
-    let cur = goalIdx;
-    while (cur !== -1 && cur !== startIdx) {
-      route.push(cur);
-      cur = parent[cur];
-    }
+    for (let cur = goalIdx; cur !== -1 && cur !== startIdx; cur = parent[cur]) route.push(cur);
     route.reverse();
     return route;
   }
 
   getWaypointPosition(index) {
-    return this.walkWaypoints[index] || this.walkWaypoints[0] || new THREE.Vector3(0, 0, 20);
+    return this.walkWaypoints[index] || this.walkWaypoints[0] || new THREE.Vector3(0, 0, 0);
   }
 
   getRandomWaypoint() {
-    if (!this.walkWaypoints.length) return { index: 0, position: new THREE.Vector3(0, 0, 14) };
+    if (!this.walkWaypoints.length) return { index: 0, position: new THREE.Vector3(0, 0, 0) };
     const idx = Math.floor(Math.random() * this.walkWaypoints.length);
     return { index: idx, position: this.walkWaypoints[idx] };
   }
@@ -649,18 +745,12 @@ export class TerrainAndPathEngine {
   update(dt, isNight) {
     this._waterTime += dt;
     if (this.waterTex) {
-      this.waterTex.offset.x = (this._waterTime * 0.035) % 1;
+      this.waterTex.offset.x = (this._waterTime * 0.04) % 1;
       this.waterTex.offset.y = (this._waterTime * 0.015) % 1;
     }
     if (this.waterMesh) {
-      this.waterMesh.position.y = this.waterLevel + Math.sin(this._waterTime * 1.4) * 0.03;
-      if (this.unifiedBiomeMode) {
-        this.waterMat.color.lerp(isNight ? this._waterTintNight : this._waterTintDay, Math.min(1, dt * 3.0));
-      } else {
-        const dayCol = this.themePalette?.waterColorDay ?? 0x2a86a8;
-        const nightCol = this.themePalette?.waterColorNight ?? 0x163e5c;
-        this.waterMat.color.setHex(isNight ? nightCol : dayCol);
-      }
+      this.waterMesh.position.y = this.waterLevel + Math.sin(this._waterTime * 1.2) * 0.03;
+      this.waterMat.color.lerp(isNight ? this._waterTintNight : this._waterTintDay, Math.min(1, dt * 3.0));
     }
   }
 
@@ -671,8 +761,7 @@ export class TerrainAndPathEngine {
     this.waterMat?.dispose();
     while (this.pathGroup.children.length > 0) {
       const ch = this.pathGroup.children.pop();
-      ch.geometry?.dispose?.();
-      ch.material?.dispose?.();
+      safeDisposeObjectTree(ch);
     }
     this.scene.remove(this.group);
   }

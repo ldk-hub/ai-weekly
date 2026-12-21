@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-16T00:36:28.900Z",
-  "workflow": "nexu-io/opengame",
+  "generatedAt": "2026-12-20T05:42:42.476Z",
+  "workflow": "nexu-io/opengame + PolyHaven CC0 + Khronos CC-BY-4.0",
   "assets": [
     {
       "asset": "textures/hdri/day_puresky_1k.hdr",
@@ -68,6 +68,102 @@
       "license": "CC0 1.0"
     },
     {
+      "asset": "models/props/korean_public_payphone_01.glb",
+      "source": "https://polyhaven.com/a/korean_public_payphone_01",
+      "license": "CC0 1.0",
+      "note": "Authentic Korean street payphone booth"
+    },
+    {
+      "asset": "models/props/fire_hydrant.glb",
+      "source": "https://polyhaven.com/a/fire_hydrant",
+      "license": "CC0 1.0",
+      "note": "Urban cast-iron fire hydrant"
+    },
+    {
+      "asset": "models/props/utility_box_02.glb",
+      "source": "https://polyhaven.com/a/utility_box_02",
+      "license": "CC0 1.0",
+      "note": "Roadside electrical/signal utility cabinet"
+    },
+    {
+      "asset": "models/props/metal_trash_can.glb",
+      "source": "https://polyhaven.com/a/metal_trash_can",
+      "license": "CC0 1.0",
+      "note": "Street perforated metal trash bin"
+    },
+    {
+      "asset": "models/props/street_lamp_02.glb",
+      "source": "https://polyhaven.com/a/street_lamp_02",
+      "license": "CC0 1.0",
+      "note": "Boulevard modern streetlamp variant"
+    },
+    {
+      "asset": "models/props/outdoor_table_chair_set_01.glb",
+      "source": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+      "license": "CC0 1.0",
+      "note": "Sidewalk cafe table & chair set"
+    },
+    {
+      "asset": "models/props/wooden_picnic_table.glb",
+      "source": "https://polyhaven.com/a/wooden_picnic_table",
+      "license": "CC0 1.0",
+      "note": "Hangang & Seoul Forest park picnic table"
+    },
+    {
+      "asset": "models/props/planter_box_01.glb",
+      "source": "https://polyhaven.com/a/planter_box_01",
+      "license": "CC0 1.0",
+      "note": "Plaza & sidewalk planter box"
+    },
+    {
+      "asset": "models/props/standing_chalkboard_01.glb",
+      "source": "https://polyhaven.com/a/standing_chalkboard_01",
+      "license": "CC0 1.0",
+      "note": "Urban cafe sidewalk A-frame sign"
+    },
+    {
+      "asset": "models/props/modular_chainlink_fence.glb",
+      "source": "https://polyhaven.com/a/modular_chainlink_fence",
+      "license": "CC0 1.0",
+      "note": "Urban safety & riverside chainlink fence"
+    },
+    {
+      "asset": "models/props/boulder_01.glb",
+      "source": "https://polyhaven.com/a/boulder_01",
+      "license": "CC0 1.0",
+      "note": "Namsan & Hangang natural landscape boulder"
+    },
+    {
+      "asset": "models/props/shrub_04.glb",
+      "source": "https://polyhaven.com/a/shrub_04",
+      "license": "CC0 1.0",
+      "note": "Photoscanned park & street-tree under-shrub"
+    },
+    {
+      "asset": "models/props/ocean_buoy.glb",
+      "source": "https://polyhaven.com/a/ocean_buoy",
+      "license": "CC0 1.0",
+      "note": "Han River navigation channel buoy"
+    },
+    {
+      "asset": "models/props/pine_tree_seoul.glb",
+      "source": "https://polyhaven.com/a/pine_sapling_small",
+      "license": "CC0 1.0",
+      "note": "Photoscanned conifer/pine for Namsan & Seoul Forest"
+    },
+    {
+      "asset": "models/props/traffic_cone.glb",
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/TrafficCone/glTF-Binary/TrafficCone.glb",
+      "author": "hinndia (model & textures), Rob Tuytel / Poly Haven (CC0 base textures)",
+      "license": "CC-BY-4.0 (KhronosGroup/glTF-Sample-Assets)"
+    },
+    {
+      "asset": "models/cars/lod_seoul-ev.glb",
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/CarConcept/glTF-Binary/CarConcept.glb",
+      "author": "Darmstadt Graphics Group GmbH / Eric Chadwick (debranded & LOD-optimized in Blender 5.3)",
+      "license": "CC-BY-4.0 (KhronosGroup/glTF-Sample-Assets)"
+    },
+    {
       "asset": "models/opengame/cargo_van.glb",
       "source": "https://github.com/nexu-io/opengame/blob/main/templates/game-kits/props/glb/vehicles/cargo_van.glb",
       "license": "OpenGame MIT / CC0 Prop Kit"
@@ -98,6 +194,11 @@
       "license": "OpenGame MIT / CC0 Prop Kit"
     },
     {
+      "asset": "models/opengame/rooftop_module.glb",
+      "source": "https://github.com/nexu-io/opengame/blob/main/templates/game-kits/props/glb/environment/rooftop_module.glb",
+      "license": "OpenGame MIT / CC0 Prop Kit"
+    },
+    {
       "asset": "models/cars/han-v12.glb (+ lod_han-v12.glb)",
       "source": "https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/ferrari.glb (debranded & normalized in Blender 5.3)",
       "license": "MIT License"
@@ -108,7 +209,7 @@
       "license": "MIT License"
     },
     {
-      "asset": "models/cars/seoul-n.glb, taxi-turbo.glb (+ lod_*.glb)",
+      "asset": "models/cars/seoul-n.glb, taxi-turbo.glb",
       "source": "https://github.com/jiaxiantao/3d-car-viewing (debranded & normalized in Blender 5.3)",
       "license": "MIT License"
     },

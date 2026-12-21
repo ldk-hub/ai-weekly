@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { createToonMaterial, addToonOutline, getCarnivalStripeTexture, safeDisposeObjectTree } from "./ToonMaterials.js";
+import { safeDisposeObjectTree } from "./ToonMaterials.js";
+import { getArchitecturalPBRMaterial } from "./RealisticPBRMaterials.js";
 
 const MEGA_BILLBOARD_SPECS = [
   { key: "plugins", title: "인기 플러그인", kicker: "PLUGINS TAB · 여의도", accent: "#ff7657", x: -48, z: 274, rotY: 0.25 },
@@ -205,82 +206,89 @@ export class AIPavilionEngine {
     this.group.add(root);
 
     const accent = new THREE.Color(def.accent || "#ff7657");
-    const wallMat = createToonMaterial(0xfff7eb);
-    const trimMat = createToonMaterial(accent);
-    const stripeMat = createToonMaterial(0xffffff, {
-      map: getCarnivalStripeTexture(def.accent || "#ff7657", "#fff7eb", 10),
+    const graniteMat = new THREE.MeshStandardMaterial({ color: 0xb4afa7, roughness: 0.82, metalness: 0.06 });
+    const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.34, metalness: 0.78, envMapIntensity: 1.3 });
+    const brushedAluMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ec, roughness: 0.28, metalness: 0.72, envMapIntensity: 1.45 });
+    const curtainGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x162b42,
+      roughness: 0.08,
+      metalness: 0.24,
+      clearcoat: 1.0,
+      envMapIntensity: 1.9,
     });
-    const glassMat = new THREE.MeshStandardMaterial({
+    const accentLedMat = new THREE.MeshStandardMaterial({
       color: accent,
       emissive: accent,
-      emissiveIntensity: 0.45,
-      roughness: 0.15,
-      metalness: 0.2,
+      emissiveIntensity: 0.78,
+      roughness: 0.18,
+      metalness: 0.25,
     });
-    this.nightLights.push(glassMat);
+    const facadeMat = getArchitecturalPBRMaterial(def.archiveKey === "news" ? "granite_stone" : "luxury_mall");
+    this.nightLights.push(accentLedMat);
 
-    // Deep underground plinth skirt so pavilion sits flush even on gentle hills
-    const skirt = new THREE.Mesh(new THREE.BoxGeometry(9.8, 2.8, 8.2), createToonMaterial(0xcbd5e1));
+    // Deep underground granite foundation + stepped modern Seoul plaza plinth
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(10.0, 2.8, 8.4), graniteMat);
     skirt.position.y = -1.35;
     skirt.receiveShadow = true;
     root.add(skirt);
 
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.55, 7.8), createToonMaterial(0xffe8c2));
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.55, 8.0), graniteMat);
     plinth.position.y = 0.275;
     plinth.receiveShadow = true;
-    addToonOutline(plinth, 1.025);
     root.add(plinth);
 
-    const body = new THREE.Mesh(new THREE.BoxGeometry(8.2, 4.2, 6.4), wallMat);
-    body.position.y = 2.65;
+    // Architectural PBR glass & aluminum pavilion hall
+    const body = new THREE.Mesh(new THREE.BoxGeometry(8.4, 4.3, 6.4), facadeMat);
+    body.position.y = 2.7;
     body.castShadow = true;
     body.receiveShadow = true;
-    addToonOutline(body, 1.03);
     root.add(body);
 
-    const awning = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.55, 1.5), stripeMat);
-    awning.position.set(0, 3.25, 3.65);
-    awning.rotation.x = 0.28;
-    addToonOutline(awning, 1.05);
-    root.add(awning);
+    // Brushed aluminum corner mullions & cantilever canopy
+    for (const sx of [-4.15, 4.15]) {
+      for (const sz of [-3.15, 3.15]) {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.5, 0.28), darkSteelMat);
+        col.position.set(sx, 2.75, sz);
+        root.add(col);
+      }
+    }
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.36, 7.6), brushedAluMat);
+    canopy.position.set(0, 4.95, 0.35);
+    canopy.castShadow = true;
+    root.add(canopy);
 
+    const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(9.26, 0.14, 7.66), accentLedMat);
+    ledStrip.position.set(0, 4.74, 0.35);
+    root.add(ledStrip);
+
+    // Contemporary glass skylight / steel crown tailored by archive domain
     if (def.archiveKey === "benchmarks") {
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(3.5, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), trimMat);
-      dome.position.y = 4.75;
-      dome.castShadow = true;
-      addToonOutline(dome, 1.035);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(3.3, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.45), curtainGlassMat);
+      dome.position.y = 5.1;
       root.add(dome);
     } else if (def.archiveKey === "news") {
-      const archRoof = new THREE.Mesh(new THREE.CylinderGeometry(3.35, 3.35, 8.4, 16, 1, false, 0, Math.PI), stripeMat);
-      archRoof.rotation.z = Math.PI * 0.5;
-      archRoof.position.y = 4.75;
-      archRoof.castShadow = true;
-      addToonOutline(archRoof, 1.03);
-      root.add(archRoof);
+      const vault = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.1, 8.2, 20, 1, false, 0, Math.PI), curtainGlassMat);
+      vault.rotation.z = Math.PI * 0.5;
+      vault.position.y = 5.05;
+      root.add(vault);
     } else {
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(6.3, 2.5, 4), stripeMat);
-      roof.position.y = 5.95;
-      roof.rotation.y = Math.PI * 0.25;
-      roof.castShadow = true;
-      addToonOutline(roof, 1.03);
-      root.add(roof);
+      const skylight = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.05, 5.2), curtainGlassMat);
+      skylight.position.y = 5.65;
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.18, 5.6), darkSteelMat);
+      cap.position.y = 6.24;
+      root.add(skylight, cap);
     }
 
-    const gem = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.72, 0),
-      createToonMaterial(0xffd166, { emissive: 0xf59e0b, emissiveIntensity: 0.3 })
-    );
-    gem.position.y = 7.9;
-    addToonOutline(gem, 1.09);
-    root.add(gem);
-
-    const portal = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.8, 0.25), glassMat);
-    portal.position.set(0, 1.9, 3.22);
-    root.add(portal);
+    // Modern reflective glass entrance vestibule
+    const portal = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.0, 0.3), curtainGlassMat);
+    portal.position.set(0, 2.05, 3.24);
+    const portalFrame = new THREE.Mesh(new THREE.BoxGeometry(3.5, 3.2, 0.24), darkSteelMat);
+    portalFrame.position.set(0, 2.1, 3.2);
+    root.add(portalFrame, portal);
 
     const signTex = this._makeMarqueeTexture(def.title, def.archiveKey.toUpperCase(), def.accent || "#ff7657");
-    const marquee = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.25), new THREE.MeshBasicMaterial({ map: signTex }));
-    marquee.position.set(0, 4.0, 3.25);
+    const marquee = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.25), new THREE.MeshBasicMaterial({ map: signTex }));
+    marquee.position.set(0, 4.05, 3.3);
     root.add(marquee);
 
     root.traverse((obj) => {
@@ -301,7 +309,7 @@ export class AIPavilionEngine {
   }
 
   /**
-   * Builds 5 giant interactive perimeter Mega-Billboards (1 per AI Weekly tab) at map edges.
+   * Builds 5 giant interactive urban LED Mega-Billboards (1 per AI Weekly tab) in realistic steel PBR!
    */
   _buildMegaBillboards() {
     for (const spec of MEGA_BILLBOARD_SPECS) {
@@ -311,55 +319,56 @@ export class AIPavilionEngine {
       root.rotation.y = spec.rotY;
       this.group.add(root);
 
-      const frameMat = createToonMaterial(0x1e293b);
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.78, envMapIntensity: 1.3 });
+      const concreteMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85, metalness: 0.08 });
+      const kioskMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.55 });
       const accentColor = new THREE.Color(spec.accent);
       const neonMat = new THREE.MeshStandardMaterial({
         color: accentColor,
         emissive: accentColor,
-        emissiveIntensity: 0.75,
+        emissiveIntensity: 0.85,
+        roughness: 0.2,
+        metalness: 0.3,
       });
       this.nightLights.push(neonMat);
 
-      // Twin tall cartoon towers anchored deep (-3.8m) underground + concrete footings
+      // Twin structural steel support pylons with reinforced concrete pedestals
       for (const px of [-9.5, 9.5]) {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.9, 19.8, 10), frameMat);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.82, 19.8, 12), frameMat);
         leg.position.set(px, 6.1, 0);
         leg.castShadow = true;
-        addToonOutline(leg, 1.04);
         root.add(leg);
 
-        const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.75, 2.8, 10), createToonMaterial(0xcbd5e1));
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.65, 2.8, 12), concreteMat);
         pad.position.set(px, -0.6, 0);
         root.add(pad);
       }
 
-      // Giant screen casing (24m x 12m)
+      // Giant brushed-steel digital LED casing (24m x 12m)
       const casing = new THREE.Mesh(new THREE.BoxGeometry(24.4, 12.2, 1.1), frameMat);
       casing.position.set(0, 18.2, 0);
       casing.castShadow = true;
-      addToonOutline(casing, 1.02);
       root.add(casing);
 
-      // Glowing top/bottom neon accent bars
-      const barTop = new THREE.Mesh(new THREE.BoxGeometry(24.8, 0.45, 1.35), neonMat);
+      // Sleek architectural LED accent trim bars
+      const barTop = new THREE.Mesh(new THREE.BoxGeometry(24.8, 0.38, 1.3), neonMat);
       barTop.position.set(0, 24.4, 0);
       root.add(barTop);
-      const barBot = new THREE.Mesh(new THREE.BoxGeometry(24.8, 0.45, 1.35), neonMat);
+      const barBot = new THREE.Mesh(new THREE.BoxGeometry(24.8, 0.38, 1.3), neonMat);
       barBot.position.set(0, 12.0, 0);
       root.add(barBot);
 
-      // Front interactive kiosk console button at ground level with underground plinth
-      const consoleSkirt = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.6, 2.2), createToonMaterial(0xcbd5e1));
+      // Front interactive steel digital kiosk at ground level
+      const consoleSkirt = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.6, 2.2), concreteMat);
       consoleSkirt.position.set(0, -1.2, 2.2);
       root.add(consoleSkirt);
 
-      const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.2, 1.6), createToonMaterial(0xfff7eb));
+      const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.2, 1.5), kioskMat);
       consoleBox.position.set(0, 1.1, 2.2);
-      addToonOutline(consoleBox, 1.05);
       root.add(consoleBox);
 
-      const btnGlow = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.65, 0.4), neonMat);
-      btnGlow.position.set(0, 1.65, 3.0);
+      const btnGlow = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.55, 0.32), neonMat);
+      btnGlow.position.set(0, 1.65, 2.95);
       root.add(btnGlow);
 
       // Dynamic LED CanvasTexture

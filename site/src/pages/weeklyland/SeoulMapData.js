@@ -1,260 +1,615 @@
 /**
- * Real-Geography Seoul 960m x 960m Master Map SSOT (Naver Map / Kakao Map Scale-Up Edition)
- * Coordinates: X in [-480, +480] (West -> East), Z in [-480, +480] (North -> South)
- *
- * North Main (-Z: -440 .. -115): 인왕산·북악산 · 경복궁(근정전·경회루·동십자각) · 광화문광장(세종대로) ·
- *   세종문화회관 · KT · 교보빌딩 · 청계천(소라탑·6대교량) · 보신각 · 종로타워 · 북촌 14채 ·
- *   인사동 쌈지길 · 탑골공원 · 익선동 · 종로3가 포차 · 세운상가 · 광장시장 · 흥인지문(동대문)
- * Central (-115 .. +100): 서울광장·시청·서울도서관·덕수궁 · 숭례문 · 서울역 · 을지로 · 남산 N서울타워 · 용산역 ·
- *   한강 본류(폭 76m!) & 5대 교량(서강대교 · 마포대교 · 원효대교 · 한강철교 · 한강대교)
- * South Main (+100 .. +325): 여의도 섬 (국회의사당 · KBS · 여의도공원 · IFC 3개동 · 파크원/더현대서울 ·
- *   FKI타워 · LG트윈타워 · 한국거래소 · 63스퀘어 · 시범아파트 단지 · 윤중로 벚꽃길 · 한강공원 물빛광장)
- * Southwest (+325 .. +450): 여의도 샛강 · 서울교/여의교 · 영등포역 · 타임스퀘어/신세계 · 문래창작촌 · 아파트 단지
+ * Real-Geography Seoul 4600m (23km x 23km real scale, 1 unit = 5m) Master Map SSOT
+ * Covers the ENTIRE Seoul Subway Line 2 Inner Circle (43 stations: 시청 ~ 충정로)
+ * + Jongno/Gwanghwamun/Bukchon/DDP + Yeouido/Yeongdeungpo/Mullae
+ * + Noryangjin (Fish Market/Station/Hangang Rail Bridge) + Gangnam/Teheran-ro/COEX
+ * + Jamsil (Lotte World Tower 555m, Seokchon Lake, Olympic Stadium) + Seongsu/Seoul Forest/Konkuk
+ * + Hongdae/Sinchon/Dangsan/Sindorim/Sadang/Seoul Nat'l Univ/Sillim.
  */
 
-export const SEOUL_WORLD_SIZE = 960;
-export const SEOUL_WORLD_RES = 160;
-export const SEOUL_WATER_LEVEL = -0.7;
+export const SEOUL_WORLD_SIZE = 4600;
+export const SEOUL_WORLD_RES = 200;
+export const SEOUL_WATER_LEVEL = -0.8;
+/** 교량 주행 상판 높이 오프셋 및 진입 경사로 길이(SSOT: 물리·랜드마크·도로 리본 공용) */
+export const SEOUL_BRIDGE_DECK_OFFSET = 2.8;
+export const SEOUL_BRIDGE_DECK_Y = SEOUL_WATER_LEVEL + SEOUL_BRIDGE_DECK_OFFSET;
+export const SEOUL_BRIDGE_RAMP_LEN = 26;
 
+// Single uniform distortion-free affine projection shared with scripts/sanctuary/fetch_seoul_osm.mjs
+export const SEOUL_PROJECTION = {
+  originLat: 37.5260,
+  originLon: 127.0000,
+  mPerLat: 111000,
+  mPerLon: 88284,
+  scale: 0.20,
+  worldSize: SEOUL_WORLD_SIZE,
+};
+
+export function projectLatLon(lat, lon) {
+  return [
+    Math.round((lon - SEOUL_PROJECTION.originLon) * SEOUL_PROJECTION.mPerLon * SEOUL_PROJECTION.scale * 10) / 10,
+    Math.round(-(lat - SEOUL_PROJECTION.originLat) * SEOUL_PROJECTION.mPerLat * SEOUL_PROJECTION.scale * 10) / 10,
+  ];
+}
+
+// =========================================================================
+// Baked Real OpenStreetMap Water/Park Landmask (O(1) lookup, zero seams!)
+// =========================================================================
+let _maskData = null; // Uint8Array (0=urban, 1=water, 2=park/forest)
+let _maskRes = 0;
+
+export function installOSMLandmask(osmData) {
+  if (!osmData || !Array.isArray(osmData.landmaskRLE) || !osmData.maskRes) return false;
+  const res = Number(osmData.maskRes);
+  const arr = new Uint8Array(res * res);
+  const rle = osmData.landmaskRLE;
+  let pos = 0;
+  for (let i = 0; i + 1 < rle.length; i += 2) {
+    const val = rle[i];
+    const len = rle[i + 1];
+    arr.fill(val, pos, Math.min(arr.length, pos + len));
+    pos += len;
+  }
+  _maskData = arr;
+  _maskRes = res;
+  if (osmData.line2?.stations?.length && osmData.line2?.track?.length) {
+    const l2 = SEOUL_SUBWAY_LINES.find((l) => l.id === "subway-line-2");
+    if (l2) {
+      l2.stations = osmData.line2.stations.map((s) => ({
+        id: `stn-l2-${s.code}`,
+        code: s.code,
+        name: s.name,
+        x: s.x,
+        z: s.z,
+        y: s.e === 2 ? 8.6 : s.e === 1 ? 5.6 : -6.2,
+        elevated: s.e > 0,
+      }));
+      l2.trackPoints = osmData.line2.track
+        .slice(0, -1)
+        .map(([x, z, e]) => ({
+          x,
+          z,
+          y: e === 2 ? 8.6 : e === 1 ? 5.6 : -6.2,
+          elev: e,
+        }));
+    }
+  }
+  return true;
+}
+
+export function sampleSeoulLandmask(wx, wz) {
+  if (_maskData && _maskRes > 0) {
+    const half = SEOUL_WORLD_SIZE * 0.5;
+    const gx = Math.floor(((wx + half) / SEOUL_WORLD_SIZE) * _maskRes);
+    const gz = Math.floor(((wz + half) / SEOUL_WORLD_SIZE) * _maskRes);
+    if (gx < 0 || gz < 0 || gx >= _maskRes || gz >= _maskRes) return 0;
+    return _maskData[gz * _maskRes + gx];
+  }
+  return sampleSeoulRiverCarve(wx, wz) < -0.5 ? 1 : 0;
+}
+
+/**
+ * Analytical Han River centerline curve (used pre-mask / fallback & boat cruise routes).
+ * Matches real Seoul Han River S-curve: Dangsan(-240) -> Yeouido/Mapo(-170) -> Banpo(+230) -> Seongsu(-220) -> Jamsil(+50).
+ */
 export function getHanRiverCenterZ(x) {
-  return 56 + Math.sin(x * 0.0062) * 18;
+  // Smooth spline approximation of real Han River across X in [-2300, +2300]
+  if (x < -1450) return -310 + ((x + 1700) / 250) * 100;
+  if (x < -750) return -210 + ((x + 1450) / 700) * 340;
+  if (x < -50) return 130 + Math.sin(((x + 750) / 700) * Math.PI * 0.5) * 125;
+  if (x < 600) return 255 - ((x + 50) / 650) * 475;
+  if (x < 1200) return -220 + ((x - 600) / 600) * 235;
+  return 15 + Math.sin(((x - 1200) / 1100) * Math.PI * 0.5) * 45;
 }
 
 export function getSaetgangCenterZ(x) {
-  const nx = (x + 12) / 276;
-  const bowl = nx * nx;
-  return 334 - Math.min(1, bowl) * 238;
+  const nx = (x + 1290) / 310;
+  const bowl = Math.min(1, nx * nx);
+  return 225 - bowl * 290;
 }
 
 /**
- * Deterministic Seoul river/stream carving for 960m x 960m heightmap.
+ * Deterministic Seoul river/stream carving for 4600m x 4600m terrain heightmap.
+ * When OSM landmask is installed, carves exact real Han River, Seokchon Lake, Saetgang & tributaries!
  */
 export function sampleSeoulRiverCarve(wx, wz) {
-  let carve = 0;
+  if (_maskData && _maskRes > 0) {
+    const half = SEOUL_WORLD_SIZE * 0.5;
+    const cell = SEOUL_WORLD_SIZE / _maskRes;
+    const fx = ((wx + half) / SEOUL_WORLD_SIZE) * _maskRes - 0.5;
+    const fz = ((wz + half) / SEOUL_WORLD_SIZE) * _maskRes - 0.5;
+    const x0 = Math.max(0, Math.min(_maskRes - 1, Math.floor(fx)));
+    const z0 = Math.max(0, Math.min(_maskRes - 1, Math.floor(fz)));
+    const x1 = Math.min(_maskRes - 1, x0 + 1);
+    const z1 = Math.min(_maskRes - 1, z0 + 1);
+    const tx = Math.max(0, Math.min(1, fx - x0));
+    const tz = Math.max(0, Math.min(1, fz - z0));
+    const w00 = _maskData[z0 * _maskRes + x0] === 1 ? 1 : 0;
+    const w10 = _maskData[z0 * _maskRes + x1] === 1 ? 1 : 0;
+    const w01 = _maskData[z1 * _maskRes + x0] === 1 ? 1 : 0;
+    const w11 = _maskData[z1 * _maskRes + x1] === 1 ? 1 : 0;
+    const w = (w00 + (w10 - w00) * tx) * (1 - tz) + (w01 + (w11 - w01) * tx) * tz;
+    if (w > 0.08 && cell > 0) {
+      return -3.2 * Math.min(1, w * 1.4);
+    }
+    return 0;
+  }
 
-  // 1. 한강 본류 (wide realistic Han River, ~78m width)
+  let carve = 0;
   const hanZ = getHanRiverCenterZ(wx);
   const dHan = Math.abs(wz - hanZ);
-  if (dHan < 40) {
-    const t = Math.cos((dHan / 40) * Math.PI * 0.5);
+  if (dHan < 96) {
+    const t = Math.cos((dHan / 96) * Math.PI * 0.5);
     carve = Math.min(carve, -3.4 * t * t);
   }
-
-  // 2. 여의도 샛강 (Saetgang ecological stream wrapping Yeouido Island south/west/east)
-  if (wx >= -298 && wx <= 274 && wz >= 84 && wz <= 360) {
+  // 석촌호수 (Seokchon Lake beside Lotte World Tower)
+  const dLake = Math.hypot((wx - 1785) * 0.65, wz - 388);
+  if (dLake < 52) {
+    const t = Math.cos((dLake / 52) * Math.PI * 0.5);
+    carve = Math.min(carve, -2.5 * t * t);
+  }
+  // 여의도 샛강
+  if (wx >= -1600 && wx <= -970 && wz >= -80 && wz <= 250) {
     const sgZ = getSaetgangCenterZ(wx);
     const dSg = Math.abs(wz - sgZ);
-    if (dSg < 17) {
-      const t = Math.cos((dSg / 17) * Math.PI * 0.5);
-      carve = Math.min(carve, -2.6 * t * t);
+    if (dSg < 26) {
+      const t = Math.cos((dSg / 26) * Math.PI * 0.5);
+      carve = Math.min(carve, -2.4 * t * t);
     }
   }
-
-  // 3. 청계천 (Cheonggyecheon urban stream: Cheonggye Plaza x=-48 -> Dongdaemun x=+370 at z=-186)
-  if (wx >= -52 && wx <= 376) {
-    const dCg = Math.abs(wz - (-186));
-    if (dCg < 7.5) {
-      const t = Math.cos((dCg / 7.5) * Math.PI * 0.5);
-      carve = Math.min(carve, -2.05 * t * t);
-    }
-  }
-
-  // 4. 경복궁 경회루 연못 (Gyeonghoeru royal lotus pond inside west Gyeongbokgung)
-  const dPond = Math.hypot(wx - (-104), wz - (-360));
-  if (dPond < 22) {
-    const t = Math.cos((dPond / 22) * Math.PI * 0.5);
-    carve = Math.min(carve, -2.1 * t * t);
-  }
-
   return carve;
 }
 
+// =========================================================================
+// Real Seoul Mountains & Background Ridges (4600m unified coords)
+// =========================================================================
 export const SEOUL_HILLS = [
-  // 북악산 (Bugaksan — majestic north granite mountain behind Gyeongbokgung)
-  { x: -28, z: -456, radius: 96, height: 38.0 },
-  // 인왕산 (Inwangsan — northwest ridge west of Gyeongbokgung/Seochon)
-  { x: -224, z: -418, radius: 108, height: 42.0 },
+  // 북악산 (Bugaksan behind Gyeongbokgung)
+  { x: -410, z: -1580, radius: 340, height: 68.0 },
+  // 인왕산 (Inwangsan NW of Gyeongbokgung)
+  { x: -820, z: -1380, radius: 290, height: 64.0 },
   // 북한산·낙산 동북 능선
-  { x: 214, z: -436, radius: 96, height: 32.0 },
-  { x: 408, z: -340, radius: 88, height: 26.0 },
+  { x: 240, z: -1540, radius: 320, height: 52.0 },
+  // 아차산·용마산 동부
+  { x: 1960, z: -960, radius: 340, height: 58.0 },
   // 남산 (Namsan — iconic central green mountain with N Seoul Tower!)
-  { x: 106, z: -78, radius: 64, height: 24.0 },
-  // 여의도 섬 대지 (keeps entire Yeouido island dry above Han River)
-  { x: -12, z: 214, radius: 224, height: 0.85 },
-  // 영등포·노량진 남측 대지
-  { x: -210, z: 406, radius: 136, height: 0.9 },
+  { x: -208, z: -559, radius: 205, height: 46.0 },
+  // 관악산·우면산 남측 배경
+  { x: -640, z: 1620, radius: 420, height: 74.0 },
+  { x: 320, z: 1660, radius: 390, height: 60.0 },
+  // 여의도 섬 대지 (keeps entire Yeouido Island dry above Han River)
+  { x: -1290, z: 58, radius: 265, height: 0.65 },
+  // 노량진 사육신공원 언덕
+  { x: -895, z: 315, radius: 85, height: 7.5 },
 ];
 
+// =========================================================================
+// 17 Real Han River + 3 Saetgang Bridges (exact WGS84 projected endpoints!)
+// =========================================================================
 export const SEOUL_BRIDGES = [
-  { id: "bridge-seogang", name: "서강대교", x: -196, zStart: 112, zEnd: -12, width: 16.5, color: 0xdc2626, style: "arch" },
-  { id: "bridge-mapo", name: "마포대교", x: -56, zStart: 118, zEnd: -6, width: 19.5, color: 0x38bdf8, style: "girder" },
-  { id: "bridge-wonhyo", name: "원효대교", x: 116, zStart: 118, zEnd: 4, width: 16.5, color: 0xf97316, style: "girder" },
-  { id: "bridge-hangang-rail", name: "한강철교 (1호선)", x: 184, zStart: 114, zEnd: 6, width: 8.6, color: 0x1d4ed8, style: "truss" },
-  // Saetgang bridges (Yeouido <-> Yeongdeungpo / Noryangjin — full 4-lane RayCity driving bridges!)
-  { id: "bridge-seoulgyo", name: "서울교", x: -176, zStart: 356, zEnd: 288, width: 15.5, color: 0x64748b, style: "girder" },
-  { id: "bridge-yeouigyo", name: "여의교", x: 24, zStart: 362, zEnd: 292, width: 16.5, color: 0x64748b, style: "girder" },
-  { id: "bridge-daebang", name: "여의상류교", x: 146, zStart: 352, zEnd: 286, width: 15.0, color: 0x64748b, style: "girder" },
+  { id: "bridge-yanghwa", name: "양화대교", x1: -1650.9, z1: -421.8, x2: -1755.1, z2: -230.9, width: 10.6, color: 0x0ea5e9, style: "arch" },
+  { id: "bridge-seogang", name: "서강대교", x1: -1248.3, z1: -346.3, x2: -1333.1, z2: -117.7, width: 10.4, color: 0xdc2626, style: "arch" },
+  { id: "bridge-mapo", name: "마포대교", x1: -1024.1, z1: -262.0, x2: -1138.9, z2: -42.2, width: 11.4, color: 0x3b82f6, style: "girder" },
+  { id: "bridge-wonhyo", name: "원효대교", x1: -879.3, z1: -122.1, x2: -992.3, z2: 93.2, width: 10.2, color: 0xf97316, style: "girder" },
+  { id: "bridge-hangang-rail", name: "한강철교 (1호선)", x1: -759.2, z1: 44.4, x2: -865.2, z2: 233.1, width: 8.6, color: 0x1d4ed8, style: "truss" },
+  { id: "bridge-hangang", name: "한강대교", x1: -706.3, z1: 122.1, x2: -755.7, z2: 299.7, width: 11.2, color: 0x64748b, style: "arch" },
+  { id: "bridge-dongjak", name: "동작대교", x1: -314.3, z1: 226.4, x2: -347.8, z2: 506.2, width: 10.8, color: 0x334155, style: "truss_road" },
+  { id: "bridge-banpo", name: "반포대교 · 잠수교", x1: -63.6, z1: 122.1, x2: -79.5, z2: 344.1, width: 11.2, color: 0x38bdf8, style: "double_rainbow" },
+  { id: "bridge-hannam", name: "한남대교", x1: 194.2, z1: -128.8, x2: 282.5, z2: 93.2, width: 11.6, color: 0x64748b, style: "girder" },
+  { id: "bridge-dongho", name: "동호대교", x1: 362.0, z1: -301.9, x2: 432.6, z2: -66.6, width: 10.6, color: 0xf59e0b, style: "truss_road" },
+  { id: "bridge-seongsu", name: "성수대교", x1: 586.2, z1: -350.8, x2: 656.8, z2: -122.1, width: 10.4, color: 0x14b8a6, style: "truss_road" },
+  { id: "bridge-yeongdong", name: "영동대교", x1: 962.3, z1: -188.7, x2: 1055.9, z2: 53.3, width: 10.8, color: 0x64748b, style: "girder" },
+  { id: "bridge-cheongdam", name: "청담대교", x1: 1138.9, z1: -99.9, x2: 1200.7, z2: 155.4, width: 10.6, color: 0x475569, style: "double_rainbow" },
+  { id: "bridge-jamsil", name: "잠실대교", x1: 1603.2, z1: -48.8, x2: 1656.2, z2: 177.6, width: 11.4, color: 0x64748b, style: "girder" },
+  { id: "bridge-olympic", name: "올림픽대교", x1: 1786.9, z1: -293.0, x2: 1885.7, z2: -22.2, width: 11.0, color: 0xd97706, style: "cable" },
+  // 샛강 교량 (Yeouido <-> Yeongdeungpo / Noryangjin)
+  { id: "bridge-seoulgyo", name: "서울교", x1: -1560.0, z1: 115.0, x2: -1635.0, z2: 205.0, width: 9.8, color: 0x64748b, style: "girder" },
+  { id: "bridge-yeouigyo", name: "여의교", x1: -1355.0, z1: 155.0, x2: -1330.0, z2: 265.0, width: 9.4, color: 0x64748b, style: "girder" },
+  { id: "bridge-daebanggyo", name: "대방교", x1: -1180.0, z1: 170.0, x2: -1135.0, z2: 255.0, width: 9.2, color: 0x64748b, style: "girder" },
 ];
 
-export const SEOUL_PATHS = [
-  // === 1. 여의도 광폭 4~6차선 레이시티 간선도로망 (네이버지도 실제 도로명) ===
-  // 여의대로 (마포대교 -> 여의도공원/파크원 -> 여의도역 -> 여의교 — 20m 6차선 메인 스트레이트!)
-  {
-    id: "road-yeouidaero",
-    name: "여의대로",
-    width: 20.0,
-    style: "sandstone",
-    points: [[-56, -6], [-56, 56], [-56, 118], [-16, 168], [24, 224], [24, 294], [24, 360]],
-  },
-  // 의사당대로 (국회의사당 -> 여의도공원 -> 여의도역 -> 63빌딩 — 18.5m 6차선!)
-  {
-    id: "road-uisadang",
-    name: "의사당대로",
-    width: 18.5,
-    style: "sandstone",
-    points: [[-206, 214], [-136, 214], [-64, 214], [24, 224], [116, 224], [204, 218]],
-  },
-  // 국제금융로 (IFC · 파크원 · KRX · 시범아파트 중심 순환축 — 15m 4차선!)
-  {
-    id: "road-gukjegeumyung",
-    name: "국제금융로",
-    width: 15.0,
-    style: "sandstone",
-    points: [[-10, 140], [54, 152], [116, 174], [116, 224], [116, 278], [24, 286], [-64, 282]],
-  },
-  // 여의서로 · 윤중로 벚꽃 드라이브웨이 (한강공원 수변 순환도로)
-  {
-    id: "road-yunjungno",
-    name: "여의서로 · 윤중로",
-    width: 13.5,
-    style: "sandstone",
-    points: [[-216, 128], [-196, 114], [-128, 118], [-56, 118], [32, 124], [116, 118], [198, 152], [210, 218]],
-  },
-  // 여의공원로 (여의도공원 중앙 4차선)
-  {
-    id: "road-yeouidopark",
-    name: "여의공원로",
-    width: 13.0,
-    style: "sandstone",
-    points: [[-64, 124], [-64, 172], [-64, 214], [-64, 284]],
-  },
-  // 서강대교 · 국회의사당 · KBS · 서울교 축 (16m 4차선!)
-  {
-    id: "road-seogang-axis",
-    name: "서강대교·국회대로",
-    width: 16.0,
-    style: "sandstone",
-    points: [[-196, -54], [-196, -12], [-196, 54], [-196, 114], [-196, 178], [-196, 226], [-176, 288], [-176, 362]],
-  },
-  // 원효대교 · LG트윈타워 · 63로 · 여의상류교 축 (16m 4차선!)
-  {
-    id: "road-wonhyo-axis",
-    name: "원효대교·63로",
-    width: 16.0,
-    style: "sandstone",
-    points: [[116, -24], [116, 56], [116, 118], [116, 174], [146, 222], [146, 288], [146, 356]],
-  },
+let _activeResolvedBridges = null;
 
-  // === 2. 강변북로 & 세종대로 (한강 -> 서울역 -> 숭례문 -> 시청 -> 광화문 -> 경복궁) ===
+function _smoothstep01(t) {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+}
+
+/**
+ * 실제 지형 높이맵과 OSM 한강·샛강 수면 경계를 기준으로 모든 도로 교량의
+ * 평탄 구간([deckStart, deckEnd])과 양단 경사로([rampStart, rampEnd])를 해석한다.
+ */
+export function resolveSeoulBridgeSpans(getHeightAt, waterLevel = SEOUL_WATER_LEVEL) {
+  const deckY = waterLevel + SEOUL_BRIDGE_DECK_OFFSET;
+  const waterThresh = waterLevel + 0.45;
+  const resolved = [];
+
+  for (const br of SEOUL_BRIDGES) {
+    if (br.style === "truss") continue; // 철도 전용 교량 제외
+    const dx = br.x2 - br.x1;
+    const dz = br.z2 - br.z1;
+    const len = Math.hypot(dx, dz);
+    if (len < 10) continue;
+    const ux = dx / len;
+    const uz = dz / len;
+    const yaw = Math.atan2(dx, dz);
+
+    // 양단 좌표가 수면·제방 경사 안에 있으면 육지(h >= waterThresh)까지 연속 확장
+    let d1 = 0;
+    while (d1 > -100 && getHeightAt(br.x1 + ux * d1, br.z1 + uz * d1) < waterThresh) d1 -= 2;
+    let d2 = len;
+    while (d2 < len + 100 && getHeightAt(br.x1 + ux * d2, br.z1 + uz * d2) < waterThresh) d2 += 2;
+
+    let innerStart = null;
+    let innerEnd = null;
+    for (let d = d1; d <= d2; d += 2) {
+      if (getHeightAt(br.x1 + ux * d, br.z1 + uz * d) < waterThresh) {
+        if (innerStart === null) innerStart = d;
+        innerEnd = d;
+      }
+    }
+
+    let deckStart;
+    let deckEnd;
+    let rampLen;
+    if (innerStart !== null) {
+      deckStart = innerStart - 4;
+      deckEnd = innerEnd + 4;
+      rampLen = SEOUL_BRIDGE_RAMP_LEN;
+    } else {
+      // 샛강 등 지형 해상도상 평탄한 교량도 양단 경사로를 갖춘 완만한 고가 교량으로 연결
+      rampLen = Math.min(SEOUL_BRIDGE_RAMP_LEN, len * 0.28);
+      deckStart = Math.max(rampLen, len * 0.25);
+      deckEnd = Math.min(len - rampLen, len * 0.75);
+    }
+
+    const rampStart = deckStart - rampLen;
+    const rampEnd = deckEnd + rampLen;
+    const sx = br.x1 + ux * rampStart;
+    const sz = br.z1 + uz * rampStart;
+    const ex = br.x1 + ux * rampEnd;
+    const ez = br.z1 + uz * rampEnd;
+    const hStart = Math.max(waterLevel + 0.35, getHeightAt(sx, sz));
+    const hEnd = Math.max(waterLevel + 0.35, getHeightAt(ex, ez));
+
+    const hw = br.width * 0.5 + 4;
+    const minX = Math.min(sx, ex) - hw;
+    const maxX = Math.max(sx, ex) + hw;
+    const minZ = Math.min(sz, ez) - hw;
+    const maxZ = Math.max(sz, ez) + hw;
+
+    resolved.push({
+      ...br,
+      len,
+      ux,
+      uz,
+      yaw,
+      deckY,
+      deckStart,
+      deckEnd,
+      rampStart,
+      rampEnd,
+      rampLen,
+      hStart,
+      hEnd,
+      minX,
+      maxX,
+      minZ,
+      maxZ,
+    });
+  }
+
+  _activeResolvedBridges = resolved;
+  return resolved;
+}
+
+export function getActiveResolvedBridges() {
+  return _activeResolvedBridges;
+}
+
+/** 해석된 교량 축 좌표 s에서의 매끄러운 상판/경사로 주행 높이 반환 */
+export function evalBridgeElevationAtS(rb, s) {
+  if (s < rb.rampStart || s > rb.rampEnd) return null;
+  if (s >= rb.deckStart && s <= rb.deckEnd) return rb.deckY;
+  if (s < rb.deckStart) {
+    const u = (s - rb.rampStart) / Math.max(1e-4, rb.deckStart - rb.rampStart);
+    return rb.hStart + (rb.deckY - rb.hStart) * _smoothstep01(u);
+  }
+  const u = (rb.rampEnd - s) / Math.max(1e-4, rb.rampEnd - rb.deckEnd);
+  return rb.hEnd + (rb.deckY - rb.hEnd) * _smoothstep01(u);
+}
+
+/** 월드 (x, z)가 해석된 교량 본선 또는 진입 경사로 위에 있으면 해당 주행 높이를 반환 */
+export function sampleResolvedBridgesHeight(resolvedBridges, x, z, pad = 2.6) {
+  if (!resolvedBridges || !resolvedBridges.length) return null;
+  let best = null;
+  for (const rb of resolvedBridges) {
+    if (x < rb.minX - pad || x > rb.maxX + pad || z < rb.minZ - pad || z > rb.maxZ + pad) continue;
+    const rx = x - rb.x1;
+    const rz = z - rb.z1;
+    const s = rx * rb.ux + rz * rb.uz;
+    if (s < rb.rampStart - 1.5 || s > rb.rampEnd + 1.5) continue;
+    const perp = Math.abs(rx * -rb.uz + rz * rb.ux);
+    if (perp > rb.width * 0.5 + pad) continue;
+    const y = evalBridgeElevationAtS(rb, Math.max(rb.rampStart, Math.min(rb.rampEnd, s)));
+    if (y !== null && (best === null || y > best)) best = y;
+  }
+  return best;
+}
+
+/**
+ * 폴리라인([x, z] 배열)을 따라 수면 통과 구간은 deckY로 유지하고,
+ * 수면 경계 전후 rampLen 거리 동안 지형 높이로 매끄럽게 연결하는 경사로 높이를 산출한다.
+ */
+export function computeRampedPolylineElevations(
+  pts,
+  getHeightAt,
+  waterLevel = SEOUL_WATER_LEVEL,
+  { deckY = waterLevel + SEOUL_BRIDGE_DECK_OFFSET, rampLen = SEOUL_BRIDGE_RAMP_LEN, forceBridge = false } = {}
+) {
+  const n = pts.length;
+  const dists = new Float64Array(n);
+  const groundH = new Float64Array(n);
+  const isWater = new Uint8Array(n);
+  const waterThresh = waterLevel + 0.35;
+  let anyWater = false;
+
+  for (let i = 0; i < n; i++) {
+    if (i > 0) {
+      dists[i] = dists[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    }
+    const h = getHeightAt(pts[i][0], pts[i][1]);
+    groundH[i] = h;
+    if (h < waterThresh) {
+      isWater[i] = 1;
+      anyWater = true;
+    }
+  }
+
+  const elev = new Float64Array(n);
+  if (!anyWater && !forceBridge) {
+    for (let i = 0; i < n; i++) elev[i] = groundH[i];
+    return { elev, groundH, dists, hasElevated: false };
+  }
+
+  // 각 정점에서 가장 가까운 수면 정점까지의 경로 거리(앞/뒤 2-pass)
+  const distToWater = new Float64Array(n);
+  distToWater.fill(Infinity);
+  let lastW = -Infinity;
+  for (let i = 0; i < n; i++) {
+    if (isWater[i]) lastW = dists[i];
+    if (lastW > -Infinity) distToWater[i] = Math.min(distToWater[i], dists[i] - lastW);
+  }
+  let nextW = Infinity;
+  for (let i = n - 1; i >= 0; i--) {
+    if (isWater[i]) nextW = dists[i];
+    if (nextW < Infinity) distToWater[i] = Math.min(distToWater[i], nextW - dists[i]);
+  }
+
+  const totalLen = dists[n - 1] || 1;
+  let hasElevated = false;
+  for (let i = 0; i < n; i++) {
+    const gh = groundH[i];
+    const d = distToWater[i];
+    let target = gh;
+    if (d <= 4.0) {
+      target = Math.max(gh, deckY);
+    } else if (d < 4.0 + rampLen) {
+      const u = 1 - (d - 4.0) / rampLen;
+      const baseH = Math.max(waterLevel + 0.35, gh);
+      target = Math.max(gh, baseH + (deckY - baseH) * _smoothstep01(u));
+    }
+    // 수상 OSM 교량의 육지 끝단이 수면과 아주 가까우면 양끝에서 도로면으로 자연스럽게 접지
+    if (forceBridge && !isWater[i] && totalLen > 12) {
+      const endDist = Math.min(dists[i], totalLen - dists[i]);
+      const endRamp = Math.min(rampLen, totalLen * 0.35);
+      if (endDist < endRamp && d > 2.0) {
+        const k = _smoothstep01(endDist / Math.max(1e-4, endRamp));
+        target = Math.max(gh, gh + (target - gh) * k);
+      }
+    }
+    elev[i] = target;
+    if (target > gh + 0.05) hasElevated = true;
+  }
+
+  return { elev, groundH, dists, hasElevated };
+}
+
+export function isOnSeoulBridge(x, z, pad = 2.0) {
+  if (_activeResolvedBridges && _activeResolvedBridges.length) {
+    return sampleResolvedBridgesHeight(_activeResolvedBridges, x, z, pad) !== null;
+  }
+  for (const br of SEOUL_BRIDGES) {
+    if (br.style === "truss") continue; // Railway-only bridge
+    const dx = br.x2 - br.x1;
+    const dz = br.z2 - br.z1;
+    const lenSq = dx * dx + dz * dz || 1;
+    const t = Math.max(-0.08, Math.min(1.08, ((x - br.x1) * dx + (z - br.z1) * dz) / lenSq));
+    const px = br.x1 + dx * t;
+    const pz = br.z1 + dz * t;
+    if (Math.hypot(x - px, z - pz) <= br.width * 0.5 + pad) return true;
+  }
+  return false;
+}
+
+// =========================================================================
+// Major Named Seoul Boulevards (4600m real-geography arterial network!)
+// =========================================================================
+export const SEOUL_PATHS = [
+  // 1. 강변북로 (Gangbyeonbuk-ro — North bank Han River Expressway)
   {
     id: "road-gangbyeon",
     name: "강변북로",
-    width: 18.0,
+    width: 11.4,
     style: "sandstone",
-    points: [[-280, -16], [-196, -12], [-124, -10], [-56, -6], [36, -12], [116, 2], [220, -2]],
+    points: [
+      [-1950, -480], [-1651, -422], [-1506, -534], [-1248, -346], [-1024, -262],
+      [-879, -122], [-706, 122], [-314, 226], [-64, 122], [194, -129],
+      [362, -302], [586, -351], [962, -189], [1139, -100], [1603, -49], [1787, -293], [2100, -330],
+    ],
   },
+  // 2. 올림픽대로 (Olympic-daero — South bank Han River Expressway)
+  {
+    id: "road-olympicdaero",
+    name: "올림픽대로",
+    width: 11.4,
+    style: "sandstone",
+    points: [
+      [-2050, -140], [-1755, -231], [-1333, -118], [-1139, -42], [-992, 93],
+      [-756, 300], [-348, 506], [-80, 344], [283, 93], [433, -67],
+      [657, -122], [1056, 53], [1201, 155], [1656, 178], [1886, -22], [2120, -40],
+    ],
+  },
+  // 3. 테헤란로 (Teheran-ro — Gangnam -> Yeoksam -> Seolleung -> Samseong/COEX -> Sports Complex -> Jamsil!)
+  {
+    id: "road-teheran",
+    name: "테헤란로 · 올림픽로",
+    width: 11.6,
+    style: "sandstone",
+    points: [
+      [-350, 1095], [-41, 988], [135, 758], [258, 711], [487, 623],
+      [652, 559], [863, 478], [1096, 387], [1280, 336], [1493, 319], [1746, 290], [2020, 260],
+    ],
+  },
+  // 4. 강남대로 (Gangnam-daero — Hannam Bridge -> Sinnonhyeon -> Gangnam -> Yangjae!)
+  {
+    id: "road-gangnamdaero",
+    name: "강남대로",
+    width: 11.2,
+    style: "sandstone",
+    points: [[283, 93], [360, 280], [443, 477], [487, 623], [520, 860], [560, 1180]],
+  },
+  // 5. 영동대로 (Yeongdong-daero — Yeongdong Bridge -> Bongeunsa/COEX -> Samseong!)
+  {
+    id: "road-yeongdongdaero",
+    name: "영동대로",
+    width: 11.0,
+    style: "sandstone",
+    points: [[962, -189], [1056, 53], [1063, 260], [1096, 387], [1110, 680], [1120, 960]],
+  },
+  // 6. 송파대로 (Songpa-daero — Jamsil Bridge -> Lotte World Tower -> Seokchon Lake!)
+  {
+    id: "road-songpadaero",
+    name: "송파대로",
+    width: 11.0,
+    style: "sandstone",
+    points: [[1603, -49], [1656, 178], [1746, 290], [1813, 440], [1860, 740]],
+  },
+  // 7. 세종대로 · 한강대로 (Gyeongbokgung -> Gwanghwamun -> City Hall -> Seoul Stn -> Yongsan -> Hangang Bridge -> Noryangjin!)
   {
     id: "road-sejongdaero",
-    name: "세종대로",
-    width: 21.0,
-    style: "sandstone",
-    points: [[-56, -6], [-56, -58], [-36, -104], [-36, -144], [-36, -186], [-36, -242], [-36, -304], [-36, -348]],
+    name: "세종대로 · 한강대로",
+    width: 12.0,
+    style: "pastel_pink",
+    points: [
+      [-406, -1190], [-408, -1030], [-419, -841], [-436, -753], [-517, -637],
+      [-585, -360], [-622, -87], [-706, 122], [-756, 300], [-860, 320], [-1024, 262],
+    ],
   },
-
-  // === 3. 종로 · 청계천로 · 을지로 · 율곡로 (카카오맵 실제 종로 광폭 바둑판!) ===
-  // 종로 (광화문사거리 -> 종각 -> 종로2가 탑골 -> 종로3가 -> 종로5가 광장시장 -> 흥인지문 동대문!)
+  // 8. 종로 (Jongno — Gwanghwamun -> Jonggak -> Jongno3 -> Jongno5 -> Dongdaemun -> Sinseoldong!)
   {
     id: "road-jongro",
     name: "종로",
-    width: 18.5,
+    width: 10.6,
     style: "sandstone",
-    points: [[-124, -214], [-36, -214], [58, -214], [134, -214], [210, -214], [296, -214], [372, -214]],
+    points: [[-560, -1020], [-408, -1030], [-297, -981], [-141, -999], [35, -999], [168, -1008], [441, -1108]],
   },
-  // 율곡로 (경복궁 광화문 -> 동십자각 -> 안국/북촌 -> 창덕궁 -> 동대문)
-  {
-    id: "road-yulgokro",
-    name: "율곡로 · 북촌길",
-    width: 14.0,
-    style: "sandstone",
-    points: [[-36, -304], [48, -302], [134, -296], [210, -284], [296, -274], [372, -214]],
-  },
-  // 삼일대로 & 인사동 (북촌 -> 인사동 -> 탑골 -> 청계천 -> 을지로)
-  {
-    id: "road-insadong",
-    name: "인사동길 · 삼일대로",
-    width: 13.0,
-    style: "sandstone",
-    points: [[134, -296], [134, -254], [134, -214], [134, -186], [134, -148]],
-  },
-  // 돈화문로 & 세운상가 남북 축 (익선동 -> 종로3가 -> 청계천 -> 을지로3가)
-  {
-    id: "road-donhwamun",
-    name: "돈화문로 · 세운축",
-    width: 13.0,
-    style: "sandstone",
-    points: [[210, -284], [210, -246], [210, -214], [210, -186], [210, -144]],
-  },
-  // 청계천로 (청계천변 드라이브 도로)
-  {
-    id: "road-cheonggye-n",
-    name: "청계천로",
-    width: 11.5,
-    style: "sandstone",
-    points: [[-44, -172], [58, -172], [134, -172], [210, -172], [296, -172], [372, -172]],
-  },
-  // 을지로 (시청 -> 을지로입구 -> 을지로3가 힙지로 -> 을지로4가 세운 -> 동대문!)
+  // 9. 을지로 · 왕십리로 (City Hall -> Euljiro -> DDP -> Sindang -> Wangsimni -> Seongsu -> Konkuk -> Gangbyeon!)
   {
     id: "road-euljiro",
-    name: "을지로",
-    width: 16.0,
+    name: "을지로 · 아차산로",
+    width: 10.4,
     style: "sandstone",
-    points: [[-36, -144], [58, -144], [134, -144], [210, -144], [296, -144], [372, -168], [372, -214]],
+    points: [
+      [-419, -841], [-307, -886], [-155, -894], [-35, -901], [144, -885],
+      [350, -879], [656, -781], [771, -660], [855, -464], [1009, -405], [1241, -312], [1663, -221],
+    ],
   },
-  // 남산 순환로 (을지로/명동 -> 남산 N서울타워 -> 용산역 -> 숭례문)
+  // 10. 신촌로 · 마포대로 (Hongdae -> Sinchon -> Ewha -> Ahyeon -> Chungjeongno -> City Hall!)
   {
-    id: "road-namsan-loop",
-    name: "남산순환로",
-    width: 11.5,
+    id: "road-sinchon",
+    name: "양화로 · 신촌로",
+    width: 10.2,
     style: "sandstone",
-    points: [[58, -144], [96, -112], [106, -78], [46, -24], [-36, -104]],
+    points: [
+      [-1755, -231], [-1651, -422], [-1506, -534], [-1351, -680],
+      [-1114, -647], [-956, -682], [-775, -697], [-641, -740], [-419, -841],
+    ],
   },
-
-  // === 4. 영등포 · 문래동 · 노량진 남부 광폭 축 ===
+  // 11. 여의대로 · 의사당대로 (National Assembly -> Yeouido Stn -> Mapo Bridge -> Gongdeok -> Seoul Stn!)
   {
-    id: "road-yeongdeungpo",
-    name: "경인로 · 영중로",
-    width: 16.5,
+    id: "road-yeouidaero",
+    name: "여의대로 · 마포대로",
+    width: 11.2,
     style: "sandstone",
-    points: [[-344, 342], [-276, 376], [-216, 376], [-176, 362], [-72, 368], [24, 362], [146, 356]],
+    points: [[-1330, 265], [-1337, 96], [-1257, 9], [-1139, -42], [-1024, -262], [-865, -397], [-641, -560], [-517, -637]],
   },
   {
-    id: "road-mullae-loop",
-    name: "문래창작촌길",
-    width: 12.0,
+    id: "road-uisadang",
+    name: "의사당대로",
+    width: 10.0,
     style: "sandstone",
-    points: [[-344, 342], [-344, 294], [-276, 298], [-276, 376]],
+    points: [[-1448, -44], [-1337, 96], [-1200, 120], [-1054, 140]],
+  },
+  // 12. 노량진로 · 경인로 (Sindorim -> Yeongdeungpo -> Daebang -> Noryangjin -> Hangang Bridge!)
+  {
+    id: "road-noryangjin",
+    name: "노량진로 · 경인로",
+    width: 10.6,
+    style: "sandstone",
+    points: [[-1963, 389], [-1704, 195], [-1644, 235], [-1298, 282], [-1100, 249], [-1024, 262], [-756, 300]],
+  },
+  // 13. 남부순환로 (Sindorim -> Guro Digital -> Sillim -> Seoul Nat'l Univ -> Sadang -> Gangnam!)
+  {
+    id: "road-nambu",
+    name: "남부순환로",
+    width: 10.8,
+    style: "sandstone",
+    points: [
+      [-1921, 378], [-1854, 726], [-1753, 897], [-1529, 852], [-1241, 927],
+      [-1024, 968], [-834, 994], [-643, 1086], [-350, 1095], [135, 980], [487, 860],
+    ],
+  },
+  // 14. 동작대로 (Dongjak Bridge -> Sadang!)
+  {
+    id: "road-dongjak",
+    name: "동작대로",
+    width: 10.0,
+    style: "sandstone",
+    points: [[-314, 226], [-348, 506], [-350, 820], [-350, 1095]],
+  },
+  // 15. 반포대로 (Banpo Bridge -> Express Bus -> Seocho!)
+  {
+    id: "road-banpo",
+    name: "반포대로",
+    width: 10.2,
+    style: "sandstone",
+    points: [[-64, 122], [-80, 344], [87, 468], [135, 758]],
+  },
+  // 16. 성수대교 · 영동 · 뚝섬로
+  {
+    id: "road-seongsu-axis",
+    name: "서울숲 · 성수대교길",
+    width: 9.8,
+    style: "sandstone",
+    points: [[657, -122], [586, -351], [660, -409], [775, -397], [855, -464], [1009, -405]],
+  },
+  // 17. 당산 · 영등포구청 · 문래 · 신도림 축
+  {
+    id: "road-ydp-west",
+    name: "영등포로 · 당산로",
+    width: 10.0,
+    style: "sandstone",
+    points: [[-1707, -214], [-1826, 15], [-1856, 169], [-1921, 378]],
   },
 ];
 
-/**
- * Computes exact signed clearance (in meters) from (x, z) to the nearest edge of any widened Seoul road.
- * Negative = inside asphalt roadway; 0..3m = sidewalk shoulder; > 3m = safe building lot!
- */
+// Fast road & bridge corridor clearance helpers for building placement & collision verification
 export function getClearanceToSeoulRoads(x, z) {
-  let minClear = Infinity;
+  let minD = Infinity;
   for (const road of SEOUL_PATHS) {
     const pts = road.points;
-    const halfW = (road.width || 12) * 0.5;
+    const hw = (road.width || 10) * 0.5;
     for (let i = 0; i < pts.length - 1; i++) {
       const [ax, az] = pts[i];
       const [bx, bz] = pts[i + 1];
@@ -262,165 +617,283 @@ export function getClearanceToSeoulRoads(x, z) {
       const dz = bz - az;
       const lenSq = dx * dx + dz * dz || 1;
       const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / lenSq));
-      const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t)) - halfW;
-      if (d < minClear) minClear = d;
+      const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t)) - hw;
+      if (d < minD) minD = d;
     }
   }
-  return minClear;
+  const bridges = _activeResolvedBridges;
+  if (bridges && bridges.length) {
+    for (const rb of bridges) {
+      const hw = (rb.width || 10.6) * 0.5 + 1.5;
+      if (x < rb.minX - 18 || x > rb.maxX + 18 || z < rb.minZ - 18 || z > rb.maxZ + 18) continue;
+      const s = (x - rb.x1) * rb.ux + (z - rb.z1) * rb.uz;
+      const sClamped = Math.max(rb.rampStart - 6, Math.min(rb.rampEnd + 6, s));
+      const px = rb.x1 + rb.ux * sClamped;
+      const pz = rb.z1 + rb.uz * sClamped;
+      const d = Math.hypot(x - px, z - pz) - hw;
+      if (d < minD) minD = d;
+    }
+  } else {
+    for (const br of SEOUL_BRIDGES) {
+      if (br.style === "truss") continue;
+      const dx = br.x2 - br.x1;
+      const dz = br.z2 - br.z1;
+      const len = Math.hypot(dx, dz) || 1;
+      const ux = dx / len;
+      const uz = dz / len;
+      const s = (x - br.x1) * ux + (z - br.z1) * uz;
+      const sClamped = Math.max(-SEOUL_BRIDGE_RAMP_LEN, Math.min(len + SEOUL_BRIDGE_RAMP_LEN, s));
+      const d = Math.hypot(x - (br.x1 + ux * sClamped), z - (br.z1 + uz * sClamped)) - ((br.width || 10.6) * 0.5 + 1.5);
+      if (d < minD) minD = d;
+    }
+  }
+  return minD;
 }
 
-/**
- * Checks whether an entire polygon (every vertex, edge midpoint, and centroid) clears all widened Seoul roads!
- * Guarantees ZERO building-in-road encroachment!
- */
-export function isPolygonClearOfRoads(pts, margin = 2.8) {
+export function isPolygonClearOfRoads(pts, pad = 2.0) {
   if (!Array.isArray(pts) || pts.length < 3) return false;
   let cx = 0, cz = 0;
-  for (let i = 0; i < pts.length; i++) {
-    const [ax, az] = pts[i];
-    const [bx, bz] = pts[(i + 1) % pts.length];
-    cx += ax;
-    cz += az;
-    if (getClearanceToSeoulRoads(ax, az) < margin) return false;
-    if (getClearanceToSeoulRoads((ax + bx) * 0.5, (az + bz) * 0.5) < margin) return false;
+  for (const [px, pz] of pts) {
+    if (getClearanceToSeoulRoads(px, pz) < pad) return false;
+    cx += px; cz += pz;
   }
-  return getClearanceToSeoulRoads(cx / pts.length, cz / pts.length) >= margin;
+  cx /= pts.length; cz /= pts.length;
+  return getClearanceToSeoulRoads(cx, cz) >= pad;
 }
 
-/**
- * 3 Real Rideable Seoul Subway Lines (1호선 · 5호선 · 9호선 여의도 급행!)
- */
+// =========================================================================
+// 4 Real Seoul Subway Lines:
+//   - Line 2 Inner Circle (ALL 43 real OSM stations! elev: 0=tunnel, 1=viaduct, 2=river bridge)
+//   - Line 1 (Sindorim -> Yeongdeungpo -> Noryangjin -> Hangang Rail Truss -> Yongsan -> Seoul Stn -> Jongno -> Dongdaemun)
+//   - Line 5 (Yeongdeungpo-gu Office -> Yeouido -> Yeouinaru -> Mapo -> Gongdeok -> Gwanghwamun -> Jongno3 -> DDP -> Wangsimni)
+//   - Line 9 Express (Dangsan -> Assembly -> Yeouido -> Saetgang -> Noryangjin -> Dongjak -> Express Bus -> COEX -> Sports Complex)
+// =========================================================================
+const LINE2_STATIONS_FALLBACK = [
+  { id: "stn-l2-201", name: "시청", code: "201", x: -418.8, z: -841, y: -6.2, elevated: false },
+  { id: "stn-l2-202", name: "을지로입구", code: "202", x: -307.2, z: -886.3, y: -6.2, elevated: false },
+  { id: "stn-l2-203", name: "을지로3가", code: "203", x: -155.4, z: -893.7, y: -6.2, elevated: false },
+  { id: "stn-l2-204", name: "을지로4가", code: "204", x: -35.3, z: -901.2, y: -6.2, elevated: false },
+  { id: "stn-l2-205", name: "동대문역사문화공원", code: "205", x: 143.7, z: -884.6, y: -6.2, elevated: false },
+  { id: "stn-l2-206", name: "신당", code: "206", x: 349.8, z: -879.4, y: -6.2, elevated: false },
+  { id: "stn-l2-207", name: "상왕십리", code: "207", x: 515.6, z: -852.3, y: -6.2, elevated: false },
+  { id: "stn-l2-208", name: "왕십리", code: "208", x: 655.7, z: -781.4, y: -6.2, elevated: false },
+  { id: "stn-l2-209", name: "한양대", code: "209", x: 770.6, z: -659.9, y: 5.6, elevated: true },
+  { id: "stn-l2-210", name: "뚝섬", code: "210", x: 854.6, z: -463.6, y: 5.6, elevated: true },
+  { id: "stn-l2-211", name: "성수", code: "211", x: 1009, z: -404.9, y: 5.6, elevated: true },
+  { id: "stn-l2-212", name: "건대입구", code: "212", x: 1240.6, z: -312.1, y: 5.6, elevated: true },
+  { id: "stn-l2-213", name: "구의", code: "213", x: 1540.6, z: -253.2, y: 5.6, elevated: true },
+  { id: "stn-l2-214", name: "강변", code: "214", x: 1662.9, z: -221.1, y: 5.6, elevated: true },
+  { id: "stn-l2-215", name: "잠실나루", code: "215", x: 1825.3, z: 100.8, y: 5.6, elevated: true },
+  { id: "stn-l2-216", name: "잠실", code: "216", x: 1746.4, z: 290.4, y: -6.2, elevated: false },
+  { id: "stn-l2-217", name: "잠실새내", code: "217", x: 1493, z: 318.7, y: -6.2, elevated: false },
+  { id: "stn-l2-218", name: "종합운동장", code: "218", x: 1279.8, z: 335.5, y: -6.2, elevated: false },
+  { id: "stn-l2-219", name: "삼성", code: "219", x: 1095.8, z: 386.5, y: -6.2, elevated: false },
+  { id: "stn-l2-220", name: "선릉", code: "220", x: 863.4, z: 477.6, y: -6.2, elevated: false },
+  { id: "stn-l2-221", name: "역삼", code: "221", x: 651.5, z: 558.9, y: -6.2, elevated: false },
+  { id: "stn-l2-222", name: "강남", code: "222", x: 487.3, z: 622.7, y: -6.2, elevated: false },
+  { id: "stn-l2-223", name: "교대", code: "223", x: 257.9, z: 711, y: -6.2, elevated: false },
+  { id: "stn-l2-224", name: "서초", code: "224", x: 134.6, z: 758.3, y: -6.2, elevated: false },
+  { id: "stn-l2-225", name: "방배", code: "225", x: -41.3, z: 988.3, y: -6.2, elevated: false },
+  { id: "stn-l2-226", name: "사당", code: "226", x: -350.2, z: 1095.2, y: -6.2, elevated: false },
+  { id: "stn-l2-227", name: "낙성대", code: "227", x: -643.4, z: 1086.3, y: -6.2, elevated: false },
+  { id: "stn-l2-228", name: "서울대입구", code: "228", x: -834.2, z: 994, y: -6.2, elevated: false },
+  { id: "stn-l2-229", name: "봉천", code: "229", x: -1024.2, z: 968.2, y: -6.2, elevated: false },
+  { id: "stn-l2-230", name: "신림", code: "230", x: -1241.4, z: 926.9, y: -6.2, elevated: false },
+  { id: "stn-l2-231", name: "신대방", code: "231", x: -1529.2, z: 851.8, y: 5.6, elevated: true },
+  { id: "stn-l2-232", name: "구로디지털단지", code: "232", x: -1752.6, z: 896.6, y: 5.6, elevated: true },
+  { id: "stn-l2-233", name: "대림", code: "233", x: -1853.7, z: 726.1, y: 5.6, elevated: true },
+  { id: "stn-l2-234", name: "신도림", code: "234", x: -1920.5, z: 378.1, y: -6.2, elevated: false },
+  { id: "stn-l2-235", name: "문래", code: "235", x: -1855.7, z: 168.8, y: -6.2, elevated: false },
+  { id: "stn-l2-236", name: "영등포구청", code: "236", x: -1825.8, z: 15.4, y: -6.2, elevated: false },
+  { id: "stn-l2-237", name: "당산", code: "237", x: -1707.4, z: -213.5, y: 5.6, elevated: true },
+  { id: "stn-l2-238", name: "합정", code: "238", x: -1506.4, z: -533.8, y: -6.2, elevated: false },
+  { id: "stn-l2-239", name: "홍대입구", code: "239", x: -1350.5, z: -679.9, y: -6.2, elevated: false },
+  { id: "stn-l2-240", name: "신촌", code: "240", x: -1114, z: -646.7, y: -6.2, elevated: false },
+  { id: "stn-l2-241", name: "이대", code: "241", x: -956.3, z: -682.4, y: -6.2, elevated: false },
+  { id: "stn-l2-242", name: "아현", code: "242", x: -774.6, z: -697.1, y: -6.2, elevated: false },
+  { id: "stn-l2-243", name: "충정로", code: "243", x: -641, z: -739.8, y: -6.2, elevated: false },
+];
+
+const LINE2_TRACK_FALLBACK = [
+  [-418.8,-841,0],[-388.4,-882.4,0],[-307.2,-886.3,0],[-155.4,-893.7,0],[-35.3,-901.2,0],[35.5,-905.4,0],[135.9,-887.5,0],[186.7,-867.3,0],[258.8,-869.8,0],[329.4,-878.5,0],[388,-875.2,0],[473,-864.7,0],[586.5,-813.6,0],[637.1,-780.9,0],[704,-782.6,0],[755.7,-761.2,0],[766.8,-693.2,0],[770.6,-659.9,1],[780.8,-582.1,1],[783.5,-531,1],[803.5,-487.3,1],[854.6,-463.6,1],[963.7,-421.9,1],[1009,-404.9,1],[1083.9,-376.5,1],[1174.7,-339.9,1],[1230.5,-316.3,1],[1289.7,-291.4,1],[1361,-268.7,1],[1461,-237.5,1],[1522,-247.3,1],[1576.6,-264.4,1],[1633,-256.5,1],[1672.4,-202.4,1],[1799,46,2],[1815.9,80.3,1],[1841,136.1,1],[1854.6,194.5,1],[1831,246.1,1],[1824.6,253.9,0],[1767.2,283.5,0],[1720.3,298.3,0],[1640.8,311.9,0],[1567.5,321.1,0],[1510,319.3,0],[1385.4,315,0],[1330,325.5,0],[1279.8,335.5,0],[1183.4,355.5,0],[1133.4,371.9,0],[1073,395.7,0],[1027.3,414.9,0],[863.4,477.6,0],[781,509.1,0],[677,549.6,0],[489.2,622,0],[420.3,648.6,0],[364.9,669.8,0],[314.8,689.1,0],[257.9,711,0],[195.4,734.5,0],[134.6,758.3,0],[87.2,786.2,0],[67,924.3,0],[38.3,970,0],[-23.9,985.2,0],[-76.9,1002.6,0],[-125.3,1022.2,0],[-176.9,1044.1,0],[-220,1071.3,0],[-273.6,1098.1,0],[-350.2,1095.2,0],[-408.7,1096.7,0],[-461.4,1106.2,0],[-514.6,1122.2,0],[-567.2,1122.1,0],[-643.4,1086.3,0],[-708.4,1055,0],[-758.2,1030,0],[-807.3,1005.9,0],[-901.4,984.1,0],[-948.4,978.1,0],[-1005.8,971.3,0],[-1073.7,944.6,0],[-1120.3,918.6,0],[-1215.8,922.6,0],[-1275.5,930.3,0],[-1322.8,905.8,0],[-1346.8,873.5,1],[-1375.1,837,1],[-1423.2,806.1,1],[-1475.2,811.4,1],[-1529.2,851.8,1],[-1567.4,875.6,1],[-1641.6,904.7,1],[-1709.5,909.4,1],[-1757.6,893.6,1],[-1807,853.5,1],[-1845.2,754.8,1],[-1864.7,689.2,1],[-1878.9,625.8,1],[-1895.7,567,1],[-1896.4,519.7,1],[-1890.1,461.4,0],[-1906.3,404.2,0],[-1937.5,346.8,0],[-1931.3,292.3,0],[-1897.1,259,0],[-1866.8,220.6,0],[-1855.7,168.8,0],[-1836.2,70.3,0],[-1825.8,15.4,0],[-1815.4,-39.4,0],[-1731.5,-175,1],[-1707.4,-213.5,1],[-1704.5,-217.8,2],[-1677.2,-257.1,2],[-1584.4,-391.5,2],[-1550.6,-464.1,2],[-1547.1,-477.1,0],[-1506.4,-533.8,0],[-1350.5,-679.9,0],[-1310.6,-717.6,0],[-1122.2,-648.7,0],[-1041.7,-674.9,0],[-956.3,-682.4,0],[-774.6,-697.1,0],[-710.2,-695.6,0],[-641,-739.8,0],[-585.1,-782.6,0],[-480.9,-815.4,0],
+].map(([x, z, elev]) => ({ x, z, y: elev === 2 ? 8.6 : elev === 1 ? 5.6 : -6.2, elev }));
+
 export const SEOUL_SUBWAY_LINES = [
+  {
+    id: "subway-line-2",
+    lineNo: "2호선",
+    name: "서울 지하철 2호선 순환선 (43개 전체 역 · 강남·잠실·성수·종로·홍대·당산·신도림)",
+    color: "#00A84D",
+    accentHex: "#4ade80",
+    trainCount: 4,
+    doubleTrack: true,
+    carsPerTrain: 6,
+    cruiseSpeed: 42,
+    closed: true,
+    stations: LINE2_STATIONS_FALLBACK,
+    trackPoints: LINE2_TRACK_FALLBACK,
+  },
   {
     id: "subway-line-1",
     lineNo: "1호선",
-    name: "서울 지하철 1호선 (영등포·한강철교·서울역·종로·동대문)",
+    name: "서울 지하철 1호선 (신도림·영등포·노량진·한강철교·용산·서울역·종로·동대문)",
     color: "#0052A4",
     accentHex: "#ef4444",
     trainCount: 2,
-    carsPerTrain: 4,
-    cruiseSpeed: 32,
+    doubleTrack: false,
+    carsPerTrain: 5,
+    cruiseSpeed: 40,
+    closed: false,
     stations: [
-      { id: "stn-ydp", name: "영등포역", code: "139", x: -216, z: 376, y: 4.8 },
-      { id: "stn-noryangjin", name: "노량진역", code: "136", x: 146, z: 356, y: 4.8 },
-      { id: "stn-yongsan", name: "용산역", code: "135", x: 48, z: -22, y: 5.8 },
-      { id: "stn-seoul", name: "서울역", code: "133", x: -66, z: -56, y: 5.8 },
-      { id: "stn-cityhall", name: "시청역", code: "132", x: -48, z: -144, y: 5.8 },
-      { id: "stn-jonggak", name: "종각역", code: "131", x: 58, z: -214, y: 5.8 },
-      { id: "stn-jongno3-l1", name: "종로3가역", code: "130", x: 210, z: -214, y: 5.8 },
-      { id: "stn-jongno5", name: "종로5가(광장시장)", code: "129", x: 296, z: -214, y: 5.8 },
-      { id: "stn-dongdaemun", name: "동대문(흥인지문)", code: "128", x: 372, z: -214, y: 5.8 },
+      { id: "stn-l1-sindorim", name: "신도림", code: "140", x: -1920.5, z: 378.1, y: 4.8, elevated: true },
+      { id: "stn-l1-ydp", name: "영등포", code: "139", x: -1643.8, z: 235.3, y: 4.8, elevated: true },
+      { id: "stn-l1-daebang", name: "대방", code: "137", x: -1297.8, z: 281.9, y: 4.8, elevated: true },
+      { id: "stn-l1-noryangjin", name: "노량진", code: "136", x: -1024.1, z: 262.0, y: 4.8, elevated: true },
+      { id: "stn-l1-yongsan", name: "용산", code: "135", x: -621.5, z: -86.6, y: 5.4, elevated: true },
+      { id: "stn-l1-seoul", name: "서울역", code: "133", x: -517.3, z: -637.1, y: 4.8, elevated: true },
+      { id: "stn-l1-cityhall", name: "시청", code: "132", x: -418.8, z: -841.0, y: -6.8, elevated: false },
+      { id: "stn-l1-jonggak", name: "종각", code: "131", x: -296.6, z: -981.2, y: -6.8, elevated: false },
+      { id: "stn-l1-jongno3", name: "종로3가", code: "130", x: -141.3, z: -999.0, y: -6.8, elevated: false },
+      { id: "stn-l1-jongno5", name: "종로5가", code: "129", x: 35.3, z: -999.0, y: -6.8, elevated: false },
+      { id: "stn-l1-dongdaemun", name: "동대문", code: "128", x: 167.7, z: -1007.9, y: -6.8, elevated: false },
+      { id: "stn-l1-sinseol", name: "신설동", code: "126", x: 441.4, z: -1107.8, y: -6.8, elevated: false },
     ],
     trackPoints: [
-      { x: -216, y: 4.8, z: 376, stationId: "stn-ydp" },
-      { x: -48, y: 5.2, z: 384 },
-      { x: 146, y: 4.8, z: 356, stationId: "stn-noryangjin" },
-      { x: 186, y: 7.4, z: 224 },
-      { x: 184, y: 7.8, z: 114 }, // 한강철교 남단!
-      { x: 184, y: 7.8, z: 6 },   // 한강철교 북단!
-      { x: 48, y: 5.8, z: -22, stationId: "stn-yongsan" },
-      { x: -66, y: 5.8, z: -56, stationId: "stn-seoul" },
-      { x: -48, y: 5.8, z: -144, stationId: "stn-cityhall" },
-      { x: 58, y: 5.8, z: -214, stationId: "stn-jonggak" },
-      { x: 210, y: 5.8, z: -214, stationId: "stn-jongno3-l1" },
-      { x: 296, y: 5.8, z: -214, stationId: "stn-jongno5" },
-      { x: 372, y: 5.8, z: -214, stationId: "stn-dongdaemun" },
-      { x: 416, y: 7.4, z: -116 },
-      { x: 368, y: 8.0, z: 64 },
-      { x: 336, y: 7.2, z: 288 },
-      { x: 210, y: 6.2, z: 410 },
-      { x: -84, y: 6.2, z: 422 },
-      { x: -272, y: 5.4, z: 404 },
+      { x: -1920.5, z: 378.1, y: 4.8, elev: 1 },
+      { x: -1643.8, z: 235.3, y: 4.8, elev: 1 },
+      { x: -1297.8, z: 281.9, y: 4.8, elev: 1 },
+      { x: -1024.1, z: 262.0, y: 4.8, elev: 1 },
+      { x: -865.2, z: 233.1, y: 7.8, elev: 2 }, // 한강철교 남단!
+      { x: -759.2, z: 44.4, y: 7.8, elev: 2 },  // 한강철교 북단!
+      { x: -621.5, z: -86.6, y: 5.4, elev: 1 },
+      { x: -575.0, z: -360.0, y: 5.0, elev: 1 },
+      { x: -517.3, z: -637.1, y: 4.8, elev: 1 },
+      { x: -468.0, z: -740.0, y: -6.8, elev: 0 },
+      { x: -418.8, z: -841.0, y: -6.8, elev: 0 },
+      { x: -296.6, z: -981.2, y: -6.8, elev: 0 },
+      { x: -141.3, z: -999.0, y: -6.8, elev: 0 },
+      { x: 35.3, z: -999.0, y: -6.8, elev: 0 },
+      { x: 167.7, z: -1007.9, y: -6.8, elev: 0 },
+      { x: 441.4, z: -1107.8, y: -6.8, elev: 0 },
     ],
   },
   {
     id: "subway-line-5",
     lineNo: "5호선",
-    name: "서울 지하철 5호선 (여의도·여의나루·마포·광화문·종로3가)",
+    name: "서울 지하철 5호선 (여의도·여의나루·마포·공덕·광화문·종로3가·DDP·왕십리)",
     color: "#996CAC",
     accentHex: "#c084fc",
     trainCount: 2,
+    doubleTrack: false,
     carsPerTrain: 4,
-    cruiseSpeed: 29,
+    cruiseSpeed: 38,
+    closed: false,
     stations: [
-      { id: "stn-yeouido", name: "여의도역 (5·9)", code: "526", x: 24, z: 220, y: 4.8 },
-      { id: "stn-yeouinaru", name: "여의나루역", code: "527", x: 32, z: 132, y: 4.8 },
-      { id: "stn-mapo", name: "마포·공덕역", code: "528", x: -124, z: -26, y: 5.8 },
-      { id: "stn-gwanghwamun", name: "광화문역", code: "533", x: -64, z: -206, y: 5.8 },
-      { id: "stn-jongno3-l5", name: "종로3가역 (1·5)", code: "534", x: 210, z: -204, y: 5.8 },
-      { id: "stn-euljiro4", name: "을지로4가역", code: "535", x: 268, z: -144, y: 5.8 },
+      { id: "stn-l5-ydpgu", name: "영등포구청", code: "523", x: -1825.8, z: 15.4, y: -7.6, elevated: false },
+      { id: "stn-l5-yeouido", name: "여의도", code: "526", x: -1336.6, z: 95.5, y: -7.6, elevated: false },
+      { id: "stn-l5-yeouinaru", name: "여의나루", code: "527", x: -1186.5, z: -24.4, y: -7.6, elevated: false },
+      { id: "stn-l5-mapo", name: "마포", code: "528", x: -953.5, z: -301.9, y: -7.6, elevated: false },
+      { id: "stn-l5-gongdeok", name: "공덕", code: "529", x: -865.2, z: -397.4, y: -7.6, elevated: false },
+      { id: "stn-l5-gwanghwamun", name: "광화문", code: "533", x: -407.9, z: -1030.1, y: -7.6, elevated: false },
+      { id: "stn-l5-jongno3", name: "종로3가", code: "534", x: -141.3, z: -999.0, y: -7.6, elevated: false },
+      { id: "stn-l5-euljiro4", name: "을지로4가", code: "535", x: -35.3, z: -901.2, y: -7.6, elevated: false },
+      { id: "stn-l5-ddp", name: "동대문역사문화공원", code: "536", x: 143.7, z: -884.6, y: -7.6, elevated: false },
+      { id: "stn-l5-wangsimni", name: "왕십리", code: "540", x: 655.7, z: -781.4, y: -7.6, elevated: false },
     ],
     trackPoints: [
-      { x: 24, y: 4.8, z: 220, stationId: "stn-yeouido" },
-      { x: 32, y: 4.8, z: 132, stationId: "stn-yeouinaru" },
-      { x: -42, y: 7.2, z: 98 },
-      { x: -86, y: 7.2, z: 18 },
-      { x: -124, y: 5.8, z: -26, stationId: "stn-mapo" },
-      { x: -128, y: 6.6, z: -136 },
-      { x: -64, y: 5.8, z: -206, stationId: "stn-gwanghwamun" },
-      { x: 78, y: 6.2, z: -204 },
-      { x: 210, y: 5.8, z: -204, stationId: "stn-jongno3-l5" },
-      { x: 268, y: 5.8, z: -144, stationId: "stn-euljiro4" },
-      { x: 256, y: 7.8, z: 48 },
-      { x: 246, y: 7.2, z: 192 },
-      { x: 152, y: 6.0, z: 264 },
+      { x: -1825.8, z: 15.4, y: -7.6, elev: 0 },
+      { x: -1336.6, z: 95.5, y: -7.6, elev: 0 },
+      { x: -1186.5, z: -24.4, y: -7.6, elev: 0 },
+      { x: -953.5, z: -301.9, y: -7.6, elev: 0 },
+      { x: -865.2, z: -397.4, y: -7.6, elev: 0 },
+      { x: -407.9, z: -1030.1, y: -7.6, elev: 0 },
+      { x: -141.3, z: -999.0, y: -7.6, elev: 0 },
+      { x: -35.3, z: -901.2, y: -7.6, elev: 0 },
+      { x: 143.7, z: -884.6, y: -7.6, elev: 0 },
+      { x: 655.7, z: -781.4, y: -7.6, elev: 0 },
+      { x: 1403.7, z: -690.4, y: -7.6, elev: 0 },
     ],
   },
   {
     id: "subway-line-9",
     lineNo: "9호선",
-    name: "서울 지하철 9호선 (국회의사당·여의도·샛강 급행)",
+    name: "서울 지하철 9호선 급행 (당산·국회의사당·여의도·노량진·동작·신논현·COEX·종합운동장)",
     color: "#BDB092",
     accentHex: "#facc15",
-    trainCount: 1,
+    trainCount: 2,
+    doubleTrack: false,
     carsPerTrain: 4,
-    cruiseSpeed: 31,
+    cruiseSpeed: 44,
+    closed: false,
     stations: [
-      { id: "stn-assembly-l9", name: "국회의사당역", code: "914", x: -196, z: 218, y: 4.8 },
-      { id: "stn-yeouido-l9", name: "여의도역 (9급행)", code: "915", x: 64, z: 246, y: 4.8 },
-      { id: "stn-saetgang-l9", name: "샛강역", code: "916", x: 146, z: 274, y: 4.8 },
+      { id: "stn-l9-dangsan", name: "당산", code: "913", x: -1707.4, z: -213.5, y: -8.8, elevated: false },
+      { id: "stn-l9-assembly", name: "국회의사당", code: "914", x: -1447.9, z: -44.4, y: -8.8, elevated: false },
+      { id: "stn-l9-yeouido", name: "여의도", code: "915", x: -1336.6, z: 95.5, y: -8.8, elevated: false },
+      { id: "stn-l9-saetgang", name: "샛강", code: "916", x: -1266.0, z: 190.9, y: -8.8, elevated: false },
+      { id: "stn-l9-noryangjin", name: "노량진", code: "917", x: -1024.1, z: 262.0, y: -8.8, elevated: false },
+      { id: "stn-l9-dongjak", name: "동작", code: "920", x: -353.1, z: 512.8, y: -8.8, elevated: false },
+      { id: "stn-l9-express", name: "고속터미널", code: "923", x: 86.5, z: 468.4, y: -8.8, elevated: false },
+      { id: "stn-l9-sinnonhyeon", name: "신논현", code: "925", x: 443.2, z: 477.3, y: -8.8, elevated: false },
+      { id: "stn-l9-bongeunsa", name: "봉은사(COEX)", code: "929", x: 1062.9, z: 259.7, y: -8.8, elevated: false },
+      { id: "stn-l9-sports", name: "종합운동장", code: "930", x: 1279.8, z: 335.5, y: -8.8, elevated: false },
+      { id: "stn-l9-seokchon", name: "석촌(잠실)", code: "933", x: 1790.0, z: 480.0, y: -8.8, elevated: false },
     ],
     trackPoints: [
-      { x: -196, y: 4.8, z: 218, stationId: "stn-assembly-l9" },
-      { x: -84, y: 5.2, z: 234 },
-      { x: 64, y: 4.8, z: 246, stationId: "stn-yeouido-l9" },
-      { x: 146, y: 4.8, z: 274, stationId: "stn-saetgang-l9" },
-      { x: 224, y: 6.0, z: 298 },
-      { x: 96, y: 6.2, z: 322 },
-      { x: -116, y: 6.2, z: 318 },
-      { x: -244, y: 5.6, z: 278 },
+      { x: -1707.4, z: -213.5, y: -8.8, elev: 0 },
+      { x: -1447.9, z: -44.4, y: -8.8, elev: 0 },
+      { x: -1336.6, z: 95.5, y: -8.8, elev: 0 },
+      { x: -1266.0, z: 190.9, y: -8.8, elev: 0 },
+      { x: -1024.1, z: 262.0, y: -8.8, elev: 0 },
+      { x: -353.1, z: 512.8, y: -8.8, elev: 0 },
+      { x: 86.5, z: 468.4, y: -8.8, elev: 0 },
+      { x: 443.2, z: 477.3, y: -8.8, elev: 0 },
+      { x: 1062.9, z: 259.7, y: -8.8, elev: 0 },
+      { x: 1279.8, z: 335.5, y: -8.8, elev: 0 },
+      { x: 1790.0, z: 480.0, y: -8.8, elev: 0 },
     ],
   },
 ];
 
+// =========================================================================
+// Major Seoul POIs across ALL Districts (Minimap Click-Warp + Quick Chips)
+// =========================================================================
 export const SEOUL_POIS = [
-  // 종로 · 광화문 (Main North)
-  { id: "poi-gyeongbokgung", name: "경복궁 근정전 · 경회루", shortName: "경복궁", x: -36, z: -368, zoneId: "alpine-winter", kind: "landmark", color: "#f59e0b" },
-  { id: "poi-gwanghwamun", name: "광화문 · 광화문광장", shortName: "광화문", x: -36, z: -272, zoneId: "alpine-winter", kind: "landmark", color: "#fbbf24" },
-  { id: "poi-cheonggye", name: "청계광장 소라탑 · 청계천", shortName: "청계천", x: -36, z: -184, zoneId: "alpine-winter", kind: "landmark", color: "#38bdf8" },
-  { id: "poi-jonggak", name: "종각 보신각 · 종로타워", shortName: "종각", x: 58, z: -214, zoneId: "alpine-winter", kind: "station", color: "#0052A4" },
-  { id: "poi-bukchon", name: "북촌 한옥마을 · 삼청동", shortName: "북촌", x: 96, z: -322, zoneId: "alpine-winter", kind: "landmark", color: "#d97706" },
-  { id: "poi-insadong", name: "인사동 쌈지길 · 탑골공원", shortName: "인사동", x: 134, z: -246, zoneId: "alpine-winter", kind: "landmark", color: "#ea580c" },
-  { id: "poi-jongno3", name: "종로3가 · 익선동 · 포차", shortName: "종로3가", x: 210, z: -214, zoneId: "alpine-winter", kind: "station", color: "#996CAC" },
-  { id: "poi-gwangjang", name: "광장시장 · 세운상가", shortName: "광장시장", x: 296, z: -206, zoneId: "alpine-winter", kind: "landmark", color: "#f97316" },
-  { id: "poi-dongdaemun", name: "흥인지문 (동대문)", shortName: "동대문", x: 372, z: -214, zoneId: "alpine-winter", kind: "landmark", color: "#fbbf24" },
+  // 강남 · 서초 · 삼성
+  { id: "poi-gangnam", name: "강남역 · 강남대로", shortName: "강남", x: 487.3, z: 622.7, zoneId: "gangnam-jamsil", kind: "station", color: "#00A84D" },
+  { id: "poi-coex", name: "삼성 · COEX · 무역센터", shortName: "COEX·삼성", x: 1095.8, z: 386.5, zoneId: "gangnam-jamsil", kind: "landmark", color: "#38bdf8" },
+  { id: "poi-gfc", name: "역삼 · 강남파이낸스센터", shortName: "역삼·GFC", x: 644.5, z: 577.2, zoneId: "gangnam-jamsil", kind: "landmark", color: "#60a5fa" },
+  { id: "poi-gyodae", name: "교대 · 서초 법조타운", shortName: "교대·서초", x: 257.9, z: 711.0, zoneId: "gangnam-jamsil", kind: "station", color: "#00A84D" },
+  { id: "poi-sadang", name: "사당역 환승센터", shortName: "사당", x: -350.2, z: 1095.2, zoneId: "spooky-halloween", kind: "station", color: "#00A84D" },
+  { id: "poi-snu", name: "서울대입구 · 관악", shortName: "서울대입구", x: -834.2, z: 994.0, zoneId: "spooky-halloween", kind: "station", color: "#00A84D" },
+  { id: "poi-sillim", name: "신림 · 도림천", shortName: "신림", x: -1241.4, z: 926.9, zoneId: "spooky-halloween", kind: "station", color: "#00A84D" },
 
-  // 중부 · 을지로 · 남산 · 한강
-  { id: "poi-cityhall", name: "서울시청 · 서울광장 · 덕수궁", shortName: "시청", x: -36, z: -144, zoneId: "tropical-lagoon", kind: "landmark", color: "#60a5fa" },
-  { id: "poi-euljiro", name: "을지로 힙지로 골목", shortName: "을지로", x: 134, z: -144, zoneId: "tropical-lagoon", kind: "landmark", color: "#f472b6" },
-  { id: "poi-seoulstn", name: "서울역 · 숭례문", shortName: "서울역", x: -56, z: -64, zoneId: "tropical-lagoon", kind: "station", color: "#0052A4" },
-  { id: "poi-namsan", name: "남산 N서울타워 · 케이블카", shortName: "남산타워", x: 106, z: -78, zoneId: "tropical-lagoon", kind: "landmark", color: "#ef4444" },
-  { id: "poi-hangang", name: "마포대교 · 한강 본류", shortName: "한강", x: -56, z: 56, zoneId: "tropical-lagoon", kind: "landmark", color: "#0ea5e9" },
+  // 잠실 · 송파
+  { id: "poi-jamsil", name: "잠실 · 롯데월드타워 (555m)", shortName: "잠실·롯데타워", x: 1746.4, z: 290.4, zoneId: "gangnam-jamsil", kind: "landmark", color: "#facc15" },
+  { id: "poi-stadium", name: "잠실종합운동장 · 올림픽주경기장", shortName: "종합운동장", x: 1290.7, z: 239.8, zoneId: "gangnam-jamsil", kind: "landmark", color: "#22d3ee" },
+  { id: "poi-gangbyeon", name: "강변 · 동서울 · 잠실철교", shortName: "강변", x: 1662.9, z: -221.1, zoneId: "gangnam-jamsil", kind: "station", color: "#00A84D" },
 
-  // 여의도 섬 (Main South)
-  { id: "poi-assembly", name: "국회의사당 · KBS", shortName: "국회", x: -196, z: 174, zoneId: "sunlit-meadow", kind: "landmark", color: "#14b8a6" },
-  { id: "poi-yeouidopark", name: "여의도공원 · 문화의마당", shortName: "여의도공원", x: -64, z: 204, zoneId: "sunlit-meadow", kind: "landmark", color: "#22c55e" },
-  { id: "poi-yeouinaru", name: "여의나루 · 한강공원 물빛광장", shortName: "여의나루", x: 32, z: 126, zoneId: "sunlit-meadow", kind: "station", color: "#996CAC" },
-  { id: "poi-yeouido", name: "여의도역 · IFC · 파크원", shortName: "여의도", x: 24, z: 224, zoneId: "sunlit-meadow", kind: "station", color: "#996CAC" },
-  { id: "poi-lg", name: "LG트윈타워 · 더현대서울", shortName: "더현대·LG", x: 102, z: 162, zoneId: "sunlit-meadow", kind: "landmark", color: "#ef4444" },
-  { id: "poi-63", name: "63스퀘어 · 시범아파트", shortName: "63빌딩", x: 204, z: 218, zoneId: "sunlit-meadow", kind: "landmark", color: "#eab308" },
+  // 성수 · 건대 · 왕십리
+  { id: "poi-seongsu", name: "성수동 · 서울숲 · 트리마제", shortName: "성수·서울숲", x: 1009.0, z: -404.9, zoneId: "tropical-lagoon", kind: "landmark", color: "#f97316" },
+  { id: "poi-konkuk", name: "건대입구 · 스타시티", shortName: "건대입구", x: 1240.6, z: -312.1, zoneId: "tropical-lagoon", kind: "station", color: "#00A84D" },
+  { id: "poi-wangsimni", name: "왕십리 · 한양대", shortName: "왕십리", x: 655.7, z: -781.4, zoneId: "alpine-winter", kind: "station", color: "#00A84D" },
 
-  // 영등포 · 문래
-  { id: "poi-ydp", name: "영등포역 · 타임스퀘어", shortName: "영등포", x: -216, z: 376, zoneId: "spooky-halloween", kind: "station", color: "#f472b6" },
-  { id: "poi-mullae", name: "문래창작촌 · 아파트 동네", shortName: "문래동", x: -344, z: 334, zoneId: "spooky-halloween", kind: "landmark", color: "#ec4899" },
+  // 종로 · 광화문 · 시청 · 남산 · 용산
+  { id: "poi-gyeongbokgung", name: "경복궁 근정전 · 경회루", shortName: "경복궁", x: -406.1, z: -1189.9, zoneId: "alpine-winter", kind: "landmark", color: "#f59e0b" },
+  { id: "poi-gwanghwamun", name: "광화문 · 세종대로", shortName: "광화문", x: -407.9, z: -1030.1, zoneId: "alpine-winter", kind: "landmark", color: "#fbbf24" },
+  { id: "poi-jonggak", name: "종각 · 보신각 · 종로타워", shortName: "종각", x: -296.6, z: -981.2, zoneId: "alpine-winter", kind: "station", color: "#0052A4" },
+  { id: "poi-ddp", name: "DDP · 흥인지문 (동대문)", shortName: "DDP·동대문", x: 167.7, z: -899.1, zoneId: "alpine-winter", kind: "landmark", color: "#94a3b8" },
+  { id: "poi-cityhall", name: "서울시청 · 덕수궁 · 을지로", shortName: "시청·을지로", x: -418.8, z: -841.0, zoneId: "alpine-winter", kind: "station", color: "#00A84D" },
+  { id: "poi-seoulstn", name: "서울역 · 숭례문", shortName: "서울역", x: -517.3, z: -637.1, zoneId: "tropical-lagoon", kind: "station", color: "#0052A4" },
+  { id: "poi-namsan", name: "남산 N서울타워", shortName: "남산타워", x: -208.4, z: -559.4, zoneId: "tropical-lagoon", kind: "landmark", color: "#ef4444" },
+  { id: "poi-yongsan", name: "용산역 · 아이파크몰", shortName: "용산", x: -621.5, z: -86.6, zoneId: "tropical-lagoon", kind: "station", color: "#0052A4" },
+
+  // 여의도 · 노량진 · 영등포 · 신도림 · 홍대 · 당산
+  { id: "poi-yeouido", name: "여의도 · IFC · 파크원 · 더현대", shortName: "여의도", x: -1336.6, z: 95.5, zoneId: "sunlit-meadow", kind: "station", color: "#996CAC" },
+  { id: "poi-assembly", name: "국회의사당 · KBS", shortName: "국회", x: -1447.9, z: -44.4, zoneId: "sunlit-meadow", kind: "landmark", color: "#14b8a6" },
+  { id: "poi-63", name: "63스퀘어 · 한강공원", shortName: "63빌딩", x: -1054.1, z: 139.9, zoneId: "sunlit-meadow", kind: "landmark", color: "#eab308" },
+  { id: "poi-noryangjin", name: "노량진역 · 수산시장 · 한강철교", shortName: "노량진", x: -1024.1, z: 262.0, zoneId: "sunlit-meadow", kind: "station", color: "#0052A4" },
+  { id: "poi-ydp", name: "영등포역 · 타임스퀘어", shortName: "영등포", x: -1643.8, z: 235.3, zoneId: "spooky-halloween", kind: "station", color: "#f472b6" },
+  { id: "poi-sindorim", name: "신도림 · 디큐브시티", shortName: "신도림", x: -1920.5, z: 378.1, zoneId: "spooky-halloween", kind: "station", color: "#00A84D" },
+  { id: "poi-dangsan", name: "당산철교 · 당산역", shortName: "당산철교", x: -1707.4, z: -213.5, zoneId: "sunlit-meadow", kind: "station", color: "#00A84D" },
+  { id: "poi-hongdae", name: "홍대입구 · 합정 · 신촌", shortName: "홍대입구", x: -1350.5, z: -679.9, zoneId: "tropical-lagoon", kind: "station", color: "#00A84D" },
 ];

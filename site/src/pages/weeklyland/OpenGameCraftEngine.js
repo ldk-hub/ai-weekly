@@ -9,52 +9,53 @@ export const TURBO_DURATION_SEC = 2.2;
 export const TURBO_COOLDOWN_SEC = 5.5;
 
 export const MISSIONS = [
-  { id: "coaster_boost", title: "서울 전철 급행 가속", desc: "1호선·5호선 탑승 중 스페이스바 [급행 부스트] 발동", rewardWon: 10000 },
-  { id: "realm_explorer", title: "서울 4대 권역 일주", desc: "여의도·종로 광화문·한강 남산·영등포 4개 권역 모두 탐험", rewardWon: 12000 },
-  { id: "star_collector", title: "서울 스타 러시 10", desc: "서울 전역의 3D 스타 코인 10개 이상 수집", rewardWon: 10000 },
-  { id: "pavilion_visit", title: "AI 아카이브 탐방", desc: "여의도·광화문 AI위클리 파빌리온 또는 전광판 열람", rewardWon: 8000 },
+  { id: "coaster_boost", title: "서울 전철 급행 가속", desc: "2호선·1호선·5호선·9호선 탑승 중 스페이스바 [급행 부스트] 발동", rewardWon: 10000 },
+  { id: "realm_explorer", title: "서울 핵심 권역 일주", desc: "강남·잠실·여의도·노량진·종로·성수·영등포 중 4개 권역 탐험", rewardWon: 12000 },
+  { id: "star_collector", title: "서울 스타 러시 10", desc: "서울 2호선 순환선 전역 3D 스타 코인 10개 이상 수집", rewardWon: 10000 },
+  { id: "pavilion_visit", title: "AI 아카이브 탐방", desc: "여의도·강남·광화문·잠실 AI위클리 파빌리온 열람", rewardWon: 8000 },
   { id: "guest_social", title: "서울 시민과 교감", desc: "AI 서울 시민을 클릭해 인사·풍선·사진·추천 소통", rewardWon: 8000 },
-  { id: "firework_show", title: "한강·남산 불꽃 점화", desc: "63스퀘어 또는 남산 N서울타워에서 불꽃축제 발사", rewardWon: 10000 },
+  { id: "firework_show", title: "롯데타워·한강·남산 불꽃", desc: "롯데월드타워·63스퀘어·남산 N서울타워에서 불꽃축제 발사", rewardWon: 10000 },
 ];
 
 export const STAR_COLLECTIBLE_SPOTS = [
-  // 여의도 · 한강공원 (960m scale: 6 coins + 1 emblem)
-  { id: "coin-sm-1", zoneId: "sunlit-meadow", kind: "coin", x: 24, z: 256 },
-  { id: "coin-sm-2", zoneId: "sunlit-meadow", kind: "coin", x: -64, z: 214 },
-  { id: "coin-sm-3", zoneId: "sunlit-meadow", kind: "coin", x: -164, z: 214 },
-  { id: "coin-sm-4", zoneId: "sunlit-meadow", kind: "coin", x: 32, z: 132 },
-  { id: "coin-sm-5", zoneId: "sunlit-meadow", kind: "coin", x: 116, z: 224 },
-  { id: "coin-sm-6", zoneId: "sunlit-meadow", kind: "coin", x: 178, z: 222 },
-  { id: "emblem-sm", zoneId: "sunlit-meadow", kind: "emblem", label: "여의도 엠블럼", x: 24, z: 224 },
-  // 종로 · 광화문 (960m scale: 6 coins + 1 emblem)
-  { id: "coin-aw-1", zoneId: "alpine-winter", kind: "coin", x: -36, z: -332 },
-  { id: "coin-aw-2", zoneId: "alpine-winter", kind: "coin", x: -36, z: -248 },
-  { id: "coin-aw-3", zoneId: "alpine-winter", kind: "coin", x: 58, z: -214 },
-  { id: "coin-aw-4", zoneId: "alpine-winter", kind: "coin", x: 134, z: -286 },
-  { id: "coin-aw-5", zoneId: "alpine-winter", kind: "coin", x: 210, z: -214 },
-  { id: "coin-aw-6", zoneId: "alpine-winter", kind: "coin", x: 332, z: -214 },
-  { id: "emblem-aw", zoneId: "alpine-winter", kind: "emblem", label: "종로·광화문 엠블럼", x: -36, z: -282 },
-  // 남산 · 한강 · 을지로 (960m scale: 6 coins + 1 emblem)
-  { id: "coin-tl-1", zoneId: "tropical-lagoon", kind: "coin", x: -56, z: 56 },
-  { id: "coin-tl-2", zoneId: "tropical-lagoon", kind: "coin", x: -56, z: -32 },
-  { id: "coin-tl-3", zoneId: "tropical-lagoon", kind: "coin", x: -36, z: -124 },
-  { id: "coin-tl-4", zoneId: "tropical-lagoon", kind: "coin", x: 134, z: -144 },
-  { id: "coin-tl-5", zoneId: "tropical-lagoon", kind: "coin", x: 116, z: 56 },
-  { id: "coin-tl-6", zoneId: "tropical-lagoon", kind: "coin", x: 48, z: -24 },
-  { id: "emblem-tl", zoneId: "tropical-lagoon", kind: "emblem", label: "한강·남산 엠블럼", x: 106, z: -56 },
-  // 영등포 · 문래창작촌 (960m scale: 6 coins + 1 emblem)
-  { id: "coin-sh-1", zoneId: "spooky-halloween", kind: "coin", x: -176, z: 362 },
-  { id: "coin-sh-2", zoneId: "spooky-halloween", kind: "coin", x: -216, z: 376 },
-  { id: "coin-sh-3", zoneId: "spooky-halloween", kind: "coin", x: -268, z: 376 },
-  { id: "coin-sh-4", zoneId: "spooky-halloween", kind: "coin", x: -316, z: 356 },
-  { id: "coin-sh-5", zoneId: "spooky-halloween", kind: "coin", x: -344, z: 342 },
-  { id: "coin-sh-6", zoneId: "spooky-halloween", kind: "coin", x: -96, z: 368 },
-  { id: "emblem-sh", zoneId: "spooky-halloween", kind: "emblem", label: "영등포·문래 엠블럼", x: -216, z: 362 },
+  // 여의도 · 노량진 · 한강 (6 coins + 1 emblem)
+  { id: "coin-sm-1", zoneId: "sunlit-meadow", kind: "coin", x: -1337, z: 96 },
+  { id: "coin-sm-2", zoneId: "sunlit-meadow", kind: "coin", x: -1448, z: -44 },
+  { id: "coin-sm-3", zoneId: "sunlit-meadow", kind: "coin", x: -1187, z: -24 },
+  { id: "coin-sm-4", zoneId: "sunlit-meadow", kind: "coin", x: -1054, z: 140 },
+  { id: "coin-sm-5", zoneId: "sunlit-meadow", kind: "coin", x: -1024, z: 262 },
+  { id: "coin-sm-6", zoneId: "sunlit-meadow", kind: "coin", x: -1100, z: 249 },
+  { id: "emblem-sm", zoneId: "sunlit-meadow", kind: "emblem", label: "여의도·노량진 엠블럼", x: -1257, z: 9 },
+  // 종로 · 광화문 · DDP (6 coins + 1 emblem)
+  { id: "coin-aw-1", zoneId: "alpine-winter", kind: "coin", x: -406, z: -1150 },
+  { id: "coin-aw-2", zoneId: "alpine-winter", kind: "coin", x: -408, z: -1030 },
+  { id: "coin-aw-3", zoneId: "alpine-winter", kind: "coin", x: -297, z: -981 },
+  { id: "coin-aw-4", zoneId: "alpine-winter", kind: "coin", x: -141, z: -999 },
+  { id: "coin-aw-5", zoneId: "alpine-winter", kind: "coin", x: 168, z: -899 },
+  { id: "coin-aw-6", zoneId: "alpine-winter", kind: "coin", x: 656, z: -781 },
+  { id: "emblem-aw", zoneId: "alpine-winter", kind: "emblem", label: "종로·광화문 엠블럼", x: -419, z: -841 },
+  // 강남 · 삼성 COEX · 잠실 롯데타워 (6 coins + 1 emblem)
+  { id: "coin-tl-1", zoneId: "gangnam-jamsil", kind: "coin", x: 487, z: 623 },
+  { id: "coin-tl-2", zoneId: "gangnam-jamsil", kind: "coin", x: 652, z: 559 },
+  { id: "coin-tl-3", zoneId: "gangnam-jamsil", kind: "coin", x: 863, z: 478 },
+  { id: "coin-tl-4", zoneId: "gangnam-jamsil", kind: "coin", x: 1096, z: 387 },
+  { id: "coin-tl-5", zoneId: "gangnam-jamsil", kind: "coin", x: 1291, z: 240 },
+  { id: "coin-tl-6", zoneId: "gangnam-jamsil", kind: "coin", x: 1746, z: 290 },
+  { id: "emblem-tl", zoneId: "gangnam-jamsil", kind: "emblem", label: "강남·잠실 엠블럼", x: 1813, z: 298 },
+  // 영등포 · 신도림 · 사당 · 성수 (6 coins + 1 emblem)
+  { id: "coin-sh-1", zoneId: "spooky-halloween", kind: "coin", x: -1644, z: 235 },
+  { id: "coin-sh-2", zoneId: "spooky-halloween", kind: "coin", x: -1921, z: 378 },
+  { id: "coin-sh-3", zoneId: "spooky-halloween", kind: "coin", x: -1241, z: 927 },
+  { id: "coin-sh-4", zoneId: "spooky-halloween", kind: "coin", x: -834, z: 994 },
+  { id: "coin-sh-5", zoneId: "spooky-halloween", kind: "coin", x: -350, z: 1095 },
+  { id: "coin-sh-6", zoneId: "tropical-lagoon", kind: "coin", x: 1009, z: -405 },
+  { id: "emblem-sh", zoneId: "spooky-halloween", kind: "emblem", label: "서남·2호선 엠블럼", x: -1351, z: -680 },
 ];
 
 const REALM_ACCENTS = {
   "sunlit-meadow": 0x38bdf8,
-  "tropical-lagoon": 0x22d3ee,
+  "tropical-lagoon": 0x00a84d,
+  "gangnam-jamsil": 0xfacc15,
   "spooky-halloween": 0xf472b6,
   "alpine-winter": 0xf59e0b,
 };

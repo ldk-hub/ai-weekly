@@ -10,8 +10,8 @@ import * as THREE from "three";
 export class ParkCameraRig {
   constructor(domElement, aspect = 16 / 9) {
     this.domElement = domElement;
-    this.camera = new THREE.PerspectiveCamera(52, aspect, 0.2, 1750);
-    this.worldBound = 462;
+    this.camera = new THREE.PerspectiveCamera(52, aspect, 0.2, 6800);
+    this.worldBound = 2270;
 
     this.mode = "guest_third"; // guest_third | drone | architect | ride_pov | ride_chase
     this.azimuth = 0.0;
@@ -66,7 +66,7 @@ export class ParkCameraRig {
   }
 
   setWorldSize(size) {
-    this.worldBound = Math.max(140, (size || 520) * 0.5 - 12);
+    this.worldBound = Math.max(140, (size || 4600) * 0.5 - 30);
   }
 
   setAspect(w, h) {
@@ -78,8 +78,8 @@ export class ParkCameraRig {
   setMode(nextMode) {
     this.mode = nextMode;
     if (nextMode === "drone" || nextMode === "architect") {
-      this.targetPitch = Math.max(0.42, Math.min(1.22, this.targetPitch));
-      this.targetDistance = THREE.MathUtils.clamp(this.targetDistance, 24, 185);
+      this.targetPitch = Math.max(0.32, Math.min(1.26, this.targetPitch));
+      this.targetDistance = THREE.MathUtils.clamp(this.targetDistance, 24, 420);
       this._baseFov = 48;
       this.camera.fov = 48;
       this.camera.updateProjectionMatrix();
@@ -88,8 +88,8 @@ export class ParkCameraRig {
       this.camera.fov = 70;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "car_chase") {
-      this.targetDistance = 8.8;
-      this.targetPitch = 0.19;
+      this.targetDistance = 6.6;
+      this.targetPitch = 0.20;
       this._baseFov = 54;
       this.camera.fov = 54;
       this.camera.updateProjectionMatrix();
@@ -106,9 +106,9 @@ export class ParkCameraRig {
     }
   }
 
-  focusOn(pos, dist = 48) {
+  focusOn(pos, dist = 68) {
     this.targetFocus.copy(pos);
-    this.targetDistance = THREE.MathUtils.clamp(dist, 12, 185);
+    this.targetDistance = THREE.MathUtils.clamp(dist, 12, 420);
   }
 
   getGroundBasis() {
@@ -142,7 +142,7 @@ export class ParkCameraRig {
     const damp = 1 - Math.exp(-10 * stepDt);
 
     if (this.mode === "car_chase" && carState) {
-      // Elastic RayCity-style chase camera behind car heading with drift swing & nitro pullback!
+      // Elastic chase camera behind car heading with drift swing & nitro pullback!
       const speed01 = Math.min(1, Math.abs(carState.speed || 0) / 68);
       const behindAzimuth = (carState.heading || 0) + Math.PI;
       if (!this.isOrbitDragging && Math.abs(carState.speed || 0) > 1.5) {
@@ -152,15 +152,15 @@ export class ParkCameraRig {
       }
       this.azimuth += (this.targetAzimuth - this.azimuth) * Math.min(1, stepDt * 9);
       this.pitch += (THREE.MathUtils.clamp(this.targetPitch, 0.12, 0.92) - this.pitch) * damp;
-      const desiredDist = THREE.MathUtils.clamp(this.targetDistance + speed01 * 2.2 + (carState.boosting ? 1.8 : 0), 6.2, 20);
+      const desiredDist = THREE.MathUtils.clamp(this.targetDistance + speed01 * 1.8 + (carState.boosting ? 1.4 : 0), 4.6, 18);
       this.distance += (desiredDist - this.distance) * Math.min(1, stepDt * 6);
 
       const fwdX = Math.sin(carState.heading || 0);
       const fwdZ = Math.cos(carState.heading || 0);
       this.targetFocus.set(
-        carState.x + fwdX * (1.8 + speed01 * 2.2),
-        carState.y + 1.25,
-        carState.z + fwdZ * (1.8 + speed01 * 2.2)
+        carState.x + fwdX * (1.4 + speed01 * 1.8),
+        carState.y + 0.9,
+        carState.z + fwdZ * (1.4 + speed01 * 1.8)
       );
       this.focus.lerp(this.targetFocus, 1 - Math.exp(-13 * stepDt));
 
@@ -189,6 +189,16 @@ export class ParkCameraRig {
     }
 
     if (this.mode === "ride_chase" && rideSeat) {
+      if (rideSeat.underground) {
+        // Keep chase camera cleanly inside the fluorescent-lit underground tunnel (never clip through ground!)
+        const eyePos = rideSeat.position.clone().addScaledVector(rideSeat.up, 0.52).addScaledVector(rideSeat.tangent, 0.35);
+        this.camera.position.lerp(eyePos, 1 - Math.exp(-26 * stepDt));
+        this.camera.up.set(0, 1, 0);
+        this._lookTarget.copy(eyePos).addScaledVector(rideSeat.tangent, 18);
+        this.camera.lookAt(this._lookTarget);
+        this._applyDynamicFovAndTrauma(stepDt);
+        return;
+      }
       // Dynamic orbitable 3/4 action cam showing the seated rider's face, pose, and ride motion!
       this.azimuth += (this.targetAzimuth - this.azimuth) * damp;
       this.pitch += (this.targetPitch - this.pitch) * damp;
@@ -229,7 +239,7 @@ export class ParkCameraRig {
       const moveZ = (panInput.forward ? 1 : 0) - (panInput.backward ? 1 : 0);
       if (moveX !== 0 || moveZ !== 0) {
         const { forward, right } = this.getGroundBasis();
-        const panSpeed = (panInput.sprint ? 72 : 38) * stepDt;
+        const panSpeed = (panInput.sprint ? 160 : 78) * stepDt;
         this.targetFocus.addScaledVector(forward, moveZ * panSpeed);
         this.targetFocus.addScaledVector(right, moveX * panSpeed);
         this.targetFocus.x = THREE.MathUtils.clamp(this.targetFocus.x, -this.worldBound, this.worldBound);
@@ -304,7 +314,7 @@ export class ParkCameraRig {
           if (this._pinchDist > 0) {
             const delta = this._pinchDist - nextDist;
             const minD = this.mode === "ride_chase" ? 3.8 : this.mode === "guest_third" ? 6 : 12;
-            const maxD = this.mode === "ride_chase" ? 12 : this.mode === "guest_third" ? 56 : 240;
+            const maxD = this.mode === "ride_chase" ? 12 : this.mode === "guest_third" ? 56 : 420;
             this.targetDistance = THREE.MathUtils.clamp(this.targetDistance + delta * 0.08, minD, maxD);
           }
           this._pinchDist = nextDist;

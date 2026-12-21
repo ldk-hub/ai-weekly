@@ -15387,41 +15387,6 @@
         "w01fb0ss/PiBot"
       ]
     },
-    "amirfish1/ccc": {
-      "pushed_at": "2026-12-20T20:43:40Z",
-      "archived": false,
-      "checked_at": "2026-12-21",
-      "gone": false,
-      "dormant": false,
-      "description": "The fastest way to ship with Claude Code, Codex, Cursor, OpenCode, Gemini CLI, Antigravity & more: next-step chips at the end of every turn, live web/app/file previews, and desktop or phone control — plus on-call agents that fix queued bugs and message you only for real decisions.",
-      "owner_avatar": "https://avatars.githubusercontent.com/u/255024423?v=4",
-      "language": "Python",
-      "topics": [
-        "agent-orchestration",
-        "agents",
-        "ai-agents",
-        "ai-coding-agents",
-        "aider",
-        "antigravity",
-        "awesome-claude-code",
-        "bug-triage",
-        "claude",
-        "claude-code",
-        "codex",
-        "codex-cli",
-        "coding-agents",
-        "cursor",
-        "developer-tools",
-        "gemini-cli",
-        "llm-tools",
-        "local-first",
-        "on-call",
-        "opencode"
-      ],
-      "aliases": [
-        "amirfish1/claude-command-center"
-      ]
-    },
     "danielwh2/ply2d": {
       "pushed_at": "2026-12-17T23:12:35Z",
       "archived": false,
@@ -15455,6 +15420,41 @@
       "owner_avatar": "https://avatars.githubusercontent.com/u/51721416?v=4",
       "aliases": [
         "danielwh2/sprite-stacking"
+      ]
+    },
+    "amirfish1/ccc": {
+      "pushed_at": "2026-12-20T20:43:40Z",
+      "archived": false,
+      "checked_at": "2026-12-21",
+      "gone": false,
+      "dormant": false,
+      "description": "The fastest way to ship with Claude Code, Codex, Cursor, OpenCode, Gemini CLI, Antigravity & more: next-step chips at the end of every turn, live web/app/file previews, and desktop or phone control — plus on-call agents that fix queued bugs and message you only for real decisions.",
+      "owner_avatar": "https://avatars.githubusercontent.com/u/255024423?v=4",
+      "language": "Python",
+      "topics": [
+        "agent-orchestration",
+        "agents",
+        "ai-agents",
+        "ai-coding-agents",
+        "aider",
+        "antigravity",
+        "awesome-claude-code",
+        "bug-triage",
+        "claude",
+        "claude-code",
+        "codex",
+        "codex-cli",
+        "coding-agents",
+        "cursor",
+        "developer-tools",
+        "gemini-cli",
+        "llm-tools",
+        "local-first",
+        "on-call",
+        "opencode"
+      ],
+      "aliases": [
+        "amirfish1/claude-command-center"
       ]
     },
     "JJordan0C/owlr-ai": {
