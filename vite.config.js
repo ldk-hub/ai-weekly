@@ -359,11 +359,102 @@ function safeCleanOutDirPlugin() {
   };
 }
 
+function buildBriefingStarsTop() {
+  const data = readPublicJson('stars_summary.json');
+  const reposMap = data?.meta?.repos || {};
+  const ledger = data?.ledger || {};
+  const allIds = Object.keys(reposMap);
+  let activeCount = 0;
+  let goneCount = 0;
+  const rows = [];
+
+  for (const id of allIds) {
+    const repoMeta = reposMap[id];
+    if (repoMeta?.gone) {
+      goneCount += 1;
+      continue;
+    }
+    activeCount += 1;
+    const hist = ledger[id];
+    if (!Array.isArray(hist) || hist.length < 2) continue;
+    const sorted = [...hist].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+    const last = sorted[sorted.length - 1];
+    const latestMs = Date.parse(last.date);
+    let best = null;
+    let bestDays = 0;
+    let minDiff = Infinity;
+    for (let i = 0; i < sorted.length - 1; i += 1) {
+      const s = sorted[i];
+      const days = Number.isFinite(latestMs) && Number.isFinite(Date.parse(s.date))
+        ? Math.round((latestMs - Date.parse(s.date)) / 86400000)
+        : 0;
+      if (days > 0 && Math.abs(days - 7) < minDiff) {
+        minDiff = Math.abs(days - 7);
+        best = s;
+        bestDays = days;
+      }
+    }
+    const lastStars = Number(last.stars || 0);
+    const prevStars = best ? Number(best.stars || 0) : Number(sorted[0].stars || 0);
+    const delta7d = best && bestDays > 0
+      ? Math.round(((lastStars - prevStars) * 7) / bestDays)
+      : Math.max(0, lastStars - prevStars);
+    const recent = sorted.slice(-14);
+    rows.push({
+      id,
+      stars: lastStars,
+      delta_7d: delta7d,
+      desc: String(repoMeta.desc_ko || repoMeta.description || '').slice(0, 180),
+      language: repoMeta.language || '',
+      owner_avatar: repoMeta.owner_avatar || '',
+      pushed_at: repoMeta.pushed_at || '',
+      spark: recent.map((p) => Number(p.stars || 0)),
+      dates: recent.map((p) => String(p.date || '')),
+    });
+  }
+
+  rows.sort((a, b) => b.delta_7d - a.delta_7d || b.stars - a.stars);
+  return {
+    generated_at: data?.generated_at || data?.meta?.generated_at || null,
+    updated_date: data?.updated_date || data?.meta?.updated_date || null,
+    active_count: activeCount,
+    gone_count: goneCount,
+    top: rows.slice(0, 10),
+  };
+}
+
+function briefingStarsTopPlugin() {
+  return {
+    name: 'aiweekly-briefing-stars-top',
+    configureServer(server) {
+      server.middlewares.use('/data/briefing_stars_top.json', (req, res) => {
+        if (req.method !== 'GET') {
+          res.statusCode = 405;
+          res.end('Method Not Allowed');
+          return;
+        }
+        const payload = buildBriefingStarsTop();
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.end(JSON.stringify(payload));
+      });
+    },
+    generateBundle() {
+      const payload = buildBriefingStarsTop();
+      this.emitFile({
+        type: 'asset',
+        fileName: 'data/briefing_stars_top.json',
+        source: JSON.stringify(payload),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   root: 'site',
   publicDir: 'public',
-  plugins: [safeCleanOutDirPlugin(), tailwindcss({ optimize: false }), weeklylandDevSavePlugin(), adminDevMetricsPlugin(), seoPrerenderPlugin()],
+  plugins: [safeCleanOutDirPlugin(), tailwindcss({ optimize: false }), weeklylandDevSavePlugin(), adminDevMetricsPlugin(), briefingStarsTopPlugin(), seoPrerenderPlugin()],
   build: {
     outDir: '../dist',
     emptyOutDir: false,

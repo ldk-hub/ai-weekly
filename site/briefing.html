@@ -46,7 +46,7 @@
 </script>
 </head>
 
-<body>
+<body class="page-briefing">
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 
 <div class="layout-wrapper">
@@ -131,7 +131,7 @@
     <div class="hero-wrapper" id="hero-wrapper">
       <div class="hero-row-1">
         <h1 class="hero-h1">오늘의 <span class="hl-mint">AI 핵심 신호</span>를 <span class="hl-lemon">30초 브리핑</span>으로 훑습니다.</h1>
-        <p class="hero-p">AI 뉴스 30초 스토리 · 프론티어 코딩·비용 레이더 · 급상승 도구 · 스타보드 · 소셜 펄스 통합 스냅샷</p>
+        <p class="hero-p">뉴스·모델·도구·스타보드·소셜을 한 화면에 연결하고, 항목 클릭 시 페이지 이탈 없이 교차 맥락 드로어를 엽니다.</p>
       </div>
       <div class="hero-row-2">
         <div class="meta-left update-meta" id="bf-update-bar" role="status" aria-live="polite">
@@ -146,93 +146,147 @@
     </div>
   </header>
 
-  <main id="main" class="bf-container">
+  <main id="main" class="bf3-main">
     <div id="briefing-root">
-      <!-- Top Interactive Stage: 30s Signal Story Deck + Frontier Coding x Cost Quadrant -->
-      <section class="bf-stage" aria-label="30초 시그널 스토리 및 프론티어 코딩 레이더">
-        <article class="bf-panel" id="bf-story-card">
-          <div class="bf-story-bars" id="bf-story-bars" role="tablist" aria-label="브리핑 스토리 단계"></div>
-          <div class="bf-story-meta">
-            <span class="bf-badge" id="bf-story-badge">AI 브리핑</span>
-            <span class="bf-step-num" id="bf-story-step">01 / 04</span>
+      <!-- Briefing Toolbar: Delta, Source Health, Density, Quick Search, Unified Save Queue -->
+      <section class="bf3-toolbar" aria-label="브리핑 상태 및 도구">
+        <div class="bf3-status-row" role="status" aria-live="polite">
+          <span class="bf3-dot" id="bf3-health-dot"></span>
+          <span id="bf3-delta-text">방문 이력 확인 중...</span>
+          <span class="bf3-sep"></span>
+          <button type="button" class="bf3-link-btn" id="bf3-open-health" data-track="briefing_health">출처 상태 확인</button>
+          <button type="button" class="bf3-btn-ghost" id="bf3-only-new" aria-pressed="false" style="padding:3px 8px;font-size:11.5px">신규만</button>
+        </div>
+
+        <div class="bf3-ctrl-group">
+          <div class="bf3-seg" role="group" aria-label="정보 밀도 전환">
+            <button type="button" class="bf3-seg-btn" id="bf3-density-l0" aria-pressed="true" data-track="briefing_density_l0">L0 30초</button>
+            <button type="button" class="bf3-seg-btn" id="bf3-density-l2" aria-pressed="false" data-track="briefing_density_l2">L2 코핏</button>
           </div>
-          <h2 class="bf-story-title" id="bf-story-title">오늘의 핵심 신호를 불러오는 중...</h2>
-          <ul class="bf-story-pts" id="bf-story-pts"></ul>
-          <div class="bf-story-foot">
-            <div class="bf-btn-row">
-              <button type="button" class="bf-cta" id="bf-story-open">심층 읽기</button>
-              <a href="news" class="bf-ghost-btn">전체 뉴스</a>
+          <button type="button" class="bf3-util-btn" id="bf3-open-cmd" aria-label="브리핑 통합 검색 열기" data-track="briefing_cmd_open">
+            <span aria-hidden="true">⌕</span>
+            <span>검색</span>
+            <span class="bf3-kbd">⌘K</span>
+          </button>
+          <button type="button" class="bf3-util-btn" id="bf3-open-saved" aria-label="브리핑 저장함 열기" data-track="briefing_saved_open">
+            <span>저장함</span>
+            <span class="bf3-count-pill" id="bf3-saved-count">0</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Top Asymmetric Grid: Lead News Stack + Interactive Model Quadrant/List -->
+      <section class="bf3-top-grid" aria-label="핵심 신호 및 프론티어 코딩 레이더">
+        <article class="bf3-panel" aria-label="오늘의 핵심 신호">
+          <div class="bf3-panel-head">
+            <div>
+              <h2>핵심 신호 Top 3</h2>
+              <span class="bf3-panel-sub">중요도 순 즉시 읽기 · 엔티티 칩 클릭 시 교차 맥락 열림</span>
             </div>
-            <div class="bf-btn-row">
-              <button type="button" class="bf-nav-circle" id="bf-story-prev" aria-label="이전 스토리">‹</button>
-              <button type="button" class="bf-nav-circle" id="bf-story-next" aria-label="다음 스토리">›</button>
-            </div>
+            <a href="news" class="bf3-link-btn">전체 뉴스 →</a>
+          </div>
+          <div id="bf3-news-stack">
+            <div class="skeleton-card" style="min-height:220px"></div>
           </div>
         </article>
 
-        <aside class="bf-panel" aria-label="프론티어 코딩 vs 비용 레이더">
-          <div class="bf-panel-head">
-            <h2>프론티어 코딩 vs 월 비용 레이더</h2>
-            <a href="benchmarks" class="bf-badge is-emerald" style="text-decoration:none">전체 리더보드 ↗</a>
-          </div>
-          <svg class="bf-qsvg" id="bf-quadrant-svg" viewBox="0 0 420 190" role="img" aria-label="프론티어 모델 코딩 Elo 대비 월간 API 비용 사분면 차트"></svg>
-          <div class="bf-qinfo" id="bf-quadrant-info">모델 노드를 클릭해 상세 지표와 예상 월 비용을 확인하세요.</div>
-          <div class="bf-sliders">
-            <label class="bf-slider-item">
-              <div class="bf-slider-top"><span>월 입력 토큰</span><span id="bf-in-val">20M</span></div>
-              <input type="range" id="bf-in-range" min="1" max="100" value="20" />
-            </label>
-            <label class="bf-slider-item">
-              <div class="bf-slider-top"><span>월 출력 토큰</span><span id="bf-out-val">5M</span></div>
-              <input type="range" id="bf-out-range" min="1" max="50" value="5" />
-            </label>
+        <aside class="bf3-rail" aria-label="프론티어 코딩 vs 월 비용">
+          <div class="bf3-panel">
+            <div class="bf3-panel-head" style="margin-bottom:10px">
+              <div>
+                <h2>모델 코딩 Elo vs 월 비용</h2>
+                <span class="bf3-panel-sub" id="bf3-quad-asof">LMArena · AA · LiveBench · OpenRouter</span>
+              </div>
+              <div class="bf3-btn-row">
+                <button type="button" class="bf3-btn-ghost" id="bf3-toggle-quad" style="padding:3px 8px;font-size:11px" data-track="briefing_quad_toggle">리스트</button>
+                <a href="benchmarks" class="bf3-link-btn">전체 →</a>
+              </div>
+            </div>
+            <div id="bf3-quad-wrap">
+              <svg class="bf3-qsvg" id="bf3-quad-svg" viewBox="0 0 400 205" role="img" aria-label="프론티어 모델 코딩 Elo 대비 월간 API 비용 사분면 차트"></svg>
+            </div>
+            <div id="bf3-quad-list-wrap" style="display:none">
+              <div class="bf3-model-list" id="bf3-model-list"></div>
+            </div>
+            <div class="bf3-qinfo" id="bf3-quad-info">모델 노드를 클릭해 지표와 예상 월 비용을 확인하세요.</div>
+            <div class="bf3-sliders">
+              <label class="bf3-slider-lbl">
+                <span class="bf3-slider-top"><span>월 입력 토큰</span><strong id="bf3-in-val">20M</strong></span>
+                <input type="range" id="bf3-in-range" min="1" max="100" value="20" />
+              </label>
+              <label class="bf3-slider-lbl">
+                <span class="bf3-slider-top"><span>월 출력 토큰</span><strong id="bf3-out-val">5M</strong></span>
+                <input type="range" id="bf3-out-range" min="1" max="50" value="5" />
+              </label>
+            </div>
           </div>
         </aside>
       </section>
 
-      <!-- Developer Tool Radar Top 3 -->
-      <section aria-label="이번 주 급상승 개발 도구">
-        <div class="bf-sec-head">
-          <h2>이번 주 급상승 Claude Code 도구 Top 3</h2>
-          <a href="./" class="bf-sec-more">인기 플러그인 전체 보기 →</a>
-        </div>
-        <div class="bf-grid-3" id="bf-radar-grid">
-          <div class="skeleton-card" style="min-height:170px"></div>
-          <div class="skeleton-card" style="min-height:170px"></div>
-          <div class="skeleton-card" style="min-height:170px"></div>
-        </div>
-      </section>
-
-      <!-- Starboard Movers Top 3 -->
-      <section aria-label="스타보드 주간 급상승 Top 3">
-        <div class="bf-sec-head">
-          <h2>스타보드 주간 급상승 리포지토리 Top 3</h2>
-          <a href="starboard" class="bf-sec-more">스타보드 전체 순위표 →</a>
-        </div>
-        <div class="bf-grid-3" id="bf-star-grid">
-          <div class="skeleton-card" style="min-height:160px"></div>
-          <div class="skeleton-card" style="min-height:160px"></div>
-          <div class="skeleton-card" style="min-height:160px"></div>
-        </div>
-      </section>
-
-      <!-- Market Share + Social Pulse Highlights -->
-      <section class="bf-grid-2" aria-label="AI 점유율 및 소셜 펄스 요약">
-        <article class="bf-panel">
-          <div class="bf-panel-head">
-            <h2>3대 출처 평균 AI 점유율</h2>
-            <a href="benchmarks" class="bf-sec-more">상세 비교 →</a>
+      <!-- Mid Split: Starboard Top 3 (from 2KB snapshot) + Claude Code Tools Top 3 -->
+      <section class="bf3-split-2" aria-label="오픈소스 급상승 및 개발 도구">
+        <article class="bf3-panel">
+          <div class="bf3-panel-head">
+            <div>
+              <h2>스타보드 주간 급상승 Top 3</h2>
+              <span class="bf3-panel-sub" id="bf3-star-sub">날짜 정규화 7일 증감 · 14일 실측 스파크라인</span>
+            </div>
+            <a href="starboard" class="bf3-link-btn">전체 순위 →</a>
           </div>
-          <div class="bf-share-list" id="bf-share-list"></div>
+          <div id="bf3-star-list">
+            <div class="skeleton-card" style="min-height:160px"></div>
+          </div>
         </article>
 
-        <article class="bf-panel">
-          <div class="bf-panel-head">
-            <h2>오늘의 소셜 펄스 하이라이트</h2>
-            <a href="social" class="bf-sec-more">소셜 피드 전체 →</a>
+        <article class="bf3-panel">
+          <div class="bf3-panel-head">
+            <div>
+              <h2>급상승 Claude Code 도구 Top 3</h2>
+              <span class="bf3-panel-sub" id="bf3-tool-sub">검증된 명령어만 복사 · 없으면 GitHub 직접 연결</span>
+            </div>
+            <a href="./" class="bf3-link-btn">인기 플러그인 →</a>
           </div>
-          <div class="bf-pulse-list" id="bf-pulse-list"></div>
+          <div id="bf3-tool-list">
+            <div class="skeleton-card" style="min-height:160px"></div>
+          </div>
         </article>
+      </section>
+
+      <!-- Bottom Split: Freshness-Separated Shares + Cleaned Social Pulse -->
+      <section class="bf3-split-2" aria-label="AI 점유율 및 소셜 펄스">
+        <article class="bf3-panel">
+          <div class="bf3-panel-head">
+            <div>
+              <h2>AI 점유율 (출처·기준일 분리)</h2>
+              <span class="bf3-panel-sub">시점 편차 7일 초과 출처는 단일 평균에서 분리 표시</span>
+            </div>
+            <a href="benchmarks?tab=share" class="bf3-link-btn">상세 비교 →</a>
+          </div>
+          <div id="bf3-share-body"></div>
+        </article>
+
+        <article class="bf3-panel">
+          <div class="bf3-panel-head">
+            <div>
+              <h2>오늘의 소셜 펄스</h2>
+              <span class="bf3-panel-sub">만료 이미지 핫링크·홍보 유도 문구 정제 표시</span>
+            </div>
+            <a href="social" class="bf3-link-btn">소셜 피드 →</a>
+          </div>
+          <div id="bf3-pulse-list"></div>
+        </article>
+      </section>
+
+      <!-- L2 Cockpit Mode: Sortable Full Model Comparison Table -->
+      <section class="bf3-panel bf3-cockpit" aria-label="L2 코핏 전체 모델 비교표">
+        <div class="bf3-panel-head">
+          <div>
+            <h2>프론티어 모델 전체 비교표 (L2 코핏)</h2>
+            <span class="bf3-panel-sub">상단 토큰 슬라이더와 실시간 연동 · 헤더 클릭 정렬</span>
+          </div>
+          <a href="benchmarks" class="bf3-link-btn">1:1 비교·레이더 →</a>
+        </div>
+        <div class="bf3-tbl-wrap" id="bf3-model-table"></div>
       </section>
     </div>
   </main>
@@ -244,6 +298,31 @@
 
 </div>
 
+<!-- L1 Slide-Over Drawer (Entity Cross-Link / Item Detail / Unified Save Queue / Data Health) -->
+<div class="bf3-drawer-backdrop" id="bf3-drawer-backdrop"></div>
+<aside class="bf3-drawer" id="bf3-drawer" role="dialog" aria-modal="true" aria-labelledby="bf3-drawer-title" aria-hidden="true">
+  <div class="bf3-drawer-head">
+    <h2 id="bf3-drawer-title">상세 정보</h2>
+    <button type="button" class="bf3-btn-ghost" id="bf3-drawer-close" aria-label="드로어 닫기">닫기</button>
+  </div>
+  <div class="bf3-drawer-body" id="bf3-drawer-body"></div>
+</aside>
+
+<!-- Cmd+K Briefing Quick Search Dialog -->
+<dialog class="bf3-cmd-dialog" id="bf3-cmd-dialog" aria-label="브리핑 통합 검색">
+  <div class="bf3-cmd-head">
+    <span class="bf3-mono" style="color:var(--muted)">⌘K</span>
+    <input type="text" class="bf3-cmd-input" id="bf3-cmd-input" placeholder="뉴스, 모델, 도구, 스타보드, 소셜 검색..." autocomplete="off" />
+    <button type="button" class="bf3-btn-ghost" id="bf3-cmd-close" style="padding:3px 8px">ESC</button>
+  </div>
+  <div class="bf3-cmd-list" id="bf3-cmd-list" role="listbox"></div>
+  <div class="bf3-cmd-foot">
+    <span>↑↓ 이동 · Enter 열기 · Esc 닫기</span>
+    <span class="bf3-mono" id="bf3-cmd-count">0건</span>
+  </div>
+</dialog>
+
+<!-- Legacy modal kept for shared safety -->
 <div class="modal" id="modal" aria-hidden="true">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
