@@ -149,11 +149,14 @@ export function updateCulling(camX, camZ, horizonM = 1350) {
  * with fast camera-horizon culling via updateCulling(camX, camZ, horizonM),
  * plus dense 3-tier textured OSM roads (major, local, bridge decks), rooftop AC units & red beacons!
  */
-export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = [], nightGlowMats = []) {
+export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = [], nightGlowMats = [], options = {}) {
   if (!osmData || !Array.isArray(osmData.buildings) || !osmData.buildings.length) {
     _activeDistrictChunks = [];
     return { count: 0, renderedBuildings: [], districtChunks: [], updateCulling: () => {} };
   }
+  const exBounds = options?.excludeBounds || null;
+  const isExcluded = (x, z) =>
+    Boolean(exBounds && x >= exBounds.minX && x <= exBounds.maxX && z >= exBounds.minZ && z <= exBounds.maxZ);
 
   const worldSize = terrain?.size || SEOUL_WORLD_SIZE;
   const worldHalf = worldSize * 0.5;
@@ -210,6 +213,7 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     cz /= pts.length;
 
     if (Math.abs(cx) > halfBound || Math.abs(cz) > halfBound) continue;
+    if (isExcluded(cx, cz)) continue;
     if (sampleSeoulRiverCarve(cx, cz) < -0.05) continue;
     if (pts.some(([px, pz]) => sampleSeoulRiverCarve(px, pz) < -0.05)) continue;
     if (terrain && terrain.getHeightAt(cx, cz) > 12.0) continue;
@@ -389,6 +393,10 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       const road = unpackRoad(rawR);
       let pts = road.p;
       if (pts.length < 2) continue;
+      if (exBounds && !road.isBridge) {
+        const midPt = pts[Math.floor(pts.length * 0.5)];
+        if (isExcluded(midPt[0], midPt[1])) continue;
+      }
       const isLocal = !road.isBridge && road.cls >= 4;
       const halfW = isLocal
         ? Math.max(1.15, Math.min(2.3, road.w * 0.48))

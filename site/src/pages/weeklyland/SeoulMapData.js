@@ -10,6 +10,23 @@
 export const SEOUL_WORLD_SIZE = 4600;
 export const SEOUL_WORLD_RES = 200;
 export const SEOUL_WATER_LEVEL = -0.8;
+
+/** 1:1 실측 OSM 영등포 HD 디스트릭트 경계 (2.21km x 1.89km, 향후 타 권역 확장 SSOT 패턴) */
+export const YEONGDEUNGPO_HD_BOUNDS = {
+  minX: -1899,
+  maxX: -1456,
+  minZ: -34,
+  maxZ: 345,
+};
+
+export function isInsideYeongdeungpoHD(x, z, pad = 0) {
+  return (
+    x >= YEONGDEUNGPO_HD_BOUNDS.minX + pad &&
+    x <= YEONGDEUNGPO_HD_BOUNDS.maxX - pad &&
+    z >= YEONGDEUNGPO_HD_BOUNDS.minZ + pad &&
+    z <= YEONGDEUNGPO_HD_BOUNDS.maxZ - pad
+  );
+}
 /** 교량 주행 상판 높이 오프셋 및 진입 경사로 길이(SSOT: 물리·랜드마크·도로 리본 공용) */
 export const SEOUL_BRIDGE_DECK_OFFSET = 2.8;
 export const SEOUL_BRIDGE_DECK_Y = SEOUL_WATER_LEVEL + SEOUL_BRIDGE_DECK_OFFSET;
@@ -203,7 +220,7 @@ export const SEOUL_BRIDGES = [
   { id: "bridge-jamsil", name: "잠실대교", x1: 1603.2, z1: -48.8, x2: 1656.2, z2: 177.6, width: 11.4, color: 0x64748b, style: "girder" },
   { id: "bridge-olympic", name: "올림픽대교", x1: 1786.9, z1: -293.0, x2: 1885.7, z2: -22.2, width: 11.0, color: 0xd97706, style: "cable" },
   // 샛강 교량 (Yeouido <-> Yeongdeungpo / Noryangjin)
-  { id: "bridge-seoulgyo", name: "서울교", x1: -1560.0, z1: 115.0, x2: -1635.0, z2: 205.0, width: 9.8, color: 0x64748b, style: "girder" },
+  { id: "bridge-seoulgyo", name: "서울교", x1: -1510.0, z1: 136.0, x2: -1450.0, z2: 94.0, width: 10.6, color: 0x64748b, style: "girder" },
   { id: "bridge-yeouigyo", name: "여의교", x1: -1355.0, z1: 155.0, x2: -1330.0, z2: 265.0, width: 9.4, color: 0x64748b, style: "girder" },
   { id: "bridge-daebanggyo", name: "대방교", x1: -1180.0, z1: 170.0, x2: -1135.0, z2: 255.0, width: 9.2, color: 0x64748b, style: "girder" },
 ];
@@ -551,13 +568,17 @@ export const SEOUL_PATHS = [
     style: "sandstone",
     points: [[-1448, -44], [-1337, 96], [-1200, 120], [-1054, 140]],
   },
-  // 12. 노량진로 · 경인로 (Sindorim -> Yeongdeungpo -> Daebang -> Noryangjin -> Hangang Bridge!)
+  // 12. 노량진로 · 경인로 (실측 OSM 중심선 — 타임스퀘어 남측 · 영등포역 북측 · 영등포로터리 평면 교차!)
   {
     id: "road-noryangjin",
     name: "노량진로 · 경인로",
     width: 10.6,
     style: "sandstone",
-    points: [[-1963, 389], [-1704, 195], [-1644, 235], [-1298, 282], [-1100, 249], [-1024, 262], [-756, 300]],
+    points: [
+      [-1963, 389], [-1887, 320], [-1826, 289], [-1767, 265], [-1707, 240],
+      [-1649, 213], [-1611, 197], [-1568, 179], [-1546, 169], [-1522, 156],
+      [-1471, 193], [-1298, 282], [-1100, 249], [-1024, 262], [-756, 300],
+    ],
   },
   // 13. 남부순환로 (Sindorim -> Guro Digital -> Sillim -> Seoul Nat'l Univ -> Sadang -> Gangnam!)
   {
@@ -594,13 +615,29 @@ export const SEOUL_PATHS = [
     style: "sandstone",
     points: [[657, -122], [586, -351], [660, -409], [775, -397], [855, -464], [1009, -405]],
   },
-  // 17. 당산 · 영등포구청 · 문래 · 신도림 축
+  // 17. 당산 · 영등포구청 · 문래 · 신도림 축 (실측 당산로 중심선!)
   {
     id: "road-ydp-west",
     name: "영등포로 · 당산로",
     width: 10.0,
     style: "sandstone",
-    points: [[-1707, -214], [-1826, 15], [-1856, 169], [-1921, 378]],
+    points: [[-1707, -214], [-1820, -16], [-1826, 4], [-1835, 63], [-1848, 129], [-1855, 158], [-1921, 378]],
+  },
+  // 18. 영등포로 · 서울교 축 (문래 -> 타임스퀘어 북측 소방서 -> 영등포로터리 -> 실측 서울교 -> 여의도!)
+  {
+    id: "road-ydp-yeongdeungporo",
+    name: "영등포로 · 서울교",
+    width: 10.0,
+    style: "sandstone",
+    points: [[-1855, 155], [-1786, 164], [-1744, 121], [-1681, 134], [-1612, 152], [-1545, 156], [-1510, 136], [-1450, 94]],
+  },
+  // 19. 영중로 (영등포역 경인로 -> 신세계 동측 -> 영등포시장역 -> 당산 방면!)
+  {
+    id: "road-ydp-yeongjungro",
+    name: "영중로",
+    width: 9.6,
+    style: "sandstone",
+    points: [[-1649, 211], [-1656, 195], [-1666, 169], [-1679, 134], [-1678, 82], [-1671, 50], [-1667, -24]],
   },
 ];
 
@@ -745,10 +782,11 @@ export const SEOUL_SUBWAY_LINES = [
     cruiseSpeed: 40,
     closed: false,
     stations: [
-      { id: "stn-l1-sindorim", name: "신도림", code: "140", x: -1920.5, z: 378.1, y: 4.8, elevated: true },
-      { id: "stn-l1-ydp", name: "영등포", code: "139", x: -1643.8, z: 235.3, y: 4.8, elevated: true },
-      { id: "stn-l1-daebang", name: "대방", code: "137", x: -1297.8, z: 281.9, y: 4.8, elevated: true },
-      { id: "stn-l1-noryangjin", name: "노량진", code: "136", x: -1024.1, z: 262.0, y: 4.8, elevated: true },
+      { id: "stn-l1-sindorim", name: "신도림", code: "140", x: -1920.5, z: 378.1, y: 0.48, elevated: false },
+      { id: "stn-l1-ydp", name: "영등포", code: "139", x: -1631.5, z: 230.9, y: 0.48, elevated: false },
+      { id: "stn-l1-singil", name: "신길", code: "138", x: -1462.0, z: 197.6, y: 0.48, elevated: false },
+      { id: "stn-l1-daebang", name: "대방", code: "137", x: -1297.8, z: 281.9, y: 0.48, elevated: false },
+      { id: "stn-l1-noryangjin", name: "노량진", code: "136", x: -1024.1, z: 262.0, y: 0.48, elevated: false },
       { id: "stn-l1-yongsan", name: "용산", code: "135", x: -621.5, z: -86.6, y: 5.4, elevated: true },
       { id: "stn-l1-seoul", name: "서울역", code: "133", x: -517.3, z: -637.1, y: 4.8, elevated: true },
       { id: "stn-l1-cityhall", name: "시청", code: "132", x: -418.8, z: -841.0, y: -6.8, elevated: false },
@@ -759,10 +797,13 @@ export const SEOUL_SUBWAY_LINES = [
       { id: "stn-l1-sinseol", name: "신설동", code: "126", x: 441.4, z: -1107.8, y: -6.8, elevated: false },
     ],
     trackPoints: [
-      { x: -1920.5, z: 378.1, y: 4.8, elev: 1 },
-      { x: -1643.8, z: 235.3, y: 4.8, elev: 1 },
-      { x: -1297.8, z: 281.9, y: 4.8, elev: 1 },
-      { x: -1024.1, z: 262.0, y: 4.8, elev: 1 },
+      { x: -1920.5, z: 378.1, y: 0.48, elev: 0.5 },
+      { x: -1780.0, z: 306.0, y: 0.48, elev: 0.5 },
+      { x: -1631.5, z: 230.9, y: 0.48, elev: 0.5 }, // 영등포역 민자역사 1F 필로티 관통!
+      { x: -1546.0, z: 189.0, y: 0.48, elev: 0.5 },
+      { x: -1462.0, z: 197.6, y: 0.48, elev: 0.5 }, // 신길역 지상
+      { x: -1297.8, z: 281.9, y: 0.48, elev: 0.5 },
+      { x: -1024.1, z: 262.0, y: 0.48, elev: 0.5 },
       { x: -865.2, z: 233.1, y: 7.8, elev: 2 }, // 한강철교 남단!
       { x: -759.2, z: 44.4, y: 7.8, elev: 2 },  // 한강철교 북단!
       { x: -621.5, z: -86.6, y: 5.4, elev: 1 },
@@ -790,6 +831,8 @@ export const SEOUL_SUBWAY_LINES = [
     closed: false,
     stations: [
       { id: "stn-l5-ydpgu", name: "영등포구청", code: "523", x: -1825.8, z: 15.4, y: -7.6, elevated: false },
+      { id: "stn-l5-ydpmarket", name: "영등포시장", code: "524", x: -1675.6, z: 73.3, y: -7.6, elevated: false },
+      { id: "stn-l5-singil", name: "신길", code: "525", x: -1462.0, z: 197.6, y: -7.6, elevated: false },
       { id: "stn-l5-yeouido", name: "여의도", code: "526", x: -1336.6, z: 95.5, y: -7.6, elevated: false },
       { id: "stn-l5-yeouinaru", name: "여의나루", code: "527", x: -1186.5, z: -24.4, y: -7.6, elevated: false },
       { id: "stn-l5-mapo", name: "마포", code: "528", x: -953.5, z: -301.9, y: -7.6, elevated: false },
@@ -802,6 +845,8 @@ export const SEOUL_SUBWAY_LINES = [
     ],
     trackPoints: [
       { x: -1825.8, z: 15.4, y: -7.6, elev: 0 },
+      { x: -1675.6, z: 73.3, y: -7.6, elev: 0 },
+      { x: -1462.0, z: 197.6, y: -7.6, elev: 0 },
       { x: -1336.6, z: 95.5, y: -7.6, elev: 0 },
       { x: -1186.5, z: -24.4, y: -7.6, elev: 0 },
       { x: -953.5, z: -301.9, y: -7.6, elev: 0 },
@@ -892,7 +937,13 @@ export const SEOUL_POIS = [
   { id: "poi-assembly", name: "국회의사당 · KBS", shortName: "국회", x: -1447.9, z: -44.4, zoneId: "sunlit-meadow", kind: "landmark", color: "#14b8a6" },
   { id: "poi-63", name: "63스퀘어 · 한강공원", shortName: "63빌딩", x: -1054.1, z: 139.9, zoneId: "sunlit-meadow", kind: "landmark", color: "#eab308" },
   { id: "poi-noryangjin", name: "노량진역 · 수산시장 · 한강철교", shortName: "노량진", x: -1024.1, z: 262.0, zoneId: "sunlit-meadow", kind: "station", color: "#0052A4" },
-  { id: "poi-ydp", name: "영등포역 · 타임스퀘어", shortName: "영등포", x: -1643.8, z: 235.3, zoneId: "spooky-halloween", kind: "station", color: "#f472b6" },
+  { id: "poi-ydp", name: "영등포역 · 경인로 정면", shortName: "영등포", x: -1624.0, z: 203.0, zoneId: "spooky-halloween", kind: "station", color: "#f472b6" },
+  { id: "poi-times-square", name: "타임스퀘어 · 신세계백화점", shortName: "타임스퀘어", x: -1674.0, z: 198.0, zoneId: "spooky-halloween", kind: "landmark", color: "#38bdf8" },
+  { id: "poi-ydp-rotary", name: "영등포로터리 · 서울교", shortName: "로터리", x: -1546.0, z: 169.0, zoneId: "spooky-halloween", kind: "landmark", color: "#34d399" },
+  { id: "poi-ydp-market", name: "영등포전통시장 · 시장역", shortName: "전통시장", x: -1675.6, z: 118.0, zoneId: "spooky-halloween", kind: "landmark", color: "#fb923c" },
+  { id: "poi-ydp-park", name: "영등포공원 · OB기념관", shortName: "영등포공원", x: -1573.2, z: 239.8, zoneId: "spooky-halloween", kind: "landmark", color: "#22c55e" },
+  { id: "poi-ydp-guoffice", name: "영등포구청 · 경찰서", shortName: "영등포구청", x: -1826.0, z: 15.4, zoneId: "spooky-halloween", kind: "station", color: "#00A84D" },
+  { id: "poi-mullae", name: "문래역 · 창작촌", shortName: "문래", x: -1855.7, z: 168.8, zoneId: "spooky-halloween", kind: "station", color: "#00A84D" },
   { id: "poi-sindorim", name: "신도림 · 디큐브시티", shortName: "신도림", x: -1920.5, z: 378.1, zoneId: "spooky-halloween", kind: "station", color: "#00A84D" },
   { id: "poi-dangsan", name: "당산철교 · 당산역", shortName: "당산철교", x: -1707.4, z: -213.5, zoneId: "sunlit-meadow", kind: "station", color: "#00A84D" },
   { id: "poi-hongdae", name: "홍대입구 · 합정 · 신촌", shortName: "홍대입구", x: -1350.5, z: -679.9, zoneId: "tropical-lagoon", kind: "station", color: "#00A84D" },

@@ -41,6 +41,10 @@ import { SeoulVehicleEngine } from "./weeklyland/SeoulVehicleEngine.js";
 import { SeoulRallyEngine, RALLY_START_POSE } from "./weeklyland/SeoulRallyEngine.js";
 import { updateCulling as updateOSMCulling } from "./weeklyland/SeoulOSMBuilder.js";
 import { updateCulling as updateUrbanCulling } from "./weeklyland/SeoulUrbanBlocks.js";
+import {
+  updateYeongdeungpoHDCulling,
+  getYeongdeungpoHDStats,
+} from "./weeklyland/YeongdeungpoHDBuilder.js";
 import { installOSMLandmask, SEOUL_WORLD_SIZE } from "./weeklyland/SeoulMapData.js";
 import { initAnalytics } from "../shared/analytics.js";
 
@@ -172,12 +176,14 @@ class WeeklyLandApp {
   }
 
   async boot() {
-    const [worldRes, osmRes] = await Promise.all([
+    const [worldRes, osmRes, ydpRes] = await Promise.all([
       fetch("data/park_world.json", { cache: "no-cache" }),
       fetch("data/seoul_osm_world.json", { cache: "no-cache" }).catch(() => null),
+      fetch("data/yeongdeungpo_hd.json", { cache: "no-cache" }).catch(() => null),
     ]);
     const rawWorld = await worldRes.json();
     const osmData = osmRes && osmRes.ok ? await osmRes.json().catch(() => null) : null;
+    const ydpHD = ydpRes && ydpRes.ok ? await ydpRes.json().catch(() => null) : null;
     // Install exact baked OSM Han River / Seokchon Lake / park mask & all 43 Line 2 stations BEFORE terrain & subway build!
     if (osmData) {
       installOSMLandmask(osmData);
@@ -200,7 +206,7 @@ class WeeklyLandApp {
     const snap = this.worldState.getSnapshot();
     this.cameraRig.setWorldSize(snap.terrain?.size || SEOUL_WORLD_SIZE);
     this.terrain = new TerrainAndPathEngine(this.scene, snap.terrain, snap.paths);
-    this.seoul = new SeoulLandmarkEngine(this.scene, this.terrain, osmData);
+    this.seoul = new SeoulLandmarkEngine(this.scene, this.terrain, osmData, ydpHD);
     this.vehicle = new SeoulVehicleEngine(this.scene, this.terrain, {
       osmBuildings: this.seoul?.osmBuildings || [],
       extraColliders: this.seoul?.landmarkColliders || [],
@@ -271,6 +277,9 @@ class WeeklyLandApp {
     });
     if (this.seoul?.osmBuildings?.length) {
       this.minimap.setOSMBuildings(this.seoul.osmBuildings);
+    }
+    if (ydpHD) {
+      this.minimap.setYeongdeungpoHD(ydpHD);
     }
 
     const entrance = snap.parkMeta?.entrance || { x: 487.3, z: 622.7 };
@@ -714,15 +723,21 @@ class WeeklyLandApp {
       getHudLayoutMetrics() {
         return app.getHudLayoutMetrics();
       },
+      getYeongdeungpoHDStats() {
+        return getYeongdeungpoHDStats();
+      },
       whenAssetsReady(timeoutMs = 15000) {
         const startedAt = performance.now();
         const isReadyNow = () => {
           const carModels = app.vehicle?.getTelemetry?.()?.blenderModelsLoaded || 0;
           const showcaseModels = app.rally?.modelsLoaded || 0;
+          const ydpStats = getYeongdeungpoHDStats();
+          const ydpReady = !ydpStats.active || ydpStats.heroModelsLoaded >= ydpStats.heroModelsTotal;
           const og = getRealisticAssetStats();
           return (
             carModels >= 5 &&
             showcaseModels >= 3 &&
+            ydpReady &&
             (og.hdriLoaded || 0) >= 1 &&
             (og.facadeMapsLoaded || 0) >= 4 &&
             (og.pbrGroundLoaded || 0) >= 2 &&
@@ -2111,6 +2126,7 @@ class WeeklyLandApp {
     const camPos = this.cameraRig.camera.position;
     updateOSMCulling(camPos.x, camPos.z, 1350);
     updateUrbanCulling(camPos.x, camPos.z, 1100);
+    updateYeongdeungpoHDCulling(camPos.x, camPos.z, 1450);
 
     if (this.gradePass?.uniforms) {
       const targetBoost = isDriving && carTele

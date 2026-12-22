@@ -13,6 +13,7 @@ import {
   resolveSeoulBridgeSpans,
   sampleResolvedBridgesHeight,
   computeRampedPolylineElevations,
+  isInsideYeongdeungpoHD,
   SEOUL_WORLD_SIZE,
   SEOUL_WATER_LEVEL,
   SEOUL_BRIDGE_DECK_OFFSET,
@@ -434,7 +435,6 @@ export class TerrainAndPathEngine {
       { x: 1096, z: 387, w: 58, d: 46, style: "pastel_pink" },    // 삼성 COEX 광장
       { x: 1746, z: 290, w: 66, d: 52, style: "pastel_pink" },    // 잠실 롯데타워 광장
       { x: -1024, z: 262, w: 44, d: 32, style: "brick" },         // 노량진역 광장
-      { x: -1644, z: 235, w: 44, d: 36, style: "brick" },         // 영등포역 광장
     ];
     for (const hub of hubPlazas) {
       if (Math.abs(hub.x) > this.size * 0.48 || Math.abs(hub.z) > this.size * 0.48) continue;
@@ -503,18 +503,42 @@ export class TerrainAndPathEngine {
       const samples = Math.max(48, Math.min(520, Math.round(curve.getLength() / 10)));
       const halfW = (pathDef.width || 10.0) * 0.5;
       const profile = this._sampleRampedRibbonProfile(curve, samples, halfW);
-      const ribbonGeo = this._buildRibbonGeometryFromProfile(profile, halfW, 0.14);
-      const mesh = new THREE.Mesh(ribbonGeo, pathMat);
-      mesh.receiveShadow = true;
-      mesh.renderOrder = 2;
-      this.pathGroup.add(mesh);
+      // Clip visual road ribbons inside the 1:1 HD Yeongdeungpo district (except elevated water spans)
+      // so YeongdeungpoHDBuilder renders exact real-width OSM roads with zero z-fighting!
+      const outsideChunks = [];
+      let curChunk = [];
+      for (let i = 0; i < profile.samples.length; i++) {
+        const s = profile.samples[i];
+        const isElevatedWater = s.elev > s.groundH + 0.25 || s.groundH < this.waterLevel + 0.35;
+        const skipVisual = isInsideYeongdeungpoHD(s.x, s.z, 14) && !isElevatedWater;
+        if (!skipVisual) {
+          curChunk.push(s);
+        } else {
+          if (curChunk.length >= 2) outsideChunks.push(curChunk);
+          curChunk = [];
+        }
+      }
+      if (curChunk.length >= 2) outsideChunks.push(curChunk);
 
-      // Wide paved Korean granite pedestrian sidewalk cleanly reaching storefronts (eliminates empty mud gap!)
-      const borderGeo = this._buildRibbonGeometryFromProfile(profile, halfW + 8.5, 0.02);
-      const borderMesh = new THREE.Mesh(borderGeo, curbMat);
-      borderMesh.receiveShadow = true;
-      borderMesh.renderOrder = 1;
-      this.pathGroup.add(borderMesh);
+      for (const chunk of outsideChunks) {
+        let chunkLen = 0;
+        for (let i = 1; i < chunk.length; i++) {
+          chunkLen += Math.hypot(chunk[i].x - chunk[i - 1].x, chunk[i].z - chunk[i - 1].z);
+        }
+        const subProfile = { samples: chunk, totalLen: Math.max(1, chunkLen) };
+        const ribbonGeo = this._buildRibbonGeometryFromProfile(subProfile, halfW, 0.14);
+        const mesh = new THREE.Mesh(ribbonGeo, pathMat);
+        mesh.receiveShadow = true;
+        mesh.renderOrder = 2;
+        this.pathGroup.add(mesh);
+
+        // Wide paved Korean granite pedestrian sidewalk cleanly reaching storefronts (eliminates empty mud gap!)
+        const borderGeo = this._buildRibbonGeometryFromProfile(subProfile, halfW + 8.5, 0.02);
+        const borderMesh = new THREE.Mesh(borderGeo, curbMat);
+        borderMesh.receiveShadow = true;
+        borderMesh.renderOrder = 1;
+        this.pathGroup.add(borderMesh);
+      }
 
       for (let i = 0; i < profile.samples.length - 1; i++) {
         const a = profile.samples[i];

@@ -6,6 +6,7 @@ import {
   SEOUL_PATHS,
   getClearanceToSeoulRoads,
   sampleSeoulRiverCarve,
+  isInsideYeongdeungpoHD,
 } from "./SeoulMapData.js";
 
 const _propLoader = new GLTFLoader();
@@ -214,8 +215,9 @@ function mulberry32(seed) {
  * across Gangnam/Teheran-ro, COEX, Jamsil/Seokchon Lake, Seoul Forest/Seongsu, Yeouido,
  * Noryangjin, Jongno/Gwanghwamun, Namsan, Hongdae/Sinchon, Yeongdeungpo & Sindorim!
  */
-export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightGlowMats = [], { hasRealOSM = false } = {}) {
+export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightGlowMats = [], { hasRealOSM = false, hasYeongdeungpoHD = false } = {}) {
   const halfBound = (terrain?.size || SEOUL_WORLD_SIZE) * 0.5 - 60;
+  const skipInHD = (x, z) => hasYeongdeungpoHD && isInsideYeongdeungpoHD(x, z, 6);
   const groundY = (x, z) => (terrain ? Math.max(terrain.waterLevel + 0.12, terrain.getHeightAt(x, z)) : 0);
   const rand = mulberry32(20261220);
 
@@ -289,6 +291,9 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     "road-sejongdaero",
     "road-jongro",
     "road-yeouidaero",
+    "road-noryangjin",
+    "road-ydp-yeongdeungporo",
+    "road-ydp-yeongjungro",
   ]);
   const heroLampV1 = [];
   const heroLampV2 = [];
@@ -315,6 +320,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
           const lx = px + nx * hw * side;
           const lz = pz + nz * hw * side;
           if (!isDryLand(lx, lz, 7.5)) continue;
+          if (skipInHD(lx, lz)) continue;
           if (getClearanceToSeoulRoads(lx, lz) < 0.75) continue;
           const entry = {
             x: lx,
@@ -434,9 +440,8 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     { x: -1337, z: 112, ry: 0.12, w: 11.6 },                 // 여의도역 사거리
     { x: -1337, z: 28, ry: 0.12, w: 11.6 },                  // 여의도공원 앞
     { x: -1024, z: 256, ry: 0.05, w: 11.0 },                 // 노량진역 앞
-    { x: -1644, z: 235, ry: 0.2, w: 11.0 },                  // 영등포역 앞
     { x: 705, z: -412, ry: 0.25, w: 10.6 },                  // 성수동 카페거리
-  ].filter((c) => isDryLand(c.x, c.z, 7.5));
+  ].filter((c) => isDryLand(c.x, c.z, 7.5) && !skipInHD(c.x, c.z));
   if (crosswalkSpots.length && typeof document !== "undefined") {
     const cwCanvas = document.createElement("canvas");
     cwCanvas.width = 256; cwCanvas.height = 128;
@@ -515,6 +520,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
         const sz = pz + nz * (hw + 0.45) * side;
         curbSeq++;
         if (!isDryLand(sx, sz, 6.5)) continue;
+        if (skipInHD(sx, sz)) continue;
         if (getClearanceToSeoulRoads(sx, sz) < 1.15) continue;
 
         const faceRoadYaw = Math.atan2(nx * -side, nz * -side);

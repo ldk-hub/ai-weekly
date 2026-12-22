@@ -317,6 +317,30 @@
       "source": "Clean-room procedural Blender 5.3.0 script (scripts/sanctuary/generate_showcase_assets.py)",
       "license": "Project Original",
       "note": "Finish-line 4.50m stepped basalt/marble podium & geometric brass/gold Seoul Trophy spire with cyan holographic beacon rings and embedded procedural WebP texture (1232 tris, 59.70 KB)"
+    },
+    {
+      "asset": "models/yeongdeungpo/times_square_complex.glb",
+      "source": "Clean-room procedural Blender 5.3.0 script (scripts/sanctuary/generate_yeongdeungpo_landmarks.py)",
+      "license": "Project Original",
+      "note": "Real-reference Yeongdeungpo Times Square & Shinsegae A/B + Kyungbang Office Towers A/B + Courtyard Marriott + Historic Kyungbang Office #135 (1260 tris, 109.7 KB, 8 embedded WebP textures)"
+    },
+    {
+      "asset": "models/yeongdeungpo/yeongdeungpo_station_lotte.glb",
+      "source": "Clean-room procedural Blender 5.3.0 script (scripts/sanctuary/generate_yeongdeungpo_landmarks.py)",
+      "license": "Project Original",
+      "note": "Real-reference Yeongdeungpo Private Station & Lotte Dept Store with open 1F piloti rail portal for Gyeongbu Line 1 tracks (876 tris, 70.2 KB, 2 embedded WebP textures)"
+    },
+    {
+      "asset": "models/yeongdeungpo/yeongdeungpo_market_arch.glb",
+      "source": "Clean-room procedural Blender 5.3.0 script (scripts/sanctuary/generate_yeongdeungpo_landmarks.py)",
+      "license": "Project Original",
+      "note": "Yeongdeungpo Traditional Market translucent polycarbonate steel arcade canopy and crimson/gold entrance arches (1504 tris, 100.6 KB)"
+    },
+    {
+      "asset": "models/yeongdeungpo/yeongdeungpo_park_fountain.glb",
+      "source": "Clean-room procedural Blender 5.3.0 script (scripts/sanctuary/generate_yeongdeungpo_landmarks.py)",
+      "license": "Project Original",
+      "note": "Yeongdeungpo Park circular granite fountain plaza and OB Beer heritage copper brewing kettle monument (936 tris, 58.1 KB)"
     }
   ]
 }

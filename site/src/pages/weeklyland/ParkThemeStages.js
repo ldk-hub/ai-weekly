@@ -151,37 +151,37 @@ export const STAGE_PALETTES = {
     },
   },
   "spooky-halloween": {
-    name: "영등포 · 신도림 · 사당 · 서울대",
-    shortName: "영등포·관악",
-    badge: "WEST & SOUTH LINE 2 LOOP",
-    direction: "서남부 · 2호선 남서 순환축",
-    subtitle: "영등포 타임스퀘어 · 신도림 디큐브 · 구로디지털 · 신림 · 서울대입구 · 사당역",
-    accentHex: "#f472b6",
-    defaultTime: "sunset",
-    defaultSeason: "autumn",
-    preferredTimeOfDay: 0.68,
-    center: { x: -1644, z: 235 },
-    spawn: { x: -1644, z: 235, facing: Math.PI * 0.5 },
+    name: "영등포 (1:1 실사 HD) · 신도림 · 사당",
+    shortName: "영등포 HD",
+    badge: "YEONGDEUNGPO 1:1 HD",
+    direction: "서남부 · 실측 OSM 영등포",
+    subtitle: "실측 영등포 도로·건물 · 타임스퀘어·신세계 · 영등포역·롯데백화점 · 영등포로터리 · 영등포공원 · 전통시장",
+    accentHex: "#38bdf8",
+    defaultTime: "day",
+    defaultSeason: "spring",
+    preferredTimeOfDay: 0.46,
+    center: { x: -1658, z: 215 },
+    spawn: { x: -1624.0, z: 203.0, facing: -1.18 },
     primarySubwayId: "subway-line-2",
-    waterColorDay: 0x224869,
-    waterColorNight: 0x121c34,
+    waterColorDay: 0x165a7a,
+    waterColorNight: 0x0c2238,
     terrainColors: {
-      waterBed: [0.14, 0.24, 0.38],
-      lowGrass: [0.48, 0.46, 0.47],
-      midGrass: [0.26, 0.40, 0.26],
-      highPeak: [0.22, 0.35, 0.24],
+      waterBed: [0.10, 0.28, 0.42],
+      lowGrass: [0.46, 0.48, 0.46],
+      midGrass: [0.24, 0.42, 0.24],
+      highPeak: [0.20, 0.36, 0.22],
     },
     atmosphere: {
-      skyZenithTint: 0x23164a,
-      skyMidTint: 0x6d28d9,
-      skyHorizonTint: 0xea855c,
-      sunTint: 0xffa06b,
-      ambientTint: 0xdcc4ee,
-      hemiTint: 0x9362f6,
-      tintStrength: 0.32,
-      fogDensity: 0.00025,
-      nightLightBoost: 0.55,
-      bloomBoost: 0.16,
+      skyZenithTint: 0x1d4ed8,
+      skyMidTint: 0x60a5fa,
+      skyHorizonTint: 0xe2e8f0,
+      sunTint: 0xfff5dc,
+      ambientTint: 0xf1f5f9,
+      hemiTint: 0x7dd3fc,
+      tintStrength: 0.14,
+      fogDensity: 0.00021,
+      nightLightBoost: 0.14,
+      bloomBoost: 0.06,
     },
   },
 };
@@ -200,16 +200,20 @@ function smoothstep(edge0, edge1, x) {
 export function getBiomeWeightsAt(x, z) {
   const jongno = 1 - smoothstep(-760, -540, z);
   const gangnamJamsil = smoothstep(80, 320, x) * smoothstep(-40, 220, z);
-  const westSouth = (1 - smoothstep(-1480, -1200, x)) * smoothstep(140, 320, z) + smoothstep(680, 920, z) * (1 - smoothstep(-100, 180, x));
+  const ydpCore = (1 - smoothstep(-1470, -1380, x)) * smoothstep(-60, 10, z) * (1 - smoothstep(320, 410, z));
+  const westSouth = Math.max(
+    ydpCore * 1.4,
+    (1 - smoothstep(-1480, -1200, x)) * smoothstep(140, 320, z) + smoothstep(680, 920, z) * (1 - smoothstep(-100, 180, x))
+  );
   const yeouidoNoryang = smoothstep(-1520, -1380, x) * (1 - smoothstep(-900, -680, x)) * smoothstep(-160, -20, z) * (1 - smoothstep(260, 440, z));
-  const clampedWest = Math.min(1, westSouth);
+  const clampedWest = Math.min(1.4, westSouth);
   const mid = Math.max(0, 1 - Math.min(1, jongno * 0.8 + gangnamJamsil + clampedWest + yeouidoNoryang));
 
   const raw = {
     "sunlit-meadow": Math.max(0, yeouidoNoryang * 1.4),
     "alpine-winter": Math.max(0, jongno * 0.95),
     "gangnam-jamsil": Math.max(0, gangnamJamsil * 1.3),
-    "spooky-halloween": Math.max(0, clampedWest * 1.2),
+    "spooky-halloween": Math.max(0, clampedWest * 1.4),
     "tropical-lagoon": Math.max(0.05, mid),
   };
 

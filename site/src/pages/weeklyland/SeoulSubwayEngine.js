@@ -73,6 +73,7 @@ export function buildSubwayTrackSamples(lineDef, sampleCount = 320) {
       right,
       up,
       elevated: pos.y > 1.2,
+      surfaceRail: pos.y >= 0.1 && pos.y <= 1.2,
       isBridge: pos.y > 6.8,
     });
   }
@@ -406,18 +407,51 @@ export class SeoulSubwayEngine {
   _buildElevatedViaductsAndPortals(root, sampled) {
     const { frames, lineDef, closed } = sampled;
     const elevFrames = [];
+    const surfFrames = [];
     const n = frames.length;
     for (let i = 0; i < n; i++) {
       const f = frames[i];
-      if (!f.elevated) continue;
+      if (!f.elevated) {
+        if (f.surfaceRail) surfFrames.push({ f, next: frames[(i + 1) % n], idx: i });
+        continue;
+      }
       elevFrames.push({ f, next: frames[(i + 1) % n], idx: i });
 
-      // Detect portal transitions (elevated <-> underground)
+      // Detect portal transitions ONLY between elevated & deep underground tunnels (not surface rails!)
       const prev = frames[(i - 1 + n) % n];
       const next = frames[(i + 1) % n];
-      if ((!prev.elevated && (closed || i > 0)) || (!next.elevated && (closed || i < n - 1))) {
+      if ((prev.pos.y < -0.5 && (closed || i > 0)) || (next.pos.y < -0.5 && (closed || i < n - 1))) {
         this._buildTunnelPortal(root, f, lineDef.color);
       }
+    }
+    if (surfFrames.length) {
+      const sCount = surfFrames.length;
+      const bMat = getRealisticBallastMat(0x7c828a, { repeatX: 4, repeatY: 2 });
+      const rMat = pbrMat(0x3a4350, 0.30, 0.85);
+      const ballastInst = new THREE.InstancedMesh(new THREE.BoxGeometry(3.4, 0.24, 1), bMat, sCount);
+      const railInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.15, 1), rMat, sCount * 2);
+      const sd = new THREE.Object3D();
+      let ri = 0;
+      for (let i = 0; i < sCount; i++) {
+        const { f, next } = surfFrames[i];
+        const segLen = Math.min(36, Math.max(0.8, f.pos.distanceTo(next.pos)) + 0.35);
+        const mid = f.pos.clone().add(next.pos).multiplyScalar(0.5);
+        sd.position.set(mid.x, Math.max(0.08, mid.y - 0.18), mid.z);
+        sd.lookAt(next.pos.x, Math.max(0.08, next.pos.y - 0.18), next.pos.z);
+        sd.scale.set(1, 1, segLen);
+        sd.updateMatrix();
+        ballastInst.setMatrixAt(i, sd.matrix);
+        for (const rOff of [-0.62, 0.62]) {
+          sd.position.set(mid.x + f.right.x * rOff, Math.max(0.22, mid.y - 0.02), mid.z + f.right.z * rOff);
+          sd.lookAt(next.pos.x + f.right.x * rOff, Math.max(0.22, next.pos.y - 0.02), next.pos.z + f.right.z * rOff);
+          sd.updateMatrix();
+          railInst.setMatrixAt(ri++, sd.matrix);
+        }
+      }
+      ballastInst.instanceMatrix.needsUpdate = true;
+      railInst.instanceMatrix.needsUpdate = true;
+      ballastInst.receiveShadow = true;
+      root.add(ballastInst, railInst);
     }
     if (!elevFrames.length) return;
 

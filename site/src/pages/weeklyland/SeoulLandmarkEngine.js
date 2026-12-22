@@ -22,6 +22,7 @@ import {
 } from "./SeoulMapData.js";
 import { buildRealOSMSeoulDistricts } from "./SeoulOSMBuilder.js";
 import { buildSeoulUrbanInfill, instanceGLBProp } from "./SeoulUrbanBlocks.js";
+import { buildYeongdeungpoHDDistrict } from "./YeongdeungpoHDBuilder.js";
 import { rectToPolygon } from "./CarCollision.js";
 
 const _matPool = new Map();
@@ -68,10 +69,12 @@ function giwaRoofMat() {
  * plus ALL 14 Han River road bridges + 3 Saetgang bridges + 13,500+ spaced OSM buildings.
  */
 export class SeoulLandmarkEngine {
-  constructor(scene, terrainEngine, osmData = null) {
+  constructor(scene, terrainEngine, osmData = null, yeongdeungpoHD = null) {
     this.scene = scene;
     this.terrain = terrainEngine;
     this.osmData = osmData;
+    this.yeongdeungpoHD = yeongdeungpoHD;
+    this.hdReadyPromise = Promise.resolve({ loaded: 0, total: 0 });
     this.worldSize = terrainEngine?.size || SEOUL_WORLD_SIZE;
     this.group = new THREE.Group();
     this.group.name = "SeoulRealisticPBR_4600m_City";
@@ -341,12 +344,36 @@ export class SeoulLandmarkEngine {
       { x: -1525, z: -550, r: 24 }, // 합정 메세나폴리스
     );
 
-    const osmRes = buildRealOSMSeoulDistricts(this.group, this.terrain, this.osmData, this._landmarkZones, this.nightGlowMats);
+    const osmRes = buildRealOSMSeoulDistricts(
+      this.group,
+      this.terrain,
+      this.osmData,
+      this._landmarkZones,
+      this.nightGlowMats,
+      this.yeongdeungpoHD?.bounds ? { excludeBounds: this.yeongdeungpoHD.bounds } : {}
+    );
     this.osmBuildings = osmRes.renderedBuildings;
+
+    if (this.yeongdeungpoHD) {
+      const hdRes = buildYeongdeungpoHDDistrict(this.group, this.terrain, this.yeongdeungpoHD, this.nightGlowMats);
+      this.hdReadyPromise = hdRes.readyPromise;
+      if (hdRes.colliders?.length) this.landmarkColliders.push(...hdRes.colliders);
+      if (hdRes.interactiveSpots?.length) this.interactiveSpots.push(...hdRes.interactiveSpots);
+      if (hdRes.buildings?.length) {
+        this.osmBuildings.push(
+          ...hdRes.buildings
+            .filter((b) => b.isHero !== 1)
+            .map((b) => ({ p: b.pts, h: b.h, a: b.a, cx: b.cx, cz: b.cz }))
+        );
+      }
+      this.urbanBlockCount += hdRes.stats?.buildings || 0;
+    }
+
     const infillCount = buildSeoulUrbanInfill(this.group, this.terrain, this._landmarkZones, this.nightGlowMats, {
       hasRealOSM: osmRes.count > 500,
+      hasYeongdeungpoHD: Boolean(this.yeongdeungpoHD),
     });
-    this.urbanBlockCount = osmRes.count + infillCount;
+    this.urbanBlockCount += osmRes.count + infillCount;
 
     this._optimizeStaticDrawCalls();
     this._buildHanRiverCruises();
@@ -720,16 +747,18 @@ export class SeoulLandmarkEngine {
     // 사육신공원 정자 (-895, 300)
     this._place(this._createHanokPavilion(7.0, 7.0, false), -895.2, 299.7, 0, { footprint: 12 });
 
-    // 영등포 타임스퀘어 (-1704, 195)
-    const ts = new THREE.Group();
-    this._addFoundation(ts, 26, 16, 0x334155);
-    const tsBody = new THREE.Mesh(new THREE.BoxGeometry(24, 12, 13), archMat("luxury_mall")); tsBody.position.y = 6; tsBody.castShadow = true;
-    const tsRoof = new THREE.Mesh(new THREE.BoxGeometry(18, 2.0, 9.5), pbrMat(0x38bdf8, 0.16, 0.68)); tsRoof.position.y = 13;
-    ts.add(tsBody, tsRoof);
-    this._place(ts, -1703.9, 195.4, 0.18, {
-      footprint: 18,
-      interactive: { id: "lm-times-square", label: "영등포 타임스퀘어", info: "영등포 대표 복합쇼핑몰 타임스퀘어와 신세계백화점!" },
-    });
+    // 영등포 타임스퀘어 (-1704, 195) — skip legacy 2-box placeholder when 1:1 HD Yeongdeungpo pack is loaded!
+    if (!this.yeongdeungpoHD) {
+      const ts = new THREE.Group();
+      this._addFoundation(ts, 26, 16, 0x334155);
+      const tsBody = new THREE.Mesh(new THREE.BoxGeometry(24, 12, 13), archMat("luxury_mall")); tsBody.position.y = 6; tsBody.castShadow = true;
+      const tsRoof = new THREE.Mesh(new THREE.BoxGeometry(18, 2.0, 9.5), pbrMat(0x38bdf8, 0.16, 0.68)); tsRoof.position.y = 13;
+      ts.add(tsBody, tsRoof);
+      this._place(ts, -1703.9, 195.4, 0.18, {
+        footprint: 18,
+        interactive: { id: "lm-times-square", label: "영등포 타임스퀘어", info: "영등포 대표 복합쇼핑몰 타임스퀘어와 신세계백화점!" },
+      });
+    }
 
     // 신도림 디큐브시티 (-1963, 389)
     this._place(this._createSkyscraper(15, 34, 12, "glass_blue"), -1963.4, 388.5, 0.25, { footprint: 14 });

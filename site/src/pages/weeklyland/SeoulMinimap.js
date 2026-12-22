@@ -59,6 +59,11 @@ export class SeoulMinimap {
     if (this.canvas && this.ctx) this._renderStaticBaseMap();
   }
 
+  setYeongdeungpoHD(hdData = null) {
+    this._ydpHD = hdData || null;
+    if (this.canvas && this.ctx) this._renderStaticBaseMap();
+  }
+
   _worldToBg(wx, wz) {
     const s = this._bgSize;
     const half = SEOUL_WORLD_SIZE * 0.5;
@@ -160,6 +165,36 @@ export class SeoulMinimap {
         else ctx.lineTo(mx, my);
       });
       ctx.stroke();
+    }
+
+    // 3b. Real 1:1 Yeongdeungpo HD Roads & Parks Overlay
+    if (this._ydpHD?.parks?.length) {
+      ctx.fillStyle = "rgba(45, 118, 66, 0.55)";
+      for (const p of this._ydpHD.parks) {
+        if (!p.pts?.length) continue;
+        ctx.beginPath();
+        p.pts.forEach(([px, pz], idx) => {
+          const [mx, my] = this._worldToBg(px, pz);
+          if (idx === 0) ctx.moveTo(mx, my);
+          else ctx.lineTo(mx, my);
+        });
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    if (this._ydpHD?.roads?.length) {
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.65)";
+      for (const r of this._ydpHD.roads) {
+        if (r.tier === "local" || r.tier === "pedestrian") continue;
+        ctx.lineWidth = r.tier === "brt_arterial" ? 1.8 : 1.0;
+        ctx.beginPath();
+        r.pts.forEach(([px, pz], idx) => {
+          const [mx, my] = this._worldToBg(px, pz);
+          if (idx === 0) ctx.moveTo(mx, my);
+          else ctx.lineTo(mx, my);
+        });
+        ctx.stroke();
+      }
     }
 
     // 4. All 18 Han River & Saetgang Bridges (true rotated endpoints!)
