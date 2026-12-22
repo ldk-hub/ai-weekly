@@ -205,6 +205,90 @@ export class SeoulLandmarkEngine {
     parent.add(base);
   }
 
+  _createSmoothKoreanSignTexture(title, subtitle = "", {
+    bg = "#0c4a6e",
+    border = "#e2e8f0",
+    fg = "#f8fafc",
+    accent = "#38bdf8",
+    badge = "",
+  } = {}) {
+    const c = document.createElement("canvas");
+    c.width = 1024;
+    c.height = 256;
+    const ctx = c.getContext("2d");
+    // Smooth metallic highway/civic sign gradient
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, bg);
+    g.addColorStop(1, "#09121e");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1024, 256);
+    ctx.fillStyle = bg;
+    ctx.globalAlpha = 0.82;
+    ctx.fillRect(10, 10, 1004, 236);
+    ctx.globalAlpha = 1.0;
+
+    // Crisp outer reflective white bezel
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 10;
+    ctx.strokeRect(14, 14, 996, 228);
+
+    // Subtle glass top sheen
+    const sheen = ctx.createLinearGradient(0, 14, 0, 110);
+    sheen.addColorStop(0, "rgba(255,255,255,0.16)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(20, 20, 984, 90);
+
+    // Optional route badge pill
+    if (badge) {
+      ctx.fillStyle = accent;
+      ctx.fillRect(46, 52, 84, 84);
+      ctx.fillStyle = "#08101c";
+      ctx.font = "900 48px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badge, 88, 96);
+    }
+
+    ctx.fillStyle = fg;
+    ctx.font = "800 66px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(title, badge ? 548 : 512, subtitle ? 98 : 128);
+
+    if (subtitle) {
+      ctx.fillStyle = accent;
+      ctx.font = "700 36px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+      ctx.fillText(subtitle, badge ? 548 : 512, 184);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  _addSmoothSign(parent, title, subtitle, x, y, z, w, h, rotY = 0, opts = {}) {
+    if (typeof document === "undefined") return null;
+    const tex = this._createSmoothKoreanSignTexture(title, subtitle, opts);
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissiveMap: tex,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.58,
+      roughness: 0.28,
+      metalness: 0.14,
+      side: THREE.DoubleSide,
+    });
+    this.nightGlowMats.push(mat);
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    panel.position.set(x, y, z);
+    panel.rotation.y = rotY;
+    parent.add(panel);
+    return panel;
+  }
+
   _addSign(parent, title, subtitle, x, y, z, w, h, rotY = 0, opts = {}) {
     const tex = createPixelSignTexture(title, subtitle, opts);
     const panel = new THREE.Mesh(
@@ -1100,40 +1184,53 @@ export class SeoulLandmarkEngine {
       });
     }
 
-    // Crisp illuminated Korean Highway Direction Sign Panels mounted right on each gantry!
+    // Crisp HD Smooth Korean Highway Direction Sign Panels mounted right on each gantry!
     for (const gs of gantrySpecs) {
       if (sampleSeoulRiverCarve(gs.x, gs.z) < -0.1) continue;
       const gy = this._groundY(gs.x, gs.z);
       const signG = new THREE.Group();
-      signG.position.set(gs.x, gy + 5.75, gs.z);
+      signG.position.set(gs.x, gy + 5.95, gs.z);
       signG.rotation.y = gs.ry;
-      this._addSign(signG, gs.title, gs.sub, 0, 0, 0.35, 8.8, 2.0, 0, {
+      this._addSmoothSign(signG, gs.title, gs.sub, 0, 0, 0.36, 9.4, 2.2, 0, {
         bg: gs.bg,
-        border: "#e2e8f0",
-        fg: "#f8fafc",
-        accent: "#38bdf8",
+        border: "#f1f5f9",
+        fg: "#ffffff",
+        accent: "#bae6fd",
+        badge: "2",
       });
-      this._addSign(signG, gs.title, gs.sub, 0, 0, -0.35, 8.8, 2.0, Math.PI, {
+      this._addSmoothSign(signG, gs.title, gs.sub, 0, 0, -0.36, 9.4, 2.2, Math.PI, {
         bg: gs.bg,
-        border: "#e2e8f0",
-        fg: "#f8fafc",
-        accent: "#38bdf8",
+        border: "#f1f5f9",
+        fg: "#ffffff",
+        accent: "#bae6fd",
+        badge: "2",
       });
       this.group.add(signG);
     }
 
-    // Raycity Signature Green Steel Korean Pedestrian Overpasses (보행육교) with Glowing Hangul Banners!
+    // Raycity Signature Sage-Emerald Steel Korean Pedestrian Overpasses (보행육교 — clean vertical piers & parallel sidewalk stairs!)
     const overpassSpecs = [
-      { x: 432, z: 644, ry: Math.atan2(165, -64), spanW: 16.5, banner: "강남 · 테헤란로 야간 드라이브", sub: "SEOUL NIGHT FREE-RUN · AI WEEKLY" },
-      { x: 752, z: 520, ry: Math.atan2(165, -64), spanW: 16.5, banner: "선릉 · 삼성 COEX 테크밸리", sub: "2호선 순환선 · 안전운전" },
-      { x: -408, z: -898, ry: 0, spanW: 18.0, banner: "광화문 · 세종대로 보행육교", sub: "서울 도심 역사지구" },
-      { x: 1475, z: 320, ry: Math.atan2(253, -29), spanW: 16.5, banner: "잠실 종합운동장 · 석촌호수", sub: "JAMSIL SPORTS COMPLEX" },
+      { x: 432, z: 644, ry: Math.atan2(165, -64), spanW: 17.6, banner: "강남 · 테헤란로 보행육교", sub: "SEOUL NIGHT FREE-RUN · 서초 · 역삼 방면", bg: "#14532d" },
+      { x: 752, z: 520, ry: Math.atan2(165, -64), spanW: 17.6, banner: "선릉 · 삼성 COEX 테크밸리", sub: "테헤란로 · 2호선 순환선", bg: "#0c4a6e" },
+      { x: -408, z: -898, ry: 0, spanW: 19.0, banner: "광화문 · 세종대로 보행육교", sub: "서울 도심 역사지구 · 경복궁 방면", bg: "#14532d" },
+      { x: 1475, z: 320, ry: Math.atan2(253, -29), spanW: 17.6, banner: "잠실 종합운동장 · 석촌호수", sub: "올림픽로 · 롯데월드타워 방면", bg: "#0c4a6e" },
     ];
-    const overpassSteel = getRealisticSteelTrussMat(0x2d8a62, { repeatX: 4, repeatY: 1 });
-    const overpassRail = getRealisticSteelTrussMat(0x1f6e4a, { repeatX: 4, repeatY: 1 });
-    const overpassDeckMat = getRealisticBridgeConcreteMat(0xaeb7c2, { repeatX: 4, repeatY: 1 });
-    const overpassUnderLed = pbrMat(0xfff4d6, 0.2, 0.1, { emissive: 0xffd78c, emissiveIntensity: 0.72 });
+    const overpassSteel = new THREE.MeshStandardMaterial({
+      color: 0x3b8c68,
+      emissive: 0x0c2419,
+      emissiveIntensity: 0.45,
+      roughness: 0.48,
+      metalness: 0.28,
+    });
+    const overpassTrim = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      roughness: 0.35,
+      metalness: 0.65,
+    });
+    const overpassPierMat = getRealisticBridgeConcreteMat(0xc4ccd6, { repeatX: 2, repeatY: 3 });
+    const overpassUnderLed = pbrMat(0xfff6dd, 0.2, 0.1, { emissive: 0xffd78c, emissiveIntensity: 0.85 });
     this.nightGlowMats.push(overpassUnderLed);
+
     for (const op of overpassSpecs) {
       if (sampleSeoulRiverCarve(op.x, op.z) < -0.1) continue;
       const gy = this._groundY(op.x, op.z);
@@ -1141,39 +1238,57 @@ export class SeoulLandmarkEngine {
       og.position.set(op.x, gy, op.z);
       og.rotation.y = op.ry;
       const hw = op.spanW * 0.5;
-      const deckH = 5.4;
-      const girder = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 1.8, 0.72, 2.8), overpassSteel);
+      const deckH = 5.6;
+
+      // Clean horizontal steel box girder + concrete deck + stainless top safety handrails
+      const girder = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 2.4, 0.85, 2.8), overpassSteel);
       girder.position.y = deckH;
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 1.6, 0.16, 2.6), overpassDeckMat);
-      floor.position.y = deckH + 0.42;
-      const underLed = new THREE.Mesh(new THREE.BoxGeometry(op.spanW * 0.82, 0.08, 0.45), overpassUnderLed);
-      underLed.position.y = deckH - 0.39;
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 2.2, 0.18, 2.6), overpassPierMat);
+      floor.position.y = deckH + 0.50;
+      const underLed = new THREE.Mesh(new THREE.BoxGeometry(op.spanW * 0.78, 0.08, 0.42), overpassUnderLed);
+      underLed.position.y = deckH - 0.46;
       og.add(girder, floor, underLed);
-      for (const sz of [-1.32, 1.32]) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 1.6, 1.05, 0.12), overpassRail);
-        rail.position.set(0, deckH + 0.92, sz);
-        og.add(rail);
+
+      for (const sz of [-1.26, 1.26]) {
+        const topRail = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 2.2, 0.10, 0.10), overpassTrim);
+        topRail.position.set(0, deckH + 1.52, sz);
+        const midRail = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 2.2, 0.07, 0.08), overpassTrim);
+        midRail.position.set(0, deckH + 1.05, sz);
+        og.add(topRail, midRail);
+        const postCount = 12;
+        for (let k = 0; k <= postCount; k++) {
+          const px = -hw - 1.0 + (k / postCount) * (op.spanW + 2.0);
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.02, 0.08), overpassTrim);
+          post.position.set(px, deckH + 1.02, sz);
+          og.add(post);
+        }
       }
-      for (const sx of [-hw - 0.55, hw + 0.55]) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.85, deckH + 0.6, 2.2), overpassSteel);
-        col.position.set(sx, (deckH + 0.6) * 0.5, 0);
-        // Angled pedestrian stair stringer outside roadway curb
-        const stair = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.45, 7.6), overpassSteel);
-        stair.position.set(sx + Math.sign(sx) * 0.7, deckH * 0.5, 3.6);
-        stair.rotation.x = 0.62;
-        og.add(col, stair);
+
+      // Grounded vertical concrete-steel piers outside sidewalk curbs + parallel sidewalk landings!
+      for (const sx of [-hw - 0.85, hw + 0.85]) {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.95, deckH + 0.5, 2.2), overpassPierMat);
+        col.position.set(sx, (deckH + 0.5) * 0.5, 0);
+        const collar = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.65, 2.45), overpassSteel);
+        collar.position.set(sx, deckH - 0.1, 0);
+        const landing = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.55, 4.2), overpassSteel);
+        landing.position.set(sx + Math.sign(sx) * 0.9, deckH, 1.4);
+        const stairCol = new THREE.Mesh(new THREE.BoxGeometry(0.55, deckH * 0.55, 0.55), overpassPierMat);
+        stairCol.position.set(sx + Math.sign(sx) * 0.9, deckH * 0.28, 3.6);
+        og.add(col, collar, landing, stairCol);
       }
-      this._addSign(og, op.banner, op.sub, 0, deckH + 0.35, 1.46, op.spanW * 0.74, 1.35, 0, {
-        bg: "#be123c",
-        border: "#fde68a",
-        fg: "#fff7ed",
-        accent: "#facc15",
+
+      // Crisp HD smooth backlit civic Hangul banner (ZERO 8-bit pixelation!)
+      this._addSmoothSign(og, op.banner, op.sub, 0, deckH + 0.22, 1.46, op.spanW * 0.72, 1.32, 0, {
+        bg: op.bg,
+        border: "#e2e8f0",
+        fg: "#ffffff",
+        accent: "#fde68a",
       });
-      this._addSign(og, op.banner, op.sub, 0, deckH + 0.35, -1.46, op.spanW * 0.74, 1.35, Math.PI, {
-        bg: "#1d4ed8",
-        border: "#bae6fd",
-        fg: "#f8fafc",
-        accent: "#38bdf8",
+      this._addSmoothSign(og, op.banner, op.sub, 0, deckH + 0.22, -1.46, op.spanW * 0.72, 1.32, Math.PI, {
+        bg: op.bg,
+        border: "#e2e8f0",
+        fg: "#ffffff",
+        accent: "#fde68a",
       });
       this.group.add(og);
     }

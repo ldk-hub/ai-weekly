@@ -763,15 +763,15 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-interact-prompt {
   position: absolute;
-  bottom: 148px;
+  top: 72px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 27;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
-  font-size: 13px;
+  padding: 6px 14px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   pointer-events: auto;
@@ -2076,7 +2076,9 @@ body.wl-park-page #sanctuary-canvas {
   }
 
   .wl-interact-prompt {
-    bottom: 124px;
+    top: 58px;
+    bottom: auto;
+    white-space: nowrap;
   }
 
   .wl-pov-hud {
@@ -2340,7 +2342,9 @@ body.wl-park-page #sanctuary-canvas {
 .wl-stage-shell.is-cinema-hud .wl-minimap-dock,
 .wl-stage-shell.is-cinema-hud .wl-atmo-capsule,
 .wl-stage-shell.is-cinema-hud .sc-chat-box,
-.wl-stage-shell.is-cinema-hud .wl-car-hud {
+.wl-stage-shell.is-cinema-hud .wl-car-hud,
+.wl-stage-shell.is-cinema-hud .wl-interact-prompt,
+.wl-stage-shell.is-cinema-hud .wl-toast {
   opacity: 0 !important;
   visibility: hidden;
   pointer-events: none;

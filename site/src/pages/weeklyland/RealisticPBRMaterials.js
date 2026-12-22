@@ -70,11 +70,11 @@ export function setRealisticRainWetness(wet01) {
  * Architectural PBR archetypes mapped to OpenGame seamless photorealistic Seoul facade PBR maps!
  */
 const ARCHETYPE_SPECS = {
-  // 0: 여의도 IFC · 금융가 블루-실버 커튼월 초고층 타워
+  // 0: 여의도 IFC · 강남 테헤란로 블루-실버 커튼월 초고층 타워
   glass_blue: {
     prefix: "textures/facades/facade_glass_blue",
-    tileW: 18.0,
-    tileH: 18.0,
+    tileW: 12.5,
+    tileH: 12.0,
     fallbackColor: [0.16, 0.24, 0.34],
     wallMetalness: 0.32,
     glassMetalness: 0.72,
@@ -84,8 +84,8 @@ const ARCHETYPE_SPECS = {
   // 1: 63스퀘어 · 파크원 · 콘래드 샴페인 골드/브론즈 커튼월 타워
   glass_silver_gold: {
     prefix: "textures/facades/facade_glass_gold",
-    tileW: 15.0,
-    tileH: 14.5,
+    tileW: 11.0,
+    tileH: 10.5,
     fallbackColor: [0.56, 0.48, 0.38],
     wallMetalness: 0.45,
     glassMetalness: 0.78,
@@ -95,8 +95,8 @@ const ARCHETYPE_SPECS = {
   // 2: 여의도 시범·브라이튼·마포·영등포 한국 대단지 아파트
   korean_apt: {
     prefix: "textures/facades/facade_korean_apt",
-    tileW: 24.0,
-    tileH: 25.0,
+    tileW: 15.5,
+    tileH: 15.5,
     fallbackColor: [0.74, 0.72, 0.68],
     wallMetalness: 0.04,
     glassMetalness: 0.52,
@@ -106,8 +106,8 @@ const ARCHETYPE_SPECS = {
   // 3: 광화문·종로 화강석 석재 오피스·관공서
   granite_stone: {
     prefix: "textures/facades/facade_granite_office",
-    tileW: 13.0,
-    tileH: 11.2,
+    tileW: 10.0,
+    tileH: 9.2,
     fallbackColor: [0.62, 0.59, 0.54],
     wallMetalness: 0.06,
     glassMetalness: 0.62,
@@ -117,8 +117,8 @@ const ARCHETYPE_SPECS = {
   // 4: 을지로·인사동·문래 적벽돌 근린상가·스튜디오
   brick_urban: {
     prefix: "textures/facades/facade_brick_urban",
-    tileW: 11.5,
-    tileH: 11.0,
+    tileW: 9.2,
+    tileH: 8.8,
     fallbackColor: [0.56, 0.31, 0.25],
     wallMetalness: 0.04,
     glassMetalness: 0.48,
@@ -128,8 +128,8 @@ const ARCHETYPE_SPECS = {
   // 5: 경복궁·광화문·보신각·북촌 전통 한옥 목조·단청·화강석 기단
   hanok_palace: {
     prefix: "textures/facades/facade_hanok_palace",
-    tileW: 12.0,
-    tileH: 9.5,
+    tileW: 10.5,
+    tileH: 8.5,
     fallbackColor: [0.52, 0.22, 0.18],
     wallMetalness: 0.05,
     glassMetalness: 0.22,
@@ -139,8 +139,8 @@ const ARCHETYPE_SPECS = {
   // 6: 더현대 서울·타임스퀘어·여의도 럭셔리 백화점 샴페인 테라코타·아트리움 글래스
   luxury_mall: {
     prefix: "textures/facades/facade_luxury_mall",
-    tileW: 16.0,
-    tileH: 14.0,
+    tileW: 12.0,
+    tileH: 10.8,
     fallbackColor: [0.76, 0.70, 0.62],
     wallMetalness: 0.28,
     glassMetalness: 0.78,
@@ -330,31 +330,24 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
           archRoughOut = texRough;
           archMetalOut = mix(uMetalRange.x, uMetalRange.y, glassMask);
 
-          // Warm ground-floor Raycity-style Korean 1F commercial storefront & illuminated Hangul fascia signboards!
-          float shopBay = floor((horizCoord + bldgSeed * 11.0) / 5.6);
-          float shopCellU = fract((horizCoord + bldgSeed * 11.0) / 5.6);
-          float shopSeed = archHash21(vec2(shopBay, floor(bldgSeed * 97.0)));
-          float isUrbanStore = step(0.24, shopSeed);
-          float shopMullion = step(0.08, fract(shopCellU * 3.0));
-          float shopWinMask = step(0.10, shopCellU) * step(shopCellU, 0.90) * shopMullion * smoothstep(0.30, 0.60, vertCoord) * (1.0 - smoothstep(2.65, 3.05, vertCoord));
-          float signStripMask = step(0.07, shopCellU) * step(shopCellU, 0.93) * smoothstep(3.15, 3.35, vertCoord) * (1.0 - smoothstep(4.20, 4.40, vertCoord));
-          vec3 signPalette = shopSeed < 0.38
-            ? vec3(0.92, 0.22, 0.14)
-            : shopSeed < 0.54
-              ? vec3(0.14, 0.56, 0.96)
-              : shopSeed < 0.70
-                ? vec3(0.96, 0.72, 0.18)
-                : shopSeed < 0.85
-                  ? vec3(0.14, 0.78, 0.46)
-                  : vec3(0.86, 0.90, 0.96);
-          float storefrontIntensity = mix(0.06, 0.82, uNightFactor) * isUrbanStore;
-          vec3 shopWindowGlow = vec3(1.0, 0.86, 0.62) * shopWinMask * storefrontIntensity * 0.48;
-          vec3 signFasciaGlow = signPalette * signStripMask * storefrontIntensity * 0.74;
-          float lobbyGlow = (1.0 - smoothstep(2.4, 3.8, vertCoord)) * glassMask * mix(0.10, 0.42, uNightFactor);
-          archEmitColor = texEmit * mix(0.06, 1.38, uNightFactor) + vec3(1.0, 0.85, 0.60) * lobbyGlow + shopWindowGlow + signFasciaGlow;
-          if (signStripMask * isUrbanStore > 0.5) {
-            diffuseColor.rgb = mix(diffuseColor.rgb, signPalette * 0.72, 0.65);
-          }
+          // Ground-floor dark slate storefront frame + warm amber recessed show-windows (NEVER clipped pure white!)
+          float plinthBand = 1.0 - smoothstep(2.9, 3.5, vertCoord);
+          float shopBay = floor((horizCoord + bldgSeed * 9.0) / 4.4);
+          float shopCellU = fract((horizCoord + bldgSeed * 9.0) / 4.4);
+          float shopSeed = archHash21(vec2(shopBay, floor(bldgSeed * 83.0)));
+          float mullion = step(0.12, shopCellU) * step(shopCellU, 0.88) * step(0.08, fract(shopCellU * 3.0));
+          float winVert = smoothstep(0.45, 0.65, vertCoord) * (1.0 - smoothstep(2.55, 2.75, vertCoord));
+          float interiorDepth = mix(0.65, 1.0, smoothstep(0.5, 2.4, vertCoord));
+          float retailGlass = mullion * winVert * step(0.24, shopSeed);
+          // Deep dark granite/aluminum storefront pillars ground every building onto the granite sidewalk
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.09, 0.10, 0.12), plinthBand * (1.0 - retailGlass * 0.72));
+          // Deepen upper facade albedo at night so warm interior windows pop cleanly like Raycity Seoul
+          diffuseColor.rgb *= mix(1.0, 0.56, uNightFactor);
+
+          vec3 retailTint = shopSeed < 0.60 ? vec3(0.95, 0.72, 0.40) : shopSeed < 0.85 ? vec3(0.76, 0.86, 0.96) : vec3(0.92, 0.82, 0.54);
+          float retailEmit = retailGlass * interiorDepth * mix(0.03, 0.36, uNightFactor);
+          // Mask out upper-floor facade emit on 1F so bloom never blows 1F out into solid white rectangles!
+          archEmitColor = texEmit * (1.0 - plinthBand) * mix(0.04, 0.76, uNightFactor) + retailTint * retailEmit;
         }`
       )
       .replace(
@@ -765,9 +758,9 @@ export class RealisticSkyEnvironment {
     if (!rt || !raw) return false;
     this.scene.environment = rt.texture;
     if (slot === "night") {
-      // Moody Raycity Seoul night sky backdrop + rich urban night HDRI specular reflections on cars & wet asphalt!
-      this.scene.background = new THREE.Color(0x0c1324);
-      this.scene.environmentIntensity = 0.62;
+      // Moody Raycity Seoul night sky backdrop + crisp urban night reflections on cars & wet asphalt!
+      this.scene.background = new THREE.Color(0x090f1c);
+      this.scene.environmentIntensity = 0.46;
       this.sky.visible = false;
     } else if (slot === "rain") {
       // Authentic Poly Haven CC0 overcast pure-sky HDRI for monsoon/rain reflections!

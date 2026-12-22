@@ -34,8 +34,8 @@ export const STAR_COLLECTIBLE_SPOTS = [
   { id: "coin-aw-5", zoneId: "alpine-winter", kind: "coin", x: 168, z: -899 },
   { id: "coin-aw-6", zoneId: "alpine-winter", kind: "coin", x: 656, z: -781 },
   { id: "emblem-aw", zoneId: "alpine-winter", kind: "emblem", label: "종로·광화문 엠블럼", x: -419, z: -841 },
-  // 강남 · 삼성 COEX · 잠실 롯데타워 (6 coins + 1 emblem)
-  { id: "coin-tl-1", zoneId: "gangnam-jamsil", kind: "coin", x: 487, z: 623 },
+  // 강남 · 삼성 COEX · 잠실 롯데타워 (6 coins + 1 emblem — first coin placed cleanly ahead on Teheran-ro instead of right under spawn!)
+  { id: "coin-tl-1", zoneId: "gangnam-jamsil", kind: "coin", x: 454, z: 636 },
   { id: "coin-tl-2", zoneId: "gangnam-jamsil", kind: "coin", x: 652, z: 559 },
   { id: "coin-tl-3", zoneId: "gangnam-jamsil", kind: "coin", x: 863, z: 478 },
   { id: "coin-tl-4", zoneId: "gangnam-jamsil", kind: "coin", x: 1096, z: 387 },

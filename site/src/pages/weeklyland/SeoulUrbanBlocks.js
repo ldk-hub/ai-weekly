@@ -153,8 +153,8 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     "road-gangnamdaero",
     "road-yeongdongdaero",
     "road-songpadaero",
-    "road-sejong",
-    "road-jongno",
+    "road-sejongdaero",
+    "road-jongro",
     "road-yeouidaero",
   ]);
   const heroLampV1 = [];
@@ -275,9 +275,9 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     const hMat = new THREE.PointsMaterial({
       map: flareTex,
       color: 0xffd27d,
-      size: 5.2,
+      size: 2.1,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.58,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       sizeAttenuation: true,
@@ -289,7 +289,6 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
 
   // Raycity-Style Korean White Zebra Crosswalks & Stop Bars at Key Seoul Boulevard Intersections (1 draw call!)
   const crosswalkSpots = [
-    { x: 472, z: 628, ry: Math.atan2(165, -64), w: 12.2 },   // 강남역 테헤란로 출격 앞
     { x: 520, z: 609, ry: Math.atan2(165, -64), w: 12.2 },   // 테헤란로 1블록
     { x: 652, z: 559, ry: Math.atan2(165, -64), w: 12.2 },   // 역삼역 사거리
     { x: 863, z: 478, ry: Math.atan2(165, -64), w: 12.2 },   // 선릉역 사거리
@@ -334,7 +333,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     cwInst.renderOrder = 3;
     crosswalkSpots.forEach((c, idx) => {
       const roadY = terrain?.getWalkableHeightAt?.(c.x, c.z) ?? groundY(c.x, c.z);
-      dummy.position.set(c.x, roadY + 0.24, c.z);
+      dummy.position.set(c.x, roadY + 0.342, c.z);
       dummy.rotation.set(0, c.ry, 0);
       dummy.scale.set(c.w, 1, 5.2);
       dummy.updateMatrix();
@@ -413,25 +412,15 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     }
   }
 
-  // Hero Spawn & Plaza Curated Anchors (Gangnam Station, Gwanghwamun Plaza, Yeouido, COEX, Jamsil)
-  // Ensures rich street-level detail is IMMEDIATELY visible along Gangnam Teheran-ro forward sightline!
+  // Hero Spawn & Plaza Curated Anchors (clean, uncluttered raised-sidewalk placement!)
   const plazaAnchors = [
-    // Gangnam Station & Teheran-ro forward spawn corridor (spawn at 487,623 facing SW along Teheran-ro toward 420,648!)
-    { kind: "payphone", x: 465, z: 622, ry: 0.38 },
-    { kind: "payphone", x: 452, z: 645, ry: -2.75 },
-    { kind: "planter", x: 470, z: 620, ry: -0.38 },
-    { kind: "planter", x: 458, z: 625, ry: -0.38 },
-    { kind: "planter", x: 468, z: 639, ry: -0.38 },
-    { kind: "planter", x: 444, z: 648, ry: -0.38 },
-    { kind: "trash", x: 462, z: 623, ry: 0.38 },
-    { kind: "trash", x: 460, z: 642, ry: -2.75 },
-    { kind: "hydrant", x: 474, z: 636, ry: -2.75 },
-    { kind: "hydrant", x: 448, z: 629, ry: 0.38 },
-    { kind: "utility", x: 455, z: 626, ry: 0.38 },
-    { kind: "chalkboard", x: 466, z: 641, ry: -2.4 },
-    { kind: "chalkboard", x: 442, z: 630, ry: 0.7 },
-    { kind: "cone", x: 472, z: 637, ry: 0.2 },
-    { kind: "cone", x: 470, z: 638, ry: 0.6 },
+    // Gangnam Station & Teheran-ro forward spawn corridor (aligned cleanly on raised sidewalks!)
+    { kind: "payphone", x: 462, z: 616, ry: 0.38 },
+    { kind: "payphone", x: 446, z: 646, ry: -2.75 },
+    { kind: "trash", x: 458, z: 618, ry: 0.38 },
+    { kind: "trash", x: 454, z: 644, ry: -2.75 },
+    { kind: "hydrant", x: 470, z: 638, ry: -2.75 },
+    { kind: "utility", x: 450, z: 622, ry: 0.38 },
     // Gwanghwamun Plaza (-408, -1042)
     { kind: "payphone", x: -421, z: -1032, ry: Math.PI * 0.5 },
     { kind: "payphone", x: -395, z: -1054, ry: -Math.PI * 0.5 },
@@ -600,9 +589,8 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     castShadow: false, receiveShadow: true, category: "prop",
   });
 
-  // Concrete Safety Barriers paired with Traffic Cones at major road junctions & plaza edges
+  // Concrete Safety Barriers paired with Traffic Cones at major outer road junctions & plaza edges (keep Gangnam spawn sidewalks clean!)
   const barrierRaw = [
-    [478, 618, 0.35], [482, 616, 0.35], [496, 631, 0.35], [500, 629, 0.35],
     [1086, 382, 0.32], [1090, 380, 0.32], [1042, 360, 0.32],
     [1738, 286, 0.25], [1742, 284, 0.25], [1786, 344, 0],
     [-424, -1018, 0], [-392, -1018, 0], [-424, -1086, 0], [-392, -1086, 0],
@@ -650,18 +638,32 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     pineSpots.push({ x: -460 + i * 16, z: -1240 - (i % 2) * 18, h: 7.6 + (i % 3) * 0.8 });
     pineSpots.push({ x: -920 + (i % 4) * 18, z: 280 + Math.floor(i / 4) * 24, h: 6.8 + (i % 3) * 0.7 });
   }
-  // 강남 테헤란로·광화문 세종대로·여의도 가로수 (고밀도 대로변 가로수!)
-  for (let i = 0; i < 16; i++) {
-    treeSpots.push({ x: 390 + i * 54, z: 626 - i * 14.5 - 12, v: "ginkgo", h: 6.2 });
-    treeSpots.push({ x: 396 + i * 54, z: 626 - i * 14.5 + 14, v: "ginkgo", h: 6.2 });
-  }
-  for (let i = 0; i < 12; i++) {
-    treeSpots.push({ x: -427, z: -1160 + i * 32, v: "ginkgo", h: 6.3 });
-    treeSpots.push({ x: -389, z: -1160 + i * 32, v: "ginkgo", h: 6.3 });
-  }
-  for (let i = 0; i < 8; i++) {
-    treeSpots.push({ x: -1366 + i * 14, z: 68, v: "zelkova", h: 6.2 });
-    treeSpots.push({ x: -1366 + i * 14, z: 26, v: "zelkova", h: 6.2 });
+  // 강남 테헤란로·강남대로·영동대로·송파대로·세종대로·종로·여의대로 균형 잡힌 가로수 (Raycity-grade clean canopy sightlines!)
+  for (const road of SEOUL_PATHS) {
+    if (!heroBoulevardIds.has(road.id)) continue;
+    const hw = (road.width || 11.4) * 0.5 + 2.45;
+    const pts = road.points;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, az] = pts[i];
+      const [bx, bz] = pts[i + 1];
+      const len = Math.hypot(bx - ax, bz - az);
+      if (len < 28) continue;
+      const tx = (bx - ax) / len;
+      const tz = (bz - az) / len;
+      const nx = -tz;
+      const nz = tx;
+      for (let d = 22; d < len - 18; d += 38) {
+        const px = ax + tx * d;
+        const pz = az + tz * d;
+        for (const side of [-1, 1]) {
+          const sx = px + nx * hw * side;
+          const sz = pz + nz * hw * side;
+          if (!isDryLand(sx, sz, 7.5)) continue;
+          if (getClearanceToSeoulRoads(sx, sz) < 1.35) continue;
+          treeSpots.push({ x: sx, z: sz, v: road.id === "road-sejongdaero" ? "ginkgo" : "zelkova", h: 6.2 + ((i + Math.round(d)) % 3) * 0.45, onBoulevard: true });
+        }
+      }
+    }
   }
 
   const validTrees = treeSpots.filter(
@@ -669,12 +671,12 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
       Math.abs(t.x) <= halfBound &&
       Math.abs(t.z) <= halfBound &&
       sampleSeoulRiverCarve(t.x, t.z) >= -0.15 &&
-      getClearanceToSeoulRoads(t.x, t.z) >= 2.0
+      getClearanceToSeoulRoads(t.x, t.z) >= (t.onBoulevard ? 1.3 : 2.0)
   );
   if (validTrees.length) {
     const sakuraList = validTrees
       .filter((t) => t.v === "sakura")
-      .map((t, i) => ({ x: t.x, y: groundY(t.x, t.z), z: t.z, ry: (i * 1.7) % 6.28, scale: t.h / 8.5 }));
+      .map((t, i) => ({ x: t.x, y: groundY(t.x, t.z), z: t.z, ry: (i * 1.7) % 6.28, scale: t.h / 8.8 }));
     const greenList = validTrees
       .filter((t) => t.v !== "sakura")
       .map((t, i) => ({
@@ -682,11 +684,24 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
         y: groundY(t.x, t.z),
         z: t.z,
         ry: (i * 1.37) % 6.28,
-        scale: t.h / 9.2,
-        color: t.v === "ginkgo" ? 0xe8cc7a : 0xcde4c6,
+        scale: t.onBoulevard ? t.h / 11.4 : t.h / 9.8,
+        color: t.v === "ginkgo" ? 0xe8cc7a : 0xd8ebd2,
       }));
     instanceGLBProp(group, "models/props/island_tree_01.glb", greenList, {
-      castShadow: false, receiveShadow: true, category: "prop",
+      castShadow: false,
+      receiveShadow: true,
+      category: "prop",
+      materialTweak: (m) => {
+        if (!m.isMeshStandardMaterial) return;
+        m.flatShading = false;
+        m.roughness = 0.92;
+        m.metalness = 0.0;
+        const n = (m.name || "").toLowerCase();
+        if (n.includes("leaf") || n.includes("foliage") || n.includes("canopy") || !n.includes("bark")) {
+          m.emissive.setHex(0x182b15);
+          m.emissiveIntensity = 0.34;
+        }
+      },
     });
     instanceGLBProp(group, "models/props/jacaranda_tree.glb", sakuraList, {
       castShadow: false, receiveShadow: true, category: "prop",
@@ -901,6 +916,261 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
   instanceGLBProp(group, "models/props/manhole_cover.glb", manholeSpots, {
     castShadow: false, receiveShadow: true, category: "prop",
   });
+
+  // =========================================================================
+  // 6. Raycity-Grade Crisp 3D Korean Protruding Vertical Neon Signs (돌출간판)
+  //    + Storefront Signboxes + Korean Overhead Cantilever Traffic Signals (신호등)!
+  // =========================================================================
+  if (typeof document !== "undefined") {
+    const signConfigs = [
+      { text: "카페24시", bg: "#1e3a5f", fg: "#fef08a", accent: "#38bdf8" },
+      { text: "편의점", bg: "#065f46", fg: "#ffffff", accent: "#34d399" },
+      { text: "약 국", bg: "#1d4ed8", fg: "#ffffff", accent: "#93c5fd" },
+      { text: "베이커리", bg: "#9a3412", fg: "#fff7ed", accent: "#fdba74" },
+      { text: "치킨호프", bg: "#991b1b", fg: "#fef08a", accent: "#fca5a5" },
+      { text: "안경원", bg: "#0f766e", fg: "#f0fdfa", accent: "#5eead4" },
+      { text: "서 점", bg: "#312e81", fg: "#e0e7ff", accent: "#a5b4fc" },
+      { text: "한의원", bg: "#451a03", fg: "#fde68a", accent: "#fbbf24" },
+    ];
+    const makeVertSignMat = (cfg) => {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 384;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = cfg.bg;
+      ctx.fillRect(0, 0, 128, 384);
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(6, 6, 116, 372);
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.fillRect(10, 10, 108, 42);
+      ctx.fillStyle = cfg.fg;
+      ctx.font = "900 44px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const chars = cfg.text.replace(/\s+/g, "").split("");
+      const stepY = 310 / Math.max(1, chars.length);
+      chars.forEach((ch, idx) => {
+        ctx.fillText(ch, 64, 52 + stepY * (idx + 0.5));
+      });
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      const mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.72,
+        roughness: 0.25,
+        metalness: 0.12,
+      });
+      nightGlowMats.push(mat);
+      return mat;
+    };
+    const vertFrameMat = new THREE.MeshStandardMaterial({ color: 0x262f3b, roughness: 0.45, metalness: 0.65 });
+    // Protruding vertical sign sticks out PERPENDICULAR to road so front/back (+Z/-Z) faces oncoming drivers head-on!
+    const vertGeo = new THREE.BoxGeometry(0.95, 3.1, 0.24);
+    const poleGeo = new THREE.CylinderGeometry(0.08, 0.10, 6.4, 6);
+    const signBuckets = signConfigs.map(() => []);
+    const signPoles = [];
+    let sIdx = 0;
+
+    // Horizontal Korean Storefront Fascia Signboards (가로형 상가 간판 — iconic Raycity vibrant shopfront band!)
+    const horizConfigs = [
+      { text: "강변나라 · 베이커리", bg: "#ea580c", fg: "#fef08a", accent: "#fde047" },
+      { text: "GS25 편의점 24시", bg: "#0284c7", fg: "#ffffff", accent: "#7dd3fc" },
+      { text: "스타벅스 · 강남점", bg: "#065f46", fg: "#ffffff", accent: "#6ee7b7" },
+      { text: "올리브영 · 뷰티", bg: "#4d7c0f", fg: "#fefce8", accent: "#bef264" },
+      { text: "김밥천국 · 분식24", bg: "#b91c1c", fg: "#fef08a", accent: "#fca5a5" },
+      { text: "교보문고 · 북카페", bg: "#1e3a8a", fg: "#ffffff", accent: "#93c5fd" },
+      { text: "온누리 24시 약국", bg: "#0f766e", fg: "#ffffff", accent: "#5eead4" },
+      { text: "파리바게뜨 · 카페", bg: "#1d4ed8", fg: "#fef3c7", accent: "#fbbf24" },
+    ];
+    const makeHorizSignMat = (cfg) => {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 128;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 512, 128);
+      grad.addColorStop(0, cfg.bg);
+      grad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = cfg.bg;
+      ctx.fillRect(0, 0, 512, 128);
+      ctx.fillStyle = "rgba(0,0,0,0.16)";
+      ctx.fillRect(0, 96, 512, 32);
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(5, 5, 502, 118);
+      ctx.fillStyle = cfg.fg;
+      ctx.font = "900 48px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(cfg.text, 256, 62);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 6;
+      const mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.72,
+        roughness: 0.28,
+        metalness: 0.12,
+      });
+      nightGlowMats.push(mat);
+      return mat;
+    };
+    const horizGeo = new THREE.BoxGeometry(0.24, 1.05, 5.4);
+    const horizBuckets = horizConfigs.map(() => []);
+    let hIdx = 0;
+
+    for (const road of SEOUL_PATHS) {
+      if (!heroBoulevardIds.has(road.id)) continue;
+      const hwVert = (road.width || 11.4) * 0.5 + 4.35;
+      const hwHoriz = (road.width || 11.4) * 0.5 + 4.95;
+      const pts = road.points;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, az] = pts[i];
+        const [bx, bz] = pts[i + 1];
+        const len = Math.hypot(bx - ax, bz - az);
+        if (len < 28) continue;
+        const tx = (bx - ax) / len;
+        const tz = (bz - az) / len;
+        const nx = -tz;
+        const nz = tx;
+        const ry = Math.atan2(tx, tz);
+        for (let d = 16; d < len - 14; d += 30) {
+          const px = ax + tx * d;
+          const pz = az + tz * d;
+          for (const side of [-1, 1]) {
+            const sx = px + nx * hwVert * side;
+            const sz = pz + nz * hwVert * side;
+            if (!isDryLand(sx, sz, 7.5) || getClearanceToSeoulRoads(sx, sz) < 2.2) continue;
+            const gy = groundY(sx, sz);
+            const bucketId = Math.abs(Math.round(sx * 13 + sz * 29 + side * 3)) % signConfigs.length;
+            if (signBuckets[bucketId].length < 28) {
+              signBuckets[bucketId].push({ x: sx, y: gy + 4.7, z: sz, ry });
+              signPoles.push({ x: sx + nx * 0.52 * side, y: gy + 3.2, z: sz + nz * 0.52 * side, ry });
+            }
+            sIdx++;
+          }
+        }
+        // Place vibrant horizontal Korean shopfront fascia signs along sidewalk edges right above 1F height!
+        for (let d = 12; d < len - 10; d += 14) {
+          const px = ax + tx * d;
+          const pz = az + tz * d;
+          for (const side of [-1, 1]) {
+            const hx = px + nx * hwHoriz * side;
+            const hz = pz + nz * hwHoriz * side;
+            if (!isDryLand(hx, hz, 7.5) || getClearanceToSeoulRoads(hx, hz) < 3.0) continue;
+            const gy = groundY(hx, hz);
+            const hb = Math.abs(Math.round(hx * 17 + hz * 31 + side * 5)) % horizConfigs.length;
+            if (horizBuckets[hb].length < 36) {
+              horizBuckets[hb].push({ x: hx, y: gy + 3.45, z: hz, ry });
+            }
+            hIdx++;
+          }
+        }
+      }
+    }
+
+    for (let b = 0; b < signBuckets.length; b++) {
+      const list = signBuckets[b];
+      if (!list.length) continue;
+      const faceMat = makeVertSignMat(signConfigs[b]);
+      // +Z and -Z faces carry the crisp Korean sign text facing oncoming traffic!
+      const inst = new THREE.InstancedMesh(vertGeo, [vertFrameMat, vertFrameMat, vertFrameMat, vertFrameMat, faceMat, faceMat], list.length);
+      list.forEach((p, idx) => {
+        dummy.position.set(p.x, p.y, p.z);
+        dummy.rotation.set(0, p.ry, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        inst.setMatrixAt(idx, dummy.matrix);
+      });
+      inst.instanceMatrix.needsUpdate = true;
+      group.add(inst);
+    }
+    for (let b = 0; b < horizBuckets.length; b++) {
+      const list = horizBuckets[b];
+      if (!list.length) continue;
+      const hMat = makeHorizSignMat(horizConfigs[b]);
+      // +X and -X faces point directly inward toward the street & sidewalk!
+      const inst = new THREE.InstancedMesh(horizGeo, [hMat, hMat, vertFrameMat, vertFrameMat, vertFrameMat, vertFrameMat], list.length);
+      list.forEach((p, idx) => {
+        dummy.position.set(p.x, p.y, p.z);
+        dummy.rotation.set(0, p.ry, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        inst.setMatrixAt(idx, dummy.matrix);
+      });
+      inst.instanceMatrix.needsUpdate = true;
+      group.add(inst);
+    }
+    if (signPoles.length) {
+      const pInst = new THREE.InstancedMesh(poleGeo, vertFrameMat, signPoles.length);
+      signPoles.forEach((p, idx) => {
+        dummy.position.set(p.x, p.y, p.z);
+        dummy.rotation.set(0, p.ry, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        pInst.setMatrixAt(idx, dummy.matrix);
+      });
+      pInst.instanceMatrix.needsUpdate = true;
+      group.add(pInst);
+    }
+
+    // Authentic Korean Cantilever Overhead Traffic Lights (신호등) at Key Boulevard Crossings!
+    const signalSpots = [
+      { x: 472, z: 620, ry: Math.atan2(165, -64) },
+      { x: 503, z: 626, ry: Math.atan2(165, -64) + Math.PI },
+      { x: 644, z: 552, ry: Math.atan2(165, -64) },
+      { x: 855, z: 472, ry: Math.atan2(165, -64) },
+      { x: 1084, z: 382, ry: Math.atan2(165, -64) },
+      { x: 1734, z: 282, ry: Math.atan2(253, -29) },
+      { x: -417, z: -1012, ry: 0 },
+      { x: -399, z: -1008, ry: Math.PI },
+      { x: -1345, z: 104, ry: 0.12 },
+    ].filter((s) => isDryLand(s.x, s.z, 7.5));
+    if (signalSpots.length) {
+      const sigPoleMat = new THREE.MeshStandardMaterial({ color: 0x3b4654, roughness: 0.36, metalness: 0.72 });
+      const sigBoxMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5, metalness: 0.35 });
+      const greenLed = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x10b981, emissiveIntensity: 1.8, roughness: 0.15 });
+      const redLed = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 1.5, roughness: 0.15 });
+      nightGlowMats.push(greenLed, redLed);
+      const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.18, 6.2, 8), sigPoleMat, signalSpots.length);
+      const armI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.10, 0.12, 6.4, 8), sigPoleMat, signalSpots.length);
+      const boxI = new THREE.InstancedMesh(new THREE.BoxGeometry(2.1, 0.52, 0.32), sigBoxMat, signalSpots.length);
+      const gLedI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 8, 8), greenLed, signalSpots.length);
+      const rLedI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 8, 8), redLed, signalSpots.length);
+      signalSpots.forEach((s, idx) => {
+        const gy = groundY(s.x, s.z);
+        const rx = Math.cos(s.ry);
+        const rz = -Math.sin(s.ry);
+        dummy.position.set(s.x, gy + 3.1, s.z);
+        dummy.rotation.set(0, s.ry, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        postI.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(s.x + rx * 3.1, gy + 5.85, s.z + rz * 3.1);
+        dummy.rotation.set(0, s.ry, Math.PI * 0.5);
+        dummy.updateMatrix();
+        armI.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(s.x + rx * 4.2, gy + 5.75, s.z + rz * 4.2);
+        dummy.rotation.set(0, s.ry, 0);
+        dummy.updateMatrix();
+        boxI.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(s.x + rx * 4.75, gy + 5.75, s.z + rz * 4.75);
+        dummy.updateMatrix();
+        gLedI.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(s.x + rx * 3.65, gy + 5.75, s.z + rz * 3.65);
+        dummy.updateMatrix();
+        rLedI.setMatrixAt(idx, dummy.matrix);
+      });
+      [postI, armI, boxI, gLedI, rLedI].forEach((im) => { im.instanceMatrix.needsUpdate = true; group.add(im); });
+    }
+  }
 
   return builtCount;
 }

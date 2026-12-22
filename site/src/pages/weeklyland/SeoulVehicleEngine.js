@@ -648,7 +648,9 @@ export class SeoulVehicleEngine {
     if (isPaint) {
       const m = mat.clone();
       if (paintHexOverride !== null) m.color.setHex(paintHexOverride);
-      m.envMapIntensity = 1.85;
+      if (typeof m.metalness === "number") m.metalness = Math.min(m.metalness, 0.48);
+      if (typeof m.roughness === "number") m.roughness = Math.max(0.16, Math.min(m.roughness, 0.26));
+      m.envMapIntensity = 2.05;
       return m;
     }
     if (isGlass) {
@@ -663,6 +665,13 @@ export class SeoulVehicleEngine {
     if (isTail) {
       const m = mat.clone();
       brakeMats.push(m);
+      return m;
+    }
+    if (mat.name && mat.name.includes("TaxiRoofGlow")) {
+      const m = mat.clone();
+      m.color.setHex(0x22a6f2);
+      m.emissive.setHex(0x0369a1);
+      m.emissiveIntensity = 0.92;
       return m;
     }
     if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
@@ -690,17 +699,21 @@ export class SeoulVehicleEngine {
       const totalLen = curve.getLength();
       if (totalLen < 60) continue;
 
-      const carsOnRoad = totalLen > 1400 ? 3 : 2;
-      if (this._trafficAgents.length >= 40) break;
+      const carsOnRoad = road.id === "road-teheran" ? 6 : totalLen > 1400 ? 3 : 2;
+      if (this._trafficAgents.length >= 44) break;
       for (let i = 0; i < carsOnRoad; i++) {
         const dir = i % 2 === 0 ? 1 : -1;
         const laneHalf = Math.max(2.0, (road.width || 10.6) * 0.24);
-        const modelChoice = cleanPool[seedIdx % cleanPool.length];
+        const modelChoice = road.id === "road-teheran" && i === 0
+          ? "seoul-bus"
+          : road.id === "road-teheran" && i === 1
+            ? "taxi-turbo"
+            : cleanPool[seedIdx % cleanPool.length];
         // Keep iconic Seoul Haechi Orange Taxi paint & alternate Seoul Blue Trunk Bus / Green Branch Bus!
         const paintOverride = modelChoice === "taxi-turbo"
           ? 0xea580c
           : modelChoice === "seoul-bus"
-            ? (seedIdx % 2 === 0 ? null : 0x16a34a)
+            ? (seedIdx % 2 === 0 ? 0x16a34a : null)
             : TRAFFIC_PAINT_PALETTE[seedIdx % TRAFFIC_PAINT_PALETTE.length];
         const scale = modelChoice === "seoul-bus" ? BUS_SCALE : CAR_SCALE;
 
@@ -709,9 +722,16 @@ export class SeoulVehicleEngine {
           || this._cloneCarGLB([...this._lodCache.keys()][0], paintOverride, { useLod: true, scale });
         let wheels = [];
         if (glb) { wrap.add(glb.model); wheels = glb.wheels; }
+        this._attachTrafficLightSprites(wrap, modelChoice === "seoul-bus");
         this.trafficGroup.add(wrap);
 
         const baseSpeed = modelChoice === "seoul-bus" ? 13.5 : 17.5 + (seedIdx % 5) * 2.5;
+        // Spawn Teheran-ro traffic directly inside the Gangnam spawn forward sightline (u=0.385 facing decreasing u toward Seocho!)
+        const teheranU = [0.362, 0.344, 0.322, 0.296, 0.415, 0.455];
+        const startS = road.id === "road-teheran"
+          ? (teheranU[i % teheranU.length]) * totalLen
+          : ((i + 0.35) / carsOnRoad) * totalLen;
+        const laneDir = road.id === "road-teheran" ? (i % 2 === 0 ? -1 : 1) : dir;
         this._trafficAgents.push({
           id: `traffic-${seedIdx}`,
           modelId: modelChoice,
@@ -723,8 +743,8 @@ export class SeoulVehicleEngine {
           curve,
           totalLen,
           laneOffset: laneHalf,
-          dir,
-          s: ((i + 0.35) / carsOnRoad) * totalLen,
+          dir: laneDir,
+          s: startS,
           speed: baseSpeed,
           radius: modelChoice === "seoul-bus" ? 1.5 : 1.05,
           x: 0,
@@ -736,12 +756,64 @@ export class SeoulVehicleEngine {
     }
   }
 
+  _attachTrafficLightSprites(wrap, isBus = false) {
+    if (typeof document === "undefined") return;
+    if (!this._aiLightSpriteTex) {
+      const c = document.createElement("canvas");
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      g.addColorStop(0.0, "rgba(255,255,255,1.0)");
+      g.addColorStop(0.32, "rgba(255,255,255,0.68)");
+      g.addColorStop(1.0, "rgba(255,255,255,0.0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+      this._aiLightSpriteTex = new THREE.CanvasTexture(c);
+      this._aiLightSpriteTex.colorSpace = THREE.SRGBColorSpace;
+      this._aiHeadMat = new THREE.SpriteMaterial({
+        map: this._aiLightSpriteTex,
+        color: 0xfff5d6,
+        transparent: true,
+        opacity: 0.78,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      this._aiTailMat = new THREE.SpriteMaterial({
+        map: this._aiLightSpriteTex,
+        color: 0xff2233,
+        transparent: true,
+        opacity: 0.82,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+    }
+    const lg = new THREE.Group();
+    lg.userData.isTrafficLights = true;
+    const zF = isBus ? 2.85 : 1.48;
+    const zR = isBus ? -2.85 : -1.48;
+    const xW = isBus ? 0.62 : 0.44;
+    const yH = isBus ? 0.65 : 0.48;
+    for (const sx of [-xW, xW]) {
+      const hl = new THREE.Sprite(this._aiHeadMat);
+      hl.position.set(sx, yH, zF);
+      hl.scale.set(0.62, 0.42, 1);
+      const tl = new THREE.Sprite(this._aiTailMat);
+      tl.position.set(sx, yH, zR);
+      tl.scale.set(0.56, 0.36, 1);
+      lg.add(hl, tl);
+    }
+    wrap.add(lg);
+  }
+
   _upgradeTrafficMeshesForId(loadedId) {
     for (const ag of this._trafficAgents) {
       if (ag.modelId !== loadedId || ag.loadedModelId === loadedId) continue;
       const glb = this._cloneCarGLB(loadedId, ag.paintOverride, { useLod: true, scale: ag.scale });
       if (!glb) continue;
-      while (ag.mesh.children.length > 0) ag.mesh.remove(ag.mesh.children[0]);
+      for (let i = ag.mesh.children.length - 1; i >= 0; i--) {
+        if (!ag.mesh.children[i].userData?.isTrafficLights) {
+          ag.mesh.remove(ag.mesh.children[i]);
+        }
+      }
       ag.mesh.add(glb.model);
       ag.wheels = glb.wheels;
       ag.loadedModelId = loadedId;
@@ -928,24 +1000,25 @@ export class SeoulVehicleEngine {
       this._headlightPoolTex.colorSpace = THREE.SRGBColorSpace;
     }
     this._headlightBeam = new THREE.Group();
-    const beamGeo = new THREE.PlaneGeometry(5.6, 16.5);
+    const beamGeo = new THREE.PlaneGeometry(3.4, 18.0);
     beamGeo.rotateX(-Math.PI * 0.5);
-    const beamMesh = new THREE.Mesh(
-      beamGeo,
-      new THREE.MeshBasicMaterial({
-        map: this._headlightPoolTex || null,
-        color: 0xfff7dd,
-        transparent: true,
-        opacity: 0.42,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    beamMesh.position.set(0, 0.09, 10.1);
-    this._headlightBeam.add(beamMesh);
-    // Live front headlight illumination on curbs, buildings, street trees & oncoming traffic!
-    this._headlightPoint = new THREE.PointLight(0xfff3d4, 3.6, 26, 1.8);
-    this._headlightPoint.position.set(0, 0.95, 6.2);
+    const beamMat = new THREE.MeshBasicMaterial({
+      map: this._headlightPoolTex || null,
+      color: 0xfff3d1,
+      transparent: true,
+      opacity: 0.36,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    // Twin Left & Right headlight beams cleanly above asphalt & crosswalks (ZERO hood glare or single center blob!)
+    for (const sx of [-0.58, 0.58]) {
+      const bm = new THREE.Mesh(beamGeo, beamMat);
+      bm.position.set(sx, 0.14, 10.6);
+      this._headlightBeam.add(bm);
+    }
+    // Soft elevated forward road fill light (eliminates single bright hotspot dot on double yellow line)
+    this._headlightPoint = new THREE.PointLight(0xfff1cc, 1.45, 22, 1.9);
+    this._headlightPoint.position.set(0, 1.45, 9.6);
     this._headlightBeam.add(this._headlightPoint);
     this._headlightBeam.visible = false;
     chassis.add(this._headlightBeam);
@@ -1300,6 +1373,8 @@ export class SeoulVehicleEngine {
       this._shadowBlob.material.opacity = Math.max(0.12, 0.46 - heightAbove * 0.02);
     }
 
+    if (this._aiHeadMat) this._aiHeadMat.opacity = isNight ? 0.86 : 0.22;
+    if (this._aiTailMat) this._aiTailMat.opacity = isNight ? 0.90 : 0.30;
     for (const bm of this._brakeMats) bm.emissiveIntensity = s.braking ? 4.8 : isNight ? 2.6 : 1.4;
     if (this._headlightBeam) this._headlightBeam.visible = Boolean(isNight);
     if (this._tailFlares) {

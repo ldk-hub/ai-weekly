@@ -405,12 +405,13 @@ export class SanctuaryAtmosphere {
 
     this.weatherMat = new THREE.PointsMaterial({
       map: getSoftParticleTexture("petal"),
-      size: 0.72,
+      size: 0.42,
       vertexColors: true,
       transparent: true,
-      opacity: 0.96,
+      opacity: 0.82,
       depthWrite: false,
     });
+    this._weatherEnabled = true;
     this.weatherPoints = new THREE.Points(this.weatherGeom, this.weatherMat);
     this.weatherPoints.frustumCulled = false;
     this.scene.add(this.weatherPoints);
@@ -418,7 +419,8 @@ export class SanctuaryAtmosphere {
   }
 
   setWeatherEnabled(enabled) {
-    if (this.weatherPoints) this.weatherPoints.visible = Boolean(enabled);
+    this._weatherEnabled = Boolean(enabled);
+    if (this.weatherPoints) this.weatherPoints.visible = this._weatherEnabled;
   }
 
   launchManualFirework(x, z, salvoCount = 3) {
@@ -892,7 +894,7 @@ export class SanctuaryAtmosphere {
         this.lights.dirLight.target.position.set(anchorX, 0, anchorZ);
         this.lights.dirLight.target.updateMatrixWorld();
       }
-      const baseInt = (0.45 + dayFactor * 1.95 + twilight * 0.35) * (isRain ? 0.62 : 1.0);
+      const baseInt = (0.34 + dayFactor * 2.05 + twilight * 0.35) * (isRain ? 0.62 : 1.0);
       this.lights.dirLight.intensity = baseInt + this._lightning * 0.9;
     }
     if (this.lights.ambientLight) {
@@ -903,7 +905,7 @@ export class SanctuaryAtmosphere {
       if (biomeSkyWeight > 0.01) this._tmpAmb.lerp(this._biomeAmb, biomeSkyWeight * 0.7);
       if (isRain) this._tmpAmb.lerp(this._cAmbRain, 0.7);
       this.lights.ambientLight.color.copy(this._tmpAmb);
-      this.lights.ambientLight.intensity = (0.34 + dayFactor * 0.44) * (isRain ? 0.85 : 1.0);
+      this.lights.ambientLight.intensity = (0.20 + dayFactor * 0.56) * (isRain ? 0.85 : 1.0);
     }
     if (this.lights.hemiLight) {
       this._tmpHemi
@@ -913,7 +915,7 @@ export class SanctuaryAtmosphere {
       if (biomeSkyWeight > 0.01) this._tmpHemi.lerp(this._biomeHemi, biomeSkyWeight * 0.7);
       if (isRain) this._tmpHemi.lerp(this._cHemiSkyRain, 0.78);
       this.lights.hemiLight.color.copy(this._tmpHemi);
-      this.lights.hemiLight.intensity = (0.36 + dayFactor * 0.56) * (isRain ? 0.78 : 1.0);
+      this.lights.hemiLight.intensity = (0.24 + dayFactor * 0.66) * (isRain ? 0.78 : 1.0);
     }
 
     // Export unified sky state snapshot for CartoonSkyDecor shader, bloom & park lighting
@@ -959,8 +961,13 @@ export class SanctuaryAtmosphere {
     const season = this.getCurrentSeason();
     this._applySeasonFoliage(season, Math.min(1, dt * 4.5));
 
-    // 3. Animate Seasonal Weather Particles (tracks camera/hero seamlessly over 96m volume)
-    if (this.weatherGeom && this.weatherPoints?.visible) {
+    // 3. Animate Seasonal Weather Particles (tracks camera/hero seamlessly over 96m volume; hide daytime petals at deep night!)
+    if (this.weatherPoints) {
+      const hideNightPetals = nightFactor > 0.65 && (season === "spring" || season === "autumn");
+      this.weatherPoints.visible = this._weatherEnabled && !hideNightPetals;
+      this.weatherMat.opacity = hideNightPetals ? 0.0 : season === "rain" ? 0.86 : 0.76;
+    }
+    if (this.weatherGeom && this.weatherPoints?.visible && this.weatherMat.opacity > 0.02) {
       const posAttr = this.weatherGeom.attributes.position;
       const nowSec = performance.now() * 0.001;
       const span = 96;

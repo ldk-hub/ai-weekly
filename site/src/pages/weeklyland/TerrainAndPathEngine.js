@@ -466,6 +466,9 @@ export class TerrainAndPathEngine {
       const palette = PATH_STYLES[pathDef.style] || PATH_STYLES.sandstone;
       const roadSet = getRealisticRoadPBRSet(pathDef.style || "sandstone");
       const curbSet = getRealisticRoadPBRSet("pastel_pink");
+      const sidewalkMap = curbSet.map.clone();
+      sidewalkMap.repeat.set(5, 1);
+      sidewalkMap.needsUpdate = true;
       const pathMat = registerRainWetMaterial(
         new THREE.MeshStandardMaterial({
           color: palette.main,
@@ -483,15 +486,15 @@ export class TerrainAndPathEngine {
       );
       const curbMat = registerRainWetMaterial(
         new THREE.MeshStandardMaterial({
-          color: palette.curb,
-          map: curbSet.map,
+          color: 0xdce2ea,
+          map: sidewalkMap,
           normalMap: curbSet.normalMap,
-          normalScale: new THREE.Vector2(0.4, 0.4),
+          normalScale: new THREE.Vector2(0.45, 0.45),
           roughness: 0.86,
-          metalness: 0.05,
+          metalness: 0.04,
           side: THREE.DoubleSide,
           polygonOffset: true,
-          polygonOffsetFactor: 2,
+          polygonOffsetFactor: -1,
         }),
         { dryRough: 0.86, wetRough: 0.28, dryEnv: 0.9, wetEnv: 1.85 }
       );
@@ -500,13 +503,14 @@ export class TerrainAndPathEngine {
       const samples = Math.max(48, Math.min(520, Math.round(curve.getLength() / 10)));
       const halfW = (pathDef.width || 10.0) * 0.5;
       const profile = this._sampleRampedRibbonProfile(curve, samples, halfW);
-      const ribbonGeo = this._buildRibbonGeometryFromProfile(profile, halfW, 0.12);
+      const ribbonGeo = this._buildRibbonGeometryFromProfile(profile, halfW, 0.14);
       const mesh = new THREE.Mesh(ribbonGeo, pathMat);
       mesh.receiveShadow = true;
       mesh.renderOrder = 2;
       this.pathGroup.add(mesh);
 
-      const borderGeo = this._buildRibbonGeometryFromProfile(profile, halfW + 0.65, 0.0);
+      // Wide paved Korean granite pedestrian sidewalk cleanly reaching storefronts (eliminates empty mud gap!)
+      const borderGeo = this._buildRibbonGeometryFromProfile(profile, halfW + 8.5, 0.02);
       const borderMesh = new THREE.Mesh(borderGeo, curbMat);
       borderMesh.receiveShadow = true;
       borderMesh.renderOrder = 1;
@@ -529,6 +533,84 @@ export class TerrainAndPathEngine {
       }
 
       this._extractWalkNodes(curve, Math.max(12, Math.min(80, Math.round(curve.getLength() / 42))), Boolean(pathDef.closed), pathDef.id || `p-${this.walkWaypoints.length}`);
+    }
+
+    // Clean Textured Korean Asphalt Intersection Boxes with 4-Way Crosswalks & Stop Bars (ZERO black slab or Z-seams!)
+    const majorIntersections = [
+      { x: 487.3, z: 622.7, w: 17.5, d: 17.5, ry: Math.atan2(165, -64) }, // 강남역 사거리
+      { x: 1096, z: 387, w: 18.0, d: 18.0, ry: Math.atan2(165, -64) },   // 삼성역 COEX 사거리
+      { x: 1746, z: 290, w: 18.5, d: 18.5, ry: Math.atan2(253, -29) },   // 잠실역 사거리
+      { x: -408, z: -1010, w: 18.5, d: 18.5, ry: 0 },                    // 광화문 사거리
+      { x: -419, z: -841, w: 17.5, d: 17.5, ry: 0 },                     // 시청 사거리
+      { x: -1337, z: 96, w: 17.5, d: 17.5, ry: 0.12 },                   // 여의도역 사거리
+      { x: -1024, z: 262, w: 16.5, d: 16.5, ry: 0.05 },                  // 노량진역 사거리
+    ];
+    const roadBaseSet = getRealisticRoadPBRSet("sandstone");
+    let interTex = null;
+    if (typeof document !== "undefined") {
+      const ic = document.createElement("canvas");
+      ic.width = 512; ic.height = 512;
+      const ictx = ic.getContext("2d");
+      // Match exact medium-dark Korean road tarmac value & subtle stone aggregate grain!
+      ictx.fillStyle = "#586272";
+      ictx.fillRect(0, 0, 512, 512);
+      for (let k = 0; k < 2600; k++) {
+        const gx = (k * 97) % 512;
+        const gy = (k * 173 + Math.floor(k / 5) * 31) % 512;
+        const v = k % 2 === 0 ? "rgba(255,255,255,0.045)" : "rgba(10,14,20,0.08)";
+        ictx.fillStyle = v;
+        ictx.fillRect(gx, gy, 3, 3);
+      }
+      // Subtle intersection diamond guide + crisp 4-way white Korean zebra crosswalks & stop bars!
+      ictx.strokeStyle = "rgba(226, 232, 240, 0.24)";
+      ictx.lineWidth = 4;
+      ictx.setLineDash([16, 16]);
+      ictx.strokeRect(122, 122, 268, 268);
+      ictx.setLineDash([]);
+      ictx.fillStyle = "rgba(241, 245, 249, 0.86)";
+      // Top & Bottom crosswalks
+      for (let s = 110; s <= 386; s += 26) {
+        ictx.fillRect(s, 22, 14, 64);
+        ictx.fillRect(s, 426, 14, 64);
+      }
+      ictx.fillRect(98, 96, 316, 6);
+      ictx.fillRect(98, 410, 316, 6);
+      // Left & Right crosswalks
+      for (let s = 110; s <= 386; s += 26) {
+        ictx.fillRect(22, s, 64, 14);
+        ictx.fillRect(426, s, 64, 14);
+      }
+      ictx.fillRect(96, 98, 6, 316);
+      ictx.fillRect(410, 98, 6, 316);
+      interTex = new THREE.CanvasTexture(ic);
+      interTex.colorSpace = THREE.SRGBColorSpace;
+      interTex.anisotropy = 8;
+    }
+    const interMat = registerRainWetMaterial(
+      new THREE.MeshStandardMaterial({
+        color: 0xdce3ec,
+        ...(interTex ? { map: interTex } : {}),
+        normalMap: roadBaseSet.normalMap,
+        normalScale: new THREE.Vector2(0.42, 0.42),
+        roughness: 0.84,
+        metalness: 0.06,
+        polygonOffset: true,
+        polygonOffsetFactor: -5,
+      }),
+      { dryRough: 0.84, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.45 }
+    );
+    const interGeo = new THREE.PlaneGeometry(1, 1);
+    interGeo.rotateX(-Math.PI / 2);
+    for (const ix of majorIntersections) {
+      if (Math.abs(ix.x) > this.size * 0.48 || Math.abs(ix.z) > this.size * 0.48) continue;
+      const iy = Math.max(this.waterLevel + 0.35, this.getHeightAt(ix.x, ix.z)) + 0.328;
+      const im = new THREE.Mesh(interGeo, interMat);
+      im.position.set(ix.x, iy, ix.z);
+      im.rotation.y = ix.ry;
+      im.scale.set(ix.w, 1, ix.d);
+      im.receiveShadow = true;
+      im.renderOrder = 3;
+      this.pathGroup.add(im);
     }
 
     this._rebuildDeckGrid();
