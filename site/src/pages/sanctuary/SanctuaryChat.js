@@ -129,6 +129,12 @@ export class SanctuaryChat {
     this.seenFxIds = new Set();
     this._relayReconnectTimers = new Map();
     this._stopped = false;
+    this._started = false;
+
+    const mpParam = typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("mp")
+      : null;
+    this.globalEnabled = mpParam === "1" || mpParam === "true";
 
     // Trystero WebRTC P2P accelerator state
     this.room = null;
@@ -152,13 +158,89 @@ export class SanctuaryChat {
     this._renderSelfNick();
     this._renderTabs();
     this._renderMessages();
+    this._syncMpToggleButton();
+  }
+
+  isGlobalEnabled() {
+    return Boolean(this.globalEnabled);
+  }
+
+  getLobbyModeLabel() {
+    return this.globalEnabled ? "글로벌 로비" : "로컬 로비";
+  }
+
+  enableGlobalLobby() {
+    return this.setGlobalEnabled(true);
+  }
+
+  disableGlobalLobby() {
+    return this.setGlobalEnabled(false);
+  }
+
+  setGlobalEnabled(enabled) {
+    const next = Boolean(enabled);
+    if (next === this.globalEnabled) {
+      if (next && this._started && !this._stopped && this.relaySockets.size === 0 && !this.room) {
+        this._initDirectWssRelays();
+        this._initTrysteroP2P();
+      }
+      this._syncMpToggleButton();
+      this._updateStatusBadge();
+      return this.globalEnabled;
+    }
+
+    this.globalEnabled = next;
+    if (next) {
+      if (this._started && !this._stopped) {
+        this._initDirectWssRelays();
+        this._initTrysteroP2P();
+        if (this._latestHeroState) {
+          this.broadcastState(this._latestHeroState, true, true);
+        }
+      }
+      this.addSystemMessage("글로벌 로비(Nostr · WebRTC)에 연결합니다.");
+    } else {
+      this._teardownGlobalConnections();
+      this.addSystemMessage("로컬 로비 모드로 전환했습니다. (같은 브라우저 탭 즉시 동기화)");
+    }
+
+    this._syncMpToggleButton();
+    this._updateStatusBadge();
+    return this.globalEnabled;
+  }
+
+  _teardownGlobalConnections() {
+    clearTimeout(this._joinAnnounceTimer);
+    this._joinAnnounceTimer = null;
+    for (const timer of this._relayReconnectTimers.values()) clearTimeout(timer);
+    this._relayReconnectTimers.clear();
+    for (const ws of this.relaySockets.values()) {
+      try {
+        ws.onopen = null;
+        ws.onmessage = null;
+        ws.onclose = null;
+        ws.onerror = null;
+        ws.close();
+      } catch {}
+    }
+    this.relaySockets.clear();
+    this.connectedRelays.clear();
+    try {
+      this.room?.leave?.();
+    } catch {}
+    this.room = null;
+    this.chatAction = null;
+    this.presenceAction = null;
+    this.fxAction = null;
+    this.p2pPeerCount = 0;
   }
 
   start() {
     this._stopped = false;
+    this._started = true;
 
-    // 1. Same-browser multi-tab BroadcastChannel (zero-latency mirror)
-    if (typeof BroadcastChannel !== "undefined") {
+    // 1. Same-browser multi-tab BroadcastChannel (zero-latency, zero-error local sync)
+    if (typeof BroadcastChannel !== "undefined" && !this.bc) {
       this.bc = new BroadcastChannel(BC_NAME);
       this.bc.onmessage = (ev) => {
         const msg = ev.data;
@@ -175,67 +257,67 @@ export class SanctuaryChat {
       };
     }
 
-    // 2. Cross-device Direct WSS Pub/Sub Relays (works behind mobile LTE/5G CGNAT & firewalls)
-    this._initDirectWssRelays();
-
-    // 3. Cross-device low-latency WebRTC P2P accelerator via Trystero
-    this._initTrysteroP2P();
+    // 2 & 3. Cross-device Direct WSS Relays & Trystero WebRTC ONLY when explicitly opted in (?mp=1 or enableGlobalLobby())
+    if (this.globalEnabled) {
+      this._initDirectWssRelays();
+      this._initTrysteroP2P();
+    }
 
     // 4. Periodic presence heartbeat & stale peer cleanup
-    this._heartbeatTimer = setInterval(() => {
-      if (this._latestHeroState) {
-        this.broadcastState(this._latestHeroState, true, false);
-      }
-      this._pruneStalePeers();
-    }, HEARTBEAT_MS);
+    if (!this._heartbeatTimer) {
+      this._heartbeatTimer = setInterval(() => {
+        if (this._latestHeroState) {
+          this.broadcastState(this._latestHeroState, true, false);
+        }
+        this._pruneStalePeers();
+      }, HEARTBEAT_MS);
+    }
 
     // 5. Mobile browser foreground/network resume resilience
-    this._onVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        this._ensureRelaysConnected();
+    if (!this._onVisibilityChange) {
+      this._onVisibilityChange = () => {
+        if (document.visibilityState === "visible") {
+          if (this.globalEnabled) this._ensureRelaysConnected();
+          if (this._latestHeroState) {
+            this.broadcastState(this._latestHeroState, true, true);
+          }
+        }
+      };
+      this._onOnline = () => {
+        if (this.globalEnabled) this._ensureRelaysConnected();
         if (this._latestHeroState) {
           this.broadcastState(this._latestHeroState, true, true);
         }
-      }
-    };
-    this._onOnline = () => {
-      this._ensureRelaysConnected();
-      if (this._latestHeroState) {
-        this.broadcastState(this._latestHeroState, true, true);
-      }
-    };
-    document.addEventListener("visibilitychange", this._onVisibilityChange);
-    window.addEventListener("online", this._onOnline);
+      };
+      document.addEventListener("visibilitychange", this._onVisibilityChange);
+      window.addEventListener("online", this._onOnline);
+    }
 
-    this._onBeforeUnload = () => {
-      this._stopped = true;
-      try {
-        this.bc?.postMessage({ type: "leave", clientId: this.clientId });
-      } catch {}
-      clearInterval(this._heartbeatTimer);
-      clearTimeout(this._immediateReplyTimer);
-      clearTimeout(this._joinAnnounceTimer);
-      clearTimeout(this._trailingIdleTimer);
-      for (const timer of this._relayReconnectTimers.values()) clearTimeout(timer);
-      this._relayReconnectTimers.clear();
-      for (const ws of this.relaySockets.values()) {
+    if (!this._onBeforeUnload) {
+      this._onBeforeUnload = () => {
+        this._stopped = true;
         try {
-          ws.close();
+          this.bc?.postMessage({ type: "leave", clientId: this.clientId });
         } catch {}
-      }
-      this.relaySockets.clear();
-      this.connectedRelays.clear();
-      try {
-        this.room?.leave?.();
-      } catch {}
-    };
-    window.addEventListener("beforeunload", this._onBeforeUnload);
+        clearInterval(this._heartbeatTimer);
+        clearTimeout(this._immediateReplyTimer);
+        clearTimeout(this._trailingIdleTimer);
+        this._teardownGlobalConnections();
+      };
+      window.addEventListener("beforeunload", this._onBeforeUnload);
+    }
 
-    this.addSystemMessage("위클리월드에 입장했습니다. [전체] 또는 접속 유저를 눌러 1:1 대화할 수 있습니다.");
+    this.addSystemMessage(
+      this.globalEnabled
+        ? "글로벌 로비에 입장했습니다. [전체] 또는 접속 유저를 눌러 1:1 대화할 수 있습니다."
+        : "로컬 로비에 입장했습니다. (같은 브라우저 탭 즉시 동기화 · 온라인 연결은 [로컬 로비] 버튼)"
+    );
+    this._syncMpToggleButton();
     this._updateStatusBadge();
   }
 
   _initDirectWssRelays() {
+    if (!this.globalEnabled || this._stopped) return;
     try {
       if (!this.relaySigner) {
         this.relaySigner = createNostrSigner();
@@ -247,7 +329,7 @@ export class SanctuaryChat {
   }
 
   _ensureRelaysConnected() {
-    if (this._stopped) return;
+    if (!this.globalEnabled || this._stopped) return;
     for (const url of VERIFIED_RELAYS) {
       const existing = this.relaySockets.get(url);
       if (
@@ -261,7 +343,7 @@ export class SanctuaryChat {
   }
 
   _connectRelaySocket(url) {
-    if (this._stopped) return;
+    if (!this.globalEnabled || this._stopped) return;
     const prevTimer = this._relayReconnectTimers.get(url);
     if (prevTimer) {
       clearTimeout(prevTimer);
@@ -360,7 +442,7 @@ export class SanctuaryChat {
   }
 
   _scheduleRelayReconnect(url) {
-    if (this._stopped || this._relayReconnectTimers.has(url)) return;
+    if (!this.globalEnabled || this._stopped || this._relayReconnectTimers.has(url)) return;
     const timer = setTimeout(() => {
       this._relayReconnectTimers.delete(url);
       this._connectRelaySocket(url);
@@ -379,7 +461,7 @@ export class SanctuaryChat {
   }
 
   async _broadcastDirectWss(channel, payload) {
-    if (this._stopped || !this.relaySigner || typeof crypto?.subtle?.digest !== "function") return;
+    if (!this.globalEnabled || this._stopped || !this.relaySigner || typeof crypto?.subtle?.digest !== "function") return;
     const openSockets = [];
     for (const ws of this.relaySockets.values()) {
       if (ws && ws.readyState === WebSocket.OPEN) {
@@ -407,6 +489,7 @@ export class SanctuaryChat {
   }
 
   _initTrysteroP2P() {
+    if (!this.globalEnabled || this._stopped || this.room) return;
     try {
       this.room = joinRoom(
         {
@@ -554,10 +637,12 @@ export class SanctuaryChat {
       isJoin: Boolean(isJoin || isFirstState),
     };
 
-    this._broadcastDirectWss("presence", remotePacket);
+    if (this.globalEnabled) {
+      this._broadcastDirectWss("presence", remotePacket);
 
-    if (this.presenceAction && this.p2pPeerCount > 0) {
-      this.presenceAction.send(remotePacket).catch(() => {});
+      if (this.presenceAction && this.p2pPeerCount > 0) {
+        this.presenceAction.send(remotePacket).catch(() => {});
+      }
     }
   }
 
@@ -695,12 +780,14 @@ export class SanctuaryChat {
       this.bc?.postMessage({ type: "chat", clientId: this.clientId, payload });
     } catch {}
 
-    this._broadcastDirectWss("chat", payload);
+    if (this.globalEnabled) {
+      this._broadcastDirectWss("chat", payload);
 
-    if (this.chatAction && this.p2pPeerCount > 0) {
-      const targetPeer = targetClientId ? this.peers.get(targetClientId) : null;
-      const sendOpts = targetPeer?.peerId ? { target: targetPeer.peerId } : undefined;
-      this.chatAction.send(payload, sendOpts).catch(() => {});
+      if (this.chatAction && this.p2pPeerCount > 0) {
+        const targetPeer = targetClientId ? this.peers.get(targetClientId) : null;
+        const sendOpts = targetPeer?.peerId ? { target: targetPeer.peerId } : undefined;
+        this.chatAction.send(payload, sendOpts).catch(() => {});
+      }
     }
   }
 
@@ -718,10 +805,12 @@ export class SanctuaryChat {
       this.bc?.postMessage({ type: "fx", clientId: this.clientId, payload });
     } catch {}
 
-    this._broadcastDirectWss("fx", payload);
+    if (this.globalEnabled) {
+      this._broadcastDirectWss("fx", payload);
 
-    if (this.fxAction && this.p2pPeerCount > 0) {
-      this.fxAction.send(payload).catch(() => {});
+      if (this.fxAction && this.p2pPeerCount > 0) {
+        this.fxAction.send(payload).catch(() => {});
+      }
     }
   }
 
@@ -826,14 +915,35 @@ export class SanctuaryChat {
   _updateStatusBadge() {
     const total = 1 + this.peers.size;
     const relayCount = this.connectedRelays.size;
+    if (!this.globalEnabled) {
+      if (this.els.count) {
+        this.els.count.textContent = `${total}명 · 로컬 로비`;
+        this.els.count.title = "로컬 로비 (같은 브라우저 탭 동기화) · [로컬 로비] 버튼으로 글로벌 로비 연결";
+      }
+      if (this.els.dot) {
+        this.els.dot.classList.toggle("is-online", true);
+      }
+      return;
+    }
     const serverOnline = relayCount > 0 || this.p2pPeerCount > 0 || this.peers.size > 0;
     if (this.els.count) {
-      this.els.count.textContent = serverOnline ? `${total}명 접속` : `${total}명 (연결중)`;
-      this.els.count.title = `실시간 광장 · 릴레이 ${relayCount}/${VERIFIED_RELAYS.length} 연결 · WebRTC P2P ${this.p2pPeerCount}명`;
+      this.els.count.textContent = serverOnline ? `${total}명 · 글로벌 로비` : `${total}명 (연결중)`;
+      this.els.count.title = `글로벌 로비 · 릴레이 ${relayCount}/${VERIFIED_RELAYS.length} 연결 · WebRTC P2P ${this.p2pPeerCount}명`;
     }
     if (this.els.dot) {
       this.els.dot.classList.toggle("is-online", serverOnline);
     }
+  }
+
+  _syncMpToggleButton() {
+    const btn = this.els?.mpToggleBtn || document.getElementById("btn-chat-mp-toggle");
+    if (!btn) return;
+    btn.textContent = this.getLobbyModeLabel();
+    btn.classList.toggle("is-active", Boolean(this.globalEnabled));
+    btn.setAttribute("aria-pressed", String(Boolean(this.globalEnabled)));
+    btn.title = this.globalEnabled
+      ? "글로벌 Nostr·WebRTC 로비 연결 중 (클릭 시 로컬 로비 전환)"
+      : "로컬 로비 (클릭 시 글로벌 Nostr·WebRTC 로비 연결)";
   }
 
   _renderSelfNick() {
@@ -935,6 +1045,7 @@ export class SanctuaryChat {
       zone: document.getElementById("chat-zone-label"),
       nickBtn: document.getElementById("chat-nick-btn"),
       nickInput: document.getElementById("chat-nick-input"),
+      mpToggleBtn: document.getElementById("btn-chat-mp-toggle"),
       collapseBtn: document.getElementById("chat-collapse-btn"),
       tabs: document.getElementById("chat-user-tabs"),
       log: document.getElementById("chat-message-log"),
@@ -948,6 +1059,10 @@ export class SanctuaryChat {
     for (const evName of ["pointerdown", "pointerup", "click", "wheel"]) {
       root.addEventListener(evName, (ev) => ev.stopPropagation());
     }
+
+    this.els.mpToggleBtn?.addEventListener("click", () => {
+      this.setGlobalEnabled(!this.globalEnabled);
+    });
 
     this.els.collapseBtn?.addEventListener("click", () => {
       this.setCollapsed(!this.collapsed);

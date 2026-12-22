@@ -299,6 +299,24 @@
       "asset": "textures/facades/facade_{glass_blue,glass_gold,korean_apt,granite_office,brick_urban,hanok_palace,luxury_mall}_{diff,nor,rough,emit}.jpg",
       "source": "Nano Banana (Gemini Image Generation) + OpenGame game-textures.md toroidal Sobel PBR derivation",
       "license": "Project Original"
+    },
+    {
+      "asset": "models/showcase/seoul_gp_gate.glb",
+      "source": "Clean-room procedural Blender 5.3.0 script (scripts/sanctuary/generate_showcase_assets.py)",
+      "license": "Project Original",
+      "note": "Seoul Grand Prix 14.5m clear-span gantry arch with brushed titanium trusses, WeeklyLand brass/terracotta trim, LED chevrons, cyan/gold emissive strips, and embedded procedural WebP texture (972 tris, 72.85 KB)"
+    },
+    {
+      "asset": "models/showcase/turbo_boost_pad.glb",
+      "source": "Clean-room procedural Blender 5.3.0 script (scripts/sanctuary/generate_showcase_assets.py)",
+      "license": "Project Original",
+      "note": "Low-profile 4.58x7.00m kinetic road turbo booster plate (0.131m max height) with carbon-steel bevel frame, cyan/emerald chevron energy strips, side emitter fins, and embedded procedural WebP texture (432 tris, 34.91 KB)"
+    },
+    {
+      "asset": "models/showcase/seoul_trophy_beacon.glb",
+      "source": "Clean-room procedural Blender 5.3.0 script (scripts/sanctuary/generate_showcase_assets.py)",
+      "license": "Project Original",
+      "note": "Finish-line 4.50m stepped basalt/marble podium & geometric brass/gold Seoul Trophy spire with cyan holographic beacon rings and embedded procedural WebP texture (1232 tris, 59.70 KB)"
     }
   ]
 }

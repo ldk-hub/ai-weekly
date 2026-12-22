@@ -120,19 +120,56 @@ function createOSMRoadTexture(kind = "major") {
   return tex;
 }
 
+const OSM_GRID_N = 3;
+let _activeDistrictChunks = [];
+
+function updateChunkListCulling(chunks, camX, camZ, horizonM = 1350) {
+  if (!chunks || !chunks.length) return;
+  if (!Number.isFinite(camX) || !Number.isFinite(camZ)) return;
+  const r = Math.max(120, Number.isFinite(horizonM) ? horizonM : 1350);
+  const rSq = r * r;
+  for (let i = 0; i < chunks.length; i++) {
+    const ch = chunks[i];
+    const dx = camX < ch.minX ? ch.minX - camX : camX > ch.maxX ? camX - ch.maxX : 0;
+    const dz = camZ < ch.minZ ? ch.minZ - camZ : camZ > ch.maxZ ? camZ - ch.maxZ : 0;
+    const vis = dx * dx + dz * dz <= rSq;
+    if (ch.group.visible !== vis) {
+      ch.group.visible = vis;
+    }
+  }
+}
+
+export function updateCulling(camX, camZ, horizonM = 1350) {
+  updateChunkListCulling(_activeDistrictChunks, camX, camZ, horizonM);
+}
+
 /**
  * Extrudes 13,500+ REAL OpenStreetMap Seoul buildings across the entire 4600m Line 2 circle
- * into only 7 batched PBR draw calls (zero UV stretching, world-space seamless facades),
+ * into coarse 3x3 district clusters (up to 7 batched PBR archetypes per district, zero UV stretching),
+ * with fast camera-horizon culling via updateCulling(camX, camZ, horizonM),
  * plus dense 3-tier textured OSM roads (major, local, bridge decks), rooftop AC units & red beacons!
  */
 export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = [], nightGlowMats = []) {
   if (!osmData || !Array.isArray(osmData.buildings) || !osmData.buildings.length) {
-    return { count: 0, renderedBuildings: [] };
+    _activeDistrictChunks = [];
+    return { count: 0, renderedBuildings: [], districtChunks: [], updateCulling: () => {} };
   }
 
-  const halfBound = (terrain?.size || SEOUL_WORLD_SIZE) * 0.5 - 35;
+  const worldSize = terrain?.size || SEOUL_WORLD_SIZE;
+  const worldHalf = worldSize * 0.5;
+  const cellSize = worldSize / OSM_GRID_N;
+  const halfBound = worldHalf - 35;
   const groundY = (x, z) => (terrain ? Math.max(terrain.waterLevel + 0.14, terrain.getHeightAt(x, z)) : 0);
-  const buckets = ARCHETYPE_NAMES.map(() => []);
+
+  const cellCount = OSM_GRID_N * OSM_GRID_N;
+  const cellBuckets = Array.from({ length: cellCount }, () => ARCHETYPE_NAMES.map(() => []));
+  const cellBounds = Array.from({ length: cellCount }, () => ({
+    minX: Infinity,
+    maxX: -Infinity,
+    minZ: Infinity,
+    maxZ: -Infinity,
+  }));
+
   const hvacSpots = [];
   const rooftopModuleSpots = [];
   const beaconSpots = [];
@@ -216,7 +253,15 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     geo.translate(0, gy + baseLift - (baseLift === 0 ? 1.8 : 0), 0);
 
     const archIdx = Math.max(0, Math.min(ARCHETYPE_NAMES.length - 1, b.a));
-    buckets[archIdx].push(normalizeGeo(geo));
+    const gx = Math.max(0, Math.min(OSM_GRID_N - 1, Math.floor((cx + worldHalf) / cellSize)));
+    const gz = Math.max(0, Math.min(OSM_GRID_N - 1, Math.floor((cz + worldHalf) / cellSize)));
+    const cellIdx = gz * OSM_GRID_N + gx;
+    cellBuckets[cellIdx][archIdx].push(normalizeGeo(geo));
+    const cb = cellBounds[cellIdx];
+    if (cx < cb.minX) cb.minX = cx;
+    if (cx > cb.maxX) cb.maxX = cx;
+    if (cz < cb.minZ) cb.minZ = cz;
+    if (cz > cb.maxZ) cb.maxZ = cz;
 
     if (totalH >= 26 && rooftopModuleSpots.length < 85 && renderedBuildings.length % 3 === 0) {
       rooftopModuleSpots.push({ x: cx, y: gy + totalH, z: cz, s: Math.min(2.4, 1.15 + totalH * 0.014) });
@@ -230,18 +275,52 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     renderedBuildings.push({ p: pts, h: totalH, a: archIdx, cx, cz });
   }
 
-  for (let i = 0; i < buckets.length; i++) {
-    const geos = buckets[i];
-    if (!geos.length) continue;
-    const merged = mergeGeometries(geos, false);
-    for (const g of geos) g.dispose();
-    if (!merged) continue;
-    const mesh = new THREE.Mesh(merged, getArchitecturalPBRMaterial(ARCHETYPE_NAMES[i]));
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.name = `SeoulOSM_${ARCHETYPE_NAMES[i]}`;
-    group.add(mesh);
+  const osmClustersRoot = new THREE.Group();
+  osmClustersRoot.name = "SeoulOSM_DistrictClusters";
+  osmClustersRoot.userData.isDynamic = true;
+  const districtChunks = [];
+
+  for (let cellIdx = 0; cellIdx < cellCount; cellIdx++) {
+    const gx = cellIdx % OSM_GRID_N;
+    const gz = Math.floor(cellIdx / OSM_GRID_N);
+    const chunkGroup = new THREE.Group();
+    chunkGroup.name = `SeoulOSM_District_${gx}_${gz}`;
+    chunkGroup.userData.isDynamic = true;
+
+    const archBuckets = cellBuckets[cellIdx];
+    let meshCount = 0;
+    for (let i = 0; i < archBuckets.length; i++) {
+      const geos = archBuckets[i];
+      if (!geos.length) continue;
+      const merged = mergeGeometries(geos, false);
+      for (const g of geos) g.dispose();
+      if (!merged) continue;
+      merged.computeBoundingBox();
+      merged.computeBoundingSphere();
+      const mesh = new THREE.Mesh(merged, getArchitecturalPBRMaterial(ARCHETYPE_NAMES[i]));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.name = `SeoulOSM_${ARCHETYPE_NAMES[i]}_${gx}_${gz}`;
+      chunkGroup.add(mesh);
+      meshCount++;
+    }
+
+    if (meshCount > 0) {
+      const cb = cellBounds[cellIdx];
+      osmClustersRoot.add(chunkGroup);
+      districtChunks.push({
+        gx,
+        gz,
+        group: chunkGroup,
+        minX: Number.isFinite(cb.minX) ? cb.minX : -worldHalf + gx * cellSize,
+        maxX: Number.isFinite(cb.maxX) ? cb.maxX : -worldHalf + (gx + 1) * cellSize,
+        minZ: Number.isFinite(cb.minZ) ? cb.minZ : -worldHalf + gz * cellSize,
+        maxZ: Number.isFinite(cb.maxZ) ? cb.maxZ : -worldHalf + (gz + 1) * cellSize,
+      });
+    }
   }
+  group.add(osmClustersRoot);
+  _activeDistrictChunks = districtChunks;
 
   // Rooftop HVAC units (GPU-instanced Poly Haven GLB — 1 batch)
   if (hvacSpots.length) {
@@ -500,5 +579,14 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     }
   }
 
-  return { count: renderedBuildings.length, renderedBuildings };
+  const updateBuildCulling = (camX, camZ, horizonM = 1350) => {
+    updateChunkListCulling(districtChunks, camX, camZ, horizonM);
+  };
+
+  return {
+    count: renderedBuildings.length,
+    renderedBuildings,
+    districtChunks,
+    updateCulling: updateBuildCulling,
+  };
 }

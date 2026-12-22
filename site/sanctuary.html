@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI위클리: 위클리 서울 실사 PBR 3D 시티</title>
-<meta name="description" content="실측 OpenStreetMap 서울 건물 13,500+동과 2호선 순환선 43개 전체 역(강남·잠실 롯데월드타워·노량진·종로·여의도·성수·홍대·영등포·신도림·사당)을 4600m 실사 PBR 3D로 구현한 위클리 서울 오픈월드." />
+<title>AI위클리: 위클리 서울 3D 오픈월드 &amp; 그랑프리 타임어택</title>
+<meta name="description" content="실측 OpenStreetMap 서울 건물 13,500+동과 2호선 순환선 43개 전체 역, 5종 블렌더 PBR 차량, 10게이트 서울 그랑프리 타임어택을 4600m 실사 PBR 3D로 구현한 위클리 서울 오픈월드." />
 <meta name="theme-color" content="#f4f5f9" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#080d18" media="(prefers-color-scheme: dark)" />
 <script>try{const t=localStorage.getItem('aiw-theme')||'dark';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.removeAttribute('media');m.content=t==='dark'?'#080d18':'#f4f5f9';});}catch(e){}</script>
@@ -17,11 +17,18 @@
 <link rel="canonical" href="https://ldk-hub.github.io/ai-weekly/sanctuary" />
 <link rel="ard" href="./.well-known/ard.json" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="AI위클리: 위클리 서울 2D 픽셀 3D 시티" />
-<meta property="og:description" content="여의도 63빌딩·종로 광화문·남산타워·영등포 타임스퀘어·잠실 123타워를 2D 픽셀 3D로 탐험하는 AI위클리 서울 오픈월드" />
+<meta property="og:title" content="AI위클리: 위클리 서울 3D 오픈월드 &amp; 그랑프리 타임어택" />
+<meta property="og:description" content="실측 OpenStreetMap 서울 건물 13,500+동, 지하철 2호선 43개 역, 블렌더 PBR 차량 5종, 10게이트 서울 그랑프리 랠리를 웹에서 바로 주행하는 4600m 실사 PBR 3D 오픈월드." />
 <meta property="og:url" content="https://ldk-hub.github.io/ai-weekly/sanctuary" />
 <meta property="og:image" content="https://ldk-hub.github.io/ai-weekly/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="AI위클리 위클리 서울 4600m 실사 PBR 3D 오픈월드 및 서울 그랑프리 타임어택" />
 <meta property="og:locale" content="ko_KR" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="AI위클리: 위클리 서울 3D 오픈월드 &amp; 그랑프리 타임어택" />
+<meta name="twitter:description" content="실측 OSM 서울 13,500+동, 2호선 43개 역, 블렌더 PBR 차량 5종, 10게이트 서울 그랑프리 타임어택을 WebGL 3D로 주행하세요." />
+<meta name="twitter:image" content="https://ldk-hub.github.io/ai-weekly/og.png" />
 
 <link rel="icon" type="image/svg+xml" href="claude-code.svg?v=26" />
 <link rel="stylesheet" href="styles.css?v=30" />
@@ -38,12 +45,63 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "AI위클리: 위클리랜드 3D 테마파크",
-  "url": "https://ldk-hub.github.io/ai-weekly/sanctuary",
-  "applicationCategory": "EntertainmentApplication",
-  "inLanguage": "ko-KR",
-  "description": "3D 스플라인 롤러코스터 빌더, 1인칭 POV 탑승 및 AI위클리 실시간 파빌리온을 결합한 인터랙티브 3D 테마파크."
+  "@graph": [
+    {
+      "@type": ["VideoGame", "WebApplication"],
+      "name": "AI위클리: 위클리 서울 3D 오픈월드 & 그랑프리 타임어택",
+      "alternateName": "Weekly Seoul 3D Open-World & Grand Prix",
+      "url": "https://ldk-hub.github.io/ai-weekly/sanctuary",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Web Browser (WebGL2)",
+      "inLanguage": ["ko-KR", "en"],
+      "gamePlatform": ["Web Browser", "Desktop", "Mobile Touch"],
+      "genre": ["Open World Driving", "Time Attack Racing", "3D City Simulation"],
+      "description": "4600m 스케일의 실측 OpenStreetMap 서울 건물 13,500+동, 한강 교량 18개, 서울 지하철 2호선 43개 전체 역(1·5·9호선 포함), 블렌더 PBR 차량 5종 및 10게이트 서울 그랑프리 타임어택을 브라우저에서 즉시 주행할 수 있는 3D 오픈월드.",
+      "featureList": [
+        "10게이트 서울 그랑프리 타임어택 (강남역 -> COEX -> 잠실 롯데월드타워 -> 올림픽공원 -> 신논현) & 터보 부스트 패드 6종",
+        "실측 OpenStreetMap 서울 건물 13,500+동 및 75개 주요 서울 랜드마크",
+        "블렌더(Blender 5.3) 노로고 PBR 차량 5종 및 40+ AI 트래픽",
+        "서울 지하철 2호선 순환선 43개 전체 역 및 1·5·9호선 탑승 시점",
+        "실시간 24시간 낮/노을/야간 및 계절 날씨·비가 오는 젖은 아스팔트 PBR 셰이더"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "AI위클리 홈", "item": "https://ldk-hub.github.io/ai-weekly/" },
+        { "@type": "ListItem", "position": 2, "name": "위클리 서울 3D", "item": "https://ldk-hub.github.io/ai-weekly/sanctuary" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "위클리 서울 3D 오픈월드는 어떤 지역과 교통망을 구현했나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "강남·테헤란로·삼성 COEX·잠실 롯데월드타워(555m)·여의도(63스퀘어·파크원)·광화문·종로·남산·홍대·성수·영등포·노량진·사당을 잇는 4600m 실측 OSM 서울 도심과 한강 교량 18개, 서울 지하철 2호선 43개 전체 역 및 1·5·9호선을 구현했습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "서울 그랑프리 타임어택과 차량 조작법은 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "WASD 또는 방향키로 주행하고, Q 키로 사이드 브레이크 드리프트(해제 시 미니 부스트), Shift 키로 니트로 부스터, Space 키로 유압 점프 및 2단 점프, C 키로 블렌더 PBR 차량 5종 교체, H 키로 드라이버 경적·인사, G 키로 10게이트 서울 그랑프리 타임어택을 시작할 수 있습니다. 모바일에서는 가상 조이스틱과 터치 액션 버튼을 제공합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you play Weekly Seoul 3D and Seoul Grand Prix Time Attack?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Click '서울 그랑프리 타임어택' or press G to race through 10 dry-road Seoul checkpoints with 6 kinetic turbo boost pads across Gangnam, COEX, and Jamsil. Use WASD/arrows to drive, Q to drift, Shift for nitro boost, Space to jump, C to switch among 5 Blender PBR vehicles, and H to greet nearby drivers or landmarks."
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>
@@ -127,48 +185,49 @@
 
       <noscript>
         <div style="padding:24px;text-align:center;">
-          <h2>위클리랜드 3D 테마파크</h2>
-          <p>3D 롤러코스터 및 인터랙티브 테마파크를 감상하려면 JavaScript를 활성화해 주세요.</p>
+          <h2>위클리 서울 3D 오픈월드 &amp; 서울 그랑프리</h2>
+          <p>실측 OpenStreetMap 서울 4600m 오픈월드와 10게이트 서울 그랑프리 타임어택을 체험하려면 JavaScript를 활성화해 주세요.</p>
         </div>
       </noscript>
 
       <!-- Top Floating Seoul Navigation & Subway Boarding Controls -->
-      <div class="wl-topbar">
-        <nav class="wl-hud-panel wl-topbar-group" aria-label="서울 드라이브 및 전철 탑승">
+      <div class="wl-topbar" id="wl-topbar">
+        <nav class="wl-hud-panel wl-topbar-group wl-topbar-group--primary" aria-label="서울 드라이브 및 그랑프리 제어">
           <a href="./" class="wl-hud-btn wl-mobile-only" aria-label="AI위클리 홈으로 이동">← 홈</a>
           <h1 class="wl-park-title">위클리 서울</h1>
           <button type="button" class="wl-hud-btn is-active" id="btn-wl-car-cycle" title="블렌더 상용디자인(노로고) 5종 차량 교체 (C)">
             <span id="wl-car-cycle-label">RAY-GT</span>
           </button>
+          <button type="button" class="wl-hud-btn wl-rally-btn" id="btn-wl-rally" title="서울 그랑프리 10게이트 타임어택 시작/재시작 (G)">
+            <span>그랑프리</span>
+          </button>
           <button type="button" class="wl-hud-btn" data-wl-kind="subway" data-wl-ride="subway-line-2" title="2호선 순환선 탑승 (43개 전체 역 · 강남·잠실·성수·시청·홍대·당산·신도림·사당)">
             <span class="wl-line-dot" style="background:#00A84D" aria-hidden="true"></span>
             <span>2호선</span>
           </button>
-          <button type="button" class="wl-hud-btn" data-wl-kind="subway" data-wl-ride="subway-line-5" title="5호선 전철 탑승 (여의도 · 여의나루 · 마포 · 광화문 · 종로3가 · DDP · 왕십리)">
+          <button type="button" class="wl-hud-btn wl-mobile-secondary-line" data-wl-kind="subway" data-wl-ride="subway-line-5" title="5호선 전철 탑승 (여의도 · 여의나루 · 마포 · 광화문 · 종로3가 · DDP · 왕십리)">
             <span class="wl-line-dot" style="background:#996CAC" aria-hidden="true"></span>
             <span>5호선</span>
           </button>
-          <button type="button" class="wl-hud-btn" data-wl-kind="subway" data-wl-ride="subway-line-1" title="1호선 지상철 탑승 (신도림 · 영등포 · 노량진 · 한강철교 · 용산 · 서울역 · 종로 · 동대문)">
+          <button type="button" class="wl-hud-btn wl-mobile-secondary-line" data-wl-kind="subway" data-wl-ride="subway-line-1" title="1호선 지상철 탑승 (신도림 · 영등포 · 노량진 · 한강철교 · 용산 · 서울역 · 종로 · 동대문)">
             <span class="wl-line-dot" style="background:#0052A4" aria-hidden="true"></span>
             <span>1호선</span>
           </button>
-          <button type="button" class="wl-hud-btn" data-wl-kind="subway" data-wl-ride="subway-line-9" title="9호선 급행 탑승 (당산 · 국회 · 여의도 · 노량진 · 동작 · 신논현 · COEX · 종합운동장)">
+          <button type="button" class="wl-hud-btn wl-mobile-secondary-line" data-wl-kind="subway" data-wl-ride="subway-line-9" title="9호선 급행 탑승 (당산 · 국회 · 여의도 · 노량진 · 동작 · 신논현 · COEX · 종합운동장)">
             <span class="wl-line-dot" style="background:#BDB092" aria-hidden="true"></span>
             <span>9호선</span>
           </button>
+          <button type="button" class="wl-hud-btn wl-mobile-only wl-more-btn" id="btn-wl-more" aria-expanded="false" aria-label="추가 메뉴 열기">⋯</button>
         </nav>
 
-        <nav class="wl-hud-panel wl-topbar-group" aria-label="시점 및 세계 건설 모드">
-          <span class="wl-stat-mono" id="wl-park-stat">드라이버 1 · AI 차량 40+</span>
+        <nav class="wl-hud-panel wl-topbar-group wl-topbar-group--secondary" id="wl-topbar-secondary" aria-label="권역 · 미션 · 시점 · 건설 모드">
+          <span class="wl-stat-mono" id="wl-park-stat">드라이버 1 · AI 차량 44</span>
           <button type="button" class="wl-hud-btn wl-quest-btn" id="btn-wl-quest" title="스타 러시 스코어 · 6대 스탬프 미션 랠리">
             <span id="wl-quest-badge">★ 0 · 0/6</span>
           </button>
-          <button type="button" class="wl-hud-btn wl-finance-btn" id="btn-wl-finance" title="공원 수익·요금·탑승 현황 보기">
-            <span id="wl-finance-balance">₩250,000</span>
-          </button>
-          <button type="button" class="wl-hud-btn wl-zone-pill-btn" id="btn-wl-stage" title="서울 4대 권역 지도 · 빠른 이동">
+          <button type="button" class="wl-hud-btn wl-zone-pill-btn" id="btn-wl-stage" title="서울 권역 지도 · 빠른 이동">
             <span class="wl-zone-dot" id="wl-stage-btn-dot" aria-hidden="true"></span>
-            <span id="wl-stage-btn-label">여의도 · 한강</span>
+            <span id="wl-stage-btn-label">강남·잠실</span>
           </button>
           <button type="button" class="wl-hud-btn" id="btn-wl-drone" title="드론 조망 카메라 전환">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -180,6 +239,30 @@
           </button>
         </nav>
       </div>
+
+      <!-- Seoul Grand Prix Time-Attack HUD -->
+      <aside class="wl-hud-panel wl-rally-hud" id="wl-rally-hud" aria-label="서울 그랑프리 타임어택 HUD" hidden>
+        <div class="wl-rally-pill-group">
+          <span class="wl-rally-label">GATE</span>
+          <strong class="wl-stat-mono" id="wl-rally-gate">1/10</strong>
+        </div>
+        <div class="wl-rally-pill-group">
+          <span class="wl-rally-label">TIME</span>
+          <strong class="wl-stat-mono" id="wl-rally-timer">00:00.0</strong>
+        </div>
+        <div class="wl-rally-pill-group">
+          <span class="wl-rally-label">SCORE</span>
+          <strong class="wl-stat-mono" id="wl-rally-score">0</strong>
+        </div>
+        <span class="wl-rally-combo" id="wl-rally-combo">x1</span>
+        <div class="wl-rally-dir" title="다음 체크포인트 방향">
+          <span class="wl-rally-arrow" id="wl-rally-arrow" aria-hidden="true">▲</span>
+          <span class="wl-stat-mono wl-rally-dist" id="wl-rally-dist">0m</span>
+        </div>
+      </aside>
+
+      <!-- Rally 3-2-1-GO Countdown Overlay -->
+      <div class="wl-rally-countdown" id="wl-rally-countdown" role="status" aria-live="assertive" hidden>3</div>
 
       <!-- Side Interactive 2D Pixel Seoul Minimap Dock -->
       <aside class="wl-hud-panel wl-minimap-dock" id="wl-minimap-dock" aria-label="실시간 서울 사이드 미니맵">
@@ -222,58 +305,6 @@
           <div class="wl-minimap-foot">
             <span class="wl-stat-mono" id="wl-minimap-coords">X 487 · Z 623</span>
             <span>지도 클릭 시 즉시 이동</span>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Park Finance & Economy Popover -->
-      <aside class="wl-hud-panel wl-finance-popover" id="wl-finance-popover" aria-label="위클리랜드 공원 재무 및 요금 관리" hidden>
-        <div class="wl-fin-head">
-          <div>
-            <strong class="wl-section-heading" style="margin:0;">공원 재무 · 티켓 경제</strong>
-            <div class="wl-fin-stage-sub" id="wl-fin-stage-name">여의도 · 한강공원</div>
-          </div>
-          <button type="button" class="wl-hud-btn" id="btn-fin-close">닫기</button>
-        </div>
-
-        <div class="wl-fin-kpis">
-          <div class="wl-fin-kpi">
-            <span>보유 자금</span>
-            <strong id="wl-fin-balance">₩250,000</strong>
-          </div>
-          <div class="wl-fin-kpi">
-            <span>누적 매출</span>
-            <strong id="wl-fin-revenue">₩0</strong>
-          </div>
-          <div class="wl-fin-kpi">
-            <span>티켓 · 간식</span>
-            <strong id="wl-fin-sales">0매 · 0건</strong>
-          </div>
-          <div class="wl-fin-kpi">
-            <span>실탑승 · 대기</span>
-            <strong id="wl-fin-riders">0명 · 0명</strong>
-          </div>
-        </div>
-
-        <div class="wl-fin-sliders">
-          <label class="wl-field-row" style="margin:0;">
-            <div class="wl-field-label"><span>코스터 탑승 요금</span><span class="wl-stat-mono" id="wl-price-coaster-lbl">₩5,500</span></div>
-            <input type="range" id="wl-price-coaster" class="wl-range" min="1000" max="12000" step="500" value="5500" />
-          </label>
-          <label class="wl-field-row" style="margin:0;">
-            <div class="wl-field-label"><span>어트랙션 탑승 요금</span><span class="wl-stat-mono" id="wl-price-ride-lbl">₩4,000</span></div>
-            <input type="range" id="wl-price-ride" class="wl-range" min="500" max="9000" step="500" value="4000" />
-          </label>
-          <label class="wl-field-row" style="margin:0;">
-            <div class="wl-field-label"><span>간식·상점 가격</span><span class="wl-stat-mono" id="wl-price-snack-lbl">₩3,500</span></div>
-            <input type="range" id="wl-price-snack" class="wl-range" min="1000" max="7000" step="500" value="3500" />
-          </label>
-        </div>
-
-        <div class="wl-fin-top">
-          <div class="wl-fin-top-title">인기 수익 어트랙션 TOP 5</div>
-          <div id="wl-fin-top-rides" class="wl-fin-top-list">
-            <span class="wl-fin-empty">AI 손님들이 곧 첫 티켓을 구매하고 탑승합니다…</span>
           </div>
         </div>
       </aside>
@@ -416,6 +447,7 @@
           <button type="button" class="wl-hud-btn is-active" id="btn-car-nitro" title="니트로 부스터 발사 (Shift)">부스터</button>
           <button type="button" class="wl-hud-btn" id="btn-car-drift" title="사이드 브레이크 드리프트 (Q 길게 누름)">드리프트</button>
           <button type="button" class="wl-hud-btn" id="btn-car-jump" title="유압 자동차 점프 / 2단 점프 (Space)">점프</button>
+          <button type="button" class="wl-hud-btn" id="btn-car-greet" title="경적 및 서울 드라이버·랜드마크 교감 인사 (H)">인사</button>
           <button type="button" class="wl-hud-btn" id="btn-car-swap" title="블렌더 상용디자인 5종 차량 변경 (C)">차량교체</button>
         </div>
       </aside>
@@ -442,38 +474,43 @@
       <!-- Park Entrance Welcome & Onboarding Guide Modal (Shown Before Entering) -->
       <div class="wl-welcome-backdrop" id="wl-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="wl-welcome-title">
         <div class="wl-hud-panel wl-welcome-card">
-          <div class="wl-welcome-eyebrow">AI WEEKLY · REAL OSM 4600M · LINE 2 FULL CIRCLE</div>
-          <h2 class="wl-welcome-title" id="wl-welcome-title">위클리 서울: 2호선 순환선 실사 PBR 3D 오픈월드</h2>
-          <p class="wl-welcome-lead">
-            <strong>서울 지하철 2호선 43개 전체 역</strong>과 <strong>강남·COEX·잠실 롯데월드타워(555m)·노량진·여의도·종로·성수·홍대·영등포·신도림·사당</strong>을 <strong>실측 OSM 건물 13,500+동과 한강 교량 18개</strong> 위에 4600m 스케일로 구현했습니다.
-          </p>
+          <div class="wl-welcome-body">
+            <div class="wl-welcome-eyebrow">AI WEEKLY · REAL OSM 4600M · SEOUL GRAND PRIX</div>
+            <h2 class="wl-welcome-title" id="wl-welcome-title">위클리 서울: 2호선 순환선 실사 PBR 3D 오픈월드</h2>
+            <p class="wl-welcome-lead">
+              <strong>서울 지하철 2호선 43개 전체 역</strong>과 <strong>강남·COEX·잠실 롯데월드타워(555m)·노량진·여의도·종로·성수·홍대·영등포·신도림·사당</strong>을 <strong>실측 OSM 건물 13,500+동과 한강 교량 18개</strong> 위에 4600m 스케일로 구현했습니다.
+            </p>
 
-          <div class="wl-welcome-stage-wrap">
-            <div class="wl-welcome-stage-label">출격 구역 선택 (오픈월드 드라이브 · 드론 조망 · 2·1·5·9호선 전철 자유 전환)</div>
-            <div class="wl-stage-grid" id="wl-welcome-stage-grid"></div>
-          </div>
+            <div class="wl-welcome-stage-wrap">
+              <div class="wl-welcome-stage-label">출격 구역 선택 (10게이트 그랑프리 · 자유 드라이브 · 드론 조망 · 2·1·5·9호선 전철)</div>
+              <div class="wl-stage-grid" id="wl-welcome-stage-grid"></div>
+            </div>
 
-          <div class="wl-welcome-grid">
-            <div class="wl-welcome-item">
-              <strong>블렌더 노로고 상용차 5종 (WASD · Q · C)</strong>
-              <span><code>W/S</code> 가속·브레이크 · <code>A/D</code> 조향 · <code>Q</code> 드리프트(해제 시 미니부스트!) · <code>C</code> 차량 교체 · 속도 제한(110~140 / 부스트 최대 180 km/h) · 수면 추락 시 안전 도로 자동 리스폰</span>
-            </div>
-            <div class="wl-welcome-item">
-              <strong>2호선 복선 43개 역 &amp; 1·5·9호선 전철</strong>
-              <span>성수·강변·당산철교·잠실철교 고가 교량 + 32개 지하역 유리 캐노피 + <strong>한강철교 1호선 트러스교</strong> 실사 운행</span>
-            </div>
-            <div class="wl-welcome-item">
-              <strong>실측 도로망 &amp; 검증된 AI 트래픽 40대+</strong>
-              <span>테헤란로·강남대로·올림픽대로·강변북로·세종대로 등 17개 간선도로 우측통행 AI 승용차·파란버스 순환</span>
-            </div>
-            <div class="wl-welcome-item">
-              <strong>실측 OSM 13,500동 · 한강 교량 18개</strong>
-              <span>롯데월드타워 555m · COEX · GFC · 노량진 수산시장 · 63스퀘어 · 파크원 · 경복궁 · DDP 실사 PBR 스카이라인</span>
+            <div class="wl-welcome-grid">
+              <div class="wl-welcome-item">
+                <strong>서울 그랑프리 10게이트 타임어택 (G)</strong>
+                <span>강남→COEX→잠실 롯데월드타워→올림픽공원→신논현 10개 게이트와 6개 <code>터보 부스트 패드</code> 돌파 · 드리프트·아슬아슬 추월 콤보로 S랭크 기록 도전</span>
+              </div>
+              <div class="wl-welcome-item">
+                <strong>블렌더 노로고 상용차 5종 (WASD · Q · H · C)</strong>
+                <span><code>W/S</code> 가속·제동 · <code>Q</code> 드리프트(탈출 미니부스트) · <code>Shift</code> 니트로 · <code>H</code> 경적·교감 인사 · <code>C</code> 차량 교체</span>
+              </div>
+              <div class="wl-welcome-item">
+                <strong>2호선 복선 43개 역 &amp; 1·5·9호선 전철</strong>
+                <span>성수·강변·당산철교·잠실철교 고가 교량 + 32개 지하역 유리 캐노피 + <strong>한강철교 1호선 트러스교</strong> 실사 운행</span>
+              </div>
+              <div class="wl-welcome-item">
+                <strong>실측 OSM 13,500동 · 한강 교량 18개 · AI 트래픽 44대</strong>
+                <span>테헤란로·강남대로·올림픽대로 등 17개 간선도로 우측통행 AI 승용차·파란버스 순환 및 실사 PBR 스카이라인</span>
+              </div>
             </div>
           </div>
 
           <div class="wl-welcome-actions">
-            <button type="button" class="wl-hud-btn is-active wl-welcome-enter-btn" id="btn-wl-enter-park">
+            <button type="button" class="wl-hud-btn is-active wl-welcome-enter-btn wl-welcome-rally-btn" id="btn-wl-enter-rally">
+              <span>🏁 서울 그랑프리 타임어택</span>
+            </button>
+            <button type="button" class="wl-hud-btn wl-welcome-enter-btn" id="btn-wl-enter-park">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               <span>서울 드라이브 출격</span>
             </button>
@@ -487,50 +524,46 @@
         </div>
       </div>
 
-      <!-- Interactive AI Guest Inspector & Social Card -->
-      <aside class="wl-hud-panel wl-guest-card" id="wl-guest-card" aria-label="AI 관람객 상호작용" hidden>
-        <div class="wl-guest-card-head">
-          <div>
-            <div class="wl-guest-card-name-row">
-              <strong id="wl-gc-name">민지 #1</strong>
-              <span class="wl-guest-badge" id="wl-gc-persona">스릴 매니아</span>
+      <!-- Seoul Grand Prix Finish Summary Modal -->
+      <div class="wl-welcome-backdrop" id="wl-rally-finish-modal" role="dialog" aria-modal="true" aria-labelledby="wl-finish-title" hidden>
+        <div class="wl-hud-panel wl-finish-card">
+          <div class="wl-finish-head">
+            <div>
+              <div class="wl-welcome-eyebrow">SEOUL GRAND PRIX · 10 CHECKPOINTS CLEARED</div>
+              <h2 class="wl-welcome-title" id="wl-finish-title" style="margin:0;">서울 그랑프리 완주!</h2>
             </div>
-            <div class="wl-guest-state" id="wl-gc-state">코스터 구경 중</div>
-            <div class="wl-guest-wallet" id="wl-gc-wallet">소지금 ₩40,000 · 탑승 0회</div>
+            <div class="wl-finish-rank" id="wl-finish-rank">S</div>
           </div>
-          <button type="button" class="wl-hud-btn" id="btn-wl-gc-close">닫기</button>
+          <div class="wl-fin-kpis" style="margin:14px 0;">
+            <div class="wl-fin-kpi">
+              <span>완주 기록</span>
+              <strong id="wl-finish-time">00:00.0</strong>
+            </div>
+            <div class="wl-fin-kpi">
+              <span>최고 기록 (PB)</span>
+              <strong id="wl-finish-best">--</strong>
+            </div>
+            <div class="wl-fin-kpi">
+              <span>최종 점수</span>
+              <strong id="wl-finish-score">0</strong>
+            </div>
+            <div class="wl-fin-kpi">
+              <span>드리프트 · 추월 보너스</span>
+              <strong><span id="wl-finish-drift">0</span> · <span id="wl-finish-nearmiss">0</span></strong>
+            </div>
+          </div>
+          <div class="wl-welcome-actions" style="position:static;margin-top:8px;padding:12px 0 0;">
+            <button type="button" class="wl-hud-btn is-active wl-welcome-enter-btn" id="btn-rally-restart">다시 도전</button>
+            <button type="button" class="wl-hud-btn wl-welcome-enter-btn" id="btn-rally-freeroam">자유 주행 계속</button>
+          </div>
         </div>
-
-        <p class="wl-guest-quote" id="wl-gc-quote">"스타보드 코스터 진짜 재밌어 보여요!"</p>
-
-        <div class="wl-guest-meters">
-          <div class="wl-meter-row">
-            <span>행복도</span>
-            <div class="wl-meter-track"><div class="wl-meter-fill is-happy" id="wl-gc-happy" style="width:82%"></div></div>
-          </div>
-          <div class="wl-meter-row">
-            <span>에너지</span>
-            <div class="wl-meter-track"><div class="wl-meter-fill is-energy" id="wl-gc-energy" style="width:74%"></div></div>
-          </div>
-          <div class="wl-meter-row">
-            <span>포만감</span>
-            <div class="wl-meter-track"><div class="wl-meter-fill is-full" id="wl-gc-full" style="width:68%"></div></div>
-          </div>
-        </div>
-
-        <div class="wl-guest-actions">
-          <button type="button" class="wl-hud-btn is-active" data-guest-act="wave">반갑게 인사</button>
-          <button type="button" class="wl-hud-btn" data-guest-act="balloon">풍선 선물</button>
-          <button type="button" class="wl-hud-btn" data-guest-act="photo">같이 사진</button>
-          <button type="button" class="wl-hud-btn" data-guest-act="recommend">코스터 추천</button>
-        </div>
-      </aside>
+      </div>
 
       <!-- Architect Mode Bottom Builder Dock -->
       <div class="wl-hud-panel wl-builder-dock" id="wl-builder-dock" role="toolbar" aria-label="관리자 건설 도구" hidden>
-        <button type="button" class="wl-hud-btn is-active" data-arch-tool="coaster">코스터(14)</button>
-        <button type="button" class="wl-hud-btn" data-arch-tool="place">놀이기구·건물(54)</button>
-        <button type="button" class="wl-hud-btn" data-arch-tool="path">보행로 깔기</button>
+        <button type="button" class="wl-hud-btn is-active" data-arch-tool="coaster">스카이라인·교량</button>
+        <button type="button" class="wl-hud-btn" data-arch-tool="place">랜드마크·소품</button>
+        <button type="button" class="wl-hud-btn" data-arch-tool="path">도로·보행로</button>
         <button type="button" class="wl-hud-btn" data-arch-tool="terrain">지형 브러시</button>
         <button type="button" class="wl-hud-btn is-danger" data-arch-tool="delete">철거</button>
         <button type="button" class="wl-hud-btn" id="btn-arch-undo" title="실행 취소 (Ctrl+Z)">되돌리기</button>
@@ -539,14 +572,15 @@
       </div>
 
       <!-- Bottom-Left Multi-User Live Park Chat -->
-      <section class="sc-chat-box" id="sanctuary-chat" aria-label="실시간 위클리랜드 멀티유저 채팅">
+      <section class="sc-chat-box" id="sanctuary-chat" aria-label="실시간 위클리 서울 멀티유저 채팅">
         <div class="sc-chat-head">
           <div class="sc-chat-status">
             <span class="sc-chat-dot" id="chat-status-dot" aria-hidden="true"></span>
-            <span class="sc-chat-zone" id="chat-zone-label">여의도 · 한강공원</span>
-            <span class="sc-chat-count" id="chat-online-count">1명 접속</span>
+            <span class="sc-chat-zone" id="chat-zone-label">강남 · 잠실</span>
+            <span class="sc-chat-count" id="chat-online-count">1명 · 로컬 로비</span>
           </div>
           <div class="sc-chat-head-right">
+            <button type="button" class="sc-chat-mp-btn" id="btn-chat-mp-toggle" title="로컬 로비 / 글로벌 Nostr·WebRTC 로비 전환">로컬 로비</button>
             <button type="button" class="sc-chat-nick-btn" id="chat-nick-btn" title="클릭하여 닉네임 변경">방문객</button>
             <input type="text" class="sc-chat-nick-input" id="chat-nick-input" maxlength="16" aria-label="닉네임 수정" hidden />
             <button type="button" class="sc-chat-collapse-btn" id="chat-collapse-btn" aria-expanded="true">접기</button>
@@ -572,6 +606,7 @@
         <button type="button" class="wl-hud-panel wl-mob-btn is-nitro" id="btn-mob-boost">부스터</button>
         <button type="button" class="wl-hud-panel wl-mob-btn is-drift" id="btn-mob-drift">드리프트</button>
         <button type="button" class="wl-hud-panel wl-mob-btn" id="btn-mob-jump">점프</button>
+        <button type="button" class="wl-hud-panel wl-mob-btn" id="btn-mob-greet">인사</button>
         <button type="button" class="wl-hud-panel wl-mob-btn" id="btn-mob-season">날씨</button>
         <button type="button" class="wl-hud-panel wl-mob-btn is-accent" id="btn-mob-chat">
           <span>채팅</span>

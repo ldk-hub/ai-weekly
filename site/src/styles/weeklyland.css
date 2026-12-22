@@ -81,10 +81,10 @@ body.wl-park-page #sanctuary-canvas {
 /* Interactive Side Seoul 2D-Pixel Minimap Dock */
 .wl-minimap-dock {
   position: absolute;
-  top: 66px;
+  top: 58px;
   right: 14px;
   z-index: 25;
-  width: 244px;
+  width: 248px;
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -109,14 +109,16 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-minimap-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 5px 8px;
 }
 
 .wl-minimap-title-wrap {
   display: flex;
   flex-direction: column;
+  flex: 1 1 100%;
   min-width: 0;
 }
 
@@ -128,7 +130,7 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-minimap-zone {
   font-size: 10.5px;
-  opacity: 0.78;
+  opacity: 0.82;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -137,6 +139,7 @@ body.wl-park-page #sanctuary-canvas {
 .wl-minimap-head-btns {
   display: flex;
   gap: 4px;
+  margin-left: auto;
 }
 
 .wl-mm-btn {
@@ -242,14 +245,18 @@ body.wl-park-page #sanctuary-canvas {
 
 @media (max-width: 768px) {
   .wl-minimap-dock {
-    top: 112px;
+    top: 104px;
     right: 8px;
     width: 212px;
     padding: 7px;
+    z-index: 33;
   }
   .wl-minimap-dock.is-collapsed {
-    width: auto;
-    padding: 6px 8px;
+    top: 104px;
+    right: 8px;
+    width: 92px;
+    padding: 4px 6px;
+    z-index: 25;
   }
   .wl-minimap-dock.is-collapsed .wl-minimap-zone,
   .wl-minimap-dock.is-collapsed #btn-minimap-zoom,
@@ -258,13 +265,31 @@ body.wl-park-page #sanctuary-canvas {
   }
   .wl-minimap-head {
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 3px 4px;
+  }
+  .wl-minimap-dock.is-collapsed .wl-minimap-head {
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+  .wl-minimap-dock.is-collapsed .wl-minimap-title-wrap {
+    flex: 1 1 auto;
+  }
+  .wl-minimap-dock.is-collapsed .wl-minimap-title {
+    font-size: 10px;
+  }
+  .wl-minimap-dock.is-collapsed .wl-minimap-head-btns {
+    margin-left: 0;
+  }
+  .wl-minimap-dock.is-collapsed .wl-mm-btn {
+    padding: 2px 5px !important;
+    font-size: 10px !important;
+    min-height: 22px !important;
   }
   .wl-minimap-title {
     white-space: nowrap;
   }
   .wl-minimap-dock.is-expanded {
-    width: min(90vw, 300px);
+    width: min(90vw, 290px);
   }
   .wl-minimap-chips {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -347,25 +372,140 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-topbar {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
+  top: 8px;
+  left: 10px;
+  right: 10px;
   z-index: 24;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   pointer-events: none;
 }
 
 .wl-topbar-group {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  pointer-events: auto;
+  min-width: 0;
+}
+
+.wl-rally-btn {
+  border-color: rgba(34, 211, 238, 0.55);
+  color: #7dd3fc;
+  font-weight: 700;
+}
+
+.wl-rally-btn.is-active {
+  background: linear-gradient(135deg, #06b6d4, #0284c7);
+  color: #080d18;
+  border-color: #67e8f9;
+}
+
+/* Seoul Grand Prix Time-Attack HUD & Countdown */
+.wl-rally-hud {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  height: 36px;
+  background: rgba(8, 13, 24, 0.88);
+  border: 1px solid rgba(34, 211, 238, 0.48);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.wl-rally-hud[hidden] {
+  display: none;
+}
+
+.wl-rally-pill-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.wl-rally-label {
+  font-family: var(--wl-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #7dd3fc;
+  letter-spacing: 0.05em;
+}
+
+.wl-rally-pill-group strong {
+  font-size: 13px;
+  color: #f8fafc;
+}
+
+.wl-rally-combo {
+  font-family: var(--wl-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.5);
+  color: #fde047;
+  white-space: nowrap;
+}
+
+.wl-rally-dir {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 8px;
-  pointer-events: auto;
+  padding-left: 8px;
+  border-left: 1px solid rgba(148, 163, 184, 0.28);
+  white-space: nowrap;
+}
+
+.wl-rally-arrow {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1;
+  color: #facc15;
+  transform-origin: center;
+  transition: transform 80ms linear;
+}
+
+.wl-rally-dist {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.wl-rally-countdown {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 38;
+  font-family: var(--wl-font-mono);
+  font-size: clamp(52px, 11vw, 88px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #fde047;
+  text-shadow: 0 4px 28px rgba(14, 165, 233, 0.72), 0 2px 8px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+.wl-rally-countdown[hidden] {
+  display: none;
+}
+
+.wl-rally-countdown.is-go {
+  color: #34d399;
 }
 
 .wl-park-title {
@@ -551,27 +691,36 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-atmo-capsule {
   position: absolute;
-  bottom: 16px;
-  right: 16px;
+  bottom: 14px;
+  right: 14px;
   z-index: 24;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 8px;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 5px 7px;
+  max-width: min(410px, calc(100vw - 850px));
   pointer-events: auto;
+}
+
+.wl-atmo-capsule .wl-hud-btn {
+  padding: 3px 6px;
+  font-size: 11px;
 }
 
 .wl-toast {
   position: absolute;
-  bottom: 204px;
+  top: 234px;
+  bottom: auto;
   left: 50%;
   transform: translateX(-50%);
   z-index: 32;
-  padding: 8px 16px;
-  font-size: 13px;
+  padding: 7px 14px;
+  font-size: 12.5px;
   font-weight: 500;
   pointer-events: none;
-  max-width: min(92vw, 560px);
+  max-width: min(92vw, 480px);
   text-align: center;
 }
 
@@ -582,21 +731,25 @@ body.wl-park-page #sanctuary-canvas {
 /* Seoul Digital Speedometer & Nitro Cluster HUD */
 .wl-car-hud {
   position: absolute;
-  bottom: 64px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 26;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 8px 14px;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 6px 10px;
+  width: min(354px, calc(100vw - 750px));
+  min-width: 312px;
+  max-width: 360px;
   background: rgba(9, 14, 26, 0.88);
   border: 1px solid rgba(56, 189, 248, 0.36);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   pointer-events: auto;
-  max-width: min(94vw, 720px);
 }
 .wl-car-hud[hidden] {
   display: none;
@@ -672,18 +825,19 @@ body.wl-park-page #sanctuary-canvas {
 .wl-car-bars {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 170px;
+  gap: 5px;
+  flex: 1 1 135px;
+  min-width: 130px;
 }
 .wl-car-bar-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-size: 11px;
   color: #cbd5e1;
 }
 .wl-car-bar-lbl {
-  min-width: 66px;
+  min-width: 58px;
   font-weight: 700;
   font-family: "JetBrains Mono", monospace;
   white-space: nowrap;
@@ -717,19 +871,28 @@ body.wl-park-page #sanctuary-canvas {
 }
 .wl-car-actions {
   display: flex;
+  flex: 1 1 100%;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+.wl-car-actions .wl-hud-btn {
+  padding: 3px 6px;
+  font-size: 11px;
 }
 .wl-car-status-pill {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   color: #bae6fd;
-  padding: 4px 8px;
+  padding: 2px 6px;
   border-radius: 999px;
   background: rgba(14, 165, 233, 0.16);
   border: 1px solid rgba(56, 189, 248, 0.3);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96px;
 }
 .wl-mob-btn.is-nitro {
   background: linear-gradient(135deg, rgba(14, 165, 233, 0.88), rgba(249, 115, 22, 0.88));
@@ -739,14 +902,17 @@ body.wl-park-page #sanctuary-canvas {
 @media (max-width: 900px) {
   .wl-car-hud {
     bottom: 84px;
-    padding: 7px 10px;
+    padding: 6px 9px;
     gap: 8px;
+    min-width: 0;
+    width: auto;
+    max-width: calc(100vw - 16px);
   }
   .wl-car-kmh {
-    font-size: 22px;
+    font-size: 21px;
   }
   .wl-car-kmh-wrap {
-    min-width: 58px;
+    min-width: 56px;
   }
   .wl-car-gear {
     width: 26px;
@@ -761,9 +927,18 @@ body.wl-park-page #sanctuary-canvas {
   }
 }
 
+@media (max-width: 768px), (pointer: coarse) {
+  .wl-car-bar-lbl kbd {
+    display: none;
+  }
+  .wl-car-bar-lbl {
+    min-width: 38px;
+  }
+}
+
 .wl-interact-prompt {
   position: absolute;
-  top: 72px;
+  top: 184px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 27;
@@ -911,7 +1086,7 @@ body.wl-park-page #sanctuary-canvas {
   position: absolute;
   bottom: 14px;
   left: 14px;
-  width: 312px;
+  width: 272px;
   z-index: 24;
   display: flex;
   flex-direction: column;
@@ -941,14 +1116,14 @@ body.wl-park-page #sanctuary-canvas {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: 4px;
+  padding: 4px 8px;
   border: none;
   border-radius: var(--wl-radius-pill);
-  background: rgba(11, 17, 30, 0.34);
+  background: rgba(11, 17, 30, 0.38);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
-  font-size: 11.5px;
+  font-size: 11px;
   color: #f8fafc;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
@@ -957,7 +1132,7 @@ body.wl-park-page #sanctuary-canvas {
 .sc-chat-head-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -982,20 +1157,31 @@ body.wl-park-page #sanctuary-canvas {
 
 .sc-chat-count {
   font-family: var(--wl-font-mono);
-  font-size: 11px;
+  font-size: 10px;
   color: rgba(241, 245, 249, 0.84);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+.sc-chat-mp-btn,
 .sc-chat-nick-btn,
 .sc-chat-collapse-btn {
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: var(--wl-radius-pill);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(15, 23, 42, 0.35);
+  background: rgba(15, 23, 42, 0.42);
   color: #f8fafc;
-  font-size: 10.5px;
+  font-size: 10px;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.sc-chat-mp-btn.is-active {
+  background: rgba(16, 185, 129, 0.85);
+  color: #06140f;
+  border-color: rgba(110, 231, 183, 0.85);
+  font-weight: 700;
 }
 
 .sc-chat-nick-input {
@@ -1370,14 +1556,60 @@ body.wl-park-page #sanctuary-canvas {
 }
 
 .wl-welcome-card {
+  display: flex;
+  flex-direction: column;
   max-height: calc(100dvh - 82px);
-  overflow-y: auto;
+  overflow: hidden;
   width: 100%;
   max-width: 740px;
   padding: 16px 20px;
   background: var(--wl-inspector-bg);
   border: 1px solid var(--wl-sem-border-strong);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.wl-welcome-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  padding-bottom: 12px;
+}
+
+.wl-finish-card {
+  width: min(460px, 100%);
+  padding: 20px 22px;
+  background: var(--wl-inspector-bg);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.wl-finish-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wl-finish-rank {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-family: var(--wl-font-mono);
+  font-size: 30px;
+  font-weight: 900;
+  color: #080d18;
+  background: linear-gradient(135deg, #facc15, #f97316);
+  box-shadow: 0 8px 24px rgba(250, 204, 21, 0.35);
+  flex-shrink: 0;
+}
+
+.wl-welcome-rally-btn {
+  background: linear-gradient(135deg, #06b6d4, #0284c7) !important;
+  color: #080d18 !important;
+  border-color: #67e8f9 !important;
 }
 
 .wl-welcome-eyebrow {
@@ -1445,80 +1677,22 @@ body.wl-park-page #sanctuary-canvas {
 .wl-welcome-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  position: sticky;
-  bottom: -16px;
+  flex-shrink: 0;
   background: var(--wl-inspector-bg);
-  padding: 10px 0 8px;
-  margin-top: 10px;
+  padding: 10px 0 2px;
+  margin-top: 8px;
   border-top: 1px solid var(--wl-hud-border);
   z-index: 2;
 }
 
 .wl-welcome-enter-btn {
-  flex: 1 1 220px;
+  flex: 1 1 180px;
   justify-content: center;
-  height: 42px;
-  font-size: 14px;
+  height: 40px;
+  font-size: 13px;
   font-weight: 700;
-}
-
-/* Interactive AI Guest Inspector Card */
-.wl-guest-card {
-  position: absolute;
-  top: 104px;
-  right: 16px;
-  width: 288px;
-  padding: 16px;
-  z-index: 30;
-  background: var(--wl-inspector-bg);
-  pointer-events: auto;
-}
-
-.wl-guest-card[hidden] {
-  display: none;
-}
-
-.wl-guest-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.wl-guest-card-name-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: var(--wl-sem-ink);
-}
-
-.wl-guest-badge {
-  font-family: var(--wl-font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: var(--wl-radius-pill);
-  background: var(--wl-btn-bg);
-  border: 1px solid var(--wl-hud-border);
-  color: var(--wl-sem-accent);
-}
-
-.wl-guest-state {
-  margin-top: 3px;
-  font-size: 11.5px;
-  color: var(--wl-sem-cyan);
-}
-
-.wl-guest-wallet {
-  margin-top: 2px;
-  font-family: var(--wl-font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: #fbbf24;
 }
 
 /* Rising +₩ Coin Payment Popup in 3D Screen Space */
@@ -1540,39 +1714,6 @@ body.wl-park-page #sanctuary-canvas {
   pointer-events: none;
   will-change: transform, opacity;
   z-index: 16;
-}
-
-/* Park Treasury Topbar Button & Finance Popover */
-.wl-finance-btn {
-  font-family: var(--wl-font-mono);
-  font-weight: 700;
-  color: #fde047;
-  border-color: rgba(251, 191, 36, 0.42);
-  background: rgba(251, 191, 36, 0.14);
-}
-
-:root[data-theme="light"] .wl-finance-btn {
-  color: #b45309;
-  border-color: rgba(180, 83, 9, 0.35);
-  background: rgba(251, 191, 36, 0.2);
-}
-
-.wl-finance-popover {
-  position: absolute;
-  top: 64px;
-  right: 16px;
-  width: 312px;
-  padding: 14px 16px;
-  z-index: 34;
-  background: var(--wl-inspector-bg);
-  pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.wl-finance-popover[hidden] {
-  display: none;
 }
 
 .wl-fin-head {
@@ -1613,56 +1754,6 @@ body.wl-park-page #sanctuary-canvas {
   font-family: var(--wl-font-mono);
   font-size: 13px;
   color: var(--wl-sem-ink);
-}
-
-.wl-fin-sliders {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.wl-fin-top {
-  border-top: 1px solid var(--wl-hud-border);
-  padding-top: 10px;
-}
-
-.wl-fin-top-title {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--wl-sem-ink-muted);
-  margin-bottom: 6px;
-}
-
-.wl-fin-top-list {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.wl-fin-top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--wl-btn-bg);
-}
-
-.wl-fin-top-row strong {
-  font-family: var(--wl-font-mono);
-  color: #fbbf24;
-  white-space: nowrap;
-}
-
-:root[data-theme="light"] .wl-fin-top-row strong {
-  color: #b45309;
-}
-
-.wl-fin-empty {
-  font-size: 11.5px;
-  color: var(--wl-sem-ink-muted);
 }
 
 /* Theme Park Stage Selector Grid & Modal */
@@ -1820,15 +1911,16 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-zone-banner {
   position: absolute;
-  top: 66px;
+  top: 104px;
   left: 50%;
-  transform: translate(-50%, -12px);
-  z-index: 26;
+  transform: translate(-50%, 6px);
+  z-index: 25;
   pointer-events: none;
   text-align: center;
-  padding: 12px 26px;
+  max-width: min(92vw, 520px);
+  padding: 7px 20px;
   border-radius: 999px;
-  background: rgba(12, 16, 28, 0.72);
+  background: rgba(12, 16, 28, 0.76);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1.5px solid color-mix(in srgb, var(--wl-zone-accent, #65d472) 70%, rgba(255, 255, 255, 0.25));
@@ -1844,78 +1936,38 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-zone-banner-badge {
   font-family: var(--wl-font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: var(--wl-zone-accent, #65d472);
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 
 .wl-zone-banner-title {
-  font-size: 18px;
+  font-size: 15.5px;
   font-weight: 800;
   color: #f8fafc;
   letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 .wl-zone-banner-sub {
-  font-size: 11.5px;
-  color: rgba(226, 232, 240, 0.86);
-  margin-top: 2px;
-}
-
-.wl-guest-quote {
-  margin: 0 0 12px;
-  padding: 8px 10px;
-  border-radius: var(--wl-radius-sm);
-  background: var(--wl-btn-bg);
-  border-left: 3px solid var(--wl-sem-accent);
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--wl-sem-ink);
-}
-
-.wl-guest-meters {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.wl-meter-row {
-  display: grid;
-  grid-template-columns: 46px 1fr;
-  align-items: center;
-  gap: 8px;
   font-size: 11px;
-  color: var(--wl-sem-ink-muted);
-}
-
-.wl-meter-track {
-  height: 7px;
-  border-radius: var(--wl-radius-pill);
-  background: var(--wl-btn-bg);
+  color: rgba(226, 232, 240, 0.86);
+  margin-top: 1px;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.wl-meter-fill {
-  height: 100%;
-  border-radius: var(--wl-radius-pill);
-  transition: width 220ms ease;
-}
-
-.wl-meter-fill.is-happy { background: #34d399; }
-.wl-meter-fill.is-energy { background: #38bdf8; }
-.wl-meter-fill.is-full { background: #fbbf24; }
-
-.wl-guest-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.wl-guest-actions .wl-hud-btn {
-  justify-content: center;
+/* Modal-open touch isolation */
+body.wl-modal-open .wl-mobile-pad,
+body.wl-modal-open .wl-mobile-actions,
+.wl-stage-shell:has(.wl-welcome-backdrop:not([hidden])) .wl-mobile-pad,
+.wl-stage-shell:has(.wl-welcome-backdrop:not([hidden])) .wl-mobile-actions,
+.wl-stage-shell:has(.wl-modal-backdrop:not([hidden])) .wl-mobile-pad,
+.wl-stage-shell:has(.wl-modal-backdrop:not([hidden])) .wl-mobile-actions {
+  display: none !important;
 }
 
 /* Mobile-Only Controls (Strictly Hidden on Desktop PC!) */
@@ -1954,27 +2006,54 @@ body.wl-park-page #sanctuary-canvas {
     display: inline-flex;
   }
 
-  /* Compact single-row horizontal scrollable top strip */
+  /* Compact single-row mobile topbar with zero right-edge clipping (secondary items behind ⋯ drawer) */
   .wl-topbar {
     top: max(6px, env(safe-area-inset-top));
-    left: 6px;
-    right: 6px;
+    left: 8px;
+    right: 8px;
     flex-wrap: nowrap;
-    overflow-x: auto;
+    overflow: visible;
     gap: 6px;
     pointer-events: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .wl-topbar::-webkit-scrollbar {
-    display: none;
   }
 
   .wl-topbar-group {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     flex-wrap: nowrap;
-    padding: 3px 6px;
+    padding: 3px 5px;
+    gap: 3px;
+  }
+
+  .wl-topbar-group--primary {
+    max-width: 100%;
+  }
+
+  .wl-mobile-secondary-line,
+  .wl-topbar-group--secondary {
+    display: none;
+  }
+
+  .wl-topbar.is-more-open {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .wl-topbar.is-more-open .wl-topbar-group--primary {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .wl-topbar.is-more-open .wl-mobile-secondary-line {
+    display: inline-flex;
+  }
+
+  .wl-topbar.is-more-open .wl-topbar-group--secondary {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    padding: 6px;
+    gap: 5px;
+    z-index: 36;
   }
 
   .wl-park-title {
@@ -1982,8 +2061,46 @@ body.wl-park-page #sanctuary-canvas {
   }
 
   .wl-hud-btn {
-    padding: 5px 8px;
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+
+  .wl-car-hud {
+    top: 46px;
+    bottom: auto;
+    left: 8px;
+    right: 8px;
+    transform: none;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 4px 8px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .wl-rally-hud {
+    top: 104px;
+    left: 8px;
+    right: 104px;
+    transform: none;
+    width: auto;
+    padding: 4px 7px;
+    gap: 5px;
+    height: 34px;
+    justify-content: space-between;
+  }
+
+  .wl-rally-label {
+    display: none;
+  }
+
+  .wl-rally-pill-group strong {
     font-size: 11.5px;
+  }
+
+  .wl-rally-dir {
+    padding-left: 5px;
   }
 
   /* Hide wide desktop bottom-right capsule on mobile (replaced by compact mobile action pills) */
@@ -1996,7 +2113,7 @@ body.wl-park-page #sanctuary-canvas {
     left: 8px;
     right: 8px;
     width: auto;
-    bottom: max(66px, calc(env(safe-area-inset-bottom) + 60px));
+    bottom: max(112px, calc(env(safe-area-inset-bottom) + 104px));
     z-index: 36;
   }
 
@@ -2007,8 +2124,8 @@ body.wl-park-page #sanctuary-canvas {
   .wl-mobile-pad {
     display: flex;
     position: absolute;
-    left: 14px;
-    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 10px;
+    bottom: max(14px, env(safe-area-inset-bottom));
     z-index: 26;
     pointer-events: auto;
     touch-action: none;
@@ -2020,8 +2137,8 @@ body.wl-park-page #sanctuary-canvas {
 
   .wl-stick-base {
     position: relative;
-    width: 96px;
-    height: 96px;
+    width: 88px;
+    height: 88px;
     border-radius: 50%;
     background: rgba(15, 23, 42, 0.36);
     border: 2px solid rgba(255, 255, 255, 0.28);
@@ -2034,8 +2151,8 @@ body.wl-park-page #sanctuary-canvas {
   }
 
   .wl-stick-knob {
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     background: rgba(255, 118, 87, 0.88);
     border: 2px solid #fff7eb;
@@ -2046,11 +2163,14 @@ body.wl-park-page #sanctuary-canvas {
 
   .wl-mobile-actions {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     position: absolute;
-    right: 10px;
-    bottom: max(16px, env(safe-area-inset-bottom));
+    right: 8px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    max-width: 260px;
     z-index: 26;
-    gap: 6px;
+    gap: 4px;
     pointer-events: auto;
   }
 
@@ -2059,10 +2179,10 @@ body.wl-park-page #sanctuary-canvas {
     align-items: center;
     justify-content: center;
     gap: 4px;
-    min-width: 48px;
-    height: 40px;
-    padding: 0 11px;
-    font-size: 12px;
+    min-width: 40px;
+    height: 34px;
+    padding: 0 9px;
+    font-size: 11px;
     font-weight: 700;
     border-radius: var(--wl-radius-pill);
     cursor: pointer;
@@ -2076,8 +2196,9 @@ body.wl-park-page #sanctuary-canvas {
   }
 
   .wl-interact-prompt {
-    top: 58px;
+    top: 214px;
     bottom: auto;
+    padding: 5px 12px;
     white-space: nowrap;
   }
 
@@ -2090,8 +2211,6 @@ body.wl-park-page #sanctuary-canvas {
     gap: 8px;
   }
 
-  .wl-guest-card,
-  .wl-finance-popover,
   .wl-quest-popover {
     top: 56px;
     left: 10px;
@@ -2113,34 +2232,51 @@ body.wl-park-page #sanctuary-canvas {
 
   .wl-welcome-card {
     max-height: 88dvh;
-    overflow-y: auto;
-    padding: 18px 16px;
+    overflow: hidden;
+    padding: 14px 14px;
   }
 
   .wl-welcome-title {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .wl-welcome-grid {
     grid-template-columns: 1fr;
     gap: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
 
   .wl-toast {
-    top: 138px;
+    top: 262px;
     bottom: auto;
     max-width: calc(100% - 20px);
-    font-size: 12px;
+    padding: 6px 12px;
+    font-size: 11.5px;
     text-align: center;
   }
   .wl-zone-banner {
-    top: 64px;
-    max-width: calc(100% - 20px);
-    padding: 9px 16px;
+    top: 152px;
+    width: calc(100% - 20px);
+    max-width: 370px;
+    padding: 5px 12px;
+    transform: translate(-50%, 6px);
+  }
+  .wl-zone-banner.is-showing {
+    transform: translate(-50%, 0);
+  }
+  .wl-zone-banner-badge {
+    font-size: 9px;
+    margin-bottom: 0;
   }
   .wl-zone-banner-title {
-    font-size: 15px;
+    font-size: 13.5px;
+    line-height: 1.15;
+  }
+  .wl-zone-banner-sub {
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   body.wl-park-page .header-container,
   body.wl-park-page .top-bar {
@@ -2343,6 +2479,7 @@ body.wl-park-page #sanctuary-canvas {
 .wl-stage-shell.is-cinema-hud .wl-atmo-capsule,
 .wl-stage-shell.is-cinema-hud .sc-chat-box,
 .wl-stage-shell.is-cinema-hud .wl-car-hud,
+.wl-stage-shell.is-cinema-hud .wl-rally-hud,
 .wl-stage-shell.is-cinema-hud .wl-interact-prompt,
 .wl-stage-shell.is-cinema-hud .wl-toast {
   opacity: 0 !important;

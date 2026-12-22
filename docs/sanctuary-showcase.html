@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>위클리 서울 3D — 역량 쇼케이스 &amp; Before/After 텔레메트리</title>
+  <style>
+    :root {
+      --background: #080d18;
+      --content: #0c1324;
+      --card: #111b30;
+      --card-border: rgba(148, 163, 184, 0.22);
+      --border: rgba(148, 163, 184, 0.22);
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #38bdf8;
+      --primary-foreground: #080d18;
+      --secondary: rgba(148, 163, 184, 0.14);
+      --secondary-foreground: #e2e8f0;
+      --accent: #f97316;
+      --success: #34d399;
+      --warning: #facc15;
+      --error: #f87171;
+      --chart-1: #38bdf8;
+      --chart-2: #f97316;
+      --chart-3: #34d399;
+      --chart-4: #facc15;
+    }
+
+    html.light {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --card-border: rgba(15, 23, 42, 0.14);
+      --border: rgba(15, 23, 42, 0.14);
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: rgba(15, 23, 42, 0.06);
+      --secondary-foreground: #1e293b;
+      --accent: #ea580c;
+      --success: #059669;
+      --warning: #ca8a04;
+      --error: #dc2626;
+      --chart-1: #0284c7;
+      --chart-2: #ea580c;
+      --chart-3: #059669;
+      --chart-4: #ca8a04;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, pre, .mono {
+      font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      min-width: 0;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 26px);
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted-foreground);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn.is-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 4px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tab-btn.is-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .panel[hidden] { display: none; }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .grid-4 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+      min-width: 0;
+    }
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-delta {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+    }
+    .badge.is-ok { background: rgba(52, 211, 153, 0.16); color: var(--success); }
+    .badge.is-warn { background: rgba(250, 204, 21, 0.16); color: var(--warning); }
+    .badge.is-err { background: rgba(248, 113, 113, 0.16); color: var(--error); }
+    .canvas-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      border-radius: 8px;
+      background: var(--content);
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      font-weight: 700;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--secondary);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+    .gate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .gate-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .gate-item.is-active {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <div class="eyebrow">AI WEEKLY · CAPABILITY SHOWCASE · CLEAN-ROOM VERIFIED</div>
+        <h1>위클리 서울 3D (`sanctuary.html`) 전면 개선 쇼케이스</h1>
+        <p class="subtitle">실측 OSM 서울 4600m · 10게이트 그랑프리 · Blender 5.3 커스텀 에셋 · 0-겹침 반응형 HUD · AI/SEO/GEO 최적화</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="btn-theme-toggle" aria-label="라이트/다크 테마 전환">라이트 테마</button>
+        <span class="badge is-ok">100% Offline Self-Contained</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="쇼케이스 섹션">
+      <button type="button" class="tab-btn is-active" data-tab="overview" role="tab" aria-selected="true">1. 종합 KPI · 레이더 비교</button>
+      <button type="button" class="tab-btn" data-tab="rally" role="tab" aria-selected="false">2. 서울 그랑프리 서킷 · 3C 시뮬레이터</button>
+      <button type="button" class="tab-btn" data-tab="assets" role="tab" aria-selected="false">3. Blender 5.3 에셋 · 성능 컬링</button>
+      <button type="button" class="tab-btn" data-tab="visibility" role="tab" aria-selected="false">4. AI 가시성 · 클린룸 감사</button>
+    </nav>
+
+    <!-- Tab 1: Overview & Radar -->
+    <section class="panel" id="tab-overview">
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">플레이 루프 &amp; 미션</div>
+          <div class="kpi-val">10게이트 · 6/6</div>
+          <div class="kpi-delta">As-Is: 무목적 배회 · 5/6 제한 → 100% 완주/재시작</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">HUD 겹침 · 모바일 넘침</div>
+          <div class="kpi-val">0겹침 · 0px</div>
+          <div class="kpi-delta">As-Is: Desktop 1건·Mobile 10건 잘림(x=915) → 0건</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">커스텀 Blender 3D &amp; Post-FX</div>
+          <div class="kpi-val">+3 GLB · ShaderPass</div>
+          <div class="kpi-delta">972 / 432 / 1,232 tris 경량 에셋 + 3×3 공간 컬링</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">AI/SEO/GEO 가시성</div>
+          <div class="kpi-val">SSR + @graph LD</div>
+          <div class="kpi-delta">sanctuary.html 프리렌더 + llms/robots/ard 동기화</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">5대 역량 영역 Before vs After 레이더 <span class="badge is-ok">1~5점 루브릭</span></h2>
+          <div class="canvas-wrap">
+            <canvas id="radar-canvas" width="520" height="340" aria-label="개선 전후 5대 역량 레이더 차트"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">실측 기준선(`BASELINE.md`) 대비 핵심 지표 개선</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>평가 항목</th><th>As-Is (기준선)</th><th>To-Be (개선 후)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>게임 루프</td><td>자유 배회만 존재 (완주/재시작 없음)</td><td><strong>3-2-1-GO → 10게이트 → 랭크 S/A/B/C → 재도전</strong></td></tr>
+                <tr><td>6대 스탬프 미션</td><td><code>guest_social</code> 달성 불가 (게스트 0명)</td><td><strong><code>H</code> 경적·랜드마크 교감으로 6/6 + VIP 왕관</strong></td></tr>
+                <tr><td>Desktop 1280×720 HUD</td><td>배너/프롬프트 겹침, 미니맵 94px 잘림, 채팅 460px² 겹침</td><td><strong>상단/중앙/하단 슬롯 분리 · 0겹침 · 0잘림</strong></td></tr>
+                <tr><td>Mobile 390×844 HUD</td><td>상단바 x=915px 넘침(10건), 조이스틱 1,719px² 겹침</td><td><strong><code>⋯</code> 드로어 격리 · 24px+ 이격 · 모달 터치 숨김</strong></td></tr>
+                <tr><td>네트워크 부트 에러</td><td>오프라인 시 Nostr WSS `console.error` 2~3건</td><td><strong><code>BroadcastChannel</code> 로컬 로비 기본값 (0 에러)</strong></td></tr>
+                <tr><td>SEO / AI 크롤러</td><td>메타 모순 ("2D 픽셀"/"롤러코스터"), SSR 미주입</td><td><strong>메타 통일 · `@graph` LD · `.ssr-snapshot` 주입</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Seoul Grand Prix Circuit & 3C Simulator -->
+    <section class="panel" id="tab-rally" hidden>
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">4600m 서울 그랑프리 건조 아스팔트 서킷 <span class="badge">10 Gates · 6 Pads</span></h2>
+          <div class="canvas-wrap">
+            <canvas id="circuit-canvas" width="540" height="360" aria-label="서울 그랑프리 10게이트 및 터보 패드 지도"></canvas>
+          </div>
+          <p class="subtitle" style="margin-top:8px;">테헤란로(강남역) → COEX → 잠실 롯데월드타워 → 올림픽공원 → 신논현 순환 코스. 석촌호수 및 건물 폴리곤 충돌 0건 검증.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">게이트 상세 &amp; 실시간 랭크 시뮬레이터</h2>
+          <div class="slider-row">
+            <label for="sim-time">예상 완주 시간: <strong class="mono" id="sim-time-val">82.0s</strong></label>
+            <input id="sim-time" type="range" min="55" max="200" step="1" value="82" />
+          </div>
+          <div class="slider-row">
+            <label for="sim-bonus">드리프트·추월 콤보 보너스 점수: <strong class="mono" id="sim-bonus-val">2,800</strong></label>
+            <input id="sim-bonus" type="range" min="0" max="6000" step="100" value="2800" />
+          </div>
+          <div class="card" style="background:var(--content);margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div class="kpi-label">예상 최종 점수 / 랭크 (`computeRallyRank`)</div>
+                <div class="kpi-val mono" id="sim-result">9,984 pts · Rank S</div>
+              </div>
+              <span class="badge is-ok" id="sim-rank-badge">S RANK</span>
+            </div>
+          </div>
+          <div class="gate-list" id="gate-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Blender 5.3 Assets & Performance -->
+    <section class="panel" id="tab-assets" hidden>
+      <div class="grid-3">
+        <div class="card">
+          <h2 class="card-title">seoul_gp_gate.glb <span class="badge is-ok">972 tris</span></h2>
+          <p class="subtitle">14.5m 클리어스팬 서울 그랑프리 갠트리 아치. 브러시드 티타늄 트러스, 시안·골드 발광 쉐브론, 임베디드 WebP 텍스처 (`72.85 KB`).</p>
+          <div class="bar-row" style="margin-top:12px;">
+            <div class="bar-head"><span>트라이앵글 예산 (1,500 상한)</span><span class="mono">64.8%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:64.8%"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">turbo_boost_pad.glb <span class="badge is-ok">432 tris</span></h2>
+          <p class="subtitle">4.58×7.00m 저상(0.131m) 키네틱 터보 부스트 패드. 카본 스틸 베벨 프레임, 3연 발광 쉐브론, +25% 니트로 (`34.91 KB`).</p>
+          <div class="bar-row" style="margin-top:12px;">
+            <div class="bar-head"><span>트라이앵글 예산 (1,500 상한)</span><span class="mono">28.8%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:28.8%;background:var(--chart-3)"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">seoul_trophy_beacon.glb <span class="badge is-ok">1,232 tris</span></h2>
+          <p class="subtitle">게이트 10 피니시 라인 4.50m 바살트·마블 기단 및 홀로그램 링 골드 트로피 스파이어 (`59.70 KB`).</p>
+          <div class="bar-row" style="margin-top:12px;">
+            <div class="bar-head"><span>트라이앵글 예산 (1,500 상한)</span><span class="mono">82.1%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:82.1%;background:var(--chart-4)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">렌더링 파이프라인 최적화 (Post-FX &amp; 공간 컬링)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>모듈</th><th>최적화 기법</th><th>동작 기준</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">RealisticPBRMaterials.js</td><td><code>createSeoulGradeShader()</code> GLSL Post-FX</td><td>필름 콘트라스트·하이라이트 숄더 + 부스트 시 외곽 색수차·림 펄스 (<code>uSpeedBoost</code>)</td></tr>
+              <tr><td class="mono">SeoulOSMBuilder.js</td><td>3×3 거대 권역 클러스터 &amp; <code>updateCulling()</code></td><td>과분할로 인한 드로우콜 폭증 없이 카메라 반경 1,350m 밖 OSM 메시 비활성화</td></tr>
+              <tr><td class="mono">SeoulUrbanBlocks.js</td><td>GPU InstancedMesh 거리 호라이즌 컬링</td><td>일반 거리 프롭 1,100m · 소형 가로 시설물 720m 기준 동적 <code>inst.count</code> 절감</td></tr>
+              <tr><td class="mono">SanctuaryAtmosphere.js</td><td>적응형 날씨 파티클 밀도 스케일링</td><td>저사양/FPS 가드 발동 시 <code>setWeatherDensityScale()</code>로 <code>drawRange</code> 즉시 축소</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: AI Visibility & Clean-Room Matrix -->
+    <section class="panel" id="tab-visibility" hidden>
+      <div class="card">
+        <h2 class="card-title">SEO / AEO / GEO 및 클린룸 무결성 감사 매트릭스</h2>
+        <div class="filter-bar">
+          <button type="button" class="btn is-primary" data-audit-filter="all">전체 보기</button>
+          <button type="button" class="btn" data-audit-filter="seo">SEO / AEO / GEO</button>
+          <button type="button" class="btn" data-audit-filter="cleanroom">클린룸 · 출처</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>대상 파일</th><th>카테고리</th><th>개선 / 검증 내용</th><th>상태</th></tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CHECKPOINTS = [
+      { id: "gate-1", name: "강남 · 역삼 테헤란로", x: 615, z: 573 },
+      { id: "gate-2", name: "선릉 · 테크밸리", x: 863, z: 478 },
+      { id: "gate-3", name: "삼성역 · COEX 무역센터", x: 1096, z: 387 },
+      { id: "gate-4", name: "잠실종합운동장 · 탄천", x: 1280, z: 336 },
+      { id: "gate-5", name: "잠실새내 · 올림픽로", x: 1545, z: 313 },
+      { id: "gate-6", name: "잠실 · 롯데월드타워", x: 1746, z: 290 },
+      { id: "gate-7", name: "올림픽공원 · 동단 턴", x: 1985, z: 264 },
+      { id: "gate-8", name: "종합운동장 리턴 스프린트", x: 1355, z: 330 },
+      { id: "gate-9", name: "선릉 · 역삼 리턴", x: 795, z: 504 },
+      { id: "gate-10", name: "강남대로 · 신논현 피니시", x: 360, z: 280 },
+    ];
+    const PADS = [
+      { x: 705, z: 538.5 },
+      { x: 1020, z: 416.5 },
+      { x: 1390, z: 327.2 },
+      { x: 1875, z: 276 },
+      { x: 1185, z: 362.3 },
+      { x: 432, z: 451 },
+    ];
+
+    const AUDIT_ROWS = [
+      { file: "site/sanctuary.html", cat: "seo", detail: "Title/OG/Twitter 메타 통일 + @graph JSON-LD (VideoGame + BreadcrumbList + FAQPage)", status: "PASS" },
+      { file: "vite.config.js", cat: "seo", detail: "seoPrerenderPlugin() 내 sanctuary.html .ssr-snapshot 정적 요약 주입", status: "PASS" },
+      { file: "site/public/llms.txt", cat: "seo", detail: "4600m 실사 PBR 서울 오픈월드 & 10게이트 그랑프리 명세 현행화", status: "PASS" },
+      { file: "site/public/robots.txt", cat: "seo", detail: "GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot 명시 허용", status: "PASS" },
+      { file: "site/public/.well-known/ard.json", cat: "seo", detail: "urn:air:ldk-hub.github.io:interactive:weekly-seoul-3d 엔트리 등록", status: "PASS" },
+      { file: "SeoulRallyEngine.js", cat: "cleanroom", detail: "10게이트 상태 머신, 선분-원 통과 판정, 드리프트/추월/랭크 계산 100% 자체 구현", status: "CLEAN" },
+      { file: "RealisticPBRMaterials.js", cat: "cleanroom", detail: "createSeoulGradeShader() GLSL 시네마틱 그레이딩 셰이더 100% 자체 작성", status: "CLEAN" },
+      { file: "scripts/sanctuary/generate_showcase_assets.py", cat: "cleanroom", detail: "Blender 5.3.0 bmesh 프로시저럴 3종 .glb 직접 생성 및 ASSET_PROVENANCE.json 등록", status: "CLEAN" },
+      { file: "THREE.js / trystero / Poly Haven / Meta Sound", cat: "cleanroom", detail: "MIT / CC0 / CC-BY-4.0 라이선스 준수 및 THIRD_PARTY_NOTICES.md 고지 완료", status: "VERIFIED" },
+    ];
+
+    let selectedGate = 0;
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function computeRank(sec, score) {
+      if (sec <= 95 && score >= 7500) return "S";
+      if (sec <= 85 && score >= 6000) return "S";
+      if ((sec <= 125 && score >= 5000) || score >= 6500) return "A";
+      if (sec <= 165 || score >= 3500) return "B";
+      return "C";
+    }
+
+    function drawRadar() {
+      const c = document.getElementById("radar-canvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const w = c.width;
+      const h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const fg = cssVar("--foreground") || "#f1f5f9";
+      const muted = cssVar("--muted-foreground") || "#94a3b8";
+      const border = cssVar("--border") || "rgba(148,163,184,0.25)";
+      const c1 = cssVar("--chart-1") || "#38bdf8";
+      const c2 = cssVar("--chart-2") || "#f97316";
+
+      const labels = ["기획·진단", "3D·Post-FX", "HUD 0-겹침", "게임 루프", "SEO·클린룸"];
+      const before = [2.2, 3.3, 1.8, 2.0, 1.9];
+      const after = [5.0, 4.8, 5.0, 4.9, 5.0];
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+      const rad = Math.min(w, h) * 0.34;
+
+      for (let ring = 1; ring <= 5; ring++) {
+        ctx.beginPath();
+        const r = (rad * ring) / 5;
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      ctx.font = "600 12px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+        const lx = cx + Math.cos(a) * (rad + 26);
+        const ly = cy + Math.sin(a) * (rad + 20);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+        ctx.strokeStyle = border;
+        ctx.stroke();
+        ctx.fillStyle = fg;
+        ctx.fillText(labels[i], lx, ly);
+      }
+
+      const drawPoly = (vals, stroke, fillAlpha) => {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+          const r = (rad * vals[i]) / 5;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.globalAlpha = fillAlpha;
+        ctx.fillStyle = stroke;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      };
+
+      drawPoly(before, c2, 0.22);
+      drawPoly(after, c1, 0.24);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = c2;
+      ctx.fillRect(16, 14, 12, 12);
+      ctx.fillStyle = muted;
+      ctx.fillText("As-Is (기준선)", 34, 20);
+
+      ctx.fillStyle = c1;
+      ctx.fillRect(150, 14, 12, 12);
+      ctx.fillStyle = fg;
+      ctx.fillText("To-Be (개선 후)", 168, 20);
+    }
+
+    function drawCircuit() {
+      const c = document.getElementById("circuit-canvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const w = c.width;
+      const h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const fg = cssVar("--foreground") || "#f1f5f9";
+      const muted = cssVar("--muted-foreground") || "#94a3b8";
+      const c1 = cssVar("--chart-1") || "#38bdf8";
+      const c3 = cssVar("--chart-3") || "#34d399";
+      const c4 = cssVar("--chart-4") || "#facc15";
+
+      const mapPt = (x, z) => [
+        40 + ((x - 280) / 1820) * (w - 80),
+        44 + ((z - 210) / 480) * (h - 90),
+      ];
+
+      // Seokchon Lake reference zone (explicitly avoided!)
+      const [lx, ly] = mapPt(1810, 370);
+      ctx.fillStyle = "rgba(14, 165, 233, 0.16)";
+      ctx.beginPath();
+      ctx.ellipse(lx, ly, 42, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = "12px -apple-system, sans-serif";
+      ctx.fillStyle = c1;
+      ctx.textAlign = "center";
+      ctx.fillText("석촌호수 (회피)", lx, ly + 34);
+
+      // Route polyline
+      ctx.beginPath();
+      CHECKPOINTS.forEach((g, idx) => {
+        const [px, py] = mapPt(g.x, g.z);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = c1;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Turbo pads
+      PADS.forEach((p) => {
+        const [px, py] = mapPt(p.x, p.z);
+        ctx.fillStyle = c3;
+        ctx.fillRect(px - 4, py - 4, 8, 8);
+      });
+
+      // Gates
+      CHECKPOINTS.forEach((g, idx) => {
+        const [px, py] = mapPt(g.x, g.z);
+        const isSel = idx === selectedGate;
+        ctx.beginPath();
+        ctx.arc(px, py, isSel ? 9 : 6, 0, Math.PI * 2);
+        ctx.fillStyle = isSel ? c4 : c1;
+        ctx.fill();
+        ctx.fillStyle = fg;
+        ctx.font = "bold 12px ui-monospace, monospace";
+        ctx.fillText(String(idx + 1), px, py - 14);
+      });
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = muted;
+      ctx.font = "12px -apple-system, sans-serif";
+      ctx.fillText("● 게이트 1~10   ■ 터보 패드 6종", 16, h - 16);
+    }
+
+    function renderGateList() {
+      const list = document.getElementById("gate-list");
+      if (!list) return;
+      list.innerHTML = CHECKPOINTS.map((g, idx) => `
+        <button type="button" class="gate-item ${idx === selectedGate ? "is-active" : ""}" data-gate="${idx}">
+          <span><strong>Gate ${idx + 1}</strong> · ${g.name}</span>
+          <span class="mono" style="color:var(--muted-foreground)">(${g.x}, ${g.z})</span>
+        </button>
+      `).join("");
+      list.querySelectorAll("[data-gate]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedGate = Number(btn.dataset.gate);
+          renderGateList();
+          drawCircuit();
+        });
+      });
+    }
+
+    function updateSim() {
+      const sec = Number(document.getElementById("sim-time")?.value || 82);
+      const bonus = Number(document.getElementById("sim-bonus")?.value || 2800);
+      const gateScore = 5000 + bonus;
+      const timeBonus = Math.max(0, Math.round((160 - sec) * 28));
+      const total = gateScore + timeBonus;
+      const rank = computeRank(sec, total);
+
+      document.getElementById("sim-time-val").textContent = `${sec.toFixed(1)}s`;
+      document.getElementById("sim-bonus-val").textContent = bonus.toLocaleString("ko-KR");
+      document.getElementById("sim-result").textContent = `${total.toLocaleString("ko-KR")} pts · Rank ${rank}`;
+      const badge = document.getElementById("sim-rank-badge");
+      badge.textContent = `${rank} RANK`;
+      badge.className = `badge ${rank === "S" || rank === "A" ? "is-ok" : rank === "B" ? "is-warn" : "is-err"}`;
+    }
+
+    function renderAuditTable(filter = "all") {
+      const tbody = document.getElementById("audit-tbody");
+      if (!tbody) return;
+      const rows = filter === "all" ? AUDIT_ROWS : AUDIT_ROWS.filter((r) => r.cat === filter);
+      tbody.innerHTML = rows.map((r) => `
+        <tr>
+          <td class="mono">${r.file}</td>
+          <td><span class="badge">${r.cat === "seo" ? "SEO/AEO/GEO" : "Clean-Room"}</span></td>
+          <td>${r.detail}</td>
+          <td><span class="badge is-ok">${r.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    // Tab switching
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll("[data-tab]").forEach((b) => {
+          const active = b.dataset.tab === target;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        document.querySelectorAll(".panel").forEach((p) => {
+          p.hidden = p.id !== `tab-${target}`;
+        });
+        if (target === "overview") drawRadar();
+        if (target === "rally") drawCircuit();
+      });
+    });
+
+    // Theme switching with live canvas redraw
+    const themeBtn = document.getElementById("btn-theme-toggle");
+    themeBtn?.addEventListener("click", () => {
+      const isLight = document.documentElement.classList.toggle("light");
+      themeBtn.textContent = isLight ? "다크 테마" : "라이트 테마";
+      window.dispatchEvent(new Event("themechange"));
+    });
+    window.addEventListener("themechange", () => {
+      drawRadar();
+      drawCircuit();
+    });
+
+    // Audit filters
+    document.querySelectorAll("[data-audit-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-audit-filter]").forEach((b) => b.classList.remove("is-primary"));
+        btn.classList.add("is-primary");
+        renderAuditTable(btn.dataset.auditFilter);
+      });
+    });
+
+    document.getElementById("sim-time")?.addEventListener("input", updateSim);
+    document.getElementById("sim-bonus")?.addEventListener("input", updateSim);
+
+    drawRadar();
+    drawCircuit();
+    renderGateList();
+    updateSim();
+    renderAuditTable("all");
+  </script>
+</body>
+</html>

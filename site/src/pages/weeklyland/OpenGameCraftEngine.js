@@ -13,7 +13,7 @@ export const MISSIONS = [
   { id: "realm_explorer", title: "서울 핵심 권역 일주", desc: "강남·잠실·여의도·노량진·종로·성수·영등포 중 4개 권역 탐험", rewardWon: 12000 },
   { id: "star_collector", title: "서울 스타 러시 10", desc: "서울 2호선 순환선 전역 3D 스타 코인 10개 이상 수집", rewardWon: 10000 },
   { id: "pavilion_visit", title: "AI 아카이브 탐방", desc: "여의도·강남·광화문·잠실 AI위클리 파빌리온 열람", rewardWon: 8000 },
-  { id: "guest_social", title: "서울 시민과 교감", desc: "AI 서울 시민을 클릭해 인사·풍선·사진·추천 소통", rewardWon: 8000 },
+  { id: "guest_social", title: "서울 드라이버 · 랜드마크 교감", desc: "주행 중 [H] 키 경적·인사 또는 서울 랜드마크 상호작용 1회", rewardWon: 8000 },
   { id: "firework_show", title: "롯데타워·한강·남산 불꽃", desc: "롯데월드타워·63스퀘어·남산 N서울타워에서 불꽃축제 발사", rewardWon: 10000 },
 ];
 
@@ -431,9 +431,12 @@ export class OpenGameCraftEngine {
     this._checkMissions(worldPos);
   }
 
-  recordGuestSocial(worldPos) {
+  recordGuestSocial(worldPos, label = "서울 드라이버 · 랜드마크 교감! +80") {
     this.state.guestSocialCount = (this.state.guestSocialCount || 0) + 1;
     this.state.score += 80;
+    if (worldPos) {
+      this.feedback("medium", worldPos, label);
+    }
     this._checkMissions(worldPos);
   }
 

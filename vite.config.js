@@ -325,6 +325,23 @@ function seoPrerenderPlugin() {
             .replace('</head>', `${ld}\n</head>`);
         }
 
+        if (page === 'sanctuary.html') {
+          const osm = readPublicJson('seoul_osm_world.json');
+          let provenanceCount = 41;
+          try {
+            const provPath = resolve(__dirname, 'site/public/models/ASSET_PROVENANCE.json');
+            if (fs.existsSync(provPath)) {
+              const prov = JSON.parse(fs.readFileSync(provPath, 'utf8'));
+              if (Array.isArray(prov?.assets)) provenanceCount = prov.assets.length;
+            }
+          } catch {}
+          const bldgCount = Array.isArray(osm?.buildings) ? osm.buildings.length : 12914;
+          const roadCount = Array.isArray(osm?.roads) ? osm.roads.length : 29252;
+          const l2Stations = Array.isArray(osm?.line2?.stations) ? osm.line2.stations.length : 43;
+          const snapshot = `<section class="ssr-snapshot" aria-label="위클리 서울 3D 오픈월드 요약"><h2>위클리 서울 3D 오픈월드 &amp; 서울 그랑프리 타임어택</h2><p>4600m 실사 PBR 스케일의 서울 도심을 웹 브라우저에서 즉시 주행하는 3D 오픈월드입니다. 실측 OpenStreetMap 건물 ${bldgCount.toLocaleString('en-US')}동, 도로 세그먼트 ${roadCount.toLocaleString('en-US')}개, 한강 교량 18개, 서울 지하철 2호선 ${l2Stations}개 전체 역(1·5·9호선 포함), 블렌더(Blender 5.3) PBR 차량 5종, AI 트래픽 44대, 검증된 3D/오디오 에셋 ${provenanceCount}종을 수록했습니다.</p><ul><li><strong>서울 그랑프리 타임어택 (10게이트)</strong>: 강남역 → 역삼 → 선릉 → 삼성 COEX → 잠실종합운동장 → 잠실 롯데월드타워 → 올림픽공원 → 신논현을 잇는 10개 체크포인트와 6개 터보 부스트 패드</li><li><strong>차량 3C 조작</strong>: WASD/방향키 주행, Q 핸드브레이크 드리프트(탈출 미니부스트), Shift 니트로 부스터, Space 유압 점프·2단 점프, C 차량 교체, H 경적·교감 인사, G 그랑프리 시작</li><li><strong>주요 랜드마크</strong>: 롯데월드타워(555m), 삼성 COEX, 여의도 63스퀘어·파크원·더현대 서울, 광화문·경복궁, 남산 N서울타워, 성수·서울숲, 홍대·신촌, 영등포·노량진</li></ul></section>`;
+          return html.replace('<main id="main">', `<main id="main">\n${snapshot}`);
+        }
+
         return html;
       },
     },

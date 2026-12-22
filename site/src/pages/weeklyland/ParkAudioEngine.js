@@ -751,6 +751,147 @@ export class ParkAudioEngine {
     osc.stop(now + 0.18);
   }
 
+  playCountdownBeep(isGo = false) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    if (isGo) {
+      this._duckTimer = 0.8;
+      this._playBuffer("sfx_award", { volume: 0.14, playbackRate: 1.28 });
+      [880.0, 1318.51].forEach((hz, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        const t0 = now + idx * 0.045;
+        osc.frequency.setValueAtTime(hz, t0);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.linearRampToValueAtTime(0.06, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.34);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.36);
+      });
+      return;
+    }
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(587.33, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.055, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + 0.18);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  }
+
+  playCheckpointPass(gateIdx = 0) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const idx = Math.max(0, Math.min(9, Number(gateIdx) || 0));
+    this._playBuffer("sfx_pop", { volume: 0.16, playbackRate: 0.96 + idx * 0.035 });
+    const now = ctx.currentTime;
+    const base = 523.25 * (1 + idx * 0.045);
+    [base, base * 1.498].forEach((hz, step) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      const t0 = now + step * 0.05;
+      osc.frequency.setValueAtTime(hz, t0);
+      g.gain.setValueAtTime(0.0008, t0);
+      g.gain.linearRampToValueAtTime(0.045, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.24);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.26);
+    });
+  }
+
+  playBoostPad() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    this._duckTimer = 0.95;
+    this._playBuffer("car_boost", { volume: 0.28, playbackRate: 1.24 });
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    osc.type = "sawtooth";
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(380, now);
+    filter.frequency.exponentialRampToValueAtTime(2800, now + 0.28);
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(660, now + 0.32);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.05, now + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + 0.42);
+    osc.connect(filter);
+    filter.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.45);
+  }
+
+  playHornGreet() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Friendly dual-tone Seoul car horn double-tap (A4 + C#5)
+    for (const tapOffset of [0, 0.14]) {
+      const t0 = now + tapOffset;
+      const dur = tapOffset === 0 ? 0.095 : 0.16;
+      [440.0, 554.37].forEach((hz) => {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(hz, t0);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1350, t0);
+        g.gain.setValueAtTime(0.0008, t0);
+        g.gain.linearRampToValueAtTime(0.028, t0 + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0005, t0 + dur);
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      });
+    }
+  }
+
+  playRallyFinish(rank = "B") {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    this._duckTimer = 2.0;
+    const isTop = rank === "S" || rank === "A";
+    this._playBuffer("sfx_award", { volume: 0.28, playbackRate: rank === "S" ? 1.12 : 1.0 });
+    const now = ctx.currentTime;
+    const notes = isTop ? [523.25, 659.25, 783.99, 1046.5] : [440.0, 554.37, 659.25];
+    notes.forEach((hz, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      const t0 = now + idx * 0.085;
+      osc.frequency.setValueAtTime(hz, t0);
+      g.gain.setValueAtTime(0.0008, t0);
+      g.gain.linearRampToValueAtTime(0.052, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.48);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.5);
+    });
+  }
+
   dispose() {
     for (const entry of Object.values(this._loopNodes)) {
       try { entry?.src?.stop(); } catch {}

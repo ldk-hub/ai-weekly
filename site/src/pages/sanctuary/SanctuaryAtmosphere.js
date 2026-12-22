@@ -201,6 +201,9 @@ export class SanctuaryAtmosphere {
     this._cHemiSkySunset = new THREE.Color(0xff9b85);
     this._cHemiSkyNight = new THREE.Color(0x263b6b);
     this._cHemiSkyRain = new THREE.Color(0x5d6e85);
+    this._cHemiGroundDay = new THREE.Color(0x3b444e);
+    this._cHemiGroundSunset = new THREE.Color(0x4a303d);
+    this._cHemiGroundNight = new THREE.Color(0x162033);
 
     this._tmpSky = new THREE.Color();
     this._tmpZenith = new THREE.Color();
@@ -209,8 +212,15 @@ export class SanctuaryAtmosphere {
     this._tmpSun = new THREE.Color();
     this._tmpAmb = new THREE.Color();
     this._tmpHemi = new THREE.Color();
+    this._tmpHemiGround = new THREE.Color();
     this._tmpBurstColor = new THREE.Color();
     this._sunDir = new THREE.Vector3(0.45, 0.65, -0.58).normalize();
+
+    this._weatherMaxCount = 420;
+    this._weatherDensityScale = 1.0;
+    this._autoWeatherScale = 1.0;
+    this._weatherActiveCount = 420;
+    this._dtEma = 0.0167;
 
     this._lightning = 0;
     this._lightningCooldown = 4.5;
@@ -219,6 +229,7 @@ export class SanctuaryAtmosphere {
       isRain: false,
       dawnFactor: 0,
       sunsetFactor: 0,
+      twilightFactor: 0,
       dayFactor: 1,
       nightFactor: 0,
       sunIntensity: 1,
@@ -381,7 +392,7 @@ export class SanctuaryAtmosphere {
   }
 
   _buildWeatherParticles() {
-    const count = 420;
+    const count = this._weatherMaxCount;
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const vel = [];
@@ -415,7 +426,26 @@ export class SanctuaryAtmosphere {
     this.weatherPoints = new THREE.Points(this.weatherGeom, this.weatherMat);
     this.weatherPoints.frustumCulled = false;
     this.scene.add(this.weatherPoints);
+    this._syncWeatherDrawRange();
     this._reseedWeatherColors(this.getCurrentSeason());
+  }
+
+  _syncWeatherDrawRange() {
+    const combined = THREE.MathUtils.clamp(this._weatherDensityScale * this._autoWeatherScale, 0.15, 1.0);
+    const active = Math.max(24, Math.min(this._weatherMaxCount, Math.round(this._weatherMaxCount * combined)));
+    this._weatherActiveCount = active;
+    if (this.weatherGeom) {
+      this.weatherGeom.setDrawRange(0, active);
+    }
+  }
+
+  setWeatherDensityScale(scale01 = 1.0) {
+    this._weatherDensityScale = THREE.MathUtils.clamp(Number(scale01) || 0.15, 0.15, 1.0);
+    this._syncWeatherDrawRange();
+  }
+
+  getWeatherDensityScale() {
+    return THREE.MathUtils.clamp(this._weatherDensityScale * this._autoWeatherScale, 0.15, 1.0);
   }
 
   setWeatherEnabled(enabled) {
@@ -894,7 +924,7 @@ export class SanctuaryAtmosphere {
         this.lights.dirLight.target.position.set(anchorX, 0, anchorZ);
         this.lights.dirLight.target.updateMatrixWorld();
       }
-      const baseInt = (0.34 + dayFactor * 2.05 + twilight * 0.35) * (isRain ? 0.62 : 1.0);
+      const baseInt = (0.38 + dayFactor * 2.02 + twilight * 0.48) * (isRain ? 0.62 : 1.0);
       this.lights.dirLight.intensity = baseInt + this._lightning * 0.9;
     }
     if (this.lights.ambientLight) {
@@ -905,7 +935,7 @@ export class SanctuaryAtmosphere {
       if (biomeSkyWeight > 0.01) this._tmpAmb.lerp(this._biomeAmb, biomeSkyWeight * 0.7);
       if (isRain) this._tmpAmb.lerp(this._cAmbRain, 0.7);
       this.lights.ambientLight.color.copy(this._tmpAmb);
-      this.lights.ambientLight.intensity = (0.20 + dayFactor * 0.56) * (isRain ? 0.85 : 1.0);
+      this.lights.ambientLight.intensity = (0.18 + dayFactor * 0.56 + twilight * 0.04) * (isRain ? 0.85 : 1.0);
     }
     if (this.lights.hemiLight) {
       this._tmpHemi
@@ -915,7 +945,14 @@ export class SanctuaryAtmosphere {
       if (biomeSkyWeight > 0.01) this._tmpHemi.lerp(this._biomeHemi, biomeSkyWeight * 0.7);
       if (isRain) this._tmpHemi.lerp(this._cHemiSkyRain, 0.78);
       this.lights.hemiLight.color.copy(this._tmpHemi);
-      this.lights.hemiLight.intensity = (0.24 + dayFactor * 0.66) * (isRain ? 0.78 : 1.0);
+      if (this.lights.hemiLight.groundColor) {
+        this._tmpHemiGround
+          .copy(this._cHemiGroundNight)
+          .lerp(this._cHemiGroundDay, dayFactor)
+          .lerp(this._cHemiGroundSunset, twilight * 0.65);
+        this.lights.hemiLight.groundColor.copy(this._tmpHemiGround);
+      }
+      this.lights.hemiLight.intensity = (0.22 + dayFactor * 0.66 + twilight * 0.08) * (isRain ? 0.78 : 1.0);
     }
 
     // Export unified sky state snapshot for CartoonSkyDecor shader, bloom & park lighting
@@ -923,6 +960,7 @@ export class SanctuaryAtmosphere {
     this._skyState.isRain = isRain;
     this._skyState.dawnFactor = dawnFactor;
     this._skyState.sunsetFactor = sunsetFactor;
+    this._skyState.twilightFactor = twilight;
     this._skyState.dayFactor = dayFactor;
     this._skyState.nightFactor = nightFactor;
     this._skyState.nightLightBoost = targetNightBoost;
@@ -961,7 +999,18 @@ export class SanctuaryAtmosphere {
     const season = this.getCurrentSeason();
     this._applySeasonFoliage(season, Math.min(1, dt * 4.5));
 
-    // 3. Animate Seasonal Weather Particles (tracks camera/hero seamlessly over 96m volume; hide daytime petals at deep night!)
+    // 3. Dynamic FPS-guard weather particle scaling + animation (tracks camera/hero seamlessly over 96m volume)
+    this._dtEma = this._dtEma * 0.92 + dt * 0.08;
+    const prevAuto = this._autoWeatherScale;
+    if (this._dtEma > 0.042) {
+      this._autoWeatherScale = Math.max(0.35, this._autoWeatherScale - dt * 0.25);
+    } else if (this._dtEma < 0.025 && this._autoWeatherScale < 1.0) {
+      this._autoWeatherScale = Math.min(1.0, this._autoWeatherScale + dt * 0.12);
+    }
+    if (Math.abs(this._autoWeatherScale - prevAuto) > 0.02) {
+      this._syncWeatherDrawRange();
+    }
+
     if (this.weatherPoints) {
       const hideNightPetals = nightFactor > 0.65 && (season === "spring" || season === "autumn");
       this.weatherPoints.visible = this._weatherEnabled && !hideNightPetals;
@@ -974,7 +1023,8 @@ export class SanctuaryAtmosphere {
       const halfSpan = span * 0.5;
       const cx = this._heroPos.x;
       const cz = this._heroPos.z;
-      for (let i = 0; i < posAttr.count; i++) {
+      const activeCount = Math.min(posAttr.count, this._weatherActiveCount);
+      for (let i = 0; i < activeCount; i++) {
         const v = this.weatherVel[i];
         let x = posAttr.getX(i);
         let y = posAttr.getY(i);

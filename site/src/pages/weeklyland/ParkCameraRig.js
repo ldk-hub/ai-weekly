@@ -39,6 +39,8 @@ export class ParkCameraRig {
 
     this.trauma = 0;
     this.boostFovFactor = 0;
+    this._boostPadPunch = 0;
+    this._speedFovFactor = 0;
     this._baseFov = 52;
     this._shakeTime = 0;
     this._reducedMotion = typeof window !== "undefined"
@@ -57,6 +59,12 @@ export class ParkCameraRig {
   setSpeedBoostFactor(factor01 = 0) {
     const clamped = Number.isFinite(factor01) ? Math.max(0, Math.min(1, factor01)) : 0;
     this.boostFovFactor = clamped;
+  }
+
+  triggerBoostPadPulse(intensity = 1.0) {
+    const safe = Number.isFinite(intensity) ? Math.max(0, Math.min(1, intensity)) : 1.0;
+    this._boostPadPunch = Math.max(this._boostPadPunch, safe);
+    this.addTrauma(0.14 * safe);
   }
 
   consumeJustDragged() {
@@ -119,6 +127,9 @@ export class ParkCameraRig {
 
   _applyDynamicFovAndTrauma(stepDt) {
     this._shakeTime += stepDt;
+    if (this._boostPadPunch > 0) {
+      this._boostPadPunch = Math.max(0, this._boostPadPunch - stepDt * 1.45);
+    }
     if (this.trauma > 0) {
       this.trauma = Math.max(0, this.trauma - stepDt * 1.9);
       const shake = this.trauma * this.trauma;
@@ -130,8 +141,11 @@ export class ParkCameraRig {
       }
     }
     const extraFov = this.mode === "ride_pov" ? 14 : this.mode === "car_chase" ? 18 : this.mode === "ride_chase" ? 10 : this.mode === "guest_third" ? 6 : 0;
-    const targetFov = this._baseFov + extraFov * this.boostFovFactor;
-    if (Math.abs(this.camera.fov - targetFov) > 0.05) {
+    const dynamicBoost = this.mode === "car_chase"
+      ? Math.min(1.15, Math.max(this.boostFovFactor, this._boostPadPunch * 0.85) + this._speedFovFactor * 0.22)
+      : this.boostFovFactor;
+    const targetFov = Math.min(82, this._baseFov + extraFov * dynamicBoost);
+    if (Number.isFinite(targetFov) && Math.abs(this.camera.fov - targetFov) > 0.05) {
       this.camera.fov += (targetFov - this.camera.fov) * Math.min(1, stepDt * 8.5);
       this.camera.updateProjectionMatrix();
     }
@@ -142,26 +156,37 @@ export class ParkCameraRig {
     const damp = 1 - Math.exp(-10 * stepDt);
 
     if (this.mode === "car_chase" && carState) {
-      // Raycity-style low heroic rear chase camera with smooth drift flank framing & nitro pullback!
-      const speed01 = Math.min(1, Math.abs(carState.speed || 0) / 52);
+      if (!Number.isFinite(carState.x) || !Number.isFinite(carState.y) || !Number.isFinite(carState.z)) {
+        return;
+      }
+      // Raycity-style low heroic rear chase camera with smooth speed look-ahead, drift framing & boost punch!
+      const rawSpeed = Number.isFinite(carState.speed) ? carState.speed : 0;
+      const speed01 = Math.min(1, Math.abs(rawSpeed) / 48);
+      this._speedFovFactor += (speed01 - this._speedFovFactor) * Math.min(1, stepDt * 6.0);
       const driftSwing = Number.isFinite(carState.driftAngle) ? carState.driftAngle * 0.36 : 0;
-      const behindAzimuth = (carState.heading || 0) + Math.PI - driftSwing;
-      if (!this.isOrbitDragging && Math.abs(carState.speed || 0) > 1.2) {
+      const heading = Number.isFinite(carState.heading) ? carState.heading : 0;
+      const velHeading = Number.isFinite(carState.velHeading) ? carState.velHeading : heading;
+      const behindAzimuth = heading + Math.PI - driftSwing;
+      if (!this.isOrbitDragging && Math.abs(rawSpeed) > 1.2) {
         let diff = ((behindAzimuth - this.targetAzimuth + Math.PI) % (Math.PI * 2)) - Math.PI;
         if (diff < -Math.PI) diff += Math.PI * 2;
         this.targetAzimuth += diff * Math.min(1, stepDt * (4.4 + speed01 * 5.0));
       }
       this.azimuth += (this.targetAzimuth - this.azimuth) * Math.min(1, stepDt * 10);
       this.pitch += (THREE.MathUtils.clamp(this.targetPitch, 0.10, 0.88) - this.pitch) * damp;
-      const desiredDist = THREE.MathUtils.clamp(this.targetDistance + speed01 * 1.35 + (carState.boosting ? 1.15 : 0), 4.2, 16);
+      const boostPullback = (carState.boosting || (carState.driftBoostTimer || 0) > 0) ? 1.15 : 0;
+      const padPullback = this._boostPadPunch * 1.1;
+      const desiredDist = THREE.MathUtils.clamp(this.targetDistance + speed01 * 1.45 + boostPullback + padPullback, 4.2, 16);
       this.distance += (desiredDist - this.distance) * Math.min(1, stepDt * 6.5);
 
-      const fwdX = Math.sin(carState.heading || 0);
-      const fwdZ = Math.cos(carState.heading || 0);
+      const lookYaw = heading + ((velHeading - heading) * 0.35);
+      const fwdX = Math.sin(lookYaw);
+      const fwdZ = Math.cos(lookYaw);
+      const lookAhead = (rawSpeed < -1.0 ? -0.45 : 1.0) * (1.7 + speed01 * 3.4);
       this.targetFocus.set(
-        carState.x + fwdX * (1.7 + speed01 * 2.1),
-        carState.y + 0.86,
-        carState.z + fwdZ * (1.7 + speed01 * 2.1)
+        carState.x + fwdX * lookAhead,
+        carState.y + 0.86 + speed01 * 0.14,
+        carState.z + fwdZ * lookAhead
       );
       this.focus.lerp(this.targetFocus, 1 - Math.exp(-14 * stepDt));
 

@@ -9,60 +9,193 @@ import {
 } from "./SeoulMapData.js";
 
 const _propLoader = new GLTFLoader();
+const _glbLoadCache = new Map();
+const _cullEntries = [];
+const _lastCull = { valid: false, x: 0, z: 0, horizonM: 1100 };
+
+const SMALL_DETAIL_PROP_RE =
+  /(payphone|hydrant|utility_box|trash_can|planter_box|traffic_cone|chalkboard|chainlink_fence|street_seating|table_chair|picnic_table|road_barrier|shrub_04|boulder_01|coffee_cart|manhole_cover|aircon_unit)/i;
+
+function loadCachedGLB(url) {
+  if (_glbLoadCache.has(url)) return _glbLoadCache.get(url);
+  const p = new Promise((resolve) => {
+    try {
+      _propLoader.load(
+        url,
+        (gltf) => {
+          gltf.scene.updateMatrixWorld(true);
+          resolve(gltf);
+        },
+        undefined,
+        () => {
+          _glbLoadCache.delete(url);
+          resolve(null);
+        }
+      );
+    } catch {
+      _glbLoadCache.delete(url);
+      resolve(null);
+    }
+  });
+  _glbLoadCache.set(url, p);
+  return p;
+}
+
+function registerInstancedCulling(meshes, placements, { smallDetail = false } = {}) {
+  if (!meshes || !meshes.length || !placements || !placements.length) return;
+  const count = placements.length;
+  const posXZ = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    posXZ[i * 2] = placements[i].x;
+    posXZ[i * 2 + 1] = placements[i].z;
+  }
+  const meshRecords = meshes.map((inst) => {
+    inst.userData.isDynamic = true;
+    const allMatrices = new Float32Array(inst.instanceMatrix.array);
+    const allColors = inst.instanceColor ? new Float32Array(inst.instanceColor.array) : null;
+    return { inst, allMatrices, allColors };
+  });
+  const entry = { count, posXZ, smallDetail, meshRecords };
+  if (_cullEntries.length > 96) {
+    for (let i = _cullEntries.length - 1; i >= 0; i--) {
+      if (!_cullEntries[i].meshRecords[0]?.inst?.parent) _cullEntries.splice(i, 1);
+    }
+  }
+  _cullEntries.push(entry);
+  if (_lastCull.valid) {
+    applyEntryCulling(entry, _lastCull.x, _lastCull.z, _lastCull.horizonM);
+  }
+}
+
+function applyEntryCulling(entry, camX, camZ, horizonM) {
+  const effectiveR = horizonM <= 1250 && entry.smallDetail ? Math.min(horizonM, 720) : horizonM;
+  const rSq = effectiveR * effectiveR;
+  const { count, posXZ, meshRecords } = entry;
+
+  for (let m = 0; m < meshRecords.length; m++) {
+    const { inst, allMatrices, allColors } = meshRecords[m];
+    const dstMat = inst.instanceMatrix.array;
+    const dstCol = inst.instanceColor ? inst.instanceColor.array : null;
+    let visCount = 0;
+
+    for (let i = 0; i < count; i++) {
+      const dx = posXZ[i * 2] - camX;
+      const dz = posXZ[i * 2 + 1] - camZ;
+      if (dx * dx + dz * dz <= rSq) {
+        const src = i * 16;
+        const dst = visCount * 16;
+        for (let k = 0; k < 16; k++) dstMat[dst + k] = allMatrices[src + k];
+        if (allColors && dstCol) {
+          const cSrc = i * 3;
+          const cDst = visCount * 3;
+          dstCol[cDst] = allColors[cSrc];
+          dstCol[cDst + 1] = allColors[cSrc + 1];
+          dstCol[cDst + 2] = allColors[cSrc + 2];
+        }
+        visCount++;
+      }
+    }
+
+    inst.count = visCount;
+    inst.visible = visCount > 0;
+    if (visCount > 0) {
+      if (!inst.boundingSphere) inst.boundingSphere = new THREE.Sphere();
+      inst.boundingSphere.center.set(camX, 0, camZ);
+      inst.boundingSphere.radius = effectiveR + 140;
+      inst.instanceMatrix.needsUpdate = true;
+      if (inst.instanceColor && dstCol) inst.instanceColor.needsUpdate = true;
+    }
+  }
+}
+
+export function updateCulling(camX, camZ, horizonM = 1100) {
+  if (!Number.isFinite(camX) || !Number.isFinite(camZ)) return;
+  const r = Math.max(120, Number.isFinite(horizonM) ? horizonM : 1100);
+  if (
+    _lastCull.valid &&
+    Math.abs(r - _lastCull.horizonM) < 1 &&
+    Math.hypot(camX - _lastCull.x, camZ - _lastCull.z) < 65
+  ) {
+    return;
+  }
+  _lastCull.valid = true;
+  _lastCull.x = camX;
+  _lastCull.z = camZ;
+  _lastCull.horizonM = r;
+  for (let i = 0; i < _cullEntries.length; i++) {
+    applyEntryCulling(_cullEntries[i], camX, camZ, r);
+  }
+}
+
+export function getUrbanCullingStats() {
+  let totalInstances = 0;
+  let visibleInstances = 0;
+  let visibleMeshes = 0;
+  for (const entry of _cullEntries) {
+    totalInstances += entry.count * entry.meshRecords.length;
+    for (const mr of entry.meshRecords) {
+      if (mr.inst.visible) {
+        visibleMeshes++;
+        visibleInstances += mr.inst.count;
+      }
+    }
+  }
+  return { entries: _cullEntries.length, totalInstances, visibleInstances, visibleMeshes };
+}
 
 /**
- * Loads a Poly Haven / Khronos / OpenGame .glb prop ONCE and renders all placements via GPU InstancedMesh!
+ * Loads a Poly Haven / Khronos / OpenGame .glb prop ONCE and renders all placements via GPU InstancedMesh
+ * with distance-horizon instance culling!
  */
 export function instanceGLBProp(
   parentGroup,
   url,
   placements,
-  { castShadow = true, receiveShadow = true, fallbackGroup = null, category = "prop", materialTweak = null } = {}
+  { castShadow = true, receiveShadow = true, fallbackGroup = null, category = "prop", materialTweak = null, smallDetail = null } = {}
 ) {
   if (!placements || !placements.length) return;
-  _propLoader.load(
-    url,
-    (gltf) => {
-      const dummy = new THREE.Object3D();
-      const tmpColor = new THREE.Color();
-      let created = 0;
-      gltf.scene.updateMatrixWorld(true);
-      gltf.scene.traverse((ch) => {
-        if (!ch.isMesh || !ch.geometry) return;
-        const geo = ch.geometry.clone();
-        geo.applyMatrix4(ch.matrixWorld);
-        const mat = Array.isArray(ch.material)
-          ? ch.material.map((m) => { const cm = m.clone(); materialTweak?.(cm, ch); return cm; })
-          : (() => { const cm = ch.material.clone(); materialTweak?.(cm, ch); return cm; })();
-        const inst = new THREE.InstancedMesh(geo, mat, placements.length);
-        inst.castShadow = castShadow;
-        inst.receiveShadow = receiveShadow;
-        let hasColor = false;
-        placements.forEach((p, idx) => {
-          dummy.position.set(p.x, p.y, p.z);
-          dummy.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0);
-          dummy.scale.set(p.sx ?? p.scale ?? 1, p.sy ?? p.scale ?? 1, p.sz ?? p.scale ?? 1);
-          dummy.updateMatrix();
-          inst.setMatrixAt(idx, dummy.matrix);
-          if (p.color !== undefined) {
-            tmpColor.setHex(p.color);
-            inst.setColorAt(idx, tmpColor);
-            hasColor = true;
-          }
-        });
-        inst.instanceMatrix.needsUpdate = true;
-        if (hasColor && inst.instanceColor) inst.instanceColor.needsUpdate = true;
-        parentGroup.add(inst);
-        created++;
+  const isSmall = typeof smallDetail === "boolean" ? smallDetail : SMALL_DETAIL_PROP_RE.test(url);
+  loadCachedGLB(url).then((gltf) => {
+    if (!gltf?.scene) return;
+    const dummy = new THREE.Object3D();
+    const tmpColor = new THREE.Color();
+    const createdMeshes = [];
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((ch) => {
+      if (!ch.isMesh || !ch.geometry) return;
+      const geo = ch.geometry.clone();
+      geo.applyMatrix4(ch.matrixWorld);
+      const mat = Array.isArray(ch.material)
+        ? ch.material.map((m) => { const cm = m.clone(); materialTweak?.(cm, ch); return cm; })
+        : (() => { const cm = ch.material.clone(); materialTweak?.(cm, ch); return cm; })();
+      const inst = new THREE.InstancedMesh(geo, mat, placements.length);
+      inst.castShadow = castShadow;
+      inst.receiveShadow = receiveShadow;
+      inst.userData.isDynamic = true;
+      let hasColor = false;
+      placements.forEach((p, idx) => {
+        dummy.position.set(p.x, p.y, p.z);
+        dummy.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0);
+        dummy.scale.set(p.sx ?? p.scale ?? 1, p.sy ?? p.scale ?? 1, p.sz ?? p.scale ?? 1);
+        dummy.updateMatrix();
+        inst.setMatrixAt(idx, dummy.matrix);
+        if (p.color !== undefined) {
+          tmpColor.setHex(p.color);
+          inst.setColorAt(idx, tmpColor);
+          hasColor = true;
+        }
       });
-      if (created > 0) {
-        recordLoadedPropAsset(category);
-        if (fallbackGroup && fallbackGroup.parent) fallbackGroup.parent.remove(fallbackGroup);
-      }
-    },
-    undefined,
-    () => {}
-  );
+      inst.instanceMatrix.needsUpdate = true;
+      if (hasColor && inst.instanceColor) inst.instanceColor.needsUpdate = true;
+      parentGroup.add(inst);
+      createdMeshes.push(inst);
+    });
+    if (createdMeshes.length > 0) {
+      registerInstancedCulling(createdMeshes, placements, { smallDetail: isSmall });
+      recordLoadedPropAsset(category);
+      if (fallbackGroup && fallbackGroup.parent) fallbackGroup.parent.remove(fallbackGroup);
+    }
+  });
 }
 
 function mulberry32(seed) {
@@ -231,6 +364,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     armInst.instanceMatrix.needsUpdate = true;
     bulbInst.instanceMatrix.needsUpdate = true;
     group.add(poleInst, armInst, bulbInst);
+    registerInstancedCulling([poleInst, armInst, bulbInst], outerLamps, { smallDetail: false });
   }
 
   // Hero Photoscanned CC0 Streetlamps along Gangnam, Gwanghwamun, Yeouido, COEX & Jamsil
@@ -341,6 +475,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     });
     cwInst.instanceMatrix.needsUpdate = true;
     group.add(cwInst);
+    registerInstancedCulling([cwInst], crosswalkSpots, { smallDetail: true });
   }
 
   // =========================================================================
@@ -1087,6 +1222,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
       });
       inst.instanceMatrix.needsUpdate = true;
       group.add(inst);
+      registerInstancedCulling([inst], list, { smallDetail: true });
     }
     for (let b = 0; b < horizBuckets.length; b++) {
       const list = horizBuckets[b];
@@ -1103,6 +1239,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
       });
       inst.instanceMatrix.needsUpdate = true;
       group.add(inst);
+      registerInstancedCulling([inst], list, { smallDetail: true });
     }
     if (signPoles.length) {
       const pInst = new THREE.InstancedMesh(poleGeo, vertFrameMat, signPoles.length);
@@ -1115,6 +1252,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
       });
       pInst.instanceMatrix.needsUpdate = true;
       group.add(pInst);
+      registerInstancedCulling([pInst], signPoles, { smallDetail: true });
     }
 
     // Authentic Korean Cantilever Overhead Traffic Lights (신호등) at Key Boulevard Crossings!
@@ -1169,6 +1307,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
         rLedI.setMatrixAt(idx, dummy.matrix);
       });
       [postI, armI, boxI, gLedI, rLedI].forEach((im) => { im.instanceMatrix.needsUpdate = true; group.add(im); });
+      registerInstancedCulling([postI, armI, boxI, gLedI, rLedI], signalSpots, { smallDetail: false });
     }
   }
 

@@ -831,3 +831,82 @@ export class RealisticSkyEnvironment {
     this.pmrem.dispose();
   }
 }
+
+/**
+ * Clean-room Seoul Cinema Grading & Speed-Boost Post-FX Shader for Three.js ShaderPass.
+ * Provides subtle filmic contrast/saturation polish, crisp edge vignette, and dynamic
+ * nitro speed-boost radial chroma/rim pulse without blowing out highlights.
+ */
+export function createSeoulGradeShader() {
+  return {
+    name: "SeoulCinemaGradeShader",
+    uniforms: {
+      tDiffuse: { value: null },
+      uSpeedBoost: { value: 0 },
+      uNightFactor: { value: 0 },
+      uVignette: { value: 0.22 },
+      uContrast: { value: 1.06 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D tDiffuse;
+      uniform float uSpeedBoost;
+      uniform float uNightFactor;
+      uniform float uVignette;
+      uniform float uContrast;
+      varying vec2 vUv;
+
+      void main() {
+        vec2 centered = vUv - vec2(0.5);
+        float radial = length(centered) * 1.41421356;
+        float edgeMask = smoothstep(0.28, 1.05, radial);
+        float boost = clamp(uSpeedBoost, 0.0, 1.0);
+        float night = clamp(uNightFactor, 0.0, 1.0);
+
+        vec4 baseTex = texture2D(tDiffuse, vUv);
+        vec3 col = baseTex.rgb;
+
+        // Subtle radial chroma split only along outer frame during speed boost
+        if (boost > 0.005) {
+          vec2 dir = radial > 0.0001 ? centered / radial : vec2(0.0);
+          float shift = boost * edgeMask * 0.0038;
+          float rSample = texture2D(tDiffuse, clamp(vUv + dir * shift, 0.0, 1.0)).r;
+          float bSample = texture2D(tDiffuse, clamp(vUv - dir * shift, 0.0, 1.0)).b;
+          col.r = mix(col.r, rSample, 0.65 * boost);
+          col.b = mix(col.b, bSample, 0.65 * boost);
+        }
+
+        // Filmic contrast around mid-tones with soft highlight shoulder (prevents blowout)
+        float contrastAmt = clamp(uContrast + boost * 0.03, 0.9, 1.25);
+        vec3 contrasted = (col - 0.5) * contrastAmt + 0.5;
+        contrasted = clamp(contrasted, 0.0, 1.0);
+        float knee = smoothstep(0.76, 1.0, max(contrasted.r, max(contrasted.g, contrasted.b)));
+        col = mix(contrasted, min(col, contrasted), knee * 0.65);
+
+        // Subtle saturation lift (slightly deeper cool shadows at night)
+        float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+        float sat = 1.07 + boost * 0.07 - night * 0.02;
+        col = mix(vec3(luma), col, sat);
+
+        // Dynamic speed-boost radial intensity pulse (warm amber-cyan rim lift without clipping)
+        if (boost > 0.005) {
+          vec3 boostTint = mix(vec3(0.18, 0.52, 0.95), vec3(0.95, 0.55, 0.16), smoothstep(0.55, 1.0, radial));
+          col += boostTint * (edgeMask * boost * 0.075) * (1.0 - luma * 0.65);
+        }
+
+        // Crisp edge vignette
+        float vigStrength = clamp(uVignette + night * 0.07 + boost * 0.06, 0.0, 0.55);
+        float vig = 1.0 - smoothstep(0.42, 1.18, radial) * vigStrength;
+        col *= vig;
+
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), baseTex.a);
+      }
+    `,
+  };
+}

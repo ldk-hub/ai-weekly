@@ -345,6 +345,7 @@ export class SeoulVehicleEngine {
     onBoostStart = null,
     onDriftBoost = null,
     onCollide = null,
+    onNearMiss = null,
     onWaterSplash = null,
     onWaterRespawn = null,
   } = {}) {
@@ -355,6 +356,7 @@ export class SeoulVehicleEngine {
     this.onBoostStart = onBoostStart;
     this.onDriftBoost = onDriftBoost;
     this.onCollide = onCollide;
+    this.onNearMiss = onNearMiss;
     this.onWaterSplash = onWaterSplash;
     this.onWaterRespawn = onWaterRespawn;
 
@@ -747,6 +749,7 @@ export class SeoulVehicleEngine {
           s: startS,
           speed: baseSpeed,
           radius: modelChoice === "seoul-bus" ? 1.5 : 1.05,
+          nearMissCooldown: 0,
           x: 0,
           y: 0,
           z: 0,
@@ -829,6 +832,7 @@ export class SeoulVehicleEngine {
     const cullDistSq = 480 * 480;
 
     for (const ag of this._trafficAgents) {
+      if (ag.nearMissCooldown > 0) ag.nearMissCooldown = Math.max(0, ag.nearMissCooldown - dt);
       ag.s += ag.dir * ag.speed * dt;
       if (ag.s > ag.totalLen) ag.s -= ag.totalLen;
       if (ag.s < 0) ag.s += ag.totalLen;
@@ -863,8 +867,18 @@ export class SeoulVehicleEngine {
           pState.x += nx * (minDist - dist);
           pState.z += nz * (minDist - dist);
           pState.speed *= 0.78;
+          ag.nearMissCooldown = 1.5;
           this._spawnVfx(pState.x - nx * 0.7, pState.y + 0.55, pState.z - nz * 0.7, 0xfbbf24, 0.35);
           this.onCollide?.(Math.abs(pState.speed));
+        } else if (dist >= minDist && dist < 3.6 && Math.abs(pState.speed) > 12 && (ag.nearMissCooldown || 0) <= 0) {
+          ag.nearMissCooldown = 1.5;
+          this._spawnVfx(pState.x, pState.y + 0.65, pState.z, 0x38bdf8, 0.32);
+          this.onNearMiss?.({
+            agentId: ag.id,
+            dist: Number(dist.toFixed(2)),
+            kmh: pState.kmh,
+            position: this.getPositionVector(),
+          });
         }
       }
     }
@@ -1118,6 +1132,35 @@ export class SeoulVehicleEngine {
     this.spec = SEOUL_CARS[this.carIndex];
     this._rebuildCarMesh();
     return this.spec;
+  }
+
+  applyExternalBoostPad(speedBoost = 14, nitroGain = 25) {
+    if (!this.active || this.state.inWater) return null;
+    const boostCap = Math.min(this.spec.boostSpeed, MAX_BOOST_SPEED_U);
+    const safeBoost = Number.isFinite(speedBoost) ? Math.max(0, speedBoost) : 14;
+    const safeNitro = Number.isFinite(nitroGain) ? Math.max(0, nitroGain) : 25;
+    this.state.speed = Math.min(boostCap, Math.max(this.state.speed, 0) + safeBoost);
+    this.state.nitro = Math.min(100, (this.state.nitro || 0) + safeNitro);
+    this.state.driftBoostTimer = Math.max(this.state.driftBoostTimer || 0, 0.72);
+    this.state.totalBoosts++;
+    this.state.kmh = Math.min(SEOUL_BOOST_LIMIT_KMH, Math.round(Math.abs(this.state.speed) * KMH_PER_UNIT));
+    if (this.state.kmh > this.state.maxKmhReached) this.state.maxKmhReached = this.state.kmh;
+    const fx = Math.sin(this.state.heading);
+    const fz = Math.cos(this.state.heading);
+    for (let i = 0; i < 8; i++) {
+      this._spawnVfx(
+        this.state.x - fx * 1.15,
+        this.state.y + 0.35,
+        this.state.z - fz * 1.15,
+        i % 2 === 0 ? 0x22d3ee : 0xfacc15,
+        0.45,
+        -fx * 6,
+        1.5,
+        -fz * 6,
+        0.34
+      );
+    }
+    return { speed: this.state.speed, nitro: this.state.nitro, kmh: this.state.kmh };
   }
 
   getPositionVector(target = new THREE.Vector3()) {

@@ -1,5 +1,3 @@
-import { AVATAR_KEYS, AVATAR_LABELS } from "./CrowdAndAvatarEngine.js";
-
 /**
  * WeeklyLand Guest Mode HUD & Ride Telemetry Controller
  * Manages top warp/ride bar, live Ride POV telemetry strip, camera view switches,

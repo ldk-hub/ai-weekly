@@ -1,4 +1,23 @@
 User-agent: *
 Allow: /
 
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+# LLM Summary & Discovery
+# https://ldk-hub.github.io/ai-weekly/llms.txt
+# https://ldk-hub.github.io/ai-weekly/.well-known/ard.json
+
 Sitemap: https://ldk-hub.github.io/ai-weekly/sitemap.xml

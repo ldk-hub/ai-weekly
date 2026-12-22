@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import "../styles/weeklyland.css";
 
 import { SanctuaryAtmosphere } from "./sanctuary/SanctuaryAtmosphere.js";
@@ -24,13 +25,22 @@ import {
   setRealisticNightFactor,
   setRealisticRainWetness,
   getRealisticAssetStats,
+  createSeoulGradeShader,
 } from "./weeklyland/RealisticPBRMaterials.js";
 import { STAGE_LIST, STAGE_PALETTES, buildUnifiedParkWorld, getDominantZoneAt } from "./weeklyland/ParkThemeStages.js";
-import { OpenGameCraftEngine, MISSIONS } from "./weeklyland/OpenGameCraftEngine.js";
+import {
+  OpenGameCraftEngine,
+  MISSIONS,
+  createDefaultQuestState,
+  evaluateMissionProgress,
+} from "./weeklyland/OpenGameCraftEngine.js";
 import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
 import { SeoulSubwayEngine } from "./weeklyland/SeoulSubwayEngine.js";
 import { SeoulMinimap } from "./weeklyland/SeoulMinimap.js";
 import { SeoulVehicleEngine } from "./weeklyland/SeoulVehicleEngine.js";
+import { SeoulRallyEngine, RALLY_START_POSE } from "./weeklyland/SeoulRallyEngine.js";
+import { updateCulling as updateOSMCulling } from "./weeklyland/SeoulOSMBuilder.js";
+import { updateCulling as updateUrbanCulling } from "./weeklyland/SeoulUrbanBlocks.js";
 import { installOSMLandmask, SEOUL_WORLD_SIZE } from "./weeklyland/SeoulMapData.js";
 import { initAnalytics } from "../shared/analytics.js";
 
@@ -58,6 +68,9 @@ function initThemeToggle() {
 
 class WeeklyLandApp {
   constructor() {
+    // Immediately strip static SEO SSR snapshot so the 3D stage fills calc(100dvh - 64px) without push-down
+    document.querySelectorAll(".ssr-snapshot").forEach((el) => el.remove());
+
     this.canvas = document.getElementById("sanctuary-canvas");
     this.overlayLayer = document.getElementById("overlay-layer");
     if (!this.canvas) return;
@@ -85,13 +98,14 @@ class WeeklyLandApp {
     this._broadcastPatchTimer = null;
     this.nearbySpot = null;
     this.hasEntered = false;
-    this.activeGuestId = null;
-    this.activeStageId = "sunlit-meadow";
+    this.activeStageId = "gangnam-jamsil";
     this.baseMeadowWorld = null;
-    this._financeUiAccum = 0;
     this._zoneBannerTimer = null;
     this._rainWetness = 0;
     this._cinemaHud = false;
+    this._rallyGoFlashTimer = 0;
+    this._lastRallyPhase = "idle";
+    this._rallyModelsPromise = null;
 
     // Real-time Performance Optimizer State
     this.perf = {
@@ -131,6 +145,8 @@ class WeeklyLandApp {
     composer.addPass(new RenderPass(this.scene, this.cameraRig.camera));
     this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.12, 0.45, 0.90);
     composer.addPass(this.bloomPass);
+    this.gradePass = new ShaderPass(createSeoulGradeShader());
+    composer.addPass(this.gradePass);
     return composer;
   }
 
@@ -206,7 +222,11 @@ class WeeklyLandApp {
         this.audio.playTurboBoost();
         this.cameraRig.addTrauma(0.18);
         this.craft?.feedback("medium", pos, "DRIFT MINI-BOOST!");
+        this.rally?.recordDriftBoost(pos, (msg) => this.hud?.showToast(msg, 1800));
         this.hud?.showToast("⚡ 드리프트 탈출 미니부스트! (+12% 니트로)", 1800);
+      },
+      onNearMiss: (ev) => {
+        this.rally?.recordNearMiss(ev?.position, this.craft, (msg) => this.hud?.showToast(msg, 2000));
       },
       onCollide: (impact) => {
         if (impact > 8) {
@@ -258,10 +278,6 @@ class WeeklyLandApp {
     this.crowd.setParkWorldContext(snap);
     this.crowd.setGuestLimit(0);
     if (this.crowd?.player?.root) this.crowd.player.root.visible = false;
-    this.crowd.onPayment = () => {
-      this.audio.playCoinChime();
-      this._updateFinanceUi();
-    };
     this.crowd.setSolidColliders(
       (snap.pavilions || []).map((p) => ({ x: Number(p.x), z: Number(p.z), radius: 3.8 }))
     );
@@ -282,9 +298,10 @@ class WeeklyLandApp {
       onCoinSound: (combo) => this.audio.playCoinCombo(combo),
       onTurboSound: () => this.audio.playTurboBoost(),
       onRewardWon: (won) => {
-        this.crowd.economy.balance += won;
-        this.crowd.economy.totalRevenue += won;
-        this._updateFinanceUi();
+        if (this.crowd?.economy) {
+          this.crowd.economy.balance += won;
+          this.crowd.economy.totalRevenue += won;
+        }
       },
       onMissionComplete: (mDef) => {
         this.audio.playMissionFanfare();
@@ -299,6 +316,12 @@ class WeeklyLandApp {
     if (this.craft.getStats().vipUnlocked) {
       this.crowd.setPlayerVipCrown(true);
     }
+
+    this.rally = new SeoulRallyEngine(this.scene, this.terrain, {
+      onBoostPad: () => this.cameraRig.triggerBoostPadPulse(1.0),
+      onFinish: (rallySnap) => this._showRallyFinishModal(rallySnap),
+    });
+    this._rallyModelsPromise = this.rally.loadShowcaseModels("./");
     this.vehicle.enterCar(entrance.x, entrance.z, -Math.PI * 0.38);
     this.cameraRig.setMode("car_chase");
     this.cameraRig.focus.set(entrance.x, 1.0, entrance.z);
@@ -375,17 +398,16 @@ class WeeklyLandApp {
     this._bindAtmosphereButtons();
     this._bindPerfOptimizer();
     this._bindVehicleControls();
+    this._bindRallyControls();
     this._bindInteractPrompt();
     this._bindStageSelector();
-    this._bindFinancePanel();
     this._bindQuestPanel();
     this._bindWelcomeGate();
-    this._bindGuestCard();
     this._bindMobileControls();
     this._bindKeyboardAndPick();
     this._bindResize();
 
-    this._updateFinanceUi();
+    this._syncModalOpenClass();
     this._updateQuestUi();
     this._installOpenGameHarness();
     this.hud.updateParkStat(1, this.vehicle?.getTelemetry?.()?.aiTrafficCount || 0);
@@ -412,15 +434,21 @@ class WeeklyLandApp {
 
     const modal = document.getElementById("wl-stage-modal");
     document.getElementById("btn-wl-stage")?.addEventListener("click", () => {
-      const fin = document.getElementById("wl-finance-popover");
-      if (fin) fin.hidden = true;
-      if (modal) modal.hidden = !modal.hidden;
+      this._closeTopbarMoreDrawer();
+      if (modal) {
+        modal.hidden = !modal.hidden;
+        this._syncModalOpenClass();
+      }
     });
     document.getElementById("btn-stage-close")?.addEventListener("click", () => {
       if (modal) modal.hidden = true;
+      this._syncModalOpenClass();
     });
     modal?.addEventListener("click", (ev) => {
-      if (ev.target === modal) modal.hidden = true;
+      if (ev.target === modal) {
+        modal.hidden = true;
+        this._syncModalOpenClass();
+      }
     });
 
     // Interactive cardinal compass pins inside World Map modal
@@ -429,6 +457,7 @@ class WeeklyLandApp {
         const zid = btn.dataset.compassZone;
         this.travelToRealm(zid);
         if (modal) modal.hidden = true;
+        this._syncModalOpenClass();
       });
     });
   }
@@ -457,6 +486,7 @@ class WeeklyLandApp {
         if (closeOnSelect) {
           const modal = document.getElementById("wl-stage-modal");
           if (modal) modal.hidden = true;
+          this._syncModalOpenClass();
         }
       });
     });
@@ -470,7 +500,6 @@ class WeeklyLandApp {
     const pal = STAGE_PALETTES[zoneId];
     if (!pal) return;
     if (this.crowd.player.riding) this.leaveAttraction();
-    if (this.activeGuestId) this._closeGuestCard();
 
     const sp = pal.spawn || pal.center || { x: 0, z: 118, facing: Math.PI };
     this.crowd.clearPlayerMoveTarget();
@@ -499,7 +528,6 @@ class WeeklyLandApp {
 
   teleportTo(x, z, label = "") {
     if (this.crowd.player.riding) this.leaveAttraction();
-    if (this.activeGuestId) this._closeGuestCard();
     const bound = (this.terrain?.size || SEOUL_WORLD_SIZE) * 0.5 - 30;
     const cx = THREE.MathUtils.clamp(Number(x) || 0, -bound, bound);
     const cz = THREE.MathUtils.clamp(Number(z) || 0, -bound, bound);
@@ -529,8 +557,7 @@ class WeeklyLandApp {
   _bindQuestPanel() {
     const pop = document.getElementById("wl-quest-popover");
     document.getElementById("btn-wl-quest")?.addEventListener("click", () => {
-      const fin = document.getElementById("wl-finance-popover");
-      if (fin) fin.hidden = true;
+      this._closeTopbarMoreDrawer();
       if (!pop) return;
       pop.hidden = !pop.hidden;
       if (!pop.hidden) this._updateQuestUi();
@@ -589,12 +616,72 @@ class WeeklyLandApp {
     return ok;
   }
 
+  getHudLayoutMetrics() {
+    const viewportW = window.innerWidth || document.documentElement.clientWidth || 0;
+    const viewportH = window.innerHeight || document.documentElement.clientHeight || 0;
+    const overflowX = Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const selectors = [
+      ".wl-topbar-group--primary",
+      ".wl-topbar-group--secondary",
+      "#wl-car-hud",
+      "#wl-rally-hud",
+      "#wl-minimap-dock",
+      "#sanctuary-chat",
+      ".wl-atmo-capsule",
+      "#wl-mobile-pad",
+      "#wl-mobile-actions",
+      "#wl-zone-banner",
+      "#wl-interact-prompt",
+      "#wl-toast",
+    ];
+    const items = [];
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (!el || el.hidden) continue;
+      const st = window.getComputedStyle(el);
+      if (st.display === "none" || st.visibility === "hidden" || Number(st.opacity) === 0) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      items.push({ sel, rect: r });
+    }
+    const overlaps = [];
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        const ix = Math.max(0, Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left));
+        const iy = Math.max(0, Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top));
+        if (ix > 2 && iy > 2) {
+          overlaps.push({ a: a.sel, b: b.sel, areaPx: Math.round(ix * iy) });
+        }
+      }
+    }
+    const clipped = [];
+    const checkClip = (sel, r) => {
+      if (r.right > viewportW + 1 || r.left < -1) {
+        clipped.push({ sel, left: Math.round(r.left), right: Math.round(r.right), viewportW });
+      }
+    };
+    for (const it of items) checkClip(it.sel, it.rect);
+    const topbar = document.querySelector(".wl-topbar");
+    if (topbar) {
+      for (const child of topbar.querySelectorAll("button, a, span")) {
+        const st = window.getComputedStyle(child);
+        if (st.display === "none" || st.visibility === "hidden") continue;
+        const cr = child.getBoundingClientRect();
+        if (cr.width > 0 && cr.height > 0) checkClip(child.id ? `#${child.id}` : child.textContent?.trim() || "topbar-item", cr);
+      }
+    }
+    return { viewportW, viewportH, overflowX, overlaps, clipped };
+  }
+
   _installOpenGameHarness() {
     const app = this;
     window.__omGame = {
       getStats() {
         const info = app.renderer?.info?.render || {};
         const craftStats = app.craft?.getStats() || {};
+        const layout = app.getHudLayoutMetrics();
         return {
           fps: app.perf?.currentFps || 60,
           drawCalls: info.calls || 0,
@@ -618,8 +705,75 @@ class WeeklyLandApp {
           audioStats: app.audio?.getAudioStats?.() || null,
           rainWetness: Number((app._rainWetness || 0).toFixed(2)),
           kinematics: app.crowd?.getKinematicsTelemetry?.() || { finiteCoords: true },
+          rally: app.rally?.getState?.() || null,
+          showcaseModelsLoaded: app.rally?.modelsLoaded || 0,
+          hudOverlaps: layout.overlaps,
           ...craftStats,
         };
+      },
+      getHudLayoutMetrics() {
+        return app.getHudLayoutMetrics();
+      },
+      whenAssetsReady(timeoutMs = 15000) {
+        const startedAt = performance.now();
+        const isReadyNow = () => {
+          const carModels = app.vehicle?.getTelemetry?.()?.blenderModelsLoaded || 0;
+          const showcaseModels = app.rally?.modelsLoaded || 0;
+          const og = getRealisticAssetStats();
+          return (
+            carModels >= 5 &&
+            showcaseModels >= 3 &&
+            (og.hdriLoaded || 0) >= 1 &&
+            (og.facadeMapsLoaded || 0) >= 4 &&
+            (og.pbrGroundLoaded || 0) >= 2 &&
+            (og.propsLoaded || 0) >= 3 &&
+            (og.opengameKitsLoaded || 0) >= 1
+          );
+        };
+        const buildSnap = (ready) => {
+          const og = getRealisticAssetStats();
+          return {
+            ready,
+            carModels: app.vehicle?.getTelemetry?.()?.blenderModelsLoaded || 0,
+            showcaseModels: app.rally?.modelsLoaded || 0,
+            ogAssets: og,
+            elapsedMs: Math.round(performance.now() - startedAt),
+          };
+        };
+        if (isReadyNow()) return Promise.resolve(buildSnap(true));
+        return new Promise((resolve) => {
+          const timer = setInterval(() => {
+            if (isReadyNow() || performance.now() - startedAt >= timeoutMs) {
+              clearInterval(timer);
+              resolve(buildSnap(isReadyNow()));
+            }
+          }, 100);
+        });
+      },
+      startRun({ mode = "rally", skipCountdown = false } = {}) {
+        if (!app.hasEntered) {
+          app._enterPark(mode === "rally" ? "drive" : mode);
+        } else {
+          const modal = document.getElementById("wl-welcome-modal");
+          if (modal) modal.hidden = true;
+          app._syncModalOpenClass();
+        }
+        if (mode === "rally") {
+          return app.startRally({ skipCountdown });
+        }
+        return app.rally?.getState?.() || null;
+      },
+      restartRun({ skipCountdown = false } = {}) {
+        return app.restartRally({ skipCountdown });
+      },
+      advanceToFinish() {
+        return app.rally?.forceFinish(app.audio, (msg) => app.hud?.showToast(msg, 2400)) || null;
+      },
+      triggerGate(index) {
+        return app.rally?.triggerGate(index, app.audio, app.craft, (msg) => app.hud?.showToast(msg, 2200)) || null;
+      },
+      greetNearby() {
+        return app.greetNearby();
       },
       runSelfTests() {
         const kin = app.crowd?.getKinematicsTelemetry?.() || { finiteCoords: false };
@@ -629,7 +783,19 @@ class WeeklyLandApp {
         const ogAssets = getRealisticAssetStats();
         const paths = app.worldState?.getSnapshot?.()?.paths || [];
         const minRoadW = paths.length ? Math.min(...paths.map((p) => Number(p.width) || 0)) : 0;
-        const overflowX = Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        const layout = app.getHudLayoutMetrics();
+        const overflowX = layout.overflowX;
+
+        const missionProbe = evaluateMissionProgress({
+          ...createDefaultQuestState(),
+          boostUsedCount: 1,
+          visitedRealms: ["sunlit-meadow", "tropical-lagoon", "spooky-halloween", "alpine-winter"],
+          collectedIds: Array.from({ length: 10 }, (_, i) => `coin-${i}`),
+          pavilionOpenedCount: 1,
+          guestSocialCount: 1,
+          fireworkCount: 1,
+        });
+
         const checks = [
           { name: "player_finite_coords", pass: Boolean(kin.finiteCoords) },
           { name: "camera_finite_coords", pass: Boolean(camPos && Number.isFinite(camPos.x) && Number.isFinite(camPos.y) && Number.isFinite(camPos.z)) },
@@ -668,6 +834,21 @@ class WeeklyLandApp {
           { name: "collectibles_count", pass: (craftStats.totalCoins || 0) === 24 && (craftStats.totalEmblems || 0) === 4 },
           { name: "missions_count", pass: (craftStats.totalMissions || 0) === 6 },
           { name: "no_horizontal_overflow", pass: overflowX <= 1, overflowX },
+          { name: "rally_engine_ready", pass: Boolean(app.rally && app.rally.gates.length === 10) },
+          { name: "showcase_models_loaded", pass: (app.rally?.modelsLoaded || 0) >= 3, modelsLoaded: app.rally?.modelsLoaded || 0 },
+          {
+            name: "zero_hud_overlap",
+            pass: layout.overlaps.length === 0 && layout.clipped.length === 0,
+            overlaps: layout.overlaps,
+            clipped: layout.clipped,
+          },
+          {
+            name: "all_missions_completable",
+            pass:
+              missionProbe.newlyCompleted.length === 6 &&
+              missionProbe.vipJustUnlocked === true &&
+              typeof app.greetNearby === "function",
+          },
         ];
         return {
           ok: checks.every((c) => c.pass),
@@ -715,9 +896,7 @@ class WeeklyLandApp {
     document.querySelectorAll("[data-compass-zone]").forEach((el) => {
       el.classList.toggle("is-active", el.dataset.compassZone === zoneId);
     });
-    const finStage = document.getElementById("wl-fin-stage-name");
-    if (finStage) finStage.textContent = `위클리 서울 · 현재: ${pal.name}`;
-    this.chat?.updateZoneLabel(pal.name);
+    this.chat?.updateZoneLabel(pal.shortName || pal.name);
   }
 
   _showZoneBanner(pal) {
@@ -743,69 +922,198 @@ class WeeklyLandApp {
     }, 3200);
   }
 
-  _bindFinancePanel() {
-    const pop = document.getElementById("wl-finance-popover");
-    document.getElementById("btn-wl-finance")?.addEventListener("click", () => {
-      if (!pop) return;
-      pop.hidden = !pop.hidden;
-      if (!pop.hidden) this._updateFinanceUi();
+  _syncModalOpenClass() {
+    const ids = [
+      "wl-welcome-modal",
+      "wl-rally-finish-modal",
+      "wl-stage-modal",
+      "wl-publish-modal",
+      "sanctuary-reader",
+    ];
+    const anyOpen = ids.some((id) => {
+      const el = document.getElementById(id);
+      return Boolean(el && !el.hidden);
     });
-    document.getElementById("btn-fin-close")?.addEventListener("click", () => {
-      if (pop) pop.hidden = true;
-    });
-
-    const bindPrice = (inputId, labelId, key) => {
-      const el = document.getElementById(inputId);
-      const lbl = document.getElementById(labelId);
-      el?.addEventListener("input", () => {
-        const v = Number(el.value);
-        if (lbl) lbl.textContent = `₩${v.toLocaleString()}`;
-        this.crowd.setEconomyPrices({ [key]: v });
-      });
-    };
-    bindPrice("wl-price-coaster", "wl-price-coaster-lbl", "coasterPrice");
-    bindPrice("wl-price-ride", "wl-price-ride-lbl", "ridePrice");
-    bindPrice("wl-price-snack", "wl-price-snack-lbl", "snackPrice");
+    document.body.classList.toggle("wl-modal-open", anyOpen);
   }
 
-  _updateFinanceUi() {
-    if (!this.crowd) return;
-    const eco = this.crowd.getEconomySnapshot();
-    const topBal = document.getElementById("wl-finance-balance");
-    if (topBal) topBal.textContent = `₩${eco.balance.toLocaleString()}`;
+  _closeTopbarMoreDrawer() {
+    const topbar = document.getElementById("wl-topbar");
+    const moreBtn = document.getElementById("btn-wl-more");
+    if (topbar) topbar.classList.remove("is-more-open");
+    if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
+  }
 
-    const pop = document.getElementById("wl-finance-popover");
-    if (!pop || pop.hidden) return;
+  _bindWelcomeGate() {
+    document.getElementById("btn-wl-enter-rally")?.addEventListener("click", () => this._enterPark("rally"));
+    document.getElementById("btn-wl-enter-park")?.addEventListener("click", () => this._enterPark("drive"));
+    document.getElementById("btn-wl-enter-night")?.addEventListener("click", () => this._enterPark("night_drive"));
+    document.getElementById("btn-wl-enter-drone")?.addEventListener("click", () => this._enterPark("drone"));
+  }
 
-    const setT = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-    setT("wl-fin-stage-name", `위클리 서울 · 현재: ${STAGE_PALETTES[this.activeStageId]?.name || "여의도 · 한강공원"}`);
-    setT("wl-fin-balance", `₩${eco.balance.toLocaleString()}`);
-    setT("wl-fin-revenue", `₩${eco.totalRevenue.toLocaleString()}`);
-    setT("wl-fin-sales", `${eco.ticketsSold}매 · ${eco.snacksSold}건`);
-    setT("wl-fin-riders", `${eco.ridingNow}명 · ${eco.queuingNow}명`);
+  _bindRallyControls() {
+    document.getElementById("btn-wl-rally")?.addEventListener("click", () => {
+      this._closeTopbarMoreDrawer();
+      if (!this.hasEntered) this._enterPark("rally");
+      else this.startRally();
+    });
+    document.getElementById("btn-rally-restart")?.addEventListener("click", () => this.restartRally());
+    document.getElementById("btn-rally-freeroam")?.addEventListener("click", () => {
+      const finModal = document.getElementById("wl-rally-finish-modal");
+      if (finModal) finModal.hidden = true;
+      this.rally?.stop();
+      this._updateRallyHud(this.rally?.getState?.());
+      this._syncModalOpenClass();
+      this.hud?.showToast("자유 주행 모드로 전환했습니다! 언제든 [그랑프리] 또는 G 키로 다시 도전하세요.", 2800);
+    });
 
-    const listEl = document.getElementById("wl-fin-top-rides");
-    if (listEl) {
-      if (!eco.topRides.length) {
-        listEl.innerHTML = `<span class="wl-fin-empty">AI 손님들이 곧 첫 티켓을 구매하고 탑승합니다…</span>`;
+    const moreBtn = document.getElementById("btn-wl-more");
+    const topbar = document.getElementById("wl-topbar");
+    moreBtn?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const open = topbar?.classList.toggle("is-more-open");
+      moreBtn.setAttribute("aria-expanded", String(Boolean(open)));
+    });
+  }
+
+  _formatRallyTime(sec) {
+    const safe = Math.max(0, Number(sec) || 0);
+    const mins = Math.floor(safe / 60);
+    const rem = safe - mins * 60;
+    return `${String(mins).padStart(2, "0")}:${rem.toFixed(1).padStart(4, "0")}`;
+  }
+
+  startRally({ skipCountdown = false } = {}) {
+    if (!this.rally) return null;
+    const welcomeModal = document.getElementById("wl-welcome-modal");
+    if (welcomeModal) welcomeModal.hidden = true;
+    const finishModal = document.getElementById("wl-rally-finish-modal");
+    if (finishModal) finishModal.hidden = true;
+    const stageModal = document.getElementById("wl-stage-modal");
+    if (stageModal) stageModal.hidden = true;
+    this._syncModalOpenClass();
+
+    if (!this.vehicle?.active || this.cameraRig.mode !== "car_chase") {
+      this.toggleDriveMode(true, { silent: true });
+    }
+    this.vehicle?.teleportTo(RALLY_START_POSE.x, RALLY_START_POSE.z, RALLY_START_POSE.heading);
+    this.crowd?.setSpawnPosition(RALLY_START_POSE.x, RALLY_START_POSE.z, RALLY_START_POSE.heading);
+    this.cameraRig.focus.set(RALLY_START_POSE.x, 1.0, RALLY_START_POSE.z);
+    this.cameraRig.targetFocus.set(RALLY_START_POSE.x, 1.0, RALLY_START_POSE.z);
+    this.cameraRig.azimuth = RALLY_START_POSE.heading + Math.PI;
+    this.cameraRig.targetAzimuth = RALLY_START_POSE.heading + Math.PI;
+
+    const snap = this.rally.start({ skipCountdown });
+    this._rallyGoFlashTimer = skipCountdown ? 0.6 : 0;
+    this._lastRallyPhase = snap.phase;
+    this._updateRallyHud(snap);
+    this.audio?.playClick(780);
+    this.hud?.showToast("🏁 서울 그랑프리 10게이트 타임어택 출발! 테헤란로 → COEX → 잠실 롯데타워로 질주하세요!", 3200);
+    this.canvas?.focus?.();
+    return snap;
+  }
+
+  restartRally(opts = {}) {
+    return this.startRally(opts);
+  }
+
+  greetNearby() {
+    this.audio?.playHornGreet?.();
+    const p = this.vehicle?.state || this.crowd?.player?.position || { x: 487.3, y: 0.5, z: 622.7 };
+    const posVec = new THREE.Vector3(p.x, (p.y ?? 0.5), p.z);
+
+    let nearestTraffic = null;
+    let bestTrafficDist = 28;
+    for (const ag of this.vehicle?._trafficAgents || []) {
+      const d = Math.hypot((ag.x || 0) - p.x, (ag.z || 0) - p.z);
+      if (d < bestTrafficDist) {
+        bestTrafficDist = d;
+        nearestTraffic = ag;
+      }
+    }
+
+    let nearestSpot = null;
+    let bestSpotDist = 60;
+    for (const sp of [...(this.seoul?.interactiveSpots || []), ...(this.pavilion?.interactiveSpots || [])]) {
+      const d = posVec.distanceTo(sp.pos);
+      if (d < bestSpotDist) {
+        bestSpotDist = d;
+        nearestSpot = sp;
+      }
+    }
+
+    const greetLabel = nearestTraffic
+      ? "📣 서울 AI 드라이버와 경적 인사! +80"
+      : nearestSpot
+        ? `📣 [${nearestSpot.label || "서울 랜드마크"}] 교감 인사! +80`
+        : "📣 서울 도심 드라이버 라디오 인사! +80";
+    this.craft?.recordGuestSocial(posVec, greetLabel);
+    this.hud?.showToast(greetLabel, 2400);
+    return { ok: true, label: greetLabel };
+  }
+
+  _updateRallyHud(snap) {
+    const hud = document.getElementById("wl-rally-hud");
+    const rallyBtn = document.getElementById("btn-wl-rally");
+    const cdEl = document.getElementById("wl-rally-countdown");
+    if (!snap) {
+      if (hud) hud.hidden = true;
+      if (cdEl) cdEl.hidden = true;
+      return;
+    }
+
+    if (rallyBtn) rallyBtn.classList.toggle("is-active", Boolean(snap.active));
+    if (hud) hud.hidden = !snap.active;
+
+    if (snap.active) {
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setT("wl-rally-gate", `${Math.min(snap.totalGates, snap.gateIndex + 1)}/${snap.totalGates}`);
+      setT("wl-rally-timer", this._formatRallyTime(snap.elapsedSec));
+      setT("wl-rally-score", snap.score.toLocaleString("ko-KR"));
+      setT("wl-rally-combo", `x${snap.combo}`);
+      setT("wl-rally-dist", `${snap.nextGateDist || 0}m`);
+      const arrow = document.getElementById("wl-rally-arrow");
+      if (arrow) {
+        const deg = ((snap.nextGateAngleRad || 0) * 180) / Math.PI;
+        arrow.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+      }
+    }
+
+    if (this._lastRallyPhase === "countdown" && snap.phase === "racing") {
+      this._rallyGoFlashTimer = 0.65;
+    }
+    this._lastRallyPhase = snap.phase;
+
+    if (cdEl) {
+      if (snap.phase === "countdown") {
+        cdEl.hidden = false;
+        cdEl.classList.remove("is-go");
+        cdEl.textContent = String(Math.max(1, Math.ceil(snap.countdownSec)));
+      } else if (this._rallyGoFlashTimer > 0 && snap.phase === "racing") {
+        cdEl.hidden = false;
+        cdEl.classList.add("is-go");
+        cdEl.textContent = "GO!";
       } else {
-        listEl.innerHTML = eco.topRides
-          .map(
-            (r, i) => `
-          <div class="wl-fin-top-row">
-            <span>${i + 1}. ${r.name} (${r.riders}명)</span>
-            <strong>₩${r.revenue.toLocaleString()}</strong>
-          </div>`
-          )
-          .join("");
+        cdEl.hidden = true;
       }
     }
   }
 
-  _bindWelcomeGate() {
-    document.getElementById("btn-wl-enter-park")?.addEventListener("click", () => this._enterPark("drive"));
-    document.getElementById("btn-wl-enter-night")?.addEventListener("click", () => this._enterPark("night_drive"));
-    document.getElementById("btn-wl-enter-drone")?.addEventListener("click", () => this._enterPark("drone"));
+  _showRallyFinishModal(snap) {
+    const modal = document.getElementById("wl-rally-finish-modal");
+    if (!modal || !snap) return;
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setT("wl-finish-rank", snap.rank || "B");
+    setT("wl-finish-time", this._formatRallyTime(snap.elapsedSec));
+    setT(
+      "wl-finish-best",
+      snap.bestTimeSec ? `${this._formatRallyTime(snap.bestTimeSec)}${snap.isNewBest ? " (NEW PB!)" : ""}` : "--"
+    );
+    setT("wl-finish-score", (snap.score || 0).toLocaleString("ko-KR"));
+    setT("wl-finish-drift", String(snap.driftBoosts || 0));
+    setT("wl-finish-nearmiss", String(snap.nearMisses || 0));
+    modal.hidden = false;
+    this._syncModalOpenClass();
   }
 
   _toggleCinemaHud() {
@@ -821,10 +1129,11 @@ class WeeklyLandApp {
     this.hasEntered = true;
     const modal = document.getElementById("wl-welcome-modal");
     if (modal) modal.hidden = true;
+    this._syncModalOpenClass();
     this.audio.playClick(720);
 
-    const pal = STAGE_PALETTES[this.activeStageId] || STAGE_PALETTES["sunlit-meadow"];
-    const center = pal.center || { x: 24, z: 214 };
+    const pal = STAGE_PALETTES[this.activeStageId] || STAGE_PALETTES["gangnam-jamsil"];
+    const center = pal.center || { x: 487.3, z: 622.7 };
 
     if (mode === "drone") {
       this.toggleDriveMode(false, { silent: true });
@@ -832,6 +1141,9 @@ class WeeklyLandApp {
       this.cameraRig.focusOn(new THREE.Vector3(center.x, 6, center.z), 108);
       this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
       this.hud.showToast("드론 시점으로 위클리 서울에 입장했습니다! WASD로 비행하거나 [드론] 버튼으로 드라이브 복귀하세요.", 4200);
+    } else if (mode === "rally") {
+      this.toggleDriveMode(true, { silent: true });
+      this.startRally();
     } else {
       if (mode === "night_drive") {
         this.atmosphere.setTimeMode("night");
@@ -840,13 +1152,13 @@ class WeeklyLandApp {
       this.toggleDriveMode(true, { silent: true });
       this.hud.showToast(
         mode === "night_drive"
-          ? "🌙 야간 서울 프리런 출격! WASD 주행 · Q 드리프트 · Shift 부스터 · C 차량교체 · Backspace UI 숨김"
-          : "🏎️ 위클리 서울 PBR 드라이브 출격! WASD 주행 · Q 드리프트 · Space 점프 · Shift 부스터 · Backspace UI 숨김",
+          ? "🌙 야간 서울 프리런 출격! WASD 주행 · Q 드리프트 · Shift 부스터 · G 그랑프리 · H 인사"
+          : "🏎️ 위클리 서울 PBR 드라이브 출격! WASD 주행 · Q 드리프트 · Space 점프 · G 그랑프리 · H 인사",
         4800
       );
     }
     this._showZoneBanner(pal);
-    this.chat?.updateZoneLabel(pal.name);
+    this.chat?.updateZoneLabel(pal.shortName || pal.name);
     const mobPad = document.getElementById("wl-mobile-pad");
     if (mobPad && mode !== "drone") mobPad.hidden = false;
     this.canvas.focus?.();
@@ -855,6 +1167,7 @@ class WeeklyLandApp {
   _bindVehicleControls() {
     document.getElementById("btn-wl-car-cycle")?.addEventListener("click", () => this.cycleSeoulCar());
     document.getElementById("btn-car-swap")?.addEventListener("click", () => this.cycleSeoulCar());
+    document.getElementById("btn-car-greet")?.addEventListener("click", () => this.greetNearby());
 
     const bindHoldBtn = (id, key) => {
       const el = document.getElementById(id);
@@ -1024,6 +1337,10 @@ class WeeklyLandApp {
         this.crowd.celebratePlayer();
       }
     });
+    document.getElementById("btn-mob-greet")?.addEventListener("click", () => {
+      if (!this.hasEntered) return;
+      this.greetNearby();
+    });
     document.getElementById("btn-mob-season")?.addEventListener("click", () => {
       const labels = this.atmosphere.cycleSeasonMode();
       this._syncAtmoLabels();
@@ -1033,68 +1350,11 @@ class WeeklyLandApp {
           : `날씨 전환: ${labels.seasonLabel}`
       );
     });
-    document.getElementById("btn-mob-firework")?.addEventListener("click", () => {
-      const f = this.cameraRig.focus;
-      this.atmosphere.launchManualFirework(f.x, f.z - 16, 4);
-      this.audio.playClick(760);
-      this.hud.showToast("축하 불꽃 폭죽 발사!");
-    });
     document.getElementById("btn-mob-chat")?.addEventListener("click", () => {
       if (!this.chat) return;
       this.chat.setCollapsed(!this.chat.collapsed);
       if (!this.chat.collapsed) this.chat.focusInput();
     });
-  }
-
-  _bindGuestCard() {
-    document.getElementById("btn-wl-gc-close")?.addEventListener("click", () => this._closeGuestCard());
-    document.querySelectorAll("[data-guest-act]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (!this.activeGuestId) return;
-        const act = btn.dataset.guestAct;
-        this.audio.playClick(740);
-        const snap = this.crowd.performGuestAction(this.activeGuestId, act, this.crowd.player.position);
-        if (act === "photo" || act === "wave") this.crowd.celebratePlayer();
-        if (snap) this._renderGuestCard(snap);
-        if (act === "recommend") {
-          this.hud.showToast(`${snap?.name || "손님"}에게 하이퍼 코스터를 추천했습니다! 신나서 달려갑니다.`);
-          setTimeout(() => this._closeGuestCard(), 1600);
-        }
-      });
-    });
-  }
-
-  _openGuestCard(guestId) {
-    const snap = this.crowd.interactWithGuest(guestId, this.crowd.player.position);
-    if (!snap) return;
-    this.activeGuestId = guestId;
-    this.audio.playClick(680);
-    this.craft?.recordGuestSocial(this.crowd.player.position);
-    this._renderGuestCard(snap);
-    const card = document.getElementById("wl-guest-card");
-    if (card) card.hidden = false;
-  }
-
-  _renderGuestCard(snap) {
-    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-    const setW = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`; };
-    setText("wl-gc-name", snap.name);
-    setText("wl-gc-persona", snap.persona);
-    setText("wl-gc-state", snap.stateLabel);
-    setText("wl-gc-wallet", `소지금 ₩${(snap.wallet || 0).toLocaleString()} · 탑승 ${snap.ridesRidden || 0}회`);
-    setText("wl-gc-quote", `"${snap.quote}"`);
-    setW("wl-gc-happy", snap.happiness);
-    setW("wl-gc-energy", snap.energy);
-    setW("wl-gc-full", snap.fullness);
-  }
-
-  _closeGuestCard() {
-    if (this.activeGuestId) {
-      this.crowd.releaseTalkingGuest(this.activeGuestId);
-      this.activeGuestId = null;
-    }
-    const card = document.getElementById("wl-guest-card");
-    if (card) card.hidden = true;
   }
 
   _bindWorldEvents() {
@@ -1252,14 +1512,6 @@ class WeeklyLandApp {
       this.perf.pixelRetro = Boolean(ev.target.checked);
       this._applyPixelRetroMode();
     });
-    document.getElementById("opt-perf-guests")?.addEventListener("input", (ev) => {
-      const n = Number(ev.target.value);
-      this.perf.guests = n;
-      const lbl = document.getElementById("opt-perf-guests-lbl");
-      if (lbl) lbl.textContent = `${n}명`;
-      this.crowd.setGuestLimit(n);
-      this.hud.updateParkStat(1 + (this.chat?.peers?.size || 0), this.crowd.getGuestCount());
-    });
   }
 
   _applyPixelRetroMode() {
@@ -1343,10 +1595,6 @@ class WeeklyLandApp {
     if (!spot) return;
     this.audio.playClick(680);
 
-    if (spot.kind === "guest") {
-      this._openGuestCard(spot.id);
-      return;
-    }
     if (spot.kind === "pavilion" || spot.kind === "mega_billboard") {
       this.openPavilion(spot.archiveKey);
       return;
@@ -1364,6 +1612,7 @@ class WeeklyLandApp {
       } else if (spot.action === "bell") {
         this.audio.playClick(520);
       }
+      this.craft?.recordGuestSocial?.(pos, `📣 [${spot.label || "서울 랜드마크"}] 교감 인사! +80`);
       this.hud.showToast(spot.info || spot.label, 3400);
       return;
     }
@@ -1582,21 +1831,36 @@ class WeeklyLandApp {
         this.keys.jump = down;
       } else if (down && code === "KeyC" && this.worldState.mode === "guest") {
         this.cycleSeoulCar();
+      } else if (down && code === "KeyG" && !ev?.repeat && this.worldState.mode === "guest") {
+        this.startRally();
+      } else if (down && code === "KeyH" && !ev?.repeat && this.worldState.mode === "guest") {
+        this.greetNearby();
       } else if (down && code === "Backspace" && !ev?.repeat) {
         ev?.preventDefault();
         this._toggleCinemaHud();
       } else if (down && code === "KeyE" && this.worldState.mode === "guest" && this.nearbySpot) {
         this._triggerInteraction(this.nearbySpot);
       } else if (down && code === "Escape") {
+        const finishModal = document.getElementById("wl-rally-finish-modal");
         const stageModal = document.getElementById("wl-stage-modal");
-        const finPop = document.getElementById("wl-finance-popover");
         const questPop = document.getElementById("wl-quest-popover");
-        if (stageModal && !stageModal.hidden) stageModal.hidden = true;
-        else if (finPop && !finPop.hidden) finPop.hidden = true;
-        else if (questPop && !questPop.hidden) questPop.hidden = true;
-        else if (this.activeGuestId) this._closeGuestCard();
-        else if (this.dashboard.isOpen()) this.dashboard.close();
-        else if (this.crowd.player.riding) this.leaveAttraction();
+        const topbar = document.getElementById("wl-topbar");
+        if (finishModal && !finishModal.hidden) {
+          finishModal.hidden = true;
+          this._syncModalOpenClass();
+        } else if (stageModal && !stageModal.hidden) {
+          stageModal.hidden = true;
+          this._syncModalOpenClass();
+        } else if (questPop && !questPop.hidden) {
+          questPop.hidden = true;
+        } else if (topbar?.classList.contains("is-more-open")) {
+          this._closeTopbarMoreDrawer();
+        } else if (this.dashboard.isOpen()) {
+          this.dashboard.close();
+          this._syncModalOpenClass();
+        } else if (this.crowd.player.riding) {
+          this.leaveAttraction();
+        }
       }
     };
 
@@ -1832,15 +2096,29 @@ class WeeklyLandApp {
       isRaining: this.atmosphere.isRaining(),
     });
 
-    if (this.activeGuestId) {
-      const gSnap = this.crowd.getGuestSnapshot(this.activeGuestId);
-      if (gSnap && gSnap.stateLabel.includes("대화 중")) {
-        this._renderGuestCard(gSnap);
-      } else if (!this.crowd.activeTalkingGuestId) {
-        const card = document.getElementById("wl-guest-card");
-        if (card) card.hidden = true;
-        this.activeGuestId = null;
-      }
+    if (this._rallyGoFlashTimer > 0) {
+      this._rallyGoFlashTimer = Math.max(0, this._rallyGoFlashTimer - dt);
+    }
+    const rallySnap = this.rally?.update(
+      dt,
+      this.vehicle,
+      this.audio,
+      this.craft,
+      (msg) => this.hud?.showToast(msg, 2200)
+    );
+    this._updateRallyHud(rallySnap);
+
+    const camPos = this.cameraRig.camera.position;
+    updateOSMCulling(camPos.x, camPos.z, 1350);
+    updateUrbanCulling(camPos.x, camPos.z, 1100);
+
+    if (this.gradePass?.uniforms) {
+      const targetBoost = isDriving && carTele
+        ? (carTele.boosting ? 1.0 : carTele.kmh > 110 ? Math.min(0.45, (carTele.kmh - 110) / 70) : 0)
+        : 0;
+      const curBoost = this.gradePass.uniforms.uSpeedBoost.value || 0;
+      this.gradePass.uniforms.uSpeedBoost.value = curBoost + (targetBoost - curBoost) * Math.min(1, dt * 8);
+      this.gradePass.uniforms.uNightFactor.value = nightFactor;
     }
 
     const riding = this.crowd.player.riding;
@@ -1893,15 +2171,9 @@ class WeeklyLandApp {
         ? this.cameraRig.focus
         : this.crowd.player.position,
       cameraAzimuth: this.cameraRig.azimuth,
-      zoneName: STAGE_PALETTES[this.activeStageId]?.name || "여의도 · 한강공원",
+      zoneName: STAGE_PALETTES[this.activeStageId]?.name || "강남 · 삼성 COEX · 잠실 롯데타워",
       liveTrains: this.subway?.getLiveTrainPositions() || [],
     });
-
-    this._financeUiAccum += dt;
-    if (this._financeUiAccum >= 0.85) {
-      this._financeUiAccum = 0;
-      this._updateFinanceUi();
-    }
 
     this._presenceAccum += dt;
     if (this._presenceAccum >= 0.16 && this.chat) {
