@@ -8,7 +8,12 @@ import { chromium } from "playwright";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../..");
-const chromePath = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const chromeCandidates = [
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+];
+const chromePath = chromeCandidates.find((p) => fs.existsSync(p)) || "";
 
 const outDirArg = process.env.GATE_SHOT_DIR || path.join(rootDir, ".tmp/sanctuary_e2e_shots");
 fs.mkdirSync(outDirArg, { recursive: true });

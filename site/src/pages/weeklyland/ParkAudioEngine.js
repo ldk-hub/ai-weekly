@@ -84,9 +84,11 @@ export class ParkAudioEngine {
       this.windGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       this.rainGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       this.carEngineGain?.gain.setTargetAtTime(0.0001, now, 0.08);
+      this.vvvfGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       for (const entry of Object.values(this._loopNodes)) {
         entry?.gain?.gain.setTargetAtTime(0.0001, now, 0.08);
       }
+      try { window.speechSynthesis?.cancel?.(); } catch {}
     }
     return this.enabled;
   }
@@ -227,6 +229,30 @@ export class ParkAudioEngine {
     this.carEngineSub = engSub;
     this.carEngineFilter = engFilter;
     this.carEngineGain = engGain;
+
+    // 4. Seoul Metro 2000-Series VVVF-IGBT Inverter Traction Synth
+    const vvvfOsc = ctx.createOscillator();
+    vvvfOsc.type = "sine";
+    vvvfOsc.frequency.value = 180;
+    const vvvfHarm = ctx.createOscillator();
+    vvvfHarm.type = "triangle";
+    vvvfHarm.frequency.value = 360;
+    const vvvfFilter = ctx.createBiquadFilter();
+    vvvfFilter.type = "bandpass";
+    vvvfFilter.frequency.value = 460;
+    vvvfFilter.Q.value = 2.4;
+    const vvvfGain = ctx.createGain();
+    vvvfGain.gain.value = 0.0001;
+    vvvfOsc.connect(vvvfFilter);
+    vvvfHarm.connect(vvvfFilter);
+    vvvfFilter.connect(vvvfGain);
+    vvvfGain.connect(ctx.destination);
+    vvvfOsc.start();
+    vvvfHarm.start();
+    this.vvvfOsc = vvvfOsc;
+    this.vvvfHarm = vvvfHarm;
+    this.vvvfFilter = vvvfFilter;
+    this.vvvfGain = vvvfGain;
   }
 
   playClick(freq = 540) {
@@ -347,8 +373,101 @@ export class ParkAudioEngine {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
-    if (!this._playBuffer("sfx_place", { volume: 0.18, playbackRate: 1.0 })) {
-      this.playClick(880);
+    this._duckTimer = 1.6;
+    const now = ctx.currentTime;
+    // Warm Seoul Metro arrival chime arpeggio (E5 - G#5 - B5 - E6)
+    [659.25, 830.61, 987.77, 1318.51].forEach((hz, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      const t0 = now + idx * 0.11;
+      osc.frequency.setValueAtTime(hz, t0);
+      g.gain.setValueAtTime(0.0006, t0);
+      g.gain.linearRampToValueAtTime(0.042, t0 + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.48);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.5);
+    });
+  }
+
+  playSubwayDoorChime(opening = true) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    if (!opening) {
+      // Classic Seoul Metro 3-pulse closing warning beep (띠-띠-띠)
+      [0, 0.24, 0.48].forEach((off) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1046.5, now + off);
+        g.gain.setValueAtTime(0.0006, now + off);
+        g.gain.linearRampToValueAtTime(0.036, now + off + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + off + 0.15);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + off);
+        osc.stop(now + off + 0.17);
+      });
+    } else {
+      // Soft two-tone chime + gentle air release click when doors open
+      [783.99, 1046.5].forEach((hz, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        const t0 = now + idx * 0.08;
+        osc.frequency.setValueAtTime(hz, t0);
+        g.gain.setValueAtTime(0.0006, t0);
+        g.gain.linearRampToValueAtTime(0.028, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.22);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.24);
+      });
+    }
+  }
+
+  playRailClack(vol = 0.028, underground = false) {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    // Double-axle bogie rail seam rhythm ("타닥-타닥")
+    for (const tap of [0, 0.095]) {
+      const t0 = now + tap;
+      const osc = this.ctx.createOscillator();
+      const filter = this.ctx.createBiquadFilter();
+      const g = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(underground ? 92 : 138, t0);
+      osc.frequency.exponentialRampToValueAtTime(underground ? 44 : 62, t0 + 0.045);
+      filter.type = "lowpass";
+      filter.frequency.value = underground ? 360 : 920;
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.055);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(this.ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.06);
+    }
+  }
+
+  speakSubwayAnnouncement(text) {
+    if (!this.enabled || !text) return;
+    try {
+      if (typeof window === "undefined" || !window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = "ko-KR";
+      u.rate = 1.03;
+      u.pitch = 1.02;
+      u.volume = 0.78;
+      window.speechSynthesis.speak(u);
+    } catch {
+      // Safe no-op in browsers/headless environments without Web Speech voices
     }
   }
 
@@ -593,32 +712,40 @@ export class ParkAudioEngine {
       cc0City.gain.gain.setTargetAtTime(isRaining ? 0.032 : 0.058, now, 0.35);
     }
 
-    // 2. Active POV Ride Audio (Seoul Subway)
+    // 2. Active POV Ride Audio (Seoul Subway: VVVF Inverter + Rail Clack + Tunnel Resonance!)
     if (rideSeat) {
       const spd = Math.max(0, rideSeat.speedKmh || 0);
-      const windLevel = Math.min(0.12, (spd / 135) * 0.11);
-      const cutoff = 220 + Math.min(1850, spd * 11.5);
+      const isUnderground = Boolean(rideSeat.underground);
+      const windLevel = Math.min(0.10, (spd / 110) * (isUnderground ? 0.095 : 0.07));
+      const cutoff = isUnderground ? 190 + Math.min(950, spd * 7.2) : 240 + Math.min(1650, spd * 11.0);
       this.windGain.gain.setTargetAtTime(Math.max(0.0005, windLevel), now, 0.08);
       this.windFilter.frequency.setTargetAtTime(cutoff, now, 0.08);
 
-      const seg = String(rideSeat.segment || "").toLowerCase();
-      if (seg === "lift") {
+      // Authentic VVVF inverter traction pitch sweep (audible during P1..P4 accel or B1..B6 regen brake)
+      if (this.vvvfGain && this.vvvfOsc && this.vvvfHarm && this.vvvfFilter) {
+        const notch = Number(rideSeat.notch) || 0;
+        const activeLoad = Math.abs(notch) > 0 && spd > 0.8;
+        const baseFreq = 125 + Math.min(540, spd * 6.8);
+        const harmRatio = spd < 22 ? 2.0 : spd < 46 ? 1.5 : 1.25;
+        this.vvvfOsc.frequency.setTargetAtTime(baseFreq, now, 0.06);
+        this.vvvfHarm.frequency.setTargetAtTime(baseFreq * harmRatio, now, 0.06);
+        this.vvvfFilter.frequency.setTargetAtTime(baseFreq * 1.6, now, 0.06);
+        const vVol = activeLoad ? Math.min(0.024, 0.008 + Math.abs(notch) * 0.0028) : 0.0001;
+        this.vvvfGain.gain.setTargetAtTime(vVol, now, 0.08);
+      }
+
+      // Speed-proportional rail joint clack rhythm ("타닥-타닥")
+      if (spd > 6) {
+        const cadenceSec = Math.max(0.28, 1.35 - (spd / 90) * 0.95);
         this._clackTimer += stepDt;
-        if (this._clackTimer >= 0.24) {
+        if (this._clackTimer >= cadenceSec) {
           this._clackTimer = 0;
-          this.playChainClack(0.045);
+          this.playRailClack(Math.min(0.032, 0.014 + (spd / 95) * 0.018), isUnderground);
         }
-      } else if (seg === "carousel") {
-        this._melodyTimer += stepDt;
-        if (this._melodyTimer >= 0.34) {
-          this._melodyTimer = 0;
-          this._playOrganNote(CAROUSEL_MELODY[this._melodyStep % CAROUSEL_MELODY.length], 0.042);
-          this._melodyStep++;
-        }
-      } else if ((spd > 74 || seg === "freefall" || seg === "slingshot" || seg === "gyro swing") && Math.random() < 0.03) {
-        this.playCrowdCheer(1.0);
       }
       return;
+    } else if (this.vvvfGain) {
+      this.vvvfGain.gain.setTargetAtTime(0.0001, now, 0.08);
     }
 
     // 3. Spatial Proximity Soundscape

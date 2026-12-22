@@ -201,8 +201,8 @@
           <button type="button" class="wl-hud-btn wl-rally-btn" id="btn-wl-rally" title="서울 그랑프리 10게이트 타임어택 시작/재시작 (G)">
             <span>그랑프리</span>
           </button>
-          <button type="button" class="wl-hud-btn" data-wl-kind="subway" data-wl-ride="subway-line-2" title="2호선 순환선 탑승 (43개 전체 역 · 강남·잠실·성수·시청·홍대·당산·신도림·사당)">
-            <span class="wl-line-dot" style="background:#00A84D" aria-hidden="true"></span>
+          <button type="button" class="wl-hud-btn wl-line2-btn" data-wl-kind="subway" data-wl-ride="subway-line-2" title="2호선 순환선 운전 시뮬레이터 (43개 전체 역 · 운전실 TCMS · 객실 Q · 초성 검색)">
+            <span class="wl-line-roundel" style="background:#00A84D" aria-hidden="true">2</span>
             <span>2호선</span>
           </button>
           <button type="button" class="wl-hud-btn wl-mobile-secondary-line" data-wl-kind="subway" data-wl-ride="subway-line-5" title="5호선 전철 탑승 (여의도 · 여의나루 · 마포 · 광화문 · 종로3가 · DDP · 왕십리)">
@@ -278,6 +278,10 @@
           </div>
         </div>
         <div class="wl-minimap-body">
+          <div class="wl-mm-search-wrap">
+            <input type="search" id="wl-mm-search" class="wl-mm-search-input" placeholder="역·명소 초성 검색 (예: ㄱㄴ · 잠실 · 222)" autocomplete="off" aria-label="서울 지하철 역 및 명소 초성 검색" />
+            <div id="wl-mm-search-results" class="wl-mm-search-results" role="listbox" hidden></div>
+          </div>
           <div class="wl-minimap-canvas-wrap">
             <canvas id="wl-minimap-canvas" class="wl-minimap-canvas" width="240" height="240" title="클릭한 서울 지점으로 즉시 이동"></canvas>
             <span class="wl-minimap-compass-n" aria-hidden="true">N</span>
@@ -384,7 +388,220 @@
         <div class="wl-zone-banner-sub" id="wl-zone-banner-sub">파크원·더현대 서울 · IFC · LG트윈타워 · 63스퀘어 · 시범아파트</div>
       </div>
 
-      <!-- Ride POV Telemetry Bar -->
+      <!-- Seoul Subway Line 2 (and 1/5/9) Reference-Grade Driver Simulator HUD -->
+      <section class="wl-subway-hud" id="wl-subway-hud" aria-label="서울 지하철 운전 시뮬레이터 HUD" hidden>
+        <!-- Top-Left: Line Roundel, Next Station, Precision m/cm Distance & Schedule -->
+        <div class="wl-sub-glass wl-sub-next" id="wl-sub-next">
+          <div class="wl-sub-next-main">
+            <button type="button" class="wl-sub-roundel" id="btn-sub-roundel" title="노선·출발역·기록 열기 (L)">2</button>
+            <div class="wl-sub-next-text">
+              <span class="wl-sub-eyebrow" id="wl-sub-eyebrow">다음 역 · 215</span>
+              <div class="wl-sub-station-row">
+                <strong class="wl-sub-station" id="wl-sub-station">잠실나루</strong>
+                <span class="wl-sub-dist" id="wl-sub-dist">1,240 m</span>
+              </div>
+            </div>
+          </div>
+          <div class="wl-sub-timing-row">
+            <span class="wl-sub-clock" id="wl-sub-schedule">19:02:00</span>
+            <span class="wl-sub-delta is-ontime" id="wl-sub-delta">정시</span>
+            <button type="button" class="wl-sub-mini-btn" id="btn-sub-route" title="노선·출발역 초성 검색 (L)">노선 선택</button>
+          </div>
+        </div>
+
+        <!-- Top-Center: 5-Station Live Route Strip & Precision Docking Banner -->
+        <div class="wl-sub-glass wl-sub-route" id="wl-sub-route">
+          <div class="wl-sub-strip" id="wl-sub-strip">
+            <div class="wl-sub-track-line"><span class="wl-sub-track-fill" id="wl-sub-track-fill"></span></div>
+            <div class="wl-sub-nodes" id="wl-sub-nodes"></div>
+          </div>
+          <div class="wl-sub-dock-banner" id="wl-sub-dock-banner" hidden>
+            <strong id="wl-sub-dock-title">오른쪽 문이 열립니다</strong>
+            <span id="wl-sub-dock-sub">+5 cm 초과 · 98점 · 자동 운전</span>
+          </div>
+        </div>
+
+        <!-- First-Drive Progressive Coach Guide (Dismissible, Non-Blocking) -->
+        <div class="wl-sub-glass wl-sub-coach" id="wl-sub-coach" hidden>
+          <div class="wl-sub-coach-head">
+            <span class="wl-sub-coach-tag">2호선 운전 가이드</span>
+            <button type="button" class="wl-sub-coach-skip" id="btn-sub-coach-skip" aria-label="가이드 건너뛰기">건너뛰기 ×</button>
+          </div>
+          <p class="wl-sub-coach-msg" id="wl-sub-coach-msg">강변 → 잠실철교 → 잠실나루 구간입니다. 직접 운전(W/S)하거나 자동 운전(A)·객실(Q)을 체험해 보세요.</p>
+          <div class="wl-sub-coach-actions">
+            <button type="button" class="wl-sub-btn is-mint" id="btn-sub-coach-manual"><kbd>W</kbd> 직접 출발</button>
+            <button type="button" class="wl-sub-btn" id="btn-sub-coach-auto"><kbd>A</kbd> 자동 운전</button>
+            <button type="button" class="wl-sub-btn" id="btn-sub-coach-cabin"><kbd>Q</kbd> 객실 보기</button>
+          </div>
+        </div>
+
+        <!-- Bottom-Center: Free-Look Recenter Button (visible only when head-panned) -->
+        <button type="button" class="wl-sub-glass wl-sub-recenter" id="wl-sub-recenter" hidden>
+          <span>정면</span> <kbd>C</kbd>
+        </button>
+
+        <!-- Bottom-Left: SVG Analog-Digital Speedometer, Limit Ring, 12-Notch Bar & Comfort Meter -->
+        <div class="wl-sub-glass wl-sub-telemetry" id="wl-sub-telemetry">
+          <div class="wl-sub-dial-wrap">
+            <svg class="wl-sub-dial" viewBox="0 0 180 144" width="122" height="98" aria-hidden="true">
+              <path class="wl-sub-dial-bg" d="M 32 116 A 64 64 0 1 1 148 116" fill="none" stroke="rgba(175,192,199,0.22)" stroke-width="8" stroke-linecap="round" />
+              <path id="wl-sub-speed-arc" d="M 32 116 A 64 64 0 1 1 148 116" fill="none" stroke="#69ffc0" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+              <g id="wl-sub-limit-ptr" transform="rotate(-126 90 80)">
+                <polygon points="90,10 85,20 95,20" fill="#f87171" />
+              </g>
+              <g id="wl-sub-dial-pin" transform="rotate(-126 90 80)">
+                <line x1="90" y1="30" x2="90" y2="16" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round" />
+              </g>
+            </svg>
+            <div class="wl-sub-speed-readout">
+              <strong id="wl-sub-speed">0</strong>
+              <span>km/h</span>
+              <em class="wl-sub-limit-badge" id="wl-sub-limit">75</em>
+            </div>
+          </div>
+
+          <div class="wl-sub-tele-meta">
+            <div class="wl-sub-mode-row">
+              <span class="wl-sub-lamp is-auto" id="wl-sub-pilot-lamp" aria-hidden="true"></span>
+              <span id="wl-sub-mode-lbl">자동 운전</span>
+              <span class="wl-sub-sep">|</span>
+              <span class="wl-sub-zone" id="wl-sub-zone-lbl">잠실철교</span>
+            </div>
+            <div class="wl-sub-notch-row">
+              <strong class="wl-sub-notch-txt" id="wl-sub-notch-txt">N</strong>
+              <div class="wl-sub-notch-bars" id="wl-sub-notch-bars" aria-label="12단 노치 게이지">
+                <i data-notch="-7" title="EB"></i>
+                <i data-notch="-6" title="B6"></i>
+                <i data-notch="-5" title="B5"></i>
+                <i data-notch="-4" title="B4"></i>
+                <i data-notch="-3" title="B3"></i>
+                <i data-notch="-2" title="B2"></i>
+                <i data-notch="-1" title="B1"></i>
+                <i data-notch="1" title="P1"></i>
+                <i data-notch="2" title="P2"></i>
+                <i data-notch="3" title="P3"></i>
+                <i data-notch="4" title="P4"></i>
+              </div>
+              <span class="wl-sub-notch-state" id="wl-sub-notch-state">중립</span>
+            </div>
+            <div class="wl-sub-comfort-row">
+              <span class="wl-sub-comfort-lbl">승차감 <strong id="wl-sub-comfort-pct">100%</strong> <em id="wl-sub-comfort-reason"></em></span>
+              <div class="wl-sub-comfort-track"><span class="wl-sub-comfort-fill" id="wl-sub-comfort-fill" style="width:100%"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom-Right: Interactive Door, Auto-Pilot, Cabin, Camera & 12-Notch Controls -->
+        <div class="wl-sub-glass wl-sub-controls" id="wl-sub-controls">
+          <div class="wl-sub-ctrl-row wl-sub-ctrl-aux">
+            <button type="button" class="wl-sub-btn" id="btn-sub-door" title="정차 중 출입문 열기/닫기 (D)">출입문 <kbd>D</kbd></button>
+            <button type="button" class="wl-sub-btn is-mint" id="btn-sub-auto" aria-pressed="true" title="자동 운전 토글 (A)">자동 운전 <kbd>A</kbd></button>
+            <button type="button" class="wl-sub-btn" id="btn-sub-cabin" title="3D 객실 시점 전환 (Q)">객실 <kbd>Q</kbd></button>
+            <button type="button" class="wl-sub-btn" id="btn-sub-view" title="운전실 · 앞창 · 체이스 시점 순환 (V)">시점 <kbd>V</kbd></button>
+            <button type="button" class="wl-sub-btn" id="btn-sub-mult" title="운행 배속 전환 1×/2×/4× (T)">1×</button>
+            <button type="button" class="wl-sub-btn" id="btn-sub-wiper" title="앞유리 와이퍼 토글 (R)">와이퍼</button>
+            <button type="button" class="wl-sub-btn" id="btn-sub-menu" title="노선·역 찾기·기록 메뉴 (L)">메뉴 <kbd>L</kbd></button>
+            <button type="button" class="wl-sub-btn is-danger" id="btn-sub-leave" title="하차 후 드라이브 복귀 (Esc)">하차</button>
+          </div>
+          <div class="wl-sub-ctrl-row wl-sub-ctrl-drive">
+            <button type="button" class="wl-sub-btn is-danger" id="btn-sub-eb" title="비상제동 EB (E)">비상 <kbd>E</kbd></button>
+            <button type="button" class="wl-sub-btn is-brake" id="btn-sub-brake" title="제동 단계 올리기 B1~B6 (S)">제동 <kbd>S</kbd></button>
+            <button type="button" class="wl-sub-btn" id="btn-sub-neutral" title="중립 타력 주행 N (Space)">중립 <kbd>Space</kbd></button>
+            <button type="button" class="wl-sub-btn is-mint" id="btn-sub-accel" title="가속 단계 올리기 P1~P4 (W)">가속 <kbd>W</kbd></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seoul Subway Route, Chosung Station Search, Scenic Jump & Scoreboard Modal (Shortcut: L) -->
+      <div class="wl-modal-backdrop" id="wl-subway-modal" role="dialog" aria-modal="true" aria-label="서울 지하철 노선·초성 역 찾기 및 운행 기록" hidden>
+        <div class="wl-sub-glass wl-sub-modal-card">
+          <div class="wl-sub-modal-head">
+            <div class="wl-sub-modal-title-wrap">
+              <span class="wl-sub-roundel" id="wl-sub-modal-roundel">2</span>
+              <div>
+                <h2 class="wl-sub-modal-title" id="wl-sub-modal-title">서울 2호선 운전 센터</h2>
+                <p class="wl-sub-modal-sub">43개 전체 역 초성 검색(ㄱㄴ·ㅈㅅ) · 내선/외선 순환 · 정밀 정차 채점</p>
+              </div>
+            </div>
+            <div class="wl-sub-modal-head-right">
+              <div class="wl-sub-dir-toggle" role="group" aria-label="순환 방향 선택">
+                <button type="button" class="wl-sub-btn is-mint" data-sub-dir="1">내선순환</button>
+                <button type="button" class="wl-sub-btn" data-sub-dir="-1">외선순환</button>
+              </div>
+              <button type="button" class="wl-sub-btn" id="btn-sub-modal-close">닫기</button>
+            </div>
+          </div>
+
+          <div class="wl-sub-modal-tabs" role="tablist">
+            <button type="button" class="wl-sub-tab is-active" data-sub-tab="routes" role="tab" aria-selected="true">노선 · 역 찾기</button>
+            <button type="button" class="wl-sub-tab" data-sub-tab="records" role="tab" aria-selected="false">운행 기록</button>
+            <button type="button" class="wl-sub-tab" data-sub-tab="settings" role="tab" aria-selected="false">설정 · 조작법</button>
+          </div>
+
+          <!-- Tab 1: Routes, Scenic Presets & Chosung Station Search -->
+          <div class="wl-sub-tab-pane" id="wl-sub-pane-routes">
+            <div class="wl-sub-line-pills" role="group" aria-label="노선 선택">
+              <button type="button" class="wl-sub-btn is-mint" data-sub-line="subway-line-2">2호선 순환 (43역)</button>
+              <button type="button" class="wl-sub-btn" data-sub-line="subway-line-1">1호선 (13역)</button>
+              <button type="button" class="wl-sub-btn" data-sub-line="subway-line-5">5호선 (12역)</button>
+              <button type="button" class="wl-sub-btn" data-sub-line="subway-line-9">9호선 급행 (11역)</button>
+            </div>
+
+            <div class="wl-sub-section-lbl">대표 구간 바로가기</div>
+            <div class="wl-sub-preset-grid" id="wl-sub-preset-grid"></div>
+
+            <div class="wl-sub-search-bar">
+              <input type="search" id="wl-sub-station-search" class="wl-sub-search-input" placeholder="역 이름·번호·초성 검색 (예: ㄱㄴ → 강남, ㅈㅅ → 잠실, 214, hongik)" autocomplete="off" aria-label="지하철 역 초성 검색" />
+              <span class="wl-sub-search-count" id="wl-sub-search-count">43개 역</span>
+            </div>
+            <div class="wl-sub-station-list" id="wl-sub-station-list"></div>
+          </div>
+
+          <!-- Tab 2: Precision Docking Scoreboard & Station History -->
+          <div class="wl-sub-tab-pane" id="wl-sub-pane-records" hidden>
+            <div class="wl-sub-kpi-grid">
+              <div class="wl-sub-kpi"><span>누적 점수</span><strong id="wl-rec-total">0점</strong></div>
+              <div class="wl-sub-kpi"><span>평균 점수</span><strong id="wl-rec-avg">--</strong></div>
+              <div class="wl-sub-kpi"><span>최고 연속 A/S</span><strong id="wl-rec-streak">0회</strong></div>
+              <div class="wl-sub-kpi"><span>정차 역 수</span><strong id="wl-rec-count">0역</strong></div>
+            </div>
+            <div class="wl-sub-records-wrap" id="wl-sub-records-list">
+              <p class="wl-sub-empty">첫 역 정차를 기다리고 있습니다. 역에 정차하면 정밀 정차 오차(±cm)·승차감·정시 운행 점수가 기록됩니다.</p>
+            </div>
+          </div>
+
+          <!-- Tab 3: Simulator Settings & Keycap Cheatsheet -->
+          <div class="wl-sub-tab-pane" id="wl-sub-pane-settings" hidden>
+            <div class="wl-sub-settings-list">
+              <label class="wl-sub-toggle-row">
+                <span><strong>정차 보조 (Stop Assist)</strong><small>수동 운전 시 승강장 진입 구간에서 과주행을 부드럽게 보조합니다.</small></span>
+                <input type="checkbox" id="opt-sub-assist" checked />
+              </label>
+              <label class="wl-sub-toggle-row">
+                <span><strong>한국어 역 안내방송 (Web Speech TTS)</strong><small>사운드 켜짐 상태에서 역 접근 시 한국어 안내방송을 재생합니다.</small></span>
+                <input type="checkbox" id="opt-sub-tts" />
+              </label>
+              <label class="wl-sub-toggle-row">
+                <span><strong>앞유리 와이퍼 가동 (R)</strong><small>운전실 앞유리 와이퍼를 상시 가동합니다(우천 시 자동 가동).</small></span>
+                <input type="checkbox" id="opt-sub-wiper" />
+              </label>
+            </div>
+            <div class="wl-sub-keycaps">
+              <div><kbd>W</kbd> / <kbd>S</kbd> <span>가속(P1~P4) · 제동(B1~B6)</span></div>
+              <div><kbd>Space</kbd> / <kbd>E</kbd> <span>중립(N) · 비상제동(EB)</span></div>
+              <div><kbd>D</kbd> / <kbd>A</kbd> <span>출입문 개폐 · 자동 운전</span></div>
+              <div><kbd>Q</kbd> / <kbd>V</kbd> <span>3D 객실 시점 · 운전실/앞창/체이스</span></div>
+              <div><kbd>드래그</kbd> / <kbd>C</kbd> <span>시선 둘러보기 · 정면 복귀</span></div>
+              <div><kbd>T</kbd> / <kbd>R</kbd> / <kbd>L</kbd> <span>배속(1×·2×·4×) · 와이퍼 · 역 찾기</span></div>
+            </div>
+            <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+              <button type="button" class="wl-sub-btn" id="btn-sub-replay-coach">첫 운전 가이드 다시 보기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ride POV Telemetry Bar (Legacy fallback kept hidden during upgraded Subway HUD) -->
       <aside class="wl-hud-panel wl-pov-hud" id="wl-pov-hud" aria-label="실시간 탑승 텔레메트리" hidden>
         <div class="wl-pov-metric">
           <span class="wl-pov-label">탑승 중</span>
@@ -496,8 +713,8 @@
                 <span><code>W/S</code> 가속·제동 · <code>Q</code> 드리프트(탈출 미니부스트) · <code>Shift</code> 니트로 · <code>H</code> 경적·교감 인사 · <code>C</code> 차량 교체</span>
               </div>
               <div class="wl-welcome-item">
-                <strong>2호선 복선 43개 역 &amp; 1·5·9호선 전철</strong>
-                <span>성수·강변·당산철교·잠실철교 고가 교량 + 32개 지하역 유리 캐노피 + <strong>한강철교 1호선 트러스교</strong> 실사 운행</span>
+                <strong>2호선 운전 시뮬레이터 (43역 · Q 객실 · 초성 검색)</strong>
+                <span>3D 운전실 <code>TCMS·아날로그 계기판</code> · 12단 노치(<code>W/S/Space/D</code>) · <code>A</code> 자동운전 · <code>±cm</code> 정밀 정차 채점 · <code>Q</code> 객실 스크린도어</span>
               </div>
               <div class="wl-welcome-item">
                 <strong>실측 OSM 13,500동 · 한강 교량 18개 · AI 트래픽 44대</strong>
@@ -513,6 +730,9 @@
             <button type="button" class="wl-hud-btn wl-welcome-enter-btn" id="btn-wl-enter-park">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               <span>서울 드라이브 출격</span>
+            </button>
+            <button type="button" class="wl-hud-btn wl-welcome-enter-btn wl-welcome-subway-btn" id="btn-wl-enter-subway">
+              <span>🚇 2호선 운전 시뮬레이터</span>
             </button>
             <button type="button" class="wl-hud-btn wl-welcome-night-btn" id="btn-wl-enter-night">
               <span>야간 프리런</span>

@@ -6,6 +6,7 @@ import {
   SEOUL_POIS,
   sampleSeoulLandmask,
 } from "./SeoulMapData.js";
+import { searchSeoulStations, getStationMeta } from "./SeoulSubwaySim.js";
 
 const ZOOM_STEPS = [
   { scale: 1.0, label: "권역줌" },
@@ -322,6 +323,83 @@ export class SeoulMinimap {
       const btn = document.getElementById("btn-minimap-expand");
       if (btn) btn.textContent = this.expanded ? "축소" : "확대";
     });
+
+    // Korean Chosung Station & POI Search right inside the Minimap Dock!
+    const searchInput = document.getElementById("wl-mm-search");
+    const resultsBox = document.getElementById("wl-mm-search-results");
+    if (searchInput && resultsBox) {
+      const allStations = () => {
+        const list = [];
+        for (const line of SEOUL_SUBWAY_LINES) {
+          for (const stn of line.stations || []) {
+            list.push({ ...stn, lineId: line.id, lineNo: line.lineNo, lineColor: line.color });
+          }
+        }
+        return list;
+      };
+      const renderResults = (q) => {
+        const trimmed = String(q || "").trim();
+        if (!trimmed) {
+          resultsBox.hidden = true;
+          resultsBox.innerHTML = "";
+          return;
+        }
+        const hits = searchSeoulStations(trimmed, allStations()).slice(0, 8);
+        if (!hits.length) {
+          resultsBox.hidden = false;
+          resultsBox.innerHTML = `<div class="wl-mm-search-row" style="opacity:.7;cursor:default;">일치하는 역이 없습니다 (예: ㄱㄴ · 잠실 · 214)</div>`;
+          return;
+        }
+        resultsBox.hidden = false;
+        resultsBox.innerHTML = hits
+          .map((s) => {
+            const meta = getStationMeta(s);
+            return `
+            <div class="wl-mm-search-row" data-mm-stn-x="${s.x}" data-mm-stn-z="${s.z}" data-mm-stn-name="${s.lineNo} ${s.name}">
+              <span class="wl-mm-search-main">
+                <span class="wl-mm-search-code" style="background:${s.lineColor}">${s.code}</span>
+                <span class="wl-mm-search-name">${s.name}</span>
+                <span style="opacity:.65;font-size:9.5px;">${meta.level}</span>
+              </span>
+              <button type="button" class="wl-mm-search-board" data-mm-board-line="${s.lineId}" data-mm-board-code="${s.code}">탑승</button>
+            </div>`;
+          })
+          .join("");
+      };
+      searchInput.addEventListener("input", () => renderResults(searchInput.value));
+      searchInput.addEventListener("keydown", (ev) => {
+        ev.stopPropagation();
+        if (ev.key === "Escape") {
+          searchInput.value = "";
+          resultsBox.hidden = true;
+          searchInput.blur();
+        } else if (ev.key === "Enter") {
+          const firstRow = resultsBox.querySelector(".wl-mm-search-row[data-mm-stn-x]");
+          if (firstRow) firstRow.click();
+        }
+      });
+      resultsBox.addEventListener("click", (ev) => {
+        const boardBtn = ev.target.closest("[data-mm-board-line]");
+        if (boardBtn) {
+          ev.stopPropagation();
+          this.onBoardSubway?.(boardBtn.dataset.mmBoardLine, boardBtn.dataset.mmBoardCode);
+          searchInput.value = "";
+          resultsBox.hidden = true;
+          return;
+        }
+        const row = ev.target.closest(".wl-mm-search-row[data-mm-stn-x]");
+        if (row) {
+          this.onTeleport?.(Number(row.dataset.mmStnX), Number(row.dataset.mmStnZ) + 18, row.dataset.mmStnName);
+          searchInput.value = "";
+          resultsBox.hidden = true;
+        }
+      });
+      document.addEventListener("click", (ev) => {
+        if (!ev.target.closest(".wl-mm-search-wrap")) {
+          resultsBox.hidden = true;
+        }
+      });
+    }
   }
 
   update({ playerPos, cameraAzimuth = 0, zoneName = "강남 · 삼성 COEX · 잠실 롯데타워", liveTrains = [] }) {
@@ -345,13 +423,55 @@ export class SeoulMinimap {
 
     for (const tr of liveTrains) {
       const [tx, ty] = toOut(tr.x, tr.z);
-      if (tx < -8 || tx > outW + 8 || ty < -8 || ty > outH + 8) continue;
-      ctx.fillStyle = tr.color || "#00A84D";
-      ctx.fillRect(Math.round(tx - 3), Math.round(ty - 3), 6, 6);
-      ctx.strokeStyle = "#fef08a";
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(Math.round(tx - 3), Math.round(ty - 3), 6, 6);
+      if (tx < -10 || tx > outW + 10 || ty < -10 || ty > outH + 10) continue;
+      if (tr.isPlayer) {
+        // Directional yellow arrow + glowing mint halo for player-operated Seoul Metro train!
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.rotate(-(tr.heading || 0) + Math.PI);
+        ctx.fillStyle = "rgba(105, 255, 192, 0.32)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fde047";
+        ctx.strokeStyle = "#08121c";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, -7);
+        ctx.lineTo(5.5, 5.5);
+        ctx.lineTo(0, 3);
+        ctx.lineTo(-5.5, 5.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = tr.color || "#00A84D";
+        ctx.fillRect(Math.round(tx - 3), Math.round(ty - 3), 6, 6);
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 1.1;
+        ctx.strokeRect(Math.round(tx - 3), Math.round(ty - 3), 6, 6);
+      }
     }
+
+    // Dynamic metric scale bar in bottom-left of minimap canvas (1 km / 500 m / 200 m)
+    const zoomScale = ZOOM_STEPS[this._zoomIdx].scale;
+    const realWorldM = SEOUL_WORLD_SIZE * 5; // 23,000m
+    const viewM = realWorldM / zoomScale;
+    const barMeters = viewM > 12000 ? 5000 : viewM > 4000 ? 1000 : 500;
+    const barPx = Math.max(24, Math.min(84, (barMeters / viewM) * outW));
+    ctx.fillStyle = "rgba(7, 18, 29, 0.78)";
+    ctx.fillRect(6, outH - 20, barPx + 12, 14);
+    ctx.strokeStyle = "#69ffc0";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(11, outH - 9);
+    ctx.lineTo(11 + barPx, outH - 9);
+    ctx.stroke();
+    ctx.fillStyle = "#e2eef2";
+    ctx.font = "700 9px 'JetBrains Mono', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(barMeters >= 1000 ? `${barMeters / 1000} km` : `${barMeters} m`, 12, outH - 12);
 
     if (playerPos) {
       const [px, py] = toOut(playerPos.x, playerPos.z);

@@ -36,6 +36,7 @@ import {
 } from "./weeklyland/OpenGameCraftEngine.js";
 import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
 import { SeoulSubwayEngine } from "./weeklyland/SeoulSubwayEngine.js";
+import { SCENIC_JUMP_PRESETS, searchSeoulStations, getStationMeta } from "./weeklyland/SeoulSubwaySim.js";
 import { SeoulMinimap } from "./weeklyland/SeoulMinimap.js";
 import { SeoulVehicleEngine } from "./weeklyland/SeoulVehicleEngine.js";
 import { SeoulPedestrianEngine } from "./weeklyland/SeoulPedestrianEngine.js";
@@ -264,12 +265,15 @@ class WeeklyLandApp {
     });
     this._carHudHold = { boost: false, drift: false, jumpPulse: false };
     this.subway = new SeoulSubwayEngine(this.scene, this.terrain, {
-      onStationAnnounce: (lineId, lineNo, stn) => {
+      onStationAnnounce: (lineId, lineNo, stn, record) => {
         if (this.crowd?.player?.riding?.id === lineId) {
           this.audio.playSubwayStationChime();
-          this.hud?.showToast(`🚇 이번 역은 ${lineNo} [${stn.name}] 입니다. [하차]로 내릴 수 있습니다.`, 2600);
+          const scoreStr = record ? ` · 정차 ${record.score}점 (${record.grade})` : "";
+          this.hud?.showToast(`🚇 ${lineNo} [${stn.name}] 정차${scoreStr} · D 출입문 / Q 객실`, 2800);
+          this._renderSubwayRecords();
         }
       },
+      onSubwayEvent: (lineId, lineNo, ev) => this._handleSubwayEvent(lineId, lineNo, ev),
     });
     this.coaster = new CoasterEngine(this.scene, this.terrain);
     this.flatRide = new FlatRideEngine(this.scene, this.terrain);
@@ -284,7 +288,7 @@ class WeeklyLandApp {
     this.minimap = new SeoulMinimap({
       canvasId: "wl-minimap-canvas",
       onTeleport: (tx, tz, label) => this.teleportTo(tx, tz, label),
-      onBoardSubway: (lineId) => this.boardAttraction("subway", lineId),
+      onBoardSubway: (lineId, stationCode) => this.boardAttraction("subway", lineId, { stationCode }),
     });
     if (this.seoul?.osmBuildings?.length) {
       this.minimap.setOSMBuildings(this.seoul.osmBuildings);
@@ -419,6 +423,7 @@ class WeeklyLandApp {
     this._bindPerfOptimizer();
     this._bindVehicleControls();
     this._bindRallyControls();
+    this._bindSubwaySimulatorUi();
     this._bindInteractPrompt();
     this._bindStageSelector();
     this._bindQuestPanel();
@@ -645,6 +650,11 @@ class WeeklyLandApp {
       ".wl-topbar-group--secondary",
       "#wl-car-hud",
       "#wl-rally-hud",
+      "#wl-sub-next",
+      "#wl-sub-route",
+      "#wl-sub-telemetry",
+      "#wl-sub-controls",
+      "#wl-sub-recenter",
       "#wl-minimap-dock",
       "#sanctuary-chat",
       ".wl-atmo-capsule",
@@ -804,6 +814,15 @@ class WeeklyLandApp {
       greetNearby() {
         return app.greetNearby();
       },
+      enterSubwaySimulator({ lineId = "subway-line-2", stationCode = "214", dir = 1 } = {}) {
+        if (!app.hasEntered) app._enterPark("subway");
+        app.boardAttraction("subway", lineId, { stationCode, dir });
+        return app.subway?.getSeatState(lineId, 0, 0) || null;
+      },
+      getSubwayTelemetry() {
+        const lid = app.subway?.activeLineId || "subway-line-2";
+        return app.subway?.getSeatState(lid, 0, 0) || null;
+      },
       runSelfTests() {
         const kin = app.crowd?.getKinematicsTelemetry?.() || { finiteCoords: false };
         const camPos = app.cameraRig?.camera?.position;
@@ -929,6 +948,7 @@ class WeeklyLandApp {
   }
 
   _showZoneBanner(pal) {
+    if (this.crowd?.player?.riding) return;
     const banner = document.getElementById("wl-zone-banner");
     const badge = document.getElementById("wl-zone-banner-badge");
     const title = document.getElementById("wl-zone-banner-title");
@@ -956,6 +976,7 @@ class WeeklyLandApp {
       "wl-welcome-modal",
       "wl-rally-finish-modal",
       "wl-stage-modal",
+      "wl-subway-modal",
       "wl-publish-modal",
       "sanctuary-reader",
     ];
@@ -976,6 +997,7 @@ class WeeklyLandApp {
   _bindWelcomeGate() {
     document.getElementById("btn-wl-enter-rally")?.addEventListener("click", () => this._enterPark("rally"));
     document.getElementById("btn-wl-enter-park")?.addEventListener("click", () => this._enterPark("drive"));
+    document.getElementById("btn-wl-enter-subway")?.addEventListener("click", () => this._enterPark("subway"));
     document.getElementById("btn-wl-enter-night")?.addEventListener("click", () => this._enterPark("night_drive"));
     document.getElementById("btn-wl-enter-drone")?.addEventListener("click", () => this._enterPark("drone"));
   }
@@ -1179,6 +1201,8 @@ class WeeklyLandApp {
     } else if (mode === "rally") {
       this.toggleDriveMode(true, { silent: true });
       this.startRally();
+    } else if (mode === "subway") {
+      this.boardAttraction("subway", "subway-line-2", { stationCode: "214", dir: 1 });
     } else {
       if (mode === "night_drive") {
         this.atmosphere.setTimeMode("night");
@@ -1234,6 +1258,10 @@ class WeeklyLandApp {
       if (this.crowd.player.riding) {
         const prev = this.crowd.player.riding;
         this.subway?.setRideBoost(prev.id, 1.0);
+        this.subway?.stopPlayerControl();
+        document.querySelector(".wl-stage-shell")?.classList.remove("is-subway-mode");
+        const coach = document.getElementById("wl-sub-coach");
+        if (coach) coach.hidden = true;
         const dropPos = this.subway ? this.subway.getStationPosition(prev.id) : new THREE.Vector3(28, 1, 276);
         this.crowd.leaveRide(dropPos);
         this.hud.updateRideTelemetry(null);
@@ -1713,9 +1741,379 @@ class WeeklyLandApp {
     }
   }
 
-  boardAttraction(kind, id) {
+  _handleSubwayEvent(lineId, lineNo, ev) {
+    if (!ev || this.crowd?.player?.riding?.id !== lineId) return;
+    if (ev.type === "approaching" && ev.station) {
+      this.audio.playSubwayStationChime();
+      const ctrl = this.subway?.getPlayerControlState?.();
+      if (ctrl?.ttsEnabled) {
+        const meta = getStationMeta(ev.station);
+        const tfText = meta.transfers?.length
+          ? `${meta.transfers.map((t) => t.label).join(", ")}으로 갈아타실 분은 이번 역에서 내리시기 바랍니다. `
+          : "";
+        const sideTxt = meta.doorSide === "left" ? "왼쪽" : "오른쪽";
+        this.audio.speakSubwayAnnouncement(`이번 역은 ${ev.station.name}, ${ev.station.name}역입니다. ${tfText}내리실 문은 ${sideTxt}입니다.`);
+      }
+    } else if (ev.type === "doors_opening") {
+      this.audio.playSubwayDoorChime(true);
+    } else if (ev.type === "doors_closing") {
+      this.audio.playSubwayDoorChime(false);
+    }
+  }
+
+  _dismissSubwayCoach() {
+    this._subwayCoachDismissed = true;
+    const coach = document.getElementById("wl-sub-coach");
+    if (coach) coach.hidden = true;
+  }
+
+  _bindSubwaySimulatorUi() {
+    this._subwayModalLineId = "subway-line-2";
+    this._subwayModalDir = 1;
+    this._subwayCoachDismissed = false;
+    this._lastSubwayCabView = "ride_pov";
+
+    const dismissCoach = () => this._dismissSubwayCoach();
+
+    // HUD Control Buttons
+    document.getElementById("btn-sub-accel")?.addEventListener("click", () => {
+      dismissCoach();
+      this.subway?.adjustNotch(1);
+      this.audio.playClick(760);
+    });
+    document.getElementById("btn-sub-brake")?.addEventListener("click", () => {
+      dismissCoach();
+      this.subway?.adjustNotch(-1);
+      this.audio.playClick(540);
+    });
+    document.getElementById("btn-sub-neutral")?.addEventListener("click", () => {
+      dismissCoach();
+      this.subway?.setNotch(0);
+      this.audio.playClick(620);
+    });
+    document.getElementById("btn-sub-eb")?.addEventListener("click", () => {
+      dismissCoach();
+      this.subway?.setNotch(-7);
+      this.audio.playClick(340);
+      this.hud?.showToast("🚨 비상제동(EB) 체결!", 1800);
+    });
+    document.getElementById("btn-sub-door")?.addEventListener("click", () => {
+      dismissCoach();
+      const res = this.subway?.toggleDoors();
+      if (res && !res.ok) this.hud?.showToast("열차가 완전히 정차한 후 출입문을 여닫을 수 있습니다.", 1800);
+    });
+    document.getElementById("btn-sub-auto")?.addEventListener("click", () => {
+      dismissCoach();
+      const on = this.subway?.toggleAutoPilot();
+      this.audio.playClick(on ? 820 : 600);
+      this.hud?.showToast(on ? "🤖 자동 운전(ATO) 활성화 — 정밀 정차·출입문 자동 제어" : "🕹️ 직접 운전 모드 전환 — W 가속 · S 제동 · Space 중립 · D 출입문", 2400);
+    });
+    document.getElementById("btn-sub-cabin")?.addEventListener("click", () => {
+      dismissCoach();
+      this._toggleSubwayCabinView();
+    });
+    document.getElementById("btn-sub-view")?.addEventListener("click", () => {
+      dismissCoach();
+      this._cycleSubwayCameraView();
+    });
+    document.getElementById("btn-sub-mult")?.addEventListener("click", () => {
+      const m = this.subway?.cycleSpeedMult();
+      this.audio.playClick(720);
+      this.hud?.showToast(`⏱️ 운행 배속 ${m}× 전환`, 1400);
+    });
+    document.getElementById("btn-sub-wiper")?.addEventListener("click", () => {
+      const on = this.subway?.toggleWiper();
+      const chk = document.getElementById("opt-sub-wiper");
+      if (chk) chk.checked = Boolean(on);
+      this.audio.playClick(660);
+    });
+    document.getElementById("btn-sub-leave")?.addEventListener("click", () => this.leaveAttraction());
+    document.getElementById("wl-sub-recenter")?.addEventListener("click", () => this.cameraRig.recenterRideLook());
+
+    // First-drive Coach Quick Actions
+    document.getElementById("btn-sub-coach-skip")?.addEventListener("click", dismissCoach);
+    document.getElementById("btn-sub-coach-manual")?.addEventListener("click", () => {
+      dismissCoach();
+      this.subway?.toggleAutoPilot(false);
+      this.subway?.setNotch(3);
+      this.hud?.showToast("🕹️ 직접 출발(P3)! S 제동 · Space 중립 · D 출입문", 2400);
+    });
+    document.getElementById("btn-sub-coach-auto")?.addEventListener("click", () => {
+      dismissCoach();
+      this.subway?.toggleAutoPilot(true);
+      this.hud?.showToast("🤖 자동 운전으로 잠실철교를 출발합니다!", 2200);
+    });
+    document.getElementById("btn-sub-coach-cabin")?.addEventListener("click", () => {
+      dismissCoach();
+      this._toggleSubwayCabinView(true);
+    });
+
+    // Open/Close Route & Chosung Search Modal
+    const openModal = (tab = "routes", focusSearch = false) => this._openSubwayModal(tab, focusSearch);
+    document.getElementById("btn-sub-roundel")?.addEventListener("click", () => openModal("routes", false));
+    document.getElementById("btn-sub-route")?.addEventListener("click", () => openModal("routes", true));
+    document.getElementById("btn-sub-menu")?.addEventListener("click", () => openModal("routes", false));
+    document.getElementById("btn-sub-modal-close")?.addEventListener("click", () => this._closeSubwayModal());
+    document.getElementById("wl-subway-modal")?.addEventListener("click", (ev) => {
+      if (ev.target.id === "wl-subway-modal") this._closeSubwayModal();
+    });
+
+    // Modal Tabs
+    document.querySelectorAll("[data-sub-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.subTab;
+        document.querySelectorAll("[data-sub-tab]").forEach((b) => {
+          const active = b.dataset.subTab === tab;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        for (const id of ["routes", "records", "settings"]) {
+          const pane = document.getElementById(`wl-sub-pane-${id}`);
+          if (pane) pane.hidden = id !== tab;
+        }
+        if (tab === "records") this._renderSubwayRecords();
+      });
+    });
+
+    // Direction Toggle (내선순환 +1 / 외선순환 -1)
+    document.querySelectorAll("[data-sub-dir]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._subwayModalDir = Number(btn.dataset.subDir) === -1 ? -1 : 1;
+        document.querySelectorAll("[data-sub-dir]").forEach((b) => {
+          b.classList.toggle("is-mint", Number(b.dataset.subDir) === this._subwayModalDir);
+        });
+        if (this.crowd?.player?.riding && this.subway?.activeLineId === this._subwayModalLineId) {
+          this.subway.setDirection(this._subwayModalLineId, this._subwayModalDir);
+          this.hud?.showToast(`🔄 ${this._subwayModalDir > 0 ? "내선순환" : "외선순환"} 방향으로 전환했습니다.`, 2000);
+        }
+      });
+    });
+
+    // Line Filter Pills
+    document.querySelectorAll("[data-sub-line]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._subwayModalLineId = btn.dataset.subLine || "subway-line-2";
+        document.querySelectorAll("[data-sub-line]").forEach((b) => {
+          b.classList.toggle("is-mint", b.dataset.subLine === this._subwayModalLineId);
+        });
+        this._renderSubwayStationList();
+      });
+    });
+
+    // Chosung Station Search Input
+    const searchEl = document.getElementById("wl-sub-station-search");
+    searchEl?.addEventListener("input", () => this._renderSubwayStationList(searchEl.value));
+
+    // Settings Checkboxes
+    document.getElementById("opt-sub-assist")?.addEventListener("change", (ev) => {
+      this.subway?.setStopAssist(ev.target.checked);
+    });
+    document.getElementById("opt-sub-tts")?.addEventListener("change", (ev) => {
+      this.subway?.setTtsEnabled(ev.target.checked);
+    });
+    document.getElementById("opt-sub-wiper")?.addEventListener("change", (ev) => {
+      this.subway?.toggleWiper(Boolean(ev.target.checked));
+    });
+    document.getElementById("btn-sub-replay-coach")?.addEventListener("click", () => {
+      this._subwayCoachDismissed = false;
+      this._closeSubwayModal();
+      const coach = document.getElementById("wl-sub-coach");
+      if (coach && this.crowd?.player?.riding) coach.hidden = false;
+    });
+
+    // Render 6 Scenic Quick-Jump Presets once
+    const presetGrid = document.getElementById("wl-sub-preset-grid");
+    if (presetGrid) {
+      presetGrid.innerHTML = SCENIC_JUMP_PRESETS.map(
+        (p) => `
+        <button type="button" class="wl-sub-preset-card" data-sub-preset="${p.id}">
+          <strong>${p.title}</strong>
+          <span>${p.subtitle}</span>
+        </button>`
+      ).join("");
+      presetGrid.addEventListener("click", (ev) => {
+        const card = ev.target.closest("[data-sub-preset]");
+        if (!card) return;
+        const preset = SCENIC_JUMP_PRESETS.find((p) => p.id === card.dataset.subPreset);
+        if (!preset) return;
+        this._closeSubwayModal();
+        this.boardAttraction("subway", preset.lineId, { stationCode: preset.stationCode, dir: preset.dir });
+        this.hud?.showToast(`🚆 [${preset.title}] 구간으로 즉시 출격했습니다!`, 2600);
+      });
+    }
+  }
+
+  _openSubwayModal(tab = "routes", focusSearch = false) {
+    const modal = document.getElementById("wl-subway-modal");
+    if (!modal) return;
+    if (this.subway?.activeLineId) {
+      this._subwayModalLineId = this.subway.activeLineId;
+    }
+    document.querySelectorAll("[data-sub-line]").forEach((b) => {
+      b.classList.toggle("is-mint", b.dataset.subLine === this._subwayModalLineId);
+    });
+    document.querySelectorAll("[data-sub-tab]").forEach((b) => {
+      const active = b.dataset.subTab === tab;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    for (const id of ["routes", "records", "settings"]) {
+      const pane = document.getElementById(`wl-sub-pane-${id}`);
+      if (pane) pane.hidden = id !== tab;
+    }
+    this._renderSubwayStationList(document.getElementById("wl-sub-station-search")?.value || "");
+    this._renderSubwayRecords();
+    modal.hidden = false;
+    this._syncModalOpenClass();
+    if (focusSearch) {
+      setTimeout(() => document.getElementById("wl-sub-station-search")?.focus(), 40);
+    }
+  }
+
+  _closeSubwayModal() {
+    const modal = document.getElementById("wl-subway-modal");
+    if (modal) modal.hidden = true;
+    this._syncModalOpenClass();
+    this.canvas?.focus?.();
+  }
+
+  _renderSubwayStationList(query = "") {
+    const listEl = document.getElementById("wl-sub-station-list");
+    const countEl = document.getElementById("wl-sub-search-count");
+    if (!listEl || !this.subway) return;
+
+    const q = String(query || "").trim();
+    const all = this.subway.getAllStationsIndex();
+    const pool = q ? all : all.filter((s) => s.lineId === this._subwayModalLineId);
+    const matches = searchSeoulStations(q, pool);
+    if (countEl) countEl.textContent = `${matches.length}개 역`;
+
+    const roundelEl = document.getElementById("wl-sub-modal-roundel");
+    const titleEl = document.getElementById("wl-sub-modal-title");
+    const activeInst = this.subway.instances.get(this._subwayModalLineId);
+    if (roundelEl && activeInst) {
+      roundelEl.textContent = String(activeInst.def.lineNo).replace(/[^0-9]/g, "") || "2";
+      roundelEl.style.background = activeInst.def.color;
+    }
+    if (titleEl && activeInst) {
+      titleEl.textContent = `서울 ${activeInst.def.lineNo} 운전 센터`;
+    }
+
+    listEl.innerHTML = matches.length
+      ? matches
+          .map((s) => {
+            const meta = getStationMeta(s);
+            const tfs = (meta.transfers || [])
+              .map((t) => `<span class="wl-sub-tf-pill" style="background:${t.color}">${t.label}</span>`)
+              .join("");
+            return `
+            <div class="wl-sub-stn-card">
+              <div class="wl-sub-stn-info">
+                <div class="wl-sub-stn-head">
+                  <span class="wl-mm-search-code" style="background:${s.lineColor}">${s.code}</span>
+                  <strong>${s.name}</strong>
+                  <span style="font-size:10px;opacity:.65;">${meta.en}</span>
+                </div>
+                <div class="wl-sub-stn-meta">
+                  <span>${meta.level} · ${meta.platformType} · 출구 ${meta.exits}</span>
+                  ${tfs}
+                </div>
+              </div>
+              <div class="wl-sub-stn-actions">
+                <button type="button" class="wl-sub-btn is-mint" data-sub-launch-line="${s.lineId}" data-sub-launch-code="${s.code}">출발</button>
+                <button type="button" class="wl-sub-btn" data-sub-warp-x="${s.x}" data-sub-warp-z="${s.z}" data-sub-warp-name="${s.lineNo} ${s.name}">이동</button>
+              </div>
+            </div>`;
+          })
+          .join("")
+      : `<p class="wl-sub-empty">검색 결과가 없습니다. 초성(예: ㄱㄴ, ㅈㅅ, ㅎㄷ) 또는 역 번호(214, 222)를 입력해 보세요.</p>`;
+
+    listEl.onclick = (ev) => {
+      const launchBtn = ev.target.closest("[data-sub-launch-line]");
+      if (launchBtn) {
+        this._closeSubwayModal();
+        this.boardAttraction("subway", launchBtn.dataset.subLaunchLine, {
+          stationCode: launchBtn.dataset.subLaunchCode,
+          dir: this._subwayModalDir,
+        });
+        return;
+      }
+      const warpBtn = ev.target.closest("[data-sub-warp-x]");
+      if (warpBtn) {
+        this._closeSubwayModal();
+        this.teleportTo(Number(warpBtn.dataset.subWarpX), Number(warpBtn.dataset.subWarpZ) + 18, warpBtn.dataset.subWarpName);
+      }
+    };
+  }
+
+  _renderSubwayRecords() {
+    const ctrl = this.subway?.getPlayerControlState?.();
+    if (!ctrl) return;
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const count = ctrl.records.length;
+    setT("wl-rec-total", `${ctrl.totalPoints.toLocaleString("ko-KR")}점`);
+    setT("wl-rec-avg", count ? `${Math.round(ctrl.totalPoints / count)}점` : "--");
+    setT("wl-rec-streak", `${ctrl.bestStreak}회`);
+    setT("wl-rec-count", `${count}역`);
+
+    const wrap = document.getElementById("wl-sub-records-list");
+    if (!wrap) return;
+    if (!count) {
+      wrap.innerHTML = `<p class="wl-sub-empty">첫 역 정차를 기다리고 있습니다. 역에 정차하면 정밀 정차 오차(±cm)·승차감·정시 운행 점수가 기록됩니다.</p>`;
+      return;
+    }
+    wrap.innerHTML = ctrl.records
+      .map((r) => {
+        const err = r.errorCm === 0 ? "0 cm 정위치" : r.errorCm > 0 ? `+${r.errorCm} cm 초과` : `${Math.abs(r.errorCm)} cm 전`;
+        const delta = Math.abs(r.deltaSec) <= 12 ? "정시" : r.deltaSec > 12 ? `조착 ${r.deltaSec}s` : `지연 ${Math.abs(r.deltaSec)}s`;
+        return `
+        <div class="wl-sub-rec-row">
+          <strong>${r.code} ${r.name}</strong>
+          <span class="wl-stat-mono">${err}</span>
+          <span class="wl-stat-mono">승차감 ${r.comfort}%</span>
+          <span>${delta} (${r.scheduledText})</span>
+          <strong style="color:#69ffc0;text-align:right;">${r.score}점 (${r.grade})</strong>
+        </div>`;
+      })
+      .join("");
+  }
+
+  _cycleSubwayCameraView() {
+    const order = ["ride_pov", "ride_windshield", "ride_chase"];
+    const curIdx = order.indexOf(this.cameraRig.mode);
+    const next = order[(curIdx + 1) % order.length];
+    this._lastSubwayCabView = next;
+    this.setCameraMode(next);
+    const names = { ride_pov: "운전실 (TCMS 계기판)", ride_windshield: "앞창 광각 시야", ride_chase: "열차 외부 체이스" };
+    this.hud?.showToast(`📷 시점 전환: ${names[next] || next}`, 1600);
+  }
+
+  _toggleSubwayCabinView(forceOn = null) {
+    const isCabin = this.cameraRig.mode === "ride_cabin";
+    const nextOn = typeof forceOn === "boolean" ? forceOn : !isCabin;
+    if (nextOn) {
+      if (!isCabin) this._lastSubwayCabView = this.cameraRig.mode;
+      this.setCameraMode("ride_cabin");
+      this.hud?.showToast("🚃 3D 객실 시점(Q) — 역 정차 시 스크린도어·환승 표지판과 승객을 볼 수 있습니다.", 2400);
+    } else {
+      this.setCameraMode(this._lastSubwayCabView || "ride_pov");
+      this.hud?.showToast("🚆 운전실 시점으로 복귀했습니다.", 1600);
+    }
+  }
+
+  boardAttraction(kind, id, { stationCode = null, dir = null } = {}) {
     if (this.worldState.mode === "architect") this.toggleArchitectMode(false);
+    if (this.rally?.active) {
+      this.rally.stop();
+      this._updateRallyHud(null);
+    }
     if (this.vehicle?.active) this.toggleDriveMode(false, { silent: true });
+    if (!this.hasEntered) {
+      this.hasEntered = true;
+      const modal = document.getElementById("wl-welcome-modal");
+      if (modal) modal.hidden = true;
+      this._syncModalOpenClass();
+    }
     let targetId = id;
     if (kind === "subway" || kind === "coaster") {
       const realmLine = STAGE_PALETTES[this.activeStageId]?.primarySubwayId || "subway-line-2";
@@ -1725,24 +2123,26 @@ class WeeklyLandApp {
         targetId = this.subway?.instances?.has(id) ? id : "subway-line-2";
       }
       if (!targetId) return;
+      this.keys.forward = this.keys.backward = this.keys.left = this.keys.right = this.keys.sprint = this.keys.drift = this.keys.jump = false;
+      this.subway?.startPlayerControl(targetId, { stationCode, dir });
       this.crowd.boardRide("coaster", targetId, 0);
-      this.cameraRig.setMode(
-        this.subway?.getSeatState(targetId, 0, 0)?.underground ? "ride_pov" : "ride_chase"
-      );
-      this.cameraRig.azimuth = 0.28;
-      this.cameraRig.targetAzimuth = 0.28;
-      this.cameraRig.pitch = 0.22;
-      this.cameraRig.targetPitch = 0.22;
-      this.cameraRig.distance = 8.6;
-      this.cameraRig.targetDistance = 8.6;
+      document.querySelector(".wl-stage-shell")?.classList.add("is-subway-mode");
+      this._lastSubwayCabView = "ride_pov";
+      this.cameraRig.setMode("ride_pov");
       this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
       this.audio.playClick(740);
+
+      const coach = document.getElementById("wl-sub-coach");
+      if (coach && !this._subwayCoachDismissed) {
+        coach.hidden = false;
+      }
+
       const lineDef = this.subway?.instances?.get(targetId)?.def;
       this.hud.showToast(
-        `🚇 ${lineDef?.name || "서울 전철"}에 탑승했습니다! [1인칭 POV]로 기관사 시점을 보거나 Space로 급행 가속하세요.`,
-        4000
+        `🚇 ${lineDef?.lineNo || "2호선"} 운전 시뮬레이터 출격! W/S 노치 · A 자동운전 · Q 3D객실 · L 역 찾기(초성 ㄱㄴ)`,
+        3800
       );
-      this.chat?.updateZoneLabel(`${lineDef?.lineNo || "전철"} 탑승 중`);
+      this.chat?.updateZoneLabel(`${lineDef?.lineNo || "전철"} 운전 중`);
       return;
     }
   }
@@ -1751,6 +2151,10 @@ class WeeklyLandApp {
     const prev = this.crowd.player.riding;
     if (!prev) return;
     this.subway?.setRideBoost(prev.id, 1.0);
+    this.subway?.stopPlayerControl();
+    document.querySelector(".wl-stage-shell")?.classList.remove("is-subway-mode");
+    const coach = document.getElementById("wl-sub-coach");
+    if (coach) coach.hidden = true;
     const dropPos = this.subway
       ? this.subway.getStationPosition(prev.id)
       : new THREE.Vector3(487.3, 1, 622.7);
@@ -1837,6 +2241,94 @@ class WeeklyLandApp {
         clearMotionKeys();
         return;
       }
+      // Dedicated Subway Driver Simulator keybindings while aboard a train!
+      if (this.crowd?.player?.riding) {
+        if (!down) return;
+        if (code === "KeyW" || code === "ArrowUp") {
+          ev?.preventDefault();
+          this._dismissSubwayCoach();
+          this.subway?.adjustNotch(1);
+          return;
+        }
+        if (code === "KeyS" || code === "ArrowDown") {
+          ev?.preventDefault();
+          this._dismissSubwayCoach();
+          this.subway?.adjustNotch(-1);
+          return;
+        }
+        if (code === "Space" && !ev?.repeat) {
+          ev?.preventDefault();
+          this._dismissSubwayCoach();
+          this.subway?.setNotch(0);
+          return;
+        }
+        if (code === "KeyE" && !ev?.repeat) {
+          this._dismissSubwayCoach();
+          this.subway?.setNotch(-7);
+          this.hud?.showToast("🚨 비상제동(EB) 체결!", 1800);
+          return;
+        }
+        if (code === "KeyD" && !ev?.repeat) {
+          this._dismissSubwayCoach();
+          const res = this.subway?.toggleDoors();
+          if (res && !res.ok) this.hud?.showToast("정차 후 출입문을 여닫을 수 있습니다.", 1600);
+          return;
+        }
+        if (code === "KeyA" && !ev?.repeat) {
+          this._dismissSubwayCoach();
+          const on = this.subway?.toggleAutoPilot();
+          this.hud?.showToast(on ? "🤖 자동 운전 활성화" : "🕹️ 직접 운전 전환", 1800);
+          return;
+        }
+        if (code === "KeyQ" && !ev?.repeat) {
+          this._dismissSubwayCoach();
+          this._toggleSubwayCabinView();
+          return;
+        }
+        if (code === "KeyV" && !ev?.repeat) {
+          this._dismissSubwayCoach();
+          this._cycleSubwayCameraView();
+          return;
+        }
+        if (code === "KeyC" && !ev?.repeat) {
+          this.cameraRig.recenterRideLook();
+          return;
+        }
+        if (code === "KeyT" && !ev?.repeat) {
+          const m = this.subway?.cycleSpeedMult();
+          this.hud?.showToast(`⏱️ 운행 배속 ${m}×`, 1400);
+          return;
+        }
+        if (code === "KeyR" && !ev?.repeat) {
+          const on = this.subway?.toggleWiper();
+          const chk = document.getElementById("opt-sub-wiper");
+          if (chk) chk.checked = Boolean(on);
+          return;
+        }
+        if (code === "KeyM" && !ev?.repeat) {
+          const on = this.audio.toggle();
+          const lbl = document.getElementById("wl-audio-label");
+          if (lbl) lbl.textContent = on ? "사운드 켜짐" : "사운드 꺼짐";
+          document.getElementById("btn-wl-audio")?.classList.toggle("is-active", Boolean(on));
+          this.hud?.showToast(on ? "🔊 서울 2호선 VVVF·레일·차임 사운드 켜짐" : "🔇 사운드 꺼짐", 1600);
+          return;
+        }
+        if ((code === "KeyL" || code === "Slash") && !ev?.repeat) {
+          ev?.preventDefault();
+          const subModal = document.getElementById("wl-subway-modal");
+          if (subModal && !subModal.hidden) this._closeSubwayModal();
+          else this._openSubwayModal("routes", code === "Slash");
+          return;
+        }
+      }
+
+      if (down && code === "KeyL" && !ev?.repeat && this.worldState.mode === "guest") {
+        const subModal = document.getElementById("wl-subway-modal");
+        if (subModal && !subModal.hidden) this._closeSubwayModal();
+        else this._openSubwayModal("routes", true);
+        return;
+      }
+
       if (code === "KeyW" || code === "ArrowUp") {
         this.keys.forward = down;
         if (down) this.keys.backward = false;
@@ -1876,11 +2368,14 @@ class WeeklyLandApp {
       } else if (down && code === "KeyE" && this.worldState.mode === "guest" && this.nearbySpot) {
         this._triggerInteraction(this.nearbySpot);
       } else if (down && code === "Escape") {
+        const subModal = document.getElementById("wl-subway-modal");
         const finishModal = document.getElementById("wl-rally-finish-modal");
         const stageModal = document.getElementById("wl-stage-modal");
         const questPop = document.getElementById("wl-quest-popover");
         const topbar = document.getElementById("wl-topbar");
-        if (finishModal && !finishModal.hidden) {
+        if (subModal && !subModal.hidden) {
+          this._closeSubwayModal();
+        } else if (finishModal && !finishModal.hidden) {
           finishModal.hidden = true;
           this._syncModalOpenClass();
         } else if (stageModal && !stageModal.hidden) {
@@ -2087,7 +2582,7 @@ class WeeklyLandApp {
     const preRideSeat = activeRiding
       ? this.subway?.getSeatState(activeRiding.id, 0, activeRiding.carIndex || 0)
       : null;
-    this.subway?.update(dt, isNight, preRideSeat);
+    this.subway?.update(dt, isNight, preRideSeat, { cameraMode: this.cameraRig.mode, isRaining });
     this.coaster.update(dt, isNight);
     this.flatRide.update(dt, isNight, this.cameraRig.camera.position);
     this.pavilion.update(isNight);
@@ -2172,6 +2667,9 @@ class WeeklyLandApp {
     const rideSeat = riding
       ? this.subway?.getSeatState(riding.id, 0, riding.carIndex || 0)
       : null;
+    if (rideSeat?.position) {
+      this.crowd.player.position.copy(rideSeat.position);
+    }
 
     this.craft?.update(dt, {
       playerPos: this.crowd.player.position,
@@ -2200,7 +2698,10 @@ class WeeklyLandApp {
       panInput: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect" ? this.keys : null,
     });
 
-    this.hud.updateRideTelemetry(rideSeat, craftStats);
+    this.hud.updateRideTelemetry(rideSeat, craftStats, {
+      cameraMode: this.cameraRig.mode,
+      lookOffset: this.cameraRig.isRideLookOffset(),
+    });
     this.audio.updateRideSound(dt, rideSeat, {
       listenerPos: this.cameraRig.camera.position,
       flatRideEngine: this.flatRide,

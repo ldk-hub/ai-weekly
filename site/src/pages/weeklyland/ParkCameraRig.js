@@ -13,7 +13,11 @@ export class ParkCameraRig {
     this.camera = new THREE.PerspectiveCamera(52, aspect, 0.2, 6800);
     this.worldBound = 2270;
 
-    this.mode = "guest_third"; // guest_third | drone | architect | ride_pov | ride_chase
+    this.mode = "guest_third"; // guest_third | drone | architect | ride_pov | ride_windshield | ride_cabin | ride_chase
+    this.rideLookYaw = 0;
+    this.targetRideLookYaw = 0;
+    this.rideLookPitch = 0;
+    this.targetRideLookPitch = 0;
     this.azimuth = 0.0;
     this.targetAzimuth = 0.0;
     this.pitch = 0.42;
@@ -83,8 +87,24 @@ export class ParkCameraRig {
     this.camera.updateProjectionMatrix();
   }
 
+  recenterRideLook() {
+    this.targetRideLookYaw = 0;
+    this.targetRideLookPitch = 0;
+  }
+
+  isRideLookOffset() {
+    return (
+      (this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin") &&
+      (Math.abs(this.targetRideLookYaw) > 0.04 || Math.abs(this.targetRideLookPitch) > 0.04)
+    );
+  }
+
   setMode(nextMode) {
     this.mode = nextMode;
+    this.rideLookYaw = 0;
+    this.targetRideLookYaw = 0;
+    this.rideLookPitch = 0;
+    this.targetRideLookPitch = 0;
     if (nextMode === "drone" || nextMode === "architect") {
       this.targetPitch = Math.max(0.32, Math.min(1.26, this.targetPitch));
       this.targetDistance = THREE.MathUtils.clamp(this.targetDistance, 24, 420);
@@ -92,8 +112,16 @@ export class ParkCameraRig {
       this.camera.fov = 48;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "ride_pov") {
+      this._baseFov = 62;
+      this.camera.fov = 62;
+      this.camera.updateProjectionMatrix();
+    } else if (nextMode === "ride_windshield") {
       this._baseFov = 70;
       this.camera.fov = 70;
+      this.camera.updateProjectionMatrix();
+    } else if (nextMode === "ride_cabin") {
+      this._baseFov = 64;
+      this.camera.fov = 64;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "car_chase") {
       this.targetDistance = 5.45;
@@ -134,13 +162,13 @@ export class ParkCameraRig {
       this.trauma = Math.max(0, this.trauma - stepDt * 1.9);
       const shake = this.trauma * this.trauma;
       if (shake > 0.001 && !this._reducedMotion) {
-        const amp = this.mode === "ride_pov" ? 0.14 : 0.28;
+        const amp = (this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin") ? 0.08 : 0.28;
         this.camera.position.x += Math.sin(this._shakeTime * 47.0) * amp * shake;
         this.camera.position.y += Math.cos(this._shakeTime * 53.0) * amp * 0.75 * shake;
         this.camera.position.z += Math.sin(this._shakeTime * 41.0) * amp * 0.6 * shake;
       }
     }
-    const extraFov = this.mode === "ride_pov" ? 14 : this.mode === "car_chase" ? 18 : this.mode === "ride_chase" ? 10 : this.mode === "guest_third" ? 6 : 0;
+    const extraFov = this.mode === "ride_windshield" ? 10 : this.mode === "ride_pov" ? 6 : this.mode === "ride_cabin" ? 2 : this.mode === "car_chase" ? 18 : this.mode === "ride_chase" ? 10 : this.mode === "guest_third" ? 6 : 0;
     const dynamicBoost = this.mode === "car_chase"
       ? Math.min(1.15, Math.max(this.boostFovFactor, this._boostPadPunch * 0.85) + this._speedFovFactor * 0.22)
       : this.boostFovFactor;
@@ -203,12 +231,58 @@ export class ParkCameraRig {
       return;
     }
 
-    if (this.mode === "ride_pov" && rideSeat) {
-      const eyePos = rideSeat.position.clone().addScaledVector(rideSeat.up, 0.52).addScaledVector(rideSeat.tangent, 0.35);
+    if ((this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin") && rideSeat) {
+      this.rideLookYaw += (this.targetRideLookYaw - this.rideLookYaw) * damp;
+      this.rideLookPitch += (this.targetRideLookPitch - this.rideLookPitch) * damp;
+
+      const fwd = rideSeat.tangent.clone().normalize();
+      const up = (rideSeat.up || new THREE.Vector3(0, 1, 0)).clone().normalize();
+      const right = new THREE.Vector3().crossVectors(fwd, up).normalize();
+
+      if (this.mode === "ride_cabin") {
+        // Seated passenger viewpoint looking across carriage toward the platform-side sliding doors
+        const doorSign = rideSeat.doorSide === "left" ? -1 : 1;
+        const eyePos = rideSeat.position
+          .clone()
+          .addScaledVector(up, 0.24)
+          .addScaledVector(right, -doorSign * 0.42);
+        this.camera.position.lerp(eyePos, 1 - Math.exp(-26 * stepDt));
+        this.camera.up.set(0, 1, 0);
+        const baseDir = right.clone().multiplyScalar(doorSign);
+        const cy = Math.cos(this.rideLookYaw);
+        const sy = Math.sin(this.rideLookYaw);
+        const lookDir = baseDir
+          .clone()
+          .multiplyScalar(cy)
+          .addScaledVector(fwd, sy * doorSign)
+          .addScaledVector(up, Math.sin(this.rideLookPitch) - 0.04)
+          .normalize();
+        this._lookTarget.copy(eyePos).addScaledVector(lookDir, 12);
+        this.camera.lookAt(this._lookTarget);
+        this._applyDynamicFovAndTrauma(stepDt);
+        return;
+      }
+
+      // Driver Cab POV (shows full TCMS console & wiper cleanly in lower-third) vs Forward Windshield Panoramic View
+      const isWindshield = this.mode === "ride_windshield";
+      const eyePos = rideSeat.position
+        .clone()
+        .addScaledVector(up, isWindshield ? 0.56 : 0.44)
+        .addScaledVector(fwd, isWindshield ? 0.85 : 0.04);
       this.camera.position.lerp(eyePos, 1 - Math.exp(-26 * stepDt));
-      this._smoothedUp.lerp(rideSeat.up, 1 - Math.exp(-14 * stepDt)).normalize();
+      this._smoothedUp.lerp(up, 1 - Math.exp(-14 * stepDt)).normalize();
       this.camera.up.copy(this._smoothedUp);
-      this._lookTarget.copy(eyePos).addScaledVector(rideSeat.tangent, 18);
+
+      const cy = Math.cos(this.rideLookYaw);
+      const sy = Math.sin(this.rideLookYaw);
+      const basePitch = isWindshield ? -0.04 : -0.145;
+      const lookDir = fwd
+        .clone()
+        .multiplyScalar(cy)
+        .addScaledVector(right, sy)
+        .addScaledVector(up, Math.sin(this.rideLookPitch + basePitch))
+        .normalize();
+      this._lookTarget.copy(eyePos).addScaledVector(lookDir, 18);
       this.camera.lookAt(this._lookTarget);
       this._applyDynamicFovAndTrauma(stepDt);
       return;
@@ -307,7 +381,8 @@ export class ParkCameraRig {
         return;
       }
 
-      if (ev.button === 2 || (ev.button === 0 && ev.altKey)) {
+      const isCabLook = this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin";
+      if (ev.button === 2 || (ev.button === 0 && (ev.altKey || isCabLook))) {
         this.isOrbitDragging = true;
         this.lastX = ev.clientX;
         this.lastY = ev.clientY;
@@ -330,11 +405,15 @@ export class ParkCameraRig {
           if (this._touchStartPos && Math.hypot(ev.clientX - this._touchStartPos.x, ev.clientY - this._touchStartPos.y) > 8) {
             this._justDragged = true;
           }
-          if (this._justDragged && this.mode !== "ride_pov") {
+          const isCabLook = this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin";
+          if (this._justDragged && isCabLook) {
+            this.targetRideLookYaw = THREE.MathUtils.clamp(this.targetRideLookYaw - dx * 0.006, -1.15, 1.15);
+            this.targetRideLookPitch = THREE.MathUtils.clamp(this.targetRideLookPitch - dy * 0.0045, -0.35, 0.42);
+          } else if (this._justDragged) {
             this.targetAzimuth -= dx * 0.0085;
             this.targetPitch = THREE.MathUtils.clamp(this.targetPitch + dy * 0.0065, 0.14, 1.32);
           }
-        } else if (this._touchPointers.size === 2 && this.mode !== "ride_pov") {
+        } else if (this._touchPointers.size === 2 && this.mode !== "ride_pov" && this.mode !== "ride_windshield" && this.mode !== "ride_cabin") {
           const pts = [...this._touchPointers.values()];
           const nextDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           if (this._pinchDist > 0) {
@@ -355,8 +434,15 @@ export class ParkCameraRig {
       this.lastY = ev.clientY;
 
       if (this.isOrbitDragging) {
-        this.targetAzimuth -= dx * 0.007;
-        this.targetPitch = THREE.MathUtils.clamp(this.targetPitch + dy * 0.006, 0.14, 1.32);
+        const isCabLook = this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin";
+        if (isCabLook) {
+          if (Math.hypot(dx, dy) > 1.5) this._justDragged = true;
+          this.targetRideLookYaw = THREE.MathUtils.clamp(this.targetRideLookYaw - dx * 0.0055, -1.15, 1.15);
+          this.targetRideLookPitch = THREE.MathUtils.clamp(this.targetRideLookPitch - dy * 0.0042, -0.35, 0.42);
+        } else {
+          this.targetAzimuth -= dx * 0.007;
+          this.targetPitch = THREE.MathUtils.clamp(this.targetPitch + dy * 0.006, 0.14, 1.32);
+        }
       } else if (this.isPanDragging && (this.mode === "drone" || this.mode === "architect")) {
         const { forward, right } = this.getGroundBasis();
         const scale = this.distance * 0.0022;
@@ -374,7 +460,11 @@ export class ParkCameraRig {
       this.isPanDragging = false;
     };
     this._onWheel = (ev) => {
-      if (this.mode === "ride_pov") return;
+      if (this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin") {
+        ev.preventDefault();
+        this._baseFov = THREE.MathUtils.clamp(this._baseFov + ev.deltaY * 0.02, 42, 78);
+        return;
+      }
       ev.preventDefault();
       const minD = this.mode === "ride_chase" ? 3.8 : this.mode === "guest_third" ? 6 : 12;
       const maxD = this.mode === "ride_chase" ? 12 : this.mode === "guest_third" ? 56 : 240;

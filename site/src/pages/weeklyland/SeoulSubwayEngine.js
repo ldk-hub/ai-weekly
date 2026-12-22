@@ -8,6 +8,20 @@ import {
   getRealisticBallastMat,
 } from "./RealisticPBRMaterials.js";
 import { SEOUL_SUBWAY_LINES } from "./SeoulMapData.js";
+import {
+  SUBWAY_M_PER_UNIT,
+  SPEED_MULTIPLIERS,
+  NOTCH_LABELS,
+  SCENIC_JUMP_PRESETS,
+  getStationMeta,
+  formatDistancePrecision,
+  formatClockHMS,
+  formatScheduleDelta,
+  buildRouteStripWindow,
+  resolveTrackZone,
+  createPlayerTrainControl,
+  stepPlayerTrainKinematics,
+} from "./SeoulSubwaySim.js";
 
 const _pbrSubwayMats = new Map();
 function pbrMat(color, roughness = 0.65, metalness = 0.25, extra = {}) {
@@ -102,6 +116,102 @@ export function buildSubwayTrackSamples(lineDef, sampleCount = 320) {
   return { lineDef, curve, totalLength, frames, stationStops, closed: isClosed };
 }
 
+function _makeCanvas(w, h) {
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+}
+
+/** Authentic white Seoul Metro overhead station signboard: ← 이전역 | (214) 강변 Gangbyeon | 다음역 → */
+function createMetroStationBoardTexture(lineDef, stn, prevStn, nextStn) {
+  const c = _makeCanvas(512, 112);
+  if (!c) return createPixelSignTexture(`${stn.code} ${stn.name}`, `SEOUL METRO ${lineDef.lineNo}`, { bg: "#0f172a", border: lineDef.color });
+  const ctx = c.getContext("2d");
+  const col = lineDef.color || "#00A84D";
+
+  // Crisp off-white illuminated sign face with dark steel bezel
+  ctx.fillStyle = "#18222e";
+  ctx.fillRect(0, 0, 512, 112);
+  ctx.fillStyle = "#f4f7f9";
+  ctx.fillRect(6, 6, 500, 100);
+
+  // Signature bottom line-color horizontal band
+  ctx.fillStyle = col;
+  ctx.fillRect(6, 86, 500, 20);
+
+  // Center line-colored pill roundel with station code
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.roundRect(148, 16, 72, 54, 27);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 26px 'JetBrains Mono', Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(stn.code || "200"), 184, 44);
+
+  // Main Korean + English station name
+  const meta = getStationMeta(stn);
+  ctx.fillStyle = "#0f172a";
+  ctx.textAlign = "left";
+  ctx.font = "800 32px 'Malgun Gothic', sans-serif";
+  ctx.fillText(String(stn.name || ""), 230, 38);
+  ctx.fillStyle = "#475569";
+  ctx.font = "600 16px Arial, sans-serif";
+  ctx.fillText(String(meta.en || "").slice(0, 22), 232, 66);
+
+  // Previous & Next station arrows
+  ctx.fillStyle = "#334155";
+  ctx.font = "700 15px 'Malgun Gothic', sans-serif";
+  ctx.textAlign = "left";
+  if (prevStn) ctx.fillText(`← ${prevStn.name}`, 18, 44);
+  ctx.textAlign = "right";
+  if (nextStn) ctx.fillText(`${nextStn.name} →`, 494, 44);
+
+  // White footer line label inside green band
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.font = "700 12px 'JetBrains Mono', sans-serif";
+  ctx.fillText(`SEOUL METRO · ${lineDef.lineNo} · ${meta.level}`, 256, 97);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/** Iconic Seoul Metro black-bordered white "10 / 정지 / STOP" platform stop marker board. */
+function createStopMarkerTexture() {
+  const c = _makeCanvas(128, 160);
+  if (!c) return null;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, 128, 160);
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(8, 8, 112, 144);
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(14, 14, 100, 132);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "800 44px 'JetBrains Mono', Arial, sans-serif";
+  ctx.fillText("10", 64, 52);
+
+  ctx.fillRect(22, 82, 84, 3);
+  ctx.font = "800 28px 'Malgun Gothic', sans-serif";
+  ctx.fillText("정지", 64, 108);
+  ctx.font = "700 16px Arial, sans-serif";
+  ctx.fillText("STOP", 64, 133);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 /**
  * Generates crisp procedural rounded stainless-steel Seoul Metro 2000-series EMU car body profile
  * via ExtrudeGeometry (curved roof shoulder + tumblehome waist — replaces flat brick boxes!).
@@ -141,10 +251,11 @@ function buildCarShellGeometry(width = 2.0, height = 2.15, length = 4.2) {
  *   tangent-aligned elevated platforms, and a live underground POV tunnel shell!
  */
 export class SeoulSubwayEngine {
-  constructor(scene, terrainEngine, { onStationAnnounce = null } = {}) {
+  constructor(scene, terrainEngine, { onStationAnnounce = null, onSubwayEvent = null } = {}) {
     this.scene = scene;
     this.terrain = terrainEngine;
     this.onStationAnnounce = onStationAnnounce;
+    this.onSubwayEvent = onSubwayEvent;
 
     this.group = new THREE.Group();
     this.group.name = "SeoulRealistic_Subway";
@@ -155,6 +266,12 @@ export class SeoulSubwayEngine {
     this.pickables = [];
     this.nightLights = [];
     this._lastNight = null;
+    this.activeLineId = null;
+    this.playerCtrl = createPlayerTrainControl({ autoPilot: true, stopAssist: true });
+    this._cabCanvasTimer = 0;
+    this._cabinCanvasKey = "";
+    this._stopMarkerTex = createStopMarkerTexture();
+
     this._sharedTrainWinMat = new THREE.MeshStandardMaterial({
       color: 0x0d1624,
       emissive: 0xffd584,
@@ -171,7 +288,9 @@ export class SeoulSubwayEngine {
     this._pickHitboxMat.userData.isSharedPool = true;
     this._carShellGeo = buildCarShellGeometry(1.96, 2.02, 4.1);
     this._tunnelSleeve = this._buildUndergroundPovSleeve();
-    this.group.add(this._tunnelSleeve);
+    this._cabRig = this._buildDriverCabRig();
+    this._cabinRig = this._buildPassengerCabinRig();
+    this.group.add(this._tunnelSleeve, this._cabRig.root, this._cabinRig.root);
 
     this.syncAll(SEOUL_SUBWAY_LINES);
   }
@@ -182,7 +301,7 @@ export class SeoulSubwayEngine {
 
   syncAll(lines = SEOUL_SUBWAY_LINES) {
     this._clear();
-    this.group.add(this._tunnelSleeve);
+    this.group.add(this._tunnelSleeve, this._cabRig.root, this._cabinRig.root);
     for (const lineDef of lines || []) {
       this._buildLine(lineDef);
     }
@@ -196,7 +315,12 @@ export class SeoulSubwayEngine {
     const isDynamic = (obj) => {
       let cur = obj;
       while (cur && cur !== this.group) {
-        if (cur.userData?.isDynamic || cur === this._tunnelSleeve) return true;
+        if (
+          cur.userData?.isDynamic ||
+          cur === this._tunnelSleeve ||
+          cur === this._cabRig?.root ||
+          cur === this._cabinRig?.root
+        ) return true;
         cur = cur.parent;
       }
       return false;
@@ -243,7 +367,7 @@ export class SeoulSubwayEngine {
   _clear() {
     while (this.group.children.length > 0) {
       const ch = this.group.children.pop();
-      if (ch === this._tunnelSleeve) continue;
+      if (ch === this._tunnelSleeve || ch === this._cabRig?.root || ch === this._cabinRig?.root) continue;
       safeDisposeObjectTree(ch);
     }
     this.instances.clear();
@@ -287,47 +411,773 @@ export class SeoulSubwayEngine {
   getLiveTrainPositions() {
     const list = [];
     for (const inst of this.instances.values()) {
-      for (const tr of inst.trains) {
+      for (let ti = 0; ti < inst.trains.length; ti++) {
+        const tr = inst.trains[ti];
         const f = this._sampleFrameAtS(inst, tr.s);
+        const tan = tr.dir >= 0 ? f.tangent : f.tangent.clone().negate();
+        const isPlayerTrain = this.activeLineId === inst.def.id && ti === 0;
         list.push({
           lineId: inst.def.id,
           lineNo: inst.def.lineNo,
           color: inst.def.color,
           x: f.pos.x + f.right.x * tr.trackOffset,
           z: f.pos.z + f.right.z * tr.trackOffset,
-          stationName: tr.currentStation?.name || "",
+          heading: Math.atan2(tan.x, tan.z),
+          isPlayer: isPlayerTrain,
+          stationName: tr.currentStation?.name || tr.nextStation?.name || "",
         });
       }
     }
     return list;
   }
 
-  /** Local moving subway tunnel shell shown only when camera rides an underground section! */
+  /** Flattened index of all stations across Lines 2, 1, 5, 9 for instant Chosung search. */
+  getAllStationsIndex() {
+    const out = [];
+    for (const inst of this.instances.values()) {
+      for (const stn of inst.stationStops || []) {
+        out.push({
+          ...stn,
+          lineId: inst.def.id,
+          lineNo: inst.def.lineNo,
+          lineColor: inst.def.color,
+          meta: getStationMeta(stn),
+        });
+      }
+    }
+    return out;
+  }
+
+  startPlayerControl(lineId, { stationCode = null, dir = null, autoPilot = null } = {}) {
+    const inst = this.instances.get(lineId);
+    if (!inst || !inst.trains.length) return false;
+    this.activeLineId = lineId;
+    const ctrl = this.playerCtrl;
+    if (typeof autoPilot === "boolean") ctrl.autoPilot = autoPilot;
+    if (stationCode) {
+      this.jumpToStation(lineId, stationCode, dir ?? 1);
+      return true;
+    }
+    const tr = inst.trains[0];
+    if (dir === 1 || dir === -1) {
+      tr.dir = dir;
+      if (inst.def.doubleTrack) tr.trackOffset = dir > 0 ? 1.25 : -1.25;
+    }
+    // If boarding Line 2 for the first time with no station specified, place cleanly at Gangbyeon -> Jamsil Bridge showcase!
+    if (lineId === "subway-line-2" && ctrl.records.length === 0 && ctrl.speedKmh < 1) {
+      this.jumpToStation("subway-line-2", "214", 1, { launchMoving: false });
+      return true;
+    }
+    ctrl.speedKmh = Math.max(ctrl.speedKmh, tr.speed * 1.4);
+    ctrl.dockedPhase = "running";
+    ctrl.doorTargetOpen = false;
+    this._syncScheduleForNextStation(inst, tr);
+    return true;
+  }
+
+  stopPlayerControl() {
+    this.activeLineId = null;
+    if (this._cabRig?.root) this._cabRig.root.visible = false;
+    if (this._cabinRig?.root) this._cabinRig.root.visible = false;
+    if (this._tunnelSleeve) this._tunnelSleeve.visible = false;
+    for (const inst of this.instances.values()) {
+      for (const tr of inst.trains) {
+        if (tr.cars[0]?.mesh) tr.cars[0].mesh.visible = true;
+      }
+    }
+  }
+
+  jumpToStation(lineId, stationCode, dir = 1, { launchMoving = false } = {}) {
+    const inst = this.instances.get(lineId);
+    if (!inst || !inst.trains.length) return null;
+    const stn = inst.stationStops.find((s) => String(s.code) === String(stationCode)) || inst.stationStops[0];
+    if (!stn) return null;
+
+    this.activeLineId = lineId;
+    const tr = inst.trains[0];
+    const safeDir = dir === -1 ? -1 : 1;
+    tr.dir = safeDir;
+    if (inst.def.doubleTrack) {
+      tr.trackOffset = safeDir > 0 ? 1.25 : -1.25;
+      for (let ci = 0; ci < tr.cars.length; ci++) {
+        tr.cars[ci].offsetS = -ci * 4.55 * safeDir;
+      }
+    }
+    // Spawn slightly past the departure station stop board so nextStation is the upcoming station!
+    const len = inst.totalLength;
+    const rawS = stn.s + safeDir * 4.0;
+    tr.s = inst.closed ? ((rawS % len) + len) % len : Math.max(4, Math.min(len - 4, rawS));
+    tr.currentStation = stn;
+    tr.nextStation = this._getNextStation(inst, tr.s, safeDir);
+    tr.lastStoppedId = stn.id;
+
+    // Position oncoming train just ahead on double-track lines (iconic Jamsil/Dangsan bridge passby!)
+    if (inst.def.doubleTrack && inst.trains.length > 1) {
+      const opp = inst.trains[1];
+      opp.dir = -safeDir;
+      opp.trackOffset = opp.dir > 0 ? 1.25 : -1.25;
+      const oppS = stn.s + safeDir * 175;
+      opp.s = inst.closed ? ((oppS % len) + len) % len : Math.max(6, Math.min(len - 6, oppS));
+      opp.dwellTimer = 0;
+    }
+
+    const ctrl = this.playerCtrl;
+    ctrl.speedKmh = launchMoving ? 36 : 0;
+    ctrl.notch = launchMoving ? 2 : 0;
+    ctrl.dockedPhase = "running";
+    ctrl.dockedStationId = null;
+    ctrl.doorTargetOpen = false;
+    ctrl.doorProgress = 0;
+    ctrl.doorsOpen = false;
+    ctrl.lastScoredStationId = stn.id;
+    ctrl.approachingAnnouncedId = null;
+    this._syncScheduleForNextStation(inst, tr);
+    return { lineId, station: stn, nextStation: tr.nextStation, dir: safeDir };
+  }
+
+  jumpToPreset(presetId) {
+    const preset = SCENIC_JUMP_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return null;
+    return this.jumpToStation(preset.lineId, preset.stationCode, preset.dir, { launchMoving: false });
+  }
+
+  setDirection(lineId, dir) {
+    const inst = this.instances.get(lineId || this.activeLineId);
+    if (!inst || !inst.trains.length) return;
+    const tr = inst.trains[0];
+    const nearest = this._getNearestStation(inst, tr.s);
+    this.jumpToStation(inst.def.id, nearest?.code, dir);
+  }
+
+  adjustNotch(delta) {
+    const ctrl = this.playerCtrl;
+    if (ctrl.autoPilot) ctrl.autoPilot = false;
+    ctrl.notch = Math.max(-7, Math.min(4, ctrl.notch + delta));
+    return ctrl.notch;
+  }
+
+  setNotch(targetNotch) {
+    const ctrl = this.playerCtrl;
+    if (ctrl.autoPilot) ctrl.autoPilot = false;
+    ctrl.notch = Math.max(-7, Math.min(4, Number(targetNotch) || 0));
+    return ctrl.notch;
+  }
+
+  toggleAutoPilot(force = null) {
+    const ctrl = this.playerCtrl;
+    ctrl.autoPilot = typeof force === "boolean" ? force : !ctrl.autoPilot;
+    return ctrl.autoPilot;
+  }
+
+  toggleDoors(force = null) {
+    const ctrl = this.playerCtrl;
+    if (ctrl.speedKmh > 1.8) return { ok: false, reason: "moving", open: ctrl.doorsOpen };
+    const next = typeof force === "boolean" ? force : !ctrl.doorTargetOpen;
+    ctrl.doorTargetOpen = next;
+    ctrl.dockedPhase = next ? "docked_open" : "departing";
+    return { ok: true, open: next };
+  }
+
+  cycleSpeedMult() {
+    const ctrl = this.playerCtrl;
+    const idx = SPEED_MULTIPLIERS.indexOf(ctrl.speedMult);
+    ctrl.speedMult = SPEED_MULTIPLIERS[(idx + 1) % SPEED_MULTIPLIERS.length];
+    return ctrl.speedMult;
+  }
+
+  toggleWiper(force = null) {
+    const ctrl = this.playerCtrl;
+    ctrl.wiperOn = typeof force === "boolean" ? force : !ctrl.wiperOn;
+    return ctrl.wiperOn;
+  }
+
+  setStopAssist(on) {
+    this.playerCtrl.stopAssist = Boolean(on);
+    return this.playerCtrl.stopAssist;
+  }
+
+  setTtsEnabled(on) {
+    this.playerCtrl.ttsEnabled = Boolean(on);
+    return this.playerCtrl.ttsEnabled;
+  }
+
+  getPlayerControlState() {
+    return this.playerCtrl;
+  }
+
+  _syncScheduleForNextStation(inst, tr) {
+    const ctrl = this.playerCtrl;
+    const nextStn = this._getNextStation(inst, tr.s, tr.dir);
+    tr.nextStation = nextStn;
+    const distU = this._signedDistToStationU(inst, tr, nextStn);
+    const distM = Math.max(80, Math.abs(distU) * SUBWAY_M_PER_UNIT);
+    ctrl.segmentTotalM = distM;
+    // Schedule realistic target travel time (~52 km/h average incl. accel/brake)
+    const expectedSec = Math.max(18, Math.round(distM / ((52 / 3.6) * 1.65) + 8));
+    ctrl.scheduledArrivalSec = ctrl.simClockSec + expectedSec;
+  }
+
+  _signedDistToStationU(inst, tr, stn) {
+    if (!stn) return 999;
+    const len = inst.totalLength;
+    let d = tr.dir >= 0 ? stn.s - tr.s : tr.s - stn.s;
+    if (inst.closed) {
+      while (d < -len * 0.5) d += len;
+      while (d > len * 0.5) d -= len;
+      if (d < -25) d += len; // wrapped far behind -> full loop ahead
+    }
+    return d;
+  }
+
+  /** Rich concrete underground tunnel + illuminated underground station chamber sleeve! */
   _buildUndergroundPovSleeve() {
     const g = new THREE.Group();
     g.visible = false;
-    const wallMat = pbrMat(0x28303b, 0.90, 0.08, { side: THREE.BackSide });
-    const tube = new THREE.Mesh(new THREE.BoxGeometry(8.6, 5.4, 90), wallMat);
-    tube.position.set(0, 1.8, 0);
+    const wallMat = pbrMat(0x202936, 0.88, 0.08, { side: THREE.BackSide });
+    const tube = new THREE.Mesh(new THREE.BoxGeometry(9.2, 5.8, 110), wallMat);
+    tube.position.set(0, 2.0, 0);
     g.add(tube);
-    // Glowing overhead Seoul Metro fluorescent light strips
-    const stripMat = new THREE.MeshBasicMaterial({ color: 0xeef6ff });
-    for (let z = -38; z <= 38; z += 12) {
-      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 5.5), stripMat);
-      lamp.position.set(0, 4.35, z);
-      g.add(lamp);
-      // Concrete tunnel ring ribs
-      const rib = new THREE.Mesh(new THREE.BoxGeometry(8.3, 0.25, 0.45), pbrMat(0x475569, 0.85, 0.1));
-      rib.position.set(0, 4.3, z);
-      g.add(rib);
+
+    // Side utility cable conduits + Seoul Metro Line 2 emerald wall accent stripes
+    const conduitMat = pbrMat(0x3b4858, 0.65, 0.35);
+    const lineBandMat = pbrMat(0x00a84d, 0.35, 0.3, { emissive: 0x005c2a, emissiveIntensity: 0.45 });
+    for (const sx of [-4.45, 4.45]) {
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 110), lineBandMat);
+      band.position.set(sx, 1.85, 0);
+      const cable = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.32, 110), conduitMat);
+      cable.position.set(sx, 0.85, 0);
+      g.add(band, cable);
     }
-    // Dual rails & sleepers inside tunnel
-    for (const rx of [-0.75, 0.75]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 90), pbrMat(0x64748b, 0.3, 0.85));
-      rail.position.set(rx, -0.1, 0);
+
+    // Glowing overhead Seoul Metro LED fluorescent strips + concrete ceiling ribs + emergency sign dots
+    const stripMat = new THREE.MeshBasicMaterial({ color: 0xe6f4ff });
+    const emergMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+    const ribMat = pbrMat(0x3d4b5e, 0.85, 0.12);
+    for (let z = -48; z <= 48; z += 10) {
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.10, 4.6), stripMat);
+      lamp.position.set(0, 4.72, z);
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.28, 0.42), ribMat);
+      rib.position.set(0, 4.65, z);
+      const emer = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.52), emergMat);
+      emer.position.set(4.42, 2.55, z + 3);
+      g.add(lamp, rib, emer);
+    }
+    // Dual rails & concrete sleepers inside tunnel
+    const sleeperMat = pbrMat(0x525d6d, 0.9, 0.05);
+    for (let z = -46; z <= 46; z += 2.2) {
+      const tie = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 0.28), sleeperMat);
+      tie.position.set(0, -0.22, z);
+      g.add(tie);
+    }
+    for (const rx of [-0.72, 0.72]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 110), pbrMat(0x7c8a9e, 0.28, 0.85));
+      rail.position.set(rx, -0.10, 0);
       g.add(rail);
     }
     return g;
+  }
+
+  /**
+   * Diegetic 3D Driver Cab Interior Rig (shown ONLY in ride_pov / ride_windshield):
+   * - Dark metallic A-pillars, upper sun visor, tilted console cowl
+   * - Live 768x160 dynamic CanvasTexture dashboard (TCMS + Annunciator Lamps + Analog Speedo/Brake + Radio)
+   * - Animated Windshield Wiper arm!
+   */
+  _buildDriverCabRig() {
+    const root = new THREE.Group();
+    root.name = "SeoulMetro_DriverCabRig";
+    root.visible = false;
+    root.userData.isDynamic = true;
+
+    const cowlMat = new THREE.MeshStandardMaterial({ color: 0x111824, roughness: 0.48, metalness: 0.52 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.68 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0x0b1018, roughness: 0.3, metalness: 0.8 });
+
+    // Cab windshield frame: slim left/right A-pillars + top visor header + lower dashboard cowl
+    for (const sx of [-1.24, 1.24]) {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.65, 0.22), cowlMat);
+      pillar.position.set(sx, 0.44, 1.62);
+      pillar.rotation.z = sx > 0 ? 0.05 : -0.05;
+      root.add(pillar);
+    }
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(2.64, 0.22, 0.38), cowlMat);
+    visor.position.set(0, 1.22, 1.56);
+    root.add(visor);
+
+    // Lower curved dashboard console body sitting cleanly behind the tilted instrument panel
+    const dashBase = new THREE.Mesh(new THREE.BoxGeometry(2.64, 0.72, 0.36), cowlMat);
+    dashBase.position.set(0, -0.36, 1.54);
+    const dashLip = new THREE.Mesh(new THREE.BoxGeometry(2.60, 0.05, 0.32), trimMat);
+    dashLip.position.set(0, -0.01, 1.52);
+    root.add(dashBase, dashLip);
+
+    // Live CanvasTexture Dashboard Screen (placed cleanly in front of dashBase so TCMS + Analog Speedo + Radio shine 100% unobstructed!)
+    const canvas = _makeCanvas(768, 160);
+    let tex = null;
+    let screenMat = null;
+    if (canvas) {
+      tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      screenMat = new THREE.MeshBasicMaterial({ map: tex });
+    } else {
+      screenMat = new THREE.MeshBasicMaterial({ color: 0x0b171b });
+    }
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(2.14, 0.44), screenMat);
+    screen.position.set(0, -0.22, 1.24);
+    screen.rotation.set(-0.34, Math.PI, 0);
+    root.add(screen);
+
+    // Sleek Animated Windshield Wiper (pivots neatly from lower-left sill, never obstructing center track!)
+    const wiperPivot = new THREE.Group();
+    wiperPivot.position.set(0.74, -0.02, 1.68);
+    const wiperArm = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.64, 0.018), metalMat);
+    wiperArm.position.set(0, 0.32, 0);
+    const wiperBlade = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.44, 0.024), metalMat);
+    wiperBlade.position.set(-0.02, 0.42, 0.01);
+    wiperPivot.add(wiperArm, wiperBlade);
+    wiperPivot.rotation.z = 0.62;
+    root.add(wiperPivot);
+
+    return { root, canvas, tex, wiperPivot };
+  }
+
+  _redrawCabConsole(seat) {
+    const cab = this._cabRig;
+    if (!cab?.canvas || !cab.tex || !seat) return;
+    const ctx = cab.canvas.getContext("2d");
+    const W = 768;
+    const H = 160;
+    ctx.fillStyle = "#081018";
+    ctx.fillRect(0, 0, W, H);
+
+    const col = seat.lineColor || "#00A84D";
+
+    // ---- 1. Left Panel: TCMS Display (0..268) ----
+    ctx.fillStyle = "#0a1924";
+    ctx.fillRect(10, 10, 256, 140);
+    ctx.strokeStyle = "#264657";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, 256, 140);
+
+    // TCMS top bar
+    ctx.fillStyle = "#112836";
+    ctx.fillRect(11, 11, 254, 22);
+    ctx.fillStyle = "#69ffc0";
+    ctx.font = "700 11px 'JetBrains Mono', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`TCMS · ${seat.directionLabel || "내선순환"}`, 18, 26);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.textAlign = "right";
+    ctx.fillText(seat.simClockText || "19:00:00", 258, 26);
+
+    // Station roundel + name + precision distance
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(40, 68, 19, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 13px 'JetBrains Mono', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(String(seat.nextStation?.code || "215"), 40, 73);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "800 22px 'Malgun Gothic', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(String(seat.nextStation?.name || "잠실나루").slice(0, 7), 66, 68);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 11px Arial, sans-serif";
+    ctx.fillText(String(seat.nextStation?.meta?.en || "").slice(0, 18), 66, 86);
+
+    ctx.fillStyle = "#69ffc0";
+    ctx.font = "800 18px 'JetBrains Mono', sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(seat.distanceDisplay?.text || "0 m", 258, 72);
+
+    // 5-station mini route line inside TCMS
+    const nodes = seat.routeWindow?.nodes || [];
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(28, 120);
+    ctx.lineTo(248, 120);
+    ctx.stroke();
+    nodes.forEach((n, idx) => {
+      const nx = 28 + (idx / Math.max(1, nodes.length - 1)) * 220;
+      ctx.fillStyle = n.isNext ? "#69ffc0" : n.isDone ? col : "#1e293b";
+      ctx.beginPath();
+      ctx.arc(nx, 120, n.isNext ? 5.5 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = n.isNext ? "#ffffff" : "#94a3b8";
+      ctx.font = "600 9.5px 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(n.name || "").slice(0, 4), nx, 138);
+    });
+
+    // ---- 2. Center-Left Panel: Annunciator Lamp Grid (278..396) ----
+    const lamps = [
+      ["운전", seat.speedKmh > 0.5, "#34d399"],
+      ["출입문", seat.doorsOpen, "#facc15"],
+      ["보조", seat.stopAssist, "#fbbf24"],
+      ["자동", seat.autoPilot, "#38bdf8"],
+      ["전원", true, "#22c55e"],
+      ["비상", seat.notch === -7, "#ef4444"],
+      [seat.notchLabel || "N", seat.notch !== 0, seat.notch > 0 ? "#69ffc0" : seat.notch < 0 ? "#fb923c" : "#64748b"],
+      [`${seat.speedMult || 1}x`, (seat.speedMult || 1) > 1, "#a78bfa"],
+    ];
+    lamps.forEach(([label, on, lCol], i) => {
+      const colIdx = i % 2;
+      const rowIdx = Math.floor(i / 2);
+      const lx = 280 + colIdx * 58;
+      const ly = 14 + rowIdx * 34;
+      ctx.fillStyle = on ? lCol : "#17202c";
+      ctx.fillRect(lx, ly, 52, 28);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(lx, ly, 52, 28);
+      ctx.fillStyle = on ? "#071018" : "#64748b";
+      ctx.font = "800 12px 'Malgun Gothic', 'JetBrains Mono', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, lx + 26, ly + 18);
+    });
+
+    // ---- 3. Center-Right: Analog Speedometer & Brake Gauge (408..636) ----
+    const drawGauge = (cx, cy, r, val, maxVal, unit, title, accent) => {
+      ctx.fillStyle = "#0b141e";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      const startA = Math.PI * 0.78;
+      const sweep = Math.PI * 1.44;
+      for (let t = 0; t <= 12; t++) {
+        const a = startA + (t / 12) * sweep;
+        const inner = t % 2 === 0 ? r - 12 : r - 7;
+        ctx.strokeStyle = t % 2 === 0 ? "#e2e8f0" : "#64748b";
+        ctx.lineWidth = t % 2 === 0 ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+        ctx.lineTo(cx + Math.cos(a) * (r - 3), cy + Math.sin(a) * (r - 3));
+        ctx.stroke();
+      }
+      const frac = Math.max(0, Math.min(1, val / maxVal));
+      const na = startA + frac * sweep;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(na) * (r - 13), cy + Math.sin(na) * (r - 13));
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 20px 'JetBrains Mono', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(Math.round(val)), cx, cy + 20);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 9px Arial, sans-serif";
+      ctx.fillText(unit, cx, cy + 33);
+      ctx.fillText(title, cx, cy - 18);
+    };
+
+    drawGauge(468, 82, 56, seat.speedKmh || 0, 120, "km/h", "속도계", "#fb923c");
+    const brakeBar = seat.notch < 0 ? Math.abs(seat.notch) * 1.2 : 0.4;
+    drawGauge(582, 82, 50, brakeBar, 10, "bar", "제동압", "#ef4444");
+
+    // ---- 4. Far-Right: Train Radio CH 02 종합관제 (646..758) ----
+    ctx.fillStyle = "#0e1722";
+    ctx.fillRect(646, 14, 112, 132);
+    ctx.strokeStyle = "#334155";
+    ctx.strokeRect(646, 14, 112, 132);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "700 10px 'Malgun Gothic', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("열차무선 장치", 702, 30);
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "800 24px 'JetBrains Mono', sans-serif";
+    ctx.fillText("CH 02", 702, 62);
+    ctx.fillStyle = "#34d399";
+    ctx.font = "700 11px 'Malgun Gothic', sans-serif";
+    ctx.fillText("종합관제 정상", 702, 82);
+    // Mini keypad grid
+    ctx.fillStyle = "#1e293b";
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 4; c++) {
+        ctx.fillRect(658 + c * 23, 96 + r * 20, 18, 14);
+      }
+    }
+
+    cab.tex.needsUpdate = true;
+  }
+
+  /**
+   * Authentic 3D Seoul Metro Passenger Cabin Interior Rig (key Q -> ride_cabin):
+   * - Stainless walls, blue regular seats + pink pregnant priority seat, luggage rack, hanging straps
+   * - Animated double sliding doors + live overhead LED route strip
+   * - Station PSD header, yellow tactile floor, transfer signage & waiting passengers visible when docked!
+   */
+  _buildPassengerCabinRig() {
+    const root = new THREE.Group();
+    root.name = "SeoulMetro_PassengerCabinRig";
+    root.visible = false;
+    root.userData.isDynamic = true;
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.36, metalness: 0.52 });
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x3f4754, roughness: 0.78, metalness: 0.12 });
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.88 });
+    const blueSeatMat = new THREE.MeshStandardMaterial({ color: 0x1d6fd6, roughness: 0.58, metalness: 0.1 });
+    const pinkSeatMat = new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.54, metalness: 0.1 });
+    const doorMat = new THREE.MeshStandardMaterial({ color: 0xd8e0ea, roughness: 0.28, metalness: 0.74 });
+    const doorGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x1e293b, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.28 });
+    const warnYellow = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+
+    // Floor & ceiling with bright Seoul Metro fluorescent ceiling panels
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 4.4), floorMat);
+    floor.position.set(0, -1.02, 0);
+    const ceiling = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 4.4), wallMat);
+    ceiling.position.set(0, 1.15, 0);
+    const lamp = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 3.8), new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide }));
+    lamp.rotation.x = Math.PI * 0.5;
+    lamp.position.set(0, 1.08, 0);
+    root.add(floor, ceiling, lamp);
+
+    // Door-side interior walls (at +X = 1.18, leaving a 1.38m doorway opening in the center Z in [-0.69, 0.69])
+    for (const sz of [-1.45, 1.45]) {
+      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.2, 1.52), wallMat);
+      sideWall.position.set(1.18, 0.06, sz);
+      root.add(sideWall);
+      // Yellow "손 끼임 주의" safety sticker flanking doorway
+      const sticker = new THREE.Mesh(new THREE.PlaneGeometry(0.10, 0.24), warnYellow);
+      sticker.rotation.y = -Math.PI * 0.5;
+      sticker.position.set(1.10, 0.22, sz > 0 ? 0.76 : -0.76);
+      root.add(sticker);
+    }
+    const headerWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 4.4), wallMat);
+    headerWall.position.set(1.18, 0.94, 0);
+    root.add(headerWall);
+
+    // Opposite interior wall behind camera so looking around stays enclosed
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.2, 4.4), wallMat);
+    backWall.position.set(-1.18, 0.06, 0);
+    root.add(backWall);
+
+    // Right-side seating bench (Pink pregnant priority seat closest to door + Blue regular seats!)
+    const pinkSeatBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.52), pinkSeatMat);
+    pinkSeatBase.position.set(0.88, -0.52, 1.08);
+    const pinkSeatBack = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.48, 0.52), pinkSeatMat);
+    pinkSeatBack.position.set(1.06, -0.24, 1.08);
+    const blueSeatBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.78), blueSeatMat);
+    blueSeatBase.position.set(0.88, -0.52, 1.74);
+    const blueSeatBack = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.48, 0.78), blueSeatMat);
+    blueSeatBack.position.set(1.06, -0.24, 1.74);
+    // Metallic grab stanchion & overhead luggage rail + hanging hand straps (손잡이)
+    const stanchion = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.1, 8), poleMat);
+    stanchion.position.set(0.68, 0.05, 0.78);
+    const grabBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 3.6, 8), poleMat);
+    grabBar.rotation.x = Math.PI * 0.5;
+    grabBar.position.set(0.62, 0.78, 0);
+    root.add(pinkSeatBase, pinkSeatBack, blueSeatBase, blueSeatBack, stanchion, grabBar);
+
+    for (const hz of [-1.2, -0.6, 0, 0.6, 1.2]) {
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.014, 6, 12), poleMat);
+      strap.position.set(0.62, 0.58, hz);
+      strap.rotation.y = Math.PI * 0.5;
+      root.add(strap);
+    }
+
+    // Animated Double Sliding Doors (leftDoor moves -Z, rightDoor moves +Z)
+    const makeDoorLeaf = (sign) => {
+      const g = new THREE.Group();
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.88, 0.68), doorMat);
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.78, 0.44), doorGlassMat);
+      glass.position.set(0, 0.22, 0);
+      const seal = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.88, 0.05), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      seal.position.set(0, 0, -sign * 0.33);
+      g.add(panel, glass, seal);
+      g.position.set(1.22, -0.04, sign * 0.34);
+      return g;
+    };
+    const leftDoor = makeDoorLeaf(-1);
+    const rightDoor = makeDoorLeaf(1);
+    root.add(leftDoor, rightDoor);
+
+    // Live Overhead LED Route Strip above doors
+    const routeCanvas = _makeCanvas(512, 96);
+    const routeTex = routeCanvas ? new THREE.CanvasTexture(routeCanvas) : null;
+    if (routeTex) routeTex.colorSpace = THREE.SRGBColorSpace;
+    const routeMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.76, 0.28),
+      routeTex ? new THREE.MeshBasicMaterial({ map: routeTex }) : new THREE.MeshBasicMaterial({ color: 0x00a84d })
+    );
+    routeMesh.rotation.y = -Math.PI * 0.5;
+    routeMesh.position.set(1.09, 0.88, 0);
+    root.add(routeMesh);
+
+    // Platform & PSD Station Backdrop outside the open sliding doors (shown when approaching/docked!)
+    const platformGroup = new THREE.Group();
+    platformGroup.position.set(1.42, 0, 0);
+    platformGroup.visible = false;
+
+    const platFloor = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 4.4), new THREE.MeshStandardMaterial({ color: 0xd9d2c5, roughness: 0.75 }));
+    platFloor.position.set(1.3, -1.04, 0);
+    // Yellow T-shaped tactile paving strip (점자블록)
+    const tactileMain = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.13, 3.6), warnYellow);
+    tactileMain.position.set(0.32, -1.03, 0);
+    const tactileCross = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.13, 0.28), warnYellow);
+    tactileCross.position.set(1.2, -1.03, 0);
+    platformGroup.add(platFloor, tactileMain, tactileCross);
+
+    // Station PSD Header & Transfer Signage Backdrop (framed cleanly inside open sliding doors!)
+    const psdCanvas = _makeCanvas(512, 320);
+    const psdTex = psdCanvas ? new THREE.CanvasTexture(psdCanvas) : null;
+    if (psdTex) psdTex.colorSpace = THREE.SRGBColorSpace;
+    const psdBackdrop = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 1.92),
+      psdTex ? new THREE.MeshBasicMaterial({ map: psdTex }) : new THREE.MeshBasicMaterial({ color: 0xe5dec9 })
+    );
+    psdBackdrop.rotation.y = -Math.PI * 0.5;
+    psdBackdrop.position.set(2.35, -0.12, 0);
+    platformGroup.add(psdBackdrop);
+
+    // Two stylized 3D clay-tone waiting passengers flanking doorway (clear view of exit & transfer signs!)
+    const makePassenger = (zPos, coatCol, hasPack) => {
+      const pg = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: coatCol, roughness: 0.82, metalness: 0.04 });
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.82, 10), mat);
+      body.position.y = -0.35;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), mat);
+      head.position.y = 0.22;
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.44, 0.16), mat);
+      legs.position.y = -0.82;
+      pg.add(body, head, legs);
+      if (hasPack) {
+        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.24), new THREE.MeshStandardMaterial({ color: 0x94b8c4, roughness: 0.78 }));
+        pack.position.set(0.16, -0.24, 0);
+        pg.add(pack);
+      }
+      pg.position.set(0.95, 0.0, zPos);
+      return pg;
+    };
+    platformGroup.add(makePassenger(-0.74, 0xd9cbb8, false), makePassenger(0.76, 0xbcd4dc, true));
+    root.add(platformGroup);
+
+    return { root, leftDoor, rightDoor, routeCanvas, routeTex, psdCanvas, psdTex, platformGroup };
+  }
+
+  _redrawCabinSignage(seat) {
+    const cb = this._cabinRig;
+    if (!cb || !seat) return;
+    const stn = seat.currentStation && seat.dockedPhase !== "running" ? seat.currentStation : seat.nextStation;
+    const key = `${seat.lineId}|${stn?.code}|${seat.doorsOpen ? 1 : 0}|${seat.dir}`;
+    if (this._cabinCanvasKey === key) return;
+    this._cabinCanvasKey = key;
+
+    const col = seat.lineColor || "#00A84D";
+    if (cb.routeCanvas && cb.routeTex) {
+      const ctx = cb.routeCanvas.getContext("2d");
+      ctx.fillStyle = "#f4f7f9";
+      ctx.fillRect(0, 0, 512, 96);
+      ctx.fillStyle = col;
+      ctx.fillRect(0, 76, 512, 20);
+      // Blinking door status indicator lamps on both ends
+      ctx.fillStyle = seat.doorsOpen ? "#22c55e" : "#ef4444";
+      ctx.fillRect(14, 24, 24, 18);
+      ctx.fillRect(474, 24, 24, 18);
+
+      const nodes = seat.routeWindow?.nodes || [];
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(76, 40);
+      ctx.lineTo(436, 40);
+      ctx.stroke();
+      nodes.forEach((n, idx) => {
+        const nx = 76 + (idx / Math.max(1, nodes.length - 1)) * 360;
+        ctx.fillStyle = n.isNext ? "#facc15" : "#ffffff";
+        ctx.beginPath();
+        ctx.arc(nx, 40, n.isNext ? 8 : 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = "#0f172a";
+        ctx.font = n.isNext ? "800 13px 'Malgun Gothic', sans-serif" : "600 11px 'Malgun Gothic', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(String(n.name || "").slice(0, 5), nx, 64);
+      });
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 11px 'JetBrains Mono', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`SEOUL METRO ${seat.lineNo} · ${seat.directionLabel}`, 256, 89);
+      cb.routeTex.needsUpdate = true;
+    }
+
+    if (cb.psdCanvas && cb.psdTex && stn) {
+      const ctx = cb.psdCanvas.getContext("2d");
+      const meta = getStationMeta(stn);
+      // Warm Seoul underground station ceramic tile wall
+      ctx.fillStyle = "#dfd7c3";
+      ctx.fillRect(0, 0, 512, 320);
+      ctx.strokeStyle = "rgba(100,90,75,0.22)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= 512; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 320); ctx.stroke(); }
+      for (let y = 0; y <= 320; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke(); }
+
+      // White & Green illuminated PSD Station Header Banner
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(42, 24, 428, 76);
+      ctx.fillStyle = col;
+      ctx.fillRect(42, 92, 428, 10);
+      ctx.beginPath();
+      ctx.arc(178, 60, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 18px 'JetBrains Mono', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(stn.code || "216"), 178, 66);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 32px 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(String(stn.name || "잠실"), 216, 62);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 15px Arial, sans-serif";
+      ctx.fillText(String(meta.en || "").slice(0, 20), 218, 84);
+
+      // Authentic Exit & Transfer Overhead Sign (↑ 나가는 곳 | (8) 갈아타는 곳 Transfer)
+      ctx.fillStyle = "#16202a";
+      ctx.fillRect(96, 132, 320, 48);
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(102, 138, 126, 36);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 15px 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("↑ 나가는 곳", 165, 161);
+
+      const tf = meta.transfers?.[0];
+      if (tf) {
+        ctx.fillStyle = tf.color;
+        ctx.beginPath();
+        ctx.arc(254, 156, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 12px 'JetBrains Mono', sans-serif";
+        ctx.fillText(String(tf.id).slice(0, 2), 254, 160);
+        ctx.font = "800 15px 'Malgun Gothic', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("갈아타는 곳", 276, 154);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 11px Arial, sans-serif";
+        ctx.fillText(`Transfer · ${tf.label}`, 276, 170);
+      } else {
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "700 14px 'Malgun Gothic', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`출구 1~${meta.exits || 4}번`, 246, 161);
+      }
+      cb.psdTex.needsUpdate = true;
+    }
   }
 
   _buildLine(lineDef) {
@@ -345,13 +1195,17 @@ export class SeoulSubwayEngine {
     } else if (lineDef.id === "subway-line-2") {
       // 당산철교 (Dangsan Railway Bridge — iconic emerald steel Warren truss!)
       this._buildSteelTrussBridge(root, -1704.5, -217.8, -1550.6, -464.1, 8.6, 0x15803d, "당산철교 · 2호선");
-      // 잠실철교 (Jamsil Railway Bridge — double-deck steel truss!)
-      this._buildSteelTrussBridge(root, 1672.4, -202.4, 1815.9, 80.3, 8.6, 0x475569, "잠실철교 · 2호선");
+      // 잠실철교 (Jamsil Railway Bridge — authentic metallic silver-slate double-deck steel truss!)
+      this._buildSteelTrussBridge(root, 1672.4, -202.4, 1815.9, 80.3, 8.6, 0x7b8ea3, "잠실철교 · 2호선");
     }
 
-    for (const stn of sampled.stationStops) {
+    for (let si = 0; si < sampled.stationStops.length; si++) {
+      const stn = sampled.stationStops[si];
+      const nStn = sampled.stationStops.length;
+      const prevStn = sampled.closed ? sampled.stationStops[(si - 1 + nStn) % nStn] : sampled.stationStops[si - 1] || null;
+      const nextStn = sampled.closed ? sampled.stationStops[(si + 1) % nStn] : sampled.stationStops[si + 1] || null;
       if (stn.elevated) {
-        this._buildElevatedStationPlatform(root, lineDef, stn);
+        this._buildElevatedStationPlatform(root, lineDef, stn, prevStn, nextStn);
       } else {
         this._buildUndergroundEntranceCanopy(root, lineDef, stn);
       }
@@ -360,8 +1214,12 @@ export class SeoulSubwayEngine {
     const trains = [];
     const count = lineDef.trainCount || 2;
     const carCount = lineDef.carsPerTrain || 4;
+    // Line 2 iconic showcase spawn: Gangbyeon(214) facing South across Jamsil Bridge -> Lotte World Tower!
+    const gangbyeonStop = lineDef.id === "subway-line-2"
+      ? sampled.stationStops.find((s) => String(s.code) === "214")
+      : null;
     const showcaseFrame = sampled.frames.find((f) => f.isBridge) || sampled.frames.find((f) => f.elevated) || sampled.frames[0];
-    const baseStartS = showcaseFrame ? showcaseFrame.s : 0;
+    const baseStartS = gangbyeonStop ? gangbyeonStop.s + 4.0 : (showcaseFrame ? showcaseFrame.s : 0);
     for (let ti = 0; ti < count; ti++) {
       // Parallel double-track on Line 2: alternate inner clockwise (+1) and outer counter-clockwise (-1)!
       const dir = lineDef.doubleTrack ? (ti % 2 === 0 ? 1 : -1) : 1;
@@ -374,8 +1232,11 @@ export class SeoulSubwayEngine {
         root.add(carMesh);
         cars.push({ mesh: carMesh, offsetS: -ci * 4.55 * dir });
       }
+      // Put Train 1 (oncoming outer-loop) right across Jamsil Railway Bridge for dramatic pass-by!
       const startS = lineDef.closed
-        ? (baseStartS + (ti / count) * sampled.totalLength) % sampled.totalLength
+        ? (ti === 1 && gangbyeonStop
+          ? (baseStartS + 175) % sampled.totalLength
+          : (baseStartS + (ti / count) * sampled.totalLength) % sampled.totalLength)
         : Math.min(sampled.totalLength * 0.92, Math.max(sampled.totalLength * 0.08, ti === 0 ? baseStartS : (ti / count) * sampled.totalLength));
       trains.push({
         cars,
@@ -506,12 +1367,12 @@ export class SeoulSubwayEngine {
         inst.setMatrixAt(i, dummy.matrix);
       }
 
-      // Standard-gauge twin steel rails (1,435mm proportional!)
+      // Standard-gauge twin steel rails (1,435mm proportional, cleanly proud of concrete sleepers!)
       for (const tOff of trackOffsets) {
         for (const rOff of [-0.62, 0.62]) {
           const lat = tOff + rOff;
-          dummy.position.set(mid.x + f.right.x * lat, mid.y + 0.14, mid.z + f.right.z * lat);
-          dummy.lookAt(next.pos.x + f.right.x * lat, next.pos.y + 0.14, next.pos.z + f.right.z * lat);
+          dummy.position.set(mid.x + f.right.x * lat, mid.y + 0.19, mid.z + f.right.z * lat);
+          dummy.lookAt(next.pos.x + f.right.x * lat, next.pos.y + 0.19, next.pos.z + f.right.z * lat);
           dummy.scale.set(1, 1, segLen);
           dummy.updateMatrix();
           railInst.setMatrixAt(railIdx++, dummy.matrix);
@@ -554,11 +1415,50 @@ export class SeoulSubwayEngine {
       root.add(colInst, capInst);
     }
 
-    // Overhead Catenary H-beam Portals (DC 1,500V!)
+    // Overhead Catenary H-beam Portals + Contact/Messenger Wires + Concrete Railway Sleepers!
+    const wireMat = pbrMat(0x283240, 0.35, 0.82);
+    const sleeperMat = pbrMat(0x9ca3af, 0.86, 0.06);
+    const wireInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.045, 0.045, 1), wireMat, m * trackOffsets.length * 2);
+    const sleeperCountPerSeg = 4;
+    const sleeperInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.76, 0.10, 0.24), sleeperMat, m * trackOffsets.length * sleeperCountPerSeg);
+    let wireIdx = 0;
+    let sleeperIdx = 0;
+    for (let i = 0; i < m; i++) {
+      const { f, next } = elevFrames[i];
+      const segLen = Math.min(36, Math.max(0.8, f.pos.distanceTo(next.pos)) + 0.35);
+      const mid = f.pos.clone().add(next.pos).multiplyScalar(0.5);
+      for (const tOff of trackOffsets) {
+        // Dual overhead DC 1,500V contact + messenger catenary wires
+        for (const wy of [3.78, 4.22]) {
+          dummy.position.set(mid.x + f.right.x * tOff, mid.y + wy, mid.z + f.right.z * tOff);
+          dummy.lookAt(next.pos.x + f.right.x * tOff, next.pos.y + wy, next.pos.z + f.right.z * tOff);
+          dummy.scale.set(1, 1, segLen);
+          dummy.updateMatrix();
+          wireInst.setMatrixAt(wireIdx++, dummy.matrix);
+        }
+        // Concrete sleepers (침목) crisply visible proud of ballast bed under twin rails!
+        for (let k = 0; k < sleeperCountPerSeg; k++) {
+          const tFrac = (k + 0.5) / sleeperCountPerSeg;
+          const sx = THREE.MathUtils.lerp(f.pos.x, next.pos.x, tFrac) + f.right.x * tOff;
+          const sy = THREE.MathUtils.lerp(f.pos.y, next.pos.y, tFrac) + 0.125;
+          const sz = THREE.MathUtils.lerp(f.pos.z, next.pos.z, tFrac) + f.right.z * tOff;
+          dummy.position.set(sx, sy, sz);
+          dummy.lookAt(next.pos.x + f.right.x * tOff, next.pos.y + 0.125, next.pos.z + f.right.z * tOff);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          sleeperInst.setMatrixAt(sleeperIdx++, dummy.matrix);
+        }
+      }
+    }
+    wireInst.instanceMatrix.needsUpdate = true;
+    sleeperInst.instanceMatrix.needsUpdate = true;
+    root.add(wireInst, sleeperInst);
+
     if (catenaryPoints.length) {
       const mastInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.18, 4.4, 0.18), steelMat, catenaryPoints.length * 2);
       const beamInst = new THREE.InstancedMesh(new THREE.BoxGeometry(deckW + 0.4, 0.16, 0.16), steelMat, catenaryPoints.length);
       let mi = 0;
+      const signalPoints = [];
       catenaryPoints.forEach((f, idx) => {
         const yaw = Math.atan2(f.tangent.x, f.tangent.z);
         for (const sx of [-deckW * 0.5, deckW * 0.5]) {
@@ -573,10 +1473,32 @@ export class SeoulSubwayEngine {
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
         beamInst.setMatrixAt(idx, dummy.matrix);
+        if (idx % 4 === 0) signalPoints.push(f);
       });
       mastInst.instanceMatrix.needsUpdate = true;
       beamInst.instanceMatrix.needsUpdate = true;
       root.add(mastInst, beamInst);
+
+      // Trackside railway block signal heads (glowing green LED aspect!)
+      if (signalPoints.length) {
+        const sigBoxInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.38, 0.92, 0.32), pbrMat(0x111827, 0.45, 0.65), signalPoints.length);
+        const sigLedInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 8, 6), basicMat(0x22c55e), signalPoints.length);
+        signalPoints.forEach((f, idx) => {
+          const yaw = Math.atan2(f.tangent.x, f.tangent.z);
+          const ox = deckW * 0.46;
+          dummy.position.set(f.pos.x + f.right.x * ox, f.pos.y + 2.45, f.pos.z + f.right.z * ox);
+          dummy.rotation.set(0, yaw, 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          sigBoxInst.setMatrixAt(idx, dummy.matrix);
+          dummy.position.set(f.pos.x + f.right.x * ox - f.tangent.x * 0.16, f.pos.y + 2.66, f.pos.z + f.right.z * ox - f.tangent.z * 0.16);
+          dummy.updateMatrix();
+          sigLedInst.setMatrixAt(idx, dummy.matrix);
+        });
+        sigBoxInst.instanceMatrix.needsUpdate = true;
+        sigLedInst.instanceMatrix.needsUpdate = true;
+        root.add(sigBoxInst, sigLedInst);
+      }
     }
   }
 
@@ -676,14 +1598,14 @@ export class SeoulSubwayEngine {
    * Includes concrete deck, yellow tactile edge, glass PSD screen doors, steel canopy,
    * staircase tower connecting down to street, and crisp Seoul Metro roundel signage!
    */
-  _buildElevatedStationPlatform(root, lineDef, stn) {
+  _buildElevatedStationPlatform(root, lineDef, stn, prevStn = null, nextStn = null) {
     const g = new THREE.Group();
     const gy = this._groundY(stn.x, stn.z);
     g.position.set(stn.x, gy, stn.z);
     g.rotation.y = stn.yaw || 0;
 
     const platY = Math.max(1.8, (stn.trackY || 5.6) - gy);
-    const len = 19.0;
+    const len = 21.0;
     const platW = 3.2;
     const offsetX = lineDef.doubleTrack ? 4.4 : 2.9;
 
@@ -697,15 +1619,28 @@ export class SeoulSubwayEngine {
       const deck = new THREE.Mesh(new THREE.BoxGeometry(platW, 0.75, len), concrete);
       deck.position.set(side, platY - 0.1, 0);
       deck.receiveShadow = true;
-      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, len - 0.4), tactile);
-      edge.position.set(side - Math.sign(side) * (platW * 0.42), platY + 0.30, 0);
-      const psd = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.0, len - 1.2), glassMat);
-      psd.position.set(side - Math.sign(side) * (platW * 0.46), platY + 1.3, 0);
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, len - 0.4), tactile);
+      edge.position.set(side - Math.sign(side) * (platW * 0.40), platY + 0.30, 0);
+      const psd = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.05, len - 1.2), glassMat);
+      psd.position.set(side - Math.sign(side) * (platW * 0.46), platY + 1.32, 0);
+      // Signature line-colored PSD top strip
+      const psdStrip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, len - 1.2), lineMat);
+      psdStrip.position.set(side - Math.sign(side) * (platW * 0.46), platY + 2.38, 0);
       const roof = new THREE.Mesh(new THREE.BoxGeometry(platW + 0.8, 0.34, len + 0.8), pbrMat(0xedf2f7, 0.42, 0.32));
-      roof.position.set(side, platY + 3.4, 0);
+      roof.position.set(side, platY + 3.45, 0);
       const band = new THREE.Mesh(new THREE.BoxGeometry(platW + 1.0, 0.36, len + 0.9), lineMat);
-      band.position.set(side, platY + 3.1, 0);
-      g.add(deck, edge, psd, roof, band);
+      band.position.set(side, platY + 3.12, 0);
+      g.add(deck, edge, psd, psdStrip, roof, band);
+
+      // Iconic "10 / 정지 / STOP" stop marker board hanging at head of platform!
+      if (this._stopMarkerTex) {
+        const stopBoard = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.92, 1.15),
+          new THREE.MeshBasicMaterial({ map: this._stopMarkerTex, side: THREE.DoubleSide })
+        );
+        stopBoard.position.set(side - Math.sign(side) * (platW * 0.34), platY + 2.55, side > 0 ? len * 0.42 : -len * 0.42);
+        g.add(stopBoard);
+      }
 
       // Enclosed glass stair/elevator shaft descending flush to street ground!
       const shaft = new THREE.Mesh(new THREE.BoxGeometry(2.6, platY + 0.8, 4.2), pbrMat(0x64748b, 0.72, 0.25));
@@ -713,12 +1648,10 @@ export class SeoulSubwayEngine {
       g.add(shaft);
     }
 
-    // Properly padded Station Nameplate (zero text clipping!)
-    const signTex = createPixelSignTexture(`${stn.code} ${stn.name}`, `SEOUL METRO ${lineDef.lineNo}`, {
-      bg: "#0f172a", border: lineDef.color, fg: "#ffffff", subFg: "#fde047", width: 256, height: 64,
-    });
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 2.2), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
-    sign.position.set(offsetX + 0.2, platY + 4.9, 0);
+    // Authentic Seoul Metro White-and-Green Station Roundel Signboard (← 이전역 | (214) 강변 | 다음역 →)
+    const signTex = createMetroStationBoardTexture(lineDef, stn, prevStn, nextStn);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 2.1), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
+    sign.position.set(offsetX + 0.2, platY + 4.95, 0);
     g.add(sign);
 
     this._registerStationPicking(g, lineDef, stn, gy, { w: 12, h: platY + 6, d: len, y: (platY + 4) * 0.5 });
@@ -992,44 +1925,101 @@ export class SeoulSubwayEngine {
     const f = this._sampleFrameAtS(inst, tr.s + car.offsetS);
     const pos = f.pos.clone().addScaledVector(f.right, tr.trackOffset).addScaledVector(f.up, 2.0);
     const tan = tr.dir >= 0 ? f.tangent : f.tangent.clone().negate();
-    const kmh = tr.dwellTimer > 0 ? 0 : Math.round(tr.speed * 2.2 * inst.boostFactor);
-    const segLabel = tr.dwellTimer > 0
-      ? `정차 · ${tr.currentStation?.name || "역"}`
-      : pos.y < 0
-        ? `지하 터널 · 다음역 ${tr.nextStation?.name || ""}`
-        : `지상 고가 · 다음역 ${tr.nextStation?.name || ""}`;
+    const isPlayerDriven = this.activeLineId === lineId && trainIndex === 0;
+    const ctrl = this.playerCtrl;
+
+    const nextStn = tr.nextStation || this._getNextStation(inst, tr.s, tr.dir);
+    const distU = this._signedDistToStationU(inst, tr, nextStn);
+    const distM = distU * SUBWAY_M_PER_UNIT;
+    const signedErrorM = -distM; // negative = short (전), positive = past (초과)
+    const { zoneName, speedLimitKmh } = resolveTrackZone(f, nextStn, distM, lineId);
+    const kmh = isPlayerDriven
+      ? Math.round(ctrl.speedKmh)
+      : (tr.dwellTimer > 0 ? 0 : Math.round(tr.speed * 2.2 * inst.boostFactor));
+
+    const nextMeta = getStationMeta(nextStn);
+    const curMeta = getStationMeta(tr.currentStation || nextStn);
+    const activeStation = isPlayerDriven && ctrl.dockedPhase !== "running" && tr.currentStation ? tr.currentStation : nextStn;
+    const activeMeta = getStationMeta(activeStation);
+    const routeWindow = buildRouteStripWindow(inst.stationStops, nextStn, tr.dir, inst.closed, 5);
+    const segTotal = Math.max(80, ctrl.segmentTotalM || 1000);
+    const progress01 = Math.max(0, Math.min(1, 1 - Math.max(0, distM) / segTotal));
+    routeWindow.progress01 = progress01;
+
+    const directionLabel = inst.closed
+      ? (tr.dir >= 0 ? "내선순환" : "외선순환")
+      : (tr.dir >= 0 ? "상행" : "하행");
+    const distanceDisplay = isPlayerDriven && ctrl.dockedPhase !== "running" && ctrl.lastDockingSummary
+      ? formatDistancePrecision(ctrl.lastDockingSummary.errorCm / 100)
+      : formatDistancePrecision(Math.abs(distM) < 10 ? signedErrorM : distM);
+
+    const deltaSec = Math.round((ctrl.scheduledArrivalSec || 0) - (ctrl.simClockSec || 0));
+    const avgScore = ctrl.records.length
+      ? Math.round(ctrl.totalPoints / ctrl.records.length)
+      : 0;
+    const segLabel = isPlayerDriven
+      ? (ctrl.dockedPhase !== "running" ? `정차 · ${activeStation?.name || ""}` : zoneName)
+      : (tr.dwellTimer > 0 ? `정차 · ${tr.currentStation?.name || "역"}` : zoneName);
+
     return {
       position: pos,
       tangent: tan,
       up: f.up,
+      right: tr.dir >= 0 ? f.right : f.right.clone().negate(),
       speedKmh: kmh,
       altitudeM: Number(pos.y.toFixed(1)),
       vertG: 1.0,
-      latG: 0.05,
+      latG: 0.04,
       segment: segLabel,
-      coasterName: `${inst.def.lineNo} · ${tr.nextStation?.name || inst.def.name}`,
+      coasterName: `${inst.def.lineNo} · ${activeStation?.name || inst.def.name}`,
       underground: pos.y < -0.5,
+      lineId: inst.def.id,
+      lineNo: inst.def.lineNo,
+      lineColor: inst.def.color,
+      dir: tr.dir,
+      directionLabel,
+      nextStation: nextStn ? { ...nextStn, meta: nextMeta } : null,
+      currentStation: tr.currentStation ? { ...tr.currentStation, meta: curMeta } : null,
+      activeStation: activeStation ? { ...activeStation, meta: activeMeta } : null,
+      distM,
+      signedErrorM,
+      distanceDisplay,
+      speedLimitKmh,
+      zoneName,
+      notch: ctrl.notch,
+      notchLabel: NOTCH_LABELS[String(ctrl.notch)] || "N",
+      autoPilot: ctrl.autoPilot,
+      stopAssist: ctrl.stopAssist,
+      speedMult: ctrl.speedMult,
+      wiperOn: ctrl.wiperOn,
+      ttsEnabled: ctrl.ttsEnabled,
+      comfort: Math.round(ctrl.comfort),
+      comfortReason: ctrl.comfortReason,
+      doorsOpen: ctrl.doorsOpen,
+      doorTargetOpen: ctrl.doorTargetOpen,
+      doorProgress: ctrl.doorProgress,
+      dockedPhase: ctrl.dockedPhase,
+      doorSide: activeMeta.doorSide || "right",
+      simClockText: formatClockHMS(ctrl.simClockSec),
+      scheduledText: formatClockHMS(ctrl.scheduledArrivalSec),
+      scheduleDelta: formatScheduleDelta(deltaSec),
+      routeWindow,
+      lastDockingSummary: ctrl.lastDockingSummary,
+      records: ctrl.records,
+      totalPoints: ctrl.totalPoints,
+      avgScore,
+      streak: ctrl.streak,
+      bestStreak: ctrl.bestStreak,
+      isPlayerDriven,
     };
   }
 
-  update(dt, isNight, ridingSeat = null) {
+  update(dt, isNight, ridingSeat = null, { cameraMode = "ride_pov", isRaining = false } = {}) {
     const stepDt = Math.min(dt, 0.05);
     if (this._lastNight !== isNight) {
       this._lastNight = isNight;
       const inten = isNight ? 1.25 : 0.04;
       for (const m of this.nightLights) m.emissiveIntensity = inten;
-    }
-
-    // Show local fluorescent-lit Seoul Metro underground tunnel shell when player rides underground!
-    if (this._tunnelSleeve) {
-      if (ridingSeat && ridingSeat.underground) {
-        this._tunnelSleeve.visible = true;
-        this._tunnelSleeve.position.copy(ridingSeat.position);
-        const look = ridingSeat.position.clone().add(ridingSeat.tangent);
-        this._tunnelSleeve.lookAt(look);
-      } else {
-        this._tunnelSleeve.visible = false;
-      }
     }
 
     const lookTarget = new THREE.Vector3();
@@ -1039,7 +2029,59 @@ export class SeoulSubwayEngine {
 
       for (let ti = 0; ti < inst.trains.length; ti++) {
         const tr = inst.trains[ti];
-        if (tr.dwellTimer > 0) {
+        const isPlayerTrain = this.activeLineId === inst.def.id && ti === 0;
+
+        if (isPlayerTrain) {
+          const ctrl = this.playerCtrl;
+          const nextStn = this._getNextStation(inst, tr.s, tr.dir);
+          tr.nextStation = nextStn;
+          const fNow = this._sampleFrameAtS(inst, tr.s);
+          const distU = this._signedDistToStationU(inst, tr, nextStn);
+          const { speedLimitKmh } = resolveTrackZone(fNow, nextStn, distU * SUBWAY_M_PER_UNIT, inst.def.id);
+
+          const simRes = stepPlayerTrainKinematics(
+            ctrl,
+            {
+              distToNextU: distU,
+              speedLimitKmh,
+              nextStation: nextStn,
+              closed: inst.closed,
+              isRaining,
+            },
+            stepDt
+          );
+
+          tr.speed = ctrl.speedKmh * 0.45;
+          if (simRes.deltaSUnits > 0) {
+            tr.s += tr.dir * simRes.deltaSUnits * inst.boostFactor;
+            if (inst.closed) {
+              tr.s = ((tr.s % len) + len) % len;
+            } else if (tr.s >= len - 3) {
+              tr.s = len - 3;
+              tr.dir = -1;
+              ctrl.speedKmh = 0;
+            } else if (tr.s <= 3) {
+              tr.s = 3;
+              tr.dir = 1;
+              ctrl.speedKmh = 0;
+            }
+          }
+
+          for (const ev of simRes.events) {
+            if (ev.type === "docked") {
+              tr.currentStation = ev.station;
+              if (this.onStationAnnounce && ev.station) {
+                this.onStationAnnounce(inst.def.id, inst.def.lineNo, ev.station, ev.record);
+              }
+            } else if (ev.type === "departed") {
+              // Advance target schedule to the new next station
+              const nudgeS = tr.s + tr.dir * 3.5;
+              tr.s = inst.closed ? ((nudgeS % len) + len) % len : Math.max(3, Math.min(len - 3, nudgeS));
+              this._syncScheduleForNextStation(inst, tr);
+            }
+            this.onSubwayEvent?.(inst.def.id, inst.def.lineNo, ev);
+          }
+        } else if (tr.dwellTimer > 0) {
           tr.dwellTimer = Math.max(0, tr.dwellTimer - stepDt);
           tr.speed = 0;
         } else {
@@ -1053,9 +2095,6 @@ export class SeoulSubwayEngine {
             tr.lastStoppedId = nextStn.id;
             tr.currentStation = nextStn;
             tr.speed = 0;
-            if (ti === 0 && this.onStationAnnounce) {
-              this.onStationAnnounce(inst.def.id, inst.def.lineNo, nextStn);
-            }
           } else {
             const targetSpd = distToNext < 26 && distToNext > 0 ? Math.max(10, (distToNext / 26) * baseCruise) : baseCruise;
             tr.speed += (targetSpd - tr.speed) * Math.min(1, stepDt * 3.5);
@@ -1074,10 +2113,12 @@ export class SeoulSubwayEngine {
         }
 
         const ridingUnderground = Boolean(ridingSeat && ridingSeat.underground);
-        for (const car of tr.cars) {
+        const insideLeadCab = isPlayerTrain && (cameraMode === "ride_pov" || cameraMode === "ride_windshield" || cameraMode === "ride_cabin");
+        for (let ci = 0; ci < tr.cars.length; ci++) {
+          const car = tr.cars[ci];
           const f = this._sampleFrameAtS(inst, tr.s + car.offsetS);
           const isSubmerged = f.pos.y < -1.0;
-          car.mesh.visible = !isSubmerged || ridingUnderground;
+          car.mesh.visible = (!isSubmerged || ridingUnderground) && !(insideLeadCab && ci === 0);
           if (!car.mesh.visible) continue;
           const wx = f.pos.x + f.right.x * tr.trackOffset;
           const wz = f.pos.z + f.right.z * tr.trackOffset;
@@ -1089,6 +2130,65 @@ export class SeoulSubwayEngine {
         }
       }
     }
+
+    // Position 3D Underground Tunnel Sleeve, 3D Driver Cab Cockpit, and 3D Passenger Cabin!
+    const liveSeat = this.activeLineId ? this.getSeatState(this.activeLineId, 0, 0) : ridingSeat;
+    if (this._tunnelSleeve) {
+      if (liveSeat && liveSeat.underground && cameraMode !== "ride_cabin") {
+        this._tunnelSleeve.visible = true;
+        this._tunnelSleeve.position.copy(liveSeat.position);
+        lookTarget.copy(liveSeat.position).add(liveSeat.tangent);
+        this._tunnelSleeve.lookAt(lookTarget);
+      } else {
+        this._tunnelSleeve.visible = false;
+      }
+    }
+
+    const showCab = Boolean(this.activeLineId && liveSeat && (cameraMode === "ride_pov" || cameraMode === "ride_windshield"));
+    if (this._cabRig?.root) {
+      this._cabRig.root.visible = showCab;
+      if (showCab) {
+        const railVibY = Math.sin(this.playerCtrl.simClockSec * 22) * Math.min(0.012, (liveSeat.speedKmh || 0) * 0.00018);
+        this._cabRig.root.position.copy(liveSeat.position);
+        this._cabRig.root.position.y += 0.22 + railVibY;
+        lookTarget.copy(this._cabRig.root.position).add(liveSeat.tangent);
+        this._cabRig.root.up.copy(liveSeat.up || WORLD_UP);
+        this._cabRig.root.lookAt(lookTarget);
+        // Animate windshield wiper smoothly from parked lower-left (+0.62) across windshield (-0.52)
+        const wipeActive = this.playerCtrl.wiperOn || isRaining;
+        const targetAngle = wipeActive ? 0.62 - Math.abs(Math.sin(this.playerCtrl.wiperPhase)) * 1.14 : 0.62;
+        this._cabRig.wiperPivot.rotation.z += (targetAngle - this._cabRig.wiperPivot.rotation.z) * Math.min(1, stepDt * 12);
+
+        this._cabCanvasTimer += stepDt;
+        if (this._cabCanvasTimer >= 0.12) {
+          this._cabCanvasTimer = 0;
+          this._redrawCabConsole(liveSeat);
+        }
+      }
+    }
+
+    const showCabin = Boolean(this.activeLineId && liveSeat && cameraMode === "ride_cabin");
+    if (this._cabinRig?.root) {
+      this._cabinRig.root.visible = showCabin;
+      if (showCabin) {
+        this._cabinRig.root.position.copy(liveSeat.position);
+        this._cabinRig.root.position.y += 0.20;
+        const doorSign = liveSeat.doorSide === "left" ? -1 : 1;
+        // Align cabin +X to point toward platform door side (+right when doorSign > 0 requires +Z = -fwd)
+        const baseFwd = doorSign > 0 ? liveSeat.tangent.clone().negate() : liveSeat.tangent;
+        lookTarget.copy(this._cabinRig.root.position).add(baseFwd);
+        this._cabinRig.root.up.copy(WORLD_UP);
+        this._cabinRig.root.lookAt(lookTarget);
+
+        const openShift = (liveSeat.doorProgress || 0) * 0.64;
+        this._cabinRig.leftDoor.position.z = -0.34 - openShift;
+        this._cabinRig.rightDoor.position.z = 0.34 + openShift;
+
+        const atStation = liveSeat.dockedPhase !== "running" || Math.abs(liveSeat.distM || 999) < 42;
+        this._cabinRig.platformGroup.visible = atStation;
+        this._redrawCabinSignage(liveSeat);
+      }
+    }
   }
 
   dispose() {
@@ -1097,6 +2197,10 @@ export class SeoulSubwayEngine {
     this._glassMatElev?.dispose();
     this._glassMatCanopy?.dispose();
     this._pickHitboxMat?.dispose();
+    this._stopMarkerTex?.dispose();
+    this._cabRig?.tex?.dispose();
+    this._cabinRig?.routeTex?.dispose();
+    this._cabinRig?.psdTex?.dispose();
     this.scene.remove(this.group);
   }
 }
