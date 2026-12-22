@@ -38,6 +38,7 @@ import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
 import { SeoulSubwayEngine } from "./weeklyland/SeoulSubwayEngine.js";
 import { SeoulMinimap } from "./weeklyland/SeoulMinimap.js";
 import { SeoulVehicleEngine } from "./weeklyland/SeoulVehicleEngine.js";
+import { SeoulPedestrianEngine } from "./weeklyland/SeoulPedestrianEngine.js";
 import { SeoulRallyEngine, RALLY_START_POSE } from "./weeklyland/SeoulRallyEngine.js";
 import { updateCulling as updateOSMCulling } from "./weeklyland/SeoulOSMBuilder.js";
 import { updateCulling as updateUrbanCulling } from "./weeklyland/SeoulUrbanBlocks.js";
@@ -250,6 +251,16 @@ class WeeklyLandApp {
         this.audio.playClick(780);
         this.hud?.showToast("안전 도로로 리스폰 완료!", 1800);
       },
+      onTrafficChange: (count) => {
+        this.hud?.updateParkStat?.(1 + (this.chat?.peers?.size || 0), count);
+      },
+    });
+    this.pedestrians = new SeoulPedestrianEngine(this.scene, this.terrain, {
+      ydpHD,
+      buildingColliders: [
+        ...(this.seoul?.osmBuildings || []),
+        ...(this.seoul?.landmarkColliders || []),
+      ],
     });
     this._carHudHold = { boost: false, drift: false, jumpPulse: false };
     this.subway = new SeoulSubwayEngine(this.scene, this.terrain, {
@@ -726,6 +737,9 @@ class WeeklyLandApp {
       getYeongdeungpoHDStats() {
         return getYeongdeungpoHDStats();
       },
+      getPedestrianStats() {
+        return app.pedestrians?.getStats?.() || { total: 0, visible: 0, yeongdeungpoCount: 0, finiteCoords: true };
+      },
       whenAssetsReady(timeoutMs = 15000) {
         const startedAt = performance.now();
         const isReadyNow = () => {
@@ -1047,6 +1061,10 @@ class WeeklyLandApp {
       }
     }
 
+    const greetedPed = (!nearestTraffic || bestTrafficDist > 16)
+      ? this.pedestrians?.greetNearest?.(p.x, p.z, 18)
+      : null;
+
     let nearestSpot = null;
     let bestSpotDist = 60;
     for (const sp of [...(this.seoul?.interactiveSpots || []), ...(this.pavilion?.interactiveSpots || [])]) {
@@ -1057,11 +1075,13 @@ class WeeklyLandApp {
       }
     }
 
-    const greetLabel = nearestTraffic
-      ? "📣 서울 AI 드라이버와 경적 인사! +80"
-      : nearestSpot
-        ? `📣 [${nearestSpot.label || "서울 랜드마크"}] 교감 인사! +80`
-        : "📣 서울 도심 드라이버 라디오 인사! +80";
+    const greetLabel = greetedPed
+      ? "👋 서울 보행자와 반갑게 인사했습니다! +80"
+      : nearestTraffic
+        ? "📣 서울 AI 드라이버와 경적 인사! +80"
+        : nearestSpot
+          ? `📣 [${nearestSpot.label || "서울 랜드마크"}] 교감 인사! +80`
+          : "📣 서울 도심 드라이버 라디오 인사! +80";
     this.craft?.recordGuestSocial(posVec, greetLabel);
     this.hud?.showToast(greetLabel, 2400);
     return { ok: true, label: greetLabel };
@@ -2101,6 +2121,12 @@ class WeeklyLandApp {
       this.vehicle?.update(dt, {}, isNight, this.cameraRig.camera.position);
       this.audio.updateCarEngine({ active: false });
     }
+    this.pedestrians?.update(
+      dt,
+      this.cameraRig.camera.position,
+      this.vehicle?.active ? this.vehicle.state : null,
+      { isRaining }
+    );
 
     const basis = this.cameraRig.getGroundBasis();
     const w = this.canvas.clientWidth || window.innerWidth;

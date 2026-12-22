@@ -330,6 +330,70 @@ export function stepSeoulVehicleKinematics(state, input, spec, dt, {
 }
 
 /**
+ * Pure headway & player-yielding target speed calculator for Seoul AI traffic.
+ * Safe for headless Node unit tests (no DOM/WebGL dependencies).
+ */
+export function computeTrafficTargetSpeed(agent, peers = [], playerState = null) {
+  const baseSpeed = Number.isFinite(agent?.baseSpeed) ? Math.max(0, agent.baseSpeed) : 0;
+  const totalLen = Number.isFinite(agent?.totalLen) && agent.totalLen > 1 ? agent.totalLen : 1;
+  const dir = (agent?.dir ?? 1) < 0 ? -1 : 1;
+  const s = Number.isFinite(agent?.s) ? agent.s : 0;
+  let target = baseSpeed;
+
+  // 1. Same-lane headway check (circular distance along route)
+  if (Array.isArray(peers) && peers.length > 0) {
+    let minGap = Infinity;
+    let leadSpeed = baseSpeed;
+    for (const p of peers) {
+      if (!p || p.id === agent.id) continue;
+      if (p.roadId !== agent.roadId || p.dir !== agent.dir || p.laneIndex !== agent.laneIndex) continue;
+      const ps = Number.isFinite(p.s) ? p.s : 0;
+      let gap = (ps - s) * dir;
+      if (gap < 0) gap += totalLen;
+      if (gap > 0.05 && gap < 16.0 && gap < minGap) {
+        minGap = gap;
+        leadSpeed = Number.isFinite(p.curSpeed) ? p.curSpeed : (Number.isFinite(p.baseSpeed) ? p.baseSpeed : baseSpeed);
+      }
+    }
+    if (minGap < 6.8) {
+      target = 0;
+    } else if (minGap < 15.0) {
+      const t = (minGap - 6.8) / (15.0 - 6.8);
+      const followCap = Math.min(baseSpeed, Math.max(0, leadSpeed) * 0.92);
+      target = Math.min(target, followCap + (baseSpeed - followCap) * t);
+    }
+  }
+
+  // 2. Polite player vehicle yielding when player is directly ahead in lane
+  if (playerState?.active && Number.isFinite(playerState.x) && Number.isFinite(playerState.z) &&
+      Number.isFinite(agent?.x) && Number.isFinite(agent?.z)) {
+    const py = Number.isFinite(playerState.y) ? playerState.y : 0;
+    const ay = Number.isFinite(agent.y) ? agent.y : 0;
+    if (Math.abs(py - ay) < 1.8) {
+      const dx = playerState.x - agent.x;
+      const dz = playerState.z - agent.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 0.001 && dist < 14.0) {
+        const tx = Number.isFinite(agent.tx) ? agent.tx : 0;
+        const tz = Number.isFinite(agent.tz) ? agent.tz : 1;
+        const tLen = Math.hypot(tx, tz) || 1;
+        const ux = tx / tLen;
+        const uz = tz / tLen;
+        const fwdDot = (dx * ux + dz * uz) / dist;
+        const perp = Math.abs(dx * -uz + dz * ux);
+        if (fwdDot > 0.72 && perp < 2.6) {
+          const yieldCap = dist < 6.5 ? 0 : baseSpeed * ((dist - 6.5) / 7.5);
+          target = Math.min(target, yieldCap);
+        }
+      }
+    }
+  }
+
+  if (!Number.isFinite(target)) return 0;
+  return Math.max(0, Math.min(baseSpeed, target));
+}
+
+/**
  * Seoul 4600m Blender-PBR Vehicle & Multi-Lane AI Traffic Engine
  * - Realistic 1u=5m proportional scale (CAR_SCALE 0.62, BUS_SCALE 0.58)
  * - Clean verified LOD pool (zero broken/shattered cars!)
@@ -348,6 +412,7 @@ export class SeoulVehicleEngine {
     onNearMiss = null,
     onWaterSplash = null,
     onWaterRespawn = null,
+    onTrafficChange = null,
   } = {}) {
     this.scene = scene;
     this.terrain = terrainEngine;
@@ -359,6 +424,7 @@ export class SeoulVehicleEngine {
     this.onNearMiss = onNearMiss;
     this.onWaterSplash = onWaterSplash;
     this.onWaterRespawn = onWaterRespawn;
+    this.onTrafficChange = onTrafficChange;
 
     this.worldSize = terrainEngine?.size || SEOUL_WORLD_SIZE;
     this.worldBound = this.worldSize * 0.5 - 30;
@@ -434,6 +500,7 @@ export class SeoulVehicleEngine {
     this._lodCache = new Map();
     this._glbLoadedCount = 0;
     this._trafficAgents = [];
+    this._trafficByLane = new Map();
     this._tmpVecA = new THREE.Vector3();
     this._tmpVecB = new THREE.Vector3();
 
@@ -683,34 +750,60 @@ export class SeoulVehicleEngine {
   }
 
   /**
-   * Spawns ~40 clean AI cars & Seoul blue buses across ALL 17 major Seoul boulevards & Han River bridges!
+   * Spawns up to ~70 clean multi-lane AI cars, taxis, cargo vans & Seoul buses
+   * across ALL 20 Seoul boulevards including Yeongdeungpo HD arterials!
    */
   _buildLivingAITraffic() {
     while (this.trafficGroup.children.length > 0) {
       this.trafficGroup.remove(this.trafficGroup.children[0]);
     }
     this._trafficAgents = [];
+    this._trafficByLane = new Map();
 
     const cleanPool = ["taxi-turbo", "seoul-n", "ray-gt", "seoul-ev", "han-v12", "seoul-g", "cargo-van", "seoul-bus"];
+    const teheranU = [0.362, 0.344, 0.322, 0.296, 0.415, 0.455];
+    const noryangjinU = [0.242, 0.268, 0.324, 0.354, 0.088, 0.475, 0.675, 0.860];
+    const noryangjinModels = ["seoul-bus", "taxi-turbo", "seoul-n", "seoul-bus", "ray-gt", "cargo-van", "seoul-g", "seoul-ev"];
+    const ydpArterialU = [0.16, 0.36, 0.54, 0.74, 0.90];
+    const ydpFourU = [0.14, 0.38, 0.64, 0.86];
     let seedIdx = 0;
 
     for (const road of SEOUL_PATHS) {
       if (!road.points || road.points.length < 2) continue;
+      if (this._trafficAgents.length >= 80) break;
       const pts = road.points.map(([x, z]) => new THREE.Vector3(x, 0, z));
       const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal", 0.3);
       const totalLen = curve.getLength();
       if (totalLen < 60) continue;
 
-      const carsOnRoad = road.id === "road-teheran" ? 6 : totalLen > 1400 ? 3 : 2;
-      if (this._trafficAgents.length >= 44) break;
+      let carsOnRoad = totalLen > 1400 ? 3 : 2;
+      let explicitU = null;
+      if (road.id === "road-teheran") { carsOnRoad = 6; explicitU = teheranU; }
+      else if (road.id === "road-noryangjin") { carsOnRoad = 8; explicitU = noryangjinU; }
+      else if (road.id === "road-ydp-yeongdeungporo") { carsOnRoad = 5; explicitU = ydpArterialU; }
+      else if (road.id === "road-ydp-yeongjungro" || road.id === "road-ydp-west") { carsOnRoad = 4; explicitU = ydpFourU; }
+
+      const hw = (road.width || 10.6) * 0.5;
       for (let i = 0; i < carsOnRoad; i++) {
-        const dir = i % 2 === 0 ? 1 : -1;
-        const laneHalf = Math.max(2.0, (road.width || 10.6) * 0.24);
-        const modelChoice = road.id === "road-teheran" && i === 0
-          ? "seoul-bus"
-          : road.id === "road-teheran" && i === 1
-            ? "taxi-turbo"
-            : cleanPool[seedIdx % cleanPool.length];
+        if (this._trafficAgents.length >= 80) break;
+        const laneDir = road.id === "road-teheran"
+          ? (i % 2 === 0 ? -1 : 1)
+          : (i % 2 === 0 ? 1 : -1);
+
+        let modelChoice = cleanPool[seedIdx % cleanPool.length];
+        if (road.id === "road-teheran" && i === 0) modelChoice = "seoul-bus";
+        else if (road.id === "road-teheran" && i === 1) modelChoice = "taxi-turbo";
+        else if (road.id === "road-noryangjin") modelChoice = noryangjinModels[i % noryangjinModels.length];
+        else if (road.id === "road-ydp-yeongdeungporo" && i === 0) modelChoice = "seoul-bus";
+        else if (road.id === "road-ydp-yeongdeungporo" && i === 1) modelChoice = "taxi-turbo";
+        else if (road.id === "road-ydp-yeongjungro" && i === 1) modelChoice = "taxi-turbo";
+
+        const isHeavy = modelChoice === "seoul-bus" || modelChoice === "cargo-van";
+        const laneIndex = isHeavy ? 1 : (hw >= 4.8 && i % 3 === 2 ? 1 : 0);
+        const laneOffset = laneIndex === 1
+          ? Math.max(2.3, hw * 0.64)
+          : Math.max(1.55, hw * 0.38);
+
         // Keep iconic Seoul Haechi Orange Taxi paint & alternate Seoul Blue Trunk Bus / Green Branch Bus!
         const paintOverride = modelChoice === "taxi-turbo"
           ? 0xea580c
@@ -724,43 +817,60 @@ export class SeoulVehicleEngine {
           || this._cloneCarGLB([...this._lodCache.keys()][0], paintOverride, { useLod: true, scale });
         let wheels = [];
         if (glb) { wrap.add(glb.model); wheels = glb.wheels; }
-        this._attachTrafficLightSprites(wrap, modelChoice === "seoul-bus");
+        const tailSprites = this._attachTrafficLightSprites(wrap, modelChoice === "seoul-bus");
         this.trafficGroup.add(wrap);
 
-        const baseSpeed = modelChoice === "seoul-bus" ? 13.5 : 17.5 + (seedIdx % 5) * 2.5;
-        // Spawn Teheran-ro traffic directly inside the Gangnam spawn forward sightline (u=0.385 facing decreasing u toward Seocho!)
-        const teheranU = [0.362, 0.344, 0.322, 0.296, 0.415, 0.455];
-        const startS = road.id === "road-teheran"
-          ? (teheranU[i % teheranU.length]) * totalLen
-          : ((i + 0.35) / carsOnRoad) * totalLen;
-        const laneDir = road.id === "road-teheran" ? (i % 2 === 0 ? -1 : 1) : dir;
-        this._trafficAgents.push({
+        const baseSpeed = modelChoice === "seoul-bus"
+          ? 12.2 + (seedIdx % 3) * 0.8
+          : modelChoice === "cargo-van"
+            ? 14.5 + (seedIdx % 3) * 1.1
+            : 16.5 + (seedIdx % 5) * 2.2;
+        const startU = explicitU ? explicitU[i % explicitU.length] : (i + 0.35) / carsOnRoad;
+        const startS = Math.max(0.5, Math.min(totalLen - 0.5, startU * totalLen));
+
+        const ag = {
           id: `traffic-${seedIdx}`,
+          roadId: road.id,
+          laneIndex,
           modelId: modelChoice,
           paintOverride,
           scale,
           loadedModelId: glb ? modelChoice : null,
           mesh: wrap,
           wheels,
+          tailSprites,
+          brakingVisual: false,
           curve,
           totalLen,
-          laneOffset: laneHalf,
+          laneOffset,
           dir: laneDir,
           s: startS,
+          baseSpeed,
           speed: baseSpeed,
+          curSpeed: baseSpeed,
           radius: modelChoice === "seoul-bus" ? 1.5 : 1.05,
           nearMissCooldown: 0,
           x: 0,
           y: 0,
           z: 0,
-        });
+          tx: 0,
+          tz: 1,
+          pitch: 0,
+        };
+        this._trafficAgents.push(ag);
+        const laneKey = `${road.id}:${laneDir}:${laneIndex}`;
+        if (!this._trafficByLane.has(laneKey)) this._trafficByLane.set(laneKey, []);
+        this._trafficByLane.get(laneKey).push(ag);
         seedIdx++;
       }
     }
+
+    this.onTrafficChange?.(this._trafficAgents.length);
   }
 
   _attachTrafficLightSprites(wrap, isBus = false) {
-    if (typeof document === "undefined") return;
+    const tailSprites = [];
+    if (typeof document === "undefined") return tailSprites;
     if (!this._aiLightSpriteTex) {
       const c = document.createElement("canvas");
       c.width = 64; c.height = 64;
@@ -802,9 +912,11 @@ export class SeoulVehicleEngine {
       const tl = new THREE.Sprite(this._aiTailMat);
       tl.position.set(sx, yH, zR);
       tl.scale.set(0.56, 0.36, 1);
+      tailSprites.push(tl);
       lg.add(hl, tl);
     }
     wrap.add(lg);
+    return tailSprites;
   }
 
   _upgradeTrafficMeshesForId(loadedId) {
@@ -830,20 +942,34 @@ export class SeoulVehicleEngine {
     const cullX = cameraPos ? cameraPos.x : pState.x;
     const cullZ = cameraPos ? cameraPos.z : pState.z;
     const cullDistSq = 480 * 480;
+    const playerInfo = playerActive
+      ? { active: true, x: pState.x, y: pState.y, z: pState.z, speed: pState.speed }
+      : null;
 
     for (const ag of this._trafficAgents) {
       if (ag.nearMissCooldown > 0) ag.nearMissCooldown = Math.max(0, ag.nearMissCooldown - dt);
-      ag.s += ag.dir * ag.speed * dt;
-      if (ag.s > ag.totalLen) ag.s -= ag.totalLen;
-      if (ag.s < 0) ag.s += ag.totalLen;
+
+      const laneKey = `${ag.roadId}:${ag.dir}:${ag.laneIndex}`;
+      const lanePeers = this._trafficByLane.get(laneKey) || [];
+      const targetSpeed = computeTrafficTargetSpeed(ag, lanePeers, playerInfo);
+      const rate = targetSpeed < ag.curSpeed ? 18.0 : 9.5;
+      if (ag.curSpeed < targetSpeed) ag.curSpeed = Math.min(targetSpeed, ag.curSpeed + rate * dt);
+      else ag.curSpeed = Math.max(targetSpeed, ag.curSpeed - rate * dt);
+      ag.speed = ag.curSpeed;
+
+      ag.s += ag.dir * ag.curSpeed * dt;
+      while (ag.s >= ag.totalLen) ag.s -= ag.totalLen;
+      while (ag.s < 0) ag.s += ag.totalLen;
 
       const u = THREE.MathUtils.clamp(ag.s / Math.max(1, ag.totalLen), 0.002, 0.998);
       ag.curve.getPointAt(u, this._tmpVecA);
       ag.curve.getTangentAt(u, this._tmpVecB).normalize();
       if (ag.dir < 0) this._tmpVecB.negate();
 
-      const rx = -this._tmpVecB.z;
-      const rz = this._tmpVecB.x;
+      ag.tx = this._tmpVecB.x;
+      ag.tz = this._tmpVecB.z;
+      const rx = -ag.tz;
+      const rz = ag.tx;
       const wx = this._tmpVecA.x + rx * ag.laneOffset;
       const wz = this._tmpVecA.z + rz * ag.laneOffset;
       const wy = this._groundY(wx, wz);
@@ -852,9 +978,24 @@ export class SeoulVehicleEngine {
       const dSq = (wx - cullX) * (wx - cullX) + (wz - cullZ) * (wz - cullZ);
       ag.mesh.visible = dSq <= cullDistSq;
       if (!ag.mesh.visible) continue;
+
+      const wyAhead = this._groundY(wx + ag.tx * 2.2, wz + ag.tz * 2.2);
+      const targetPitch = THREE.MathUtils.clamp(-Math.atan2(wyAhead - wy, 2.2), -0.22, 0.22);
+      ag.pitch += (targetPitch - ag.pitch) * Math.min(1, dt * 8.0);
+
       ag.mesh.position.set(wx, wy, wz);
-      ag.mesh.rotation.y = Math.atan2(this._tmpVecB.x, this._tmpVecB.z);
-      for (const w of ag.wheels) w.rotation.x += ag.speed * dt * 2.6;
+      ag.mesh.rotation.order = "YXZ";
+      ag.mesh.rotation.y = Math.atan2(ag.tx, ag.tz);
+      ag.mesh.rotation.x = ag.pitch;
+      for (const w of ag.wheels) w.rotation.x += ag.curSpeed * dt * 2.6;
+
+      const isBraking = ag.curSpeed < ag.baseSpeed * 0.72;
+      if (isBraking !== ag.brakingVisual && ag.tailSprites?.length) {
+        ag.brakingVisual = isBraking;
+        const sw = isBraking ? 0.78 : 0.56;
+        const sh = isBraking ? 0.50 : 0.36;
+        for (const tl of ag.tailSprites) tl.scale.set(sw, sh, 1);
+      }
 
       if (playerActive && Math.abs(pState.y - wy) < 1.6) {
         const dx = pState.x - wx;
