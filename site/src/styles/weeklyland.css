@@ -2304,3 +2304,44 @@ body.wl-park-page #sanctuary-canvas {
   color: var(--wl-btn-active-ink);
   background: var(--wl-btn-active-bg);
 }
+
+.wl-welcome-night-btn {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #e0f2fe;
+}
+
+.wl-welcome-night-btn:hover {
+  background: rgba(14, 165, 233, 0.25);
+  border-color: rgba(56, 189, 248, 0.85);
+}
+
+.wl-cinema-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  padding: 5px 12px;
+  border-radius: var(--wl-radius-pill);
+  background: rgba(8, 13, 24, 0.56);
+  color: rgba(241, 245, 249, 0.86);
+  font-size: 11.5px;
+  font-weight: 500;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.wl-cinema-hint[hidden] {
+  display: none;
+}
+
+.wl-stage-shell.is-cinema-hud .wl-topbar,
+.wl-stage-shell.is-cinema-hud .wl-minimap-dock,
+.wl-stage-shell.is-cinema-hud .wl-atmo-capsule,
+.wl-stage-shell.is-cinema-hud .sc-chat-box,
+.wl-stage-shell.is-cinema-hud .wl-car-hud {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+}

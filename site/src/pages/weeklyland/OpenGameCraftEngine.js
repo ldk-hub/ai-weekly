@@ -207,10 +207,22 @@ export class OpenGameCraftEngine {
       emblemMats[zid] = createToonMaterial(hex, { emissive: hex, emissiveIntensity: 0.42 });
     }
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xfef08a,
+      color: 0x38bdf8,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.85,
       side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false,
+    });
+    const beaconGeo = new THREE.CylinderGeometry(0.08, 0.36, 3.4, 8, 1, true);
+    const beaconMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.24,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
       fog: false,
     });
 
@@ -226,8 +238,13 @@ export class OpenGameCraftEngine {
 
       const ring = new THREE.Mesh(ringGeo, ringMat);
       ring.position.y = isEmblem ? -1.4 : -1.08;
-      ring.scale.setScalar(isEmblem ? 1.55 : 0.9);
+      ring.scale.setScalar(isEmblem ? 1.65 : 1.05);
       root.add(ring);
+
+      const beacon = new THREE.Mesh(beaconGeo, beaconMat);
+      beacon.position.y = isEmblem ? 0.5 : 0.2;
+      beacon.scale.setScalar(isEmblem ? 1.4 : 0.85);
+      root.add(beacon);
 
       const collected = collectedSet.has(s.id);
       root.visible = !collected;

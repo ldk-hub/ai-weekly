@@ -178,9 +178,9 @@ export class SanctuaryAtmosphere {
       sun: new THREE.Color(0xff8e42),
     };
     this._palNight = {
-      zenith: new THREE.Color(0x04091b),
-      mid: new THREE.Color(0x0d1b42),
-      horizon: new THREE.Color(0x1b3060),
+      zenith: new THREE.Color(0x050811),
+      mid: new THREE.Color(0x0a1120),
+      horizon: new THREE.Color(0x131d2e),
       sun: new THREE.Color(0x8bb4ff),
     };
     this._palRain = {
@@ -322,13 +322,13 @@ export class SanctuaryAtmosphere {
   }
 
   _buildSkyStars() {
-    const count = 240;
+    const count = 320;
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const rad = 28 + Math.random() * 44;
+      const rad = 220 + Math.random() * 520;
       pos[i * 3] = Math.cos(ang) * rad;
-      pos[i * 3 + 1] = 20 + Math.random() * 24;
+      pos[i * 3 + 1] = 160 + Math.random() * 240;
       pos[i * 3 + 2] = Math.sin(ang) * rad;
     }
     const geom = new THREE.BufferGeometry();
@@ -336,14 +336,48 @@ export class SanctuaryAtmosphere {
     this.starMat = new THREE.PointsMaterial({
       map: getSoftParticleTexture("star"),
       color: 0xe0f2fe,
-      size: 0.52,
+      size: 2.6,
       transparent: true,
       opacity: 0,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
+      fog: false,
     });
     this.stars = new THREE.Points(geom, this.starMat);
+    this.stars.frustumCulled = false;
     this.scene.add(this.stars);
+
+    // Raycity-inspired luminous Seoul Full Moon + atmospheric halo in the night sky!
+    const mc = document.createElement("canvas");
+    mc.width = 128;
+    mc.height = 128;
+    const mctx = mc.getContext("2d");
+    const halo = mctx.createRadialGradient(64, 64, 14, 64, 64, 62);
+    halo.addColorStop(0.0, "rgba(255, 252, 238, 1.0)");
+    halo.addColorStop(0.32, "rgba(246, 242, 224, 0.96)");
+    halo.addColorStop(0.38, "rgba(196, 218, 255, 0.36)");
+    halo.addColorStop(0.72, "rgba(148, 184, 240, 0.10)");
+    halo.addColorStop(1.0, "rgba(148, 184, 240, 0.0)");
+    mctx.fillStyle = halo;
+    mctx.fillRect(0, 0, 128, 128);
+    // Subtle lunar mare craters inside the disc
+    mctx.fillStyle = "rgba(165, 175, 192, 0.24)";
+    mctx.beginPath(); mctx.arc(56, 58, 7, 0, Math.PI * 2); mctx.fill();
+    mctx.beginPath(); mctx.arc(71, 67, 5, 0, Math.PI * 2); mctx.fill();
+    mctx.beginPath(); mctx.arc(62, 72, 4, 0, Math.PI * 2); mctx.fill();
+    this._moonTex = new THREE.CanvasTexture(mc);
+    this._moonTex.colorSpace = THREE.SRGBColorSpace;
+    this._moonMat = new THREE.SpriteMaterial({
+      map: this._moonTex,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      fog: false,
+    });
+    this._moonSprite = new THREE.Sprite(this._moonMat);
+    this._moonSprite.scale.set(92, 92, 1);
+    this._moonSprite.frustumCulled = false;
+    this.scene.add(this._moonSprite);
   }
 
   _buildWeatherParticles() {
@@ -903,8 +937,14 @@ export class SanctuaryAtmosphere {
       this.mats.rayMat.opacity = dayFactor * 0.095;
     }
     if (this.starMat) {
-      this.starMat.opacity = Math.max(0, (nightFactor - 0.35) / 0.65) * 0.94;
+      this.starMat.opacity = Math.max(0, (nightFactor - 0.35) / 0.65) * (isRain ? 0.15 : 0.92);
       this.stars.position.set(this._heroPos.x, 0, this._heroPos.z);
+    }
+    if (this._moonSprite && this._moonMat) {
+      const moonVis = Math.max(0, (nightFactor - 0.30) / 0.70) * (isRain ? 0.22 : 0.96);
+      this._moonMat.opacity = moonVis;
+      this._moonSprite.visible = moonVis > 0.02;
+      this._moonSprite.position.set(this._heroPos.x - 420, 178, this._heroPos.z + 185);
     }
 
     // 2. Advance Season & Foliage Tint
@@ -995,6 +1035,11 @@ export class SanctuaryAtmosphere {
       this.scene.remove(this.stars);
       this.stars.geometry.dispose();
       this.starMat?.dispose();
+    }
+    if (this._moonSprite) {
+      this.scene.remove(this._moonSprite);
+      this._moonMat?.dispose();
+      this._moonTex?.dispose();
     }
     if (this.weatherPoints) {
       this.scene.remove(this.weatherPoints);

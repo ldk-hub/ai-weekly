@@ -3,7 +3,14 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { safeDisposeObjectTree } from "./ToonMaterials.js";
 import { createPixelSignTexture } from "./PixelArt3D.js";
-import { getArchitecturalPBRMaterial, recordLoadedPropAsset } from "./RealisticPBRMaterials.js";
+import {
+  getArchitecturalPBRMaterial,
+  getRealisticBridgeConcreteMat,
+  getRealisticSteelTrussMat,
+  getRealisticRoadPBRSet,
+  registerRainWetMaterial,
+  recordLoadedPropAsset,
+} from "./RealisticPBRMaterials.js";
 import {
   SEOUL_BRIDGES,
   SEOUL_WORLD_SIZE,
@@ -861,8 +868,20 @@ export class SeoulLandmarkEngine {
   // =========================================================================
   _buildHanRiverBridges() {
     const waterY = this.terrain?.waterLevel ?? -0.8;
-    const pierMat = pbrMat(0x8a94a3, 0.82, 0.12);
-    const roadMat = pbrMat(0x282d35, 0.86, 0.05);
+    const pierMat = getRealisticBridgeConcreteMat(0xc8d0da, { repeatX: 3, repeatY: 2 });
+    const bridgeRoadSet = getRealisticRoadPBRSet("sandstone");
+    const roadMat = registerRainWetMaterial(
+      new THREE.MeshStandardMaterial({
+        color: 0xd8dee6,
+        map: bridgeRoadSet.map,
+        normalMap: bridgeRoadSet.normalMap,
+        normalScale: new THREE.Vector2(0.5, 0.5),
+        ...(bridgeRoadSet.roughnessMap ? { roughnessMap: bridgeRoadSet.roughnessMap } : {}),
+        roughness: 0.84,
+        metalness: 0.06,
+      }),
+      { dryRough: 0.84, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.4 }
+    );
     const stripeMat = pbrMat(0xfacc15, 0.72, 0.05);
     const resolvedBridges = this.terrain?.getResolvedBridges?.()
       || resolveSeoulBridgeSpans((x, z) => (this.terrain ? this.terrain.getHeightAt(x, z) : 0), waterY);
@@ -877,7 +896,7 @@ export class SeoulLandmarkEngine {
       g.position.set(rb.x1, 0, rb.z1);
       g.rotation.y = rb.yaw;
 
-      const accent = pbrMat(rb.color, 0.34, 0.65);
+      const accent = getRealisticSteelTrussMat(rb.color, { repeatX: 3, repeatY: 2 });
 
       // 1. 수면 횡단 메인 평탄 상판 + 하부 박스거더 + 중앙선
       const deck = new THREE.Mesh(new THREE.BoxGeometry(rb.width, 0.52, spanLen + 0.4), roadMat);
@@ -1006,19 +1025,44 @@ export class SeoulLandmarkEngine {
       });
     }
 
-    // Overhead Seoul boulevard traffic sign gantries (spanned cleanly over 11~12m wide boulevards!)
+    // Poly Haven CC0 Marine Channel Lateral Markers near Han River bridge approaches
+    const markerPlacements = [];
+    for (let x = -1550; x <= 1650; x += 320) {
+      const rz = getHanRiverCenterZ(x);
+      for (const side of [-42, 42]) {
+        const mz = rz + side;
+        if (sampleSeoulRiverCarve(x, mz) < -0.25) {
+          markerPlacements.push({
+            x,
+            y: waterY - 0.15,
+            z: mz,
+            ry: side > 0 ? 0 : Math.PI,
+            scale: 1.0,
+          });
+        }
+      }
+    }
+    if (markerPlacements.length) {
+      instanceGLBProp(this.group, "models/props/river_marker.glb", markerPlacements, {
+        castShadow: false,
+        receiveShadow: true,
+        category: "prop",
+      });
+    }
+
+    // Overhead Seoul boulevard traffic sign gantries + Raycity Korean Highway Blue/Green Direction Boards!
     const gantrySpecs = [
       // 테헤란로 (강남 -> 역삼 -> 삼성 COEX)
-      { x: 560, z: 595, ry: Math.atan2(165, -64) },
-      { x: 965, z: 438, ry: Math.atan2(233, -91) },
+      { x: 560, z: 595, ry: Math.atan2(165, -64), title: "테헤란로 · 역삼역", sub: "↑ 삼성 COEX · 잠실  |  ← 강남대로", bg: "#0c4a6e" },
+      { x: 965, z: 438, ry: Math.atan2(233, -91), title: "삼성역 · COEX", sub: "↑ 잠실 롯데타워  |  → 영동대로", bg: "#065f46" },
       // 올림픽로 (종합운동장 -> 잠실 롯데타워)
-      { x: 1615, z: 305, ry: Math.atan2(253, -29) },
+      { x: 1615, z: 305, ry: Math.atan2(253, -29), title: "잠실 · 롯데월드타워", sub: "↑ 올림픽공원  |  ← 잠실대교", bg: "#065f46" },
       // 강남대로
-      { x: 465, z: 552, ry: Math.atan2(44, 146) },
+      { x: 465, z: 552, ry: Math.atan2(44, 146), title: "강남역 사거리", sub: "↑ 한남대교 · 남산  |  → 테헤란로", bg: "#0c4a6e" },
       // 광화문 세종대로
-      { x: -408, z: -965, ry: 0 },
+      { x: -408, z: -965, ry: 0, title: "광화문 · 경복궁", sub: "↑ 세종대로  |  → 종로 · DDP", bg: "#0c4a6e" },
       // 여의대로
-      { x: -1337, z: 145, ry: 0.12 },
+      { x: -1337, z: 145, ry: 0.12, title: "여의도 · 한강공원", sub: "↑ 마포대교  |  → 63스퀘어 · 노량진", bg: "#065f46" },
     ];
     const gantryPlacements = gantrySpecs
       .filter((g) => sampleSeoulRiverCarve(g.x, g.z) >= -0.1)
@@ -1044,16 +1088,94 @@ export class SeoulLandmarkEngine {
             m.emissiveIntensity = 1.1;
             this.nightGlowMats.push(m);
           } else if (n.includes("accent")) {
-            m.color.setHex(0x0f5132); // Authentic Korean highway green overhead sign board
+            m.color.setHex(0x0f5132);
             m.roughness = 0.42;
             m.metalness = 0.25;
           } else {
-            m.color.setHex(0x475569); // Galvanized urban steel gantry truss
+            m.color.setHex(0x475569);
             m.roughness = 0.45;
             m.metalness = 0.72;
           }
         },
       });
+    }
+
+    // Crisp illuminated Korean Highway Direction Sign Panels mounted right on each gantry!
+    for (const gs of gantrySpecs) {
+      if (sampleSeoulRiverCarve(gs.x, gs.z) < -0.1) continue;
+      const gy = this._groundY(gs.x, gs.z);
+      const signG = new THREE.Group();
+      signG.position.set(gs.x, gy + 5.75, gs.z);
+      signG.rotation.y = gs.ry;
+      this._addSign(signG, gs.title, gs.sub, 0, 0, 0.35, 8.8, 2.0, 0, {
+        bg: gs.bg,
+        border: "#e2e8f0",
+        fg: "#f8fafc",
+        accent: "#38bdf8",
+      });
+      this._addSign(signG, gs.title, gs.sub, 0, 0, -0.35, 8.8, 2.0, Math.PI, {
+        bg: gs.bg,
+        border: "#e2e8f0",
+        fg: "#f8fafc",
+        accent: "#38bdf8",
+      });
+      this.group.add(signG);
+    }
+
+    // Raycity Signature Green Steel Korean Pedestrian Overpasses (보행육교) with Glowing Hangul Banners!
+    const overpassSpecs = [
+      { x: 432, z: 644, ry: Math.atan2(165, -64), spanW: 16.5, banner: "강남 · 테헤란로 야간 드라이브", sub: "SEOUL NIGHT FREE-RUN · AI WEEKLY" },
+      { x: 752, z: 520, ry: Math.atan2(165, -64), spanW: 16.5, banner: "선릉 · 삼성 COEX 테크밸리", sub: "2호선 순환선 · 안전운전" },
+      { x: -408, z: -898, ry: 0, spanW: 18.0, banner: "광화문 · 세종대로 보행육교", sub: "서울 도심 역사지구" },
+      { x: 1475, z: 320, ry: Math.atan2(253, -29), spanW: 16.5, banner: "잠실 종합운동장 · 석촌호수", sub: "JAMSIL SPORTS COMPLEX" },
+    ];
+    const overpassSteel = getRealisticSteelTrussMat(0x2d8a62, { repeatX: 4, repeatY: 1 });
+    const overpassRail = getRealisticSteelTrussMat(0x1f6e4a, { repeatX: 4, repeatY: 1 });
+    const overpassDeckMat = getRealisticBridgeConcreteMat(0xaeb7c2, { repeatX: 4, repeatY: 1 });
+    const overpassUnderLed = pbrMat(0xfff4d6, 0.2, 0.1, { emissive: 0xffd78c, emissiveIntensity: 0.72 });
+    this.nightGlowMats.push(overpassUnderLed);
+    for (const op of overpassSpecs) {
+      if (sampleSeoulRiverCarve(op.x, op.z) < -0.1) continue;
+      const gy = this._groundY(op.x, op.z);
+      const og = new THREE.Group();
+      og.position.set(op.x, gy, op.z);
+      og.rotation.y = op.ry;
+      const hw = op.spanW * 0.5;
+      const deckH = 5.4;
+      const girder = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 1.8, 0.72, 2.8), overpassSteel);
+      girder.position.y = deckH;
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 1.6, 0.16, 2.6), overpassDeckMat);
+      floor.position.y = deckH + 0.42;
+      const underLed = new THREE.Mesh(new THREE.BoxGeometry(op.spanW * 0.82, 0.08, 0.45), overpassUnderLed);
+      underLed.position.y = deckH - 0.39;
+      og.add(girder, floor, underLed);
+      for (const sz of [-1.32, 1.32]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 1.6, 1.05, 0.12), overpassRail);
+        rail.position.set(0, deckH + 0.92, sz);
+        og.add(rail);
+      }
+      for (const sx of [-hw - 0.55, hw + 0.55]) {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.85, deckH + 0.6, 2.2), overpassSteel);
+        col.position.set(sx, (deckH + 0.6) * 0.5, 0);
+        // Angled pedestrian stair stringer outside roadway curb
+        const stair = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.45, 7.6), overpassSteel);
+        stair.position.set(sx + Math.sign(sx) * 0.7, deckH * 0.5, 3.6);
+        stair.rotation.x = 0.62;
+        og.add(col, stair);
+      }
+      this._addSign(og, op.banner, op.sub, 0, deckH + 0.35, 1.46, op.spanW * 0.74, 1.35, 0, {
+        bg: "#be123c",
+        border: "#fde68a",
+        fg: "#fff7ed",
+        accent: "#facc15",
+      });
+      this._addSign(og, op.banner, op.sub, 0, deckH + 0.35, -1.46, op.spanW * 0.74, 1.35, Math.PI, {
+        bg: "#1d4ed8",
+        border: "#bae6fd",
+        fg: "#f8fafc",
+        accent: "#38bdf8",
+      });
+      this.group.add(og);
     }
   }
 

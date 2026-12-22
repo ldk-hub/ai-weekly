@@ -1,21 +1,174 @@
 {
-  "version": 1,
-  "basePath": "sanctuary-assets/audio/",
-  "description": "Drop CC0 or ElevenLabs .ogg/.mp3 buffers here and set url to override procedural WebAudio synths automatically.",
-  "tracks": {
-    "bgm_waltz": { "url": null, "loop": true, "channel": "bgm", "volume": 0.45 },
-    "ambient_crowd": { "url": null, "loop": true, "channel": "ambient", "volume": 0.35 },
-    "ambient_rain": { "url": null, "loop": true, "channel": "ambient", "volume": 0.4 },
-    "sfx_click": { "url": null, "channel": "sfx", "volume": 0.6 },
-    "sfx_place": { "url": null, "channel": "sfx", "volume": 0.7 },
-    "sfx_bulldoze": { "url": null, "channel": "sfx", "volume": 0.75 },
-    "sfx_cash": { "url": null, "channel": "sfx", "volume": 0.65 },
-    "sfx_pop": { "url": null, "channel": "sfx", "volume": 0.7 },
-    "sfx_firework": { "url": null, "channel": "sfx", "volume": 0.8 },
-    "sfx_chainlift": { "url": null, "channel": "sfx", "volume": 0.5 },
-    "sfx_scream": { "url": null, "channel": "sfx", "volume": 0.55 },
-    "sfx_breakdown": { "url": null, "channel": "sfx", "volume": 0.7 },
-    "sfx_repair": { "url": null, "channel": "sfx", "volume": 0.65 },
-    "sfx_award": { "url": null, "channel": "sfx", "volume": 0.8 }
-  }
+  "version": 2,
+  "generatedAt": "2026-12-22",
+  "license": "CC0-1.0",
+  "note": "Verified CC0 1.0 studio audio tracks (Meta Open Sound / Oculus Audio Pack + OpenGameArt CC0) with graceful WebAudio procedural fallback.",
+  "totalBytes": 216396,
+  "tracks": [
+    {
+      "id": "car_engine_idle",
+      "category": "vehicle",
+      "label": "실사 엔진 아이들/크루즈 루프",
+      "loop": true,
+      "url": "sanctuary-assets/audio/car_engine_idle.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: VEHCar_CarEngineSlow_LOOP_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 22124
+    },
+    {
+      "id": "car_engine_high",
+      "category": "vehicle",
+      "label": "실사 엔진 고속 RPM 루프",
+      "loop": true,
+      "url": "sanctuary-assets/audio/car_engine_high.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: VEHCar_CarEngineHigh_LOOP_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 22124
+    },
+    {
+      "id": "car_shift",
+      "category": "vehicle",
+      "label": "기어 변속 스냅",
+      "loop": false,
+      "url": "sanctuary-assets/audio/car_shift.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: VEHMech_CarShiftStick_OS_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 3308
+    },
+    {
+      "id": "car_jump",
+      "category": "vehicle",
+      "label": "유압 점프 사운드",
+      "loop": false,
+      "url": "sanctuary-assets/audio/car_jump.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: MACHInd_Hydraulic_OS_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 7532
+    },
+    {
+      "id": "car_boost",
+      "category": "vehicle",
+      "label": "니트로 부스터 질주",
+      "loop": false,
+      "url": "sanctuary-assets/audio/car_boost.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: WHSH_WhooshMedium_OS_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 2540
+    },
+    {
+      "id": "car_impact",
+      "category": "vehicle",
+      "label": "차량 충돌/착지 임팩트",
+      "loop": false,
+      "url": "sanctuary-assets/audio/car_impact.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: METLImpt_MetalHitSurface_OS_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 6764
+    },
+    {
+      "id": "ambient_crowd",
+      "category": "ambient",
+      "label": "서울 도심 앰비언스 루프",
+      "loop": true,
+      "url": "sanctuary-assets/audio/ambient_city.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: AMBUrbn_CityAmerican_LOOP_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 39566
+    },
+    {
+      "id": "ambient_rain",
+      "category": "ambient",
+      "label": "서울 도심 빗소리 루프",
+      "loop": true,
+      "url": "sanctuary-assets/audio/ambient_rain.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: RAIN_CityRain_LOOP_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 39566
+    },
+    {
+      "id": "sfx_chainlift",
+      "category": "subway",
+      "label": "서울 지하철 통과음",
+      "loop": false,
+      "url": "sanctuary-assets/audio/subway_passby.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: TRNSbwy_SubwayPassbyEnter_OS_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 17467
+    },
+    {
+      "id": "sfx_place",
+      "category": "subway",
+      "label": "전철/배치 도어음",
+      "loop": false,
+      "url": "sanctuary-assets/audio/subway_door.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: TRNDoor_TrainDoorsOpen_OS_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 10220
+    },
+    {
+      "id": "sfx_click",
+      "category": "ui",
+      "label": "UI 확인 클릭음",
+      "loop": false,
+      "url": "sanctuary-assets/audio/sfx_click.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: UIClick_CasualMusicalConfirm_OS_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 4268
+    },
+    {
+      "id": "sfx_cash",
+      "category": "sfx",
+      "label": "스타 코인 획득음",
+      "loop": false,
+      "url": "sanctuary-assets/audio/sfx_coin.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: OBJCoin_CoinDrop_OS_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 6764
+    },
+    {
+      "id": "sfx_award",
+      "category": "sfx",
+      "label": "미션 달성 팡파르",
+      "loop": false,
+      "url": "sanctuary-assets/audio/sfx_award.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: UIMisc_Powerup_OS_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 12716
+    },
+    {
+      "id": "sfx_pop",
+      "category": "sfx",
+      "label": "권역 전환 벨트리 차임",
+      "loop": false,
+      "url": "sanctuary-assets/audio/sfx_zone.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: UIMisc_BelltreeUp_OS_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 11180
+    },
+    {
+      "id": "sfx_firework",
+      "category": "sfx",
+      "label": "한강 야간 불꽃 폭발음",
+      "loop": false,
+      "url": "sanctuary-assets/audio/sfx_firework.mp3",
+      "license": "CC0-1.0",
+      "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: DSGNImpt_ImpactCreepyReverb_OS_01.ogg)",
+      "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
+      "bytes": 10257
+    }
+  ]
 }

@@ -248,6 +248,102 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     category: "prop",
   });
 
+  // Raycity-Style Warm Sodium-Amber Streetlamp Halo Flares (1 draw call across ALL Seoul streetlamps!)
+  const allLampHalos = [...heroLampV2, ...heroLampV1, ...outerLamps];
+  if (allLampHalos.length && typeof document !== "undefined") {
+    const fc = document.createElement("canvas");
+    fc.width = 64; fc.height = 64;
+    const fctx = fc.getContext("2d");
+    const fg = fctx.createRadialGradient(32, 32, 2, 32, 32, 31);
+    fg.addColorStop(0.0, "rgba(255, 250, 224, 1.0)");
+    fg.addColorStop(0.24, "rgba(255, 206, 112, 0.85)");
+    fg.addColorStop(0.58, "rgba(255, 162, 54, 0.28)");
+    fg.addColorStop(1.0, "rgba(255, 140, 32, 0.0)");
+    fctx.fillStyle = fg; fctx.fillRect(0, 0, 64, 64);
+    const flareTex = new THREE.CanvasTexture(fc);
+    flareTex.colorSpace = THREE.SRGBColorSpace;
+    const hPos = new Float32Array(allLampHalos.length * 3);
+    for (let i = 0; i < allLampHalos.length; i++) {
+      const p = allLampHalos[i];
+      const reach = i < heroLampV2.length ? 0.36 : 0.95;
+      hPos[i * 3] = p.x + Math.sin(p.ry) * reach;
+      hPos[i * 3 + 1] = p.y + (i < heroLampV2.length ? 4.95 : 5.05);
+      hPos[i * 3 + 2] = p.z + Math.cos(p.ry) * reach;
+    }
+    const hGeo = new THREE.BufferGeometry();
+    hGeo.setAttribute("position", new THREE.BufferAttribute(hPos, 3));
+    const hMat = new THREE.PointsMaterial({
+      map: flareTex,
+      color: 0xffd27d,
+      size: 5.2,
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+    const haloPts = new THREE.Points(hGeo, hMat);
+    haloPts.name = "SeoulStreetlampHalos";
+    group.add(haloPts);
+  }
+
+  // Raycity-Style Korean White Zebra Crosswalks & Stop Bars at Key Seoul Boulevard Intersections (1 draw call!)
+  const crosswalkSpots = [
+    { x: 472, z: 628, ry: Math.atan2(165, -64), w: 12.2 },   // 강남역 테헤란로 출격 앞
+    { x: 520, z: 609, ry: Math.atan2(165, -64), w: 12.2 },   // 테헤란로 1블록
+    { x: 652, z: 559, ry: Math.atan2(165, -64), w: 12.2 },   // 역삼역 사거리
+    { x: 863, z: 478, ry: Math.atan2(165, -64), w: 12.2 },   // 선릉역 사거리
+    { x: 1082, z: 392, ry: Math.atan2(165, -64), w: 12.6 },  // 삼성역 COEX 사거리
+    { x: 1732, z: 292, ry: Math.atan2(253, -29), w: 12.4 },  // 잠실역 롯데타워 앞
+    { x: 484, z: 585, ry: Math.atan2(44, 146), w: 11.4 },    // 강남대로 북측
+    { x: -408, z: -1010, ry: 0, w: 13.0 },                   // 광화문광장 남단
+    { x: -408, z: -862, ry: 0, w: 13.0 },                    // 서울광장 시청 앞
+    { x: -1337, z: 112, ry: 0.12, w: 11.6 },                 // 여의도역 사거리
+    { x: -1337, z: 28, ry: 0.12, w: 11.6 },                  // 여의도공원 앞
+    { x: -1024, z: 256, ry: 0.05, w: 11.0 },                 // 노량진역 앞
+    { x: -1644, z: 235, ry: 0.2, w: 11.0 },                  // 영등포역 앞
+    { x: 705, z: -412, ry: 0.25, w: 10.6 },                  // 성수동 카페거리
+  ].filter((c) => isDryLand(c.x, c.z, 7.5));
+  if (crosswalkSpots.length && typeof document !== "undefined") {
+    const cwCanvas = document.createElement("canvas");
+    cwCanvas.width = 256; cwCanvas.height = 128;
+    const cwCtx = cwCanvas.getContext("2d");
+    cwCtx.clearRect(0, 0, 256, 128);
+    // Crisp Korean zebra stripes + white stop bars on both approaches
+    cwCtx.fillStyle = "rgba(248, 250, 252, 0.92)";
+    for (let x = 14; x < 242; x += 26) {
+      cwCtx.fillRect(x, 22, 15, 84);
+    }
+    cwCtx.fillRect(10, 6, 236, 7);
+    cwCtx.fillRect(10, 115, 236, 7);
+    const cwTex = new THREE.CanvasTexture(cwCanvas);
+    cwTex.colorSpace = THREE.SRGBColorSpace;
+    const cwGeo = new THREE.PlaneGeometry(1, 1);
+    cwGeo.rotateX(-Math.PI / 2);
+    const cwMat = new THREE.MeshStandardMaterial({
+      map: cwTex,
+      transparent: true,
+      roughness: 0.65,
+      metalness: 0.04,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -5,
+    });
+    const cwInst = new THREE.InstancedMesh(cwGeo, cwMat, crosswalkSpots.length);
+    cwInst.receiveShadow = true;
+    cwInst.renderOrder = 3;
+    crosswalkSpots.forEach((c, idx) => {
+      const roadY = terrain?.getWalkableHeightAt?.(c.x, c.z) ?? groundY(c.x, c.z);
+      dummy.position.set(c.x, roadY + 0.24, c.z);
+      dummy.rotation.set(0, c.ry, 0);
+      dummy.scale.set(c.w, 1, 5.2);
+      dummy.updateMatrix();
+      cwInst.setMatrixAt(idx, dummy.matrix);
+    });
+    cwInst.instanceMatrix.needsUpdate = true;
+    group.add(cwInst);
+  }
+
   // =========================================================================
   // 2. Korean Urban Sidewalk Furniture & Street Realism Props (GPU Instanced!)
   //    Walks major boulevards right outside road curbs so players immediately
@@ -404,7 +500,13 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
   instanceGLBProp(group, "models/props/fire_hydrant.glb", hydrantSpots, {
     castShadow: false, receiveShadow: true, category: "prop",
   });
-  instanceGLBProp(group, "models/props/utility_box_02.glb", utilityBoxSpots, {
+  // Split utility boxes between Poly Haven CC0 utility_box_02 and utility_box_01 for visual variety!
+  const utilityBoxV2 = utilityBoxSpots.filter((_, i) => i % 2 === 0);
+  const utilityBoxV1 = utilityBoxSpots.filter((_, i) => i % 2 === 1);
+  instanceGLBProp(group, "models/props/utility_box_02.glb", utilityBoxV2, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+  instanceGLBProp(group, "models/props/utility_box_01.glb", utilityBoxV1, {
     castShadow: false, receiveShadow: true, category: "prop",
   });
   instanceGLBProp(group, "models/props/metal_trash_can.glb", trashCanSpots, {
@@ -700,6 +802,103 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     });
   }
   instanceGLBProp(group, "models/props/boulder_01.glb", boulderPlacements, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+
+  // =========================================================================
+  // 5. New CC0 Urban, Hangang Riverside & Night Plaza Landmarks (6 GPU Instanced Sets!)
+  // =========================================================================
+  // 5a. Hangang / Seongsu / Gangnam / Seokchon Lake Street Coffee Carts (Poly Haven CC0 CoffeeCart_01)
+  const coffeeCartRaw = [
+    [458, 616, 0.38], [1016, 336, -0.3], [1766, 354, 0.15],
+    [-1348, 42, 0.25], [-1284, 58, -0.2], [-392, -1042, -1.57],
+    [688, -408, 0.4], [656, -396, -0.3], [-1086, 236, 0.1],
+  ];
+  const coffeeCartSpots = coffeeCartRaw
+    .filter(([x, z]) => isDryLand(x, z, 7.5) && getClearanceToSeoulRoads(x, z) >= 1.4)
+    .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 1.0 }));
+  instanceGLBProp(group, "models/props/coffee_cart_01.glb", coffeeCartSpots, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+
+  // 5b. Hangang Riverside Wooden Viewing Piers / Docks (Poly Haven CC0 modular_wooden_pier)
+  const waterY = terrain?.waterLevel ?? -0.8;
+  const pierAnchors = [
+    [-1390, -108, 0.12], [-1340, -114, 0.12], [-1160, -78, 0.08],
+    [-220, 224, -0.05], [140, -210, 0.10], [640, -345, 0.16],
+    [1360, -120, -0.10], [1810, 356, 0.0],
+  ];
+  const pierSpots = pierAnchors
+    .filter(([x, z]) => Math.abs(x) <= halfBound && Math.abs(z) <= halfBound)
+    .map(([x, z, ry]) => ({ x, y: waterY - 0.18, z, ry, sx: 2.2, sy: 1.05, sz: 2.2 }));
+  instanceGLBProp(group, "models/props/wooden_pier.glb", pierSpots, {
+    castShadow: false, receiveShadow: true, category: "prop",
+  });
+
+  // 5c. Stadium & Night Plaza Floodlight Towers (Poly Haven CC0 flood_lights + night glow!)
+  const floodlightRaw = [
+    [1415, 290, 0.4], [1465, 265, -0.8], [1445, 345, 2.2], [1395, 335, 1.4], // 잠실 종합운동장
+    [1752, 342, 0.2], [1786, 342, -0.2],                                      // 잠실 롯데 광장
+    [-424, -1025, 1.57], [-392, -1065, -1.57],                                // 광화문 광장
+    [-1358, 52, 0.3], [-1328, 30, -2.5],                                      // 여의도 광장
+    [472, 608, 0.38], [504, 638, -2.75],                                      // 강남역 사거리 야간 조명
+  ];
+  const floodlightSpots = floodlightRaw
+    .filter(([x, z]) => isDryLand(x, z, 8.0) && getClearanceToSeoulRoads(x, z) >= 1.2)
+    .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 1.0 }));
+  instanceGLBProp(group, "models/props/stadium_floodlight.glb", floodlightSpots, {
+    castShadow: false,
+    receiveShadow: true,
+    category: "prop",
+    materialTweak: (m) => {
+      if (m.name && m.name.includes("FloodLampGlow")) nightGlowMats.push(m);
+    },
+  });
+
+  // 5d. Tall Alpine Conifers / Fir Trees for Namsan, Seoul Forest & Olympic Park (Poly Haven CC0 fir_tree_01)
+  const firRaw = [];
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 6;
+    const r = 38 + (i / 24) * 145;
+    firRaw.push([-208 + Math.cos(a) * r, -559 + Math.sin(a) * r, 0.85 + (i % 3) * 0.16]);
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    firRaw.push([660 + Math.cos(a) * 76, -408 + Math.sin(a) * 62, 0.82 + (i % 3) * 0.12]);
+    firRaw.push([1985 + Math.cos(a) * 84, 240 + Math.sin(a) * 66, 0.86 + (i % 3) * 0.12]);
+  }
+  const firSpots = firRaw
+    .filter(([x, z]) => Math.abs(x) <= halfBound && Math.abs(z) <= halfBound && sampleSeoulRiverCarve(x, z) >= -0.12 && getClearanceToSeoulRoads(x, z) >= 2.2)
+    .map(([x, z, sc], i) => ({ x, y: groundY(x, z) - 0.12, z, ry: (i * 1.61) % 6.28, scale: sc }));
+  instanceGLBProp(group, "models/props/fir_tree_seoul.glb", firSpots, {
+    castShadow: false,
+    receiveShadow: true,
+    category: "prop",
+    materialTweak: (m) => {
+      m.transparent = false;
+      m.alphaTest = 0.28;
+      m.side = THREE.DoubleSide;
+    },
+  });
+
+  // 5e. Authentic Seoul Road Cast-Iron Manhole Covers embedded flush along Hero Boulevards (Poly Haven CC0 water_manhole_cover)
+  const manholeSpots = [];
+  for (const road of SEOUL_PATHS) {
+    if (!heroBoulevardIds.has(road.id)) continue;
+    const pts = road.points;
+    for (let i = 0; i < pts.length - 1 && manholeSpots.length < 44; i++) {
+      const [ax, az] = pts[i];
+      const [bx, bz] = pts[i + 1];
+      const len = Math.hypot(bx - ax, bz - az);
+      if (len < 40) continue;
+      const mx = (ax + bx) * 0.5;
+      const mz = (az + bz) * 0.5;
+      if (!isDryLand(mx, mz, 7.0)) continue;
+      const roadY = terrain?.getWalkableHeightAt?.(mx, mz) ?? groundY(mx, mz);
+      manholeSpots.push({ x: mx + 1.8, y: roadY + 0.19, z: mz, ry: (i * 1.1) % 6.28, scale: 1.05 });
+    }
+  }
+  instanceGLBProp(group, "models/props/manhole_cover.glb", manholeSpots, {
     castShadow: false, receiveShadow: true, category: "prop",
   });
 

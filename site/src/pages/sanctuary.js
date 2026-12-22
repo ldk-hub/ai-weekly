@@ -19,7 +19,12 @@ import { ArchitectBuilder } from "./weeklyland/ArchitectBuilder.js";
 import { GuestHudController } from "./weeklyland/GuestHudController.js";
 import { PavilionDashboard } from "./weeklyland/PavilionDashboard.js";
 import { getPoolStats } from "./weeklyland/ToonMaterials.js";
-import { RealisticSkyEnvironment, setRealisticNightFactor, getRealisticAssetStats } from "./weeklyland/RealisticPBRMaterials.js";
+import {
+  RealisticSkyEnvironment,
+  setRealisticNightFactor,
+  setRealisticRainWetness,
+  getRealisticAssetStats,
+} from "./weeklyland/RealisticPBRMaterials.js";
 import { STAGE_LIST, STAGE_PALETTES, buildUnifiedParkWorld, getDominantZoneAt } from "./weeklyland/ParkThemeStages.js";
 import { OpenGameCraftEngine, MISSIONS } from "./weeklyland/OpenGameCraftEngine.js";
 import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
@@ -85,6 +90,8 @@ class WeeklyLandApp {
     this.baseMeadowWorld = null;
     this._financeUiAccum = 0;
     this._zoneBannerTimer = null;
+    this._rainWetness = 0;
+    this._cinemaHud = false;
 
     // Real-time Performance Optimizer State
     this.perf = {
@@ -122,7 +129,7 @@ class WeeklyLandApp {
     const h = this.canvas.clientHeight || 640;
     const composer = new EffectComposer(this.renderer);
     composer.addPass(new RenderPass(this.scene, this.cameraRig.camera));
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.14, 0.5, 0.82);
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.12, 0.45, 0.90);
     composer.addPass(this.bloomPass);
     return composer;
   }
@@ -202,7 +209,10 @@ class WeeklyLandApp {
         this.hud?.showToast("⚡ 드리프트 탈출 미니부스트! (+12% 니트로)", 1800);
       },
       onCollide: (impact) => {
-        if (impact > 8) this.cameraRig.addTrauma(Math.min(0.28, impact * 0.012));
+        if (impact > 8) {
+          this.cameraRig.addTrauma(Math.min(0.28, impact * 0.012));
+          this.audio.playCarCollide(Math.min(1, impact / 24));
+        }
       },
       onWaterSplash: (pos) => {
         this.audio.playCarLand(0.9);
@@ -219,7 +229,7 @@ class WeeklyLandApp {
     this.subway = new SeoulSubwayEngine(this.scene, this.terrain, {
       onStationAnnounce: (lineId, lineNo, stn) => {
         if (this.crowd?.player?.riding?.id === lineId) {
-          this.audio.playClick(880);
+          this.audio.playSubwayStationChime();
           this.hud?.showToast(`🚇 이번 역은 ${lineNo} [${stn.name}] 입니다. [하차]로 내릴 수 있습니다.`, 2600);
         }
       },
@@ -295,10 +305,10 @@ class WeeklyLandApp {
     this.cameraRig.targetFocus.set(entrance.x, 1.0, entrance.z);
     this.cameraRig.azimuth = -Math.PI * 0.38 + Math.PI;
     this.cameraRig.targetAzimuth = -Math.PI * 0.38 + Math.PI;
-    this.cameraRig.distance = 6.6;
-    this.cameraRig.targetDistance = 6.6;
-    this.cameraRig.pitch = 0.20;
-    this.cameraRig.targetPitch = 0.20;
+    this.cameraRig.distance = 5.45;
+    this.cameraRig.targetDistance = 5.45;
+    this.cameraRig.pitch = 0.155;
+    this.cameraRig.targetPitch = 0.155;
 
     this.atmosphere = new SanctuaryAtmosphere(this.scene, this.lights, {}, {
       onFestivalEvent: (ev) => this._handleFestivalEvent(ev),
@@ -605,6 +615,8 @@ class WeeklyLandApp {
           minimapReady: Boolean(app.minimap?.canvas),
           guestCount: app.crowd?.getGuestCount?.() || 0,
           audioEnabled: Boolean(app.audio?.enabled),
+          audioStats: app.audio?.getAudioStats?.() || null,
+          rainWetness: Number((app._rainWetness || 0).toFixed(2)),
           kinematics: app.crowd?.getKinematicsTelemetry?.() || { finiteCoords: true },
           ...craftStats,
         };
@@ -792,7 +804,16 @@ class WeeklyLandApp {
 
   _bindWelcomeGate() {
     document.getElementById("btn-wl-enter-park")?.addEventListener("click", () => this._enterPark("drive"));
+    document.getElementById("btn-wl-enter-night")?.addEventListener("click", () => this._enterPark("night_drive"));
     document.getElementById("btn-wl-enter-drone")?.addEventListener("click", () => this._enterPark("drone"));
+  }
+
+  _toggleCinemaHud() {
+    this._cinemaHud = !this._cinemaHud;
+    const shell = document.querySelector(".wl-stage-shell");
+    if (shell) shell.classList.toggle("is-cinema-hud", this._cinemaHud);
+    const hint = document.getElementById("wl-cinema-hint");
+    if (hint) hint.hidden = !this._cinemaHud;
   }
 
   _enterPark(mode = "drive") {
@@ -812,9 +833,15 @@ class WeeklyLandApp {
       this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
       this.hud.showToast("드론 시점으로 위클리 서울에 입장했습니다! WASD로 비행하거나 [드론] 버튼으로 드라이브 복귀하세요.", 4200);
     } else {
+      if (mode === "night_drive") {
+        this.atmosphere.setTimeMode("night");
+        this._syncAtmoLabels();
+      }
       this.toggleDriveMode(true, { silent: true });
       this.hud.showToast(
-        "🏎️ 블렌더 PBR 드라이브 출격! WASD 주행 · Q 드리프트 · Space 점프 · Shift 부스터 · C 차량교체",
+        mode === "night_drive"
+          ? "🌙 야간 서울 프리런 출격! WASD 주행 · Q 드리프트 · Shift 부스터 · C 차량교체 · Backspace UI 숨김"
+          : "🏎️ 위클리 서울 PBR 드라이브 출격! WASD 주행 · Q 드리프트 · Space 점프 · Shift 부스터 · Backspace UI 숨김",
         4800
       );
     }
@@ -1555,6 +1582,9 @@ class WeeklyLandApp {
         this.keys.jump = down;
       } else if (down && code === "KeyC" && this.worldState.mode === "guest") {
         this.cycleSeoulCar();
+      } else if (down && code === "Backspace" && !ev?.repeat) {
+        ev?.preventDefault();
+        this._toggleCinemaHud();
       } else if (down && code === "KeyE" && this.worldState.mode === "guest" && this.nearbySpot) {
         this._triggerInteraction(this.nearbySpot);
       } else if (down && code === "Escape") {
@@ -1730,21 +1760,25 @@ class WeeklyLandApp {
 
     const skyState = this.atmosphere.getSkyState();
     const isNight = Boolean(skyState.isNight);
+    const isRaining = Boolean(this.atmosphere.isRaining());
     const timeKey = this.atmosphere.getTimeKey();
     const nightFactor = timeKey === "night" ? 1.0 : timeKey === "sunset" ? 0.55 : timeKey === "dawn" ? 0.35 : 0.0;
     setRealisticNightFactor(nightFactor, this.clock.elapsedTime);
+    const targetWet = isRaining ? 1.0 : 0.0;
+    this._rainWetness += (targetWet - this._rainWetness) * Math.min(1, dt * 1.8);
+    setRealisticRainWetness(this._rainWetness);
     if (this.skyEnv) {
       const elev = timeKey === "night" ? -4 : timeKey === "sunset" ? 5 : timeKey === "dawn" ? 8 : 34;
       const turb = timeKey === "sunset" ? 6.5 : timeKey === "dawn" ? 4.8 : 2.8;
       const rayleigh = timeKey === "night" ? 0.45 : timeKey === "sunset" ? 2.6 : 1.45;
-      this.skyEnv.updateAtmosphere({ elevationDeg: elev, azimuthDeg: 145, turbidity: turb, rayleigh, nightFactor });
+      this.skyEnv.updateAtmosphere({ elevationDeg: elev, azimuthDeg: 145, turbidity: turb, rayleigh, nightFactor, isRaining });
     }
     if (this.lights?.dirLight) {
       this.lights.dirLight.target.position.set(atmoCenter.x, 0, atmoCenter.z);
       this.lights.dirLight.position.set(atmoCenter.x + 120, 175, atmoCenter.z + 95);
     }
     if (this.bloomPass) {
-      const targetStrength = (timeKey === "night" ? 0.46 : 0.08) + (skyState.bloomBoost || 0) * 0.5;
+      const targetStrength = (timeKey === "night" ? 0.28 : isRaining ? 0.12 : 0.08) + (skyState.bloomBoost || 0) * 0.35;
       this.bloomPass.strength += (targetStrength - this.bloomPass.strength) * Math.min(1, dt * 4);
     }
 
@@ -1782,6 +1816,7 @@ class WeeklyLandApp {
         speedKmh: carTele.kmh,
         boosting: carTele.boosting,
         drifting: carTele.drifting,
+        gear: carTele.gear,
       });
     } else {
       this.vehicle?.update(dt, {}, isNight, this.cameraRig.camera.position);

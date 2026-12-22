@@ -14,11 +14,14 @@ import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 
 const _sharedUniforms = {
   uNightFactor: { value: 0.0 },
+  uRainWetness: { value: 0.0 },
   uTime: { value: 0.0 },
 };
 
 const _archMaterials = new Map();
 const _pbrTexCache = new Map();
+const _structMatCache = new Map();
+const _rainWetMats = [];
 const _texLoader = new THREE.TextureLoader();
 
 const _assetStats = {
@@ -41,6 +44,26 @@ export function getRealisticAssetStats() {
 export function setRealisticNightFactor(night01, elapsedSec = 0) {
   _sharedUniforms.uNightFactor.value = THREE.MathUtils.clamp(Number(night01) || 0, 0, 1);
   _sharedUniforms.uTime.value = Number(elapsedSec) || 0;
+}
+
+export function registerRainWetMaterial(mat, { dryRough = 0.84, wetRough = 0.16, dryEnv = 1.0, wetEnv = 2.35 } = {}) {
+  if (!mat) return mat;
+  _rainWetMats.push({ mat, dryRough, wetRough, dryEnv, wetEnv });
+  return mat;
+}
+
+export function setRealisticRainWetness(wet01) {
+  const w = THREE.MathUtils.clamp(Number(wet01) || 0, 0, 1);
+  if (Math.abs(w - _sharedUniforms.uRainWetness.value) < 0.004) return;
+  _sharedUniforms.uRainWetness.value = w;
+  for (let i = 0; i < _rainWetMats.length; i++) {
+    const entry = _rainWetMats[i];
+    if (!entry.mat) continue;
+    entry.mat.roughness = THREE.MathUtils.lerp(entry.dryRough, entry.wetRough, w);
+    if ("envMapIntensity" in entry.mat) {
+      entry.mat.envMapIntensity = THREE.MathUtils.lerp(entry.dryEnv, entry.wetEnv, w);
+    }
+  }
 }
 
 /**
@@ -307,9 +330,31 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
           archRoughOut = texRough;
           archMetalOut = mix(uMetalRange.x, uMetalRange.y, glassMask);
 
-          // Warm ground-floor retail/lobby glow + selective night office/apartment illumination!
-          float lobbyGlow = (1.0 - smoothstep(2.4, 4.2, vertCoord)) * glassMask * mix(0.22, 0.85, uNightFactor);
-          archEmitColor = texEmit * mix(0.06, 1.38, uNightFactor) + vec3(1.0, 0.86, 0.62) * lobbyGlow;
+          // Warm ground-floor Raycity-style Korean 1F commercial storefront & illuminated Hangul fascia signboards!
+          float shopBay = floor((horizCoord + bldgSeed * 11.0) / 5.6);
+          float shopCellU = fract((horizCoord + bldgSeed * 11.0) / 5.6);
+          float shopSeed = archHash21(vec2(shopBay, floor(bldgSeed * 97.0)));
+          float isUrbanStore = step(0.24, shopSeed);
+          float shopMullion = step(0.08, fract(shopCellU * 3.0));
+          float shopWinMask = step(0.10, shopCellU) * step(shopCellU, 0.90) * shopMullion * smoothstep(0.30, 0.60, vertCoord) * (1.0 - smoothstep(2.65, 3.05, vertCoord));
+          float signStripMask = step(0.07, shopCellU) * step(shopCellU, 0.93) * smoothstep(3.15, 3.35, vertCoord) * (1.0 - smoothstep(4.20, 4.40, vertCoord));
+          vec3 signPalette = shopSeed < 0.38
+            ? vec3(0.92, 0.22, 0.14)
+            : shopSeed < 0.54
+              ? vec3(0.14, 0.56, 0.96)
+              : shopSeed < 0.70
+                ? vec3(0.96, 0.72, 0.18)
+                : shopSeed < 0.85
+                  ? vec3(0.14, 0.78, 0.46)
+                  : vec3(0.86, 0.90, 0.96);
+          float storefrontIntensity = mix(0.06, 0.82, uNightFactor) * isUrbanStore;
+          vec3 shopWindowGlow = vec3(1.0, 0.86, 0.62) * shopWinMask * storefrontIntensity * 0.48;
+          vec3 signFasciaGlow = signPalette * signStripMask * storefrontIntensity * 0.74;
+          float lobbyGlow = (1.0 - smoothstep(2.4, 3.8, vertCoord)) * glassMask * mix(0.10, 0.42, uNightFactor);
+          archEmitColor = texEmit * mix(0.06, 1.38, uNightFactor) + vec3(1.0, 0.85, 0.60) * lobbyGlow + shopWindowGlow + signFasciaGlow;
+          if (signStripMask * isUrbanStore > 0.5) {
+            diffuseColor.rgb = mix(diffuseColor.rgb, signPalette * 0.72, 0.65);
+          }
         }`
       )
       .replace(
@@ -369,29 +414,39 @@ function hash2d(x, y) {
 
 function drawKoreanHighwayMarkings(ctx, size) {
   // Authentic deep Korean dark asphalt tarmac glaze over Poly Haven scanned aggregate grain
-  ctx.fillStyle = "rgba(12, 16, 22, 0.56)";
+  ctx.fillStyle = "rgba(14, 18, 24, 0.54)";
   ctx.fillRect(0, 0, size, size);
 
-  // Outer road shoulder white solid lines (leaves asphalt edge dark & clean!)
-  ctx.fillStyle = "rgba(236, 242, 248, 0.88)";
-  ctx.fillRect(Math.round(size * 0.035), 0, Math.max(3, Math.round(size * 0.012)), size);
-  ctx.fillRect(Math.round(size * 0.953), 0, Math.max(3, Math.round(size * 0.012)), size);
+  // Subtle worn tire-track lanes (adds Raycity realism under headlights & streetlights!)
+  ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
+  for (const tx of [0.16, 0.37, 0.63, 0.84]) {
+    ctx.fillRect(Math.round(size * (tx - 0.045)), 0, Math.round(size * 0.09), size);
+  }
+
+  // Outer road shoulder white solid lines + subtle yellow curb edge strip
+  ctx.fillStyle = "rgba(236, 242, 248, 0.90)";
+  ctx.fillRect(Math.round(size * 0.032), 0, Math.max(3, Math.round(size * 0.012)), size);
+  ctx.fillRect(Math.round(size * 0.956), 0, Math.max(3, Math.round(size * 0.012)), size);
+
+  // Iconic Seoul Bus-Only Lane Blue Solid Line (버스전용차로 청색 실선 — Raycity signature!)
+  ctx.fillStyle = "rgba(37, 130, 246, 0.88)";
+  ctx.fillRect(Math.round(size * 0.865), 0, Math.max(3, Math.round(size * 0.012)), size);
 
   // Iconic Korean Double Yellow Center Median Line!
   const mid = Math.round(size * 0.5);
-  const yw = Math.max(3, Math.round(size * 0.012));
+  const yw = Math.max(4, Math.round(size * 0.013));
   ctx.fillStyle = "#facc15";
   ctx.fillRect(mid - yw - 2, 0, yw, size);
   ctx.fillRect(mid + 2, 0, yw, size);
 
   // Crisp 4-6 Lane Dashed White Lane Dividers (2 lanes each direction!)
-  ctx.fillStyle = "rgba(241, 245, 249, 0.86)";
+  ctx.fillStyle = "rgba(241, 245, 249, 0.90)";
   const step = Math.round(size * 0.22);
-  const dash = Math.round(size * 0.11);
+  const dash = Math.round(size * 0.115);
   const lw = Math.max(3, Math.round(size * 0.011));
   for (let y = Math.round(step * 0.2); y < size; y += step) {
     ctx.fillRect(Math.round(size * 0.268), y, lw, dash);
-    ctx.fillRect(Math.round(size * 0.732) - lw, y, lw, dash);
+    ctx.fillRect(Math.round(size * 0.722) - lw, y, lw, dash);
   }
 }
 
@@ -532,6 +587,92 @@ export function getRealisticGroundPBRSet() {
 }
 
 /**
+ * Shared Poly Haven CC0 Structural PBR Texture Triplet Loader (`concrete`, `steel`, `gravel`).
+ */
+function loadStructuralPBRTriplet(prefix, repeatX = 4, repeatY = 4) {
+  const key = `structPBR:${prefix}:${repeatX}:${repeatY}`;
+  if (_pbrTexCache.has(key)) return _pbrTexCache.get(key);
+
+  const prep = (tex, isSRGB) => {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+    tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  };
+  const map = prep(_texLoader.load(`textures/pbr/${prefix}_diff.jpg`, () => {
+    _assetStats.pbrGroundLoaded++;
+  }), true);
+  const normalMap = prep(_texLoader.load(`textures/pbr/${prefix}_nor.jpg`), false);
+  const roughnessMap = prep(_texLoader.load(`textures/pbr/${prefix}_rough.jpg`), false);
+
+  const set = { map, normalMap, roughnessMap };
+  _pbrTexCache.set(key, set);
+  return set;
+}
+
+/** Poly Haven CC0 `concrete_wall_008` PBR material for Han River bridges, piers & Line 2 viaducts! */
+export function getRealisticBridgeConcreteMat(tintHex = 0xd2d8e0, { repeatX = 4, repeatY = 2 } = {}) {
+  const key = `bridgeConcrete:${tintHex}:${repeatX}:${repeatY}`;
+  if (_structMatCache.has(key)) return _structMatCache.get(key);
+  const set = loadStructuralPBRTriplet("concrete", repeatX, repeatY);
+  const mat = new THREE.MeshStandardMaterial({
+    color: tintHex,
+    map: set.map,
+    normalMap: set.normalMap,
+    normalScale: new THREE.Vector2(0.65, 0.65),
+    roughnessMap: set.roughnessMap,
+    roughness: 0.86,
+    metalness: 0.06,
+  });
+  mat.userData.isSharedPool = true;
+  registerRainWetMaterial(mat, { dryRough: 0.86, wetRough: 0.34, dryEnv: 0.9, wetEnv: 1.7 });
+  _structMatCache.set(key, mat);
+  return mat;
+}
+
+/** Poly Haven CC0 `blue_metal_plate` PBR material for steel bridge trusses, gantries & overpasses! */
+export function getRealisticSteelTrussMat(tintHex = 0x5282b4, { repeatX = 3, repeatY = 2 } = {}) {
+  const key = `steelTruss:${tintHex}:${repeatX}:${repeatY}`;
+  if (_structMatCache.has(key)) return _structMatCache.get(key);
+  const set = loadStructuralPBRTriplet("steel", repeatX, repeatY);
+  const mat = new THREE.MeshStandardMaterial({
+    color: tintHex,
+    map: set.map,
+    normalMap: set.normalMap,
+    normalScale: new THREE.Vector2(0.55, 0.55),
+    roughnessMap: set.roughnessMap,
+    roughness: 0.42,
+    metalness: 0.76,
+    envMapIntensity: 1.25,
+  });
+  mat.userData.isSharedPool = true;
+  registerRainWetMaterial(mat, { dryRough: 0.42, wetRough: 0.18, dryEnv: 1.25, wetEnv: 2.1 });
+  _structMatCache.set(key, mat);
+  return mat;
+}
+
+/** Poly Haven CC0 `gravel_concrete` PBR material for Line 2 subway track ballast & concrete beds! */
+export function getRealisticBallastMat(tintHex = 0x9aa0a8, { repeatX = 6, repeatY = 2 } = {}) {
+  const key = `ballast:${tintHex}:${repeatX}:${repeatY}`;
+  if (_structMatCache.has(key)) return _structMatCache.get(key);
+  const set = loadStructuralPBRTriplet("gravel", repeatX, repeatY);
+  const mat = new THREE.MeshStandardMaterial({
+    color: tintHex,
+    map: set.map,
+    normalMap: set.normalMap,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    roughnessMap: set.roughnessMap,
+    roughness: 0.94,
+    metalness: 0.03,
+  });
+  mat.userData.isSharedPool = true;
+  _structMatCache.set(key, mat);
+  return mat;
+}
+
+/**
  * Realistic Reflective Animated Han River Water Normal Map (256x256 layered waves).
  */
 export function getRealisticWaterNormalMap() {
@@ -595,6 +736,7 @@ export class RealisticSkyEnvironment {
       ["day", "textures/hdri/day_puresky_1k.hdr"],
       ["sunset", "textures/hdri/sunset_puresky_1k.hdr"],
       ["night", "textures/hdri/night_urban_1k.hdr"],
+      ["rain", "textures/hdri/rain_overcast_1k.hdr"],
     ];
     for (const [slot, url] of sources) {
       loader.load(
@@ -623,9 +765,15 @@ export class RealisticSkyEnvironment {
     if (!rt || !raw) return false;
     this.scene.environment = rt.texture;
     if (slot === "night") {
-      // Keep pure deep night sky backdrop (avoid urban HDRI trees on horizon) while using real urban night HDRI for PBR reflections!
-      this.scene.background = new THREE.Color(0x070d1c);
-      this.scene.environmentIntensity = 0.48;
+      // Moody Raycity Seoul night sky backdrop + rich urban night HDRI specular reflections on cars & wet asphalt!
+      this.scene.background = new THREE.Color(0x0c1324);
+      this.scene.environmentIntensity = 0.62;
+      this.sky.visible = false;
+    } else if (slot === "rain") {
+      // Authentic Poly Haven CC0 overcast pure-sky HDRI for monsoon/rain reflections!
+      this.scene.background = raw;
+      this.scene.backgroundIntensity = 0.72;
+      this.scene.environmentIntensity = 0.88;
       this.sky.visible = false;
     } else {
       this.scene.background = raw;
@@ -644,8 +792,9 @@ export class RealisticSkyEnvironment {
     mieCoefficient = 0.005,
     mieDirectionalG = 0.82,
     nightFactor = 0,
+    isRaining = false,
   } = {}) {
-    const slot = nightFactor >= 0.78 ? "night" : nightFactor >= 0.25 ? "sunset" : "day";
+    const slot = nightFactor >= 0.78 ? "night" : isRaining ? "rain" : nightFactor >= 0.25 ? "sunset" : "day";
     const slotChanged = slot !== this._activeSlot;
     this._activeSlot = slot;
 

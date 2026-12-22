@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-20T05:42:42.476Z",
-  "workflow": "nexu-io/opengame + PolyHaven CC0 + Khronos CC-BY-4.0",
+  "generatedAt": "2026-12-22T02:30:00.000Z",
+  "workflow": "nexu-io/opengame + PolyHaven CC0 + Meta Open Sound CC0 + Khronos CC-BY-4.0",
   "assets": [
     {
       "asset": "textures/hdri/day_puresky_1k.hdr",
@@ -16,6 +16,12 @@
       "asset": "textures/hdri/night_urban_1k.hdr",
       "source": "https://polyhaven.com/a/blaubeuren_night",
       "license": "CC0 1.0"
+    },
+    {
+      "asset": "textures/hdri/rain_overcast_1k.hdr",
+      "source": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+      "license": "CC0 1.0",
+      "note": "Overcast pure-sky HDRI for monsoon/rain reflections on wet Seoul asphalt"
     },
     {
       "asset": "textures/pbr/asphalt_*.jpg",
@@ -36,6 +42,24 @@
       "asset": "textures/pbr/brick_*.jpg",
       "source": "https://polyhaven.com/a/brick_wall_003",
       "license": "CC0 1.0"
+    },
+    {
+      "asset": "textures/pbr/concrete_*.jpg",
+      "source": "https://polyhaven.com/a/concrete_wall_008",
+      "license": "CC0 1.0",
+      "note": "Han River bridge piers, box girders & Line 2 elevated viaduct concrete PBR"
+    },
+    {
+      "asset": "textures/pbr/steel_*.jpg",
+      "source": "https://polyhaven.com/a/blue_metal_plate",
+      "license": "CC0 1.0",
+      "note": "Han River bridge trusses, steel pedestrian overpasses & subway rail trusses PBR"
+    },
+    {
+      "asset": "textures/pbr/gravel_*.jpg",
+      "source": "https://polyhaven.com/a/gravel_concrete",
+      "license": "CC0 1.0",
+      "note": "Seoul Metro elevated track ballast bed PBR"
     },
     {
       "asset": "models/props/street_lamp_01.glb",
@@ -152,6 +176,54 @@
       "note": "Photoscanned conifer/pine for Namsan & Seoul Forest"
     },
     {
+      "asset": "models/props/coffee_cart_01.glb",
+      "source": "https://polyhaven.com/a/CoffeeCart_01",
+      "license": "CC0 1.0",
+      "note": "Hangang Park & Seongsu/Gangnam street coffee cart (Blender 5.3 WebP opt)"
+    },
+    {
+      "asset": "models/props/wooden_pier.glb",
+      "source": "https://polyhaven.com/a/modular_wooden_pier",
+      "license": "CC0 1.0",
+      "note": "Hangang & Seokchon Lake riverside wooden viewing pier (Blender 5.3 WebP opt)"
+    },
+    {
+      "asset": "models/props/river_marker.glb",
+      "source": "https://polyhaven.com/a/lateral_sea_marker",
+      "license": "CC0 1.0",
+      "note": "Han River marine channel bridge approach marker (Blender 5.3 WebP opt)"
+    },
+    {
+      "asset": "models/props/stadium_floodlight.glb",
+      "source": "https://polyhaven.com/a/flood_lights",
+      "license": "CC0 1.0",
+      "note": "Jamsil Sports Complex & Seoul night plaza floodlight tower (Blender 5.3 WebP opt)"
+    },
+    {
+      "asset": "models/props/utility_box_01.glb",
+      "source": "https://polyhaven.com/a/utility_box_01",
+      "license": "CC0 1.0",
+      "note": "Korean sidewalk electrical transformer cabinet variant (Blender 5.3 WebP opt)"
+    },
+    {
+      "asset": "models/props/fir_tree_seoul.glb",
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0 1.0",
+      "note": "Tall urban park conifer for Namsan, Seoul Forest & Olympic Park (Blender 5.3 WebP opt)"
+    },
+    {
+      "asset": "models/props/manhole_cover.glb",
+      "source": "https://polyhaven.com/a/water_manhole_cover",
+      "license": "CC0 1.0",
+      "note": "Cast-iron Seoul boulevard manhole cover (Blender 5.3 WebP opt)"
+    },
+    {
+      "asset": "sanctuary-assets/audio/*.mp3 (15 tracks + audio_manifest.json)",
+      "source": "https://github.com/facebookincubator/Meta-open-sound (corpora/oculus-audio-pack/ogg)",
+      "license": "CC0 1.0",
+      "note": "Studio car engine idle/high loops, gear shift, hydraulic jump, nitro boost, collision impact, city & rain loops, subway passby/doors, UI click, coin, fanfare, firework (FFmpeg mono MP3 opt)"
+    },
+    {
       "asset": "models/props/traffic_cone.glb",
       "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/TrafficCone/glTF-Binary/TrafficCone.glb",
       "author": "hinndia (model & textures), Rob Tuytel / Poly Haven (CC0 base textures)",
@@ -209,8 +281,8 @@
       "license": "MIT License"
     },
     {
-      "asset": "models/cars/seoul-n.glb, taxi-turbo.glb",
-      "source": "https://github.com/jiaxiantao/3d-car-viewing (debranded & normalized in Blender 5.3)",
+      "asset": "models/cars/seoul-n.glb, taxi-turbo.glb (+ repaired lod_seoul-n.glb, lod_taxi-turbo.glb)",
+      "source": "https://github.com/jiaxiantao/3d-car-viewing (debranded, validated & LOD-optimized in Blender 5.3)",
       "license": "MIT License"
     },
     {

@@ -88,10 +88,10 @@ export class ParkCameraRig {
       this.camera.fov = 70;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "car_chase") {
-      this.targetDistance = 6.6;
-      this.targetPitch = 0.20;
-      this._baseFov = 54;
-      this.camera.fov = 54;
+      this.targetDistance = 5.45;
+      this.targetPitch = 0.155;
+      this._baseFov = 56;
+      this.camera.fov = 56;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "ride_chase") {
       this._baseFov = 58;
@@ -142,33 +142,34 @@ export class ParkCameraRig {
     const damp = 1 - Math.exp(-10 * stepDt);
 
     if (this.mode === "car_chase" && carState) {
-      // Elastic chase camera behind car heading with drift swing & nitro pullback!
-      const speed01 = Math.min(1, Math.abs(carState.speed || 0) / 68);
-      const behindAzimuth = (carState.heading || 0) + Math.PI;
-      if (!this.isOrbitDragging && Math.abs(carState.speed || 0) > 1.5) {
+      // Raycity-style low heroic rear chase camera with smooth drift flank framing & nitro pullback!
+      const speed01 = Math.min(1, Math.abs(carState.speed || 0) / 52);
+      const driftSwing = Number.isFinite(carState.driftAngle) ? carState.driftAngle * 0.36 : 0;
+      const behindAzimuth = (carState.heading || 0) + Math.PI - driftSwing;
+      if (!this.isOrbitDragging && Math.abs(carState.speed || 0) > 1.2) {
         let diff = ((behindAzimuth - this.targetAzimuth + Math.PI) % (Math.PI * 2)) - Math.PI;
         if (diff < -Math.PI) diff += Math.PI * 2;
-        this.targetAzimuth += diff * Math.min(1, stepDt * (3.8 + speed01 * 4.5));
+        this.targetAzimuth += diff * Math.min(1, stepDt * (4.4 + speed01 * 5.0));
       }
-      this.azimuth += (this.targetAzimuth - this.azimuth) * Math.min(1, stepDt * 9);
-      this.pitch += (THREE.MathUtils.clamp(this.targetPitch, 0.12, 0.92) - this.pitch) * damp;
-      const desiredDist = THREE.MathUtils.clamp(this.targetDistance + speed01 * 1.8 + (carState.boosting ? 1.4 : 0), 4.6, 18);
-      this.distance += (desiredDist - this.distance) * Math.min(1, stepDt * 6);
+      this.azimuth += (this.targetAzimuth - this.azimuth) * Math.min(1, stepDt * 10);
+      this.pitch += (THREE.MathUtils.clamp(this.targetPitch, 0.10, 0.88) - this.pitch) * damp;
+      const desiredDist = THREE.MathUtils.clamp(this.targetDistance + speed01 * 1.35 + (carState.boosting ? 1.15 : 0), 4.2, 16);
+      this.distance += (desiredDist - this.distance) * Math.min(1, stepDt * 6.5);
 
       const fwdX = Math.sin(carState.heading || 0);
       const fwdZ = Math.cos(carState.heading || 0);
       this.targetFocus.set(
-        carState.x + fwdX * (1.4 + speed01 * 1.8),
-        carState.y + 0.9,
-        carState.z + fwdZ * (1.4 + speed01 * 1.8)
+        carState.x + fwdX * (1.7 + speed01 * 2.1),
+        carState.y + 0.86,
+        carState.z + fwdZ * (1.7 + speed01 * 2.1)
       );
-      this.focus.lerp(this.targetFocus, 1 - Math.exp(-13 * stepDt));
+      this.focus.lerp(this.targetFocus, 1 - Math.exp(-14 * stepDt));
 
       const horiz = Math.cos(this.pitch) * this.distance;
       const vert = Math.sin(this.pitch) * this.distance;
       this.camera.position.set(
         this.focus.x + Math.sin(this.azimuth) * horiz,
-        Math.max(carState.y + 1.15, this.focus.y + vert),
+        Math.max(carState.y + 0.98, this.focus.y + vert),
         this.focus.z + Math.cos(this.azimuth) * horiz
       );
       this.camera.up.set(0, 1, 0);

@@ -23,3 +23,15 @@ site/public/textures/pbr/grass_*.jpg,P2-env,1,Poly Haven CC0 leafy_grass (512px 
 site/public/textures/pbr/paver_*.jpg,P2-env,4,Poly Haven CC0 patterned_concrete_pavers_03 (512px opt),CC0 1.0,Gwanghwamun / Seoul / Yeouido stone plaza PBR
 site/public/textures/pbr/brick_*.jpg,P2-env,1,Poly Haven CC0 brick_wall_003 (512px opt),CC0 1.0,Yeongdeungpo plaza & Mullae brick PBR
 site/public/textures/facades/facade_*_{diff,nor,rough,emit}.jpg,P2-env,860,Nano Banana + OpenGame game-textures.md toroidal Sobel PBR derivation,Project Original,7 seamless photorealistic Seoul building facade PBR sets (glass_blue/gold, korean_apt, granite, brick, hanok_palace, luxury_mall)
+site/public/textures/hdri/rain_overcast_1k.hdr,P2-env,1,Poly Haven CC0 kloofendal_overcast_puresky,CC0 1.0,Overcast rain pure-sky HDRI for monsoon & wet asphalt reflections
+site/public/textures/pbr/concrete_*.jpg,P2-env,17,Poly Haven CC0 concrete_wall_008 (512px opt),CC0 1.0,Han River bridge piers & Line 2 elevated viaduct concrete PBR
+site/public/textures/pbr/steel_*.jpg,P2-env,17,Poly Haven CC0 blue_metal_plate (512px opt),CC0 1.0,Bridge steel trusses, pedestrian overpasses & subway steelwork PBR
+site/public/textures/pbr/gravel_*.jpg,P2-env,4,Poly Haven CC0 gravel_concrete (512px opt),CC0 1.0,Seoul Metro elevated track ballast bed PBR
+site/public/models/props/coffee_cart_01.glb,P1-instanced,9,Poly Haven CC0 CoffeeCart_01 (Blender WebP opt),CC0 1.0,Hangang & Seoul street coffee carts
+site/public/models/props/wooden_pier.glb,P1-instanced,8,Poly Haven CC0 modular_wooden_pier (Blender WebP opt),CC0 1.0,Hangang & Seokchon Lake wooden viewing piers
+site/public/models/props/river_marker.glb,P1-instanced,18,Poly Haven CC0 lateral_sea_marker (Blender WebP opt),CC0 1.0,Han River navigation markers near bridge approaches
+site/public/models/props/stadium_floodlight.glb,P1-instanced,12,Poly Haven CC0 flood_lights (Blender WebP opt),CC0 1.0,Jamsil Sports Complex & Seoul night plaza floodlight towers
+site/public/models/props/utility_box_01.glb,P1-instanced,22,Poly Haven CC0 utility_box_01 (Blender WebP opt),CC0 1.0,Korean roadside electrical cabinet variant
+site/public/models/props/fir_tree_seoul.glb,P1-instanced,48,Poly Haven CC0 fir_tree_01 (Blender WebP opt),CC0 1.0,Namsan, Seoul Forest & Olympic Park tall conifers
+site/public/models/props/manhole_cover.glb,P1-instanced,44,Poly Haven CC0 water_manhole_cover (Blender WebP opt),CC0 1.0,Seoul boulevard cast-iron road manhole covers
+site/public/sanctuary-assets/audio/*.mp3,P1-audio,15,Meta Open Sound / Oculus Audio Pack (CC0-1.0),CC0 1.0,15 studio CC0 tracks (car engine idle/high, shift, hydraulic jump, boost, impact, city & rain loops, subway, UI, coin, fanfare, firework)

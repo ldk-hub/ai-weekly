@@ -5,6 +5,7 @@ import {
   getRealisticRoadPBRSet,
   getRealisticGroundPBRSet,
   getRealisticWaterNormalMap,
+  registerRainWetMaterial,
 } from "./RealisticPBRMaterials.js";
 import {
   sampleSeoulRiverCarve,
@@ -438,17 +439,20 @@ export class TerrainAndPathEngine {
     for (const hub of hubPlazas) {
       if (Math.abs(hub.x) > this.size * 0.48 || Math.abs(hub.z) > this.size * 0.48) continue;
       const plazaSet = getRealisticRoadPBRSet(hub.style);
-      const plazaMat = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        map: plazaSet.map,
-        normalMap: plazaSet.normalMap,
-        normalScale: new THREE.Vector2(0.45, 0.45),
-        ...(plazaSet.roughnessMap ? { roughnessMap: plazaSet.roughnessMap } : {}),
-        roughness: 0.86,
-        metalness: 0.05,
-        polygonOffset: true,
-        polygonOffsetFactor: -1,
-      });
+      const plazaMat = registerRainWetMaterial(
+        new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: plazaSet.map,
+          normalMap: plazaSet.normalMap,
+          normalScale: new THREE.Vector2(0.45, 0.45),
+          ...(plazaSet.roughnessMap ? { roughnessMap: plazaSet.roughnessMap } : {}),
+          roughness: 0.86,
+          metalness: 0.05,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+        }),
+        { dryRough: 0.86, wetRough: 0.22, dryEnv: 1.0, wetEnv: 2.15 }
+      );
       const plazaMesh = new THREE.Mesh(new THREE.BoxGeometry(hub.w, 0.24, hub.d), plazaMat);
       plazaMesh.position.set(hub.x, Math.max(this.waterLevel + 0.35, this.getHeightAt(hub.x, hub.z) + 0.06), hub.z);
       plazaMesh.receiveShadow = true;
@@ -461,26 +465,36 @@ export class TerrainAndPathEngine {
 
       const palette = PATH_STYLES[pathDef.style] || PATH_STYLES.sandstone;
       const roadSet = getRealisticRoadPBRSet(pathDef.style || "sandstone");
-      const pathMat = new THREE.MeshStandardMaterial({
-        color: palette.main,
-        map: roadSet.map,
-        normalMap: roadSet.normalMap,
-        normalScale: new THREE.Vector2(0.55, 0.55),
-        ...(roadSet.roughnessMap ? { roughnessMap: roadSet.roughnessMap } : {}),
-        roughness: 0.84,
-        metalness: 0.06,
-        side: THREE.DoubleSide,
-        polygonOffset: true,
-        polygonOffsetFactor: -3,
-      });
-      const curbMat = new THREE.MeshStandardMaterial({
-        color: palette.curb,
-        roughness: 0.84,
-        metalness: 0.06,
-        side: THREE.DoubleSide,
-        polygonOffset: true,
-        polygonOffsetFactor: 2,
-      });
+      const curbSet = getRealisticRoadPBRSet("pastel_pink");
+      const pathMat = registerRainWetMaterial(
+        new THREE.MeshStandardMaterial({
+          color: palette.main,
+          map: roadSet.map,
+          normalMap: roadSet.normalMap,
+          normalScale: new THREE.Vector2(0.55, 0.55),
+          ...(roadSet.roughnessMap ? { roughnessMap: roadSet.roughnessMap } : {}),
+          roughness: 0.84,
+          metalness: 0.06,
+          side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: -3,
+        }),
+        { dryRough: 0.84, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.45 }
+      );
+      const curbMat = registerRainWetMaterial(
+        new THREE.MeshStandardMaterial({
+          color: palette.curb,
+          map: curbSet.map,
+          normalMap: curbSet.normalMap,
+          normalScale: new THREE.Vector2(0.4, 0.4),
+          roughness: 0.86,
+          metalness: 0.05,
+          side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: 2,
+        }),
+        { dryRough: 0.86, wetRough: 0.28, dryEnv: 0.9, wetEnv: 1.85 }
+      );
 
       const curve = new THREE.CatmullRomCurve3(pts, Boolean(pathDef.closed), "centripetal", 0.25);
       const samples = Math.max(48, Math.min(520, Math.round(curve.getLength() / 10)));

@@ -2,6 +2,11 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { safeDisposeObjectTree } from "./ToonMaterials.js";
 import { createPixelSignTexture } from "./PixelArt3D.js";
+import {
+  getRealisticBridgeConcreteMat,
+  getRealisticSteelTrussMat,
+  getRealisticBallastMat,
+} from "./RealisticPBRMaterials.js";
 import { SEOUL_SUBWAY_LINES } from "./SeoulMapData.js";
 
 const _pbrSubwayMats = new Map();
@@ -418,13 +423,13 @@ export class SeoulSubwayEngine {
 
     const m = elevFrames.length;
     const deckW = lineDef.doubleTrack ? 5.6 : 3.4;
-    const deckMat = pbrMat(0x88919c, 0.84, 0.06);
-    const ballastMat = pbrMat(0x4f5258, 0.94, 0.03);
+    const deckMat = getRealisticBridgeConcreteMat(0xbcc4cf, { repeatX: 2, repeatY: 2 });
+    const ballastMat = getRealisticBallastMat(0x888d94, { repeatX: 4, repeatY: 2 });
     const wallMat = pbrMat(0xbfe3f7, 0.14, 0.18, { transparent: true, opacity: 0.42 });
     const railMat = pbrMat(0x3a4350, 0.30, 0.85);
     const lineMat = pbrMat(lineDef.color, 0.38, 0.45);
-    const pierMat = pbrMat(0x707985, 0.88, 0.04);
-    const steelMat = pbrMat(0x334155, 0.38, 0.78);
+    const pierMat = getRealisticBridgeConcreteMat(0xa8b1bd, { repeatX: 2, repeatY: 3 });
+    const steelMat = getRealisticSteelTrussMat(0x4b5c70, { repeatX: 2, repeatY: 2 });
 
     const deckInst = new THREE.InstancedMesh(new THREE.BoxGeometry(deckW, 0.95, 1), deckMat, m);
     const ballastInst = new THREE.InstancedMesh(new THREE.BoxGeometry(deckW - 0.8, 0.22, 1), ballastMat, m);
@@ -548,7 +553,7 @@ export class SeoulSubwayEngine {
     g.position.set(frame.pos.x, gy, frame.pos.z);
     g.rotation.y = Math.atan2(frame.tangent.x, frame.tangent.z);
 
-    const wallMat = pbrMat(0x64748b, 0.85, 0.08);
+    const wallMat = getRealisticBridgeConcreteMat(0x9ca6b3, { repeatX: 2, repeatY: 2 });
     const darkMat = basicMat(0x050810);
     const leftW = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.6, 8.0), wallMat);
     leftW.position.set(-3.4, 2.3, 0);
@@ -579,8 +584,8 @@ export class SeoulSubwayEngine {
     g.position.set(midX, deckY, midZ);
     g.rotation.y = yaw;
 
-    const steelMat = pbrMat(colorHex, 0.36, 0.78);
-    const pierMat = pbrMat(0x64748b, 0.88, 0.06);
+    const steelMat = getRealisticSteelTrussMat(colorHex, { repeatX: 4, repeatY: 2 });
+    const pierMat = getRealisticBridgeConcreteMat(0x9ba4b2, { repeatX: 2, repeatY: 3 });
     const trussH = 7.4;
     const trussW = 7.2;
     const bays = Math.max(8, Math.round(len / 18));

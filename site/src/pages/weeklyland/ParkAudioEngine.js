@@ -1,19 +1,19 @@
 /**
- * WeeklyLand Procedural + 3D Spatial Web Audio Soundscape Engine
- * Zero external audio download overhead, 4-voice budget cap for smooth 60fps mobile/desktop:
- * - Roller Coaster: chain-lift clacks, LSM boost hum, velocity wind rush, drop crowd cheers
- * - Carousel: nostalgic Fairground Calliope organ waltz melody (spatial proximity fade!)
- * - Pendulum / Thrill Rides: synchronized rhythmic swing whooshes & winch tension
- * - Water Rides: splash bursts & water flow; Bumper/Kart: rubber boing & electric hum
- * - Economy & Weather SFX: Cha-Ching coin chime, camera shutter, firework boom, rain patter
+ * WeeklyLand CC0 Studio Audio + Procedural WebAudio Soundscape Engine
+ * Loads verified CC0-1.0 studio audio clips (Meta Open Sound / Oculus Audio Pack + OpenGameArt CC0)
+ * from `sanctuary-assets/audio/audio_manifest.json` with zero-hitch fallback to procedural WebAudio synths:
+ * - Dual-layer real CC0 car engine loops (idle + high RPM crossfade + gear shift + hydraulic jump + nitro boost)
+ * - Real CC0 Seoul urban ambience & rain-on-asphalt loops controlled by single mute toggle
+ * - Studio CC0 UI clicks, coin chimes, zone belltree, mission fanfare, subway passby & firework booms
  */
 const CAROUSEL_MELODY = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46, 523.25, 659.25, 783.99, 1046.5];
 
 const BIOME_BGM_SCALES = {
-  "sunlit-meadow": { notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99], stepSec: 0.48, type: "triangle", vol: 0.017 },
-  "tropical-lagoon": { notes: [587.33, 739.99, 880.0, 987.77, 880.0, 739.99, 659.25, 880.0], stepSec: 0.40, type: "sine", vol: 0.019 },
-  "spooky-halloween": { notes: [329.63, 392.0, 493.88, 392.0, 349.23, 440.0, 392.0, 311.13], stepSec: 0.54, type: "triangle", vol: 0.016 },
-  "alpine-winter": { notes: [659.25, 783.99, 987.77, 1174.66, 987.77, 880.0, 783.99, 1046.5], stepSec: 0.52, type: "sine", vol: 0.016 },
+  "sunlit-meadow": { notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99], stepSec: 0.48, type: "triangle", vol: 0.015 },
+  "tropical-lagoon": { notes: [587.33, 739.99, 880.0, 987.77, 880.0, 739.99, 659.25, 880.0], stepSec: 0.40, type: "sine", vol: 0.017 },
+  "gangnam-jamsil": { notes: [440.0, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 659.25], stepSec: 0.42, type: "triangle", vol: 0.015 },
+  "spooky-halloween": { notes: [329.63, 392.0, 493.88, 392.0, 349.23, 440.0, 392.0, 311.13], stepSec: 0.54, type: "triangle", vol: 0.015 },
+  "alpine-winter": { notes: [659.25, 783.99, 987.77, 1174.66, 987.77, 880.0, 783.99, 1046.5], stepSec: 0.52, type: "sine", vol: 0.015 },
 };
 
 export class ParkAudioEngine {
@@ -32,6 +32,47 @@ export class ParkAudioEngine {
     this._ambientRideTimer = 0;
     this._cheerCooldown = 0;
     this._coinCooldown = 0;
+    this._collideCooldown = 0;
+    this._lastGear = "1";
+
+    // CC0 Manifest & Decoded AudioBuffer Cache
+    this._manifestUrl = "sanctuary-assets/audio/audio_manifest.json";
+    this._manifestTracks = [];
+    this._manifestLoaded = false;
+    this._manifestLoading = false;
+    this._buffersDecoded = false;
+    this._buffers = new Map();
+    this._loopNodes = {};
+    if (typeof window !== "undefined" && typeof fetch === "function") {
+      this._prefetchManifestMeta();
+    }
+  }
+
+  async _prefetchManifestMeta() {
+    if (this._manifestLoaded || this._manifestLoading) return;
+    this._manifestLoading = true;
+    try {
+      const res = await fetch(this._manifestUrl, { cache: "force-cache" });
+      if (!res.ok) return;
+      const manifest = await res.json();
+      const tracks = Array.isArray(manifest?.tracks) ? manifest.tracks : [];
+      this._manifestTracks = tracks;
+      this._manifestLoaded = true;
+      if (this.ctx) this._decodeAllTracks();
+    } catch {
+      // Offline / non-browser fallback stays 100% functional via procedural WebAudio
+    } finally {
+      this._manifestLoading = false;
+    }
+  }
+
+  getAudioStats() {
+    return {
+      enabled: Boolean(this.enabled),
+      manifestLoaded: Boolean(this._manifestLoaded),
+      manifestTrackCount: this._manifestTracks.length,
+      decodedBuffers: this._buffers.size,
+    };
   }
 
   toggle() {
@@ -43,6 +84,9 @@ export class ParkAudioEngine {
       this.windGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       this.rainGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       this.carEngineGain?.gain.setTargetAtTime(0.0001, now, 0.08);
+      for (const entry of Object.values(this._loopNodes)) {
+        entry?.gain?.gain.setTargetAtTime(0.0001, now, 0.08);
+      }
     }
     return this.enabled;
   }
@@ -53,11 +97,70 @@ export class ParkAudioEngine {
       if (!AC) return null;
       this.ctx = new AC();
       this._initNoiseLoops();
+      this._loadCC0Manifest();
     }
     if (this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  async _loadCC0Manifest() {
+    if (!this._manifestLoaded) {
+      await this._prefetchManifestMeta();
+    }
+    await this._decodeAllTracks();
+  }
+
+  async _decodeAllTracks() {
+    if (!this.ctx || !this._manifestTracks.length || this._buffersDecoded) return;
+    this._buffersDecoded = true;
+    await Promise.all(
+      this._manifestTracks.map(async (tr) => {
+        if (!tr?.id || !tr?.url || !this.ctx || this._buffers.has(tr.id)) return;
+        try {
+          const r = await fetch(tr.url, { cache: "force-cache" });
+          if (!r.ok) return;
+          const ab = await r.arrayBuffer();
+          if (!this.ctx) return;
+          const decoded = await this.ctx.decodeAudioData(ab);
+          this._buffers.set(tr.id, decoded);
+          if (tr.loop) this._attachLoopBuffer(tr.id, decoded);
+        } catch {
+          // Graceful per-track fallback to procedural WebAudio synth
+        }
+      })
+    );
+  }
+
+  _attachLoopBuffer(trackId, buffer) {
+    if (!this.ctx || !buffer || this._loopNodes[trackId]) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.0001;
+    src.connect(gain);
+    gain.connect(this.ctx.destination);
+    src.start();
+    this._loopNodes[trackId] = { src, gain };
+  }
+
+  _playBuffer(trackId, { volume = 0.2, playbackRate = 1.0 } = {}) {
+    if (!this.enabled || !this.ctx) return false;
+    const buf = this._buffers.get(trackId);
+    if (!buf) return false;
+    const safeVol = Number.isFinite(volume) ? Math.max(0.001, Math.min(0.6, volume)) : 0.18;
+    const safeRate = Number.isFinite(playbackRate) ? Math.max(0.5, Math.min(2.2, playbackRate)) : 1.0;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = safeRate;
+    const g = this.ctx.createGain();
+    g.gain.value = safeVol;
+    src.connect(g);
+    g.connect(this.ctx.destination);
+    src.start();
+    return true;
   }
 
   _initNoiseLoops() {
@@ -69,7 +172,7 @@ export class ParkAudioEngine {
       data[i] = Math.random() * 2 - 1;
     }
 
-    // 1. Dynamic Wind & Thrill Whoosh Channel
+    // 1. Dynamic Wind & Drift Tire Slip Channel
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     src.loop = true;
@@ -86,7 +189,7 @@ export class ParkAudioEngine {
     this.windFilter = filter;
     this.windGain = gain;
 
-    // 2. Soft Rain Ambience Channel
+    // 2. Procedural Rain Ambience Fallback Channel
     const rSrc = ctx.createBufferSource();
     rSrc.buffer = buffer;
     rSrc.loop = true;
@@ -101,7 +204,7 @@ export class ParkAudioEngine {
     rSrc.start();
     this.rainGain = rGain;
 
-    // 3. Procedural Car Engine Synth (dual detuned sawtooth/triangle -> warm lowpass)
+    // 3. Procedural Car Engine Synth (warm sub-bass support + instant fallback before CC0 buffers load)
     const engOsc = ctx.createOscillator();
     engOsc.type = "sawtooth";
     engOsc.frequency.value = 55;
@@ -130,6 +233,9 @@ export class ParkAudioEngine {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
+    if (this._playBuffer("sfx_click", { volume: 0.18, playbackRate: Math.max(0.8, Math.min(1.4, freq / 620)) })) {
+      return;
+    }
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -145,14 +251,16 @@ export class ParkAudioEngine {
     osc.stop(now + 0.1);
   }
 
-  /** Crisp Cha-Ching cash register chime when NPCs buy ride tickets or snacks! */
   playCoinChime(volume = 0.045) {
     if (!this.enabled || this._coinCooldown > 0) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
     this._coinCooldown = 0.35;
+    if (this._playBuffer("sfx_cash", { volume: Math.min(0.28, volume * 4.2), playbackRate: 1.05 })) {
+      return;
+    }
     const now = ctx.currentTime;
-    const notes = [1174.66, 1567.98]; // D6 -> G6 bright coin bell
+    const notes = [1174.66, 1567.98];
     notes.forEach((hz, idx) => {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
@@ -169,7 +277,6 @@ export class ParkAudioEngine {
     });
   }
 
-  /** Joyful synth crowd cheer swell on steep coaster drops & thrilling rides! */
   playCrowdCheer(intensity = 1.0) {
     if (!this.enabled || this._cheerCooldown > 0) return;
     const ctx = this._ensureContext();
@@ -199,18 +306,18 @@ export class ParkAudioEngine {
     });
   }
 
-  /** Warm festival firework bass pop! */
   playFireworkBoom() {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
+    this._playBuffer("sfx_firework", { volume: 0.26, playbackRate: 0.92 + Math.random() * 0.18 });
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(145, now);
     osc.frequency.exponentialRampToValueAtTime(34, now + 0.32);
-    g.gain.setValueAtTime(0.09, now);
+    g.gain.setValueAtTime(0.065, now);
     g.gain.exponentialRampToValueAtTime(0.0005, now + 0.36);
     osc.connect(g);
     g.connect(ctx.destination);
@@ -236,6 +343,15 @@ export class ParkAudioEngine {
     osc.stop(now + 0.055);
   }
 
+  playSubwayStationChime() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    if (!this._playBuffer("sfx_place", { volume: 0.18, playbackRate: 1.0 })) {
+      this.playClick(880);
+    }
+  }
+
   _playOrganNote(freq, vol) {
     if (!this.ctx || vol < 0.002) return;
     const now = this.ctx.currentTime;
@@ -256,7 +372,6 @@ export class ParkAudioEngine {
     if (!this.ctx || proximityGain < 0.08) return;
     const now = this.ctx.currentTime;
     if (kind === "bumper_cars" || kind === "go_kart_track") {
-      // Playful rubber bumper boing / kart blip
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       osc.type = "sine";
@@ -270,7 +385,6 @@ export class ParkAudioEngine {
       osc.start(now);
       osc.stop(now + 0.22);
     } else if (kind === "haunted_house") {
-      // Eerie spooky theremin wobble
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       osc.type = "sine";
@@ -284,18 +398,18 @@ export class ParkAudioEngine {
       osc.start(now);
       osc.stop(now + 0.52);
     } else if (kind === "log_flume_splash" || kind === "swan_boats_pond") {
-      // Gentle water splash shimmer
       this.playClick(920);
     }
   }
 
-  /** Rising pentatonic coin bell chime scaled by combo count */
   playCoinCombo(combo = 1) {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
+    const safeCombo = Math.min(10, Math.max(1, Number(combo) || 1));
+    this._playBuffer("sfx_cash", { volume: 0.22, playbackRate: 0.96 + safeCombo * 0.055 });
     const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5];
-    const base = pentatonic[Math.min(pentatonic.length - 1, Math.max(0, combo - 1))];
+    const base = pentatonic[Math.min(pentatonic.length - 1, safeCombo - 1)];
     const now = ctx.currentTime;
     [base, base * 1.5].forEach((hz, idx) => {
       const osc = ctx.createOscillator();
@@ -304,21 +418,21 @@ export class ParkAudioEngine {
       const t0 = now + idx * 0.05;
       osc.frequency.setValueAtTime(hz, t0);
       g.gain.setValueAtTime(0.0005, t0);
-      g.gain.linearRampToValueAtTime(0.048, t0 + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.24);
+      g.gain.linearRampToValueAtTime(0.038, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.22);
       osc.connect(g);
       g.connect(ctx.destination);
       osc.start(t0);
-      osc.stop(t0 + 0.26);
+      osc.stop(t0 + 0.24);
     });
   }
 
-  /** Energetic coaster LSM turbo boost sweep + sub punch */
   playTurboBoost() {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
     this._duckTimer = 1.4;
+    this._playBuffer("car_boost", { volume: 0.28, playbackRate: 1.08 });
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
@@ -330,7 +444,7 @@ export class ParkAudioEngine {
     osc.frequency.setValueAtTime(110, now);
     osc.frequency.exponentialRampToValueAtTime(440, now + 0.38);
     g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.065, now + 0.04);
+    g.gain.linearRampToValueAtTime(0.048, now + 0.04);
     g.gain.exponentialRampToValueAtTime(0.0004, now + 0.52);
     osc.connect(filter);
     filter.connect(g);
@@ -343,6 +457,9 @@ export class ParkAudioEngine {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
+    if (this._playBuffer("car_jump", { volume: 0.2, playbackRate: isDouble ? 1.28 : 1.0 })) {
+      return;
+    }
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
@@ -363,6 +480,7 @@ export class ParkAudioEngine {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
+    if (this._playBuffer("car_impact", { volume: 0.16, playbackRate: 0.85 })) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
@@ -382,6 +500,7 @@ export class ParkAudioEngine {
     const ctx = this._ensureContext();
     if (!ctx) return;
     this._duckTimer = 1.8;
+    if (this._playBuffer("sfx_award", { volume: 0.26, playbackRate: 1.0 })) return;
     const now = ctx.currentTime;
     [523.25, 659.25, 783.99, 1046.5].forEach((hz, idx) => {
       const osc = ctx.createOscillator();
@@ -399,14 +518,15 @@ export class ParkAudioEngine {
     });
   }
 
-  /** Soft musical 3-note chime tailored to each themed realm on border crossing */
   playZoneTransitionChime(zoneId) {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
+    if (this._playBuffer("sfx_pop", { volume: 0.2, playbackRate: 1.0 })) return;
     const chords = {
       "sunlit-meadow": { notes: [523.25, 659.25, 783.99], type: "triangle", vol: 0.036 },
       "tropical-lagoon": { notes: [587.33, 739.99, 880.0, 1174.66], type: "sine", vol: 0.034 },
+      "gangnam-jamsil": { notes: [523.25, 659.25, 880.0], type: "triangle", vol: 0.034 },
       "spooky-halloween": { notes: [329.63, 392.0, 466.16], type: "sine", vol: 0.038 },
       "alpine-winter": { notes: [880.0, 1046.5, 1318.5], type: "sine", vol: 0.030 },
     };
@@ -428,13 +548,23 @@ export class ParkAudioEngine {
     });
   }
 
-  /**
-   * Updates both active 1st-person ride audio AND 3D spatial proximity ride soundscape.
-   */
+  playCarCollide(impact01 = 0.5) {
+    if (!this.enabled || this._collideCooldown > 0) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    this._collideCooldown = 0.22;
+    const safeImp = Number.isFinite(impact01) ? Math.max(0.15, Math.min(1, impact01)) : 0.45;
+    if (this._playBuffer("car_impact", { volume: 0.1 + safeImp * 0.18, playbackRate: 0.8 + safeImp * 0.35 })) {
+      return;
+    }
+    this.playCarLand(safeImp);
+  }
+
   updateRideSound(dt, rideSeat, { listenerPos = null, flatRideEngine = null, isRaining = false, zoneId = "sunlit-meadow" } = {}) {
     const stepDt = Math.min(dt, 0.05);
     this._cheerCooldown = Math.max(0, this._cheerCooldown - stepDt);
     this._coinCooldown = Math.max(0, this._coinCooldown - stepDt);
+    this._collideCooldown = Math.max(0, this._collideCooldown - stepDt);
     this._duckTimer = Math.max(0, this._duckTimer - stepDt);
 
     if (!this.enabled || !this.ctx || !this.windGain || !this.windFilter) return;
@@ -445,20 +575,28 @@ export class ParkAudioEngine {
     this._bgmTimer += stepDt;
     if (this._bgmTimer >= bgm.stepSec) {
       this._bgmTimer = 0;
-      const duckScale = this._duckTimer > 0 ? 0.55 : rideSeat ? 0.65 : 1.0;
+      const duckScale = this._duckTimer > 0 ? 0.5 : rideSeat ? 0.65 : 1.0;
       this._playOrganNote(bgm.notes[this._bgmStep % bgm.notes.length], bgm.vol * duckScale);
       this._bgmStep++;
     }
 
-    // 1. Soft rain patter ambience when raining
-    if (this.rainGain) {
+    // 1. Real CC0 City Rain Loop & Urban Seoul Ambience Loop (with synth fallback!)
+    const cc0Rain = this._loopNodes.ambient_rain;
+    const cc0City = this._loopNodes.ambient_crowd;
+    if (cc0Rain) {
+      cc0Rain.gain.gain.setTargetAtTime(isRaining ? 0.14 : 0.0001, now, 0.28);
+      if (this.rainGain) this.rainGain.gain.setTargetAtTime(0.0001, now, 0.2);
+    } else if (this.rainGain) {
       this.rainGain.gain.setTargetAtTime(isRaining ? 0.028 : 0.0001, now, 0.25);
     }
+    if (cc0City) {
+      cc0City.gain.gain.setTargetAtTime(isRaining ? 0.032 : 0.058, now, 0.35);
+    }
 
-    // 2. Active POV Ride Audio
+    // 2. Active POV Ride Audio (Seoul Subway)
     if (rideSeat) {
       const spd = Math.max(0, rideSeat.speedKmh || 0);
-      const windLevel = Math.min(0.14, (spd / 135) * 0.13);
+      const windLevel = Math.min(0.12, (spd / 135) * 0.11);
       const cutoff = 220 + Math.min(1850, spd * 11.5);
       this.windGain.gain.setTargetAtTime(Math.max(0.0005, windLevel), now, 0.08);
       this.windFilter.frequency.setTargetAtTime(cutoff, now, 0.08);
@@ -483,7 +621,7 @@ export class ParkAudioEngine {
       return;
     }
 
-    // 3. Spatial Proximity Soundscape when walking through the park!
+    // 3. Spatial Proximity Soundscape
     let nearestRide = null;
     let bestDist = 30;
     if (listenerPos && flatRideEngine?.rides) {
@@ -507,7 +645,7 @@ export class ParkAudioEngine {
         }
         this.windGain.gain.setTargetAtTime(0.0001, now, 0.12);
       } else if (["pirate_ship", "gyro_swing", "frisbee_pendulum", "top_spin", "enterprise_wheel", "drop_tower", "bungee_trampoline"].includes(nearestRide.kind)) {
-        const pulse = Math.abs(Math.cos((nearestRide.swingPhase || nearestRide.phase || 0)));
+        const pulse = Math.abs(Math.cos(nearestRide.swingPhase || nearestRide.phase || 0));
         this.windGain.gain.setTargetAtTime(0.002 + pulse * 0.045 * prox, now, 0.1);
         this.windFilter.frequency.setTargetAtTime(260 + pulse * 680, now, 0.1);
         if (pulse > 0.94 && prox > 0.4 && Math.random() < 0.04) {
@@ -521,39 +659,54 @@ export class ParkAudioEngine {
           this._playRideAccentFx(nearestRide.kind, prox);
         }
       }
-    } else {
-      // Gentle biome-specific ambient wind color when strolling freely
-      const ambientProfiles = {
-        "sunlit-meadow": { gain: 0.0001, freq: 320 },
-        "tropical-lagoon": { gain: 0.009, freq: 440 },
-        "spooky-halloween": { gain: 0.011, freq: 210 },
-        "alpine-winter": { gain: 0.008, freq: 680 },
-      };
-      const amb = ambientProfiles[zoneId] || ambientProfiles["sunlit-meadow"];
-      this.windGain.gain.setTargetAtTime(amb.gain, now, 0.25);
-      this.windFilter.frequency.setTargetAtTime(amb.freq, now, 0.25);
     }
   }
 
-  /** Dynamic car engine pitch & turbo roar synced to RPM & booster! */
-  updateCarEngine({ active = false, rpm01 = 0.14, speedKmh = 0, boosting = false, drifting = false } = {}) {
+  /** Dual-layer CC0 studio car engine (idle + high RPM crossfade) + gear shift + turbo wind! */
+  updateCarEngine({ active = false, rpm01 = 0.14, speedKmh = 0, boosting = false, drifting = false, gear = "1" } = {}) {
     if (!this.ctx || !this.carEngineGain) return;
     const now = this.ctx.currentTime;
+    const idleNode = this._loopNodes.car_engine_idle;
+    const highNode = this._loopNodes.car_engine_high;
+
     if (!this.enabled || !active) {
       this.carEngineGain.gain.setTargetAtTime(0.0001, now, 0.09);
+      idleNode?.gain?.gain.setTargetAtTime(0.0001, now, 0.09);
+      highNode?.gain?.gain.setTargetAtTime(0.0001, now, 0.09);
       return;
     }
-    const baseHz = 44 + rpm01 * 128 + (boosting ? 36 : 0);
+
+    const safeRpm = Number.isFinite(rpm01) ? Math.max(0.05, Math.min(1, rpm01)) : 0.15;
+    const safeKmh = Number.isFinite(speedKmh) ? Math.max(0, speedKmh) : 0;
+
+    if (gear && gear !== this._lastGear && safeKmh > 14 && gear !== "R") {
+      this._playBuffer("car_shift", { volume: 0.13, playbackRate: 1.05 });
+    }
+    this._lastGear = gear;
+
+    const hasRealEngine = Boolean(idleNode && highNode);
+    if (hasRealEngine) {
+      const idleVol = Math.max(0.001, (1.0 - safeRpm * 0.72) * 0.11);
+      const highVol = Math.max(0.001, (safeRpm * 0.14 + (boosting ? 0.045 : 0)));
+      idleNode.gain.gain.setTargetAtTime(idleVol, now, 0.06);
+      idleNode.src.playbackRate.setTargetAtTime(0.84 + safeRpm * 0.55, now, 0.06);
+      highNode.gain.gain.setTargetAtTime(highVol, now, 0.06);
+      highNode.src.playbackRate.setTargetAtTime(0.76 + safeRpm * 0.88 + (boosting ? 0.16 : 0), now, 0.06);
+    }
+
+    // Subtle low-end harmonic sub-bass reinforcement (or primary fallback if CC0 buffers still decoding)
+    const synthScale = hasRealEngine ? 0.28 : 1.0;
+    const baseHz = 44 + safeRpm * 128 + (boosting ? 36 : 0);
     this.carEngineOsc.frequency.setTargetAtTime(baseHz, now, 0.05);
     this.carEngineSub.frequency.setTargetAtTime(baseHz * 2.01, now, 0.05);
-    this.carEngineFilter.frequency.setTargetAtTime(220 + rpm01 * 760 + (boosting ? 580 : 0), now, 0.06);
-    const vol = 0.018 + Math.min(0.032, (speedKmh / 240) * 0.026) + (boosting ? 0.014 : 0);
+    this.carEngineFilter.frequency.setTargetAtTime(220 + safeRpm * 760 + (boosting ? 580 : 0), now, 0.06);
+    const vol = (0.018 + Math.min(0.032, (safeKmh / 240) * 0.026) + (boosting ? 0.014 : 0)) * synthScale;
     this.carEngineGain.gain.setTargetAtTime(vol, now, 0.06);
 
     if (this.windGain && this.windFilter) {
-      const spd01 = Math.min(1, speedKmh / 260);
-      this.windGain.gain.setTargetAtTime(boosting ? 0.048 : drifting ? 0.034 : spd01 * 0.024, now, 0.08);
-      this.windFilter.frequency.setTargetAtTime(drifting ? 1350 : 320 + spd01 * 980 + (boosting ? 450 : 0), now, 0.08);
+      const spd01 = Math.min(1, safeKmh / 240);
+      this.windGain.gain.setTargetAtTime(boosting ? 0.046 : drifting ? 0.038 : spd01 * 0.022, now, 0.08);
+      this.windFilter.frequency.setTargetAtTime(drifting ? 1480 : 320 + spd01 * 980 + (boosting ? 480 : 0), now, 0.08);
     }
   }
 
@@ -561,6 +714,7 @@ export class ParkAudioEngine {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
+    this._playBuffer("car_jump", { volume: 0.24, playbackRate: isDouble ? 1.24 : 1.0 });
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
@@ -568,7 +722,7 @@ export class ParkAudioEngine {
     osc.frequency.setValueAtTime(isDouble ? 240 : 140, now);
     osc.frequency.exponentialRampToValueAtTime(isDouble ? 780 : 520, now + 0.16);
     g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.065, now + 0.015);
+    g.gain.linearRampToValueAtTime(0.042, now + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0005, now + 0.20);
     osc.connect(g);
     g.connect(ctx.destination);
@@ -580,14 +734,16 @@ export class ParkAudioEngine {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
+    const safeImp = Number.isFinite(impact01) ? Math.max(0.1, Math.min(1, impact01)) : 0.5;
+    this._playBuffer("car_impact", { volume: 0.12 + safeImp * 0.16, playbackRate: 0.78 + safeImp * 0.2 });
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(110 + impact01 * 40, now);
+    osc.frequency.setValueAtTime(110 + safeImp * 40, now);
     osc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
     g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.05 + impact01 * 0.04, now + 0.01);
+    g.gain.linearRampToValueAtTime(0.04 + safeImp * 0.03, now + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0005, now + 0.16);
     osc.connect(g);
     g.connect(ctx.destination);
@@ -596,6 +752,11 @@ export class ParkAudioEngine {
   }
 
   dispose() {
+    for (const entry of Object.values(this._loopNodes)) {
+      try { entry?.src?.stop(); } catch {}
+    }
+    this._loopNodes = {};
+    this._buffers.clear();
     if (this.ctx) {
       this.ctx.close().catch(() => {});
       this.ctx = null;

@@ -47,13 +47,42 @@ assert.ok(Math.max(...roadWidths) >= 11.5, `Main Seoul avenues must be >= 11.5u 
 assert.equal(world.pavilions.length, 4, "AI Weekly 4 archive pavilions must be preserved");
 assert.equal(buildUnifiedParkWorld(world).paths.length, world.paths.length, "buildUnifiedParkWorld must be idempotent");
 
-// 1.1 Verify jump ramps are completely deleted & broken LODs excluded from runtime config!
+// 1.1 Verify jump ramps remain deleted & repaired car LODs pass binary GLB integrity checks!
 assert.equal("SEOUL_JUMP_RAMPS" in VehicleMod, false, "SEOUL_JUMP_RAMPS export must be deleted");
-assert.equal(SEOUL_CARS.some((c) => /lod_(seoul-n|taxi-turbo)\.glb/.test(c.lodPath || "")), false, "Broken LODs must be excluded from SEOUL_CARS");
 const vehicleCodeOnly = fs.readFileSync(path.join(rootDir, "site/src/pages/weeklyland/SeoulVehicleEngine.js"), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
-assert.equal(vehicleCodeOnly.includes("lod_seoul-n.glb"), false, "Broken lod_seoul-n.glb must not be referenced in code");
-assert.equal(vehicleCodeOnly.includes("lod_taxi-turbo.glb"), false, "Broken lod_taxi-turbo.glb must not be referenced in code");
 assert.equal(vehicleCodeOnly.includes("SEOUL_JUMP_RAMPS"), false, "Jump ramp references must be removed from vehicle engine code");
+for (const lodFile of ["lod_seoul-n.glb", "lod_taxi-turbo.glb"]) {
+  const fullPath = path.join(rootDir, "site/public/models/cars", lodFile);
+  const buf = fs.readFileSync(fullPath);
+  assert.ok(buf.length > 10_000 && buf.length < 220_000, `${lodFile} must be compact repaired LOD (<220KB), got ${buf.length}`);
+  const jsonLen = buf.readUInt32LE(12);
+  const gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString("utf8"));
+  const matNames = (gltf.materials || []).map((m) => m.name);
+  assert.ok(matNames.includes("LEDHeadlight") && matNames.includes("LEDTaillight"), `${lodFile} must include crisp LEDHeadlight & LEDTaillight`);
+  for (const prim of gltf.meshes?.[0]?.primitives || []) {
+    const posAcc = gltf.accessors?.[prim.attributes?.POSITION];
+    if (posAcc?.min) {
+      assert.ok(posAcc.min[1] >= -0.02, `${lodFile} must stay grounded (minY >= -0.02), got ${posAcc.min[1]}`);
+    }
+  }
+}
+
+// 1.1b Verify CC0 Studio Audio Manifest, Rain HDRI & Structural Bridge PBR textures exist on disk!
+const audioManifestPath = path.join(rootDir, "site/public/sanctuary-assets/audio/audio_manifest.json");
+const audioManifest = JSON.parse(fs.readFileSync(audioManifestPath, "utf8"));
+assert.ok(Array.isArray(audioManifest.tracks) && audioManifest.tracks.length >= 14, "audio_manifest.json must bundle 14+ CC0 tracks");
+let audioBytes = 0;
+for (const tr of audioManifest.tracks) {
+  assert.equal(tr.license, "CC0-1.0", `Audio track ${tr.id} must be verified CC0-1.0`);
+  const ap = path.join(rootDir, "site/public", tr.url);
+  assert.ok(fs.existsSync(ap), `Missing audio asset ${tr.url}`);
+  audioBytes += fs.statSync(ap).size;
+}
+assert.ok(audioBytes < 500 * 1024, `Total CC0 audio bundle must be < 500 KB, got ${audioBytes}`);
+assert.ok(fs.existsSync(path.join(rootDir, "site/public/textures/hdri/rain_overcast_1k.hdr")), "Rain overcast HDRI must exist");
+for (const pbr of ["concrete_diff.jpg", "steel_diff.jpg", "gravel_diff.jpg"]) {
+  assert.ok(fs.existsSync(path.join(rootDir, "site/public/textures/pbr", pbr)), `Missing bridge PBR map ${pbr}`);
+}
 
 // 1.2 Road clearance & bridge deck checks
 assert.ok(getClearanceToSeoulRoads(487.3, 622.7) < 0, "Center of Gangnam/Teheran-ro must have negative road clearance");
