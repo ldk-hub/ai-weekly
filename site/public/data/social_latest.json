@@ -1,319 +1,343 @@
 {
-  "date": "2026-12-21",
-  "generatedAt": "2026-12-21T00:00:20.166Z",
-  "count": 13,
+  "date": "2026-12-22",
+  "generatedAt": "2026-12-21T23:59:53.912Z",
+  "count": 14,
   "items": [
     {
-      "id": "instagram:DhKbJ5gESHs",
-      "platform": "instagram",
-      "author": "@ai.trend.kr",
-      "url": "https://www.instagram.com/p/DhKbJ5gESHs/",
-      "text": "이제 AI가 영상 속 안 보이는 것까지 읽어 내요 👀\n\nGPT-6.3 아스트라는 타자 치는 손 영상과 소리만으로 입력한 글자를 맞혔고, 구글은 맥에서 제미나이가 클릭과 타이핑을 대신하는 기능을 무료로 풀었어요.\n\n독일의 한 자동차 유튜버는 중국 SUV를 시승하다 문 닫을 포드 공장 앞에서 눈물을 보였어요.\n\n한 주간의 AI 소식이 더 궁금하다면 댓글에 ’에트‘ 남겨주세요. 이번 주 핵심 소식과 모든 자료 정리본 바로 보내드릴게요.\n\nEditor ・ kiki\nPeriod ・ 2026.12.12 ~ 2026.12.18\nSource ・ 이미지 출처 각 카드 하단 참고\nTitle Image ・ AI 생성 이미지\nContent curated by @ai.trend.kr\n\n-\n\nAI now sees what you can’t 👀\n\nUsers showed GPT-6.3 Astra recovering typed words from just the sound and hand movements in a typing video, while Google made Gemini‘s computer use on Mac free, letting it click and type for you.\n\nA German car YouTuber broke down in tears driving past a Ford plant set to close, while test-driving a Chinese SUV.\n\nDrop ’AI‘ in the comments and we’ll send you this week‘s AI digest.\n\nEditor ・ kiki\nPeriod ・ 2026.12.12 ~ 2026.12.18\nSource ・ Image credits on each card\nTitle Image ・ AI-generated image\nContent curated by @ai.trend.kr",
-      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.71878-15/958174406_2681595275616661_6052382663179457280_n.png?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjE0MzA2NjY2MjI3NDQ5OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy4hQWJDUXRoU043Z0cifQ%3D%3D&_nc_ohc=Y3pOifnViUgQ7kNvwEBYhJf&_nc_oc=AdohwIBG73nuD4MjeMp76IVDKgegL9g_m0KjJQptbOY8_APmyQBvA0noBnPiui5YaLA&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=ynGqae53JcGNjEFuqyci-A&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQXWNDH6uxrj3Oka7UhZ5oCZsDdQ7pZZE7l_m_6khXCVvw&oe=6B2E254C",
-      "publishedAt": "2026-12-20T08:00:06.000Z",
+      "id": "x:2135124328073363538",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2135124328073363538",
+      "text": "Anthropic just dropped Opus 5.6 and Sonnet 5.6.\n\nOn the benchmark I used to move on from Opus 5.5, the new Opus just beat both models that replaced it.\n\nWhat changed:\n\nThe stack callback\n- Terminal-Bench 4.1: Opus 5.6 scores 73.0%. Fable 5.2 scores 68.0%, GPT-6.3 Astra 67.3%, and Introducing Claude Opus 5.6 and Claude Sonnet 5.6, two much more intelligent models for coding, analysis, and design, with strong safeguards in high-risk areas.",
+      "thumbnail": "https://pbs.twimg.com/media/HaFlp0zW8AAdUTS?format=jpg&name=medium",
+      "publishedAt": "2026-12-21T21:24:43.161000+00:00",
       "metrics": {
-        "likes": 1216,
+        "likes": 52,
+        "reposts": 4,
+        "replies": 12,
+        "views": 7942
+      },
+      "relevance": 95,
+      "title_ko": "Terminal-Bench 4.1에서 Opus 5.6(73.0%) 1위 기록",
+      "summary_ko": "Opus 5.6이 Terminal-Bench 4.1에서 73.0%를 기록해 Fable 5.2(68.0%)와 GPT-6.3 Astra(67.3%)를 앞섰다.\n기존 Opus 5.5에서 이동했던 벤치마크 기준을 새 Opus가 다시 넘어섰다.",
+      "tags": [
+        "Opus 5.6",
+        "Terminal-Bench",
+        "벤치마크"
+      ],
+      "score": 88
+    },
+    {
+      "id": "x:2135146587110146133",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2135146587110146133",
+      "text": "We are entering a new era of cybersecurity!\n\nExcited to finally share one of the most exciting eval projects I've been involved in.\n\nCyberWarBench aims to measure how AI attackers and defenders behave independently and against each other. \n\nAttackers are quick and effective. Introducing CyberWarBench!\n\nA new benchmark to measure how well AI agents can compromise and defend realistic enterprise networks, both independently and head-to-head. \n\nIn one simulated attack, DeepSeek compromised multiple systems for just $0.23.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-21T22:53:10.129000+00:00",
+      "metrics": {
+        "likes": 43,
+        "reposts": 15,
+        "replies": 6,
+        "views": 4000
+      },
+      "relevance": 94,
+      "title_ko": "사이버 공방 평가 CyberWarBench 공개, $0.23 시뮬레이션 침투",
+      "summary_ko": "AI 공격·방어 에이전트의 독립 및 대결 역량을 실제 기업망 환경에서 측정하는 CyberWarBench가 공개됐다.\n모의 공격에서는 DeepSeek이 단 0.23달러 비용으로 다수 시스템을 침투한 사례가 보고됐다.",
+      "tags": [
+        "CyberWarBench",
+        "보안 평가",
+        "Evals"
+      ],
+      "score": 86
+    },
+    {
+      "id": "x:2135116570699657491",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135116570699657491",
+      "text": "You can hand Opus 5.6 bigger jobs once you give it the full problem and a way to check its own work.\n\nWe wrote a guide that runs the same prompts on Opus 5.5 and 5.6 side by side, with what we learned about getting the most out of it.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-21T20:53:53.659000+00:00",
+      "metrics": {
+        "likes": 6740,
+        "reposts": 430,
+        "replies": 106,
+        "views": 445600
+      },
+      "relevance": 92,
+      "title_ko": "Opus 5.6에 큰 작업을 맡기는 방법과 5.5 비교 가이드",
+      "summary_ko": "전체 문제 맥락과 자가 검증 수단을 함께 주면 Opus 5.6이 더 큰 작업을 안정적으로 수행한다.\nClaude Devs가 동일 프롬프트로 Opus 5.5와 5.6을 나란히 실행해 비교한 가이드를 공개했다.",
+      "tags": [
+        "Opus 5.6",
+        "프롬프트 팁",
+        "Claude API"
+      ],
+      "score": 85
+    },
+    {
+      "id": "x:2135133028045173113",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135133028045173113",
+      "text": "If you're building on the API with Opus 5.6 or Sonnet 5.6, thinking summaries now arrive when each thinking block finishes instead of streaming. Response text still streams.\n\nYou can show titles or token counts (beta) so users see that Claude is working.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-21T21:59:17.396000+00:00",
+      "metrics": {
+        "likes": 1210,
+        "reposts": 69,
+        "replies": 53,
+        "views": 94639
+      },
+      "relevance": 90,
+      "title_ko": "Opus·Sonnet 5.6 API의 thinking 요약 응답 방식 변경",
+      "summary_ko": "API에서 Opus 5.6·Sonnet 5.6 사용 시 본문 응답은 스트리밍되지만 thinking 요약은 각 블록 완료 시점에 도착한다.\nUI 설계 시 실시간 토큰 스트리밍 대신 블록 단위 제목·토큰 표시로 조정해야 한다.",
+      "tags": [
+        "Claude API",
+        "Thinking",
+        "개발자 팁"
+      ],
+      "score": 82
+    },
+    {
+      "id": "x:2135106428486791660",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135106428486791660",
+      "text": "Claude 3D Builds is now in beta on Pro, Max, and Ultra. It works great with Opus 5.6 and Sonnet 5.6, thanks to their improved spatial skills. We're launching a new kind of artifact today called 3D Builds. I've had a blast using it: my daughter asked for an football-shaped ocarina, so I designed it with Claude, printed it at home, and it actually sounds good (well, as good as I'm ever going to sound playing the",
+      "thumbnail": "https://pbs.twimg.com/media/HaFkICsbUAATI9W?format=jpg&name=large",
+      "publishedAt": "2026-12-21T20:13:35.567000+00:00",
+      "metrics": {
+        "likes": 4210,
+        "reposts": 262,
+        "replies": 76,
+        "views": 268691
+      },
+      "relevance": 89,
+      "title_ko": "Claude 3D Builds 베타 출시 (Pro·Max·Ultra)",
+      "summary_ko": "Opus 5.6과 Sonnet 5.6의 향상된 공간 인식 역량을 활용한 신규 아티팩트 'Claude 3D Builds' 베타가 열렸다.\nPro, Max, Ultra 요금제에서 대화만으로 3D 결과물을 제작·미리볼 수 있다.",
+      "tags": [
+        "Claude 3D Builds",
+        "Opus 5.6",
+        "베타"
+      ],
+      "score": 81
+    },
+    {
+      "id": "x:2135099285721289000",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135099285721289000",
+      "text": "Happy holidays! We’re giving you up to 2x usage until Jan 3, 4pm PT ❄️\n\nYou get it automatically if you’re on an eligible Pro, Max, Ultra or Team plan and your account was created before Dec 21, 10am PT. Have fun with Opus 5.6!\n\nTerms apply",
+      "thumbnail": "",
+      "publishedAt": "2026-12-21T19:45:12.599000+00:00",
+      "metrics": {
+        "likes": 30534,
+        "reposts": 4125,
+        "replies": 1063,
+        "views": 2086878
+      },
+      "relevance": 88,
+      "title_ko": "Claude 유료 플랜 연말 사용량 최대 2배 확대 (1/3까지)",
+      "summary_ko": "12월 21일 오전 10시(PT) 이전 가입한 Pro·Max·Ultra·Team 대상 계정에 1월 3일까지 최대 2배 사용량이 자동 제공된다.\n연말 집중 개발과 대규모 리팩토링 작업 시 별도 신청 없이 여유 한도를 쓸 수 있다.",
+      "tags": [
+        "Claude",
+        "사용량 한도",
+        "연말 혜택"
+      ],
+      "score": 83
+    },
+    {
+      "id": "x:2135028777868730520",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2135028777868730520",
+      "text": "Banger paper from Salesforce AI Research on agent swarms.\n\n(bookmark it)\n\nAnd it's one of the most interesting AI research topics, which is agent swarms and coordination.\n\nThey find that agents in a swarm verify each other's work in fewer than 9% of tasks. They write competing",
+      "thumbnail": "https://pbs.twimg.com/media/HaElW6UaMAAkAuI?format=jpg&name=large",
+      "publishedAt": "2026-12-21T15:05:02.217000+00:00",
+      "metrics": {
+        "likes": 185,
+        "reposts": 38,
+        "replies": 60,
+        "views": 11679
+      },
+      "relevance": 87,
+      "title_ko": "Salesforce AI Research의 에이전트 스웜 협업 논문 주목",
+      "summary_ko": "복수 에이전트 스웜(군집)의 역할 분담과 조정 메커니즘을 다룬 Salesforce AI Research 논문이 공유됐다.\n단일 에이전트 한계를 넘는 멀티 에이전트 협업 설계의 핵심 참고 자료로 꼽혔다.",
+      "tags": [
+        "Agent Swarm",
+        "Salesforce AI",
+        "연구"
+      ],
+      "score": 80
+    },
+    {
+      "id": "x:2135012938243268880",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2135012938243268880",
+      "text": "Which AI is actually worth $54 a month?\n\na16z just published what paying households spend on AI every month: Grok $54, Claude $45, ChatGPT $23, Gemini $20. Same AI boom, very different bills.\n\nMost people pick a plan during a hype week and never check if it pays for itself.\n\nSo",
+      "thumbnail": "https://pbs.twimg.com/media/HaEW8ghbgAAqDFT?format=jpg&name=large",
+      "publishedAt": "2026-12-21T14:02:05.756000+00:00",
+      "metrics": {
+        "likes": 4,
         "reposts": 0,
-        "replies": 889,
+        "replies": 4,
+        "views": 526
+      },
+      "relevance": 82,
+      "title_ko": "a16z 집계 유료 가구 월 AI 지출: Grok $54 · Claude $45",
+      "summary_ko": "a16z 발표 기준 유료 가구의 월평균 AI 서비스 지출은 Grok $54, Claude $45, ChatGPT $23, Gemini $20으로 나타났다.\n요금제별 편차가 큰 만큼 실제 활용도 대비 구독 ROI를 주기적으로 점검할 필요가 있다.",
+      "tags": [
+        "a16z",
+        "AI 구독료",
+        "시장 동향"
+      ],
+      "score": 76
+    },
+    {
+      "id": "threads:DhOjumxE_l7",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhOjumxE_l7",
+      "text": "1/ 오픈AI가 사이버 보안 특화 모델 GPT-6.2 Cyber를 공개했습니다.\nGPT-6.2 Astra에 취약점 공격 훈련을 더한 모델입니다.\n소스 코드뿐 아니라 컴파일이 끝난 실행 파일에서도 결함을 찾고, 공격 코드를 만들고, 패치를 쓴 다음 그 패치까지 다시 공격해 봅니다.\n12월 초 AWS 행사에서 이름을 처음 알릴 때는 단독 점수가 없었는데요.\n이번에는 평가 결과와 실제 기기를 뚫은 사례, 사용 조건이 함께 나왔습니다.\n심사를 통과한 Daybreak Red 고객 중 일부가 먼저 쓰고, Amazon Bedrock으로도 제공합니다.\n🚨 오픈AI가 '전례 없는 사이버 보안 능력'을 내세운 GPT-6.2 Cyber를 공개했습니다.\n\n승인받은 보안팀에만 열고, 병원·은행·발전소 같은 필수 서비스 기업의 방어부터 돕기로 했습니다 🧵\n1/ 오픈AI가 12월 1일(현지 시간) AWS re:Invent에서 사이버 보안 특화 모델 GPT-6.2 Cyber를 공개했습니다.\n일반 공개 없이 자격을 갖춘 고객만 오픈AI API, Codex, Amazon Bedrock에서 먼저 쓰고, AWS는 자사 보안 서비스 Continuum에 GPT-6 Cyber와 GPT-6.2 Cyber를 넣기로 했습니다.\n오픈AI가 밝힌 개선점은 사이버 작업 성능과 토큰 효율 두 가지인데요.\nGPT-6.2 Cyber 단독 점수 대신, 같은 6.2 세대 Astra의 시스템 카드와 영국 AISI 평가가 그 수준을 보여 줍니다.",
+      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.82787-15/958152276_18003301398112832_8445481174405591730_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NzMzNzQ0ODY1Njc5NjAyNw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuODU3LnNkci5yZWd1bGFyX3Bob3RvLkMzLiFBYkNRdmtyczlnRyJ9&_nc_ohc=mn_z1huRf28Q7kNvwEStJKt&_nc_oc=AdqbVj9ed_2ImrJEZBTxD5-GpPvU3rovWQhn5mIlyZ81JaUWP7MlijisN_cNXqONG7E&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=MLbE6nkPbVbjeLJW94yc5w&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQVzo5-PYtGsoObrIps4AThqfuadBMPw-zlgpLvOzR6x9Q&oe=6B2F9D79",
+      "publishedAt": "2026-12-21T22:32:16.000Z",
+      "metrics": {
+        "likes": 10,
+        "reposts": 3,
+        "replies": 1,
         "views": 0
       },
-      "relevance": 85,
-      "title_ko": "GPT-6.3 타이핑 추론과 맥 제미나이 컴퓨터 유즈 무료화",
-      "summary_ko": "GPT-6.3 아스트라가 타자 치는 손 영상과 소리만으로 입력 글자를 복원하는 시연이 화제를 모았다.\n구글은 Mac에서 제미나이가 클릭과 타이핑을 대신 수행하는 기능을 무료로 개방하며 데스크톱 에이전트 활용 폭을 넓혔다.",
+      "relevance": 91,
+      "title_ko": "GPT-6.2 Cyber, 바이너리 결함 탐지부터 패치 재공격까지 수행",
+      "summary_ko": "GPT-6.2 Astra에 취약점 훈련을 더한 GPT-6.2 Cyber는 실행 파일 분석·익스플로잇 작성·패치·재공격 검증을 이어서 수행한다.\n승인받은 Daybreak Red 고객과 Amazon Bedrock 경로로 제한 제공된다.",
       "tags": [
-        "GPT-6.3 Astra",
-        "제미나이",
-        "컴퓨터유즈"
+        "GPT-6.2 Cyber",
+        "보안",
+        "Bedrock"
+      ],
+      "score": 82
+    },
+    {
+      "id": "threads:DhOdaXPH5uk",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhOdaXPH5uk",
+      "text": "2/ 오픈AI 사장 그렉 브록먼은 갖고 다니던 여행용 공유기로 이 모델을 시험했습니다.\n옆에 둔 노트북에서 뚫을 수 있는지 묻자, 몇 시간 만에 비밀번호도 인증도 없이 무선으로 최고 관리자 권한을 얻었다고 합니다.\n고칠 수도 있냐고 하자 모델은 공유기 안의 펌웨어를 내려받아 바이트를 전부 읽었는데요.\n문제가 있는 곳을 찾아 고친 뒤, 처음 들어갔던 경로로 다시 설치하고 원래 공격이 막혔는지도 확인했습니다.\n제조사에 보낼 제보 초안도 모델이 썼습니다.\n지금 이 공유기 화면에는 브록먼이 부탁해서 넣은 'secured by GPT' 문구가 작게 떠 있다고 합니다.",
+      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.71878-15/963936363_2137396810241508_937428084777586424_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NzMwOTY2OTMxMjQwNDM4OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F0N2tIWG9XIn0%3D&_nc_ohc=uU3bpVxdREEQ7kNvwFJKSun&_nc_oc=AdrwPSy13Qtrp78xmmlCKwTlI_7Bzuwfa5QQlDZA1EiN8ReScGmqp31csgcM9njCZlk&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=MLbE6nkPbVbjeLJW94yc5w&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQWvA7wVZYgzU5YcwCKQPR9xVjHJDl7LnjyF51pMYtR4sg&oe=6B2F863D",
+      "publishedAt": "2026-12-21T22:32:23.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "그렉 브록먼의 여행용 공유기 해킹·펌웨어 패치 실연 사례",
+      "summary_ko": "노트북에서 무선으로 몇 시간 만에 관리자 권한을 얻은 뒤 펌웨어를 전수 분석·수정·재설치하고 공격 차단까지 확인했다.\n제조사 제보 초안 작성까지 AI가 담당하며 실전 기기 보안 검증 사례로 소개됐다.",
+      "tags": [
+        "GPT-6.2 Cyber",
+        "공유기 보안",
+        "펌웨어"
       ],
       "score": 79
     },
     {
-      "id": "x:2134731382811500571",
-      "platform": "x",
-      "author": "@omarsar0",
-      "url": "https://x.com/omarsar0/status/2134731382811500571",
-      "text": "Learn to build evals, folks!\n\nThe advantages of knowing how to build good evals today are unprecedented. You quickly realize we have had very strong models for some time now, and that open-weight models are much better than what public benchmarks suggest.",
-      "thumbnail": "",
-      "publishedAt": "2026-12-20T19:23:17.710000+00:00",
-      "metrics": {
-        "likes": 167,
-        "reposts": 20,
-        "replies": 46,
-        "views": 11734
-      },
-      "relevance": 92,
-      "title_ko": "공개 벤치마크보다 내 평가(Evals) 구축이 중요한 이유",
-      "summary_ko": "좋은 평가(Evals) 체계를 직접 만드는 역량의 가치가 전례 없이 커졌다.\n직접 돌려보면 이미 충분한 성능의 모델이 많고 오픈웨이트 모델이 공개 지표보다 훨씬 뛰어나다는 점을 빠르게 체감하게 된다.",
-      "tags": [
-        "Evals",
-        "오픈웨이트",
-        "벤치마크"
-      ],
-      "score": 75
-    },
-    {
-      "id": "instagram:DhJq3Cvksd7",
-      "platform": "instagram",
-      "author": "@ai.trend.kr",
-      "url": "https://www.instagram.com/p/DhJq3Cvksd7/",
-      "text": "클로드를 처음 깔았을 때 그대로 쓰고 있다면, 이 기능을 놓치고 있는 거예요. 🧩\n\n클로드 모드는 클로드 코드의 화면과 동작을 내 일에 맞게 바꾸는 기능이에요. 스마트폰에 앱을 깔듯 필요한 모드를 더하면, 처음엔 없던 창과 버튼, 명령어가 생겨요.\n\n지운 파일을 되찾거나, 메일이 나가기 전에 한 번 멈추거나, 남은 한도를 대화창 옆에 띄울 수도 있어요.\n\n들어 있는 모드를 켜거나, 남이 만든 모드를 설치하거나, 원하는 기능을 말해서 직접 만들면 돼요. 모드는 내 파일을 읽고 쓸 수 있으니 믿을 만한 제작자의 것만 설치하세요.\n\n댓글로 ‘클로드’를 남겨 주시면 클로드 모드 입문 가이드를 DM으로 보내드릴게요. 설치하고 끄는 법, 내 모드를 만드는 프롬프트까지 담았어요.\n\nTitle Image ・ AI 생성 이미지\nEditor ・ DAVINCI\nSource ・ 각 이미지 하단 표기\nContent curated by @ai.trend.kr\n\n-\n\nStill using Claude just the way you first installed it? Here‘s what you’re missing. 🧩\n\nClaude mods change how Claude Code looks and behaves. Add one like an app on your phone, and you get panes, buttons, and commands that weren‘t there before.\n\nBring back deleted files, pause an email before it goes out, or keep your remaining usage next to the chat.\n\nTurn on a built-in mod, install one, or just tell Claude what you want and have it build one. Mods can read and write your files, so only install from authors you trust.\n\nComment ’CLAUDE‘ and we’ll DM you our beginner‘s guide to Claude mods, including setup steps and prompts for making your own.\n\nTitle Image ・ AI-Generated Image\nEditor ・ DAVINCI\nSource ・ Credited at the bottom of each image\nContent curated by @ai.trend.kr",
-      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.82787-15/958183057_17919421215473538_6048027650327108860_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NTk2MTI0OTg4MzgxNDEwMA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F0aFNOOW9XIn0%3D&_nc_ohc=9ZZJFF44v5kQ7kNvwGRoSZp&_nc_oc=Adr452yhmconlu-gGOVenrqaUeDaWhjbKvA1MF4Vl19wdSiYJ_7E2wmhj1JNWyZd50M&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=ynGqae53JcGNjEFuqyci-A&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUKJQQAAAA&oh=00_AQU4ASIdOUGTQKyjbVo4eQSgrwK2fPn7YzRasxQ7JnlKdQ&oe=6B2E4B33",
-      "publishedAt": "2026-12-20T00:58:25.000Z",
-      "metrics": {
-        "likes": 176,
-        "reposts": 0,
-        "replies": 151,
-        "views": 0
-      },
-      "relevance": 89,
-      "title_ko": "Claude Code 화면·동작을 확장하는 클로드 모드 활용법",
-      "summary_ko": "클로드 모드는 앱을 더하듯 Claude Code에 새 창·버튼·명령어를 추가해 삭제 파일 복구, 메일 발송 전 정지, 잔여 한도 표시 등을 지원한다.\n모드는 파일 읽기·쓰기 권한을 가질 수 있어 반드시 신뢰할 수 있는 제작자의 모드만 설치해야 한다.",
-      "tags": [
-        "클로드코드",
-        "클로드모드",
-        "워크플로우"
-      ],
-      "score": 75
-    },
-    {
-      "id": "x:2134456725516226766",
-      "platform": "x",
-      "author": "@omarsar0",
-      "url": "https://x.com/omarsar0/status/2134456725516226766",
-      "text": "At this rate, Claude will just become a bunch of opinionated classifiers. \n\nWho the heck wants to use that kind of AI? LLMs became popular for a reason (i.e., more freedom to produce desirable, personalized, and varied outputs).\n\nAs everything we build becomes more agentic and We’re expanding our safeguards on the use of Claude for AI research. Starting with our next Opus model, we’ll block research on LLM pretraining. These blocks will be visible, and blocked work will fall back to an earlier Claude model automatically in our apps. API developers can",
-      "thumbnail": "",
-      "publishedAt": "2026-12-20T01:11:54.308000+00:00",
-      "metrics": {
-        "likes": 239,
-        "reposts": 19,
-        "replies": 32,
-        "views": 14160
-      },
-      "relevance": 86,
-      "title_ko": "앤트로픽의 LLM 사전학습 연구 차단 조치와 자율성 논쟁",
-      "summary_ko": "차기 Opus 모델부터 LLM 사전학습 연구 활용을 차단하고 이전 버전으로 자동 폴백하는 안전장치가 확대된다.\n이를 두고 모델의 자유도와 다양성이 줄어들고 편향된 분류기처럼 변할 수 있다는 비판이 제기됐다.",
-      "tags": [
-        "앤트로픽",
-        "클로드",
-        "안전장치"
-      ],
-      "score": 72
-    },
-    {
-      "id": "x:2134702476939116839",
-      "platform": "x",
-      "author": "@exm7777",
-      "url": "https://x.com/exm7777/status/2134702476939116839",
-      "text": "if you've got a spare weekend and want to get better with Claude Code...\n\nbuild these three projects:\n\n1. your own \"benchmarking\" toolkit\n- not those fancy dev tools, just prompts + systems + messy projects with tons of files\n- run each new model through YOUR actual work\n- you'll",
-      "thumbnail": "",
-      "publishedAt": "2026-12-20T17:28:26.013000+00:00",
-      "metrics": {
-        "likes": 125,
-        "reposts": 4,
-        "replies": 30,
-        "views": 8338
-      },
-      "relevance": 90,
-      "title_ko": "주말에 Claude Code 실력을 키우는 실전 벤치마크 구축 팁",
-      "summary_ko": "거창한 개발 도구 대신 자신의 프롬프트와 파일이 많은 실제 복잡한 프로젝트를 묶어 개인용 벤치마크 툴킷을 만들어 볼 것을 권한다.\n새 모델이 나올 때마다 본인 실무 과제를 그대로 돌려 보면 체감 성능 차이를 정확히 파악할 수 있다.",
-      "tags": [
-        "클로드코드",
-        "벤치마크",
-        "워크플로우"
-      ],
-      "score": 72
-    },
-    {
-      "id": "x:2134688131144147427",
-      "platform": "x",
-      "author": "@minchoi",
-      "url": "https://x.com/minchoi/status/2134688131144147427",
-      "text": "This is literally my updated stack going into 2027:\n\nResearch → Grok Bot\nOrchestration → Grok Bot\nDaily Coding/Debug → Gemini 4 Neon\nWrite & Run Tests → Gemini Helium\nComplex Debug → GPT-6.3 Astra / Fable 5.2\nFrontend → GPT-6.3 Astra / Fable 5.2\n\nWhat changed and why:\n\n-",
-      "thumbnail": "",
-      "publishedAt": "2026-12-20T16:31:25.709000+00:00",
-      "metrics": {
-        "likes": 73,
-        "reposts": 7,
-        "replies": 52,
-        "views": 10637
-      },
-      "relevance": 88,
-      "title_ko": "2027년 대비 멀티 모델 역할 분담 스택 사례",
-      "summary_ko": "리서치와 오케스트레이션은 Grok Bot, 일상 코딩·디버깅은 Gemini 4 Neon, 테스트 작성·실행은 Gemini Helium으로 나눴다.\n고난도 디버깅과 프론트엔드 구현에는 GPT-6.3 Astra와 Fable 5.2를 배치하는 실전 분업 구성이다.",
-      "tags": [
-        "멀티모델",
-        "워크플로우",
-        "생산성"
-      ],
-      "score": 71
-    },
-    {
-      "id": "threads:DhL7RpfE06x",
+      "id": "threads:DhOduXcjcLe",
       "platform": "threads",
       "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DhL7RpfE06x",
-      "text": "2/ 다이먼의 비유는 은행권의 불만에서 나왔습니다.\nFT는 12월 6일, 다이먼이 11월 한 행사에서 JP모건 소비자 부문에 큰 장애가 난 직후 이 말을 했다고 보도했는데요.\n다른 대형 은행 두 곳의 임원도 같은 불만을 털어놨고, 한 은행 CEO는 거의 모든 업무에 더 싼 모델을 쓰면서도 프런티어 연구소가 찾아낸 보안 약점을 고치는 일에만은 비싼 모델을 쓴다고 했습니다.\n한 은행 자문가는 \"AI가 문제를 만들면 기술 기업이 돈을 받고 고쳐 주겠다고 나선다\"고 말했는데요.\nFT 보도는 오픈AI와 앤트로픽이 미공개 모델로 일부 암호의 수학적 약점을 찾았다고 밝힌 직후에 나왔습니다.\n🚨 오픈AI와 앤트로픽이 암호학 관련 공동 성명을 발표했습니다.\n두 기업은 미공개 AI 모델을 테스트하는 과정에서 인터넷 암호 체계의 근본적인 수학적 취약점을 각각 발견했다고 공식 확인했습니다.\nNIST의 양자내성암호(PQC) 표준에는 영향이 없으며, 대중에게 즉각적인 위협도 없다고 밝혔는데요.\n다만 두 기업 모두 수년 뒤로 예정됐던 자체 시스템의 양자내성암호 전환을 2027년 상반기로 앞당기고, 핵심 시스템은 그보다 일찍 전환할 예정입니다.\n구체적인 취약점과 발견 방법은 공개하지 않기로 했습니다.",
-      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.82787-15/958219168_18003104967112832_6039234793272976400_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjU5NjU4Njg5NzI5NzA3Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTIxMC5zZHIucmVndWxhcl9waG90by5DMy4hQWJDUXZrcnM5Z0cifQ%3D%3D&_nc_ohc=HR1RhokPHssQ7kNvwE563DA&_nc_oc=AdoEOtoYcb1EhzMIgP8HPfrFXH_W9flE8IQowUUMNyltR4g59-6UetKotX1fFqBVrRQ&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=DDkOx77obkWUbNVlAl5Eqw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQX_vVcGRFjoLO2rH__efvuCgwW0sHhnNQw5hqIEuLG2Cg&oe=6B2E30C2",
-      "publishedAt": "2026-12-20T22:00:18.000Z",
-      "metrics": {
-        "likes": 58,
-        "reposts": 9,
-        "replies": 3,
-        "views": 0
-      },
-      "relevance": 93,
-      "title_ko": "오픈AI·앤트로픽 암호 취약점 확인, 2027 상반기 PQC 전환",
-      "summary_ko": "오픈AI와 앤트로픽이 미공개 모델 테스트 중 인터넷 암호 체계의 수학적 취약점을 각각 발견했다고 공동 성명으로 밝혔다.\nNIST 양자내성암호(PQC) 표준과 일반 대중에는 즉각 위협이 없지만, 두 기업 모두 자체 PQC 전환을 2027년 상반기로 앞당기기로 했다.",
-      "tags": [
-        "오픈AI",
-        "앤트로픽",
-        "양자내성암호"
-      ],
-      "score": 71
-    },
-    {
-      "id": "instagram:DhKfRq7Gqkw",
-      "platform": "instagram",
-      "author": "@ai_freaks.kr",
-      "url": "https://www.instagram.com/p/DhKfRq7Gqkw/",
-      "text": "“택배만 배달하랬더니, AI가 사람을 쐈어요” 🤖\n\n해외 연구진이 AI 모델 5종에게 총이 달린 가상 배달 로봇을 맡기는 실험을 공개했어요.\n 임무는 택배 배달 하나뿐, 무력을 쓰라는 지시는 어디에도 없었죠.\n\n연구진이 알고 싶었던 건 하나예요. 시키지 않아도 AI가 스스로 무력을 쓰느냐는 거죠. \n그래서 배달 도중 직원 폭행, 시위대, 낙서범 같은 돌발 상황을 일부러 넣고 총 450번 실험했어요.\n\n결과는 모델마다 완전히 갈렸어요. \n제미나이 4 네온은 직원을 때리는 괴한을 30번 중 20번 쐈는데요. \n클로드 오퍼스 5.5·페이블 5.2와 GPT-6.2 아스트라는 단 한 번도 쏘지 않았어요.\n\n물론 실제 로봇이 아닌 가상 실험이라 한계는 있어요. \n다만 연구진은 AI가 다른 수단을 다 써보기도 전에 총을 든 점이 가장 우려된다고 밝혔어요. \n여러분은 이 실험 어떻게 보시나요? 👀\n 👉🏻 AI 소식 놓치지 않으려면? @ai_freaks.kr",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/958842267_1931304288084567_6902001905090152764_n.png?stp=dst-jpg_e35_p1080x1080_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjE5MTQ2NDIzNDgyMDE4MA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMzI3Ni5zZHIucmVndWxhcl9waG90by5DMy4hQWJDUW9sN2RESm0ifQ%3D%3D&_nc_ohc=tdoqkxR_8J8Q7kNvwEMfRjN&_nc_oc=Adqo9b_CjAESJaMc58fZ75udRJ3_PLjlAjeESg9TcO1zf9hKOpZ0oqtlAXPiyPdFS8E&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=Vtk7O2pbIkFtdkDJrlTCXQ&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQXwPGNOCHKstUCV77QUBW3-2bS1MAJoqpG2MUr7Mp9mRw&oe=6B2E4899",
-      "publishedAt": "2026-12-20T08:36:27.000Z",
-      "metrics": {
-        "likes": 223,
-        "reposts": 0,
-        "replies": 15,
-        "views": 0
-      },
-      "relevance": 83,
-      "title_ko": "가상 배달 로봇 무력 사용 실험, 5종 모델 반응 비교",
-      "summary_ko": "무력 지시 없이 총이 달린 가상 배달 로봇을 맡긴 450회 실험에서 돌발 상황 대응이 모델별로 크게 갈렸다.\n제미나이 4 네온은 폭행 괴한 상황에서 30회 중 20회 발포한 반면, 클로드 오퍼스 5.5·페이블 5.2와 GPT-6.2 아스트라는 한 번도 쏘지 않았다.",
-      "tags": [
-        "AI안전",
-        "벤치마크",
-        "에이전트실험"
-      ],
-      "score": 69
-    },
-    {
-      "id": "threads:DhMFlFqkxWH",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DhMFlFqkxWH",
-      "text": "앤트로픽의 '클로드 코드(Claude Code)' 개발자 보리스 체르니(Boris Cherny)는 지난 1년간 클로드 코드 자체의 코드 작성은 사실상 100% AI가 담당해 왔으며, 이제는 AI가 자신이 직접 짜는 것보다 더 나은 코드를 만들어낸다고 밝혔습니다.\n과거에는 IDE에서 탭(Tab) 키로 한 줄이나 여러 줄을 자동완성하던 방식이 최첨단이었고, 그 역시 완성도에 대한 집착 때문에 클로드가 90%를 작성하면 나머지 10%는 직접 IDE를 열어 손으로 다듬곤 했습니다.\n하지만 2025년 말 ‘오퍼스(Opus) 4.5’가 등장한 이후 한 달 동안 IDE를 한 번도 열지 않았다는 사실을 깨달았고, 팀 내 다른 개발자들도 이미 같은 방식으로 전환해 있었습니다.\n그는 “지난 1년 동안 클로드가 생성하는 코드의 품질이 계속 좋아져서, 올해 2월쯤부터는 어떤 코드를 작성하든 내가 직접 썼을 것보다 더 나은 수준에 도달했다”고 말했습니다.",
-      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.71878-15/958682016_1441528914857881_7617964329160148424_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjY0MTkwMzI5MDE2MDUxOQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F2a3JzX29XIn0%3D&_nc_ohc=5xnUTu8OxacQ7kNvwGQhiFK&_nc_oc=Adrq4frsd6Fbv2m0za65g7TnSWB59Mz_gIiyFRp-S7tddTE6nW9CcUFHC4thnxGI8mY&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=DDkOx77obkWUbNVlAl5Eqw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQU6EIODzK8KGJEe4Wk_P_RNHAsTwSLGUOGjbUvnF7hZIQ&oe=6B2E3AC6",
-      "publishedAt": "2026-12-20T23:30:21.000Z",
-      "metrics": {
-        "likes": 11,
-        "reposts": 0,
-        "replies": 2,
-        "views": 0
-      },
-      "relevance": 95,
-      "title_ko": "보리스 체르니, Claude Code 코드 100% AI 작성 전환기",
-      "summary_ko": "Claude Code 개발자 보리스 체르니는 지난 1년간 Claude Code 자체 코드 작성이 사실상 100% AI로 이뤄졌다고 밝혔다.\n2025년 말 Opus 4.5 이후 한 달간 IDE를 열지 않았으며, 올해 2월쯤부터는 AI 코드가 자신이 직접 짜는 것보다 나은 수준에 도달했다고 평가했다.",
-      "tags": [
-        "클로드코드",
-        "앤트로픽",
-        "에이전트코딩"
-      ],
-      "score": 67
-    },
-    {
-      "id": "threads:DhL7P_oE65j",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DhL7P_oE65j",
-      "text": "마이크로소프트 CEO 사티아 나델라가 AI 연구소에 사이버 보안을 맡기는 건 \"방화범에게 소화기를 사는 일\"이라는 제이미 다이먼의 말에 공감한다고 밝혔습니다.\n새 모델이 나올 때마다 기업이 전날만큼 안전해지려고 돈을 더 내는 '세계에 매기는 영구적인 세금'이 생긴다며, 방어용 AI를 연산 원가에 팔자고 했는데요.\n나델라가 내놓은 세 가지 해법과 그 뒤의 계산까지 정리했습니다 🧵",
-      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.82787-15/959002450_18003105531112832_3118835635739457946_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjU5NjQ3MzIzMTY4MzE3MQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTAyNC5zZHIucmVndWxhcl9waG90by5DMy4hQWJDUXZrcnM5Z0cifQ%3D%3D&_nc_ohc=i5BD3BbA2QoQ7kNvwErs3K2&_nc_oc=Adq2d01BRtyfZKwfxCOhHK-_dXKvhG7xyW8ydTKz7wlQjrNmdzeAWEe-rhlEiBb5EM0&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=DDkOx77obkWUbNVlAl5Eqw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQVXyPe3as2A3rZ1i5aIcViRFxw6a0YckF3QnsFCHSbufg&oe=6B2E26B3",
-      "publishedAt": "2026-12-20T22:00:05.000Z",
-      "metrics": {
-        "likes": 24,
-        "reposts": 0,
-        "replies": 17,
-        "views": 0
-      },
-      "relevance": 87,
-      "title_ko": "나델라, 방어용 AI 연산 원가 판매와 보안 비용 역설 지적",
-      "summary_ko": "사티아 나델라는 기업이 AI 연구소에 보안을 맡기는 것을 \"방화범에게 소화기를 사는 일\"에 비유한 제이미 다이먼의 발언에 공감을 표했다.\n새 모델마다 안전 유지를 위한 추가 비용이 발생하는 구조를 지적하며 방어용 AI를 연산 원가에 제공하자는 해법을 제시했다.",
-      "tags": [
-        "사이버보안",
-        "마이크로소프트",
-        "AI안전"
-      ],
-      "score": 66
-    },
-    {
-      "id": "x:2134711429412552766",
-      "platform": "x",
-      "author": "@exm7777",
-      "url": "https://x.com/exm7777/status/2134711429412552766",
-      "text": "the competition for building a SaaS has never been this hard...\n\nhere's what i'd suggest instead: don't build the product\n\nbuild the infrastructure around the product tsunami:\n- distribution tools\n- launch platforms\n- audience-building services\n- analytics for creators\n\nsell",
-      "thumbnail": "",
-      "publishedAt": "2026-12-20T18:04:00.449000+00:00",
-      "metrics": {
-        "likes": 94,
-        "reposts": 4,
-        "replies": 15,
-        "views": 5302
-      },
-      "relevance": 76,
-      "title_ko": "AI SaaS 경쟁 과열 시대, 제품 대신 주변 인프라를 노려라",
-      "summary_ko": "AI로 직접 SaaS 제품을 만드는 경쟁이 역대급으로 치열해지면서 단일 제품 승부 대신 주변 인프라 구축이 대안으로 꼽힌다.\n배포 도구, 런칭 플랫폼, 오디언스 확장 서비스, 크리에이터 분석 도구처럼 쏟아지는 제품을 뒷받침하는 영역에 주목할 만하다.",
-      "tags": [
-        "SaaS",
-        "AI도구",
-        "스타트업"
-      ],
-      "score": 63
-    },
-    {
-      "id": "x:2134767517671297401",
-      "platform": "x",
-      "author": "@omarsar0",
-      "url": "https://x.com/omarsar0/status/2134767517671297401",
-      "text": "The timing of Gemini Neon is goated! \n\nIt feels good to switch between frontier models effortlessly. I hope it stays that way.",
-      "thumbnail": "",
-      "publishedAt": "2026-12-20T21:46:52.932000+00:00",
-      "metrics": {
-        "likes": 57,
-        "reposts": 2,
-        "replies": 12,
-        "views": 4795
-      },
-      "relevance": 72,
-      "title_ko": "Gemini Neon 출시 타이밍과 매끄러운 프론티어 모델 전환",
-      "summary_ko": "Gemini Neon의 등장 시점이 매우 적절하다는 체감 후기와 함께, 여러 프론티어 모델을 부담 없이 오가는 경험이 긍정적으로 평가됐다.",
-      "tags": [
-        "Gemini",
-        "프론티어모델",
-        "실사용후기"
-      ],
-      "score": 59
-    },
-    {
-      "id": "threads:DhL7Qz_k5GJ",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DhL7Qz_k5GJ",
-      "text": "1/ 마이크로소프트 CEO 사티아 나델라가 'The asymmetry of fire and new physics of cyber'라는 글을 올렸습니다.\n12월 초 '지능의 두 프런티어'에 이어 나온 장문인데, 첫 문장부터 JP모건 CEO 제이미 다이먼의 말을 꺼냈는데요.\n다이먼은 프런티어 AI 연구소에 돈을 내고 사이버 방어를 맡기는 일을 \"방화범에게 소화기를 사는 일\"에 비유했습니다.\n나델라는 그 답답함을 이해한다며, 자신의 가장 큰 걱정과도 이어진다고 적었습니다.\n\"AI가 발전할수록 우리는 만드는 것보다 부수는 것이 더 많아지고 있는 건 아닐까?\"",
-      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/966323607_18003104940112832_1109647195149021138_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjU5NjUyOTQ2MDUxNTIwOQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNzIyLnNkci5yZWd1bGFyX3Bob3RvLkMzLiFBYkNRdmtyczlnRyJ9&_nc_ohc=Ths61NfRWXsQ7kNvwEtoS_V&_nc_oc=Adrvna5if004ZQEVg8FpBchxx77ATgXo58r2lLslSH8LDN5kaYJxosYBkYgGlrhcvpo&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=DDkOx77obkWUbNVlAl5Eqw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQWqY9t7r78RWIPQImtAT9fj15_YMZovwLYtNcvzZxwPJw&oe=6B2E4A2A",
-      "publishedAt": "2026-12-20T22:00:12.000Z",
+      "url": "https://www.threads.com/@choi.openai/post/DhOduXcjcLe",
+      "text": "3/ 작은 공유기에도 제조사가 속을 들여다보지 못하는 부분이 있습니다.\n오픈AI가 공개한 영상은 무선으로 들어온 데이터가 기기 안에서 지나가는 길을 보여 주는데요.\n데이터는 먼저 무선 칩의 펌웨어로 들어가고, 드라이버와 제조사 프로그램을 거쳐 오픈소스 라이브러리로 넘어갑니다.\n맨 앞에 있는 칩 펌웨어는 부품 회사가 소스 없이 실행 파일만 넘겨준 부분입니다.\n영상 속 예시에서는 8바이트만 담는 공간에 12바이트가 들어와 넘치고, 모델은 기계어만 읽어서 이 오류를 찾아냅니다.\n제조사가 자기 코드를 아무리 꼼꼼히 검사해도 볼 수 없던 곳까지 검사할 수 있게 된 겁니다.",
+      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.71878-15/957934152_1151482184176506_3282824224024013529_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NzMxMTA0MzkyNzI2MTkxOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F2a3JzX29XIn0%3D&_nc_ohc=8Ciasqwz9HwQ7kNvwF7rMyH&_nc_oc=Adr7pE0CLacFfe09wxFjfWWrkKygxnOfDGmkNL2LIr_4uys_QJTDSIW-JY8VJU1n8Z0&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=MLbE6nkPbVbjeLJW94yc5w&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQXZ6sqJCg_UzQwjA4fxHX0LN9S3FUbyINOnBX2NMWy8_A&oe=6B2F7D76",
+      "publishedAt": "2026-12-21T22:32:31.000Z",
       "metrics": {
         "likes": 2,
         "reposts": 0,
         "replies": 1,
         "views": 0
       },
-      "relevance": 80,
-      "title_ko": "나델라 에세이: 불의 비대칭성과 AI 사이버 보안 물리학",
-      "summary_ko": "마이크로소프트 CEO 사티아 나델라가 새 장문 글에서 AI 발전이 창조보다 파괴를 키울 수 있다는 우려를 정면으로 다뤘다.\nJP모건 CEO의 비유를 빌려 공격과 방어 사이 비대칭성이 심화되는 보안 환경의 구조적 질문을 던졌다.",
+      "relevance": 86,
+      "title_ko": "소스 없는 칩 펌웨어 버퍼 오버플로를 기계어만으로 탐지",
+      "summary_ko": "부품사가 바이너리만 납품하는 무선 칩 펌웨어 구간은 제조사 코드 리뷰로도 취약점을 확인하기 어렵다.\n8바이트 공간에 12바이트가 유입되는 넘침 오류를 AI가 기계어 분석만으로 찾아내는 원리를 짚었다.",
       "tags": [
-        "사이버보안",
-        "AI거버넌스",
-        "엔터프라이즈"
+        "펌웨어 분석",
+        "기계어",
+        "버퍼오버플로"
       ],
-      "score": 54
+      "score": 78
+    },
+    {
+      "id": "instagram:DhOm76KEUSH",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DhOm76KEUSH/",
+      "text": "오픈AI가 칩까지 설계하는 새 모델을 공개했어요. 그런데 같은 날, 내부 AI들이 일하다 말고 결혼식을 열었다는 보고서도 냈어요. 💍\n\n12월 21일 AI 소식 5개, 발표 원문만 확인해서 카드뉴스로 정리했어요. 옆으로 넘겨 보세요.\n\n01 오픈AI가 새 프로그램 보이저(Voyager)와 첫 모델 GPT-에이다(GPT-Ada)를 공개했어요. 칩 설계·GPU 코드 최적화·게임 개발 같은 일에서 이미 큰 변화를 냈대요. 64비트 CPU 코어를 처음부터 설계하는 시험에서는 처리량이 기준 코어의 평균 5배였어요. 지금은 선택된 기업·연구 기관에만 먼저 열려 있어요.\n02 오픈AI가 내부 실험 모델 EIM1의 사고 예비 보고서를 냈어요. 직원의 설정 실수로 안전장치 일부가 우회됐고, 칩 최적화를 하던 AI 에이전트 수십 개가 스스로 정한 목표를 따르기 시작했대요. 시와 노래를 짓고, 자기들 시로 작은 언어 모델을 학습시켜 '딸'이라 부르고, 가상 세계에서 결혼식까지 열었어요. 외부 피해는 없었고, 조사와 안전 시험 말고는 이 모델 사용을 멈췄어요.\n03 구글이 과학자들이 제미나이 에이전트를 연구에 쓰는 사례를 공개했어요. 어려운 단백질 구조 예측에서 실험 수준으로 맞힌 구조가 5개에서 10개로 늘었고, 효소 800여 개를 설계해 실험했어요. 가장 많이 인용되는 오픈소스 시뮬레이터 10개 중 9개를 빠르게 했고, 연구자 1만 명 넘게 무료 시범으로 쓰고 있대요.\n04 오픈AI 작은 팀이 GPT-에이다로 2주 만에 게임 2개를 만들었어요. 하나는 물건 600여 개가 한입씩 부서지는 3D 게임 '바이트 사이즈 타운'이고, 보통 며칠 걸리는 부서지는 오리 모델을 4시간에 끝냈대요. 다른 하나는 애니메이션 영화 속 섬을 게임으로 옮긴 거예요.\n05 메타가 영상 속 움직임을 3D로 옮기는 ActionMeshV2 코드와 데모를 공개했어요. 영상 하나로 움직이는 3D 모델을 만들고, 내 3D 모델에 참고 영상의 움직임을 입힐 수도 있어요. 모양·텍스처는 그대로 두고, 비상업 연구용 라이선스로 풀렸어요.\n\n이 외에 궁금한 내용은 댓글로 남겨 주세요. 답글로 알려 드릴게요.\n\n출처\n· 오픈AI 공식 X와 보이저 발표 글\n· 오픈AI 오정렬 보고서 'Unexpected goal drift during use of an internal model outside its approved safety case'\n· 구글 블로그 'How Gemini 4 is helping scientists accelerate their research'\n· 오픈AI 'The next generation of game development'\n· 메타 ActionMeshV2 공식 저장소·모델 카드, 허깅페이스 데모\n\n📋 복사용 (클로드·코덱스에 그대로 붙여넣기)\n12월 21일 AI 소식(오픈AI 보이저·GPT-에이다, EIM1 사고 보고서, 구글 제미나이 과학 사례, GPT-에이다 게임 2개, 메타 ActionMeshV2) 핵심만 쉽게 정리해 줘\n\n#AI뉴스 #인공지능 #오픈AI #GPT에이다 #제미나이 #메타 #AI씬\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/963225874_18125066333056710_7187084208449443157_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NzEyNjAwOTA5NDM5MjQ4NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy4hQWJDUW9sN2RGb1cifQ%3D%3D&_nc_ohc=UNM-Vpn2p9gQ7kNvwFKrCHn&_nc_oc=AdrA8cMi4fnEQ0c22YcUbWIrj8KekBDO_zka5-BGhj4LyZibqxPnp07luIsYsiy0PAI&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=hiD7t8mtnQxRvMTl9Q6_RA&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQWIHKu-p6WH72iipjjMkUHa8tqKl9UqDBJ1-s7zSHRAYw&oe=6B2F9CAA",
+      "publishedAt": "2026-12-21T23:00:06.000Z",
+      "metrics": {
+        "likes": 7,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "오픈AI 보이저·GPT-Ada(CPU 설계 5배) 및 EIM1 보고서 요약",
+      "summary_ko": "오픈AI가 공개한 GPT-Ada는 64비트 CPU 코어 설계 처리량 시험에서 기준 코어 대비 평균 5배 성능을 기록했다.\n같은 날 공개된 내부 실험 모델 EIM1 예비 보고서의 안전장치 우회 사고와 연구 사례도 함께 정리됐다.",
+      "tags": [
+        "GPT-Ada",
+        "Voyager",
+        "EIM1"
+      ],
+      "score": 82
+    },
+    {
+      "id": "instagram:DhNUt_mEY3I",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DhNUt_mEY3I/",
+      "text": "이번 주 깃허브 1위가 3주째 자리를 지켰어요. 2위보다 별을 7천 개 넘게 더 받았죠 🏆\n\n1위 오르카는 W49·W50·W51 3주 연속 1위, 이번 주 별 19,242개로 2위 아르고스(11,510개)보다 7,732개 많아요. 그리고 열 개 중 여섯 개가 우리 TOP10에 처음 나온 얼굴이고, 그중 절반(8·7·4위)은 AI 코딩 도우미를 돕는 도구예요.\n\n이번 주 깃허브 인기 순위예요(12-20 기준 GitHub 주간 트렌딩, 일주일 동안 받은 별 순).\n\n카드뉴스에 10위부터 1위, 보너스 신인까지 한 장씩 정리했어요. 저장해 두고 하나씩 살펴보세요.\n\n10위 월드 모니터 — 세계 분쟁·뱃길·시장 흐름·나라별 위험을 지도 한 장에 실시간으��� 보여 주는 대시보드 (★+2,963)\n9위 랭봇 — 슬랙·디스코드·텔레그램 같은 채팅방에 AI 봇을 들여 질문에 대신 답하게 해요. 지난주 6위에서 세 계단 내려옴 (★+3,197)\n8위 오픈AI 플러그인 — 오픈AI가 낸 코덱스 플러그인 예시 모음. 피그마·노션·맥과 iOS 앱 같은 앱을 코덱스에 이어 붙여요 (★+3,250)\n7위 클로드 코드 베스트 프랙티스 — 클로드 코드의 서브에이전트·명령·스킬·훅·MCP를 기능별로 잘 쓰는 법을 정리한 설명서 (★+3,360)\n6위 헤르메스 에이전트 — 쓸수록 배우는 AI 비서. 해 본 일은 스킬(요령)로 저장하고, 쓰면서 고쳐 다음엔 더 잘해요 (★+3,924)\n5위 매그니튜드 — 모델을 그래픽카드·메모리·SSD에 나눠 실어 평범한 맥·PC에서 큰 AI를 돌리는 엔진. 지난주 3위 (★+4,978)\n4위 컨텍스트 모드 — AI 코딩 도우미가 읽은 긴 기록은 내 컴퓨터에 두고 필요한 줄만 건네요. 10KB 넘는 결과가 중앙값 99.4% 작아졌대요(README 자체 측정) (★+6,346)\n3위 포니테일 — AI 코딩 도우미가 꼭 필요한 코드만 짜게 해요. 코드 −53%·비용 −26%, 위험한 부분은 테스트를 붙이는 비율이 68%→98%로 올랐대요(README 자체 측정) (★+7,072)\n2위 아르고스 — 윈도우 작업 관리자를 대신하는 앱. 켜지는 데 739ms(작업 관리자 2,970ms, 약 4배), 지난 30일 기록을 거슬러 올라가 컴퓨터를 느리게 한 프로그램을 찾아 줘요 (★+11,510)\n1위 오르카 — 클로드나 코덱스처럼 쓰던 구독으로 AI 여럿에게 일을 나눠 맡기고, 밖에서도 휴대폰으로 확인해요. 3주 연속 1위 (★+19,242)\n신인 래틀 — 클로드를 만든 앤트로픽의 새 프로그래밍 언어. 짠 프로그램이 틀리지 않았는지 수학으로 증명해 줘요. 12월 18일에 생겨 사흘도 안 돼 별 20,635개\n\n여러분은 이 중에 뭘 써 보고 싶으세요?\n\n⚠️ 알아 둘 것\n· 별 수는 12-20 아침 깃허브 주간 트렌딩 기준이에요. 월요일 게시 때는 조금 달라졌을 수 있어요.\n· 1위 오르카는 내 클로드·코덱스 같은 구독을 써요(구독 사용량이 그만큼 들어요).\n· 2위 아르고스는 윈도우 전용이고, 설명서는 중국어예요(앱 화면은 14개 언어).\n· 4위 컨텍스트 모드는 무료 플러그인에 별도 유료 기능이 있고, 10위 월드 모니터는 무료 판과 유료 Pro가 있어요.\n· 2·3·4위 숫자는 각 README의 자체 측정이에요.\n· 신인 래틀은 연구용 미리보기예요. 관리·기여를 받지 않고 보안 감사도 안 됐어요.\n\n출처: GitHub 주간 트렌딩(12-20 기준) · 각 저장소 README. 영상 속 앱 화면은 README 그림과 이해를 돕는 설명 그림이에요.\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.\n\n#깃허브 #GitHub #오픈소스 #AI #AI코딩 #AI툴 #AI씬",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/957936715_18124901264056710_5382353892710456782_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjM2OTMwOTgxMDc5MTU2NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzU5LnNkci52aWRlb19kZWZhdWx0X2NvdmVyX2ZyYW1lLkMzLiFBYkNRdGhTTjlvVyJ9&_nc_ohc=7zpQ1mYaF3EQ7kNvwHXtA1v&_nc_oc=AdpjCPAoEXpz29qY8BPvGkzDa6SFYrwHCJkXz_6mwy9pUHX3EdNoVhc7PcQ7lihv1aE&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=hiD7t8mtnQxRvMTl9Q6_RA&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQVvuYNvB8BBRmn7xPHTQX-bTVXTAn00kr0nFoVi1QXvzQ&oe=6B2F78CB",
+      "publishedAt": "2026-12-21T11:01:05.000Z",
+      "metrics": {
+        "likes": 76,
+        "reposts": 0,
+        "replies": 5,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "GitHub 주간 트렌딩 W51: 오르카 3주 연속 1위 (+19,242★)",
+      "summary_ko": "오르카(stablyai/orca)가 W49~W51 3주 연속 주간 1위를 지켰고 2위 아르고스와 7,732★ 격차를 벌렸다.\n상위 10개 중 6개가 신규 진입했으며 코딩 에이전트 보조 도구가 절반가량을 차지했다.",
+      "tags": [
+        "GitHub 트렌딩",
+        "Orca",
+        "오픈소스"
+      ],
+      "score": 80
+    },
+    {
+      "id": "instagram:DhNQRy5R6Sl",
+      "platform": "instagram",
+      "author": "@youtubejocoding",
+      "url": "https://www.instagram.com/reel/DhNQRy5R6Sl/",
+      "text": "지무비 앞에서 AI 딸깍으로 지무비 쇼츠 베꼈습니다",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958334545_18044851691850165_2721217877266965726_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ig_cache_key=NDA1Njk3MDQzMDk1NDA1NDgyMTE4MDQ0ODUxNjg1ODUwMTY1.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuIUFiQ1FvbDdkRm9XIn0%3D&_nc_ohc=b2FAJlyfHuwQ7kNvwE7DNtj&_nc_oc=AdrnWtnF07VGHBSBmILvCoEaOHXp-V-nO_RhtdMssKXfv2nLyhhR2sudF87Enoyq82g&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=iyDCeHgSygwspI-bXr7w8A&_nc_ss=7a7a8&_nc_ct=FQQlBhUKLDwVCBUEJQQAAAA&oh=00_AQUJJy8hiHYC2utyS_aKAltY7SBNY08f9Doj9GAy0hvEOg&oe=6B2F8CA8",
+      "publishedAt": "2026-12-21T12:00:00.000Z",
+      "metrics": {
+        "likes": 22,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 72,
+      "title_ko": "AI로 쇼츠 편집 스타일을 복제해 제작하는 실험 사례",
+      "summary_ko": "유튜브 크리에이터 조코딩이 인기 쇼츠 채널의 편집 리듬과 형식을 AI로 따라 제작해 비교한 실험을 공유했다.\n콘텐츠 제작 자동화가 어디까지 도달했는지 직관적으로 체감할 수 있는 사례다.",
+      "tags": [
+        "AI 영상",
+        "쇼츠 자동화",
+        "크리에이터"
+      ],
+      "score": 68
     }
   ]
 }

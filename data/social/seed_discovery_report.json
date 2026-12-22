@@ -1,20 +1,20 @@
 {
-  "runAt": "2026-12-20T23:56:44.621Z",
+  "runAt": "2026-12-21T23:55:49.358Z",
   "anchorKeywords": [
     "클로드코드",
     "클로드 코드",
     "오픈소스",
-    "클로드",
     "앤트로픽",
+    "클로드",
     "오픈ai",
     "mcp",
-    "프롬프트",
-    "chatgpt",
     "벤치마크",
+    "프롬프트",
+    "워크플로우",
+    "chatgpt",
+    "생산성",
     "업무 자동화",
     "업무자동화",
-    "생산성",
-    "워크플로우",
     "gpt-6.3 astra"
   ],
   "activeCounts": {
@@ -26,26 +26,35 @@
   "promoted": [
     {
       "platform": "x",
-      "handle": "openai",
-      "verifiedAt": "2026-12-20T23:56:44.621Z",
-      "discoveredFrom": "corpus:2026-12-04.json, corpus:2026-12-09.json, corpus:2026-12-10.json",
-      "verifyScore": 90,
+      "handle": "therundownai",
+      "verifiedAt": "2026-12-21T23:55:49.358Z",
+      "discoveredFrom": "corpus:2026-12-04.json, x_graph:@rowancheung",
+      "verifyScore": 85,
       "aiRatio": 1,
       "sampleCount": 4
     },
     {
       "platform": "x",
-      "handle": "therundownai",
-      "verifiedAt": "2026-12-20T23:56:44.621Z",
-      "discoveredFrom": "corpus:2026-12-03.json, corpus:2026-12-04.json, x_graph:@rowancheung",
-      "verifyScore": 68,
+      "handle": "claudeai",
+      "verifiedAt": "2026-12-21T23:55:49.358Z",
+      "discoveredFrom": "x_graph:@minchoi",
+      "verifyScore": 83,
+      "aiRatio": 1,
+      "sampleCount": 4
+    },
+    {
+      "platform": "x",
+      "handle": "googledeepmind",
+      "verifiedAt": "2026-12-21T23:55:49.358Z",
+      "discoveredFrom": "corpus:2026-12-04.json",
+      "verifyScore": 69,
       "aiRatio": 0.75,
       "sampleCount": 4
     },
     {
       "platform": "instagram",
       "handle": "pollo.ai_official",
-      "verifiedAt": "2026-12-20T23:56:44.621Z",
+      "verifiedAt": "2026-12-21T23:55:49.358Z",
       "discoveredFrom": "corpus:2026-12-04.json",
       "verifyScore": 84,
       "aiRatio": 1,
@@ -56,67 +65,31 @@
   "rejected": {
     "x": [
       {
-        "handle": "googledeepmind",
-        "passed": false,
-        "reason": "low_verify_score",
-        "verifyScore": 54,
-        "aiRatio": 0.5,
-        "spamRatio": 0,
-        "sampleCount": 4,
-        "freshCount": 4,
-        "latestPostAt": "2026-12-18T21:59:11.233Z",
-        "discoveredFrom": "corpus:2026-12-04.json"
-      },
-      {
-        "handle": "ustechforce",
+        "handle": "thinkymachines",
         "passed": false,
         "reason": "low_ai_ratio",
-        "verifyScore": 15,
-        "aiRatio": 0,
-        "spamRatio": 0,
-        "sampleCount": 4,
-        "freshCount": 4,
-        "latestPostAt": "2026-12-18T22:33:09.756Z",
-        "discoveredFrom": "x_graph:@minchoi"
-      },
-      {
-        "handle": "uswremichael",
-        "passed": false,
-        "reason": "low_ai_ratio",
-        "verifyScore": 14,
-        "aiRatio": 0,
-        "spamRatio": 0,
-        "sampleCount": 4,
-        "freshCount": 1,
-        "latestPostAt": "2026-12-17T03:12:17.788Z",
-        "discoveredFrom": "x_graph:@minchoi"
-      }
-    ],
-    "threads": [
-      {
-        "handle": "creagen__ai",
-        "passed": false,
-        "reason": "low_verify_score",
-        "verifyScore": 57,
-        "aiRatio": 0.75,
-        "spamRatio": 0,
-        "sampleCount": 4,
-        "freshCount": 4,
-        "latestPostAt": "2026-12-16T03:01:20.000Z",
-        "discoveredFrom": "mention:@prompt_what"
-      },
-      {
-        "handle": "creagen_ai",
-        "passed": false,
-        "reason": "low_ai_ratio",
-        "verifyScore": 28,
+        "verifyScore": 34,
         "aiRatio": 0.25,
         "spamRatio": 0,
         "sampleCount": 4,
         "freshCount": 4,
-        "latestPostAt": "2026-12-19T12:49:39.000Z",
-        "discoveredFrom": "mention:@prompt_what"
+        "latestPostAt": "2026-12-18T22:32:38.776Z",
+        "discoveredFrom": "corpus:2026-12-12.json"
       },
+      {
+        "handle": "vivixlabs_hq",
+        "passed": false,
+        "reason": "low_ai_ratio",
+        "verifyScore": 12,
+        "aiRatio": 0,
+        "spamRatio": 0,
+        "sampleCount": 4,
+        "freshCount": 3,
+        "latestPostAt": "2026-12-21T17:02:54.259Z",
+        "discoveredFrom": "x_graph:@minchoi"
+      }
+    ],
+    "threads": [
       {
         "handle": "morita_baron",
         "passed": false,
@@ -130,20 +103,7 @@
         "discoveredFrom": "threads_graph:@ekke.now"
       }
     ],
-    "instagram": [
-      {
-        "handle": "miricanvas",
-        "passed": false,
-        "reason": "low_verify_score",
-        "verifyScore": 45,
-        "aiRatio": 0.5,
-        "spamRatio": 0,
-        "sampleCount": 4,
-        "freshCount": 2,
-        "latestPostAt": "2026-12-14T09:43:21.000Z",
-        "discoveredFrom": "mention:@prompt_what"
-      }
-    ],
+    "instagram": [],
     "reddit": [
       {
         "handle": "machinelearning",
@@ -186,10 +146,10 @@
     "x:minchoi": {
       "platform": "x",
       "handle": "minchoi",
-      "curatedCount": 37,
-      "candidatesSeen": 3,
+      "curatedCount": 38,
+      "candidatesSeen": 1,
       "spamCount": 0,
-      "totalRelevance": 3265,
+      "totalRelevance": 3353,
       "survivalRate": 1,
       "avgRelevance": 88
     },
@@ -207,7 +167,7 @@
       "platform": "instagram",
       "handle": "prompt_what",
       "curatedCount": 45,
-      "candidatesSeen": 4,
+      "candidatesSeen": 0,
       "spamCount": 0,
       "totalRelevance": 3961,
       "survivalRate": 1,
@@ -216,10 +176,10 @@
     "x:omarsar0": {
       "platform": "x",
       "handle": "omarsar0",
-      "curatedCount": 85,
+      "curatedCount": 88,
       "candidatesSeen": 4,
       "spamCount": 0,
-      "totalRelevance": 7521,
+      "totalRelevance": 7771,
       "survivalRate": 1,
       "avgRelevance": 88
     },
@@ -227,7 +187,7 @@
       "platform": "x",
       "handle": "godofprompt",
       "curatedCount": 34,
-      "candidatesSeen": 5,
+      "candidatesSeen": 0,
       "spamCount": 0,
       "totalRelevance": 2911,
       "survivalRate": 1,
@@ -236,10 +196,10 @@
     "threads:choi.openai": {
       "platform": "threads",
       "handle": "choi.openai",
-      "curatedCount": 83,
-      "candidatesSeen": 4,
+      "curatedCount": 87,
+      "candidatesSeen": 5,
       "spamCount": 0,
-      "totalRelevance": 7283,
+      "totalRelevance": 7638,
       "survivalRate": 1,
       "avgRelevance": 88
     },
@@ -247,7 +207,7 @@
       "platform": "instagram",
       "handle": "aiscene.kr",
       "curatedCount": 47,
-      "candidatesSeen": 3,
+      "candidatesSeen": 0,
       "spamCount": 0,
       "totalRelevance": 4169,
       "survivalRate": 1,
@@ -257,7 +217,7 @@
       "platform": "threads",
       "handle": "prompt_what",
       "curatedCount": 7,
-      "candidatesSeen": 4,
+      "candidatesSeen": 1,
       "spamCount": 0,
       "totalRelevance": 561,
       "survivalRate": 1,
@@ -367,7 +327,7 @@
       "platform": "x",
       "handle": "anthropicai",
       "curatedCount": 11,
-      "candidatesSeen": 2,
+      "candidatesSeen": 0,
       "spamCount": 0,
       "totalRelevance": 979,
       "survivalRate": 1,
@@ -387,7 +347,7 @@
       "platform": "x",
       "handle": "claudedevs",
       "curatedCount": 25,
-      "candidatesSeen": 4,
+      "candidatesSeen": 0,
       "spamCount": 0,
       "totalRelevance": 2343,
       "survivalRate": 1,
@@ -406,12 +366,12 @@
     "instagram:ai_freaks.kr": {
       "platform": "instagram",
       "handle": "ai_freaks.kr",
-      "curatedCount": 5,
-      "candidatesSeen": 0,
+      "curatedCount": 6,
+      "candidatesSeen": 1,
       "spamCount": 0,
-      "totalRelevance": 443,
+      "totalRelevance": 526,
       "survivalRate": 1,
-      "avgRelevance": 89
+      "avgRelevance": 88
     },
     "instagram:every._ai": {
       "platform": "instagram",
@@ -426,22 +386,22 @@
     "instagram:ai.trend.kr": {
       "platform": "instagram",
       "handle": "ai.trend.kr",
-      "curatedCount": 9,
-      "candidatesSeen": 0,
+      "curatedCount": 11,
+      "candidatesSeen": 2,
       "spamCount": 0,
-      "totalRelevance": 793,
+      "totalRelevance": 967,
       "survivalRate": 1,
       "avgRelevance": 88
     },
     "x:exm7777": {
       "platform": "x",
       "handle": "exm7777",
-      "curatedCount": 7,
-      "candidatesSeen": 4,
+      "curatedCount": 9,
+      "candidatesSeen": 2,
       "spamCount": 0,
-      "totalRelevance": 630,
+      "totalRelevance": 796,
       "survivalRate": 1,
-      "avgRelevance": 90
+      "avgRelevance": 88
     }
   }
 }

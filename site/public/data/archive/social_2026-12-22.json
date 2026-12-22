@@ -1,0 +1,329 @@
+{
+  "date": "2026-12-22",
+  "generatedAt": "2026-12-21T23:59:53.912Z",
+  "count": 14,
+  "items": [
+    {
+      "id": "x:2135124328073363538",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2135124328073363538",
+      "thumbnail": "https://pbs.twimg.com/media/HaFlp0zW8AAdUTS?format=jpg&name=medium",
+      "publishedAt": "2026-12-21T21:24:43.161000+00:00",
+      "metrics": {
+        "likes": 52,
+        "reposts": 4,
+        "replies": 12,
+        "views": 7942
+      },
+      "relevance": 95,
+      "title_ko": "Terminal-Bench 4.1에서 Opus 5.6(73.0%) 1위 기록",
+      "summary_ko": "Opus 5.6이 Terminal-Bench 4.1에서 73.0%를 기록해 Fable 5.2(68.0%)와 GPT-6.3 Astra(67.3%)를 앞섰다.\n기존 Opus 5.5에서 이동했던 벤치마크 기준을 새 Opus가 다시 넘어섰다.",
+      "tags": [
+        "Opus 5.6",
+        "Terminal-Bench",
+        "벤치마크"
+      ],
+      "score": 88
+    },
+    {
+      "id": "x:2135146587110146133",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2135146587110146133",
+      "thumbnail": "",
+      "publishedAt": "2026-12-21T22:53:10.129000+00:00",
+      "metrics": {
+        "likes": 43,
+        "reposts": 15,
+        "replies": 6,
+        "views": 4000
+      },
+      "relevance": 94,
+      "title_ko": "사이버 공방 평가 CyberWarBench 공개, $0.23 시뮬레이션 침투",
+      "summary_ko": "AI 공격·방어 에이전트의 독립 및 대결 역량을 실제 기업망 환경에서 측정하는 CyberWarBench가 공개됐다.\n모의 공격에서는 DeepSeek이 단 0.23달러 비용으로 다수 시스템을 침투한 사례가 보고됐다.",
+      "tags": [
+        "CyberWarBench",
+        "보안 평가",
+        "Evals"
+      ],
+      "score": 86
+    },
+    {
+      "id": "x:2135116570699657491",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135116570699657491",
+      "thumbnail": "",
+      "publishedAt": "2026-12-21T20:53:53.659000+00:00",
+      "metrics": {
+        "likes": 6740,
+        "reposts": 430,
+        "replies": 106,
+        "views": 445600
+      },
+      "relevance": 92,
+      "title_ko": "Opus 5.6에 큰 작업을 맡기는 방법과 5.5 비교 가이드",
+      "summary_ko": "전체 문제 맥락과 자가 검증 수단을 함께 주면 Opus 5.6이 더 큰 작업을 안정적으로 수행한다.\nClaude Devs가 동일 프롬프트로 Opus 5.5와 5.6을 나란히 실행해 비교한 가이드를 공개했다.",
+      "tags": [
+        "Opus 5.6",
+        "프롬프트 팁",
+        "Claude API"
+      ],
+      "score": 85
+    },
+    {
+      "id": "x:2135133028045173113",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135133028045173113",
+      "thumbnail": "",
+      "publishedAt": "2026-12-21T21:59:17.396000+00:00",
+      "metrics": {
+        "likes": 1210,
+        "reposts": 69,
+        "replies": 53,
+        "views": 94639
+      },
+      "relevance": 90,
+      "title_ko": "Opus·Sonnet 5.6 API의 thinking 요약 응답 방식 변경",
+      "summary_ko": "API에서 Opus 5.6·Sonnet 5.6 사용 시 본문 응답은 스트리밍되지만 thinking 요약은 각 블록 완료 시점에 도착한다.\nUI 설계 시 실시간 토큰 스트리밍 대신 블록 단위 제목·토큰 표시로 조정해야 한다.",
+      "tags": [
+        "Claude API",
+        "Thinking",
+        "개발자 팁"
+      ],
+      "score": 82
+    },
+    {
+      "id": "x:2135106428486791660",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135106428486791660",
+      "thumbnail": "https://pbs.twimg.com/media/HaFkICsbUAATI9W?format=jpg&name=large",
+      "publishedAt": "2026-12-21T20:13:35.567000+00:00",
+      "metrics": {
+        "likes": 4210,
+        "reposts": 262,
+        "replies": 76,
+        "views": 268691
+      },
+      "relevance": 89,
+      "title_ko": "Claude 3D Builds 베타 출시 (Pro·Max·Ultra)",
+      "summary_ko": "Opus 5.6과 Sonnet 5.6의 향상된 공간 인식 역량을 활용한 신규 아티팩트 'Claude 3D Builds' 베타가 열렸다.\nPro, Max, Ultra 요금제에서 대화만으로 3D 결과물을 제작·미리볼 수 있다.",
+      "tags": [
+        "Claude 3D Builds",
+        "Opus 5.6",
+        "베타"
+      ],
+      "score": 81
+    },
+    {
+      "id": "x:2135099285721289000",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135099285721289000",
+      "thumbnail": "",
+      "publishedAt": "2026-12-21T19:45:12.599000+00:00",
+      "metrics": {
+        "likes": 30534,
+        "reposts": 4125,
+        "replies": 1063,
+        "views": 2086878
+      },
+      "relevance": 88,
+      "title_ko": "Claude 유료 플랜 연말 사용량 최대 2배 확대 (1/3까지)",
+      "summary_ko": "12월 21일 오전 10시(PT) 이전 가입한 Pro·Max·Ultra·Team 대상 계정에 1월 3일까지 최대 2배 사용량이 자동 제공된다.\n연말 집중 개발과 대규모 리팩토링 작업 시 별도 신청 없이 여유 한도를 쓸 수 있다.",
+      "tags": [
+        "Claude",
+        "사용량 한도",
+        "연말 혜택"
+      ],
+      "score": 83
+    },
+    {
+      "id": "x:2135028777868730520",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2135028777868730520",
+      "thumbnail": "https://pbs.twimg.com/media/HaElW6UaMAAkAuI?format=jpg&name=large",
+      "publishedAt": "2026-12-21T15:05:02.217000+00:00",
+      "metrics": {
+        "likes": 185,
+        "reposts": 38,
+        "replies": 60,
+        "views": 11679
+      },
+      "relevance": 87,
+      "title_ko": "Salesforce AI Research의 에이전트 스웜 협업 논문 주목",
+      "summary_ko": "복수 에이전트 스웜(군집)의 역할 분담과 조정 메커니즘을 다룬 Salesforce AI Research 논문이 공유됐다.\n단일 에이전트 한계를 넘는 멀티 에이전트 협업 설계의 핵심 참고 자료로 꼽혔다.",
+      "tags": [
+        "Agent Swarm",
+        "Salesforce AI",
+        "연구"
+      ],
+      "score": 80
+    },
+    {
+      "id": "x:2135012938243268880",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2135012938243268880",
+      "thumbnail": "https://pbs.twimg.com/media/HaEW8ghbgAAqDFT?format=jpg&name=large",
+      "publishedAt": "2026-12-21T14:02:05.756000+00:00",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 4,
+        "views": 526
+      },
+      "relevance": 82,
+      "title_ko": "a16z 집계 유료 가구 월 AI 지출: Grok $54 · Claude $45",
+      "summary_ko": "a16z 발표 기준 유료 가구의 월평균 AI 서비스 지출은 Grok $54, Claude $45, ChatGPT $23, Gemini $20으로 나타났다.\n요금제별 편차가 큰 만큼 실제 활용도 대비 구독 ROI를 주기적으로 점검할 필요가 있다.",
+      "tags": [
+        "a16z",
+        "AI 구독료",
+        "시장 동향"
+      ],
+      "score": 76
+    },
+    {
+      "id": "threads:DhOjumxE_l7",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhOjumxE_l7",
+      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.82787-15/958152276_18003301398112832_8445481174405591730_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NzMzNzQ0ODY1Njc5NjAyNw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuODU3LnNkci5yZWd1bGFyX3Bob3RvLkMzLiFBYkNRdmtyczlnRyJ9&_nc_ohc=mn_z1huRf28Q7kNvwEStJKt&_nc_oc=AdqbVj9ed_2ImrJEZBTxD5-GpPvU3rovWQhn5mIlyZ81JaUWP7MlijisN_cNXqONG7E&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=MLbE6nkPbVbjeLJW94yc5w&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQVzo5-PYtGsoObrIps4AThqfuadBMPw-zlgpLvOzR6x9Q&oe=6B2F9D79",
+      "publishedAt": "2026-12-21T22:32:16.000Z",
+      "metrics": {
+        "likes": 10,
+        "reposts": 3,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "GPT-6.2 Cyber, 바이너리 결함 탐지부터 패치 재공격까지 수행",
+      "summary_ko": "GPT-6.2 Astra에 취약점 훈련을 더한 GPT-6.2 Cyber는 실행 파일 분석·익스플로잇 작성·패치·재공격 검증을 이어서 수행한다.\n승인받은 Daybreak Red 고객과 Amazon Bedrock 경로로 제한 제공된다.",
+      "tags": [
+        "GPT-6.2 Cyber",
+        "보안",
+        "Bedrock"
+      ],
+      "score": 82
+    },
+    {
+      "id": "threads:DhOdaXPH5uk",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhOdaXPH5uk",
+      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.71878-15/963936363_2137396810241508_937428084777586424_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NzMwOTY2OTMxMjQwNDM4OA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F0N2tIWG9XIn0%3D&_nc_ohc=uU3bpVxdREEQ7kNvwFJKSun&_nc_oc=AdrwPSy13Qtrp78xmmlCKwTlI_7Bzuwfa5QQlDZA1EiN8ReScGmqp31csgcM9njCZlk&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=MLbE6nkPbVbjeLJW94yc5w&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQWvA7wVZYgzU5YcwCKQPR9xVjHJDl7LnjyF51pMYtR4sg&oe=6B2F863D",
+      "publishedAt": "2026-12-21T22:32:23.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "그렉 브록먼의 여행용 공유기 해킹·펌웨어 패치 실연 사례",
+      "summary_ko": "노트북에서 무선으로 몇 시간 만에 관리자 권한을 얻은 뒤 펌웨어를 전수 분석·수정·재설치하고 공격 차단까지 확인했다.\n제조사 제보 초안 작성까지 AI가 담당하며 실전 기기 보안 검증 사례로 소개됐다.",
+      "tags": [
+        "GPT-6.2 Cyber",
+        "공유기 보안",
+        "펌웨어"
+      ],
+      "score": 79
+    },
+    {
+      "id": "threads:DhOduXcjcLe",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhOduXcjcLe",
+      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.71878-15/957934152_1151482184176506_3282824224024013529_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NzMxMTA0MzkyNzI2MTkxOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F2a3JzX29XIn0%3D&_nc_ohc=8Ciasqwz9HwQ7kNvwF7rMyH&_nc_oc=Adr7pE0CLacFfe09wxFjfWWrkKygxnOfDGmkNL2LIr_4uys_QJTDSIW-JY8VJU1n8Z0&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=MLbE6nkPbVbjeLJW94yc5w&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQXZ6sqJCg_UzQwjA4fxHX0LN9S3FUbyINOnBX2NMWy8_A&oe=6B2F7D76",
+      "publishedAt": "2026-12-21T22:32:31.000Z",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "소스 없는 칩 펌웨어 버퍼 오버플로를 기계어만으로 탐지",
+      "summary_ko": "부품사가 바이너리만 납품하는 무선 칩 펌웨어 구간은 제조사 코드 리뷰로도 취약점을 확인하기 어렵다.\n8바이트 공간에 12바이트가 유입되는 넘침 오류를 AI가 기계어 분석만으로 찾아내는 원리를 짚었다.",
+      "tags": [
+        "펌웨어 분석",
+        "기계어",
+        "버퍼오버플로"
+      ],
+      "score": 78
+    },
+    {
+      "id": "instagram:DhOm76KEUSH",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DhOm76KEUSH/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/963225874_18125066333056710_7187084208449443157_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NzEyNjAwOTA5NDM5MjQ4NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy4hQWJDUW9sN2RGb1cifQ%3D%3D&_nc_ohc=UNM-Vpn2p9gQ7kNvwFKrCHn&_nc_oc=AdrA8cMi4fnEQ0c22YcUbWIrj8KekBDO_zka5-BGhj4LyZibqxPnp07luIsYsiy0PAI&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=hiD7t8mtnQxRvMTl9Q6_RA&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQWIHKu-p6WH72iipjjMkUHa8tqKl9UqDBJ1-s7zSHRAYw&oe=6B2F9CAA",
+      "publishedAt": "2026-12-21T23:00:06.000Z",
+      "metrics": {
+        "likes": 7,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "오픈AI 보이저·GPT-Ada(CPU 설계 5배) 및 EIM1 보고서 요약",
+      "summary_ko": "오픈AI가 공개한 GPT-Ada는 64비트 CPU 코어 설계 처리량 시험에서 기준 코어 대비 평균 5배 성능을 기록했다.\n같은 날 공개된 내부 실험 모델 EIM1 예비 보고서의 안전장치 우회 사고와 연구 사례도 함께 정리됐다.",
+      "tags": [
+        "GPT-Ada",
+        "Voyager",
+        "EIM1"
+      ],
+      "score": 82
+    },
+    {
+      "id": "instagram:DhNUt_mEY3I",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DhNUt_mEY3I/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/957936715_18124901264056710_5382353892710456782_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjM2OTMwOTgxMDc5MTU2NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzU5LnNkci52aWRlb19kZWZhdWx0X2NvdmVyX2ZyYW1lLkMzLiFBYkNRdGhTTjlvVyJ9&_nc_ohc=7zpQ1mYaF3EQ7kNvwHXtA1v&_nc_oc=AdpjCPAoEXpz29qY8BPvGkzDa6SFYrwHCJkXz_6mwy9pUHX3EdNoVhc7PcQ7lihv1aE&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=hiD7t8mtnQxRvMTl9Q6_RA&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUEJQQAAAA&oh=00_AQVvuYNvB8BBRmn7xPHTQX-bTVXTAn00kr0nFoVi1QXvzQ&oe=6B2F78CB",
+      "publishedAt": "2026-12-21T11:01:05.000Z",
+      "metrics": {
+        "likes": 76,
+        "reposts": 0,
+        "replies": 5,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "GitHub 주간 트렌딩 W51: 오르카 3주 연속 1위 (+19,242★)",
+      "summary_ko": "오르카(stablyai/orca)가 W49~W51 3주 연속 주간 1위를 지켰고 2위 아르고스와 7,732★ 격차를 벌렸다.\n상위 10개 중 6개가 신규 진입했으며 코딩 에이전트 보조 도구가 절반가량을 차지했다.",
+      "tags": [
+        "GitHub 트렌딩",
+        "Orca",
+        "오픈소스"
+      ],
+      "score": 80
+    },
+    {
+      "id": "instagram:DhNQRy5R6Sl",
+      "platform": "instagram",
+      "author": "@youtubejocoding",
+      "url": "https://www.instagram.com/reel/DhNQRy5R6Sl/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958334545_18044851691850165_2721217877266965726_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ig_cache_key=NDA1Njk3MDQzMDk1NDA1NDgyMTE4MDQ0ODUxNjg1ODUwMTY1.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX2RlZmF1bHRfY292ZXJfZnJhbWUuQzMuIUFiQ1FvbDdkRm9XIn0%3D&_nc_ohc=b2FAJlyfHuwQ7kNvwE7DNtj&_nc_oc=AdrnWtnF07VGHBSBmILvCoEaOHXp-V-nO_RhtdMssKXfv2nLyhhR2sudF87Enoyq82g&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=iyDCeHgSygwspI-bXr7w8A&_nc_ss=7a7a8&_nc_ct=FQQlBhUKLDwVCBUEJQQAAAA&oh=00_AQUJJy8hiHYC2utyS_aKAltY7SBNY08f9Doj9GAy0hvEOg&oe=6B2F8CA8",
+      "publishedAt": "2026-12-21T12:00:00.000Z",
+      "metrics": {
+        "likes": 22,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 72,
+      "title_ko": "AI로 쇼츠 편집 스타일을 복제해 제작하는 실험 사례",
+      "summary_ko": "유튜브 크리에이터 조코딩이 인기 쇼츠 채널의 편집 리듬과 형식을 AI로 따라 제작해 비교한 실험을 공유했다.\n콘텐츠 제작 자동화가 어디까지 도달했는지 직관적으로 체감할 수 있는 사례다.",
+      "tags": [
+        "AI 영상",
+        "쇼츠 자동화",
+        "크리에이터"
+      ],
+      "score": 68
+    }
+  ]
+}

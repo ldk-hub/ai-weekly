@@ -891,6 +891,7 @@ async function callGemini(candidates) {
     "Ansub/tv-detox",
     "Arekejoker/qwen21-nsfw-pose-skill",
     "Seagey/couch-tv",
+    "TestingSpecialist999/Global-AI-API-Gateway-Rankings", // 중문 API 중계 SEO 키워드 스팸 저장소
   ]);
 
   for (const c of candidates) {
