@@ -1,6 +1,11 @@
 {
   "archives": [
     {
+      "file": "news_2026-12-24.json",
+      "version": "v2026.12.24",
+      "generated_at": "2026-12-23T23:50:00.000Z"
+    },
+    {
       "file": "news_2026-12-23.json",
       "version": "v2026.12.23",
       "generated_at": "2026-12-23T05:35:00.000Z"

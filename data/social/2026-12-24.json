@@ -1,0 +1,487 @@
+{
+  "date": "2026-12-24",
+  "generatedAt": "2026-12-23T23:48:13.474Z",
+  "count": 20,
+  "items": [
+    {
+      "id": "x:2135828462955081861",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135828462955081861",
+      "text": "Claude Code Projects can now message each other.\n\nEach project has its own context, so when you need something from another one, just ask Claude. It’ll message that project and bring the answer back to your chat.\n\nAvailable on Pro, Max and Ultra.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-23T20:02:41.999000+00:00",
+      "metrics": {
+        "likes": 8121,
+        "reposts": 583,
+        "replies": 343,
+        "views": 351538
+      },
+      "relevance": 95,
+      "title_ko": "Claude Code 프로젝트 간 직접 메시징 출시",
+      "summary_ko": "개별 프로젝트가 독립된 컨텍스트를 유지한 채 서로 직접 메시지를 주고받으며 필요한 맥락을 가져오는 기능이 추가됐다.\n멀티레포 환경에서 수동 복사 없이 프로젝트 간 협업을 이어갈 수 있으며 Pro·Max·Ultra 요금제에서 지원된다.",
+      "tags": [
+        "Claude Code",
+        "코딩 에이전트",
+        "멀티레포"
+      ],
+      "score": 89
+    },
+    {
+      "id": "x:2135793003688288338",
+      "platform": "x",
+      "author": "@openai",
+      "url": "https://x.com/openai/status/2135793003688288338",
+      "text": "What you are about to see was created collaboratively between humans and GPT-Ada, one of our Voyager models.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-23T17:41:47.851000+00:00",
+      "metrics": {
+        "likes": 11379,
+        "reposts": 1453,
+        "replies": 935,
+        "views": 1191084
+      },
+      "relevance": 88,
+      "title_ko": "OpenAI, Voyager 모델 GPT-Ada 협업 영상 공개",
+      "summary_ko": "오픈AI가 Voyager 계열 모델인 GPT-Ada와 인간 창작자가 함께 제작한 협업 영상 결과물을 공식 채널에 공개했다.\n복잡한 창작·프로덕션 파이프라인에 차세대 에이전트 모델을 투입한 시연으로 높은 관심을 모았다.",
+      "tags": [
+        "GPT-Ada",
+        "OpenAI",
+        "Voyager"
+      ],
+      "score": 87
+    },
+    {
+      "id": "instagram:DhSXSAOEYek",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/DhSXSAOEYek/",
+      "text": "AI끼리 일하는 단톡방, 이렇게 만들어요 👀\n\n뮤즈의 공식 초대 기능이 아니라 방을 직접 만들어 연결하는 방식이라, 요금제와 환경에 따라 과정이 다를 수 있어요. 초대장에 든 토큰은 비밀번호처럼 다루고 공개된 곳에 올리지 마세요.\n\n댓글에 ‘뮤즈’라고 남겨주시면 세팅 순서를 보내드려요 💬\n\nEditor ・ zxhxe\nSource ・ ©️Meta, X TBJorry\nContent curated by @ai.trend.kr\n\n-\n\nHere‘s how to put your AIs in one group chat 👀\n\nThis isn’t an official Muse invite feature. You build the room and connect each AI yourself, so the steps may vary by plan and setup. Treat the invite tokens like passwords and never post them publicly.\n\nComment ”MUSE“ and we‘ll send you the setup steps 💬\n\nEditor ・ zxhxe\nSource ・ ©️Meta, X TBJorry\nContent curated by @ai.trend.kr",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/958166204_1880195393132682_1816067078740709452_n.png?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODM2NTI2ODg5MTYxNDk0OQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy4hQWJDUXRoU043Z0cifQ%3D%3D&_nc_ohc=HmJ4WINLFDkQ7kNvwGzBUJZ&_nc_oc=AdrmAKb7twGcmVNaKwpoaG_7ice3njjF247G2iku7mn8t7Uyis4XSelBWXoceUuubeA&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=ykKb0u56NxV_8vk5rKQBYw&_nc_ss=7a7a8&oh=00_AQU2lP3e4n-P3FuTELSFEph6GECjlqjWlg2d2mEf4yrR7Q&oe=6B3249CE",
+      "publishedAt": "2026-12-23T10:00:09.000Z",
+      "metrics": {
+        "likes": 583,
+        "reposts": 0,
+        "replies": 1258,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "AI끼리 협업하는 단톡방(Muse) 직접 연결·토큰 보안 팁",
+      "summary_ko": "여러 AI 모델을 하나의 그룹 채팅방에 직접 연결해 협업시키는 커스텀 세팅 방식과 요금제·환경별 주의점이 정리됐다.\n공식 초대 기능이 아닌 수동 방 연동 방식이므로 초대장에 포함된 인증 토큰은 비밀번호처럼 취급해 외부 공개를 금지해야 한다고 강조한다.",
+      "tags": [
+        "멀티 AI",
+        "에이전트 협업",
+        "보안 주의"
+      ],
+      "score": 82
+    },
+    {
+      "id": "x:2135847190467641383",
+      "platform": "x",
+      "author": "@anthropicai",
+      "url": "https://x.com/anthropicai/status/2135847190467641383",
+      "text": "Mathematician David Jordan has been working with us to formalize his field, quantum topology (which used to be almost entirely unrepresented in Lean).\n\nIn this post, he describes the methods that produced this library of high-quality formal mathematics.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-23T21:17:06.986000+00:00",
+      "metrics": {
+        "likes": 1463,
+        "reposts": 206,
+        "replies": 160,
+        "views": 118790
+      },
+      "relevance": 90,
+      "title_ko": "앤트로픽·David Jordan, 양자 위상수학 Lean 형식화",
+      "summary_ko": "수학자 데이비드 조던과 앤트로픽이 협업해 기존 Lean 생태계에 거의 없던 양자 위상수학 분야를 고품질 형식 수학 라이브러리로 구축했다.\n대규모 정리 증명 과정에서 활용한 구체적인 협업 방법론과 검증 절차를 기술 블로그로 함께 공유했다.",
+      "tags": [
+        "형식 증명",
+        "Lean",
+        "AI 수학"
+      ],
+      "score": 81
+    },
+    {
+      "id": "instagram:DhSM2XDI1Gz",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/p/DhSM2XDI1Gz/",
+      "text": "타임라인 한 번 안 만지고, 녹음 파일 하나가 자막 붙은 세로 영상이 됩니다 🎬\n\n구글의 무료 AI 작업 도구 안티그래비티에\n받아쓰기, 자막 움직임, 컷 잇기, 내레이션을 맡을 무료 도구 넷을 붙이면\n녹음 파일을 폴더에 넣고 프롬프트 한 번 보내는 것으로 미리보기까지 열려요.\n\n타임라인을 끌어 붙이는 대신 화면을 보며 ’글꼴 더 굵게‘처럼 말로 고치고\n마음에 들 때만 최종 파일로 만드니 처음부터 다시 하는 일이 줄어드는데\n따라 하고 싶은 인기 릴스의 편집 방식을 규칙 파일로 남겨 두면\n다음 영상도 같은 결로 나옵니다.\n\n단계별 프롬프트를 그대로 붙여 넣는 세팅 가이드는\n댓글에 ’릴스‘ 남겨주시면 보내드릴게요!\n\nNever touch a timeline: a single recording becomes a captioned vertical video 🎬\n\nAdd four free tools to Antigravity, Google’s free AI workspace,\nfor transcription, animated captions, cutting and narration,\nthen drop a recording into a folder and send one prompt to open a preview.\n\nInstead of dragging clips on a timeline, you watch the screen and say things like ”make the font bolder,“\nand only export the final file when you like it, so you rarely start over.\nSave the editing style of a popular Reel you want to follow as a rules file\nand your next videos come out with the same look.\n\nFor the setup guide with copy-ready prompts for every step,\ncomment ‘릴스’ below and we‘ll send it over!\n\nEdit: @prompt_what\nTool: Antigravity, HyperFrames, FFmpeg, Whisper, Edge TTS",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/958936121_18139605179483014_2111768337193197285_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODM2MjM1MDY0NTk0Njc2Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb191c2VyX3NlbGVjdGVkX3RodW1ibmFpbC5DMy4hQWJDUXRoU045b1cifQ%3D%3D&_nc_ohc=C7mQEiB5YGoQ7kNvwGXJg1r&_nc_oc=AdpRWNNFtCko4Be4puK0X8yAwYwF1gJXnOzzQ-iUOMeGV-KLDwPygrZ8UOkuPi5PVXY&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=YEwB-lPD7cUrF7OATGr_NQ&_nc_ss=7a7a8&oh=00_AQWLIgYje8sCTZ5TaSlvdHYQmY2eZqdfGdC8GYF4kigYRQ&oe=6B3249FD",
+      "publishedAt": "2026-12-23T08:29:23.000Z",
+      "metrics": {
+        "likes": 286,
+        "reposts": 0,
+        "replies": 347,
+        "views": 0
+      },
+      "relevance": 93,
+      "title_ko": "안티그래비티+무료 도구 4종으로 녹음→자막 세로 영상 자동화",
+      "summary_ko": "구글 안티그래비티에 Whisper·HyperFrames·FFmpeg·Edge TTS를 연결해 녹음 파일만 넣으면 자막과 컷 편집이 된 세로 영상 미리보기까지 원스톱 생성하는 방법이 소개됐다.\n타임라인 수작업 대신 대화로 스타일을 고치고 인기 릴스 편집 방식을 규칙 파일로 저장해 일관된 숏폼을 반복 제작할 수 있다.",
+      "tags": [
+        "안티그래비티",
+        "숏폼 자동화",
+        "영상 워크플로우"
+      ],
+      "score": 80
+    },
+    {
+      "id": "x:2135770336826146830",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2135770336826146830",
+      "text": "i'm BEGGING you to spend 17min watching this...\n\nwhen you push Gemini 4 Neon to its full potential, it's a MUCH better model than GPT-6.3 Astra or Opus 5.6 in many situations\n\nhow to ACTUALLY master Antigravity (full course):",
+      "thumbnail": "",
+      "publishedAt": "2026-12-23T16:11:43.650000+00:00",
+      "metrics": {
+        "likes": 1999,
+        "reposts": 130,
+        "replies": 54,
+        "views": 81509
+      },
+      "relevance": 87,
+      "title_ko": "Gemini 4 Neon 극대화 및 Antigravity 실전 가이드",
+      "summary_ko": "Gemini 4 Neon의 잠재력을 제대로 끌어내면 다수 실무 상황에서 GPT-6.3 Astra나 Opus 5.6보다 뛰어난 결과를 낸다는 분석과 함께 17분 분량의 Antigravity 실전 강좌가 공유됐다.\n에이전트 워크스페이스 설정과 모델 잠재력 활용 노하우를 집중적으로 다룬다.",
+      "tags": [
+        "Gemini 4 Neon",
+        "Antigravity",
+        "실전 워크플로우"
+      ],
+      "score": 79
+    },
+    {
+      "id": "x:2135783751825428877",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2135783751825428877",
+      "text": "Banger report from Prime Intellect on training open agentic models.\n\nThey hold the INTELLECT-4 weights fixed and swap only the harness. On a Terminal-Bench subset, their own prime-agent harness scores 71.6% at $0.067 per episode.\n\nFor comparison, Claude Code scores 66.7% at",
+      "thumbnail": "https://pbs.twimg.com/media/HaPUAM0aoAA80E4?format=jpg&name=large",
+      "publishedAt": "2026-12-23T17:05:02.035000+00:00",
+      "metrics": {
+        "likes": 84,
+        "reposts": 18,
+        "replies": 30,
+        "views": 6514
+      },
+      "relevance": 94,
+      "title_ko": "Prime Intellect, 하네스 교체만으로 Terminal-Bench 71.6%",
+      "summary_ko": "INTELLECT-4 모델 가중치를 고정한 채 에이전트 하네스만 교체해 Terminal-Bench 부분 집합에서 에피소드당 0.067달러로 71.6%를 달성했다.\n동일 평가에서 Claude Code가 기록한 66.7%를 앞질러 오픈 에이전트 모델에서 하네스 설계의 영향력을 입증했다.",
+      "tags": [
+        "에이전트 하네스",
+        "Prime Intellect",
+        "벤치마크"
+      ],
+      "score": 75
+    },
+    {
+      "id": "x:2135779495403458942",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2135779495403458942",
+      "text": "Interesting report on agent memory.\n\nMemoraX AI trained a dedicated model that decides what an agent should save to memory. \n\nIf an agent saves \"send the timeline\" but drops \"revised,\" that detail is gone for good.\n\nThis matters because agents typically reuse what they saved to Today, we’re releasing the technical report for MemoraX W1, a family of dedicated 9B memory writers for long-term AI agents.\n\nAs AI agents take on increasingly complex, long-term tasks, a fundamental question emerges: What should an agent remember, and how much information does",
+      "thumbnail": "https://pbs.twimg.com/media/HaPQFylWIAIWYXs?format=jpg&name=large",
+      "publishedAt": "2026-12-23T16:48:07.225000+00:00",
+      "metrics": {
+        "likes": 71,
+        "reposts": 8,
+        "replies": 23,
+        "views": 5942
+      },
+      "relevance": 92,
+      "title_ko": "MemoraX W1: 장기 에이전트용 9B 전용 메모리 기록 모델",
+      "summary_ko": "장기 작업을 수행하는 AI 에이전트가 무엇을 기억하고 저장할지 전담 판단하는 9B 규모 메모리 라이터 모델군 기술 보고서가 공개됐다.\n핵심 수식어나 맥락 누락으로 인한 후속 오류를 막기 위해 기억 선별 자체를 별도 모델로 분리한 접근이 특징이다.",
+      "tags": [
+        "에이전트 메모리",
+        "MemoraX",
+        "장기 에이전트"
+      ],
+      "score": 72
+    },
+    {
+      "id": "x:2135768099005641182",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2135768099005641182",
+      "text": "I tried Opus 5.6 via APIs and had a similar experience. \n\nGemini Neon remains my daily driver. \n\nOpus 5.6 is better at 3D, so what?! \n\nThis ongoing trend of lobotomizing these frontier models is starting to show up in ways that destroy the user experience and break everything that made LLMs fun and interesting to use in the first place. It's amazing how dumb Opus 5.6 feels after using Neon and Astra 6.3 a lot over the last few days.\n\nIt's so much less tuned to human communication. It makes stuff up, doesn't listen, makes wild assumptions, and just overall isn't helpful.\n\nHuge fall from the top for Anthropic.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-23T16:02:50.112000+00:00",
+      "metrics": {
+        "likes": 133,
+        "reposts": 12,
+        "replies": 23,
+        "views": 11084
+      },
+      "relevance": 86,
+      "title_ko": "Opus 5.6 API 체감 리뷰: Neon·Astra 대비 소통 저하 지적",
+      "summary_ko": "Opus 5.6을 API로 직접 사용해 본 결과 3D 작업 외 일반 대화·지시 이행에서 Gemini Neon이나 GPT-6.3 Astra보다 답답하다는 실사용 평가가 확산됐다.\n과도한 제약과 임의 가정이 사용자 경험을 해친다는 커뮤니티 불만이 제기되고 있다.",
+      "tags": [
+        "Opus 5.6",
+        "모델 리뷰",
+        "체감 비교"
+      ],
+      "score": 70
+    },
+    {
+      "id": "x:2135611837609599088",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2135611837609599088",
+      "text": "Anthropic just revealed it runs ~43,000 AI agents at the same time.\n\nThat's 8 agents for every human at a company that just crossed $2 trillion with only ~5,300 employees.\n\nThe numbers they published are wild:\n\nBetween March and October 2026, the way work happens inside Anthropic",
+      "thumbnail": "",
+      "publishedAt": "2026-12-23T05:41:54.492000+00:00",
+      "metrics": {
+        "likes": 68,
+        "reposts": 12,
+        "replies": 59,
+        "views": 11359
+      },
+      "relevance": 85,
+      "title_ko": "앤트로픽 사내 동시 가동 AI 에이전트 약 43,000개 공개",
+      "summary_ko": "앤트로픽이 약 5,300명 직원 규모에서 사내에 약 4만 3,000개의 AI 에이전트를 동시 운영하며 1인당 평균 8개 에이전트와 협업하는 현황을 공개했다.\n2026년 3월부터 10월 사이 내부 업무 방식이 에이전트 중심으로 급격히 재편된 사례로 주목받았다.",
+      "tags": [
+        "멀티에이전트",
+        "앤트로픽",
+        "업무 자동화"
+      ],
+      "score": 70
+    },
+    {
+      "id": "x:2135799930866336176",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2135799930866336176",
+      "text": "OpenAI just showed an AI-made animated film where every single frame is 100% editable.\n\nNot generated pixels you have to re-roll when one detail is off.\n\nTheir Voyager model GPT-Ada writes code and drives real 3D tools to build the entire world from scratch.\n\nThe scarf, the",
+      "thumbnail": "",
+      "publishedAt": "2026-12-23T18:09:19.419000+00:00",
+      "metrics": {
+        "likes": 75,
+        "reposts": 8,
+        "replies": 32,
+        "views": 9217
+      },
+      "relevance": 86,
+      "title_ko": "GPT-Ada, 코드로 3D 툴 구동해 전 프레임 편집 가능 애니 제작",
+      "summary_ko": "픽셀을 통째로 생성해 수정이 어려웠던 기존 영상 AI와 달리 GPT-Ada가 코드를 작성해 실제 3D 도구를 조작함으로써 모든 프레임을 100% 수정할 수 있는 애니메이션을 제작했다.\n소품 하나만 고치기 위해 전체 장면을 다시 뽑아야 했던 생성형 영상 워크플로우의 대안을 보여준다.",
+      "tags": [
+        "GPT-Ada",
+        "3D 자동화",
+        "AI 애니메이션"
+      ],
+      "score": 69
+    },
+    {
+      "id": "threads:DhTmS4KjNuW",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhTmS4KjNuW",
+      "text": "중국의 Z.ai가 Loop Transformer 아키텍처를 적용한 플래그십 AI 모델 GLM-5.4의 가중치를 허깅페이스에 공개했습니다.\n약 7,500억 개의 파라미터를 갖추고 있으며, 28개 레이어를 두 차례 반복 연산하는 구조를 통해 파라미터 수를 늘리지 않고도 2~3조 규모의 모델에 준하는 성능을 목표로 설계됐는데요.\n100만 토큰의 컨텍스트 윈도우를 지원하며, SGLang, vLLM, TokenSpeed, Transformers 등을 통해 배포할 수 있습니다.\n최근 모델의 파라미터를 무작정 늘리는 대신 내부 연산을 반복해 지능을 높이는 Loop Transformer 아키텍처가 본격적으로 주목받고 있는 것 같습니다.",
+      "thumbnail": "https://scontent-nrt1-2.cdninstagram.com/v/t51.82787-15/959002200_18003652947112832_5217890256948429470_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODc1NjExMjIxNTQ5NzYyMg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNzc0LnNkci5yZWd1bGFyX3Bob3RvLkMzLiFBYkNRdmtyczlnRyJ9&_nc_ohc=okZJJ9h7ZQEQ7kNvwFx1gFp&_nc_oc=AdpO7nh-1UTi-NPwJnqG78LpakX4tc4BGK22ltIR6hArXcIl5xjt7r7YwMrZFiFF7rA&_nc_zt=23&_nc_ht=scontent-nrt1-2.cdninstagram.com&_nc_gid=Up2Kudm8r0u_X-9vQhFalw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQUou_0OFh1U-UnXDaqyAtzJsYXFLzqqD0XR82wTn2wAZg&oe=6B322522",
+      "publishedAt": "2026-12-23T21:30:54.000Z",
+      "metrics": {
+        "likes": 18,
+        "reposts": 2,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 94,
+      "title_ko": "Z.ai, Loop Transformer 750B 모델 GLM-5.4 가중치 공개",
+      "summary_ko": "중국 Z.ai가 28개 레이어를 두 번 순환 연산하는 Loop Transformer 구조의 7,500억 파라미터 플래그십 모델 GLM-5.4를 허깅페이스에 공개했다.\n100만 토큰 컨텍스트와 함께 vLLM·SGLang·TokenSpeed·Transformers 배포를 지원해 반복 연산 기반 지능 확장 흐름을 본격화했다.",
+      "tags": [
+        "GLM-5.4",
+        "오픈웨이트",
+        "Loop Transformer"
+      ],
+      "score": 68
+    },
+    {
+      "id": "instagram:DhSqGERR_pk",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/reel/DhSqGERR_pk/",
+      "text": "뉴욕 4관왕 햄로그님이 돌아왔어요 🎬\n\n지난 10월 소개해 드린 AI 단편영화 ‘사란’ 기억하시나요? 뉴욕국제필름어워드 4관왕 소식을 전했던 한국 AI 영상 크리에이터 햄로그님(@hamlog_ai)이 이번엔 사막 대신 눈 덮인 크리스마스 마을로 돌아왔어요.\n\n주인공은 하늘을 날고 싶은 꼬마 햄스터 루카예요. 순록 형아에게 나는 법을 묻고, 나뭇가지 뿔까지 달고 ”제발 날아라!“를 외치며 끊임없이 도전하죠! 사란의 웅장함과는 전혀 다른, 따뜻하고 귀여운 이야기예요.\n\n2분짜리 예고편만 봐도 풀버전이 바로 보고 싶어지는데요. 하늘을 날고 싶은 루카의 이야기가 어떻게 끝날지 궁금하다면 댓글 남겨주세요. 햄로그님 풀버전 영상을 볼 수 있는 유튜브 링크를 DM으로 바로 보내드릴게요.\n\nEditor ・ kiki\nSource ・ @hamlog_ai\nTitle Image ・ AI 생성 이미지\nContent curated by @ai.trend.kr\n\n-\n\nThe 4x award-winning director hamlog is back 🎬\n\nRemember ‘SARAN’, the AI short film we featured in October? Korean AI video creator hamlog (@hamlog_ai), who shared news of winning four awards at the New York International Film Awards, is back, this time trading the desert for a snowy Christmas village.\n\nThe star is Luka, a little hamster who dreams of flying. He asks a reindeer how to fly, straps on a pair of twig antlers, and keeps on trying, shouting ”Please, fly!“ It‘s a warm, adorable story, completely different from the epic scale of SARAN.\n\nEven the 2-minute trailer makes you want to watch the full version right away. If you’re curious how Luka‘s story ends, leave a comment and we’ll DM you the YouTube link to hamlog‘s full version right away.\n\nEditor ・ kiki\nSource ・ @hamlog_ai\nTitle Image ・ AI-generated image\nContent curated by @ai.trend.kr",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/972720661_1734440221597823_7908682987782120183_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODQ5MTM0OTA2OTQ2MjExNjE3MzQ0NDAyMTgyNjQ0OTA%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX3VzZXJfdXBsb2FkZWRfdGh1bWJuYWlsLkMzLiFBYkNRb2w3ZEZvVyJ9&_nc_ohc=XelcgjdjSRAQ7kNvwFHr9vr&_nc_oc=Adroqr8y7CYDPF-p1k7emgYH4Mj8OvVxVdViHNGgYHEu4HS6lCEm0AcM20rU5TYQThQ&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=ykKb0u56NxV_8vk5rKQBYw&_nc_ss=7a7a8&oh=00_AQUWrIHXAWES9g5uj5cpKQzJ3bazP8iTMGC7C8iQDQSwCQ&oe=6B3237A1",
+      "publishedAt": "2026-12-23T12:00:00.000Z",
+      "metrics": {
+        "likes": 193,
+        "reposts": 0,
+        "replies": 26,
+        "views": 0
+      },
+      "relevance": 78,
+      "title_ko": "뉴욕 4관왕 AI 영상 크리에이터 햄로그, 신작 단편 '루카' 공개",
+      "summary_ko": "AI 단편영화 '사란'으로 뉴욕국제필름어워드 4관왕을 수상한 한국 크리에이터 햄로그가 크리스마스 마을을 배경으로 한 새 AI 단편 애니메이션 '루카' 예고편을 선보였다.\n전작의 웅장한 분위기에서 따뜻한 감성 스토리텔링으로 연출 폭을 넓힌 AI 영상 제작 사례로 눈길을 끈다.",
+      "tags": [
+        "AI 단편영화",
+        "생성형 영상",
+        "크리에이터"
+      ],
+      "score": 66
+    },
+    {
+      "id": "x:2135774306860748868",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2135774306860748868",
+      "text": "AI NPCs are here...\n\nYou can literally talk to them and they'll follow your instructions.\n\nVivix A1.2 generates full-body motion + audio in real time.\n\nStill early, but this is getting interesting 👀\n\nDemo and sign up in the comments 👇 Vivix A1.2 is now open for private preview. studio.vivix.ai/model-a1.2-pre… Most live avatar models stop at a talking head. We built a character-centric interactive model that actually lives inside the scene:\n\n→ Full-body action & rich microexpressions\n→ Real-time interaction with",
+      "thumbnail": "",
+      "publishedAt": "2026-12-23T16:27:30.180000+00:00",
+      "metrics": {
+        "likes": 52,
+        "reposts": 8,
+        "replies": 13,
+        "views": 10674
+      },
+      "relevance": 84,
+      "title_ko": "실시간 전신 동작·음성 생성 AI NPC 'Vivix A1.2' 프리뷰",
+      "summary_ko": "얼굴 상반신만 움직이던 토킹헤드 한계를 넘어 장면 속에서 음성 지시에 반응해 전신 동작, 미세표정, 오디오를 실시간 동시 생성하는 Vivix A1.2가 프라이빗 프리뷰를 열었다.\n게임 내 대화형 NPC나 인터랙티브 가상 캐릭터 구현의 새로운 가능성을 제시한다.",
+      "tags": [
+        "Vivix A1.2",
+        "AI NPC",
+        "실시간 아바타"
+      ],
+      "score": 66
+    },
+    {
+      "id": "threads:DhTwlukD9BI",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhTwlukD9BI",
+      "text": "Ideogram이 이미지를 편집 가능한 레이어로 분리해 주는 AI 모델 Ideogram 4.6 Layerize를 공개했습니다.\n이미지 속 개별 객체와 텍스트를 분리하고, 가려져 있던 배경까지 복원해 원본 디자인을 유지하면서 편집할 수 있는데요.\n텍스트의 글꼴과 스타일도 유지하기 때문에 포스터나 광고 이미지의 문구를 수정하거나 다른 언어로 번역하는 것도 가능합니다.\nRapidata의 이미지 레이어 분리 평가에서 1위를 기록했으며, 가격은 이미지당 0.04달러에 레이어당 0.03달러가 추가되는 방식으로 최대 0.94달러입니다.\nIdeogram 앱과 API뿐만 아니라 ComfyUI, fal, Krea, Lovart 등에서도 활용할 수 있습니다.",
+      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.71878-15/957857716_1660770188505907_4652560788511289209_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODgwMTM4ODA0MTI2MTEyOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F2a3JzX29XIn0%3D&_nc_ohc=7J8Y78q9tN0Q7kNvwE16d2R&_nc_oc=Adob0dcjAP_tnk_ekdL9scLgvOagyCtvXayg1tDehwfCe-YMgz2DKESZeBaM6OAvIE0&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=Up2Kudm8r0u_X-9vQhFalw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQUktM25YKQRXEssqTYexWel_bhkKf8_TNwDxmfK5Pkgaw&oe=6B3232F8",
+      "publishedAt": "2026-12-23T23:00:51.000Z",
+      "metrics": {
+        "likes": 14,
+        "reposts": 2,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "Ideogram 4.6 Layerize: 이미지 객체·텍스트 레이어 자동 분리",
+      "summary_ko": "완성된 이미지에서 개별 사물과 문자를 편집 가능한 레이어로 떼어내고 가려진 배경까지 복원하는 Ideogram 4.6 Layerize가 출시됐다.\n기존 폰트와 스타일을 유지한 채 포스터 문구 수정·번역이 가능하며 Rapidata 평가 1위, ComfyUI·fal·API 연동을 지원한다.",
+      "tags": [
+        "Ideogram",
+        "레이어 분리",
+        "디자인 자동화"
+      ],
+      "score": 65
+    },
+    {
+      "id": "instagram:DhSeO9mkXdB",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DhSeO9mkXdB/",
+      "text": "처음 보는 버튼 앞에서 설명서부터 찾으셨죠? 이제 폰으로 비춰 보세요 📱\n“이거 어떻게 해?” 하고 물으면 말로 알려 줘요. 이거, 공짜예요.\n언제 쓰면 좋은지, 뭘 조심할지 한 장씩 정리했어요.\n\n📌 이럴 때 써 보세요\n· 처음 보는 버튼: 리모컨, 세탁기, 자동차 계기판을 비추고 물어보세요.\n· 뒤엉킨 옷장: 뭐가 있는지 목록으로 적어 줘요.\n· 헷갈리는 폰 설정: 화면을 같이 보면서 어디를 누를지 말해 줘요.\n· 밀린 할 일: 세 개를 한꺼번에 말하고 그냥 끊으세요. 폰을 잠가도 마저 하고, 다 되면 알림이 와요.\n· 메일 보내기: 보내기 전에 먼저 물어봐요.\n\n👉 시작하는 법\n구글 제미나이 앱 → 아래쪽 라이브 → 카메라 (안드로이드 기준)\n\n⚠️ 알고 보면 좋은 것\n· 새로 바뀐 기능은 지금 차례대로 열리는 중이라 아직 안 보일 수도 있어요.\n· 만 13세부터 쓸 수 있어요. 끊어도 이어서 하는 기능은 만 18세부터고, 개인 계정에서 기록을 켜 둬야 해요.\n· 카메라와 화면 공유는 폰을 잠그면 꺼져요. 맡긴 일만 이어져요.\n· 틀릴 때도 있어요. 가스나 전기처럼 위험한 건 설명서로 한 번 더 보세요.\n· 카드랑 신분증은 비추지 마세요.\n\n여러분 집에서 제일 안 눌러 본 버튼은 뭐예요? 댓글로 알려 주세요.\n\n출처: 구글 공식 안내(12월 14일 공개)와 도움말. 화면은 이해를 돕는 설명 그림이에요.\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.\n\n#AI #제미나이 #구글 #생활꿀팁 #스마트폰꿀팁 #인공지능 #AI활용 #AI씬",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/961422531_18125336270056710_3648141976465230110_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODI1MzM5NTg1NjgwOTM2Nw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy4hQWJDUW9sN2RGb1cifQ%3D%3D&_nc_ohc=V1jEqY_z1BUQ7kNvwEgc4WL&_nc_oc=AdrP5e_ulhH5Qx2JM3CvLzdU7V1uerBGKSTUrTvQgvTv44vsNV6Kd-_MA3w5gZ2XXww&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=NZKcpyQ0APdRjuUSjHOsFw&_nc_ss=7a7a8&oh=00_AQUit3ZWnbehZhcPL6cqRVchnbkI5Iu40JXW2HvERpTXOA&oe=6B323FEF",
+      "publishedAt": "2026-12-23T11:01:04.000Z",
+      "metrics": {
+        "likes": 6,
+        "reposts": 0,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "제미나이 라이브 무료 카메라 비추기·백그라운드 작업 활용법",
+      "summary_ko": "구글 제미나이 앱 라이브 카메라로 리모컨·가전 버튼이나 헷갈리는 폰 화면을 비추어 즉시 음성 안내를 받고 여러 할 일을 맡긴 뒤 화면을 잠가도 백그라운드로 이어가는 무료 활용법이 소개됐다.\n만 18세 이상 백그라운드 조건과 신분증·카드 촬영 금지 등 안전 수칙도 함께 안내한다.",
+      "tags": [
+        "제미나이 라이브",
+        "멀티모달",
+        "생활 활용 팁"
+      ],
+      "score": 61
+    },
+    {
+      "id": "x:2135737728868532655",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2135737728868532655",
+      "text": "Deleting the em dashes didn't fix sh*t, your posts still scream ChatGPT.\n\n6,000 people bookmarked a post saying exactly this, and yeah. It's true.\n\nNobody's hunting for the dash anymore. They catch the vibe:\n- every sentence the same length\n- \"In today's fast-paced world\" energy",
+      "thumbnail": "",
+      "publishedAt": "2026-12-23T14:02:09.307000+00:00",
+      "metrics": {
+        "likes": 10,
+        "reposts": 1,
+        "replies": 4,
+        "views": 750
+      },
+      "relevance": 82,
+      "title_ko": "em 대시 제거 넘어 AI 글쓰기 특유 문체 교정하기",
+      "summary_ko": "단순히 하이픈이나 em 대시만 지워서는 AI가 쓴 글 특유의 기계적인 인상을 지우기 어렵다는 실전 글쓰기 인사이트가 공유됐다.\n모든 문장 길이가 균일한 리듬이나 상투적인 도입 표현을 깨는 것이 자연스러운 휴먼 톤의 핵심이라고 짚는다.",
+      "tags": [
+        "AI 글쓰기",
+        "프롬프트 팁",
+        "콘텐츠 제작"
+      ],
+      "score": 60
+    },
+    {
+      "id": "instagram:DhTwgoPjdS7",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DhTwgoPjdS7/",
+      "text": "트리에 달린 이 청둥오리, 이름만 적었더니 나온 3D 장식이에요. 구글이 제미나이로 만든 트리 꾸미기 도구예요. 🎄\n\n12월 23일 AI 소식 5개, 공식 글만 확인해서 카드뉴스로 정리했어요. 옆으로 넘겨 보세요.\n\n01 구글이 제미나이 앱의 캔버스로 3D 트리 꾸미기 도구를 만들어 보여 줬어요. 만들고 싶은 장식을 글로 적으면 3D 모양이 나오고, 트리 크기에 맞춰 전구가 몇 개 필요한지도 알려 줘요. 장식은 3D 프린터로 뽑을 수 있는 모양이래요. 가장 최근에 나온 제미나이 헬륨 모델을 썼어요.\n02 클로드에 사이트 로그인을 저장할 수 있게 됐어요. 주문 확인처럼 로그인이 필요한 일을 맡기면 클로드가 로그인하고 이어서 해요. 기본 설정은 로그인할 때마다 패스키로 내가 승인하는 방식이에요. '항상 허용'으로 바꾸면 묻지 않고 로그인하니 조심해서 고르세요. 지금은 미국의 유료 요금제(프로·맥스·울트라)에서 시험판으로 차례로 열려요.\n03 AI 비서 그록봇이 아이메시지에 들어왔어요. 직접 문자를 보내거나 친구들 단체방에 넣을 수 있고, 공식 영상에서는 모임 장소를 찾아 투표까지 받아요. 1월 4일까지 주간 사용 한도도 두 배예요. 한국에서 되는지는 공식 글에 나와 있지 않아요.\n04 아이디오그램이 이미지를 층으로 나누는 기능 '4.6 레이어라이즈'를 냈어요. 완성된 그림에서 글자와 물건을 따로 떼어 옮기고, 글자는 비슷한 글꼴로 다시 쓰거나 번역할 수 있어요. 구독 없이 쓴 만큼 내고, 이미지 한 장에 0.04달러와 층마다 0.03달러, 많아도 0.94달러예요.\n05 블랙 포레스트 랩스가 영상 화질을 높이는 '플럭스 비디오 업스케일러 V2'를 냈어요. 480p 영상을 한 번에 4K까지 키우고, 한 번에 넣는 길이가 20초에서 60초로 늘었어요. 값은 이전 버전과 같아요.\n\n이 외에 궁금한 내용은 댓글로 남겨 주세요. 답글로 알려 드릴게요.\n\n출처\n· 구글 공식 X\n· 클로드 공식 X, 클로드 도움말 'Save logins so Claude can sign in for you'\n· 그록봇 공식 X\n· 아이디오그램 공식 X\n· 블랙 포레스트 랩스 공식 X\n\n📋 복사용 (제미나이 캔버스에 그대로 붙여넣기)\n크리스마스트리를 3D로 꾸미는 화면을 만들어 줘. 트리 크기와 전구 수를 바꿀 수 있고, 내가 글로 적은 장식이 트리에 달리게 해 줘\n\n#AI뉴스 #인공지능 #제미나이 #클로드 #크리스마스트리 #AI씬\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.",
+      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.82787-15/964704850_18125418452056710_1128657948319386326_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODU3NDQ3MDk2ODU3ODgyOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy4hQWJDUW9sN2RGb1cifQ%3D%3D&_nc_ohc=ZqaN4KbClvEQ7kNvwHYPzhZ&_nc_oc=AdoVMH9f1PA7sEGWC5qpC2LmDdkmCWWkFKsTBkUF3PUlry1FRpExzcQVUBfE9DN3K5o&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=NZKcpyQ0APdRjuUSjHOsFw&_nc_ss=7a7a8&oh=00_AQUM-WPIGsAVEG2z-c3Art7Xc2qMVilyRe6b9vuUYzf5XQ&oe=6B321FAC",
+      "publishedAt": "2026-12-23T23:00:04.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "제미나이 3D 캔버스·클로드 패스키 로그인 등 12/23 AI 5선",
+      "summary_ko": "제미나이 헬륨 캔버스 3D 장식 제작, 클로드 패스키 기반 사이트 로그인 저장, 그록봇 아이메시지 진출, Ideogram 4.6 Layerize, 플럭스 비디오 업스케일러 V2 등 공식 발표 5건을 정리했다.\n제미나이 캔버스 복사용 프롬프트와 클로드 '항상 허용' 설정 보안 주의사항까지 실용적으로 담았다.",
+      "tags": [
+        "AI 업데이트",
+        "제미나이 헬륨",
+        "클로드 로그인"
+      ],
+      "score": 58
+    },
+    {
+      "id": "threads:DhTho9gklh_",
+      "platform": "threads",
+      "author": "@prompt_what",
+      "url": "https://www.threads.com/@prompt_what/post/DhTho9gklh_",
+      "text": "클링4.5 애니 300번 정도 돌려봤는데\n@creagen_ai\n이 가장 잘나옴\n오늘 밤 10시 크레딧 리셋이라 서른개 더 만들러갑니다\n신규 가입은 오늘 오후 5시 마감 (선착순)",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/958153109_2392813908216734_6780883615804988706_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODczNTYzOTU0OTU5NzgyMw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F2a3JzX29XIn0%3D&_nc_ohc=WMsI_x2rKxsQ7kNvwF4YajK&_nc_oc=AdqHkC1TktsYyskgLGNxoXsQUaQjecCAmBtdMyit2lBowr4doa40xeNRNCbeVafh7TM&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=e185cgE79Poxmgck6gRr7g&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQV0aWgcX8ZxSY1llpbWIGP7Xy7hMY5MMk12ujlDuExjcg&oe=6B3238AE",
+      "publishedAt": "2026-12-23T20:50:37.000Z",
+      "metrics": {
+        "likes": 3,
+        "reposts": 1,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 74,
+      "title_ko": "Kling 4.5 애니메이션 300회 테스트·플랫폼 실사용 후기",
+      "summary_ko": "영상 생성 모델 Kling 4.5로 애니메이션 스타일을 약 300회 반복 생성해 본 결과 특정 플랫폼에서 품질 안정성이 가장 뛰어났다는 실사용 체감 후기가 공유됐다.\n크레딧 리셋 주기와 신규 가입 마감 등 실제 무료 크레딧 활용 일정 정보도 함께 안내했다.",
+      "tags": [
+        "Kling 4.5",
+        "AI 영상",
+        "실사용 후기"
+      ],
+      "score": 52
+    },
+    {
+      "id": "instagram:DhSjNaDkbFh",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/DhSjNaDkbFh/",
+      "text": "처음 보는 물건 앞에서 뭐라고 검색할지 막막했던 적 있으신가요? 📸\n\n그럴 땐 설명하지 말고 사진을 찍어 챗GPT에 올려 보세요. 따로 설치할 것 없이 대화창에서 바로 되고, 질문은 ”이거 어떻게 써?“ 한 줄이면 충분해요.\n\n해외 숙소에서 세탁기를 쓸 줄 몰랐던 레딧 이용자는 사진 한 장으로 쓰는 법을 차근차근 안내받았고요. 샤워실 냄새로 18개월을 고생한 이용자는 배수구를 영상으로 비춰 잘못 끼운 부품을 찾았어요. 그림을 막 시작한 이용자는 그리던 그림을 찍어 올려 다음에 쓸 색과 붓까지 계획을 받는대요.\n\n여러분이라면 제일 먼저 뭘 찍어 보고 싶으세요?\n\n댓글로 ‘찰칵’ 남겨주시면 해외 이용자들이 실제로 쓴 방법 10가지를 DM으로 보내드릴게요.\n\nEditor ・ hahaseon\nSource ・ 각 이미지 하단 표기\nTitle Image ・ AI 생성 이미지\nContent curated by @ai.trend.kr\n\n-\n\nEver stood in front of something and had no idea what to even search for? 📸\n\nSkip the explaining. Take a photo and drop it into ChatGPT. There‘s nothing extra to install, and one line like ”How do I use this?“ is enough.\n\nOne Reddit user couldn’t work the washing machine at their place abroad, and a single photo got them step-by-step instructions. Another had lived with a smelly shower for 18 months until they showed ChatGPT the drain on video and found the part that was put in wrong. A beginner painter uploads work in progress and gets a plan for which colors and brushes to use next.\n\nWhat would you snap first?\n\nComment ‘SNAP’ and we‘ll DM you 10 real ways people use ChatGPT.\n\nEditor ・ hahaseon\nSource ・ Credited at the bottom of each image\nTitle Image ・ AI-Generated Image\nContent curated by @ai.trend.kr",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/981277974_2383159202451362_3242053089386910649_n.png?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODQ2MDgwNTk3OTcyMzU0MQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTA4MC5zZHIucmVndWxhcl9waG90by5DMy4hQWJDUXRoU043Z0cifQ%3D%3D&_nc_ohc=AFfH-_zRtysQ7kNvwFqsuNk&_nc_oc=AdrbpUBSV_l1J8DM8bnLdpQQLeoVJN3ZO7OxFNwixRw25deHqbZxvJKYhqsNKARY9E8&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=ykKb0u56NxV_8vk5rKQBYw&_nc_ss=7a7a8&oh=00_AQXrH0sFHzWOxDycyOreqt6wU76s_p8sR8UyoK_YdxfGag&oe=6B32205C",
+      "publishedAt": "2026-12-23T11:44:44.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 85,
+      "title_ko": "처음 보는 물건·고장 배수구까지 챗GPT 사진 한 장으로 해결",
+      "summary_ko": "검색어조차 떠올리기 어려운 해외 가전 사용법이나 배수구 부품 오조립, 그림 채색 계획까지 텍스트 설명 대신 사진·영상을 챗GPT에 올려 해결한 실제 사용자 사례가 정리됐다.\n별도 앱 설치 없이 대화창에서 바로 멀티모달 진단을 받는 실생활 프롬프트 요령을 제안한다.",
+      "tags": [
+        "챗GPT 비전",
+        "멀티모달 팁",
+        "실생활 활용"
+      ],
+      "score": 51
+    }
+  ]
+}
