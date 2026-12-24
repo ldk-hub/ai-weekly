@@ -862,10 +862,8 @@ function renderPulse() {
   const LABELS = { x: '𝕏', threads: 'Threads', reddit: 'Reddit', instagram: 'Instagram' };
   el.innerHTML = items.map((it) => {
     const plat = LABELS[it.platform] || it.platform || 'Social';
-    const isIgCdn = /cdninstagram\.com/i.test(it.thumbnail || '');
     const cleanedSummary = cleanPromoText(it.summary_ko || '');
     const cleanedRaw = cleanPromoText(it.text || '');
-    const hasPromo = cleanedSummary.promoLines.length > 0 || cleanedRaw.promoLines.length > 0;
     const summary = cleanedSummary.clean.split('\n').slice(0, 2).join(' ');
     const title = it.title_ko || cleanedRaw.clean.slice(0, 80) || it.author || '소셜 팁';
     const ents = extractEntities(`${title} ${summary} ${(it.tags || []).join(' ')}`);
@@ -877,8 +875,6 @@ function renderPulse() {
           ${renderAvatarBadge(it.author || plat, it.platform)}
           <span class="aw-badge">${escapeHTML(plat)}</span>
           <span style="font-weight:600;color:var(--text-secondary)">${escapeHTML(it.author || '')}</span>
-          ${isIgCdn ? `<span class="aw-badge">텍스트 요약</span>` : ''}
-          ${hasPromo ? `<span class="aw-badge">홍보 문구 정제</span>` : ''}
         </div>
         <div class="bf-pulse-title">${escapeHTML(title)}</div>
         ${summary ? `<p class="bf-row-desc">${escapeHTML(summary)}</p>` : ''}

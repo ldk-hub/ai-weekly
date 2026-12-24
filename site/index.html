@@ -411,13 +411,9 @@
 
   <section class="aw-hero" aria-label="인기 플러그인 주간 인덱스">
     <div class="container aw-hero-grid">
-      <div>
-        <div class="aw-hero-eyebrow">
-          <span class="aw-status-dot" aria-hidden="true"></span>
-          <span>CLAUDE CODE WEEKLY INDEX</span>
-        </div>
+      <div class="aw-hero-head">
         <h1 class="aw-hero-title">이번 주 Claude Code에서 뭐가 <span class="serif-em">뜨고</span>, 뭐가 이미 <span class="serif-em">자리잡았나</span>.</h1>
-        <p class="aw-hero-subtitle">GitHub·개발자 커뮤니티 기반 에이전트 · 스킬 · 하네스 · MCP 주간 인덱스입니다.</p>
+        <p class="aw-hero-subtitle">에이전트 · 스킬 · 하네스 · MCP 주간 인덱스입니다.</p>
         <div class="aw-hero-meta" role="status" aria-live="polite">
           <span><strong id="updated-at">—</strong> 갱신</span>
           <span id="next-at-sep" aria-hidden="true">·</span>
@@ -427,35 +423,7 @@
           <span aria-hidden="true">·</span>
           <span id="page-summary">불러오는 중...</span>
         </div>
-
-        <div class="aw-hero-utility-row">
-          <div id="aw-subscribe-mount"></div>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
-            <div class="pl-archive-wrap">
-              <button type="button" class="aw-btn" id="archive-btn" aria-haspopup="listbox" aria-expanded="false">
-                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 2v2M10.5 2v2"/></svg>
-                <span id="archive-btn-label">지난 주차 아카이브</span>
-                <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
-              </button>
-              <ul class="pl-archive-menu" id="archive-menu" role="listbox" hidden></ul>
-            </div>
-            <button type="button" class="aw-btn" id="open-criteria-top">순위 기준</button>
-          </div>
-        </div>
       </div>
-
-      <aside class="aw-hero-panel" aria-label="이번 주 스포트라이트 및 카테고리 분포">
-        <div class="pl-spotlight-box" id="plugins-spotlight">
-          <div class="aw-skeleton" style="min-height:84px"></div>
-        </div>
-        <div>
-          <div style="display:flex;align-items:center;justify-content:space-between;font-size:var(--text-xs);font-weight:600;color:var(--text-secondary);margin-bottom:6px">
-            <span>카테고리 구성 (클릭해 필터)</span>
-            <span class="mono" id="plugins-cat-total">—</span>
-          </div>
-          <div id="plugins-cat-telemetry"></div>
-        </div>
-      </aside>
     </div>
   </section>
 
@@ -499,10 +467,17 @@
 
         <div class="aw-toolbar-row">
           <nav class="aw-chips" id="cat-filter" aria-label="카테고리 필터"></nav>
-        </div>
-
-        <div class="pl-tie-notice" id="plugins-tie-notice" hidden>
-          <span id="plugins-tie-text">동점 (주간 스타순 정렬)</span>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <div class="pl-archive-wrap">
+              <button type="button" class="aw-btn" id="archive-btn" aria-haspopup="listbox" aria-expanded="false">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 2v2M10.5 2v2"/></svg>
+                <span id="archive-btn-label">지난 주차 아카이브</span>
+                <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+              </button>
+              <ul class="pl-archive-menu" id="archive-menu" role="listbox" hidden></ul>
+            </div>
+            <button type="button" class="aw-btn" id="open-criteria-top">순위 기준</button>
+          </div>
         </div>
       </section>
 

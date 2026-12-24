@@ -393,7 +393,7 @@ function render() {
   const cntEl = document.getElementById('bm-model-count');
   if (cntEl) cntEl.textContent = `${models.length}종`;
   const srcBtn = document.getElementById('bm-sources-btn');
-  if (srcBtn) srcBtn.textContent = `✓ 검증된 공식 출처 ${sources.length}곳 ▾`;
+  if (srcBtn) srcBtn.textContent = `출처 ${sources.length}곳 ▾`;
   const srcCnt = document.getElementById('bm-source-count');
   if (srcCnt) srcCnt.textContent = `${sources.length}곳`;
 
@@ -618,7 +618,6 @@ function render() {
           <div class="bm-panel-head">
             <div>
               <h2 class="bm-title">성능 vs 비용 파레토 매트릭스</h2>
-              <p class="bm-sub">버블이나 순위 행을 클릭하면 매트릭스·순위·5축 레이더가 즉시 동기화됩니다</p>
             </div>
             <div class="aw-segmented" role="group" aria-label="Y축 지표 선택">
               <button type="button" class="aw-seg-btn" data-bm-metric="composite_score" aria-pressed="${metricKey === 'composite_score'}">3대 종합</button>
@@ -653,7 +652,6 @@ function render() {
             <div class="bm-panel-head">
               <div>
                 <h2 class="bm-title">실시간 순위 · ${METRIC_INFO[metricKey].label}</h2>
-                <p class="bm-sub">행 클릭 → 상세 동기화 · + 버튼으로 1:1 비교 고정</p>
               </div>
               <span class="aw-pill mono tabular-nums">${ranked.length}종</span>
             </div>

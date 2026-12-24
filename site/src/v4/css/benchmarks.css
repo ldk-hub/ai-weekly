@@ -10,7 +10,7 @@
 }
 
 .bm-kpi-card {
-  padding: var(--space-4);
+  padding: 12px 14px;
   border-radius: var(--r-md);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);

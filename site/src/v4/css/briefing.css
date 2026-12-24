@@ -637,6 +637,28 @@ body.is-l2 .bf-cockpit {
 }
 
 @media (max-width: 767px) {
+  .bf-toolbar .aw-toolbar-row {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .bf-status-group,
+  .bf-ctrl-group {
+    display: contents;
+  }
+  .bf-toolbar .aw-segmented {
+    order: -1;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .bf-toolbar .aw-segmented .aw-seg-btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  .bf-toolbar #bf-only-new,
+  .bf-toolbar #bf-open-saved,
+  .bf-toolbar #bf-copy-briefing-md {
+    flex: 0 0 auto;
+  }
   .bf-sliders {
     grid-template-columns: minmax(0, 1fr);
   }

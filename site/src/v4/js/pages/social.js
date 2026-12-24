@@ -185,16 +185,6 @@ function renderCard(it, dateStr) {
     .map((l) => `<p>${escapeHTML(l)}</p>`)
     .join('');
 
-  // Never load external cdninstagram.com or expiring image URLs
-  const hasOmittedMedia = Boolean(it.thumbnail) || plat === 'instagram';
-  const mediaTextBadge = hasOmittedMedia
-    ? `<span class="aw-badge" title="만료·핫링크 오류를 막기 위해 텍스트 요약으로 제공합니다">텍스트 요약</span>`
-    : '';
-
-  const promoBadge = allPromoLines.length > 0
-    ? `<span class="aw-badge aw-badge--amber" title="댓글/DM 유도 문구를 요약에서 분리했습니다">홍보 문구 분리</span>`
-    : '';
-
   const toggleSourceText = allPromoLines.length > 0
     ? [...allPromoLines, textRes.clean ? `\n[원문]\n${textRes.clean}` : ''].filter(Boolean).join('\n')
     : textRes.clean;
@@ -205,7 +195,6 @@ function renderCard(it, dateStr) {
           <button type="button" class="aw-btn aw-btn--ghost so-promo-toggle" data-toggle-promo="${safeId}" aria-expanded="false">
             원문/홍보 문구 보기
           </button>
-          ${promoBadge}
         </div>
         <div class="social-promo-panel" id="promo-panel-${safeId}" hidden>${escapeHTML(toggleSourceText)}</div>
       </div>`
@@ -233,10 +222,7 @@ function renderCard(it, dateStr) {
             <span class="aw-badge">${escapeHTML(platformLabel(plat))}</span>
             <strong class="social-author">${escapeHTML(it.author || '작성자')}</strong>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            ${timeText ? `<span class="social-time mono" title="${escapeHTML(kstTooltip)}">${escapeHTML(timeText)}</span>` : ''}
-            ${mediaTextBadge}
-          </div>
+          ${timeText ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span class="social-time mono" title="${escapeHTML(kstTooltip)}">${escapeHTML(timeText)}</span></div>` : ''}
         </div>
       </div>
       <span class="aw-badge mono" title="AI 관련도 + 인기도 점수">${Number(it.score || 0)}점</span>

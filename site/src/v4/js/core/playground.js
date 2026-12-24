@@ -1,15 +1,12 @@
 /* ==========================================================================
-   AI Weekly v4 Prototype — Seasonal Canvas & Interactive Playground Layer
-   Zero external deps: HTML5 2D Canvas + Procedural WebAudio + CSS 3D Tilt
-   Inspired by 2026-2027 Threads, Instagram & Awwwards viral micro-delights.
+   AI Weekly — Calm Seasonal Canvas & Minimal Dock
+   Zero external deps: HTML5 2D Canvas + Opt-in WebAudio + Subtle 3D Tilt
    ========================================================================== */
 
-import { escapeHTML, showToast } from './dom.js';
-import { fetchJsonCached } from './state.js';
+import { escapeHTML } from './dom.js';
 
 const SEASON_KEY = 'aiw-season';
 const SFX_KEY = 'aiw-sfx';
-const QUEST_KEY = 'aiw-play-quest';
 
 const SEASONS = [
   { id: 'winter', icon: '❄️', label: '겨울', name: '겨울 눈 에디션', emojis: ['❄️', '⛄', '✨', '🔥'] },
@@ -17,50 +14,6 @@ const SEASONS = [
   { id: 'summer', icon: '✨', label: '여름', name: '여름 반딧불 에디션', emojis: ['✨', '🫧', '🌊', '⚡'] },
   { id: 'autumn', icon: '🍁', label: '가을', name: '가을 단풍 에디션', emojis: ['🍁', '🍂', '☕', '🔥'] },
   { id: 'off',    icon: '⏸️', label: '끄기', name: '계절 효과 꺼짐', emojis: ['🔥', '⚡', '🤯', '✨'] },
-];
-
-const SEASON_BANTER = {
-  winter: [
-    '눈송이 사이로 마우스를 휘저어 보세요 ❄️ 바람이 불어요!',
-    '카드를 더블클릭하면 인스타처럼 리액션이 팡 터져요 🔥',
-    '12월 겨울 에디션 가동 중! 클릭해서 계절을 바꿀 수도 있어요.',
-    '이달의 AI 소식 챙기고 오늘 탐험 배지 4/4 도전해 볼까요? ⛄',
-  ],
-  spring: [
-    '벚꽃잎이 흩날리는 봄 모드예요 🌸 스크롤하면 바람이 불어요!',
-    '리드 카드를 살짝 기울여 보세요. 홀로그램 빛이 따라와요 ✨',
-    '사운드 버튼(🔊)을 켜면 클릭마다 ASMR 목탁·벨 소리가 나요!',
-  ],
-  summer: [
-    '2027 팬톤 Aqua Splash 반딧불이 둥둥 떠오르는 중 ✨',
-    '버블을 터뜨리듯 카드를 더블클릭해 보세요 🫧',
-    '⌘K 누르면 7개 탭 전체를 0.1초 만에 점프할 수 있어요!',
-  ],
-  autumn: [
-    '단풍잎 휘날리는 가을 감성 모드 🍁 커피 한 잔과 브리핑 어때요?',
-    '아래쪽 탐험 4단계 미션을 채우면 축하 콘페티가 터져요!',
-    '플로팅 내비바 위 탭을 훑으면 물결처럼 인디케이터가 따라와요!',
-  ],
-  off: [
-    '조용한 집중 모드예요. 다시 눈을 내리려면 계절 버튼을 눌러주세요!',
-    '카드를 더블클릭하면 이모지 리액션은 언제든 터뜨릴 수 있어요 🔥',
-  ],
-};
-
-const TAB_BANTER = {
-  briefing: '오늘의 AI 핵심 신호, 마우스를 올리면 3D로 반응해요!',
-  plugins: '이번 주 뜨는 Claude Code 플러그인, 저장 버튼에 스파크가 튀어요!',
-  news: '오늘 뉴스 신호 분포 바에 마우스를 대면 항목이 동시에 빛나요!',
-  social: '인플루언서 카드 더블클릭해서 리액션 톡 남겨보세요!',
-  starboard: '스타보드 추세선, 페이지 열릴 때 실시간으로 그려졌어요!',
-  benchmarks: '파레토 차트 점선이 실시간으로 흐르고 있어요 ⚡',
-};
-
-const QUEST_STEPS = [
-  { id: 'visit',   label: 'AI Weekly 둘러보기' },
-  { id: 'season',  label: '계절 전환 / 마스코트 클릭' },
-  { id: 'react',   label: '카드 더블클릭 리액션' },
-  { id: 'explore', label: '테마 전환 · 검색 · 다른 탭' },
 ];
 
 const REDUCED_MQ = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -91,14 +44,11 @@ const state = {
   scrollGustY: 0,
   scrollGustX: 0,
   surgeTimer: 0,
-  banterIdx: 0,
-  bubbleTimer: 0,
-  quest: { visit: true, season: false, react: false, explore: false, rewarded: false },
   activeTab: 'briefing',
 };
 
 function detectCalendarSeason() {
-  const m = new Date().getMonth(); // 0=Jan ... 11=Dec
+  const m = new Date().getMonth();
   if (m === 11 || m === 0 || m === 1) return 'winter';
   if (m >= 2 && m <= 4) return 'spring';
   if (m >= 5 && m <= 7) return 'summer';
@@ -120,27 +70,13 @@ function loadPreferences() {
       state.season = detectCalendarSeason();
     }
     state.sfxOn = localStorage.getItem(SFX_KEY) === 'on';
-    const rawQ = JSON.parse(sessionStorage.getItem(QUEST_KEY) || '{}');
-    state.quest = {
-      visit: true,
-      season: Boolean(rawQ.season),
-      react: Boolean(rawQ.react),
-      explore: Boolean(rawQ.explore),
-      rewarded: Boolean(rawQ.rewarded),
-    };
   } catch {
     state.season = detectCalendarSeason();
   }
 }
 
-function saveQuest() {
-  try {
-    sessionStorage.setItem(QUEST_KEY, JSON.stringify(state.quest));
-  } catch {}
-}
-
 /* --------------------------------------------------------------------------
-   1. Procedural WebAudio Tactile ASMR Synth (Lazy — Zero Autoplay Warnings)
+   1. Procedural WebAudio Tactile Synth (Opt-in Only)
    -------------------------------------------------------------------------- */
 function ensureAudioCtx() {
   if (!state.sfxOn) return null;
@@ -186,15 +122,10 @@ const sfx = {
     playTone(587.33, 587.33, 0.16, 'sine', 0.045, 0);
     playTone(880, 880, 0.24, 'sine', 0.035, 0.07);
   },
-  fanfare: () => {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-      playTone(f, f, 0.28, 'triangle', 0.045, i * 0.08);
-    });
-  },
 };
 
 /* --------------------------------------------------------------------------
-   2. Auto-Seasonal Interactive Physics Canvas (Snow / Sakura / Fireflies / Leaves)
+   2. Calm Auto-Seasonal Physics Canvas (Snow / Sakura / Fireflies / Leaves)
    -------------------------------------------------------------------------- */
 function createParticle(season, randomY = false) {
   const w = Math.max(320, state.width);
@@ -252,7 +183,6 @@ function createParticle(season, randomY = false) {
       color: glow[Math.floor(Math.random() * glow.length)],
     };
   }
-  // autumn
   const leaves = isLight ? ['#d97706', '#c2410c', '#ea580c', '#b45309'] : ['#f59e0b', '#fb923c', '#e07a5f', '#fbbf24'];
   return {
     ...base,
@@ -351,7 +281,6 @@ function tickCanvas(now = 0) {
     return;
   }
 
-  // Throttle to ~30fps on mobile/low-power to protect battery & scroll smoothness
   if (isMobileOrLowPower() && state.lastFrameAt && (now - state.lastFrameAt) < 32) {
     state.rafId = requestAnimationFrame(tickCanvas);
     return;
@@ -374,7 +303,6 @@ function tickCanvas(now = 0) {
     p.phase += p.swaySpeed * surgeMult;
     p.rot += p.rotSpeed * surgeMult;
 
-    // Cursor wind repel
     const dx = p.x - state.pointerX;
     const dy = p.y - state.pointerY;
     const distSq = dx * dx + dy * dy;
@@ -514,34 +442,24 @@ function setupSeasonalCanvas() {
   window.addEventListener('aiw:themechange', () => {
     populateParticles();
     startCanvasLoop();
-    markQuest('explore');
   });
 }
 
-function setSeason(nextId, announce = true) {
+function setSeason(nextId) {
   state.season = SEASONS.some((s) => s.id === nextId) ? nextId : 'winter';
   try {
     localStorage.setItem(SEASON_KEY, state.season);
   } catch {}
   if (state.canvas) state.canvas.dataset.season = state.season;
   populateParticles();
-  state.surgeTimer = 55;
+  state.surgeTimer = 45;
   startCanvasLoop();
   updateDockUI();
-  if (announce) {
-    const meta = getSeasonMeta();
-    sfx.chime();
-    showBuddyMessage(
-      state.season === 'off'
-        ? SEASON_BANTER.off[0]
-        : `${meta.icon} ${meta.name} 켜졌어요! 마우스를 흔들거나 카드를 더블클릭해 보세요.`
-    );
-    markQuest('season');
-  }
+  sfx.chime();
 }
 
 /* --------------------------------------------------------------------------
-   3. Floating Emoji Reaction Pop (Instagram / Threads Double-Tap Delight)
+   3. Passive Double-Click Emoji Reaction Easter Egg (Zero Visual Clutter)
    -------------------------------------------------------------------------- */
 function spawnEmojiBurst(x, y, emojis = null) {
   if (REDUCED_MQ()) return;
@@ -579,40 +497,15 @@ function setupCardReactions() {
     void card.offsetWidth;
     card.classList.add('is-popped');
     setTimeout(() => card.classList.remove('is-popped'), 380);
-    markQuest('react');
   });
-
-  // Add subtle quick-react bar onto briefing lead card if present
-  const injectLeadHint = () => {
-    const lead = document.querySelector('.bf-lead-card');
-    if (!lead || lead.querySelector('.aw-quick-react')) return;
-    const bar = document.createElement('div');
-    bar.className = 'aw-quick-react';
-    bar.innerHTML = `
-      <span class="aw-react-hint">더블클릭 리액션</span>
-      ${['🔥', '⚡', '🤯'].map((em) => `<button type="button" class="aw-react-btn" data-react-emoji="${em}" aria-label="${em} 리액션 보내기">${em}</button>`).join('')}
-    `;
-    bar.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-react-emoji]');
-      if (!btn) return;
-      const r = btn.getBoundingClientRect();
-      spawnEmojiBurst(r.left + r.width / 2, r.top, [btn.dataset.reactEmoji, ...getSeasonMeta().emojis]);
-      sfx.pop();
-      markQuest('react');
-    });
-    lead.appendChild(bar);
-  };
-
-  setTimeout(injectLeadHint, 600);
-  setTimeout(injectLeadHint, 1400);
 }
 
 /* --------------------------------------------------------------------------
-   4. Holographic 3D Spring Tilt on Hero & Featured Cards
+   4. Subtle 3D Spring Tilt on Featured Cards
    -------------------------------------------------------------------------- */
 function setup3DTilt() {
   if (!FINE_POINTER_MQ() || REDUCED_MQ()) return;
-  const TILT_SEL = '.aw-hero-panel, .bf-lead-card, .bm-kpi-card, .sb-overview-card';
+  const TILT_SEL = '.bf-lead-card, .bm-kpi-card';
 
   let activeCard = null;
   let raf = 0;
@@ -657,50 +550,8 @@ function setup3DTilt() {
 }
 
 /* --------------------------------------------------------------------------
-   5. Floating Playground Dock, Mascot Buddy & 4-Step Mini-Quest
+   5. Slim 2-Button Ambient Dock (Season + Sound Only)
    -------------------------------------------------------------------------- */
-function getQuestCount() {
-  return QUEST_STEPS.filter((s) => state.quest[s.id]).length;
-}
-
-function triggerConfettiCelebration() {
-  const cx = window.innerWidth / 2;
-  const cy = window.innerHeight * 0.42;
-  spawnEmojiBurst(cx - 120, cy, ['🎉', '❄️', '✨', '🚀']);
-  spawnEmojiBurst(cx, cy - 30, ['🏆', '🔥', '⚡', '💫']);
-  spawnEmojiBurst(cx + 120, cy, ['🎊', '🌸', '✨', '🥳']);
-  state.surgeTimer = 85;
-  sfx.fanfare();
-  showToast('🎉 오늘의 탐험 4/4 완료! AI 위클리 얼리 어답터 배지 획득!');
-}
-
-function markQuest(stepId) {
-  if (state.quest[stepId]) return;
-  state.quest[stepId] = true;
-  saveQuest();
-  updateDockUI();
-  if (getQuestCount() === QUEST_STEPS.length && !state.quest.rewarded) {
-    state.quest.rewarded = true;
-    saveQuest();
-    setTimeout(triggerConfettiCelebration, 260);
-  }
-}
-
-function showBuddyMessage(text) {
-  const bubble = document.getElementById('aw-buddy-bubble');
-  if (!bubble) return;
-  bubble.textContent = text;
-  bubble.hidden = false;
-  bubble.classList.remove('is-show');
-  void bubble.offsetWidth;
-  bubble.classList.add('is-show');
-  clearTimeout(state.bubbleTimer);
-  state.bubbleTimer = setTimeout(() => {
-    bubble.classList.remove('is-show');
-    bubble.hidden = true;
-  }, 3600);
-}
-
 function updateDockUI() {
   const meta = getSeasonMeta();
   const sBtn = document.getElementById('aw-season-btn');
@@ -716,21 +567,6 @@ function updateDockUI() {
       ? `<span class="aw-sfx-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="aw-dock-lbl">사운드</span>`
       : `<span aria-hidden="true">🔇</span><span class="aw-dock-lbl">사운드</span>`;
   }
-  const qCount = getQuestCount();
-  const qChip = document.getElementById('aw-quest-chip');
-  if (qChip) {
-    qChip.classList.toggle('is-complete', qCount === QUEST_STEPS.length);
-    qChip.innerHTML = `<span aria-hidden="true">${qCount === QUEST_STEPS.length ? '🏆' : '🎯'}</span><span class="mono">${qCount}/4</span>`;
-  }
-  const qList = document.getElementById('aw-quest-list');
-  if (qList) {
-    qList.innerHTML = QUEST_STEPS.map((s) => `
-      <li class="${state.quest[s.id] ? 'is-done' : ''}">
-        <span>${state.quest[s.id] ? '✓' : '○'}</span>
-        <span>${escapeHTML(s.label)}</span>
-      </li>
-    `).join('');
-  }
 }
 
 function mountPlaygroundDock() {
@@ -740,46 +576,18 @@ function mountPlaygroundDock() {
   dock.id = 'aw-play-dock';
   dock.className = 'aw-play-dock';
   dock.setAttribute('role', 'region');
-  dock.setAttribute('aria-label', '인터랙티브 계절 및 재미 컨트롤');
+  dock.setAttribute('aria-label', '계절 효과 및 사운드 컨트롤');
   dock.innerHTML = `
-    <div class="aw-buddy-bubble" id="aw-buddy-bubble" role="status" aria-live="polite" hidden></div>
-    <div class="aw-quest-pop" id="aw-quest-pop" hidden>
-      <div class="aw-quest-pop-title">오늘의 AI 위클리 탐험</div>
-      <ul id="aw-quest-list"></ul>
-    </div>
-    <button type="button" class="aw-dock-btn aw-buddy-btn" id="aw-mascot-buddy" aria-label="AI위클리 마스코트 말 걸기" title="마스코트 톡!">
-      <span class="aw-buddy-dot" aria-hidden="true"></span>
-      <span aria-hidden="true">🤖</span>
-    </button>
     <button type="button" class="aw-dock-btn" id="aw-season-btn" aria-label="계절 이펙트 전환"></button>
     <button type="button" class="aw-dock-btn" id="aw-sfx-btn" aria-label="인터랙션 사운드 토글" aria-pressed="false"></button>
-    <button type="button" class="aw-dock-btn aw-quest-btn" id="aw-quest-chip" aria-label="탐험 미션 진행 상태" aria-expanded="false"></button>
   `;
   document.body.appendChild(dock);
   updateDockUI();
 
-  document.getElementById('aw-buddy-bubble')?.addEventListener('click', (e) => {
-    clearTimeout(state.bubbleTimer);
-    e.currentTarget.classList.remove('is-show');
-    e.currentTarget.hidden = true;
-  });
-
-  document.getElementById('aw-mascot-buddy')?.addEventListener('click', (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    spawnEmojiBurst(r.left + r.width / 2, r.top - 8);
-    state.surgeTimer = 65;
-    sfx.chime();
-    const lines = [TAB_BANTER[state.activeTab], ...(SEASON_BANTER[state.season] || SEASON_BANTER.winter)].filter(Boolean);
-    const msg = lines[state.banterIdx % lines.length];
-    state.banterIdx += 1;
-    showBuddyMessage(msg);
-    markQuest('season');
-  });
-
   document.getElementById('aw-season-btn')?.addEventListener('click', () => {
     const idx = SEASONS.findIndex((s) => s.id === state.season);
     const next = SEASONS[(idx + 1) % SEASONS.length].id;
-    setSeason(next, true);
+    setSeason(next);
   });
 
   document.getElementById('aw-sfx-btn')?.addEventListener('click', () => {
@@ -788,94 +596,14 @@ function mountPlaygroundDock() {
       localStorage.setItem(SFX_KEY, state.sfxOn ? 'on' : 'off');
     } catch {}
     updateDockUI();
-    if (state.sfxOn) {
-      sfx.chime();
-      showBuddyMessage('🔊 사운드 ON! 버튼·탭·카드 리액션에 촉각 사운드가 재생돼요.');
-    } else {
-      showBuddyMessage('🔇 사운드 OFF — 조용히 감상할 수 있어요.');
-    }
+    if (state.sfxOn) sfx.chime();
   });
 
-  const questBtn = document.getElementById('aw-quest-chip');
-  const questPop = document.getElementById('aw-quest-pop');
-  questBtn?.addEventListener('click', () => {
-    if (!questPop) return;
-    const open = questPop.hidden;
-    questPop.hidden = !open;
-    questBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    sfx.tick();
-  });
-
-  // Track nav/cmdk clicks as exploration quest
   document.addEventListener('click', (e) => {
-    if (e.target.closest?.('.aw-nav-link, #aw-cmdk-trigger, #theme-toggle')) {
-      markQuest('explore');
-    }
     if (e.target.closest?.('.aw-seg-btn, .aw-chip')) {
       sfx.tick();
     }
   });
-
-  // Subtle welcoming bubble once on landing briefing
-  if (state.activeTab === 'briefing' && !sessionStorage.getItem('aiw-buddy-greeted')) {
-    try { sessionStorage.setItem('aiw-buddy-greeted', '1'); } catch {}
-    setTimeout(() => {
-      const m = getSeasonMeta();
-      showBuddyMessage(`${m.icon} ${m.name}! 마우스를 흔들면 눈이 흩날려요. 카드를 더블클릭해 보세요 🔥`);
-    }, 1100);
-  }
-}
-
-/* --------------------------------------------------------------------------
-   6. Live Kinetic Marquee Ticker Ribbon on /briefing
-   -------------------------------------------------------------------------- */
-async function mountBriefingTicker() {
-  if (state.activeTab !== 'briefing') return;
-  const hero = document.querySelector('.aw-hero');
-  if (!hero || document.querySelector('.aw-ticker')) return;
-
-  const ticker = document.createElement('div');
-  ticker.className = 'aw-ticker';
-  ticker.setAttribute('aria-label', '실시간 AI 하이라이트 티커');
-  const m = getSeasonMeta();
-  const baseItems = [
-    { href: '#main', tag: m.icon, text: `${m.name} · 마우스 흔들기 & 카드 더블클릭 리액션` },
-  ];
-  ticker.innerHTML = `<div class="aw-ticker-track"><span class="aw-ticker-item">${escapeHTML(baseItems[0].text)}</span></div>`;
-  hero.after(ticker);
-
-  try {
-    const [newsRes, bmRes, starRes] = await Promise.allSettled([
-      fetchJsonCached('data/news_latest.json').catch(() => null),
-      fetchJsonCached('data/benchmarks_latest.json').catch(() => null),
-      fetchJsonCached('data/briefing_stars_top.json').catch(() => null),
-    ]);
-
-    const items = [...baseItems];
-    const news = newsRes.status === 'fulfilled' ? newsRes.value : null;
-    if (news && Array.isArray(news.news)) {
-      news.news.slice(0, 3).forEach((n) => {
-        items.push({ href: 'news', tag: 'NEWS', text: n.title_ko || n.headline || '' });
-      });
-    }
-    const bm = bmRes.status === 'fulfilled' ? bmRes.value : null;
-    if (bm && Array.isArray(bm.model_benchmarks) && bm.model_benchmarks[0]) {
-      const top = bm.model_benchmarks[0];
-      items.push({ href: 'benchmarks', tag: '#1 LLM', text: `${top.model} · 종합 ${top.composite_score}점` });
-    }
-    const stars = starRes.status === 'fulfilled' ? starRes.value : null;
-    if (stars && Array.isArray(stars.top) && stars.top[0]) {
-      const st = stars.top[0];
-      items.push({ href: 'starboard', tag: 'STAR', text: `${st.id} +${Number(st.delta_7d || 0).toLocaleString()}/주` });
-    }
-
-    const html = items
-      .filter((it) => it.text)
-      .map((it) => `<a class="aw-ticker-item" href="${it.href}"><span class="aw-ticker-tag">${escapeHTML(it.tag)}</span><span>${escapeHTML(it.text)}</span></a>`)
-      .join('');
-    // Duplicate track content for seamless infinite loop
-    ticker.innerHTML = `<div class="aw-ticker-track">${html}${html}</div>`;
-  } catch {}
 }
 
 export function initPlayground({ activeTab = 'briefing' } = {}) {
@@ -893,6 +621,5 @@ export function initPlayground({ activeTab = 'briefing' } = {}) {
   };
   defer(() => {
     setupSeasonalCanvas();
-    mountBriefingTicker();
   });
 }

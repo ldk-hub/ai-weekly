@@ -36,36 +36,15 @@
 
   <section class="aw-hero" aria-label="오늘의 브리핑 요약">
     <div class="container aw-hero-grid">
-      <div>
-        <div class="aw-hero-eyebrow">
-          <span class="aw-status-dot" aria-hidden="true"></span>
-          <span>TODAY'S 30-SECOND EXECUTIVE BRIEFING</span>
-        </div>
-        <h1 class="aw-hero-title">오늘의 <span class="serif-em">AI 핵심 신호</span>를 30초 브리핑으로 훑습니다.</h1>
-        <p class="aw-hero-subtitle">뉴스·프론티어 모델·개발 도구·스타보드·소셜 펄스를 한 화면에 연결하고, 엔티티 칩 클릭 시 페이지 이탈 없이 교차 맥락 드로어를 엽니다.</p>
+      <div class="aw-hero-head">
+        <h1 class="aw-hero-title">오늘의 <span class="serif-em">AI 핵심 신호</span> 30초 브리핑</h1>
+        <p class="aw-hero-subtitle">뉴스·프론티어 모델·스타보드·도구·소셜 핵심만 한 화면에 모았습니다.</p>
         <div class="aw-hero-meta" role="status" aria-live="polite">
           <span><strong id="bf-updated-at">—</strong> 기준</span>
           <span aria-hidden="true">·</span>
           <span id="bf-summary-meta">실시간 데이터 불러오는 중...</span>
         </div>
       </div>
-
-      <aside class="aw-hero-panel" aria-label="오늘의 신호 분포 및 빠른 실행">
-        <div class="bf-hero-sig-label">
-          <span>오늘의 신호 분포</span>
-          <span class="mono" id="bf-signal-total">—</span>
-        </div>
-        <div id="bf-signal-dist-bar">
-          <div class="aw-skeleton" style="min-height:42px"></div>
-        </div>
-        <div class="bf-hero-actions">
-          <button type="button" class="aw-btn aw-btn--primary" id="bf-copy-briefing-md">
-            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V12"/></svg>
-            <span>오늘 브리핑 마크다운 복사</span>
-          </button>
-          <a href="news" class="aw-btn">전체 뉴스 ↗</a>
-        </div>
-      </aside>
     </div>
   </section>
 
@@ -76,11 +55,6 @@
       <section class="aw-toolbar bf-toolbar" aria-label="브리핑 상태 및 보기 전환">
         <div class="aw-toolbar-row">
           <div class="bf-status-group" role="status" aria-live="polite">
-            <button type="button" class="bf-health-btn" id="bf-open-health" aria-label="데이터 출처 및 파이프라인 상태 확인">
-              <span class="bf-health-dot" id="bf-health-dot" aria-hidden="true"></span>
-              <span id="bf-health-label">출처 상태 확인</span>
-            </button>
-            <span id="bf-delta-text">방문 이력 확인 중...</span>
             <button type="button" class="aw-chip" id="bf-only-new" aria-pressed="false">신규만</button>
           </div>
 
@@ -89,9 +63,9 @@
               <button type="button" class="aw-seg-btn" id="bf-density-l0" role="tab" aria-selected="true">L0 30초</button>
               <button type="button" class="aw-seg-btn" id="bf-density-l2" role="tab" aria-selected="false">L2 전체 모델 표</button>
             </div>
-            <button type="button" class="aw-btn" id="bf-open-cmdk" aria-label="통합 검색 열기">
-              <span>검색</span>
-              <kbd class="aw-kbd">⌘K</kbd>
+            <button type="button" class="aw-btn aw-btn--primary" id="bf-copy-briefing-md">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V12"/></svg>
+              <span>마크다운 복사</span>
             </button>
             <button type="button" class="aw-btn" id="bf-open-saved" aria-label="통합 저장함 열기">
               <span>저장함</span>
@@ -107,7 +81,6 @@
           <div class="bf-panel-head">
             <div>
               <h2 class="bf-panel-title">핵심 신호 Top 3</h2>
-              <span class="bf-panel-sub">중요도 순 즉시 읽기 · 동적 엔티티 칩 클릭 시 교차 맥락 드로어 열림</span>
             </div>
             <a href="news" class="aw-btn aw-btn--ghost">전체 뉴스 →</a>
           </div>
@@ -160,7 +133,6 @@
           <div class="bf-panel-head">
             <div>
               <h2 class="bf-panel-title">스타보드 주간 급상승 Top 3</h2>
-              <span class="bf-panel-sub" id="bf-star-sub">날짜 정규화 7일 증감 · 14일 실측 스파크라인</span>
             </div>
             <a href="starboard" class="aw-btn aw-btn--ghost">전체 순위 →</a>
           </div>
@@ -173,7 +145,6 @@
           <div class="bf-panel-head">
             <div>
               <h2 class="bf-panel-title">급상승 Claude Code 도구 Top 3</h2>
-              <span class="bf-panel-sub" id="bf-tool-sub">검증된 CLI 명령어만 복사 · 미검증 시 GitHub 직접 연결</span>
             </div>
             <a href="./" class="aw-btn aw-btn--ghost">인기 플러그인 →</a>
           </div>
@@ -188,8 +159,8 @@
         <article class="bf-panel">
           <div class="bf-panel-head">
             <div>
-              <h2 class="bf-panel-title">AI 점유율 (출처·기준일 분리)</h2>
-              <span class="bf-panel-sub">기준일 편차 7일 초과 출처는 실시간 지표와 분리 표시</span>
+              <h2 class="bf-panel-title">AI 점유율</h2>
+              <span class="bf-panel-sub">출처·기준일별 분리 표시</span>
             </div>
             <a href="benchmarks?tab=share" class="aw-btn aw-btn--ghost">상세 비교 →</a>
           </div>
@@ -202,7 +173,6 @@
           <div class="bf-panel-head">
             <div>
               <h2 class="bf-panel-title">오늘의 소셜 펄스</h2>
-              <span class="bf-panel-sub">홍보 유도 문구 정제 · 만료 외부 이미지 미요청</span>
             </div>
             <a href="social" class="aw-btn aw-btn--ghost">소셜 피드 →</a>
           </div>
@@ -216,8 +186,7 @@
       <section class="bf-panel bf-cockpit" aria-label="L2 전체 모델 비교표">
         <div class="bf-panel-head">
           <div>
-            <h2 class="bf-panel-title">프론티어 모델 전체 비교표 (L2 코핏)</h2>
-            <span class="bf-panel-sub">상단 입력·출력 토큰 슬라이더와 실시간 연동 · 컬럼 헤더 클릭 정렬</span>
+            <h2 class="bf-panel-title">프론티어 모델 전체 비교표</h2>
           </div>
           <a href="benchmarks" class="aw-btn aw-btn--ghost">1:1 비교·레이더 →</a>
         </div>

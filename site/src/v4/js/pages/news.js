@@ -21,22 +21,10 @@ import {
   getSavedNews,
   toggleSavedNews,
 } from '../core/state.js';
-import { renderStackedBar } from '../core/charts.js';
 import { initShell, registerSearchItems } from '../core/shell.js';
 
 const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
 const TOTAL_MEDIA_SOURCES = NEWS_CATEGORIES.filter((c) => c.id !== 'all').length;
-
-const SIGNAL_COLOR_MAP = {
-  model:    'var(--accent)',
-  product:  'var(--info)',
-  devtool:  'var(--mint)',
-  insight:  'var(--amber)',
-  oss:      'var(--violet)',
-  research: '#58b4d1',
-  practice: 'var(--mint)',
-  policy:   'var(--rose)',
-};
 
 const SIGNAL_BADGE_CLASS = {
   model:    'aw-badge--accent',
@@ -127,11 +115,6 @@ function formatKstFullWithDay(iso) {
   const d = String(kst.getUTCDate()).padStart(2, '0');
   const dow = WEEKDAYS_KO[kst.getUTCDay()];
   return `${y}.${m}.${d} (${dow})`;
-}
-
-function estimateReadingMinutes(item) {
-  const len = String(item.body_ko || '').length + String(item.summary_ko || '').length;
-  return Math.max(1, Math.round(len / 420));
 }
 
 function isFiltered() {
@@ -353,27 +336,6 @@ function formatSummaryText(summaryRaw) {
   return out;
 }
 
-function buildSignalSegments(newsList) {
-  const d = state.data || {};
-  const counts = {};
-  if (d.signal_counts && typeof d.signal_counts === 'object' && Object.keys(d.signal_counts).length > 0) {
-    for (const [k, v] of Object.entries(d.signal_counts)) {
-      if (Number(v) > 0) counts[k] = Number(v);
-    }
-  } else {
-    for (const item of newsList) {
-      if (item.signal_id) counts[item.signal_id] = (counts[item.signal_id] || 0) + 1;
-    }
-  }
-
-  return NEWS_SIGNALS.filter((s) => s.id !== 'all' && counts[s.id] > 0).map((s) => ({
-    id: s.id,
-    label: s.label_ko,
-    value: counts[s.id],
-    color: SIGNAL_COLOR_MAP[s.id] || s.color || 'var(--accent)',
-  }));
-}
-
 function renderDailyBriefingPanel(allNews) {
   const d = state.data || {};
   const rawTs = d.generated_at || d.updated_at || (d.curated_date ? `${d.curated_date}T00:00:00Z` : '');
@@ -394,23 +356,7 @@ function renderDailyBriefingPanel(allNews) {
     </section>`;
   }
 
-  const segments = buildSignalSegments(allNews);
-  const stackedHtml = segments.length
-    ? `<div class="news-signal-dist">
-        <div class="news-signal-dist-label">
-          <span>오늘의 신호 분포 (세그먼트 클릭 시 필터링)</span>
-          <span class="mono">총 ${allNews.length}건</span>
-        </div>
-        ${renderStackedBar(segments, {
-          height: 12,
-          interactive: true,
-          showLegend: true,
-          ariaLabel: 'AI 뉴스 신호 유형별 분포 막대',
-        })}
-      </div>`
-    : '';
-
-  return `<section class="news-briefing-panel" aria-label="AI 트렌드 요약">
+  return `<section class="news-briefing-panel is-compact" aria-label="AI 트렌드 요약">
     <div class="news-briefing-head">
       <span class="news-briefing-title">AI 트렌드 요약</span>
       <span class="news-briefing-meta">
@@ -419,10 +365,6 @@ function renderDailyBriefingPanel(allNews) {
       </span>
     </div>
     ${d.summary ? `<p class="news-briefing-summary">${formatSummaryText(d.summary)}</p>` : ''}
-    ${stackedHtml}
-    <div class="news-briefing-foot">
-      <span>주식·투자 신호는 제외되며, 게시물 내 모델명·수치는 원문 출처 기준입니다.</span>
-    </div>
   </section>`;
 }
 
@@ -459,9 +401,6 @@ function renderNewsCard(item, idx, isLead) {
   const sigClass = SIGNAL_BADGE_CLASS[item.signal_id] || '';
 
   const extraBadges = [];
-  if (isLead) {
-    extraBadges.push(`<span class="aw-badge aw-badge--accent">오늘의 리드</span>`);
-  }
   if (item.is_update) {
     const g = Number(item.star_growth_pct);
     const label = Number.isFinite(g) && g > 0 ? `업데이트 · ★ +${Math.round(g)}%` : '업데이트';
@@ -470,9 +409,6 @@ function renderNewsCard(item, idx, isLead) {
   const spd = Number(item.metrics?.stars_per_day);
   if (item.category_id === 'github' && Number.isFinite(spd) && spd > 0) {
     extraBadges.push(`<span class="aw-badge aw-badge--mint mono">★ ${spd.toLocaleString()}/day</span>`);
-  }
-  if (isLead && item.body_ko) {
-    extraBadges.push(`<span class="aw-badge mono">읽기 약 ${estimateReadingMinutes(item)}분</span>`);
   }
 
   // Takeaways bullets

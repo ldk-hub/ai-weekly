@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>AI위클리 — 오픈소스 스타보드 (v4)</title>
+  <title>AI위클리 — 오픈소스 스타보드</title>
   <meta name="description" content="600개 이상 AI·Claude Code 오픈소스 리포지토리의 주간 GitHub 스타 증감, 활동성 상태(활발·둔화·방치), 최근 14일 추이를 메가·라이징·얼리 리그별로 추적합니다." />
   <meta name="theme-color" content="#060a11" />
   <script>try{const t=localStorage.getItem('aiw-theme')||'dark';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=t==='dark'?'#060a11':'#f3f7fa';});}catch(e){}</script>
@@ -388,13 +388,9 @@
 
   <section class="aw-hero" aria-label="스타보드 개요">
     <div class="container aw-hero-grid">
-      <div>
-        <div class="aw-hero-eyebrow">
-          <span class="aw-status-dot" aria-hidden="true"></span>
-          <span>OPEN SOURCE STAR VELOCITY LEDGER</span>
-        </div>
+      <div class="aw-hero-head">
         <h1 class="aw-hero-title">가장 빠르게 <span class="serif-em">성장하는</span> 오픈소스 순위표</h1>
-        <p class="aw-hero-subtitle">메가(10k+) · 라이징(1k~10k) · 얼리(&lt;1k) 리그별 7일 정규화 스타 증감률과 커밋 활동성</p>
+        <p class="aw-hero-subtitle">메가(10k+) · 라이징(1k~10k) · 얼리(&lt;1k) 리그별 7일 스타 증감과 활동성.</p>
         <div class="aw-hero-meta" role="status" aria-live="polite">
           <span>갱신 <strong id="sb-updated-at">—</strong></span>
           <span>·</span>
@@ -403,30 +399,10 @@
           <span>버전 <strong id="sb-version" class="mono">—</strong></span>
         </div>
       </div>
-
-      <div class="aw-hero-panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:var(--text-xs);font-weight:700;color:var(--text-secondary);">오늘의 리그 급상승 1위</span>
-          <span class="aw-badge aw-badge--mint" id="sb-hero-top-vel">—</span>
-        </div>
-        <div id="sb-hero-leader" style="font-size:var(--text-sm);color:var(--text-primary);font-weight:600;">데이터 집계 중…</div>
-        <div id="aw-subscribe-mount"></div>
-      </div>
     </div>
   </section>
 
   <main id="main" class="container aw-main">
-    <section class="sb-overview-card" id="sb-overview" aria-label="리그별 속도 및 활동성 현황">
-      <div class="sb-league-kpis" id="sb-league-kpis"></div>
-      <div class="sb-health-box">
-        <div class="sb-health-head">
-          <span id="sb-health-title">전체 활동성 비율 (클릭 시 상태 필터)</span>
-          <span class="mono tabular-nums" id="sb-health-median" style="color:var(--text-muted);font-weight:500;">중앙값 —</span>
-        </div>
-        <div id="sb-health-bar"></div>
-      </div>
-    </section>
-
     <section class="aw-toolbar" aria-label="스타보드 필터 및 정렬">
       <div class="aw-toolbar-row">
         <div class="aw-segmented" id="sb-league-nav" role="tablist" aria-label="리그 선택">
@@ -451,16 +427,6 @@
             <option value="slowing">상태: 둔화 (8~90일)</option>
             <option value="dormant">상태: 방치 (&gt;90일)</option>
           </select>
-
-          <div class="sb-legend-wrap">
-            <button type="button" class="sb-legend-btn" id="sb-legend-btn" aria-label="활동 상태 범례 안내" aria-haspopup="true" aria-expanded="false" title="활동 상태 판정 기준">ⓘ</button>
-            <div class="sb-legend-popover" id="sb-legend-popover" role="tooltip" hidden>
-              <strong style="color:var(--text-primary);">활동 상태 판정 기준</strong>
-              <div class="sb-legend-row"><span class="sb-dot sb-dot--active"></span><span><strong>활발:</strong> 최근 7일 이내 커밋</span></div>
-              <div class="sb-legend-row"><span class="sb-dot sb-dot--slowing"></span><span><strong>둔화:</strong> 8~90일 사이 커밋</span></div>
-              <div class="sb-legend-row"><span class="sb-dot sb-dot--dormant"></span><span><strong>방치:</strong> 90일 초과 미커밋</span></div>
-            </div>
-          </div>
 
           <select id="starboard-sort-select" class="aw-select sb-select" aria-label="정렬 기준">
             <option value="velocity">정렬: 주간 증가순</option>

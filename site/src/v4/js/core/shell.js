@@ -426,7 +426,6 @@ function renderTopbarHTML(activeTab) {
         ${mascotSvgHTML()}
         <span class="aw-brand-text">
           <span class="aw-brand-name">AI위클리</span>
-          <span class="aw-brand-badge">v4</span>
         </span>
       </a>
 
@@ -444,7 +443,6 @@ function renderTopbarHTML(activeTab) {
           <span>위클리 서울 3D</span>
         </a>
         <button type="button" class="aw-action-btn hide-mobile" id="theme-toggle" title="테마 전환">라이트</button>
-        <a class="aw-action-btn hide-mobile" href="https://github.com/ldk-hub/ai-weekly" target="_blank" rel="noopener noreferrer">GitHub</a>
         <button type="button" class="aw-mobile-nav-btn" id="aw-mobile-nav-btn" aria-expanded="false" aria-controls="aw-mobile-drawer" aria-label="메뉴 열기">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -464,15 +462,21 @@ function renderTopbarHTML(activeTab) {
   `;
 }
 
-function renderFooterHTML() {
+function renderFooterHTML(subscribeSourceUrl = 'https://ldk-hub.github.io/ai-weekly/') {
   const links = PRIMARY_TABS.map((t) => `<a href="${t.href}">${escapeHTML(t.label)}</a>`).join('');
   return `
-    <div class="container aw-footer-inner">
-      <span>AI위클리 v4 · Claude Code · AI 뉴스 · 스타보드 · 프론티어 벤치마크</span>
-      <nav class="aw-footer-links" aria-label="푸터 메뉴">
-        ${links}
-        <a href="sanctuary">위클리 서울 3D</a>
-      </nav>
+    <div class="container aw-footer-stack">
+      <div class="aw-footer-subscribe">
+        ${renderSubscribeWidgetHTML(subscribeSourceUrl)}
+      </div>
+      <div class="aw-footer-inner">
+        <span>AI위클리 · Claude Code · AI 뉴스 · 스타보드 · 프론티어 벤치마크</span>
+        <nav class="aw-footer-links" aria-label="푸터 메뉴">
+          ${links}
+          <a href="sanctuary">위클리 서울 3D</a>
+          <a href="https://github.com/ldk-hub/ai-weekly" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </nav>
+      </div>
     </div>
   `;
 }
@@ -611,16 +615,8 @@ export function initShell({
   // ⌘K trigger
   document.getElementById('aw-cmdk-trigger')?.addEventListener('click', openCommandPalette);
 
-  // Subscribe Widget (when enabled on index/news/starboard/benchmarks)
-  if (showSubscribe) {
-    const subMount = document.getElementById('aw-subscribe-mount');
-    if (subMount && !subMount.querySelector('#subscribe-form')) {
-      subMount.innerHTML = renderSubscribeWidgetHTML(subscribeSourceUrl);
-    }
-    bindSubscribeWidget();
-  }
-
-  // Unified Footer
+  // Unified Footer with consolidated Substack Subscribe widget (showSubscribe kept as no-op for API compat)
+  void showSubscribe;
   let footerMount = document.getElementById('aw-footer-mount');
   if (!footerMount) {
     footerMount = document.createElement('footer');
@@ -630,7 +626,8 @@ export function initShell({
   } else {
     footerMount.className = 'aw-footer';
   }
-  footerMount.innerHTML = renderFooterHTML();
+  footerMount.innerHTML = renderFooterHTML(subscribeSourceUrl);
+  bindSubscribeWidget();
 
   setupBackToTop();
   bindGlobalKeys();

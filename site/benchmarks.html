@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>AI위클리 — AI 점유율 및 모델별 성능 지표 (v4)</title>
+  <title>AI위클리 — AI 점유율 및 모델별 성능 지표</title>
   <meta name="description" content="Similarweb·Trakkr·OpenRouter 3출처 평균 AI 서비스 점유율과 LMArena·Artificial Analysis·LiveBench 최신 프론티어 LLM 벤치마크 및 토큰 가격을 주간 추적합니다." />
   <meta name="theme-color" content="#060a11" />
   <script>try{const t=localStorage.getItem('aiw-theme')||'dark';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=t==='dark'?'#060a11':'#f3f7fa';});}catch(e){}</script>
@@ -32,28 +32,17 @@
 
   <section class="aw-hero" aria-label="점유율 및 성능 개요">
     <div class="container aw-hero-grid">
-      <div>
-        <div class="aw-hero-eyebrow">
-          <span class="aw-status-dot" aria-hidden="true"></span>
-          <span>MULTI-SOURCE AI MARKET &amp; FRONTIER BENCHMARKS</span>
-        </div>
+      <div class="aw-hero-head">
         <h1 class="aw-hero-title">AI <span class="serif-em">점유율</span>과 프론티어 <span class="serif-em">성능</span></h1>
-        <p class="aw-hero-subtitle">Similarweb · Trakkr · OpenRouter 3곳 점유율과 LMArena · Artificial Analysis · LiveBench 3대 종합 리더보드</p>
+        <p class="aw-hero-subtitle">Similarweb · Trakkr · OpenRouter 점유율과 3대 종합 LLM 벤치마크.</p>
         <div class="aw-hero-meta" role="status" aria-live="polite">
           <span>갱신 <strong id="bm-updated-at">—</strong></span>
           <span>·</span>
           <span>추적 모델 <strong id="bm-model-count" class="mono tabular-nums">—</strong></span>
           <span>·</span>
-          <span>검증 출처 <strong id="bm-source-count" class="mono tabular-nums">7곳</strong></span>
+          <button type="button" class="aw-hero-meta-btn" id="bm-sources-btn">출처 7곳 ▾</button>
+          <button type="button" class="aw-hero-meta-btn" id="bm-scope-btn">측정 범위</button>
         </div>
-      </div>
-
-      <div class="aw-hero-panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="aw-btn" id="bm-sources-btn">✓ 검증된 공식 출처 7곳 ▾</button>
-          <button type="button" class="aw-btn" id="bm-scope-btn">측정 범위·한계</button>
-        </div>
-        <div id="aw-subscribe-mount"></div>
       </div>
     </div>
   </section>
