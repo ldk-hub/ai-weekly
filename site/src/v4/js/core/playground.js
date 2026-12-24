@@ -693,7 +693,7 @@ function showBuddyMessage(text) {
   state.bubbleTimer = setTimeout(() => {
     bubble.classList.remove('is-show');
     bubble.hidden = true;
-  }, 4400);
+  }, 3600);
 }
 
 function updateDockUI() {
@@ -752,6 +752,12 @@ function mountPlaygroundDock() {
   `;
   document.body.appendChild(dock);
   updateDockUI();
+
+  document.getElementById('aw-buddy-bubble')?.addEventListener('click', (e) => {
+    clearTimeout(state.bubbleTimer);
+    e.currentTarget.classList.remove('is-show');
+    e.currentTarget.hidden = true;
+  });
 
   document.getElementById('aw-mascot-buddy')?.addEventListener('click', (e) => {
     const r = e.currentTarget.getBoundingClientRect();

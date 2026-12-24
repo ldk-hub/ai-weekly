@@ -1696,7 +1696,8 @@ body.wl-page .aw-topbar-inner {
   font-weight: 600;
   line-height: 1.48;
   word-break: keep-all;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .aw-buddy-bubble.is-show {
