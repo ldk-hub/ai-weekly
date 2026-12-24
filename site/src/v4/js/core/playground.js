@@ -223,7 +223,7 @@ function createParticle(season, randomY = false) {
       r: isCrystal ? 3.5 + depth * 2.8 : 1.5 + depth * 2.6,
       baseVy: 0.55 + depth * 1.1,
       baseVx: -0.15 + Math.random() * 0.3,
-      alpha: isLight ? (0.48 + depth * 0.3) : (0.38 + depth * 0.42),
+      alpha: isLight ? (0.36 + depth * 0.22) : (0.28 + depth * 0.30),
       kind: isCrystal ? 'crystal' : 'flake',
       color: isLight ? '#5faab8' : '#e6f6fa',
     };
@@ -235,7 +235,7 @@ function createParticle(season, randomY = false) {
       r: 4.5 + depth * 3.8,
       baseVy: 0.65 + depth * 0.85,
       baseVx: 0.25 + Math.random() * 0.45,
-      alpha: isLight ? (0.62 + depth * 0.25) : (0.55 + depth * 0.3),
+      alpha: isLight ? (0.46 + depth * 0.18) : (0.40 + depth * 0.22),
       kind: 'petal',
       color: pinks[Math.floor(Math.random() * pinks.length)],
     };
@@ -259,7 +259,7 @@ function createParticle(season, randomY = false) {
     r: 5 + depth * 4.2,
     baseVy: 0.72 + depth * 0.9,
     baseVx: 0.2 + Math.random() * 0.5,
-    alpha: isLight ? 0.62 : 0.58,
+    alpha: isLight ? 0.45 : 0.42,
     kind: 'leaf',
     color: leaves[Math.floor(Math.random() * leaves.length)],
   };
@@ -303,7 +303,12 @@ function drawLeaf(ctx, r, phase) {
 
 function populateParticles() {
   const isMobile = window.innerWidth < 768;
-  const count = state.season === 'off' ? 0 : (isMobile ? 18 : 54);
+  // Keep summer vibrant; lighten winter/spring/autumn so article copy stays effortless to read
+  const count = state.season === 'off'
+    ? 0
+    : state.season === 'summer'
+      ? (isMobile ? 18 : 54)
+      : (isMobile ? 9 : 22);
   state.particles = Array.from({ length: count }, () => createParticle(state.season, true));
 }
 
@@ -491,7 +496,7 @@ function setupSeasonalCanvas() {
 
   document.addEventListener('click', (e) => {
     if (e.target.closest?.('.aw-play-dock, .aw-modal, .aw-cmdk')) return;
-    spawnClickParticles(e.clientX, e.clientY, 5);
+    spawnClickParticles(e.clientX, e.clientY, state.season === 'summer' ? 5 : 3);
   }, { passive: true });
 
   let lastScrollY = window.scrollY;
