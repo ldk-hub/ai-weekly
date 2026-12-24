@@ -266,6 +266,8 @@ export class SeoulSubwayEngine {
     this.pickables = [];
     this.nightLights = [];
     this._lastNight = null;
+    this._tmpLookTarget = new THREE.Vector3();
+    this._tmpTan = new THREE.Vector3();
     this.activeLineId = null;
     this.playerCtrl = createPlayerTrainControl({ autoPilot: true, stopAssist: true });
     this._cabCanvasTimer = 0;
@@ -1549,38 +1551,51 @@ export class SeoulSubwayEngine {
     const diagLen = Math.hypot(bayLen, trussH);
     const diagAng = Math.atan2(trussH, bayLen);
 
-    // Top & bottom chords + vertical posts + diagonal Warren X-bracing on both sides
+    const steelMembers = [];
+    const pierMembers = [];
     for (const sx of [-trussW * 0.5, trussW * 0.5]) {
-      const topChord = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, len), steelMat);
-      topChord.position.set(sx, trussH, 0);
-      const botChord = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, len), steelMat);
-      botChord.position.set(sx, 0, 0);
-      g.add(topChord, botChord);
-
+      steelMembers.push({ x: sx, y: trussH, z: 0, rx: 0, sx: 0.55, sy: 0.55, sz: len });
+      steelMembers.push({ x: sx, y: 0, z: 0, rx: 0, sx: 0.65, sy: 0.65, sz: len });
       for (let i = 0; i <= bays; i++) {
         const z = -len * 0.5 + i * bayLen;
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.45, trussH, 0.45), steelMat);
-        post.position.set(sx, trussH * 0.5, z);
-        g.add(post);
+        steelMembers.push({ x: sx, y: trussH * 0.5, z, rx: 0, sx: 0.45, sy: trussH, sz: 0.45 });
         if (i < bays) {
-          const diag = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.36, diagLen), steelMat);
-          diag.position.set(sx, trussH * 0.5, z + bayLen * 0.5);
-          diag.rotation.x = i % 2 === 0 ? diagAng : -diagAng;
-          g.add(diag);
+          steelMembers.push({ x: sx, y: trussH * 0.5, z: z + bayLen * 0.5, rx: i % 2 === 0 ? diagAng : -diagAng, sx: 0.32, sy: 0.36, sz: diagLen });
         }
       }
     }
-    // Overhead cross-girders & river piers
     for (let i = 0; i <= bays; i++) {
       const z = -len * 0.5 + i * bayLen;
-      const cross = new THREE.Mesh(new THREE.BoxGeometry(trussW + 0.4, 0.45, 0.45), steelMat);
-      cross.position.set(0, trussH, z);
-      g.add(cross);
+      steelMembers.push({ x: 0, y: trussH, z, rx: 0, sx: trussW + 0.4, sy: 0.45, sz: 0.45 });
       if (i > 0 && i < bays && i % 2 === 0) {
-        const pier = new THREE.Mesh(new THREE.BoxGeometry(trussW * 1.15, deckY + 4.5, 2.8), pierMat);
-        pier.position.set(0, -(deckY + 4.5) * 0.5, z);
-        g.add(pier);
+        pierMembers.push({ x: 0, y: -(deckY + 4.5) * 0.5, z, rx: 0, sx: trussW * 1.15, sy: deckY + 4.5, sz: 2.8 });
       }
+    }
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    const dummy = new THREE.Object3D();
+    const steelInst = new THREE.InstancedMesh(unitBox, steelMat, steelMembers.length);
+    for (let i = 0; i < steelMembers.length; i++) {
+      const m = steelMembers[i];
+      dummy.position.set(m.x, m.y, m.z);
+      dummy.rotation.set(m.rx, 0, 0);
+      dummy.scale.set(m.sx, m.sy, m.sz);
+      dummy.updateMatrix();
+      steelInst.setMatrixAt(i, dummy.matrix);
+    }
+    steelInst.instanceMatrix.needsUpdate = true;
+    g.add(steelInst);
+    if (pierMembers.length > 0) {
+      const pierInst = new THREE.InstancedMesh(unitBox, pierMat, pierMembers.length);
+      for (let i = 0; i < pierMembers.length; i++) {
+        const m = pierMembers[i];
+        dummy.position.set(m.x, m.y, m.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(m.sx, m.sy, m.sz);
+        dummy.updateMatrix();
+        pierInst.setMatrixAt(i, dummy.matrix);
+      }
+      pierInst.instanceMatrix.needsUpdate = true;
+      g.add(pierInst);
     }
 
     const signTex = createPixelSignTexture(title, "SEOUL METRO RAIL BRIDGE", {
@@ -2022,7 +2037,7 @@ export class SeoulSubwayEngine {
       for (const m of this.nightLights) m.emissiveIntensity = inten;
     }
 
-    const lookTarget = new THREE.Vector3();
+    const lookTarget = this._tmpLookTarget;
     for (const inst of this.instances.values()) {
       const len = inst.totalLength;
       const baseCruise = inst.def.cruiseSpeed || 40;
@@ -2123,8 +2138,9 @@ export class SeoulSubwayEngine {
           const wx = f.pos.x + f.right.x * tr.trackOffset;
           const wz = f.pos.z + f.right.z * tr.trackOffset;
           car.mesh.position.set(wx, f.pos.y + 0.14, wz);
-          const tan = tr.dir >= 0 ? f.tangent : f.tangent.clone().negate();
-          lookTarget.set(wx + tan.x, f.pos.y + 0.14 + tan.y, wz + tan.z);
+          this._tmpTan.copy(f.tangent);
+          if (tr.dir < 0) this._tmpTan.negate();
+          lookTarget.set(wx + this._tmpTan.x, f.pos.y + 0.14 + this._tmpTan.y, wz + this._tmpTan.z);
           car.mesh.up.copy(f.up);
           car.mesh.lookAt(lookTarget);
         }

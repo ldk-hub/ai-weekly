@@ -2591,7 +2591,7 @@ class WeeklyLandApp {
     this.subway?.update(dt, isNight, preRideSeat, { cameraMode: this.cameraRig.mode, isRaining });
     this.coaster.update(dt, isNight);
     this.flatRide.update(dt, isNight, this.cameraRig.camera.position);
-    this.pavilion.update(isNight);
+    this.pavilion.update(isNight, this.cameraRig.camera.position);
 
     const isDriving = Boolean(this.hasEntered && this.vehicle?.active && this.cameraRig.mode === "car_chase");
     let carTele = null;

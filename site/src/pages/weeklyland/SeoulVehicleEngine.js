@@ -529,18 +529,33 @@ export class SeoulVehicleEngine {
     this._lodCache = new Map();
     this._glbLoadedCount = 0;
     this._driverGltf = null;
+    this._driverRoot = null;
     this._driverMixer = null;
     this._driverHeadBone = null;
     this._driverChestBone = null;
     this._driverBaseHeadY = 0;
     this._driverBaseChestZ = 0;
     this._playerPaintMats = [];
+    this._ownedCarMats = [];
+    this._sharedShadowGeo = null;
+    this._sharedShadowMat = null;
+    this._sharedUgGeo = null;
+    this._sharedUgMat = null;
+    this._sharedBeamGeo = null;
+    this._sharedBeamMat = null;
+    this._sharedTailMat = null;
+    this._sharedFlameOuterGeo = null;
+    this._sharedFlameInnerGeo = null;
+    this._sharedFlameOuterMat = null;
+    this._sharedFlameInnerMat = null;
+    this._headlightPoint = null;
     this._underglowMesh = null;
     this._rainWetness = 0;
     this._trafficAgents = [];
     this._trafficByLane = new Map();
     this._tmpVecA = new THREE.Vector3();
     this._tmpVecB = new THREE.Vector3();
+    this._playerInfo = { active: true, x: 0, y: 0, z: 0, speed: 0 };
 
     this._vfxCount = 64;
     this._vfxPool = [];
@@ -771,7 +786,10 @@ export class SeoulVehicleEngine {
       if ("clearcoat" in m) m.clearcoat = 1.0;
       if ("clearcoatRoughness" in m) m.clearcoatRoughness = 0.045;
       m.envMapIntensity = 2.2;
-      if (isPlayer) this._playerPaintMats.push({ mat: m, baseRough: m.roughness, baseEnv: m.envMapIntensity });
+      if (isPlayer) {
+        this._playerPaintMats.push({ mat: m, baseRough: m.roughness, baseEnv: m.envMapIntensity });
+        this._ownedCarMats.push(m);
+      }
       return m;
     }
     if (isGlass) {
@@ -782,11 +800,13 @@ export class SeoulVehicleEngine {
       if ("clearcoat" in m) m.clearcoat = 1.0;
       m.envMapIntensity = 2.15;
       m.depthWrite = false;
+      if (isPlayer) this._ownedCarMats.push(m);
       return m;
     }
     if (isTail) {
       const m = mat.clone();
       brakeMats.push(m);
+      if (isPlayer) this._ownedCarMats.push(m);
       return m;
     }
     if (mat.name && mat.name.includes("TaxiRoofGlow")) {
@@ -794,6 +814,7 @@ export class SeoulVehicleEngine {
       m.color.setHex(0x22a6f2);
       m.emissive.setHex(0x0369a1);
       m.emissiveIntensity = 0.92;
+      if (isPlayer) this._ownedCarMats.push(m);
       return m;
     }
     if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
@@ -870,7 +891,7 @@ export class SeoulVehicleEngine {
           || this._cloneCarGLB([...this._lodCache.keys()][0], paintOverride, { useLod: true, scale });
         let wheels = [];
         if (glb) { wrap.add(glb.model); wheels = glb.wheels; }
-        const tailSprites = this._attachTrafficLightSprites(wrap, modelChoice === "seoul-bus");
+        const { tailSprites, lightsGroup } = this._attachTrafficLightSprites(wrap, modelChoice === "seoul-bus");
         this.trafficGroup.add(wrap);
 
         const baseSpeed = modelChoice === "seoul-bus"
@@ -892,6 +913,7 @@ export class SeoulVehicleEngine {
           mesh: wrap,
           wheels,
           tailSprites,
+          lightsGroup,
           brakingVisual: false,
           curve,
           totalLen,
@@ -923,7 +945,7 @@ export class SeoulVehicleEngine {
 
   _attachTrafficLightSprites(wrap, isBus = false) {
     const tailSprites = [];
-    if (typeof document === "undefined") return tailSprites;
+    if (typeof document === "undefined") return { tailSprites, lightsGroup: null };
     if (!this._aiLightSpriteTex) {
       const c = document.createElement("canvas");
       c.width = 64; c.height = 64;
@@ -969,7 +991,7 @@ export class SeoulVehicleEngine {
       lg.add(hl, tl);
     }
     wrap.add(lg);
-    return tailSprites;
+    return { tailSprites, lightsGroup: lg };
   }
 
   _upgradeTrafficMeshesForId(loadedId) {
@@ -988,16 +1010,22 @@ export class SeoulVehicleEngine {
     }
   }
 
-  _updateLivingAITraffic(dt, cameraPos = null) {
+  _updateLivingAITraffic(dt, cameraPos = null, isNight = false) {
     if (!this._trafficAgents.length) return;
     const pState = this.state;
     const playerActive = this.active;
     const cullX = cameraPos ? cameraPos.x : pState.x;
     const cullZ = cameraPos ? cameraPos.z : pState.z;
-    const cullDistSq = 480 * 480;
-    const playerInfo = playerActive
-      ? { active: true, x: pState.x, y: pState.y, z: pState.z, speed: pState.speed }
-      : null;
+    const cullDistSq = 280 * 280;
+    const lightCullSq = isNight ? 220 * 220 : 110 * 110;
+    let playerInfo = null;
+    if (playerActive) {
+      this._playerInfo.x = pState.x;
+      this._playerInfo.y = pState.y;
+      this._playerInfo.z = pState.z;
+      this._playerInfo.speed = pState.speed;
+      playerInfo = this._playerInfo;
+    }
 
     for (const ag of this._trafficAgents) {
       if (ag.nearMissCooldown > 0) ag.nearMissCooldown = Math.max(0, ag.nearMissCooldown - dt);
@@ -1031,6 +1059,7 @@ export class SeoulVehicleEngine {
       const dSq = (wx - cullX) * (wx - cullX) + (wz - cullZ) * (wz - cullZ);
       ag.mesh.visible = dSq <= cullDistSq;
       if (!ag.mesh.visible) continue;
+      if (ag.lightsGroup) ag.lightsGroup.visible = dSq <= lightCullSq;
 
       const wyAhead = this._groundY(wx + ag.tx * 2.2, wz + ag.tz * 2.2);
       const targetPitch = THREE.MathUtils.clamp(-Math.atan2(wyAhead - wy, 2.2), -0.22, 0.22);
@@ -1146,16 +1175,53 @@ export class SeoulVehicleEngine {
     }
   }
 
+  _ensureDriverInstance() {
+    if (this._driverRoot || !this._driverGltf?.scene) return this._driverRoot;
+    const driver = SkeletonUtils.clone(this._driverGltf.scene);
+    driver.name = "CockpitDriver_Kai";
+    driver.traverse((ch) => {
+      if (ch.isMesh) {
+        ch.castShadow = false;
+        ch.receiveShadow = true;
+        ch.frustumCulled = false;
+      }
+    });
+    this._driverHeadBone = driver.getObjectByName("Head") || null;
+    this._driverChestBone = driver.getObjectByName("Chest") || null;
+    if (this._driverHeadBone) this._driverBaseHeadY = this._driverHeadBone.rotation.y;
+    if (this._driverChestBone) this._driverBaseChestZ = this._driverChestBone.rotation.z;
+    const anims = this._driverGltf.animations || [];
+    const steerClip = anims.find((c) => /drive_steer/i.test(c.name)) || anims.find((c) => /sit_grip/i.test(c.name)) || anims[0];
+    if (steerClip) {
+      this._driverMixer = new THREE.AnimationMixer(driver);
+      const action = this._driverMixer.clipAction(steerClip);
+      action.play();
+      this._driverMixer.update(0.01);
+    }
+    this._driverRoot = driver;
+    return driver;
+  }
+
+  _disposeCarRoot() {
+    if (this._driverRoot?.parent) this._driverRoot.parent.remove(this._driverRoot);
+    if (this._headlightPoint?.parent) this._headlightPoint.parent.remove(this._headlightPoint);
+    for (let i = 0; i < this._ownedCarMats.length; i++) {
+      this._ownedCarMats[i]?.dispose?.();
+    }
+    this._ownedCarMats = [];
+    if (this._carRoot) {
+      this.group.remove(this._carRoot);
+      this._carRoot = null;
+    }
+  }
+
   _rebuildCarMesh() {
-    if (this._carRoot) this.group.remove(this._carRoot);
+    this._disposeCarRoot();
     this._wheels = [];
     this._frontSteerPivots = [];
     this._flameMeshes = [];
     this._brakeMats = [];
     this._playerPaintMats = [];
-    this._driverMixer = null;
-    this._driverHeadBone = null;
-    this._driverChestBone = null;
     this._underglowMesh = null;
 
     const spec = this.spec;
@@ -1176,12 +1242,12 @@ export class SeoulVehicleEngine {
       sctx.fillStyle = grad; sctx.fillRect(0, 0, 128, 128);
       this._softShadowTex = new THREE.CanvasTexture(sc);
     }
-    const shadowGeo = new THREE.PlaneGeometry(3.1 * CAR_SCALE, 5.6 * CAR_SCALE);
-    shadowGeo.rotateX(-Math.PI / 2);
-    this._shadowBlob = new THREE.Mesh(
-      shadowGeo,
-      new THREE.MeshBasicMaterial({ map: this._softShadowTex, transparent: true, opacity: 0.62, depthWrite: false })
-    );
+    if (!this._sharedShadowGeo) {
+      this._sharedShadowGeo = new THREE.PlaneGeometry(3.1 * CAR_SCALE, 5.6 * CAR_SCALE);
+      this._sharedShadowGeo.rotateX(-Math.PI / 2);
+      this._sharedShadowMat = new THREE.MeshBasicMaterial({ map: this._softShadowTex, transparent: true, opacity: 0.62, depthWrite: false });
+    }
+    this._shadowBlob = new THREE.Mesh(this._sharedShadowGeo, this._sharedShadowMat);
     this._shadowBlob.position.y = 0.04;
     root.add(this._shadowBlob);
 
@@ -1197,19 +1263,19 @@ export class SeoulVehicleEngine {
       gctx.fillStyle = ggrad; gctx.fillRect(0, 0, 128, 128);
       this._softGlowTex = new THREE.CanvasTexture(gc);
     }
-    const ugGeo = new THREE.PlaneGeometry(2.7 * CAR_SCALE, 4.9 * CAR_SCALE);
-    ugGeo.rotateX(-Math.PI / 2);
-    this._underglowMesh = new THREE.Mesh(
-      ugGeo,
-      new THREE.MeshBasicMaterial({
+    if (!this._sharedUgGeo) {
+      this._sharedUgGeo = new THREE.PlaneGeometry(2.7 * CAR_SCALE, 4.9 * CAR_SCALE);
+      this._sharedUgGeo.rotateX(-Math.PI / 2);
+      this._sharedUgMat = new THREE.MeshBasicMaterial({
         map: this._softGlowTex,
         color: spec.accentColor || 0x22d3ee,
         transparent: true,
         opacity: 0.0,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
-      })
-    );
+      });
+    }
+    this._underglowMesh = new THREE.Mesh(this._sharedUgGeo, this._sharedUgMat);
     this._underglowMesh.position.y = 0.055;
     this._underglowMesh.visible = false;
     root.add(this._underglowMesh);
@@ -1225,44 +1291,26 @@ export class SeoulVehicleEngine {
       this._frontSteerPivots = glb.frontSteerPivots;
       this._brakeMats = glb.brakeMats;
     } else {
+      const bodyMat = new THREE.MeshPhysicalMaterial({ color: spec.bodyColor, metalness: 0.72, roughness: 0.16, clearcoat: 1.0 });
+      this._ownedCarMats.push(bodyMat);
       const body = new THREE.Mesh(
         new THREE.BoxGeometry(1.9 * CAR_SCALE, (isSuv ? 1.2 : 0.85) * CAR_SCALE, 4.6 * CAR_SCALE),
-        new THREE.MeshPhysicalMaterial({ color: spec.bodyColor, metalness: 0.72, roughness: 0.16, clearcoat: 1.0 })
+        bodyMat
       );
       body.position.y = 0.5;
       chassis.add(body);
     }
 
-    // Mount sculpted Blender v3 driver (`Kai_Driver.glb`) inside LHD cockpit with Drive_Steer clip
-    if (this._driverGltf?.scene) {
+    // Reuse persistent sculpted Blender v3 driver (`Kai_Driver.glb`) inside LHD cockpit (zero GPU boneTexture leak!)
+    const driver = this._ensureDriverInstance();
+    if (driver) {
       const seat = DRIVER_SEAT_OFFSETS[spec.style] || DRIVER_SEAT_OFFSETS.coupe;
-      const driver = SkeletonUtils.clone(this._driverGltf.scene);
-      driver.name = "CockpitDriver_Kai";
       driver.position.set(seat.x, seat.y, seat.z);
       driver.scale.setScalar(seat.scale);
-      driver.traverse((ch) => {
-        if (ch.isMesh) {
-          ch.castShadow = false;
-          ch.receiveShadow = true;
-          ch.frustumCulled = false;
-        }
-      });
       chassis.add(driver);
-      this._driverHeadBone = driver.getObjectByName("Head") || null;
-      this._driverChestBone = driver.getObjectByName("Chest") || null;
-      if (this._driverHeadBone) this._driverBaseHeadY = this._driverHeadBone.rotation.y;
-      if (this._driverChestBone) this._driverBaseChestZ = this._driverChestBone.rotation.z;
-      const anims = this._driverGltf.animations || [];
-      const steerClip = anims.find((c) => /drive_steer/i.test(c.name)) || anims.find((c) => /sit_grip/i.test(c.name)) || anims[0];
-      if (steerClip) {
-        this._driverMixer = new THREE.AnimationMixer(driver);
-        const action = this._driverMixer.clipAction(steerClip);
-        action.play();
-        this._driverMixer.update(0.01);
-      }
     }
 
-    // Raycity-style Dual Ground Headlight Projection Beams + Live Front Road PointLight + Rear Brake Flares!
+    // Raycity-style Dual Ground Headlight Projection Beams + Persistent Front Road PointLight (zero shader recompile!)
     if (!this._headlightPoolTex && typeof document !== "undefined") {
       const hc = document.createElement("canvas");
       hc.width = 128; hc.height = 256;
@@ -1283,29 +1331,34 @@ export class SeoulVehicleEngine {
       this._headlightPoolTex = new THREE.CanvasTexture(hc);
       this._headlightPoolTex.colorSpace = THREE.SRGBColorSpace;
     }
+    if (!this._sharedBeamGeo) {
+      this._sharedBeamGeo = new THREE.PlaneGeometry(3.4, 18.0);
+      this._sharedBeamGeo.rotateX(-Math.PI * 0.5);
+      this._sharedBeamMat = new THREE.MeshBasicMaterial({
+        map: this._headlightPoolTex || null,
+        color: 0xfff3d1,
+        transparent: true,
+        opacity: 0.36,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+    }
     this._headlightBeam = new THREE.Group();
-    const beamGeo = new THREE.PlaneGeometry(3.4, 18.0);
-    beamGeo.rotateX(-Math.PI * 0.5);
-    const beamMat = new THREE.MeshBasicMaterial({
-      map: this._headlightPoolTex || null,
-      color: 0xfff3d1,
-      transparent: true,
-      opacity: 0.36,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    // Twin Left & Right headlight beams cleanly above asphalt & crosswalks (ZERO hood glare or single center blob!)
     for (const sx of [-0.58, 0.58]) {
-      const bm = new THREE.Mesh(beamGeo, beamMat);
+      const bm = new THREE.Mesh(this._sharedBeamGeo, this._sharedBeamMat);
       bm.position.set(sx, 0.14, 10.6);
       this._headlightBeam.add(bm);
     }
-    // Soft elevated forward road fill light (eliminates single bright hotspot dot on double yellow line)
-    this._headlightPoint = new THREE.PointLight(0xfff1cc, 1.45, 22, 1.9);
-    this._headlightPoint.position.set(0, 1.45, 9.6);
-    this._headlightBeam.add(this._headlightPoint);
     this._headlightBeam.visible = false;
     chassis.add(this._headlightBeam);
+
+    // Keep ONE PointLight permanently visible on chassis and modulate intensity only so NUM_POINT_LIGHTS never recompiles!
+    if (!this._headlightPoint) {
+      this._headlightPoint = new THREE.PointLight(0xfff1cc, 0.0, 22, 1.9);
+    }
+    this._headlightPoint.position.set(0, 1.45, 9.6);
+    this._headlightPoint.visible = true;
+    chassis.add(this._headlightPoint);
 
     // Dual Crimson Taillight / Brake Light Glow Flares (tight on lenses, flare intensely on S brake & Q drift!)
     this._tailFlares = [];
@@ -1322,18 +1375,19 @@ export class SeoulVehicleEngine {
       this._tailFlareTex = new THREE.CanvasTexture(tc);
       this._tailFlareTex.colorSpace = THREE.SRGBColorSpace;
     }
+    if (!this._sharedTailMat) {
+      this._sharedTailMat = new THREE.SpriteMaterial({
+        map: this._tailFlareTex || null,
+        color: 0xff2233,
+        transparent: true,
+        opacity: 0.52,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+    }
     const tailY = (isSuv ? 0.92 : 0.74) * CAR_SCALE;
     for (const sx of [-0.56 * CAR_SCALE, 0.56 * CAR_SCALE]) {
-      const sp = new THREE.Sprite(
-        new THREE.SpriteMaterial({
-          map: this._tailFlareTex || null,
-          color: 0xff2233,
-          transparent: true,
-          opacity: 0.52,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-        })
-      );
+      const sp = new THREE.Sprite(this._sharedTailMat);
       sp.position.set(sx, tailY, -2.38 * CAR_SCALE);
       sp.scale.set(0.42, 0.24, 1);
       sp.visible = false;
@@ -1341,16 +1395,22 @@ export class SeoulVehicleEngine {
       this._tailFlares.push(sp);
     }
 
-    const outerFlameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
-    const innerFlameMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+    if (!this._sharedFlameOuterGeo) {
+      this._sharedFlameOuterGeo = new THREE.ConeGeometry(0.14, 1.4, 8);
+      this._sharedFlameOuterGeo.rotateX(-Math.PI * 0.5);
+      this._sharedFlameInnerGeo = new THREE.ConeGeometry(0.08, 0.85, 8);
+      this._sharedFlameInnerGeo.rotateX(-Math.PI * 0.5);
+      this._sharedFlameOuterMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+      this._sharedFlameInnerMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+    }
     const exhaustY = (isSuv ? 0.42 : 0.28) * CAR_SCALE;
     for (const sx of [-0.52 * CAR_SCALE, 0.52 * CAR_SCALE]) {
       const fg = new THREE.Group();
       fg.position.set(sx, exhaustY, -2.42 * CAR_SCALE);
-      const outer = new THREE.Mesh(new THREE.ConeGeometry(0.14, 1.4, 8), outerFlameMat);
-      outer.rotation.x = -Math.PI * 0.5; outer.position.z = -0.7;
-      const inner = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.85, 8), innerFlameMat);
-      inner.rotation.x = -Math.PI * 0.5; inner.position.z = -0.42;
+      const outer = new THREE.Mesh(this._sharedFlameOuterGeo, this._sharedFlameOuterMat);
+      outer.position.z = -0.7;
+      const inner = new THREE.Mesh(this._sharedFlameInnerGeo, this._sharedFlameInnerMat);
+      inner.position.z = -0.42;
       fg.add(outer, inner);
       fg.visible = false;
       chassis.add(fg);
@@ -1473,7 +1533,7 @@ export class SeoulVehicleEngine {
     this._time += dt;
     if (this._skidCooldown > 0) this._skidCooldown = Math.max(0, this._skidCooldown - dt);
     this._updateVfx(dt);
-    this._updateLivingAITraffic(dt, cameraPos);
+    this._updateLivingAITraffic(dt, cameraPos, isNight);
     if (!this.active) return null;
 
     // 0. If submerged in Han River / Seokchon Lake, play brief sink splash then respawn on last safe road!
@@ -1717,6 +1777,7 @@ export class SeoulVehicleEngine {
     if (this._aiTailMat) this._aiTailMat.opacity = isNight ? 0.90 : 0.30;
     for (const bm of this._brakeMats) bm.emissiveIntensity = s.braking ? 4.8 : isNight ? 2.6 : 1.4;
     if (this._headlightBeam) this._headlightBeam.visible = Boolean(isNight);
+    if (this._headlightPoint) this._headlightPoint.intensity = isNight ? 1.45 : 0.0;
     if (this._tailFlares) {
       const showTail = Boolean(isNight || s.braking || s.drifting);
       const flareScale = s.braking ? 1.25 : s.drifting ? 1.0 : 0.82;

@@ -207,7 +207,8 @@ const llmsTxt = `# AI위클리 (AI Weekly)
 - [소셜 피드](${SITE_URL}social): X·Threads·Reddit·Instagram AI 실무 팁과 프롬프트 데일리 큐레이션
 - [스타보드 (Starboard)](${SITE_URL}starboard): 600+ AI 오픈소스 리포지토리의 체급별 주간 스타 증감 및 활동성 순위표
 - [점유율·성능 (Benchmarks)](${SITE_URL}benchmarks): Similarweb·Trakkr·OpenRouter 3출처 평균 AI 점유율 및 프론티어 LLM 리더보드
-- [위클리랜드 3D](${SITE_URL}sanctuary): AI위클리 실시간 데이터를 3D 파빌리온·전광판으로 탐색하는 인터랙티브 테마파크
+- [위클리 서울 3D (Sanctuary)](${SITE_URL}sanctuary): 4600m 실측 OpenStreetMap 서울 건물 13,500+동, 지하철 2호선 43개 전체 역(1·5·9호선 포함), 블렌더 PBR 차량 6종(SEOUL-EV 포함), v3 캐릭터 7종, 10게이트 서울 그랑프리 타임어택을 제공하는 실사 PBR 3D 오픈월드 및 AI위클리 파빌리온
+- [위클리 서울 개선 쇼케이스](${SITE_URL}sanctuary): Blender 5.3 커스텀 3D 차량/캐릭터/게이트/부스트 패드/트로피 에셋, 시네마틱 포스트FX 셰이더, 3x3 OSM 공간 컬링 및 SEO/AEO/GEO 최적화 내역 포함
 
 ## Feeds & Machine-Readable Data
 
@@ -276,6 +277,17 @@ const ardManifest = {
       representativeQueries: [
         "최근 7일간 GitHub 스타가 가장 빠르게 성장한 AI 오픈소스",
         "AI 에이전트 오픈소스 리포지토리 주간 성장률 순위",
+      ],
+    },
+    {
+      identifier: "urn:air:ldk-hub.github.io:interactive:weekly-seoul-3d",
+      displayName: "AI Weekly — Weekly Seoul 3D Open-World & Seoul Grand Prix",
+      type: "text/html",
+      url: `${SITE_URL}sanctuary`,
+      representativeQueries: [
+        "위클리 서울 3D 오픈월드 및 서울 그랑프리 타임어택",
+        "실측 OSM 서울 4600m 지하철 2호선 43개 역 WebGL 3D 드라이브",
+        "Weekly Seoul 3D PBR open world driving and Grand Prix rally",
       ],
     },
   ],

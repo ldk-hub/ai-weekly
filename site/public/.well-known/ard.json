@@ -52,6 +52,17 @@
         "최근 7일간 GitHub 스타가 가장 빠르게 성장한 AI 오픈소스",
         "AI 에이전트 오픈소스 리포지토리 주간 성장률 순위"
       ]
+    },
+    {
+      "identifier": "urn:air:ldk-hub.github.io:interactive:weekly-seoul-3d",
+      "displayName": "AI Weekly — Weekly Seoul 3D Open-World & Seoul Grand Prix",
+      "type": "text/html",
+      "url": "https://ldk-hub.github.io/ai-weekly/sanctuary",
+      "representativeQueries": [
+        "위클리 서울 3D 오픈월드 및 서울 그랑프리 타임어택",
+        "실측 OSM 서울 4600m 지하철 2호선 43개 역 WebGL 3D 드라이브",
+        "Weekly Seoul 3D PBR open world driving and Grand Prix rally"
+      ]
     }
   ]
 }

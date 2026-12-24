@@ -433,6 +433,7 @@ export class SeoulPedestrianEngine {
     this._color = new THREE.Color();
     this._meshes = null;
     this._sculptedPartsLoaded = false;
+    this._hadUmbrellas = false;
     this._heroActors = [];
     this._heroGltfCache = new Map();
 
@@ -683,9 +684,19 @@ export class SeoulPedestrianEngine {
       this._writePart(hair, i, a.x, wy, a.z, h, 0, 1.02 + bob, 0);
       if (isRaining) {
         this._writePart(umbrella, i, a.x, wy, a.z, h, 0.02, 1.38 + bob, 0, 0, 1);
-      } else {
+      } else if (this._hadUmbrellas) {
         this._writePart(umbrella, i, 0, -999, 0, 0, 0, 0, 0, 0, 0.0001);
       }
+    }
+
+    if (!isRaining && this._hadUmbrellas) {
+      for (let i = 0; i < this.agents.length; i++) {
+        this._writePart(umbrella, i, 0, -999, 0, 0, 0, 0, 0, 0, 0.0001);
+      }
+      umbrella.instanceMatrix.needsUpdate = true;
+      this._hadUmbrellas = false;
+    } else if (isRaining) {
+      this._hadUmbrellas = true;
     }
 
     this._visibleCount = visible;
@@ -697,11 +708,11 @@ export class SeoulPedestrianEngine {
       rightLeg.instanceMatrix.needsUpdate = true;
       leftArm.instanceMatrix.needsUpdate = true;
       rightArm.instanceMatrix.needsUpdate = true;
-      umbrella.instanceMatrix.needsUpdate = true;
+      if (isRaining) umbrella.instanceMatrix.needsUpdate = true;
     }
 
     // Update nearby animated Blender v3 plaza hero characters (distance-culled for 60 FPS)
-    const heroCullSq = 280 * 280;
+    const heroCullSq = 110 * 110;
     for (const h of this._heroActors) {
       const dSq = (h.x - cullX) * (h.x - cullX) + (h.z - cullZ) * (h.z - cullZ);
       h.root.visible = dSq <= heroCullSq;

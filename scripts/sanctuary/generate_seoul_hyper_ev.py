@@ -534,12 +534,12 @@ def build_seoul_hyper_ev():
 
     # 4. Parametric Pixel LED Headlights & Full-Width Crimson Taillight Bar
     for sx in (-1, 1):
-        # Twin pixel DRL cluster blades (flush on nose bevel so LED pixels gleam cleanly)
-        chassis_parts.append(create_box(f"HeadHousing_{sx}", (0.44, 0.09, 0.068), (sx * 0.57, -2.23, 0.55), rot=(0.14, sx * 0.12, sx * -0.28), mat=carbon_mat, bevel=0.012))
+        # Twin pixel DRL cluster blades (trimmed cleanly inside tapered nose silhouette)
+        chassis_parts.append(create_box(f"HeadHousing_{sx}", (0.36, 0.085, 0.064), (sx * 0.52, -2.22, 0.55), rot=(0.14, sx * 0.12, sx * -0.26), mat=carbon_mat, bevel=0.012))
         for p in range(4):
-            px = sx * (0.41 + p * 0.098)
-            py = -2.295 + p * 0.042
-            chassis_parts.append(create_box(f"HeadPixel_{sx}_{p}", (0.076, 0.065, 0.042), (px, py, 0.562), rot=(0.12, 0, sx * -0.26), mat=head_mat, bevel=0.008))
+            px = sx * (0.39 + p * 0.084)
+            py = -2.285 + p * 0.036
+            chassis_parts.append(create_box(f"HeadPixel_{sx}_{p}", (0.068, 0.06, 0.040), (px, py, 0.562), rot=(0.12, 0, sx * -0.26), mat=head_mat, bevel=0.008))
         # Lower aero intake fins
         chassis_parts.append(create_box(f"FrontIntake_{sx}", (0.38, 0.08, 0.14), (sx * 0.50, -2.22, 0.26), rot=(0, 0, sx * -0.16), mat=carbon_mat, bevel=0.01))
     # Full-width nose pixel bar accent

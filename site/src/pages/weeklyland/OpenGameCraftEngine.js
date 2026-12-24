@@ -536,9 +536,18 @@ export class OpenGameCraftEngine {
       }
     }
 
-    // Update collectibles animation + proximity magnetism & collection
+    // Update collectibles animation + distance culling + proximity magnetism & collection
+    const cullPos = camera?.position || playerPos;
     for (const c of this.collectibles) {
       if (c.collected) continue;
+      if (cullPos) {
+        const cdx = cullPos.x - c.pos.x;
+        const cdz = cullPos.z - c.pos.z;
+        const maxSq = c.kind === "emblem" ? 360 * 360 : 240 * 240;
+        const vis = cdx * cdx + cdz * cdz <= maxSq;
+        c.root.visible = vis;
+        if (!vis) continue;
+      }
       c.phase += stepDt * (c.kind === "emblem" ? 2.1 : 3.1);
       c.mesh.rotation.y = c.phase;
       c.ring.scale.setScalar((c.kind === "emblem" ? 1.55 : 0.9) * (1 + Math.sin(c.phase * 1.4) * 0.1));
