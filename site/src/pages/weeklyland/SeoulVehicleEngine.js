@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { SEOUL_PATHS, SEOUL_WORLD_SIZE } from "./SeoulMapData.js";
 import { recordLoadedPropAsset } from "./RealisticPBRMaterials.js";
 import { buildCollisionIndex, resolveCarCollisions, resolveBridgeGuardrails, isWaterAt, computeSubSteps } from "./CarCollision.js";
@@ -108,7 +109,35 @@ export const SEOUL_CARS = [
     jumpVel: 14.4,
     doubleJumpVel: 12.0,
   },
+  {
+    id: "seoul-ev",
+    glbPath: "models/cars/seoul-ev.glb",
+    lodPath: "models/cars/lod_seoul-ev.glb",
+    name: "SEOUL-EV 넥서스 GT",
+    subtitle: "일렉트릭 사이버 하이퍼 GT (최고 140 / 부스트 180 km/h)",
+    bodyColor: 0x0ea5e9,
+    accentColor: 0x22d3ee,
+    rimColor: 0xe2e8f0,
+    style: "hypercar",
+    maxSpeed: 36.8,
+    boostSpeed: 47.4,
+    accel: 28,
+    boostAccel: 48,
+    turnRate: 2.52,
+    jumpVel: 14.0,
+    doubleJumpVel: 11.8,
+  },
 ];
+
+// Style-matched LHD cockpit driver seat offsets (keeps head cleanly under glass canopy with 0% roof clipping)
+const DRIVER_SEAT_OFFSETS = {
+  hypercar: { x: 0.23, y: 0.20, z: -0.06, scale: 0.34 },
+  supercar: { x: 0.22, y: 0.21, z: -0.04, scale: 0.33 },
+  coupe: { x: 0.22, y: 0.24, z: -0.05, scale: 0.34 },
+  hatch: { x: 0.22, y: 0.26, z: -0.03, scale: 0.34 },
+  taxi: { x: 0.22, y: 0.26, z: -0.03, scale: 0.34 },
+  suv: { x: 0.25, y: 0.42, z: -0.02, scale: 0.36 },
+};
 
 const TRAFFIC_PAINT_PALETTE = [
   0xf1f5f9, // Pearl White
@@ -499,6 +528,15 @@ export class SeoulVehicleEngine {
     this._glbCache = new Map();
     this._lodCache = new Map();
     this._glbLoadedCount = 0;
+    this._driverGltf = null;
+    this._driverMixer = null;
+    this._driverHeadBone = null;
+    this._driverChestBone = null;
+    this._driverBaseHeadY = 0;
+    this._driverBaseChestZ = 0;
+    this._playerPaintMats = [];
+    this._underglowMesh = null;
+    this._rainWetness = 0;
     this._trafficAgents = [];
     this._trafficByLane = new Map();
     this._tmpVecA = new THREE.Vector3();
@@ -557,8 +595,8 @@ export class SeoulVehicleEngine {
   }
 
   _groundY(x, z) {
-    if (!this.terrain) return 0.25;
-    return Math.max(this.terrain.waterLevel + 0.18, this.terrain.getWalkableHeightAt(x, z)) + 0.22;
+    if (!this.terrain) return 0.31;
+    return Math.max(this.terrain.waterLevel + 0.18, this.terrain.getWalkableHeightAt(x, z)) + 0.31;
   }
 
   _buildCollisionWorld(osmBuildings = [], extraColliders = []) {
@@ -580,6 +618,17 @@ export class SeoulVehicleEngine {
   }
 
   _preloadBlenderModels() {
+    // 0. Load Hero Cockpit Driver (`Kai_Driver.glb` v3 with Drive_Steer clip!)
+    this._gltfLoader.load(
+      "assets/models/characters/Kai_Driver.glb",
+      (gltf) => {
+        this._driverGltf = gltf;
+        this._rebuildCarMesh();
+      },
+      undefined,
+      () => {}
+    );
+
     // 1. Full high-poly sculpted hero GLBs for player fleet
     for (const car of SEOUL_CARS) {
       this._gltfLoader.load(
@@ -670,7 +719,7 @@ export class SeoulVehicleEngine {
     }
   }
 
-  _cloneCarGLB(id, paintHexOverride = null, { useLod = false, scale = CAR_SCALE } = {}) {
+  _cloneCarGLB(id, paintHexOverride = null, { useLod = false, scale = CAR_SCALE, isPlayer = false } = {}) {
     const template = useLod ? (this._lodCache.get(id) || this._glbCache.get(id)) : this._glbCache.get(id);
     if (!template) return null;
     const clone = template.clone(true);
@@ -685,9 +734,9 @@ export class SeoulVehicleEngine {
         obj.castShadow = !useLod;
         obj.receiveShadow = true;
         if (Array.isArray(obj.material)) {
-          obj.material = obj.material.map((m) => this._tuneClonedMat(m, paintHexOverride, brakeMats));
+          obj.material = obj.material.map((m) => this._tuneClonedMat(m, paintHexOverride, brakeMats, isPlayer));
         } else if (obj.material) {
-          obj.material = this._tuneClonedMat(obj.material, paintHexOverride, brakeMats);
+          obj.material = this._tuneClonedMat(obj.material, paintHexOverride, brakeMats, isPlayer);
         }
       }
       if (/^(Wheel|BusWheel)_/.test(obj.name)) wheelNodes.push(obj);
@@ -710,23 +759,27 @@ export class SeoulVehicleEngine {
     return { model: clone, wheels, frontSteerPivots, brakeMats };
   }
 
-  _tuneClonedMat(mat, paintHexOverride, brakeMats) {
+  _tuneClonedMat(mat, paintHexOverride, brakeMats, isPlayer = false) {
     const isPaint = mat.name && mat.name.startsWith("CarPaint");
     const isTail = mat.name && mat.name.startsWith("LEDTaillight");
     const isGlass = mat.name && mat.name.includes("Glass");
     if (isPaint) {
       const m = mat.clone();
       if (paintHexOverride !== null) m.color.setHex(paintHexOverride);
-      if (typeof m.metalness === "number") m.metalness = Math.min(m.metalness, 0.48);
-      if (typeof m.roughness === "number") m.roughness = Math.max(0.16, Math.min(m.roughness, 0.26));
-      m.envMapIntensity = 2.05;
+      if (typeof m.metalness === "number") m.metalness = Math.min(m.metalness, 0.56);
+      if (typeof m.roughness === "number") m.roughness = Math.max(0.12, Math.min(m.roughness, 0.24));
+      if ("clearcoat" in m) m.clearcoat = 1.0;
+      if ("clearcoatRoughness" in m) m.clearcoatRoughness = 0.045;
+      m.envMapIntensity = 2.2;
+      if (isPlayer) this._playerPaintMats.push({ mat: m, baseRough: m.roughness, baseEnv: m.envMapIntensity });
       return m;
     }
     if (isGlass) {
       const m = mat.clone();
       m.transparent = true;
-      m.opacity = 0.68;
-      m.roughness = 0.05;
+      m.opacity = 0.50;
+      m.roughness = 0.04;
+      if ("clearcoat" in m) m.clearcoat = 1.0;
       m.envMapIntensity = 2.15;
       m.depthWrite = false;
       return m;
@@ -1080,12 +1133,30 @@ export class SeoulVehicleEngine {
     if (dirty) this._vfxMesh.instanceMatrix.needsUpdate = true;
   }
 
+  setRainWetness(wet01 = 0) {
+    const w = THREE.MathUtils.clamp(Number(wet01) || 0, 0, 1);
+    if (Math.abs(w - this._rainWetness) < 0.01) return;
+    this._rainWetness = w;
+    for (let i = 0; i < this._playerPaintMats.length; i++) {
+      const e = this._playerPaintMats[i];
+      if (!e?.mat) continue;
+      e.mat.roughness = THREE.MathUtils.lerp(e.baseRough, 0.06, w);
+      if ("clearcoatRoughness" in e.mat) e.mat.clearcoatRoughness = THREE.MathUtils.lerp(0.045, 0.018, w);
+      e.mat.envMapIntensity = THREE.MathUtils.lerp(e.baseEnv, 2.75, w);
+    }
+  }
+
   _rebuildCarMesh() {
     if (this._carRoot) this.group.remove(this._carRoot);
     this._wheels = [];
     this._frontSteerPivots = [];
     this._flameMeshes = [];
     this._brakeMats = [];
+    this._playerPaintMats = [];
+    this._driverMixer = null;
+    this._driverHeadBone = null;
+    this._driverChestBone = null;
+    this._underglowMesh = null;
 
     const spec = this.spec;
     const isSuv = spec.style === "suv";
@@ -1114,11 +1185,40 @@ export class SeoulVehicleEngine {
     this._shadowBlob.position.y = 0.04;
     root.add(this._shadowBlob);
 
+    // Night / Boost / Drift reactive additive ground underglow (pure-white radial alpha map so cyan/accent actually illuminates!)
+    if (!this._softGlowTex) {
+      const gc = document.createElement("canvas");
+      gc.width = 128; gc.height = 128;
+      const gctx = gc.getContext("2d");
+      const ggrad = gctx.createRadialGradient(64, 64, 8, 64, 64, 62);
+      ggrad.addColorStop(0.0, "rgba(255, 255, 255, 0.92)");
+      ggrad.addColorStop(0.55, "rgba(255, 255, 255, 0.45)");
+      ggrad.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
+      gctx.fillStyle = ggrad; gctx.fillRect(0, 0, 128, 128);
+      this._softGlowTex = new THREE.CanvasTexture(gc);
+    }
+    const ugGeo = new THREE.PlaneGeometry(2.7 * CAR_SCALE, 4.9 * CAR_SCALE);
+    ugGeo.rotateX(-Math.PI / 2);
+    this._underglowMesh = new THREE.Mesh(
+      ugGeo,
+      new THREE.MeshBasicMaterial({
+        map: this._softGlowTex,
+        color: spec.accentColor || 0x22d3ee,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    this._underglowMesh.position.y = 0.055;
+    this._underglowMesh.visible = false;
+    root.add(this._underglowMesh);
+
     const chassis = new THREE.Group();
     this._chassisPivot = chassis;
     root.add(chassis);
 
-    const glb = this._cloneCarGLB(spec.id, null, { scale: CAR_SCALE });
+    const glb = this._cloneCarGLB(spec.id, null, { scale: CAR_SCALE, isPlayer: true });
     if (glb) {
       chassis.add(glb.model);
       this._wheels = glb.wheels;
@@ -1131,6 +1231,35 @@ export class SeoulVehicleEngine {
       );
       body.position.y = 0.5;
       chassis.add(body);
+    }
+
+    // Mount sculpted Blender v3 driver (`Kai_Driver.glb`) inside LHD cockpit with Drive_Steer clip
+    if (this._driverGltf?.scene) {
+      const seat = DRIVER_SEAT_OFFSETS[spec.style] || DRIVER_SEAT_OFFSETS.coupe;
+      const driver = SkeletonUtils.clone(this._driverGltf.scene);
+      driver.name = "CockpitDriver_Kai";
+      driver.position.set(seat.x, seat.y, seat.z);
+      driver.scale.setScalar(seat.scale);
+      driver.traverse((ch) => {
+        if (ch.isMesh) {
+          ch.castShadow = false;
+          ch.receiveShadow = true;
+          ch.frustumCulled = false;
+        }
+      });
+      chassis.add(driver);
+      this._driverHeadBone = driver.getObjectByName("Head") || null;
+      this._driverChestBone = driver.getObjectByName("Chest") || null;
+      if (this._driverHeadBone) this._driverBaseHeadY = this._driverHeadBone.rotation.y;
+      if (this._driverChestBone) this._driverBaseChestZ = this._driverChestBone.rotation.z;
+      const anims = this._driverGltf.animations || [];
+      const steerClip = anims.find((c) => /drive_steer/i.test(c.name)) || anims.find((c) => /sit_grip/i.test(c.name)) || anims[0];
+      if (steerClip) {
+        this._driverMixer = new THREE.AnimationMixer(driver);
+        const action = this._driverMixer.clipAction(steerClip);
+        action.play();
+        this._driverMixer.update(0.01);
+      }
     }
 
     // Raycity-style Dual Ground Headlight Projection Beams + Live Front Road PointLight + Rear Brake Flares!
@@ -1314,6 +1443,7 @@ export class SeoulVehicleEngine {
       carId: this.spec.id,
       carName: this.spec.name,
       blenderModelsLoaded: this._glbLoadedCount,
+      driverLoaded: Boolean(this._driverGltf),
       aiTrafficCount: this._trafficAgents.length,
       kmh: this.state.kmh,
       gear: this.state.gear,
@@ -1374,7 +1504,7 @@ export class SeoulVehicleEngine {
         for (let i = 0; i < 8; i++) this._spawnVfx(safe.x + (Math.random() - 0.5) * 1.4, this.state.y + 0.4, safe.z + (Math.random() - 0.5) * 1.4, 0x38bdf8, 0.42);
         this.onWaterRespawn?.(this.getPositionVector());
       }
-      this._syncVisualTransform(isNight);
+      this._syncVisualTransform(isNight, dt);
       return { jumped: false, doubleJumped: false, landed: false, landingImpact: 0, boostStarted: false, driftBoosted: false };
     }
 
@@ -1522,11 +1652,11 @@ export class SeoulVehicleEngine {
       }
     }
 
-    this._syncVisualTransform(isNight);
+    this._syncVisualTransform(isNight, dt);
     return combinedEvents;
   }
 
-  _syncVisualTransform(isNight = false) {
+  _syncVisualTransform(isNight = false, dt = 0) {
     if (!this._carRoot || !this._chassisPivot) return;
     const s = this.state;
     this._carRoot.position.set(s.x, s.y, s.z);
@@ -1547,6 +1677,32 @@ export class SeoulVehicleEngine {
 
     for (const w of this._wheels) w.rotation.x = s.wheelSpin;
     for (const p of this._frontSteerPivots) p.rotation.y = s.steerVisual;
+
+    // Live steering & drift lean animation on the cockpit 3D driver (zero per-frame allocations)
+    if (this._driverMixer && dt > 0) {
+      this._driverMixer.update(Math.min(dt, 0.05) * (0.45 + Math.min(1.1, Math.abs(s.speed) / 28)));
+      if (this._driverHeadBone) {
+        this._driverHeadBone.rotation.y = this._driverBaseHeadY + (s.steerVisual || 0) * 0.45 + (s.driftAngle || 0) * 0.35;
+      }
+      if (this._driverChestBone) {
+        this._driverChestBone.rotation.z = this._driverBaseChestZ - (s.steerVisual || 0) * 0.16;
+      }
+    }
+
+    if (this._underglowMesh) {
+      const driftBoost = (s.driftBoostTimer || 0) > 0;
+      const boosting = Boolean(s.boosting || driftBoost);
+      const showUg = Boolean(!s.inWater && (isNight || boosting || s.handbrakeDrifting));
+      this._underglowMesh.visible = showUg;
+      if (showUg) {
+        const ugColor = driftBoost ? 0xfacc15 : s.boosting ? 0x22d3ee : s.handbrakeDrifting ? 0xf97316 : (this.spec.accentColor || 0x22d3ee);
+        this._underglowMesh.material.color.setHex(ugColor);
+        const groundAtCar = this._groundY(s.x, s.z);
+        const heightAbove = Math.max(0, s.y - groundAtCar);
+        this._underglowMesh.position.y = -heightAbove + 0.045;
+        this._underglowMesh.material.opacity = boosting ? 0.56 : s.handbrakeDrifting ? 0.42 : 0.30;
+      }
+    }
 
     if (this._shadowBlob) {
       const groundAtCar = this._groundY(s.x, s.z);

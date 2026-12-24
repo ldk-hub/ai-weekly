@@ -1,6 +1,20 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { SEOUL_PATHS, sampleSeoulRiverCarve } from "./SeoulMapData.js";
 import { buildCollisionIndex, resolveCarCollisions } from "./CarCollision.js";
+
+// 8 dry plaza/sidewalk hero spots showcasing Blender v3 strand-hair characters with Idle/Wave animations
+const HERO_PLAZA_SPOTS = [
+  { id: "hero-gangnam-1", model: "Kai_Driver", x: 479.0, z: 616.0, heading: 0.45 },
+  { id: "hero-gangnam-2", model: "Sera_Street", x: 495.5, z: 629.5, heading: -2.45 },
+  { id: "hero-coex", model: "Luna_CyberPop", x: 1030.0, z: 368.0, heading: 0.25 },
+  { id: "hero-jamsil", model: "Harin_Pastel", x: 1796.0, z: 306.0, heading: -1.1 },
+  { id: "hero-ydp-ts-1", model: "Dohyun_Varsity", x: -1696.0, z: 206.0, heading: 0.3 },
+  { id: "hero-ydp-ts-2", model: "Jihun_Creator", x: -1678.0, z: 204.0, heading: -0.6 },
+  { id: "hero-ydp-stn", model: "Minjae_Resort", x: -1630.0, z: 215.0, heading: 0.1 },
+  { id: "hero-yeouido", model: "Sera_Street", x: -1322.0, z: 104.0, heading: -0.8 },
+];
 
 const TORSO_PALETTE = [
   0x2c3e50, // Navy coat
@@ -418,8 +432,110 @@ export class SeoulPedestrianEngine {
     this._dummy = new THREE.Object3D();
     this._color = new THREE.Color();
     this._meshes = null;
+    this._sculptedPartsLoaded = false;
+    this._heroActors = [];
+    this._heroGltfCache = new Map();
 
     this._buildInstancedMeshes();
+    if (typeof window !== "undefined") {
+      this._loadSculptedPartsAndHeroes();
+    }
+  }
+
+  _loadSculptedPartsAndHeroes() {
+    const loader = new GLTFLoader();
+    // 1. Hot-swap primitive geometries with sculpted Blender 5.3 pedestrian parts (zero extra draw calls!)
+    loader.load(
+      "models/characters/pedestrian_parts.glb",
+      (gltf) => {
+        if (!this._meshes) return;
+        const map = {
+          Ped_Head: "head",
+          Ped_Hair_Short: "hair",
+          Ped_Torso: "torso",
+          Ped_Arm: ["leftArm", "rightArm"],
+          Ped_Leg: ["leftLeg", "rightLeg"],
+          Ped_Umbrella: "umbrella",
+        };
+        let swapped = 0;
+        gltf.scene.traverse((obj) => {
+          if (!obj.isMesh || !obj.geometry) return;
+          const baseName = Object.keys(map).find((k) => obj.name === k || obj.name.startsWith(`${k}_`));
+          if (!baseName) return;
+          const targets = Array.isArray(map[baseName]) ? map[baseName] : [map[baseName]];
+          for (const key of targets) {
+            const inst = this._meshes[key];
+            if (inst && inst.geometry !== obj.geometry) {
+              inst.geometry?.dispose?.();
+              inst.geometry = obj.geometry;
+              swapped++;
+            }
+          }
+        });
+        if (swapped > 0) this._sculptedPartsLoaded = true;
+      },
+      undefined,
+      () => {}
+    );
+
+    // 2. Load 7 Blender v3 animated hero characters onto key Seoul plazas (Idle -> Wave on proximity/H!)
+    const uniqModels = [...new Set(HERO_PLAZA_SPOTS.map((s) => s.model))];
+    for (const modelKey of uniqModels) {
+      loader.load(
+        `assets/models/characters/${modelKey}.glb`,
+        (gltf) => {
+          this._heroGltfCache.set(modelKey, gltf);
+          this._spawnHeroActorsForModel(modelKey, gltf);
+        },
+        undefined,
+        () => {}
+      );
+    }
+  }
+
+  _spawnHeroActorsForModel(modelKey, gltf) {
+    for (const spot of HERO_PLAZA_SPOTS) {
+      if (spot.model !== modelKey) continue;
+      if (this._heroActors.some((a) => a.id === spot.id)) continue;
+      if (!isDry(spot.x, spot.z)) continue;
+      const cloned = SkeletonUtils.clone(gltf.scene);
+      cloned.scale.setScalar(0.82); // Proportional to CAR_SCALE=0.62 sedans & 1.22u crowd!
+      cloned.traverse((ch) => {
+        if (ch.isMesh) {
+          ch.castShadow = false;
+          ch.receiveShadow = true;
+          ch.frustumCulled = false;
+          if (ch.material && "envMapIntensity" in ch.material) {
+            ch.material.envMapIntensity = 1.15;
+          }
+        }
+      });
+      const wy = this._groundY(spot.x, spot.z);
+      cloned.position.set(spot.x, wy, spot.z);
+      cloned.rotation.y = spot.heading;
+      this.group.add(cloned);
+
+      const anims = gltf.animations || [];
+      const mixer = anims.length ? new THREE.AnimationMixer(cloned) : null;
+      const idleClip = anims.find((c) => /^idle/i.test(c.name)) || anims[0];
+      const waveClip = anims.find((c) => /^wave/i.test(c.name)) || idleClip;
+      const actions = {};
+      if (mixer && idleClip) actions.idle = mixer.clipAction(idleClip);
+      if (mixer && waveClip) actions.wave = mixer.clipAction(waveClip);
+      actions.idle?.play?.();
+      this._heroActors.push({
+        id: spot.id,
+        model: modelKey,
+        root: cloned,
+        mixer,
+        actions,
+        activeAction: "idle",
+        waveTimer: 0,
+        baseHeading: spot.heading,
+        x: spot.x,
+        z: spot.z,
+      });
+    }
   }
 
   _groundY(x, z) {
@@ -445,14 +561,14 @@ export class SeoulPedestrianEngine {
       return m;
     };
 
-    const head = mk(new THREE.SphereGeometry(0.115, 7, 6));
-    const hair = mk(new THREE.SphereGeometry(0.12, 7, 5, 0, Math.PI * 2, 0, Math.PI * 0.58));
-    const torso = mk(new THREE.BoxGeometry(0.28, 0.42, 0.18));
-    const leftLeg = mk(new THREE.BoxGeometry(0.10, 0.44, 0.11));
-    const rightLeg = mk(new THREE.BoxGeometry(0.10, 0.44, 0.11));
-    const leftArm = mk(new THREE.BoxGeometry(0.085, 0.36, 0.09));
-    const rightArm = mk(new THREE.BoxGeometry(0.085, 0.36, 0.09));
-    const umbrella = mk(new THREE.ConeGeometry(0.46, 0.18, 8), umbMat);
+    const head = mk(new THREE.SphereGeometry(0.115, 10, 8));
+    const hair = mk(new THREE.SphereGeometry(0.122, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.62));
+    const torso = mk(new THREE.CapsuleGeometry(0.118, 0.21, 6, 10));
+    const leftLeg = mk(new THREE.CapsuleGeometry(0.048, 0.34, 5, 8));
+    const rightLeg = mk(new THREE.CapsuleGeometry(0.048, 0.34, 5, 8));
+    const leftArm = mk(new THREE.CapsuleGeometry(0.040, 0.28, 5, 8));
+    const rightArm = mk(new THREE.CapsuleGeometry(0.040, 0.28, 5, 8));
+    const umbrella = mk(new THREE.ConeGeometry(0.46, 0.18, 12), umbMat);
 
     this._dummy.position.set(0, -999, 0);
     this._dummy.scale.setScalar(0.0001);
@@ -583,9 +699,47 @@ export class SeoulPedestrianEngine {
       rightArm.instanceMatrix.needsUpdate = true;
       umbrella.instanceMatrix.needsUpdate = true;
     }
+
+    // Update nearby animated Blender v3 plaza hero characters (distance-culled for 60 FPS)
+    const heroCullSq = 280 * 280;
+    for (const h of this._heroActors) {
+      const dSq = (h.x - cullX) * (h.x - cullX) + (h.z - cullZ) * (h.z - cullZ);
+      h.root.visible = dSq <= heroCullSq;
+      if (!h.root.visible) continue;
+      if (h.waveTimer > 0) {
+        h.waveTimer = Math.max(0, h.waveTimer - dt);
+        if (h.waveTimer === 0 && h.activeAction !== "idle" && h.actions.idle) {
+          h.actions.wave?.fadeOut?.(0.2);
+          h.actions.idle.reset().fadeIn(0.2).play();
+          h.activeAction = "idle";
+        }
+      } else if (playerPos && Math.hypot(h.x - playerPos.x, h.z - playerPos.z) < 11.5) {
+        h.waveTimer = 2.4;
+        h.root.rotation.y = Math.atan2(playerPos.x - h.x, playerPos.z - h.z);
+        if (h.activeAction !== "wave" && h.actions.wave) {
+          h.actions.idle?.fadeOut?.(0.18);
+          h.actions.wave.reset().fadeIn(0.18).play();
+          h.activeAction = "wave";
+        }
+      }
+      h.mixer?.update(Math.min(dt, 0.05));
+    }
   }
 
   greetNearest(px, pz, maxDist = 18) {
+    for (const h of this._heroActors) {
+      const d = Math.hypot(h.x - px, h.z - pz);
+      if (d < maxDist) {
+        h.waveTimer = 2.8;
+        h.root.rotation.y = Math.atan2(px - h.x, pz - h.z);
+        if (h.activeAction !== "wave" && h.actions.wave) {
+          h.actions.idle?.fadeOut?.(0.16);
+          h.actions.wave.reset().fadeIn(0.16).play();
+          h.activeAction = "wave";
+        }
+        return { id: h.id, district: "hero_plaza", kind: "hero", dist: Number(d.toFixed(1)) };
+      }
+    }
     let best = null;
     let bestDist = maxDist;
     for (const a of this.agents) {
@@ -614,6 +768,8 @@ export class SeoulPedestrianEngine {
       total: this.agents.length,
       visible: this._visibleCount,
       yeongdeungpoCount: this.yeongdeungpoCount,
+      sculptedPartsLoaded: Boolean(this._sculptedPartsLoaded),
+      heroCharactersLoaded: this._heroActors.length,
       finiteCoords: finite,
     };
   }
