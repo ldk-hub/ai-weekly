@@ -800,11 +800,12 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   // Real Polygonized Intersection Asphalt Pads via clustered convex-hull + earcut (masks crossing centerlines cleanly!)
   if (hdData.intersections?.length) {
     const ixGeo = buildIntersectionPolygonGeo(hdData.intersections, stitchedRoads, exactGy, {
-      yOff: 0.242,
+      yOff: 0.234,
       uvScale: 0.12,
       maxCount: 3000,
-      clusterDist: 18,
-      maxClusterRadius: 22,
+      armPad: 0.08,
+      clusterDist: 6.5,
+      maxClusterRadius: 8.5,
     });
     if (ixGeo) {
       const interMat = registerRainWetMaterial(

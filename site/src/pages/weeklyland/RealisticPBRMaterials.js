@@ -629,7 +629,7 @@ export function getRealisticGroundPBRSet() {
   c.width = size;
   c.height = size;
   const ctx = c.getContext("2d");
-  ctx.fillStyle = "#d2d5d8";
+  ctx.fillStyle = "#969aa0";
   ctx.fillRect(0, 0, size, size);
 
   const map = new THREE.CanvasTexture(c);
@@ -669,7 +669,7 @@ export function getRealisticGroundPBRSet() {
     const d = imgData.data;
     for (let i = 0; i < d.length; i += 4) {
       const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      const v = Math.min(248, Math.round(168 + (lum / 255) * 78));
+      const v = Math.min(188, Math.round(118 + (lum / 255) * 68));
       d[i] = v;
       d[i + 1] = v;
       d[i + 2] = v;

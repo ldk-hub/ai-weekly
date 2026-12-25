@@ -627,11 +627,12 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     // Outer Seoul polygonized intersection asphalt pads via clustered convex-hull + earcut (masks crossing lanes cleanly!)
     if (outerIntersections.length) {
       const ixGeo = buildIntersectionPolygonGeo(outerIntersections, stitchedRoads, exactGroundY, {
-        yOff: 0.212,
+        yOff: 0.206,
         uvScale: 0.12,
         maxCount: 3000,
-        clusterDist: 14,
-        maxClusterRadius: 18,
+        armPad: 0.08,
+        clusterDist: 6.0,
+        maxClusterRadius: 8.0,
       });
       if (ixGeo) {
         const interMat = registerRainWetMaterial(

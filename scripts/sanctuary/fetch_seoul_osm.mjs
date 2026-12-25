@@ -981,41 +981,58 @@ async function main() {
   };
 
   let infillAdded = 0;
-  const INFILL_CAP = 7500;
+  const INFILL_CAP = 11500;
   const hash01 = (ix, iz, seed) => {
     const s = Math.sin(ix * 12.9898 + iz * 78.233 + seed * 37.719) * 43758.5453;
     return s - Math.floor(s);
   };
-  for (let z = -1520; z <= 1520 && infillAdded < INFILL_CAP; z += 15) {
-    for (let x = -2120; x <= 2120 && infillAdded < INFILL_CAP; x += 15) {
-      const jx = (hash01(x, z, 1) - 0.5) * 4.4;
-      const jz = (hash01(x, z, 2) - 0.5) * 4.4;
-      const cx = Math.round((x + jx) * 2) / 2;
-      const cz = Math.round((z + jz) * 2) / 2;
-
-      if (Math.abs(cx) > HALF - 95 || Math.abs(cz) > HALF - 95) continue;
-      if (isInsideAnyHDDistrict(cx, cz)) continue;
-      if (getLandmaskWorld(cx, cz) !== 0) continue;
-      if (sampleSeoulRiverCarve(cx, cz) < -0.05) continue;
-      if (nearElevLine2(cx, cz)) continue;
-
-      let nearProtected = false;
-      for (const sp of protectedPts) {
-        if (Math.hypot(cx - sp.x, cz - sp.z) < 18) {
-          nearProtected = true;
-          break;
+  const isClearOfPlacedInfill = (x, z, rNew) => {
+    const sx = Math.floor(x / spacingCell);
+    const sz = Math.floor(z / spacingCell);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        const list = placedCenters.get(`${sx + dx},${sz + dz}`);
+        if (!list) continue;
+        for (const [ox, oz, oR] of list) {
+          const minDist = Math.max(3.6, rNew + oR * 0.35 + 0.55);
+          if (Math.hypot(x - ox, z - oz) < minDist) return false;
         }
       }
-      if (nearProtected) continue;
-      if (hasNearbyBuilding(cx, cz, 12.5)) continue;
+    }
+    return true;
+  };
+  const tryPlaceInfillAt = (gx, gz, passSeed) => {
+    const jx = (hash01(gx, gz, passSeed + 1) - 0.5) * 3.2;
+    const jz = (hash01(gx, gz, passSeed + 2) - 0.5) * 3.2;
+    const cx = Math.round((gx + jx) * 2) / 2;
+    const cz = Math.round((gz + jz) * 2) / 2;
 
-      const nr = findNearestRoad(cx, cz, 24);
-      if (!nr || nr.dist < nr.halfW + 2.0) continue;
+    if (Math.abs(cx) > HALF - 95 || Math.abs(cz) > HALF - 95) return false;
+    if (isInsideAnyHDDistrict(cx, cz)) return false;
+    if (getLandmaskWorld(cx, cz) !== 0) return false;
+    if (sampleSeoulRiverCarve(cx, cz) < -0.05) return false;
+    if (nearElevLine2(cx, cz)) return false;
 
-      const hl = 1.9 + hash01(x, z, 3) * 1.7;
-      const hd = 1.4 + hash01(x, z, 4) * 1.0;
-      const nx = -nr.tz;
-      const nz = nr.tx;
+    for (const sp of protectedPts) {
+      if (Math.hypot(cx - sp.x, cz - sp.z) < 18) return false;
+    }
+    if (hasNearbyBuilding(cx, cz, 6.2)) return false;
+
+    const nr = findNearestRoad(cx, cz, 28);
+    if (!nr || nr.dist < nr.halfW + 1.35) return false;
+
+    const r3 = hash01(gx, gz, passSeed + 3);
+    const r4 = hash01(gx, gz, passSeed + 4);
+    const nx = -nr.tz;
+    const nz = nr.tx;
+
+    // 16~24u 직교 격자 블록 내부에도 자연스럽게 들어가도록 일반/소형 2단계 필지 크기 적응
+    const candidates = [
+      [1.8 + r3 * 1.2, 1.3 + r4 * 0.7],
+      [1.25 + r3 * 0.65, 0.95 + r4 * 0.45],
+    ];
+    let chosen = null;
+    for (const [hl, hd] of candidates) {
       const corners = [
         [cx - nr.tx * hl - nx * hd, cz - nr.tz * hl - nz * hd],
         [cx + nr.tx * hl - nx * hd, cz + nr.tz * hl - nz * hd],
@@ -1028,7 +1045,7 @@ async function main() {
           isInsideAnyHDDistrict(px, pz) ||
           getLandmaskWorld(px, pz) !== 0 ||
           sampleSeoulRiverCarve(px, pz) < -0.05 ||
-          !isClearOfRoads(px, pz, 0.35) ||
+          !isClearOfRoads(px, pz, 0.16) ||
           nearElevLine2(px, pz)
         ) {
           valid = false;
@@ -1036,32 +1053,48 @@ async function main() {
         }
       }
       if (!valid) continue;
-
       const rNew = Math.hypot(hl, hd);
-      if (!isClearOfPlacedWithRadius(cx, cz, rNew)) continue;
+      if (!isClearOfPlacedInfill(cx, cz, rNew)) continue;
+      chosen = { hl, hd, corners };
+      break;
+    }
+    if (!chosen) return false;
 
-      const area = (hl * 2) * (hd * 2);
-      const spec = inferBuildingSpec({}, area, cx, cz);
-      const worldH = Math.round(Math.max(3.6, Math.min(11.5, spec.h)) * 10) / 10;
-      const inCommercial = (cx >= 180 && cx <= 1280 && cz >= 260 && cz <= 820) || (cx >= -1560 && cx <= -960 && cz >= -120 && cz <= 220);
-      const aRoll = hash01(x, z, 5);
-      const arch = inCommercial
-        ? (aRoll < 0.35 ? 0 : aRoll < 0.72 ? 3 : 2)
-        : (aRoll < 0.42 ? 4 : aRoll < 0.78 ? 3 : 2);
+    const area = (chosen.hl * 2) * (chosen.hd * 2);
+    const spec = inferBuildingSpec({}, area, cx, cz);
+    const worldH = Math.round(Math.max(3.6, Math.min(11.5, spec.h)) * 10) / 10;
+    const inCommercial = (cx >= 180 && cx <= 1280 && cz >= 260 && cz <= 820) || (cx >= -1560 && cx <= -960 && cz >= -120 && cz <= 220);
+    const aRoll = hash01(gx, gz, passSeed + 5);
+    const arch = inCommercial
+      ? (aRoll < 0.35 ? 0 : aRoll < 0.72 ? 3 : 2)
+      : (aRoll < 0.42 ? 4 : aRoll < 0.78 ? 3 : 2);
 
-      const flat = [worldH, arch, 0];
-      for (const [px, pz] of corners) {
-        flat.push(Math.round(px * 2) / 2, Math.round(pz * 2) / 2);
-      }
-      kept.push(flat);
+    const flat = [worldH, arch, 0];
+    for (const [px, pz] of chosen.corners) {
+      flat.push(Math.round(px * 2) / 2, Math.round(pz * 2) / 2);
+    }
+    kept.push(flat);
 
-      const sx = Math.floor(cx / spacingCell);
-      const sz = Math.floor(cz / spacingCell);
-      const sk = `${sx},${sz}`;
-      let sl = placedCenters.get(sk);
-      if (!sl) { sl = []; placedCenters.set(sk, sl); }
-      sl.push([cx, cz, Math.sqrt(area)]);
-      infillAdded++;
+    const sx = Math.floor(cx / spacingCell);
+    const sz = Math.floor(cz / spacingCell);
+    const sk = `${sx},${sz}`;
+    let sl = placedCenters.get(sk);
+    if (!sl) { sl = []; placedCenters.set(sk, sl); }
+    sl.push([cx, cz, Math.sqrt(area)]);
+    infillAdded++;
+    return true;
+  };
+
+  // Pass 1 (stride 12u): 서울 전역 외곽 균형 채움
+  for (let z = -1520; z <= 1520 && infillAdded < INFILL_CAP; z += 12) {
+    for (let x = -2120; x <= 2120 && infillAdded < INFILL_CAP; x += 12) {
+      tryPlaceInfillAt(x, z, 0);
+    }
+  }
+  // Pass 2 (stride 8u, +4u offset): 송파·당산 등 좁은 격자 블록 내부 잔여 빈 대지 밀집 보완
+  for (let z = -1516; z <= 1520 && infillAdded < INFILL_CAP; z += 8) {
+    for (let x = -2116; x <= 2120 && infillAdded < INFILL_CAP; x += 8) {
+      tryPlaceInfillAt(x, z, 100);
     }
   }
   console.log(`[Infill] Real OSM kept: ${realKeptCount}, road-aligned urban infill added: ${infillAdded}, total: ${kept.length}`);

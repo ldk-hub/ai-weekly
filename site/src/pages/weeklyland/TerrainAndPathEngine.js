@@ -322,10 +322,12 @@ export class TerrainAndPathEngine {
   _syncGeometryFromHeights() {
     const pos = this.terrainGeo.attributes.position;
     const col = this.colorAttr;
-    const cRock = new THREE.Color(0x3b593f);
-    const cPark = new THREE.Color(0x346b39);
-    const cBank = new THREE.Color(0x767c84); // Han River concrete embankment edge
-    const cBed = new THREE.Color(0x163850);
+    const cRock = new THREE.Color(0x3a583e);
+    const cPark = new THREE.Color(0x326436);
+    const cBank = new THREE.Color(0x6e747c); // Han River concrete embankment edge
+    const cBed = new THREE.Color(0x14334a);
+    const cPlaza = new THREE.Color(0x8e8a82);
+    const cUrban = new THREE.Color(0x666c75); // HD UrbanBase와 톤을 맞춘 sRGB 서울 화강석·콘크리트 도심 기저색
     const tmp = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
@@ -352,15 +354,15 @@ export class TerrainAndPathEngine {
         const inYeouidoPark = wx >= -1395 && wx <= -1355 && wz >= -60 && wz <= 140;
         const inOlympicPark = wx >= 1860 && wx <= 2120 && wz >= 140 && wz <= 360;
         if (landCls === 2 || inYeouidoPark || inOlympicPark) {
-          // Real OSM park / Seoul Forest / Namsan / Hangang park lawns
-          const gVar = 0.88 + Math.sin(wx * 0.045) * 0.08 + Math.cos(wz * 0.05) * 0.06;
-          tmp.setRGB(0.24 * gVar, 0.50 * gVar, 0.25 * gVar);
+          // THREE.Color sRGB 변환으로 평지 공원이 네온 민트색으로 날아가지 않도록 보호
+          const gVar = 0.90 + Math.sin(wx * 0.045) * 0.06 + Math.cos(wz * 0.05) * 0.05;
+          tmp.copy(cPark).multiplyScalar(gVar);
         } else if (inGwanghwamun) {
-          tmp.setRGB(0.64, 0.61, 0.56);
+          tmp.copy(cPlaza);
         } else {
-          // 중립 그레이스케일 지면 맵에 맞춘 쿨톤 서울 화강석·콘크리트 도심 기저색
-          const uVar = 0.50 + Math.sin(wx * 0.018) * 0.02 + Math.cos(wz * 0.021) * 0.02;
-          tmp.setRGB(uVar * 0.96, uVar * 0.98, uVar * 1.03);
+          // THREE.Color sRGB 변환으로 도심 바닥이 눈밭처럼 하얗게 날아가지 않도록 보호
+          const uVar = 0.94 + Math.sin(wx * 0.018) * 0.04 + Math.cos(wz * 0.021) * 0.04;
+          tmp.copy(cUrban).multiplyScalar(uVar);
         }
       }
       col.setXYZ(i, tmp.r, tmp.g, tmp.b);

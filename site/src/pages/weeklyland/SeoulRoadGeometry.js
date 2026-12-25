@@ -857,7 +857,7 @@ export function buildIntersectionPolygonGeo(
   intersections,
   roads,
   groundHFn = null,
-  { yOff = 0.232, uvScale = 0.12, maxCount = 3000, armPad = 0.35, clusterDist = 15, maxClusterRadius = 22 } = {}
+  { yOff = 0.232, uvScale = 0.12, maxCount = 3000, armPad = 0.08, clusterDist = 6.5, maxClusterRadius = 8.5 } = {}
 ) {
   if (!Array.isArray(intersections) || !intersections.length) return null;
   const roadList = Array.isArray(roads) ? roads : [];
@@ -919,9 +919,9 @@ export function buildIntersectionPolygonGeo(
       visited[i] = 1;
       const seed = validNodes[i];
       const seedIsMajor = isMajorNode(seed);
-      const mergeDist = seedIsMajor ? clusterDist : Math.min(clusterDist, 5.5);
-      const maxRadius = seedIsMajor ? maxClusterRadius : 7.0;
-      const maxGroup = seedIsMajor ? 8 : 3;
+      const mergeDist = seedIsMajor ? clusterDist : Math.min(clusterDist, 3.2);
+      const maxRadius = seedIsMajor ? maxClusterRadius : 4.2;
+      const maxGroup = seedIsMajor ? 4 : 2;
       const group = [seed];
       const q = [i];
       while (q.length && group.length < maxGroup) {
@@ -1005,7 +1005,7 @@ export function buildIntersectionPolygonGeo(
         if (armDirs.some((d) => d.ux * ux + d.uz * uz > 0.94)) continue;
         armDirs.push({ ux, uz, hw: seg.hw });
 
-        const reach = Math.min(5.6, Math.max(baseR * 0.85, seg.hw + 0.95));
+        const reach = Math.min(3.2, Math.max(baseR * 0.72, seg.hw + 0.30));
         const rx = -uz;
         const rz = ux;
         const edgeW = seg.hw + armPad;

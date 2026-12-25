@@ -173,19 +173,19 @@ installOSMLandmask(osmWorld);
   ], 3.5);
   assert.equal(stubFiltered.length, 1, "isolated micro-stub must be removed");
 
-  // Clustered dual-carriageway intersection polygon merges 4 corners into 1 convex hull covering center (0,0)
+  // Clustered dual-carriageway intersection polygon merges real-scale 4 corners (~4.4u apart) into 1 convex hull covering center (0,0)
   const dualIx = [
-    { x: -4, z: -4, r: 2.8, tier: "brt_arterial" },
-    { x: 4, z: -4, r: 2.8, tier: "brt_arterial" },
-    { x: 4, z: 4, r: 2.8, tier: "arterial" },
-    { x: -4, z: 4, r: 2.8, tier: "arterial" },
+    { x: -2.2, z: -2.2, r: 2.66, tier: "brt_arterial" },
+    { x: 2.2, z: -2.2, r: 2.66, tier: "brt_arterial" },
+    { x: 2.2, z: 2.2, r: 2.66, tier: "arterial" },
+    { x: -2.2, z: 2.2, r: 2.66, tier: "arterial" },
   ];
   const dualGeo = buildIntersectionPolygonGeo(dualIx, [
-    { tier: "brt_arterial", w: 4, pts: [[-20, -4], [20, -4]] },
-    { tier: "brt_arterial", w: 4, pts: [[-20, 4], [20, 4]] },
-    { tier: "arterial", w: 4, pts: [[-4, -20], [-4, 20]] },
-    { tier: "arterial", w: 4, pts: [[4, -20], [4, 20]] },
-  ], () => 0, { clusterDist: 18, maxClusterRadius: 22 });
+    { tier: "brt_arterial", w: 4, pts: [[-20, -2.2], [20, -2.2]] },
+    { tier: "brt_arterial", w: 4, pts: [[-20, 2.2], [20, 2.2]] },
+    { tier: "arterial", w: 4, pts: [[-2.2, -20], [-2.2, 20]] },
+    { tier: "arterial", w: 4, pts: [[2.2, -20], [2.2, 20]] },
+  ], () => 0, { armPad: 0.08, clusterDist: 6.5, maxClusterRadius: 8.5 });
   assert.ok(dualGeo && dualGeo.attributes.position.count >= 6, "clustered dual-carriageway intersection must emit triangles");
   assertAllUpwardTriangles(dualGeo, "clusteredDualIntersectionPad", false);
   // Check center (0,0) is covered by verifying a triangle bounding box spans both sides of 0,0
@@ -197,20 +197,20 @@ installOSMLandmask(osmWorld);
     if (dp[i + 2] < minZ) minZ = dp[i + 2];
     if (dp[i + 2] > maxZ) maxZ = dp[i + 2];
   }
-  assert.ok(minX < -4 && maxX > 4 && minZ < -4 && maxZ > 4, "clustered hull must span across all 4 dual-carriageway corners");
+  assert.ok(minX < -2.2 && maxX > 2.2 && minZ < -2.2 && maxZ > 2.2, "clustered hull must span across all 4 dual-carriageway corners");
 
-  // 계층별 클러스터링: 12u 떨어진 local 노드 2개는 clusterDist=18 이어도 중앙(0,0)을 덮지 않아야 한다.
+  // 계층별 클러스터링: 8u 떨어진 local 노드 2개는 clusterDist=6.5 이어도 중앙(0,0)을 덮지 않아야 한다.
   const localPairGeo = buildIntersectionPolygonGeo(
     [
-      { x: -6, z: 0, r: 2.0, tier: "local" },
-      { x: 6, z: 0, r: 2.0, tier: "local" },
+      { x: -4, z: 0, r: 1.8, tier: "local" },
+      { x: 4, z: 0, r: 1.8, tier: "local" },
     ],
     [
-      { tier: "local", w: 2.5, pts: [[-14, 0], [-6, 0]] },
-      { tier: "local", w: 2.5, pts: [[6, 0], [14, 0]] },
+      { tier: "local", w: 2.5, pts: [[-12, 0], [-4, 0]] },
+      { tier: "local", w: 2.5, pts: [[4, 0], [12, 0]] },
     ],
     () => 0,
-    { clusterDist: 18, maxClusterRadius: 22 }
+    { armPad: 0.08, clusterDist: 6.5, maxClusterRadius: 8.5 }
   );
   assert.ok(localPairGeo && localPairGeo.attributes.position.count >= 6, "local pair must emit separate pads");
   assertAllUpwardTriangles(localPairGeo, "localPairPads", false);
@@ -218,7 +218,7 @@ installOSMLandmask(osmWorld);
   for (let i = 0; i < lp.length; i += 9) {
     const tMinX = Math.min(lp[i], lp[i + 3], lp[i + 6]);
     const tMaxX = Math.max(lp[i], lp[i + 3], lp[i + 6]);
-    assert.ok(!(tMinX < -1 && tMaxX > 1), `local nodes 12u apart must not merge across center (tMinX=${tMinX}, tMaxX=${tMaxX})`);
+    assert.ok(!(tMinX < -0.5 && tMaxX > 0.5), `local nodes 8u apart must not merge across center (tMinX=${tMinX}, tMaxX=${tMaxX})`);
   }
 }
 
