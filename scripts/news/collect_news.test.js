@@ -4,7 +4,7 @@ const assert = require("assert");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { extractDynamicSeeds, RADAR_STOPWORDS, inWindow, loadRecentlyPublished } = require("./collect_news");
+const { CURATED_FEEDS, OPTIONAL_FEEDS, REQUIRED_SOURCES, extractDynamicSeeds, RADAR_STOPWORDS, inWindow, loadRecentlyPublished } = require("./collect_news");
 
 console.log("🧪 [collect_news.test.js] 단위 테스트 시작...");
 
@@ -81,5 +81,14 @@ try {
 } finally {
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 }
+
+// 8. 신규 일간 피드·공식 랩·Reddit 비필수화 포트폴리오 검증
+const curatedIds = CURATED_FEEDS.map((f) => f.source);
+for (const expected of ["geeknews", "aitimes", "theverge", "techcrunch", "thedecoder", "simonwillison"]) {
+  assert.ok(curatedIds.includes(expected), `일간 피드 누락: ${expected}`);
+  assert.ok(expected in REQUIRED_SOURCES, `필수 매체 누락: ${expected}`);
+}
+assert.ok(OPTIONAL_FEEDS.length >= 3, "공식 랩 선택 피드 3종 이상 등록 필수");
+assert.strictEqual("reddit" in REQUIRED_SOURCES, false, "Reddit은 기본 비필수 매체로 강등되어야 함");
 
 console.log("✅ [collect_news.test.js] 모든 단위 테스트 통과 (PASS)");

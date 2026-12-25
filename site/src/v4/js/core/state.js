@@ -17,17 +17,22 @@ export const CATEGORIES = [
 ];
 
 export const NEWS_CATEGORIES = [
-  { id: 'all',        label_ko: '전체',            label_en: 'All' },
-  { id: 'threads',    label_ko: 'Threads',         label_en: 'Threads' },
-  { id: 'x',          label_ko: 'X',               label_en: 'X' },
-  { id: 'instagram',  label_ko: 'Instagram',       label_en: 'Instagram' },
-  { id: 'geeknews',   label_ko: 'GeekNews',        label_en: 'GeekNews' },
-  { id: 'hackernews', label_ko: 'Hacker News',     label_en: 'Hacker News' },
-  { id: 'aitimes',    label_ko: 'AI타임스',         label_en: 'AI Times' },
-  { id: 'reddit',     label_ko: 'Reddit',          label_en: 'Reddit' },
-  { id: 'bluesky',    label_ko: 'Bluesky',         label_en: 'Bluesky' },
-  { id: 'hfpapers',   label_ko: 'HF Daily Papers', label_en: 'HF Daily Papers' },
-  { id: 'github',     label_ko: 'GitHub',          label_en: 'GitHub' },
+  { id: 'all',           label_ko: '전체',            label_en: 'All' },
+  { id: 'threads',       label_ko: 'Threads',         label_en: 'Threads' },
+  { id: 'x',             label_ko: 'X',               label_en: 'X' },
+  { id: 'instagram',     label_ko: 'Instagram',       label_en: 'Instagram' },
+  { id: 'bluesky',       label_ko: 'Bluesky',         label_en: 'Bluesky' },
+  { id: 'geeknews',      label_ko: 'GeekNews',        label_en: 'GeekNews' },
+  { id: 'hackernews',    label_ko: 'Hacker News',     label_en: 'Hacker News' },
+  { id: 'aitimes',       label_ko: 'AI타임스',         label_en: 'AI Times' },
+  { id: 'theverge',      label_ko: 'The Verge AI',    label_en: 'The Verge AI' },
+  { id: 'techcrunch',    label_ko: 'TechCrunch AI',   label_en: 'TechCrunch AI' },
+  { id: 'thedecoder',    label_ko: 'The Decoder',     label_en: 'The Decoder' },
+  { id: 'simonwillison', label_ko: 'Simon Willison',  label_en: 'Simon Willison' },
+  { id: 'official_lab',  label_ko: '공식 Lab',         label_en: 'Official Labs' },
+  { id: 'reddit',        label_ko: 'Reddit',          label_en: 'Reddit' },
+  { id: 'hfpapers',      label_ko: 'HF Daily Papers', label_en: 'HF Daily Papers' },
+  { id: 'github',        label_ko: 'GitHub',          label_en: 'GitHub' },
 ];
 
 export const NEWS_SIGNALS = [
@@ -45,6 +50,7 @@ export const NEWS_SIGNALS = [
 export const PLATFORM_META = {
   x:         { id: 'x',         label: '𝕏',         fullName: 'X (Twitter)', color: '#8fa5b5' },
   threads:   { id: 'threads',   label: 'Threads',   fullName: 'Threads',     color: '#b7a6f6' },
+  bluesky:   { id: 'bluesky',   label: 'Bluesky',   fullName: 'Bluesky',     color: '#38bdf8' },
   reddit:    { id: 'reddit',    label: 'Reddit',    fullName: 'Reddit',      color: '#e07a5f' },
   instagram: { id: 'instagram', label: 'Instagram', fullName: 'Instagram',   color: '#f0758a' },
 };

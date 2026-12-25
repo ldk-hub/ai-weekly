@@ -24,7 +24,7 @@ import { renderStackedBar } from '../core/charts.js';
 import { initShell, registerSearchItems } from '../core/shell.js';
 
 const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
-const PLATFORM_ORDER = ['x', 'threads', 'reddit', 'instagram'];
+const PLATFORM_ORDER = ['x', 'threads', 'instagram', 'bluesky', 'reddit'];
 
 const INITIAL_MIN_DAYS = 2;
 const INITIAL_MAX_DAYS = 3;

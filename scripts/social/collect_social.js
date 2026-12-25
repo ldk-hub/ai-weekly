@@ -14,6 +14,7 @@ const {
   normalizeThread,
   normalizeRedditItem,
   normalizeInstagram,
+  normalizeBlueskyPost,
 } = require("./normalize");
 
 const ROOT = path.join(__dirname, "..", "..");
@@ -24,7 +25,7 @@ const WINDOW_H = Number(process.env.SOCIAL_WINDOW_HOURS || 24);
 const FALLBACK_WINDOW_H = Number(process.env.SOCIAL_FALLBACK_HOURS || 48);
 const MIN_PER_REQUIRED_PLATFORM = Number(process.env.SOCIAL_MIN_PER_PLATFORM || 3);
 const X_DELAY_MS = Number(process.env.SOCIAL_X_DELAY_MS || 4000);
-const REDDIT_DELAY_MS = Number(process.env.SOCIAL_REDDIT_DELAY_MS || 8000);
+const REDDIT_DELAY_MS = Number(process.env.SOCIAL_REDDIT_DELAY_MS || 3000);
 const REDDIT_PER_SUB = Number(process.env.SOCIAL_REDDIT_LIMIT || 5);
 const rssParser = new Parser({
   timeout: 15000,
@@ -213,6 +214,33 @@ async function collectInstagram(handles, maxWindow, deps = {}) {
   }
 }
 
+async function collectBluesky(handles, maxWindow = Math.max(WINDOW_H, FALLBACK_WINDOW_H), deps = {}) {
+  if (!handles || !handles.length) return [];
+  const fetchImpl = deps.fetchImpl || fetch;
+  const out = [];
+  await Promise.all(
+    handles.map(async (h) => {
+      const url = `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(h)}&limit=5&filter=posts_no_replies`;
+      try {
+        const res = await fetchImpl(url, {
+          headers: { "User-Agent": "ai-weekly/1.0 (+https://github.com/ai-weekly)" },
+          signal: AbortSignal.timeout(12000),
+        });
+        if (!res || !res.ok) {
+          console.warn(`[social:bluesky] @${h} HTTP ${res?.status ?? 0}`);
+          return;
+        }
+        const json = await res.json();
+        const originals = (json?.feed || []).filter((f) => f && !f.reason && f.post);
+        out.push(...originals.map((f) => normalizeBlueskyPost(f, h)).filter((p) => p.url && p.text));
+      } catch (e) {
+        console.warn(`[social:bluesky] @${h} 실패: ${e.message}`);
+      }
+    }),
+  );
+  return dedupe(out);
+}
+
 function filterByWindow(posts, hours) {
   const sinceMs = Date.now() - hours * 3600 * 1000;
   return posts.filter((p) => {
@@ -229,24 +257,27 @@ async function collect(opts = {}) {
   try {
     const reg = loadSeedRegistry();
     const discoveredCounts = Object.fromEntries(
-      ["x", "threads", "instagram", "reddit"].map((p) => [p, (reg.discovered?.[p] || []).length]),
+      ["x", "threads", "instagram", "bluesky", "reddit"].map((p) => [p, (reg.discovered?.[p] || []).length]),
     );
-    console.log(`[social] 활성 시드 (core+discovered): ${JSON.stringify({ x: seeds.x.length, threads: seeds.threads.length, instagram: seeds.instagram.length, reddit: seeds.reddit.length })} · 신규발굴 포함 ${JSON.stringify(discoveredCounts)}`);
+    console.log(`[social] 활성 시드 (core+discovered): ${JSON.stringify({ x: seeds.x.length, threads: seeds.threads.length, instagram: seeds.instagram.length, bluesky: (seeds.bluesky || []).length, reddit: seeds.reddit.length })} · 신규발굴 포함 ${JSON.stringify(discoveredCounts)}`);
   } catch {}
   const maxWindow = Math.max(WINDOW_H, FALLBACK_WINDOW_H);
   const since = new Date(Date.now() - maxWindow * 3600 * 1000).toISOString().slice(0, 10);
-  const [xPosts, threadPosts, redditPosts, igPosts] = await Promise.all([
+  const [xPosts, threadPosts, bskyPosts, redditPosts, igPosts] = await Promise.all([
     process.env.SOCIAL_SKIP_X === "1" ? [] : collectX(seeds.x, since, maxWindow),
     process.env.SOCIAL_SKIP_THREADS === "1"
       ? []
       : collectThreads(seeds.threads, maxWindow),
+    process.env.SOCIAL_SKIP_BLUESKY === "1"
+      ? []
+      : collectBluesky(seeds.bluesky || [], maxWindow),
     process.env.SOCIAL_SKIP_REDDIT === "1" ? [] : collectReddit(seeds.reddit || []),
     process.env.SOCIAL_SKIP_INSTAGRAM === "1"
       ? []
       : collectInstagram(seeds.instagram || [], maxWindow),
   ]);
 
-  const deduped = dedupe([...xPosts, ...threadPosts, ...redditPosts, ...igPosts]);
+  const deduped = dedupe([...xPosts, ...threadPosts, ...bskyPosts, ...redditPosts, ...igPosts]);
   const unique = deduped.filter((p) => !recentIds.has(p.id));
   const recentSkipped = deduped.length - unique.length;
   if (recentSkipped > 0) {
@@ -278,11 +309,11 @@ async function collect(opts = {}) {
     }
   }
   const finalDist = posts.reduce((acc, p) => ({ ...acc, [p.platform]: (acc[p.platform] || 0) + 1 }), {});
-  console.log(`[social] 수집 원본 x=${xPosts.length} threads=${threadPosts.length} reddit=${redditPosts.length} instagram=${igPosts.length} → ${windowUsed}h 최종 ${posts.length}건 (${JSON.stringify(finalDist)})`);
+  console.log(`[social] 수집 원본 x=${xPosts.length} threads=${threadPosts.length} bluesky=${bskyPosts.length} reddit=${redditPosts.length} instagram=${igPosts.length} → ${windowUsed}h 최종 ${posts.length}건 (${JSON.stringify(finalDist)})`);
   return posts;
 }
 
-module.exports = { normalizeTweet, normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram, dedupe, filterByWindow, collectX, collectThreads, collectInstagram, collect };
+module.exports = { normalizeTweet, normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram, normalizeBlueskyPost, dedupe, filterByWindow, collectX, collectThreads, collectBluesky, collectInstagram, collect };
 
 if (require.main === module) {
   (async () => {

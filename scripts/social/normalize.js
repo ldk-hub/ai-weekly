@@ -99,6 +99,38 @@ function normalizeInstagram(item) {
   };
 }
 
+function normalizeBlueskyPost(feedItem, fallbackHandle = "") {
+  const post = feedItem?.post || feedItem;
+  const record = post?.record || {};
+  const handle = String(post?.author?.handle || fallbackHandle || "bsky").replace(/^@/, "");
+  const uri = String(post?.uri || "");
+  const rkey = uri.split("/").pop() || "";
+  const url = rkey ? `https://bsky.app/profile/${handle}/post/${rkey}` : "";
+  const embed = post?.embed || {};
+  const ext = embed.external || embed.media?.external || null;
+  const images = embed.images || embed.media?.images || [];
+  const rawThumb = images[0]?.thumb || images[0]?.fullsize || ext?.thumb || "";
+  const thumbnail = /^https:\/\//.test(String(rawThumb || "")) ? rawThumb : "";
+  const textParts = [String(record.text || "").trim()];
+  if (ext?.title && !textParts[0].includes(ext.title)) textParts.push(String(ext.title).trim());
+  if (ext?.uri && /^https:\/\//.test(ext.uri) && !textParts[0].includes(ext.uri)) textParts.push(ext.uri);
+  return {
+    id: `bluesky:${rkey || handle}`,
+    platform: "bluesky",
+    author: `@${handle}`,
+    url,
+    text: textParts.filter(Boolean).join("\n").slice(0, 2000),
+    thumbnail,
+    publishedAt: record.createdAt || post?.indexedAt || "",
+    metrics: {
+      likes: Number(post?.likeCount || 0),
+      reposts: Number(post?.repostCount || 0) + Number(post?.quoteCount || 0),
+      replies: Number(post?.replyCount || 0),
+      views: 0,
+    },
+  };
+}
+
 module.exports = {
   normalizeTweet,
   normalizeScrapedX,
@@ -106,4 +138,5 @@ module.exports = {
   parseRedditContent,
   normalizeRedditItem,
   normalizeInstagram,
+  normalizeBlueskyPost,
 };

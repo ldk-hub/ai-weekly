@@ -161,9 +161,13 @@ function getFilteredModels(models) {
   return list;
 }
 
+function getSecondShareVal(bd) {
+  return Number(bd?.npm_sdk ?? bd?.trakkr_referral ?? bd?.statcounter_referral ?? 0);
+}
+
 function getTwoSourceAvg(s) {
   const bd = s?.sources_breakdown || {};
-  return (Number(bd.openrouter_api ?? 0) + Number(bd.trakkr_referral ?? bd.statcounter_referral ?? 0)) / 2;
+  return (Number(bd.openrouter_api ?? 0) + getSecondShareVal(bd)) / 2;
 }
 
 function getShareChannelValue(s, ch) {
@@ -172,17 +176,17 @@ function getShareChannelValue(s, ch) {
     return state.shareMode === '2source' ? getTwoSourceAvg(s) : Number(s.share_pct ?? 0);
   }
   const bd = s?.sources_breakdown || {};
-  if (ch === 'trakkr_referral') return Number(bd.trakkr_referral ?? bd.statcounter_referral ?? 0);
+  if (ch === 'npm_sdk' || ch === 'trakkr_referral') return getSecondShareVal(bd);
   return Number(bd[ch] ?? 0);
 }
 
 function computeShareSkew(sources) {
   const sw = sources.find((s) => s.id === 'similarweb');
-  const tr = sources.find((s) => s.id === 'traffic');
+  const sdk = sources.find((s) => s.id === 'npm_sdk' || s.id === 'traffic');
   const or = sources.find((s) => s.id === 'openrouter_rankings');
   const swMs = sw?.as_of ? Date.parse(sw.as_of) : NaN;
   const recentMs = Math.max(
-    tr?.as_of ? Date.parse(tr.as_of) : 0,
+    sdk?.as_of ? Date.parse(sdk.as_of) : 0,
     or?.as_of ? Date.parse(or.as_of) : 0,
   );
   if (!Number.isFinite(swMs) || !recentMs) return { skewDays: 0, swDate: '', recentDate: '' };
@@ -190,7 +194,7 @@ function computeShareSkew(sources) {
   return {
     skewDays,
     swDate: sw?.as_of || '',
-    recentDate: tr?.as_of || or?.as_of || '',
+    recentDate: or?.as_of || sdk?.as_of || '',
   };
 }
 
@@ -304,13 +308,13 @@ function openScopeModal() {
         </thead>
         <tbody>
           <tr><td><strong>Similarweb</strong> (웹 방문)</td><td>글로벌 B2C 데스크톱·모바일 웹 트래픽</td><td>네이티브 앱 및 엔터프라이즈 전용 API 미포함</td></tr>
-          <tr><td><strong>Trakkr AI Index</strong> (리퍼럴)</td><td>AI 검색·챗봇 외부 유입 리퍼럴 비율</td><td>실시간 주간 롤링 (최신성 게이트 21일)</td></tr>
+          <tr><td><strong>npm AI SDK (@ai-sdk)</strong> (개발자 SDK)</td><td>Vercel AI SDK 13개 provider 최근 30일 실다운로드</td><td>Python·클라우드 직계약 SDK 제외 (최신성 게이트 21일)</td></tr>
           <tr><td><strong>OpenRouter</strong> (API)</td><td>개발자·스타트업 실제 API 토큰 소비량</td><td>클라우드 직접 계약(Bedrock/Vertex/Azure) 제외</td></tr>
-          <tr><td><strong>LMArena · AA · LiveBench</strong></td><td>블라인드 선호도, 종합 지능, 무오염 동적 평가</td><td>프롬프트 스타일 편향; 구형/동결 지표 배제</td></tr>
+          <tr><td><strong>LMArena · AA · LiveBench · SWE-rebench</strong></td><td>블라인드 선호도, TerminalBench 4.1/HLE, 무오염 동적·실전 코딩</td><td>프롬프트 스타일 편향; 구형/동결 지표 배제</td></tr>
         </tbody>
       </table>
       <p style="font-size:var(--text-xs);color:var(--text-muted);line-height:1.6;">
-        * Similarweb 월간 집계 시점과 주간 지표(Trakkr/OpenRouter) 간 시차가 7일 이상 발생할 경우, 시장 점유율 탭에서 동시점 2출처 평균 전환을 제공합니다.
+        * Similarweb 월간 집계 시점과 주간/실시간 지표(npm AI SDK/OpenRouter) 간 시차가 7일 이상 발생할 경우, 시장 점유율 탭에서 동시점 2출처 평균 전환을 제공합니다.
       </p>
     </div>
   `);
@@ -347,10 +351,11 @@ function openModelModal(modelName) {
           <tr><td><strong>LMArena</strong> Overall Elo</td><td style="text-align:right;font-weight:700;">${fInt(m.arena_elo)} pts</td><td style="text-align:right;color:var(--text-muted);">블라인드 선호도</td></tr>
           <tr><td><strong>LMArena</strong> Coding Elo</td><td style="text-align:right;font-weight:700;">${fInt(m.arena_coding_elo)} pts</td><td style="text-align:right;color:var(--text-muted);">코딩 블라인드</td></tr>
           <tr><td><strong>Artificial Analysis</strong> 지능</td><td style="text-align:right;font-weight:700;">${f1(m.aa_intelligence)} / 100</td><td style="text-align:right;color:var(--text-muted);">독립 종합 지수</td></tr>
-          <tr><td><strong>Artificial Analysis</strong> 코딩</td><td style="text-align:right;font-weight:700;">${f1(m.aa_coding)} / 100</td><td style="text-align:right;color:var(--text-muted);">코딩·에이전트</td></tr>
+          <tr><td><strong>Artificial Analysis</strong> 코딩 (TerminalBench 4.1)</td><td style="text-align:right;font-weight:700;">${f1(m.terminalbench_score ?? m.aa_coding)} / 100</td><td style="text-align:right;color:var(--text-muted);">에이전트 코딩 실측</td></tr>
+          ${m.frontiercode_score != null || m.hle_diamond != null ? `<tr><td><strong>AA FrontierCode 2.0</strong> / <strong>HLE-Diamond</strong></td><td style="text-align:right;font-weight:700;">${m.frontiercode_score != null ? `${f1(m.frontiercode_score)}%` : '—'} / ${m.hle_diamond != null ? `${f1(m.hle_diamond)}%` : '—'}</td><td style="text-align:right;color:var(--text-muted);">고난도 코딩·추론</td></tr>` : ''}
           <tr><td><strong>LiveBench</strong> Global / Coding</td><td style="text-align:right;font-weight:700;">${f1(m.livebench_score)} / ${f1(m.livebench_coding)}</td><td style="text-align:right;color:var(--text-muted);">무오염 동적 평가</td></tr>
           <tr><td><strong>GPQA Diamond</strong> / <strong>MMLU-Pro</strong></td><td style="text-align:right;font-weight:700;">${m.gpqa_diamond != null ? `${f1(m.gpqa_diamond)}%` : '—'} / ${m.mmlu_pro != null ? `${f1(m.mmlu_pro)}%` : '—'}</td><td style="text-align:right;color:var(--text-muted);">과학 추론 · 지식</td></tr>
-          <tr><td><strong>SWE-bench Verified</strong></td><td style="text-align:right;font-weight:700;">${m.swe_bench_verified != null ? `${f1(m.swe_bench_verified)}%` : '—'}</td><td style="text-align:right;color:var(--text-muted);">실전 이슈 해결</td></tr>
+          <tr><td><strong>SWE-rebench</strong></td><td style="text-align:right;font-weight:700;">${(m.swe_rebench ?? m.swe_bench_verified) != null ? `${f1(m.swe_rebench ?? m.swe_bench_verified)}%` : '—'}</td><td style="text-align:right;color:var(--text-muted);">실전 이슈 해결</td></tr>
           <tr><td><strong>OpenRouter API 단가</strong> (1M)</td><td style="text-align:right;font-weight:700;">$${f2(m.pricing_in_1m)} in / $${f2(m.pricing_out_1m)} out</td><td style="text-align:right;color:var(--text-muted);">${fCtx(m.context_window)}</td></tr>
         </tbody>
       </table>
@@ -603,7 +608,7 @@ function render() {
           <td class="num ${isBestMetric(m, 'aa_intelligence') ? 'is-best' : ''}">${f1(m.aa_intelligence)}</td>
           <td class="num ${isBestMetric(m, 'livebench_score') ? 'is-best' : ''}">${f1(m.livebench_score)}</td>
           <td class="num ${isBestMetric(m, 'gpqa_diamond') ? 'is-best' : ''}">${m.gpqa_diamond != null ? `${f1(m.gpqa_diamond)}%` : '—'}</td>
-          <td class="num">${m.swe_bench_verified != null ? `${f1(m.swe_bench_verified)}%` : '—'}</td>
+          <td class="num">${(m.swe_rebench ?? m.swe_bench_verified) != null ? `${f1(m.swe_rebench ?? m.swe_bench_verified)}%` : '—'}</td>
           <td class="num ${blendedPrice(m) === minP ? 'is-best' : ''}">$${f2(m.pricing_in_1m)} / $${f2(m.pricing_out_1m)}</td>
           <td class="num">${fCtx(m.context_window)}</td>
           <td class="num"><button type="button" class="aw-btn bm-detail-btn" data-bm-modal="${escapeHTML(m.model)}">상세</button></td>
@@ -668,7 +673,7 @@ function render() {
         <div class="bm-panel-head">
           <div>
             <h2 class="bm-title">전체 세부 스펙 비교표 (${tableModels.length}종 · 열 헤더 클릭 정렬)</h2>
-            <p class="bm-sub">LMArena · Artificial Analysis · LiveBench · GPQA · SWE-bench · OpenRouter 실시간 단가</p>
+            <p class="bm-sub">LMArena · Artificial Analysis · LiveBench 2.0 · SWE-rebench · OpenRouter 실시간 단가</p>
           </div>
           <button type="button" class="aw-btn" data-bm-toggle-table>${state.tableOpen ? '상세 표 접기 ▴' : '상세 표 펼치기 ▾'}</button>
         </div>
@@ -684,7 +689,7 @@ function render() {
                 <th class="num ${state.sort === 'aa' ? 'is-sorted' : ''}" data-sort="aa">AA 지능</th>
                 <th class="num ${state.sort === 'livebench' ? 'is-sorted' : ''}" data-sort="livebench">LiveBench</th>
                 <th class="num ${state.sort === 'gpqa' ? 'is-sorted' : ''}" data-sort="gpqa">GPQA</th>
-                <th class="num">SWE-bench</th>
+                <th class="num">SWE-rebench</th>
                 <th class="num ${state.sort === 'price' ? 'is-sorted' : ''}" data-sort="price">입력 / 출력 ($/1M)</th>
                 <th class="num">컨텍스트</th>
                 <th class="num">지표</th>
@@ -711,16 +716,17 @@ function render() {
   }));
 
   const chNames = {
-    share_pct: state.shareMode === '2source' ? '동시점 2출처 평균 (API+리퍼럴)' : '3출처 평균 (share_pct)',
+    share_pct: state.shareMode === '2source' ? '동시점 2출처 평균 (API+SDK)' : '3출처 평균 (share_pct)',
     similarweb_visit: 'Similarweb 웹 방문',
-    trakkr_referral: 'Trakkr AI 리퍼럴',
+    npm_sdk: 'npm AI SDK 생태계',
+    trakkr_referral: 'npm AI SDK 생태계',
     openrouter_api: 'OpenRouter 개발자 API',
   };
 
   const shareRowsHTML = sortedShares.map((s, idx) => {
     const bd = s.sources_breakdown || {};
     const webVal = Number(bd.similarweb_visit ?? 0);
-    const refVal = Number(bd.trakkr_referral ?? bd.statcounter_referral ?? 0);
+    const sdkVal = getSecondShareVal(bd);
     const apiVal = Number(bd.openrouter_api ?? 0);
     const val = getShareChannelValue(s, effectiveCh);
     const mom = s.mom_change;
@@ -739,8 +745,8 @@ function render() {
         </div>
         <div class="bm-sbars">
           <div class="bm-schan"><span>웹</span><div class="bm-mini-track"><div class="bm-mini-fill" style="width:${Math.min(100, webVal)}%;background:var(--accent)"></div></div><span class="mono tabular-nums">${webVal.toFixed(1)}%</span></div>
-          <div class="bm-schan"><span>리퍼럴</span><div class="bm-mini-track"><div class="bm-mini-fill" style="width:${Math.min(100, refVal)}%;background:var(--amber)"></div></div><span class="mono tabular-nums">${refVal.toFixed(1)}%</span></div>
-          <div class="bm-schan"><span>API</span><div class="bm-mini-track"><div class="bm-mini-fill" style="width:${Math.min(100, apiVal * 3.2)}%;background:var(--violet)"></div></div><span class="mono tabular-nums">${apiVal.toFixed(1)}%</span></div>
+          <div class="bm-schan"><span>SDK</span><div class="bm-mini-track"><div class="bm-mini-fill" style="width:${Math.min(100, sdkVal * 2.2)}%;background:var(--amber)"></div></div><span class="mono tabular-nums">${sdkVal.toFixed(1)}%</span></div>
+          <div class="bm-schan"><span>API</span><div class="bm-mini-track"><div class="bm-mini-fill" style="width:${Math.min(100, apiVal * 2.2)}%;background:var(--violet)"></div></div><span class="mono tabular-nums">${apiVal.toFixed(1)}%</span></div>
         </div>
         <strong class="mono tabular-nums" style="text-align:right;font-size:var(--text-sm);">${val.toFixed(1)}%</strong>
         <div style="text-align:right;">${momHtml}</div>
@@ -754,11 +760,11 @@ function render() {
         <div class="bm-fresh-banner" role="note">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="aw-badge aw-badge--amber">시차 안내 ${skew.skewDays}일</span>
-            <span>Similarweb 월간 웹 방문(<strong>${escapeHTML(skew.swDate)}</strong>)과 Trakkr·OpenRouter 주간 지표(<strong>${escapeHTML(skew.recentDate)}</strong>) 간 ${skew.skewDays}일 시차가 있습니다.</span>
+            <span>Similarweb 월간 웹 방문(<strong>${escapeHTML(skew.swDate)}</strong>)과 npm AI SDK·OpenRouter 지표(<strong>${escapeHTML(skew.recentDate)}</strong>) 간 ${skew.skewDays}일 시차가 있습니다.</span>
           </div>
           <div class="aw-segmented" role="group" aria-label="점유율 산출 기준 전환">
             <button type="button" class="aw-seg-btn" data-bm-share-mode="3source" aria-pressed="${state.shareMode === '3source'}">3출처 평균 (share_pct)</button>
-            <button type="button" class="aw-seg-btn" data-bm-share-mode="2source" aria-pressed="${state.shareMode === '2source'}">동시점 2출처 평균 (API+리퍼럴)</button>
+            <button type="button" class="aw-seg-btn" data-bm-share-mode="2source" aria-pressed="${state.shareMode === '2source'}">동시점 2출처 평균 (API+SDK)</button>
           </div>
         </div>
       ` : ''}
@@ -768,13 +774,13 @@ function render() {
           <div class="bm-panel-head">
             <div>
               <h2 class="bm-title">채널별 점유율 구성</h2>
-              <p class="bm-sub">웹·리퍼럴·개발자 API 채널을 전환해 서비스별 강점을 비교하세요</p>
+              <p class="bm-sub">웹·개발자 SDK·개발자 API 채널을 전환해 서비스별 강점을 비교하세요</p>
             </div>
           </div>
           <div class="aw-segmented" style="align-self:flex-start;">
             <button type="button" class="aw-seg-btn" data-bm-chan="share_pct" aria-pressed="${ch === 'share_pct'}">${state.shareMode === '2source' ? '2출처 평균' : '3곳 평균'}</button>
             <button type="button" class="aw-seg-btn" data-bm-chan="similarweb_visit" aria-pressed="${ch === 'similarweb_visit'}">웹 방문</button>
-            <button type="button" class="aw-seg-btn" data-bm-chan="trakkr_referral" aria-pressed="${ch === 'trakkr_referral'}">AI 리퍼럴</button>
+            <button type="button" class="aw-seg-btn" data-bm-chan="npm_sdk" aria-pressed="${ch === 'npm_sdk' || ch === 'trakkr_referral'}">개발자 SDK</button>
             <button type="button" class="aw-seg-btn" data-bm-chan="openrouter_api" aria-pressed="${ch === 'openrouter_api'}">개발자 API</button>
           </div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
@@ -795,7 +801,7 @@ function render() {
         <article class="bm-panel">
           <div class="bm-panel-head">
             <div>
-              <h2 class="bm-title">AI 서비스 3대 출처 세부 비교 (웹 · 리퍼럴 · API)</h2>
+              <h2 class="bm-title">AI 서비스 3대 출처 세부 비교 (웹 · SDK · API)</h2>
               <p class="bm-sub">행을 클릭하면 좌측 도넛 중앙에 해당 서비스 수치가 강조됩니다</p>
             </div>
             <span class="aw-pill mono">▲▼ 전월 대비 %p</span>

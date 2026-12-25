@@ -352,19 +352,34 @@ const FEED_PER_SOURCE = Number(process.env.NEWS_FEED_PER_SOURCE || 5);
 const CURATED_FEEDS = [
   { source: "geeknews", name: "GeekNews", url: "https://news.hada.io/rss/news", lang: "ko" },
   { source: "aitimes", name: "AI타임스", url: "https://www.aitimes.com/rss/allArticle.xml", lang: "ko" },
+  { source: "theverge", name: "The Verge AI", url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", lang: "en" },
+  { source: "techcrunch", name: "TechCrunch AI", url: "https://techcrunch.com/category/artificial-intelligence/feed/", lang: "en" },
+  { source: "thedecoder", name: "The Decoder", url: "https://the-decoder.com/feed/", lang: "en" },
+  { source: "simonwillison", name: "Simon Willison", url: "https://simonwillison.net/atom/everything/", lang: "en" },
 ];
 
-// 데일리 뉴스 수집 매체 (GitHub 오픈소스 신호는 cc-star 스타보드로 전담 이관하고 소셜 축을 확대)
+// 공식 1차 랩 블로그 (비정기 발행 — 24h 내 신규 글 있을 때만 수집, 미발행일 [MISSING] 제외)
+const OPTIONAL_FEEDS = [
+  { source: "official_lab", name: "공식 Lab", label: "OpenAI News", url: "https://openai.com/news/rss.xml", lang: "en" },
+  { source: "official_lab", name: "공식 Lab", label: "Google DeepMind", url: "https://deepmind.google/blog/rss.xml", lang: "en" },
+  { source: "official_lab", name: "공식 Lab", label: "Hugging Face Blog", url: "https://huggingface.co/blog/feed.xml", lang: "en" },
+];
+
+// 데일리 뉴스 필수 수집 매체 (Reddit 비인증 429 차단 상시화로 기본 비필수화, NEWS_REQUIRE_REDDIT=1 시 필수 복원)
 const REQUIRED_SOURCES = {
   geeknews: "GeekNews",
   hackernews: "Hacker News",
   aitimes: "AI타임스",
-  reddit: "Reddit",
+  theverge: "The Verge AI",
+  techcrunch: "TechCrunch AI",
+  thedecoder: "The Decoder",
+  simonwillison: "Simon Willison",
   bluesky: "Bluesky",
   x: "X",
   threads: "Threads",
   instagram: "Instagram",
   hfpapers: "HF Daily Papers",
+  ...(process.env.NEWS_REQUIRE_REDDIT === "1" ? { reddit: "Reddit" } : {}),
 };
 
 function normalizeFeedItems(feed) {
@@ -399,7 +414,7 @@ async function fetchCuratedFeed(def) {
       sourceName: def.name,
       url: i.link,
       title: i.title,
-      author: i.author || def.name,
+      author: i.author || def.label || def.name,
       publishDate: i.pubDate,
       body: i.body,
       lang: def.lang,
@@ -547,7 +562,7 @@ const SUBREDDITS = ["LocalLLaMA", "MachineLearning", "ClaudeAI", "OpenAI", "sing
 // reddit.com 의 `.json` 엔드포인트는 비인증 403 이지만 `top/.rss?t=day` 는 무인증 200 이다 (OAuth 불필요).
 // 대신 IP 단위 throttle 이 강해 연속 요청은 429 를 받는다 → 순차 + 지연 + 429 재시도 필수.
 // RSS 에는 점수 필드가 없으므로 "당일 top 정렬" 자체를 품질 프록시로 쓰고 상위 N 개만 취한다.
-const REDDIT_DELAY_MS = Number(process.env.NEWS_REDDIT_DELAY_MS || 20000);
+const REDDIT_DELAY_MS = Number(process.env.NEWS_REDDIT_DELAY_MS || 8000);
 const REDDIT_PER_SUB = Number(process.env.NEWS_REDDIT_PER_SUB || 8);
 const REDDIT_ATTEMPTS = Number(process.env.NEWS_REDDIT_ATTEMPTS || 3);
 
@@ -1056,6 +1071,11 @@ const SOURCE_CAPS = {
   hackernews: Number(process.env.NEWS_CAP_HACKERNEWS || 25),
   geeknews: Number(process.env.NEWS_CAP_GEEKNEWS || 6),
   aitimes: Number(process.env.NEWS_CAP_AITIMES || 6),
+  theverge: Number(process.env.NEWS_CAP_THEVERGE || 5),
+  techcrunch: Number(process.env.NEWS_CAP_TECHCRUNCH || 5),
+  thedecoder: Number(process.env.NEWS_CAP_THEDECODER || 5),
+  simonwillison: Number(process.env.NEWS_CAP_SIMONWILLISON || 4),
+  official_lab: Number(process.env.NEWS_CAP_OFFICIAL_LAB || 5),
   github: Number(process.env.NEWS_CAP_GITHUB || 0),
 };
 // 절대 star 로 정렬하면 창 안의 노장 리포가 매일 상위에 고정된다 (재등장의 직접 원인).
@@ -1137,16 +1157,19 @@ async function main() {
   console.log(`뉴스 수집 시작 — 최근 ${WINDOW_HOURS}시간 (KST ${NOW_KST.format()})`);
   console.log("==========================================");
 
-  // 1단계: 검색 쿼리에 의존하지 않는 독립 피드(GeekNews, AI타임스, Reddit, HF Papers) 우선 병렬 수집
+  // 1단계: 검색 쿼리에 의존하지 않는 독립 피드(일간 6종, 공식 랩 3종, Reddit, HF Papers) 우선 병렬 수집
   const curatedFeedPromises = CURATED_FEEDS.map((f) => fetchCuratedFeed(f));
-  const [curatedGroups, redditGroup, hfGroup] = await Promise.all([
+  const optionalFeedPromises = OPTIONAL_FEEDS.map((f) => fetchCuratedFeed(f));
+  const [curatedGroups, optionalLabGroups, redditGroup, hfGroup] = await Promise.all([
     Promise.all(curatedFeedPromises),
+    Promise.all(optionalFeedPromises),
     fetchReddit(),
     fetchHuggingFacePapers(),
   ]);
+  const officialLabGroup = optionalLabGroups.flat();
 
   // 동적 엔터티/신조어 추출 (new-term-radar 메커니즘 내재화)
-  const initialCandidates = [...curatedGroups.flat(), ...redditGroup, ...hfGroup];
+  const initialCandidates = [...curatedGroups.flat(), ...officialLabGroup, ...redditGroup, ...hfGroup];
   const dynamicSeeds = extractDynamicSeeds(initialCandidates, 3);
   if (dynamicSeeds.length) {
     console.log(`[radar] 1차 피드 기반 신조어/엔터티 시드 (${dynamicSeeds.length}개): ${dynamicSeeds.join(", ")}`);
@@ -1162,8 +1185,8 @@ async function main() {
     fetchInstagram(),
   ]);
 
-  const labels = [...CURATED_FEEDS.map((f) => f.source), "hackernews", "github", "reddit", "hfpapers", "bluesky", "x", "threads", "instagram"];
-  const groups = [...curatedGroups, hnGroup, ghGroup, redditGroup, hfGroup, bskyGroup, xGroup, threadsGroup, instaGroup];
+  const labels = [...CURATED_FEEDS.map((f) => f.source), "official_lab", "hackernews", "github", "reddit", "hfpapers", "bluesky", "x", "threads", "instagram"];
+  const groups = [...curatedGroups, officialLabGroup, hnGroup, ghGroup, redditGroup, hfGroup, bskyGroup, xGroup, threadsGroup, instaGroup];
   groups.forEach((g, i) => console.log(`[${labels[i]}] ${g.length}건`));
 
   if (Object.keys(dateless).length) {
@@ -1243,6 +1266,10 @@ if (require.main === module) {
 }
 
 module.exports = {
+  CURATED_FEEDS,
+  OPTIONAL_FEEDS,
+  REQUIRED_SOURCES,
+  fetchCuratedFeed,
   extractDynamicSeeds,
   RADAR_STOPWORDS,
   inWindow,

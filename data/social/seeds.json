@@ -29,6 +29,14 @@
       "ai_freaks.kr",
       "every._ai"
     ],
+    "bluesky": [
+      "simonwillison.net",
+      "emollick.bsky.social",
+      "natolambert.bsky.social",
+      "eugenevinitsky.bsky.social",
+      "theverge.com",
+      "techcrunch.com"
+    ],
     "reddit": [
       "promptengineering",
       "chatgptpromptgenius",
@@ -91,6 +99,7 @@
       }
     ],
     "instagram": [],
+    "bluesky": [],
     "reddit": [
       {
         "handle": "ainewsrumors",
@@ -118,6 +127,7 @@
         "reason": "non_ai_promo"
       }
     ],
+    "bluesky": [],
     "reddit": []
   },
   "x": [
@@ -149,6 +159,14 @@
     "ai.trend.kr",
     "ai_freaks.kr",
     "every._ai"
+  ],
+  "bluesky": [
+    "simonwillison.net",
+    "emollick.bsky.social",
+    "natolambert.bsky.social",
+    "eugenevinitsky.bsky.social",
+    "theverge.com",
+    "techcrunch.com"
   ],
   "reddit": [
     "promptengineering",

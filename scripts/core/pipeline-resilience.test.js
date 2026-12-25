@@ -22,6 +22,10 @@ const {
   parseOpenRouterRequestShares,
   recomputeMarketShares,
   parseLiveBenchCsv,
+  fetchNpmSdkShares,
+  parseSweRebenchHtml,
+  matchSweRebenchScore,
+  parseArtificialAnalysisModels,
 } = require("../benchmarks/fetch-openrouter");
 const { safeThumbId, mirrorSocialThumbnails } = require("../social/mirror_thumbnails");
 const { collectX, collectThreads } = require("../social/collect_social");
@@ -362,6 +366,104 @@ test("benchmarks: OpenRouter request share parsing, LiveBench CSV parsing, :batc
   }, today);
   assert.ok(gateRes.errors.some((e) => e.includes("존재하지 않는 evidence")));
   assert.ok(gateRes.errors.some((e) => e.includes("비표준 OpenRouter 모델 ID")));
+});
+
+test("benchmarks: npm AI SDK shares, SWE-rebench SVG-safe parsing, AA extended scores, and audit classifier", async () => {
+  const { classifySourceResult } = require("./audit-sources");
+  const mockDownloads = {
+    "@ai-sdk/openai": 100,
+    "@ai-sdk/anthropic": 100,
+    "@ai-sdk/google": 60,
+    "@ai-sdk/deepseek": 20,
+    "@ai-sdk/xai": 10,
+    "@ai-sdk/perplexity": 10,
+    "@ai-sdk/mistral": 20,
+  };
+  const npmRes = await fetchNpmSdkShares({
+    fetchImpl: async (url) => {
+      const pkg = decodeURIComponent(url.split("/").pop());
+      if (!(pkg in mockDownloads)) return { ok: false, status: 404, json: async () => ({}) };
+      return { ok: true, json: async () => ({ downloads: mockDownloads[pkg], end: "2026-12-23" }) };
+    },
+  });
+  assert.strictEqual(npmRes.asOf, "2026-12-23");
+  const npmSum = Object.values(npmRes.shares).reduce((a, b) => a + b, 0);
+  assert.strictEqual(Number(npmSum.toFixed(1)), 100.0);
+
+  const testShares = [
+    { rank: 1, name: "ChatGPT", share_pct: 50, prev_share_pct: 50, mom_change: 0, sources_breakdown: { similarweb_visit: 55.6, trakkr_referral: 78.4, openrouter_api: 15.1 }, description: "" },
+  ];
+  assert.strictEqual(recomputeMarketShares(testShares, null, npmRes.shares), true);
+  assert.strictEqual("trakkr_referral" in testShares[0].sources_breakdown, false);
+  assert.strictEqual(testShares[0].sources_breakdown.npm_sdk, npmRes.shares.ChatGPT);
+  assert.ok(testShares[0].description.includes("개발자 SDK"));
+
+  const sweHtml = `
+    <strong class="news-date">[2026-12-15]:</strong>
+    <table>
+      <tr><td>1</td><td><svg><title>Gemini</title></svg><span class="rank-table__model-name">Gemini 4 Neon [high]</span></td><td>82.7% ± 0.33%</td></tr>
+      <tr><td>2</td><td><svg><title>Anthropic</title></svg><span class="rank-table__model-name">Fable 5.2 [high]</span></td><td>78.0% ± 0.58%</td></tr>
+      <tr><td>3</td><td><svg><title>Anthropic</title></svg><span class="rank-table__model-name">Opus 5.5 [high]</span></td><td>68.3% ± 0.80%</td></tr>
+      <tr><td>4</td><td><svg><title>DeepSeek</title></svg><span class="rank-table__model-name">DeepSeek-V4.1 Flash [max]</span></td><td>55.0% ± 1.00%</td></tr>
+    </table>
+  `;
+  const swe = parseSweRebenchHtml(sweHtml);
+  assert.strictEqual(swe.releaseDate, "2026-12-15");
+  assert.strictEqual(swe.byName.size, 4);
+  assert.strictEqual(matchSweRebenchScore("Gemini 4 Neon", swe.byName).rate, 82.7);
+  assert.strictEqual(matchSweRebenchScore("Claude Fable 5.2", swe.byName).rate, 78.0);
+  assert.strictEqual(matchSweRebenchScore("DeepSeek V4.1 Flash 1214", swe.byName).rate, 55.0);
+  assert.strictEqual(matchSweRebenchScore("Claude Opus 5.6", swe.byName), null, "Opus 5.6이 Opus 5.5에 오매칭되어서는 안 됨");
+  assert.strictEqual(matchSweRebenchScore("Unknown Model X", swe.byName), null);
+
+  const aaHtml = JSON.stringify({
+    name: "Claude Opus 5.6 (Medium)",
+    shortName: "Opus 5.6",
+    suffix: null,
+    deprecated: false,
+    isReasoning: true,
+    isOpenWeights: false,
+    modelCreatorName: "Anthropic",
+    intelligenceIndex: 65.2,
+    scores: {
+      "terminalbench-4-1": 0.737,
+      "frontiercode-2-0": 0.509,
+      "hle-diamond": 0.759,
+      "omniscience-accuracy": 0.762,
+    },
+  });
+  const aaParsed = parseArtificialAnalysisModels(aaHtml);
+  const opus = aaParsed.byName.get("claude opus 5 6");
+  assert.strictEqual(opus.terminalbench_score, 73.7);
+  assert.strictEqual(opus.frontiercode_score, 50.9);
+  assert.strictEqual(opus.hle_diamond, 75.9);
+  assert.strictEqual(opus.omniscience_accuracy, 76.2);
+
+  // npm_sdk 21일 게이트 검증
+  const staleNpmGate = validateBenchmarksData({
+    sources: [
+      { id: "similarweb", category: "share", name: "SW", url: "https://similarweb.com", as_of: "2026-12-01" },
+      { id: "npm_sdk", category: "share", name: "npm", url: "https://api.npmjs.org", as_of: "2026-11-30" },
+      { id: "openrouter_rankings", category: "share", name: "OR", url: "https://openrouter.ai/rankings", as_of: "2026-12-25" },
+      { id: "arena", category: "benchmark", name: "Arena", url: "https://arena.ai", as_of: "2026-12-25" },
+      { id: "artificial_analysis", category: "benchmark", name: "AA", url: "https://artificialanalysis.ai", as_of: "2026-12-25" },
+      { id: "livebench", category: "benchmark", name: "LB", url: "https://livebench.ai", as_of: "2026-12-16" },
+    ],
+    market_shares: [
+      { name: "ChatGPT", share_pct: 100, sources_breakdown: { similarweb_visit: 100, npm_sdk: 100, openrouter_api: 100 } },
+    ],
+    model_benchmarks: [
+      { model: "Claude Opus 5.6", provider: "Anthropic", openrouter_id: "anthropic/claude-opus-5.6", composite_score: 90, coding_composite_score: 90, arena_elo: 1490, arena_coding_elo: 1800, aa_intelligence: 65, livebench_score: 87, pricing_in_1m: 4, pricing_out_1m: 20 },
+    ],
+  }, new Date("2026-12-25T05:00:00Z"));
+  assert.ok(staleNpmGate.errors.some((e) => e.includes("npm") && e.includes("21일")));
+
+  // audit-sources 상태 판정기 검증
+  assert.strictEqual(classifySourceResult({ ok: false, status: 429 }), "BLOCKED");
+  assert.strictEqual(classifySourceResult({ ok: true, status: 200, manualOnly: true, parsedCount: 1 }), "FROZEN");
+  assert.strictEqual(classifySourceResult({ ok: true, status: 200, parsedCount: 5, within24h: 0, required: false }), "QUIET");
+  assert.strictEqual(classifySourceResult({ ok: true, status: 200, parsedCount: 5, within24h: 0, required: true }), "DEGRADED");
+  assert.strictEqual(classifySourceResult({ ok: true, status: 200, parsedCount: 10, within24h: 3, required: true }), "HEALTHY");
 });
 
 test("social: mirrorSocialThumbnails rewrites to ./media/social/*.webp and keeps original URL on failure", async () => {

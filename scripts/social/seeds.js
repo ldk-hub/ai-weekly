@@ -3,7 +3,7 @@ const path = require("path");
 const { atomicWriteJson } = require("../core/io");
 
 const DEFAULT_FILE = path.join(__dirname, "..", "..", "data", "social", "seeds.json");
-const PLATFORMS = ["x", "threads", "instagram", "reddit"];
+const PLATFORMS = ["x", "threads", "instagram", "bluesky", "reddit"];
 
 const normalizeHandle = (h) =>
   String(h || "")
@@ -90,7 +90,7 @@ function saveSeedRegistry(registry, file = DEFAULT_FILE) {
 
 function loadSeeds(file = DEFAULT_FILE) {
   const reg = loadSeedRegistry(file);
-  return { x: reg.x, threads: reg.threads, instagram: reg.instagram, reddit: reg.reddit };
+  return { x: reg.x, threads: reg.threads, instagram: reg.instagram, bluesky: reg.bluesky, reddit: reg.reddit };
 }
 
 module.exports = { PLATFORMS, normalizeHandle, extractHandle, loadSeeds, loadSeedRegistry, saveSeedRegistry };

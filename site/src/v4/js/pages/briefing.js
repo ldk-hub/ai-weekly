@@ -56,13 +56,15 @@ const EXPECTED_NEWS_SOURCES = [
   { id: 'geeknews', label: 'GeekNews' },
   { id: 'hackernews', label: 'Hacker News' },
   { id: 'aitimes', label: 'AI타임스' },
-  { id: 'reddit', label: 'Reddit' },
+  { id: 'theverge', label: 'The Verge AI' },
+  { id: 'techcrunch', label: 'TechCrunch AI' },
+  { id: 'thedecoder', label: 'The Decoder' },
+  { id: 'simonwillison', label: 'Simon Willison' },
   { id: 'bluesky', label: 'Bluesky' },
   { id: 'x', label: 'X' },
   { id: 'threads', label: 'Threads' },
   { id: 'instagram', label: 'Instagram' },
   { id: 'hfpapers', label: 'HF Daily Papers' },
-  { id: 'github', label: 'GitHub' },
 ];
 
 const CORE_ENTITY_KEYWORDS = [
@@ -788,30 +790,30 @@ function renderShares() {
 
   const top5 = state.shares.slice(0, 5);
   const maxOr = Math.max(...top5.map((s) => Number(s.sources_breakdown?.openrouter_api || 0)), 1);
-  const maxTk = Math.max(...top5.map((s) => Number(s.sources_breakdown?.trakkr_referral || 0)), 1);
+  const maxSdk = Math.max(...top5.map((s) => Number(s.sources_breakdown?.npm_sdk ?? s.sources_breakdown?.trakkr_referral ?? 0)), 1);
   const maxSw = Math.max(...top5.map((s) => Number(s.sources_breakdown?.similarweb_visit || 0)), 1);
 
   if (isSwStale) {
     el.innerHTML = `
       <div class="bf-share-header">
-        <span>실시간 동시점 · <strong style="color:var(--text-primary)">OpenRouter API</strong> / Trakkr 리퍼럴</span>
+        <span>실시간 동시점 · <strong style="color:var(--text-primary)">OpenRouter API</strong> / npm AI SDK</span>
         <span class="aw-badge aw-badge--mint mono">${escapeHTML(latestDate)}</span>
       </div>
       ${top5.map((s) => {
         const col = safeCssColor(s.color, 'var(--info)');
         const orVal = Number(s.sources_breakdown?.openrouter_api || 0);
-        const tkVal = Number(s.sources_breakdown?.trakkr_referral || 0);
+        const sdkVal = Number(s.sources_breakdown?.npm_sdk ?? s.sources_breakdown?.trakkr_referral ?? 0);
         return `
           <div class="bf-share-row">
             <span class="bf-share-name">${escapeHTML(s.name)}</span>
             <div class="bf-share-dual">
               <div class="bf-track" title="OpenRouter API ${orVal.toFixed(1)}%"><div class="bf-fill" style="width:${Math.max(3, (orVal / maxOr) * 100).toFixed(1)}%;background:${col}"></div></div>
-              <div class="bf-track" title="Trakkr 리퍼럴 ${tkVal.toFixed(1)}%"><div class="bf-fill" style="width:${Math.max(3, (tkVal / maxTk) * 100).toFixed(1)}%;background:${col};opacity:0.45"></div></div>
+              <div class="bf-track" title="npm AI SDK ${sdkVal.toFixed(1)}%"><div class="bf-fill" style="width:${Math.max(3, (sdkVal / maxSdk) * 100).toFixed(1)}%;background:${col};opacity:0.45"></div></div>
             </div>
             <span class="mono" style="text-align:right;font-weight:700">${orVal.toFixed(1)}%</span>
           </div>`;
       }).join('')}
-      <p style="margin-top:6px;font-size:11px;color:var(--text-muted)">상단: 개발자 API (OpenRouter) · 하단: 리퍼럴 (Trakkr)</p>
+      <p style="margin-top:6px;font-size:11px;color:var(--text-muted)">상단: 개발자 API (OpenRouter) · 하단: 개발자 SDK (npm @ai-sdk)</p>
       <div class="bf-stale-box">
         <div class="bf-share-header">
           <span>월간 지연 참고 · Similarweb 웹 방문 (합산 분리)</span>
@@ -859,7 +861,7 @@ function renderPulse() {
     return;
   }
 
-  const LABELS = { x: '𝕏', threads: 'Threads', reddit: 'Reddit', instagram: 'Instagram' };
+  const LABELS = { x: '𝕏', threads: 'Threads', bluesky: 'Bluesky', reddit: 'Reddit', instagram: 'Instagram' };
   el.innerHTML = items.map((it) => {
     const plat = LABELS[it.platform] || it.platform || 'Social';
     const cleanedSummary = cleanPromoText(it.summary_ko || '');

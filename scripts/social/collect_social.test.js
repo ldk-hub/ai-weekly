@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { normalizeTweet, normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram, dedupe, filterByWindow, collectInstagram, collectX } = require("./collect_social");
+const { normalizeTweet, normalizeScrapedX, normalizeThread, normalizeRedditItem, normalizeInstagram, normalizeBlueskyPost, dedupe, filterByWindow, collectInstagram, collectX, collectBluesky } = require("./collect_social");
 const { parseCountToken, parseMetaCounts, parseMetaDate, parseMetaCaption, enrichItem, hasInstagramCookie, parseStreamedItems, buildEgoScript } = require("./ig_profile");
 
 const nowIso = new Date().toISOString();
@@ -164,6 +164,39 @@ assert.strictEqual(
   });
   assert.strictEqual(searchXCalled, 0, "X Scrapling 유효 수집 시 Agent-Reach 세션 폴백 생략");
   assert.strictEqual(xPrimaryOnly.length, 1);
+
+  // 5) Bluesky normalize & collect: 리포스트 제외, 썸네일/메트릭/URL 정규화 검증
+  const bskyRes = await collectBluesky(["simonwillison.net"], 48, {
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => ({
+        feed: [
+          {
+            reason: { $type: "app.bsky.feed.defs#reasonRepost" },
+            post: { uri: "at://did:plc:abc/app.bsky.feed.post/repost1", author: { handle: "other.bsky.social" }, record: { text: "skip repost", createdAt: nowIso } },
+          },
+          {
+            post: {
+              uri: "at://did:plc:abc/app.bsky.feed.post/orig1",
+              author: { handle: "simonwillison.net" },
+              record: { text: "New Claude tool breakdown", createdAt: nowIso },
+              embed: { external: { title: "Tool Note", uri: "https://example.com/tool", thumb: "https://cdn.bsky.app/thumb.jpg" } },
+              likeCount: 64,
+              repostCount: 12,
+              quoteCount: 3,
+              replyCount: 5,
+            },
+          },
+        ],
+      }),
+    }),
+  });
+  assert.strictEqual(bskyRes.length, 1);
+  assert.strictEqual(bskyRes[0].id, "bluesky:orig1");
+  assert.strictEqual(bskyRes[0].url, "https://bsky.app/profile/simonwillison.net/post/orig1");
+  assert.strictEqual(bskyRes[0].thumbnail, "https://cdn.bsky.app/thumb.jpg");
+  assert.strictEqual(bskyRes[0].metrics.reposts, 15);
+  assert.strictEqual(normalizeBlueskyPost({ post: { uri: "at://d/p/x1", author: { handle: "a.bsky.social" }, record: { text: "hi" } } }).platform, "bluesky");
 
   console.log("✅ collect_social.test.js 통과");
 })().catch((e) => {

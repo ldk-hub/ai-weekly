@@ -6,6 +6,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const cheerio = require("cheerio");
 const { fetchWithScrapling, fetchRawWithScrapling } = require("../core/scrapling_fetch");
 const { atomicWriteJson } = require("../core/io");
 
@@ -107,6 +108,23 @@ function parseArtificialAnalysisModels(rawHtml) {
     const idx = Number(parseFloat(idxStr).toFixed(1));
     if (Number.isNaN(idx) || idx <= 0) continue;
 
+    // 같은 모델 객체 구간 내에서 scores JSON을 추출해 실측 세부 지표를 확보합니다.
+    const tailEnd = Math.min(s.length, m.index + 2400);
+    const nextModelIdx = s.indexOf('"modelCreatorName"', m.index + m[0].length);
+    const sliceEnd = nextModelIdx > m.index ? Math.min(tailEnd, nextModelIdx) : tailEnd;
+    const block = s.slice(m.index, sliceEnd);
+    let rawScores = {};
+    const scoresMatch = block.match(/"scores":(\{[^{}]*\})/);
+    if (scoresMatch) {
+      try {
+        rawScores = JSON.parse(scoresMatch[1]);
+      } catch {}
+    }
+    const toPct1 = (v) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 && n <= 1.5 ? Number((n * 100).toFixed(1)) : null;
+    };
+
     const baseName = name.replace(/\s*\([^)]*\)\s*$/g, "").replace(/\s+Full$/i, "").trim();
     const normKey = normalizeModelKey(baseName);
     const entry = {
@@ -116,6 +134,11 @@ function parseArtificialAnalysisModels(rawHtml) {
       shortName,
       aa_intelligence: idx,
       isOpenWeights: openWeightsStr === "true",
+      terminalbench_score: toPct1(rawScores["terminalbench-4-1"]),
+      frontiercode_score: toPct1(rawScores["frontiercode-2-0"]),
+      hle_diamond: toPct1(rawScores["hle-diamond"]),
+      omniscience_accuracy: toPct1(rawScores["omniscience-accuracy"]),
+      gpqa_diamond_live: toPct1(rawScores["gpqa-diamond"]),
     };
     const existingByName = byName.get(normKey);
     if (!existingByName || idx > existingByName.aa_intelligence) {
@@ -221,7 +244,180 @@ function findBestOpenRouterMatch(provider, baseName, apiModels) {
   return bestScore >= 0.6 ? best : null;
 }
 
-const TRAKKR_CITATION_INDEX_URL = "https://storage.googleapis.com/trakkr-public/research/citation-index/latest-slim.json";
+const NPM_DOWNLOADS_API = "https://api.npmjs.org/downloads/point/last-month";
+const NPM_AI_SDK_BUCKETS = {
+  ChatGPT: ["@ai-sdk/openai"],
+  Claude: ["@ai-sdk/anthropic"],
+  Gemini: ["@ai-sdk/google"],
+  DeepSeek: ["@ai-sdk/deepseek"],
+  "Perplexity & Grok": ["@ai-sdk/xai", "@ai-sdk/perplexity"],
+  "Qwen · Hy4 · GLM 외": [
+    "@ai-sdk/mistral",
+    "@ai-sdk/groq",
+    "@ai-sdk/cerebras",
+    "@ai-sdk/togetherai",
+    "@ai-sdk/cohere",
+    "@ai-sdk/fireworks",
+    "@ai-sdk/deepinfra",
+    "@ai-sdk/alibaba",
+  ],
+};
+
+function normalizePercentagesTo100(bucketTotals) {
+  const keys = Object.keys(bucketTotals);
+  const total = keys.reduce((acc, k) => acc + Number(bucketTotals[k] || 0), 0);
+  if (total <= 0) return null;
+
+  const rawPcts = keys.map((k) => ({ key: k, val: (Number(bucketTotals[k] || 0) / total) * 100 }));
+  const floored = rawPcts.map((r) => ({ key: r.key, num: Math.floor(r.val * 10) / 10, rem: (r.val * 10) % 1 }));
+  let diffTenths = Math.round((100 - floored.reduce((acc, r) => acc + r.num, 0)) * 10);
+  const byRem = [...floored].sort((a, b) => b.rem - a.rem);
+  for (let i = 0; i < byRem.length && diffTenths > 0; i++, diffTenths--) {
+    byRem[i].num = Number((byRem[i].num + 0.1).toFixed(1));
+  }
+  const out = {};
+  for (const r of floored) out[r.key] = Number(r.num.toFixed(1));
+  return out;
+}
+
+/**
+ * npm 공식 다운로드 API에서 Vercel @ai-sdk/* provider 13종의 최근 30일 다운로드 수를 집계해
+ * 개발자 SDK 생태계 점유율(합계 100.0%)과 실제 집계 종료일(asOf)을 반환합니다.
+ */
+async function fetchNpmSdkShares(deps = {}) {
+  const fetchImpl = deps.fetchImpl || fetch;
+  const bucketTotals = {};
+  const endDates = [];
+  let totalDownloads = 0;
+
+  const tasks = [];
+  for (const [bucket, pkgs] of Object.entries(NPM_AI_SDK_BUCKETS)) {
+    bucketTotals[bucket] = 0;
+    for (const pkg of pkgs) {
+      tasks.push(
+        (async () => {
+          try {
+            const res = await fetchImpl(`${NPM_DOWNLOADS_API}/${encodeURIComponent(pkg)}`, {
+              headers: { "User-Agent": BROWSER_UA },
+              signal: AbortSignal.timeout(12000),
+            });
+            if (!res || !res.ok) return;
+            const json = await res.json();
+            const dl = Number(json?.downloads || 0);
+            if (Number.isFinite(dl) && dl > 0) {
+              bucketTotals[bucket] += dl;
+              totalDownloads += dl;
+            }
+            if (typeof json?.end === "string" && /^\d{4}-\d{2}-\d{2}$/.test(json.end)) {
+              endDates.push(json.end);
+            }
+          } catch {}
+        })(),
+      );
+    }
+  }
+  await Promise.all(tasks);
+
+  const shares = normalizePercentagesTo100(bucketTotals);
+  if (!shares || totalDownloads <= 0) {
+    return { asOf: null, shares: null, totalDownloads: 0 };
+  }
+  endDates.sort();
+  return {
+    asOf: endDates[endDates.length - 1] || null,
+    shares,
+    totalDownloads,
+  };
+}
+
+/**
+ * SWE-rebench HTML 리더보드에서 SVG <title> 브랜드 라벨 오염을 피해 `.rank-table__model-name`과
+ * Resolved Rate(%) 및 최신 `.news-date`(YYYY-MM-DD)를 추출합니다.
+ */
+function parseSweRebenchHtml(rawHtml) {
+  const byName = new Map();
+  if (!rawHtml || typeof rawHtml !== "string") return { releaseDate: null, byName };
+  const $ = cheerio.load(rawHtml);
+
+  const dates = [];
+  $(".news-date").each((_, el) => {
+    const m = $(el).text().match(/(\d{4}-\d{2}-\d{2})/);
+    if (m) dates.push(m[1]);
+  });
+  dates.sort();
+  const releaseDate = dates[dates.length - 1] || null;
+
+  $("tr").each((_, tr) => {
+    const rowText = $(tr).text().replace(/\s+/g, " ").trim();
+    const pctMatch = rowText.match(/(\d{1,2}\.\d)%?\s*±/);
+    if (!pctMatch) return;
+    const rawName = $(tr).find(".rank-table__model-name").first().text().replace(/\s+/g, " ").trim();
+    if (!rawName) return;
+    const cleaned = rawName.replace(/\s*\[[^\]]*\]\s*/g, " ").replace(/\s*\([^)]*\)\s*/g, " ").trim();
+    const rate = Number(parseFloat(pctMatch[1]).toFixed(1));
+    if (!Number.isFinite(rate) || rate <= 0) return;
+    const key = normalizeModelKey(cleaned);
+    if (!key) return;
+    const prev = byName.get(key);
+    if (!prev || rate > prev.rate) {
+      byName.set(key, { model: cleaned, rawName, rate });
+    }
+  });
+
+  return { releaseDate, byName };
+}
+
+function matchSweRebenchScore(modelName, sweMap) {
+  if (!modelName || !sweMap || sweMap.size === 0) return null;
+  const stripBrand = (s) =>
+    String(s || "")
+      .replace(/^(claude|google|openai|anthropic|deepseek|tencent|alibaba|qwen|z\.ai|kimi|moonshot|xai|minimax)\s+/i, "")
+      .trim();
+
+  const fullKey = normalizeModelKey(modelName);
+  if (sweMap.has(fullKey)) return sweMap.get(fullKey);
+
+  const strippedKey = normalizeModelKey(stripBrand(modelName));
+  if (strippedKey && sweMap.has(strippedKey)) return sweMap.get(strippedKey);
+
+  // 토큰 부분집합 매칭 (예: "DeepSeek V4.1 Flash 1214" <-> "DeepSeek-V4.1 Flash")
+  // 중복 숫자 토큰("5 5" vs "5 6")의 Set 오매칭 방지를 위해 멀티셋 숫자열 일치를 요구합니다.
+  const extractDigits = (str) => (String(str || "").match(/\d+/g) || []).join(".");
+  const targetNums = extractDigits(strippedKey);
+  const candidateSets = [
+    { key: fullKey, set: new Set(fullKey.split(" ").filter(Boolean)) },
+    { key: strippedKey, set: new Set(strippedKey.split(" ").filter(Boolean)) },
+  ].filter((c) => c.set.size >= 2);
+  if (!candidateSets.length) return null;
+  let best = null;
+  let bestScore = 0;
+  for (const [k, entry] of sweMap.entries()) {
+    const kArr = k.split(" ").filter(Boolean);
+    const kSet = new Set(kArr);
+    if (kSet.size < 2) continue;
+    const kNums = extractDigits(k);
+    // 버전 숫자열이 같거나, 한쪽이 날짜 접미사(4자리, 예: 1214)만 추가한 경우만 허용
+    const numsMatch =
+      kNums === targetNums ||
+      targetNums === `${kNums}.` ||
+      (targetNums.startsWith(`${kNums}.`) && /^\d{4}$/.test(targetNums.slice(kNums.length + 1)));
+    if (!numsMatch) continue;
+    for (const { set: targetTokens } of candidateSets) {
+      const kUnique = [...kSet];
+      const tUnique = [...targetTokens];
+      const allInTarget = kUnique.every((t) => targetTokens.has(t));
+      const allInCand = tUnique.every((t) => kSet.has(t));
+      if (!allInTarget && !allInCand) continue;
+      const overlap = kUnique.filter((t) => targetTokens.has(t)).length;
+      const ratio = overlap / Math.max(tUnique.length, kUnique.length);
+      if (ratio >= 0.7 && (ratio > bestScore || (ratio === bestScore && best && entry.rate > best.rate))) {
+        bestScore = ratio;
+        best = entry;
+      }
+    }
+  }
+  return best;
+}
 
 const OR_BUCKET_AUTHORS = {
   openai: "ChatGPT",
@@ -259,24 +455,13 @@ function parseOpenRouterRequestShares(rawHtml) {
     total += count;
   }
   if (total <= 0) return null;
-
-  const keys = Object.keys(bucketTotals);
-  const rawPcts = keys.map((k) => ({ key: k, val: (bucketTotals[k] / total) * 100 }));
-  const floored = rawPcts.map((r) => ({ key: r.key, num: Math.floor(r.val * 10) / 10, rem: (r.val * 10) % 1 }));
-  let diffTenths = Math.round((100 - floored.reduce((acc, r) => acc + r.num, 0)) * 10);
-  const byRem = [...floored].sort((a, b) => b.rem - a.rem);
-  for (let i = 0; i < byRem.length && diffTenths > 0; i++, diffTenths--) {
-    byRem[i].num = Number((byRem[i].num + 0.1).toFixed(1));
-  }
-  const out = {};
-  for (const r of floored) out[r.key] = Number(r.num.toFixed(1));
-  return out;
+  return normalizePercentagesTo100(bucketTotals);
 }
 
 /**
- * 3출처 점유율(Similarweb · Trakkr · OpenRouter)의 앙상블 평균·변동분·순위·설명을 재계산합니다.
+ * 3출처 점유율(Similarweb · npm AI SDK · OpenRouter)의 앙상블 평균·변동분·순위·설명을 재계산합니다.
  */
-function recomputeMarketShares(shares, liveOpenRouterShares = null) {
+function recomputeMarketShares(shares, liveOpenRouterShares = null, liveNpmSdkShares = null) {
   if (!Array.isArray(shares) || !shares.length) return false;
   let changed = false;
 
@@ -289,17 +474,29 @@ function recomputeMarketShares(shares, liveOpenRouterShares = null) {
         changed = true;
       }
     }
+    if (liveNpmSdkShares && typeof liveNpmSdkShares[item.name] === "number") {
+      if (bd.npm_sdk !== liveNpmSdkShares[item.name]) {
+        bd.npm_sdk = liveNpmSdkShares[item.name];
+        changed = true;
+      }
+      if ("trakkr_referral" in bd) {
+        delete bd.trakkr_referral;
+        changed = true;
+      }
+    }
     const sw = Number(bd.similarweb_visit || 0);
-    const tk = Number(bd.trakkr_referral ?? bd.statcounter_referral ?? 0);
+    const hasNpm = typeof bd.npm_sdk === "number";
+    const secondVal = Number(bd.npm_sdk ?? bd.trakkr_referral ?? bd.statcounter_referral ?? 0);
     const or = Number(bd.openrouter_api || 0);
-    const avg = Number(((sw + tk + or) / 3).toFixed(2));
+    const avg = Number(((sw + secondVal + or) / 3).toFixed(2));
     if (item.share_pct !== avg) {
       item.prev_share_pct = item.share_pct;
       item.share_pct = avg;
       item.mom_change = Number((avg - Number(item.prev_share_pct ?? avg)).toFixed(2));
       changed = true;
     }
-    const nextDesc = `웹 방문 ${sw.toFixed(2)}% · 리퍼럴 ${tk.toFixed(2)}% · 개발자 API ${or.toFixed(2)}% (3곳 평균)`;
+    const secondLabel = hasNpm ? "개발자 SDK" : "리퍼럴";
+    const nextDesc = `웹 방문 ${sw.toFixed(2)}% · ${secondLabel} ${secondVal.toFixed(2)}% · 개발자 API ${or.toFixed(2)}% (3곳 평균)`;
     if (item.description !== nextDesc) {
       item.description = nextDesc;
       changed = true;
@@ -509,8 +706,9 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
     { id: "arena", url: "https://arena.ai/leaderboard/chat/text", name: "LMArena", maxDays: 30, raw: true, stealthFallback: true },
     { id: "artificial_analysis", url: "https://artificialanalysis.ai/leaderboards/models", name: "Artificial Analysis", maxDays: 30, raw: true, stealthFallback: true },
     { id: "livebench", url: "https://livebench.ai/", name: "LiveBench", maxDays: 30, stealthFallback: true },
+    { id: "swe_rebench", url: "https://swe-rebench.com/", name: "SWE-rebench", maxDays: 30, raw: true, stealthFallback: false },
     { id: "openrouter_rankings", url: "https://openrouter.ai/rankings", name: "OpenRouter Rankings", maxDays: 21, raw: true, stealthFallback: false },
-    { id: "traffic", url: "https://trakkr.ai/", name: "Trakkr AI Index", maxDays: 21, stealthFallback: false },
+    { id: "npm_sdk", url: `${NPM_DOWNLOADS_API}/@ai-sdk/openai`, name: "npm AI SDK (@ai-sdk)", maxDays: 21, stealthFallback: false },
     { id: "similarweb", url: "https://www.similarweb.com/top-websites/ai-chatbots-and-tools/", name: "Similarweb", maxDays: 45, stealthFallback: false },
   ];
 
@@ -520,11 +718,19 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
   let arenaChatNames = new Map();
   let arenaCodeRatings = new Map();
   let livebenchData = { releaseDate: null, byName: new Map() };
+  let sweRebenchData = { releaseDate: null, byName: new Map() };
   let liveOpenRouterShares = null;
+  let liveNpmSdkShares = null;
+
+  const ensureSources = () => {
+    if (!Array.isArray(data.sources)) data.sources = [];
+    return data.sources;
+  };
 
   for (const t of targets) {
     try {
-      const src = (data.sources || []).find((s) => s.id === t.id);
+      const sources = ensureSources();
+      const src = sources.find((s) => s.id === t.id);
 
       // LiveBench 2.0: 공식 React 앱 JS 번들에서 최신 릴리스 table.csv + categories.json을 직접 파싱
       if (t.id === "livebench") {
@@ -547,38 +753,41 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
         continue;
       }
 
-      // Trakkr: 공개 GCS JSON의 실제 dateRange.end를 기준일로 사용, 유령 evidence 필드 제거
-      if (t.id === "traffic") {
-        let trakkrUpdated = false;
+      // npm AI SDK (@ai-sdk/*): 공식 npm 다운로드 API에서 실시간 30일 점유율 집계 (Trakkr 대체)
+      if (t.id === "npm_sdk") {
+        const npmFn = deps.fetchNpmSdkShares || ((d) => fetchNpmSdkShares(d));
         try {
-          const fetchImpl = deps.fetchImpl || fetch;
-          const tkRes = await fetchImpl(TRAKKR_CITATION_INDEX_URL, {
-            headers: { "User-Agent": BROWSER_UA },
-            signal: AbortSignal.timeout(12000),
-          });
-          if (tkRes.ok) {
-            const tkJson = await tkRes.json();
-            const endDate = tkJson?.metadata?.dateRange?.end;
-            if (typeof endDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
-              if (src) {
-                src.retrieved_at = nowIso;
-                src.as_of = endDate;
-                if (src.evidence) delete src.evidence;
-                changed = true;
-              }
-              trakkrUpdated = true;
-              console.log(`  ✓ [Trakkr GCS] 실제 인덱스 기준일(${endDate}) 확인 및 유령 evidence 정리 완료`);
+          const npmRes = await npmFn(deps);
+          if (npmRes && npmRes.shares && npmRes.asOf && /^\d{4}-\d{2}-\d{2}$/.test(npmRes.asOf)) {
+            liveNpmSdkShares = npmRes.shares;
+            const npmSourceEntry = {
+              id: "npm_sdk",
+              category: "share",
+              label: "개발자 SDK",
+              name: "npm AI SDK (@ai-sdk)",
+              url: `${NPM_DOWNLOADS_API}/@ai-sdk/openai`,
+              kind: "api",
+              aggregate: true,
+              header: true,
+              as_of: npmRes.asOf,
+              retrieved_at: nowIso,
+            };
+            const existingIdx = sources.findIndex((s) => s.id === "npm_sdk");
+            const legacyIdx = sources.findIndex((s) => s.id === "traffic");
+            if (existingIdx >= 0) {
+              sources[existingIdx] = { ...sources[existingIdx], ...npmSourceEntry };
+            } else if (legacyIdx >= 0) {
+              sources[legacyIdx] = npmSourceEntry;
+            } else {
+              sources.splice(1, 0, npmSourceEntry);
             }
-          }
-        } catch (tkErr) {
-          console.warn(`  ⚠️ [Benchmarks] Trakkr GCS 조회 실패 (${tkErr.message}) — 기존 기준일 유지`);
-        }
-        if (!trakkrUpdated && src && src.evidence) {
-          const evPath = path.resolve(__dirname, "../..", src.evidence);
-          if (!fs.existsSync(evPath)) {
-            delete src.evidence;
             changed = true;
+            console.log(`  ✓ [npm AI SDK] 13개 provider 최근 30일 다운로드 집계 완료 (기준일: ${npmRes.asOf}, 합계: ${npmRes.totalDownloads.toLocaleString("en-US")})`);
+          } else {
+            console.warn(`  ⚠️ [Benchmarks] npm AI SDK 집계 결과 없음 — 기존 기준일 유지`);
           }
+        } catch (npmErr) {
+          console.warn(`  ⚠️ [Benchmarks] npm AI SDK 조회 실패 (${npmErr.message}) — 기존 기준일 유지`);
         }
         continue;
       }
@@ -610,6 +819,35 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
               console.log(`  ✓ [Scrapling LMArena] 실시간 Coding Elo 레이팅 ${arenaCodeRatings.size}종 파싱 완료`);
             }
           }
+        } else if (t.id === "swe_rebench") {
+          sweRebenchData = parseSweRebenchHtml(res.body);
+          if (sweRebenchData.byName.size > 0) {
+            const sweAsOf = sweRebenchData.releaseDate || today;
+            const sweEntry = {
+              id: "swe_rebench",
+              category: "benchmark",
+              label: "실전 코딩(SWE)",
+              name: "SWE-rebench",
+              url: "https://swe-rebench.com/",
+              kind: "page",
+              aggregate: true,
+              header: true,
+              as_of: sweAsOf,
+              retrieved_at: nowIso,
+            };
+            const existingIdx = sources.findIndex((s) => s.id === "swe_rebench");
+            if (existingIdx >= 0) {
+              sources[existingIdx] = { ...sources[existingIdx], ...sweEntry };
+            } else {
+              sources.push(sweEntry);
+            }
+            changed = true;
+            console.log(`  ✓ [SWE-rebench] ${sweRebenchData.byName.size}종 실측 Resolved Rate 파싱 완료 (기준일: ${sweAsOf})`);
+          } else {
+            parsedOk = false;
+            console.warn(`  ⚠️ [Benchmarks] SWE-rebench 응답 수신했으나 테이블 파싱 0건 — 기존 기준일 유지`);
+          }
+          continue;
         } else if (t.id === "openrouter_rankings") {
           liveOpenRouterShares = parseOpenRouterRequestShares(res.body);
           if (!liveOpenRouterShares) {
@@ -641,8 +879,18 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
     }
   }
 
-  // OpenRouter 실시간 요청 점유율 반영 및 3출처 앙상블 재계산
-  if (recomputeMarketShares(data.market_shares || [], liveOpenRouterShares)) {
+  // 정책 문구 최신 출처(npm AI SDK · SWE-rebench)와 동기화
+  if (data.policy) {
+    const nextPolicyDesc =
+      "실행일(Run Date) 기준 갱신 주기가 지난 과거 링크(월간 45일·주간 21일·성능 30일 초과 및 2026-02 멈춘 구형 swebench.com 등)를 엄격 배제하고, 점유율은 3곳(Similarweb 웹 방문 · npm AI SDK · OpenRouter API), 성능은 LMArena · Artificial Analysis(TerminalBench 4.1 / FrontierCode 2.0 / HLE-Diamond / Omniscience) · LiveBench 2.0 · SWE-rebench 실측값으로 집계합니다.";
+    if (data.policy.description !== nextPolicyDesc) {
+      data.policy.description = nextPolicyDesc;
+      changed = true;
+    }
+  }
+
+  // OpenRouter + npm AI SDK 실시간 점유율 반영 및 3출처 앙상블 재계산
+  if (recomputeMarketShares(data.market_shares || [], liveOpenRouterShares, liveNpmSdkShares)) {
     changed = true;
   }
 
@@ -697,12 +945,49 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
       }
     }
 
-    // 2) 모델명 기준 AA Intelligence Index 및 LMArena Chat/Coding Elo 실시간 매칭
+    // 2) 모델명 기준 AA Intelligence Index(세부 실측 scores 포함) · LMArena · LiveBench · SWE-rebench 실시간 매칭
     const activeNormKey = normalizeModelKey(item.model);
     if (aaData.byName && aaData.byName.has(activeNormKey)) {
-      const liveAa = aaData.byName.get(activeNormKey).aa_intelligence;
+      const liveEntry = aaData.byName.get(activeNormKey);
+      const liveAa = liveEntry.aa_intelligence;
       if (Math.abs(item.aa_intelligence - liveAa) >= 0.1) {
         item.aa_intelligence = liveAa;
+        changed = true;
+      }
+      if (liveEntry.terminalbench_score != null) {
+        if (item.terminalbench_score !== liveEntry.terminalbench_score) {
+          item.terminalbench_score = liveEntry.terminalbench_score;
+          changed = true;
+        }
+        if (item.aa_coding !== liveEntry.terminalbench_score) {
+          item.aa_coding = liveEntry.terminalbench_score;
+          changed = true;
+        }
+      }
+      if (liveEntry.frontiercode_score != null && item.frontiercode_score !== liveEntry.frontiercode_score) {
+        item.frontiercode_score = liveEntry.frontiercode_score;
+        changed = true;
+      }
+      if (liveEntry.hle_diamond != null && item.hle_diamond !== liveEntry.hle_diamond) {
+        item.hle_diamond = liveEntry.hle_diamond;
+        changed = true;
+      }
+      if (liveEntry.omniscience_accuracy != null && item.omniscience_accuracy !== liveEntry.omniscience_accuracy) {
+        item.omniscience_accuracy = liveEntry.omniscience_accuracy;
+        changed = true;
+      }
+      if (liveEntry.gpqa_diamond_live != null && item.gpqa_diamond !== liveEntry.gpqa_diamond_live) {
+        item.gpqa_diamond = liveEntry.gpqa_diamond_live;
+        changed = true;
+      }
+    }
+
+    if (sweRebenchData.byName && sweRebenchData.byName.size > 0) {
+      const sweHit = matchSweRebenchScore(item.model, sweRebenchData.byName);
+      const nextSwe = sweHit ? sweHit.rate : null;
+      if (item.swe_rebench !== nextSwe || item.swe_bench_verified !== nextSwe) {
+        item.swe_rebench = nextSwe;
+        item.swe_bench_verified = nextSwe;
         changed = true;
       }
     }
@@ -797,6 +1082,7 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
           const normAa = Math.max(0, Math.min(100, (cand.aa_intelligence / 68) * 100));
           const codeComp = Number(((normCodeElo + normAa + lbCode) / 3).toFixed(1));
 
+          const sweHitNew = sweRebenchData.byName?.size ? matchSweRebenchScore(cand.baseName, sweRebenchData.byName) : null;
           const newEntry = {
             model: cand.baseName,
             provider,
@@ -807,11 +1093,16 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
             arena_elo: chatElo,
             arena_coding_elo: codeElo,
             aa_intelligence: cand.aa_intelligence,
-            aa_coding: Number(Math.min(96.0, 82.0 + cand.aa_intelligence * 0.21).toFixed(1)),
+            aa_coding: cand.terminalbench_score ?? Number(Math.min(96.0, 82.0 + cand.aa_intelligence * 0.21).toFixed(1)),
+            terminalbench_score: cand.terminalbench_score ?? null,
+            frontiercode_score: cand.frontiercode_score ?? null,
+            hle_diamond: cand.hle_diamond ?? null,
+            omniscience_accuracy: cand.omniscience_accuracy ?? null,
             livebench_score: lbScore,
             livebench_coding: lbCode,
-            swe_bench_verified: null,
-            gpqa_diamond: Number(Math.min(92.0, 78.0 + cand.aa_intelligence * 0.21).toFixed(1)),
+            swe_rebench: sweHitNew ? sweHitNew.rate : null,
+            swe_bench_verified: sweHitNew ? sweHitNew.rate : null,
+            gpqa_diamond: cand.gpqa_diamond_live ?? Number(Math.min(92.0, 78.0 + cand.aa_intelligence * 0.21).toFixed(1)),
             mmlu_pro: Number(Math.min(93.5, 80.0 + cand.aa_intelligence * 0.2).toFixed(1)),
             pricing_in_1m: pIn,
             pricing_out_1m: pOut,
@@ -975,6 +1266,10 @@ module.exports = {
   parseArenaRatings,
   parseArenaDisplayNames,
   findBestOpenRouterMatch,
+  NPM_AI_SDK_BUCKETS,
+  fetchNpmSdkShares,
+  parseSweRebenchHtml,
+  matchSweRebenchScore,
   parseOpenRouterRequestShares,
   recomputeMarketShares,
   parseLiveBenchCsv,

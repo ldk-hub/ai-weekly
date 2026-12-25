@@ -7,8 +7,8 @@
  *    - 실행일(Run Date) 기준 점유율 출처는 45일(주간/일간 21일) 초과, 성능 벤치마크 출처는 30일 초과 미갱신 시 즉시 배제
  *    - 파싱 불가/미래 날짜 as_of 차단, 2026년 2월 이후 갱신이 멈춘 구형 swebench.com 등 과거 링크 원천 차단
  * 2. Multi-Source Ensemble Average (다중 출처 평균 산출):
- *    - 점유율: Similarweb(웹 방문) + Trakkr(AI 리퍼럴) + OpenRouter(개발자 API) 3곳 평균 정합성 및 합계 100% 검증
- *    - 성능: LMArena(Elo) + Artificial Analysis(Index) + LiveBench(Score) 3대 리더보드 모두 존재 및 종합 평균 정합성 검증
+ *    - 점유율: Similarweb(웹 방문) + npm AI SDK(개발자 SDK) + OpenRouter(개발자 API) 3곳 평균 정합성 및 합계 100% 검증
+ *    - 성능: LMArena(Elo) + Artificial Analysis(Index/실측 scores) + LiveBench 2.0 + SWE-rebench 교차 검증
  * 3. Legacy Model Blocklist:
  *    - 과거 구버전 모델을 엄격히 차단하고 현행 프론티어 모델만 허용
  */
@@ -82,7 +82,7 @@ function validateBenchmarksData(data, runDate = new Date()) {
     const asOfMs = Date.parse(src.as_of);
     const ageDays = Math.floor((todayMs - asOfMs) / (1000 * 60 * 60 * 24));
     const maxDays =
-      src.id === "trakkr" || src.id === "traffic" || src.id === "openrouter_rankings"
+      src.id === "npm_sdk" || src.id === "trakkr" || src.id === "traffic" || src.id === "openrouter_rankings"
         ? 21
         : src.category === "share"
         ? 45
@@ -110,7 +110,9 @@ function validateBenchmarksData(data, runDate = new Date()) {
   for (const item of shares) {
     const bd = item.sources_breakdown;
     const referralVal =
-      bd && typeof bd.trakkr_referral === "number"
+      bd && typeof bd.npm_sdk === "number"
+        ? bd.npm_sdk
+        : bd && typeof bd.trakkr_referral === "number"
         ? bd.trakkr_referral
         : bd && typeof bd.statcounter_referral === "number"
         ? bd.statcounter_referral

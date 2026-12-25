@@ -16,6 +16,7 @@
     "data:lounge": "node scripts/community/collect_lounge.js",
     "sync:obsidian": "node scripts/obsidian_export.js",
     "data:benchmarks": "node scripts/benchmarks/fetch-openrouter.js && node scripts/benchmarks/curate-benchmarks.js",
+    "audit:sources": "node scripts/core/audit-sources.js",
     "data:plugins": "node scripts/plugins/collect.js && node scripts/plugins/scan-install-entry.js && node scripts/plugins/curate.js && node scripts/plugins/curate.js --validate && node scripts/stars/collect-stars.js --sync-new",
     "data:publish": "node scripts/plugins/publish-curated.js",
     "data:scan": "node scripts/plugins/scan-install-entry.js",
@@ -29,10 +30,13 @@
   },
   "dependencies": {
     "cheerio": "^1.2.0",
+    "earcut": "^3.3.0",
     "moment-timezone": "^0.6.3",
     "playwright": "^1.61.1",
     "rss-parser": "^3.13.0",
     "three": "^0.170.0",
-    "trystero": "^0.27.0"
+    "three-mesh-bvh": "^0.10.1",
+    "trystero": "^0.27.0",
+    "yuka": "^0.7.8"
   }
 }
