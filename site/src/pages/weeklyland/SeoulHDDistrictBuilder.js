@@ -123,69 +123,69 @@ function createHDRoadTexture(kind = "brt_twoway") {
     for (let x = 0; x <= w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
     for (let y = 0; y <= h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
   } else if (kind === "brt_oneway") {
-    // Separated one-way carriageway: outer concrete shoulder on right, crisp thin yellow median line on left
+    // Separated one-way carriageway: subtle dark granite edge on right, crisp thin yellow median line on left
     ctx.fillStyle = "#facc15";
     ctx.fillRect(4, 0, 5, h);
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillRect(w - 10, 0, 10, h);
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillRect(14, 0, 5, h);
-    ctx.fillRect(w - 20, 0, 5, h);
+    ctx.fillStyle = "#64748b";
+    ctx.fillRect(w - 6, 0, 6, h);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(13, 0, 4, h);
+    ctx.fillRect(w - 14, 0, 4, h);
     ctx.fillStyle = "#2582f6";
-    ctx.fillRect(w * 0.14, 0, 7, h);
-    ctx.fillStyle = "rgba(241,245,249,0.92)";
+    ctx.fillRect(w * 0.14, 0, 6, h);
+    ctx.fillStyle = "rgba(241,245,249,0.90)";
     for (let y = 12; y < h; y += 64) {
-      ctx.fillRect(w * 0.42 - 3, y, 5, 30);
-      ctx.fillRect(w * 0.70 - 3, y, 5, 30);
+      ctx.fillRect(w * 0.42 - 2, y, 5, 30);
+      ctx.fillRect(w * 0.70 - 2, y, 5, 30);
     }
   } else if (kind === "brt_twoway") {
-    ctx.fillStyle = "#9ca3af";
-    ctx.fillRect(0, 0, 12, h);
-    ctx.fillRect(w - 12, 0, 12, h);
-    ctx.fillStyle = "#e5e7eb";
-    ctx.fillRect(19, 0, 6, h);
-    ctx.fillRect(w - 25, 0, 6, h);
+    ctx.fillStyle = "#64748b";
+    ctx.fillRect(0, 0, 6, h);
+    ctx.fillRect(w - 6, 0, 6, h);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(12, 0, 4, h);
+    ctx.fillRect(w - 16, 0, 4, h);
     ctx.fillStyle = "#2582f6";
-    ctx.fillRect(w * 0.85, 0, 7, h);
-    ctx.fillStyle = "#facc15";
-    ctx.fillRect(w * 0.5 - 8, 0, 5, h);
-    ctx.fillRect(w * 0.5 + 3, 0, 5, h);
-    ctx.fillStyle = "rgba(241,245,249,0.9)";
-    for (let y = 12; y < h; y += 64) {
-      ctx.fillRect(w * 0.25 - 3, y, 5, 30);
-      ctx.fillRect(w * 0.72 - 3, y, 5, 30);
-    }
-  } else if (kind === "arterial_oneway") {
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillRect(4, 0, 5, h);
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillRect(w - 9, 0, 9, h);
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillRect(w - 18, 0, 5, h);
-    ctx.fillStyle = "rgba(241,245,249,0.88)";
-    for (let y = 14; y < h; y += 64) ctx.fillRect(w * 0.5 - 3, y, 5, 30);
-  } else if (kind === "arterial_twoway") {
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillRect(0, 0, 12, h);
-    ctx.fillRect(w - 12, 0, 12, h);
+    ctx.fillRect(w * 0.85, 0, 6, h);
     ctx.fillStyle = "#facc15";
     ctx.fillRect(w * 0.5 - 7, 0, 4, h);
     ctx.fillRect(w * 0.5 + 3, 0, 4, h);
-    ctx.fillStyle = "rgba(241,245,249,0.8)";
+    ctx.fillStyle = "rgba(241,245,249,0.88)";
+    for (let y = 12; y < h; y += 64) {
+      ctx.fillRect(w * 0.25 - 2, y, 5, 30);
+      ctx.fillRect(w * 0.72 - 2, y, 5, 30);
+    }
+  } else if (kind === "arterial_oneway") {
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(4, 0, 4, h);
+    ctx.fillStyle = "#64748b";
+    ctx.fillRect(w - 6, 0, 6, h);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(w - 14, 0, 4, h);
+    ctx.fillStyle = "rgba(241,245,249,0.86)";
+    for (let y = 14; y < h; y += 64) ctx.fillRect(w * 0.5 - 2, y, 5, 30);
+  } else if (kind === "arterial_twoway") {
+    ctx.fillStyle = "#64748b";
+    ctx.fillRect(0, 0, 6, h);
+    ctx.fillRect(w - 6, 0, 6, h);
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(w * 0.5 - 7, 0, 4, h);
+    ctx.fillRect(w * 0.5 + 3, 0, 4, h);
+    ctx.fillStyle = "rgba(241,245,249,0.80)";
     for (let y = 16; y < h; y += 64) {
       ctx.fillRect(w * 0.26 - 2, y, 4, 28);
       ctx.fillRect(w * 0.74 - 2, y, 4, 28);
     }
   } else if (kind === "collector") {
-    ctx.fillStyle = "#64748b";
-    ctx.fillRect(0, 0, 10, h);
-    ctx.fillRect(w - 10, 0, 10, h);
-    ctx.fillStyle = "rgba(250,204,21,0.72)";
-    for (let y = 18; y < h; y += 64) ctx.fillRect(w * 0.5 - 3, y, 6, 30);
+    ctx.fillStyle = "#4b5563";
+    ctx.fillRect(0, 0, 6, h);
+    ctx.fillRect(w - 6, 0, 6, h);
+    ctx.fillStyle = "rgba(250,204,21,0.70)";
+    for (let y = 18; y < h; y += 64) ctx.fillRect(w * 0.5 - 2, y, 5, 30);
   } else {
-    ctx.fillStyle = "#525b68";
-    ctx.fillRect(0, 0, 7, h);
-    ctx.fillRect(w - 7, 0, 7, h);
+    ctx.fillStyle = "#3f4754";
+    ctx.fillRect(0, 0, 5, h);
+    ctx.fillRect(w - 5, 0, 5, h);
   }
 
   const tex = new THREE.CanvasTexture(c);
@@ -635,29 +635,40 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   }
   const stitchedRoads = stitchRoadPolylines(filteredRawRoads, { tol: 0.65, minDot: 0.35 });
 
-  for (const r of stitchedRoads) {
+  const exactGy = (x, z) => {
+    if (!terrain) return 0;
+    const base = typeof terrain.getExactSurfaceHeightAt === "function" ? terrain.getExactSurfaceHeightAt(x, z) : terrain.getHeightAt(x, z);
+    return Math.max(waterLevel + 0.14, base);
+  };
+
+  for (let rIdx = 0; rIdx < stitchedRoads.length; rIdx++) {
+    const r = stitchedRoads[rIdx];
     let key = "local";
-    let yOff = 0.15;
+    let yOff = 0.145;
     if (r.tier === "overpass") { key = "overpass"; yOff = 1.85; }
-    else if (r.tier === "pedestrian") { key = "pedestrian"; yOff = 0.14; }
-    else if (r.tier === "brt_arterial") { key = r.oneway ? "brt_oneway" : "brt_twoway"; yOff = r.isBridge ? 1.55 : 0.21; }
-    else if (r.tier === "arterial") { key = r.oneway ? "arterial_oneway" : "arterial_twoway"; yOff = r.isBridge ? 1.50 : 0.19; }
+    else if (r.tier === "pedestrian") { key = "pedestrian"; yOff = 0.13; }
+    else if (r.tier === "brt_arterial") { key = r.oneway ? "brt_oneway" : "brt_twoway"; yOff = r.isBridge ? 1.55 : 0.218; }
+    else if (r.tier === "arterial") { key = r.oneway ? "arterial_oneway" : "arterial_twoway"; yOff = r.isBridge ? 1.50 : 0.198; }
     else if (r.tier === "collector") { key = "collector"; yOff = r.isBridge ? 1.45 : 0.175; }
 
-    const pts = subdividePolylineForTerrain(r.pts, 4.5, (ax, az, bx, bz) => {
+    const pts = subdividePolylineForTerrain(r.pts, 3.5, (ax, az, bx, bz) => {
+      const ha = rawGroundH(ax, az);
+      const hb = rawGroundH(bx, bz);
       const dist = Math.hypot(bx - ax, bz - az) || 1;
-      return Math.abs(rawGroundH(ax, az) - rawGroundH(bx, bz)) / dist > 0.04;
+      return Math.abs(ha - hb) / dist > 0.035 || ha > 1.2 || hb > 1.2;
     });
     const halfW = Math.max(0.6, (r.w || 1.8) * 0.5);
     const isSloped = pts.some(([px, pz]) => rawGroundH(px, pz) > 1.2);
+    const yJitter = r.tier === "overpass" ? 0 : ((rIdx % 7) - 3) * 0.0025;
 
     const rg = buildCleanRoadRibbonGeo(pts, halfW, {
-      groundHFn: gy,
-      yOff: isSloped && r.tier !== "overpass" ? Math.max(yOff, 0.26) : yOff,
+      groundHFn: isSloped ? exactGy : gy,
+      yOff: isSloped && r.tier !== "overpass" ? 0.15 : yOff,
+      yJitter,
       uvScale: r.tier === "local" ? 0.18 : 0.12,
       maxMiter: 1.6,
       addSkirt: isSloped || r.tier === "overpass",
-      skirtDepth: r.tier === "overpass" ? 0.35 : isSloped ? 1.6 : 0.55,
+      skirtDepth: r.tier === "overpass" ? 0.35 : 0.45,
       isBridge: r.isBridge && r.tier !== "overpass",
       bridgeThickness: 0.48,
     });
@@ -696,9 +707,8 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     }
 
     if ((r.tier === "brt_arterial" || r.tier === "arterial") && !r.isBridge) {
-      const curbPad = r.oneway ? 0.25 : 0.72;
-      const cg = buildCleanRoadRibbonGeo(pts, halfW + curbPad, {
-        groundHFn: gy,
+      const cg = buildCleanRoadRibbonGeo(pts, halfW + 0.14, {
+        groundHFn: isSloped ? exactGy : gy,
         yOff: 0.115,
         uvScale: 0.15,
         maxMiter: 1.6,
@@ -744,7 +754,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     if (cm) {
       const m = new THREE.Mesh(
         cm,
-        new THREE.MeshStandardMaterial({ color: 0x9aa3ae, roughness: 0.88, metalness: 0.04, polygonOffset: true, polygonOffsetFactor: -1 })
+        new THREE.MeshStandardMaterial({ color: 0x434b56, roughness: 0.90, metalness: 0.04, polygonOffset: true, polygonOffsetFactor: -1 })
       );
       m.receiveShadow = true;
       group.add(m);
@@ -787,12 +797,13 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     group.add(mesh);
   }
 
-  // Real Polygonized Intersection Asphalt Pads via earcut (raised above road ribbons to mask crossing centerlines!)
+  // Real Polygonized Intersection Asphalt Pads via clustered convex-hull + earcut (masks crossing centerlines cleanly!)
   if (hdData.intersections?.length) {
-    const ixGeo = buildIntersectionPolygonGeo(hdData.intersections, stitchedRoads, gy, {
-      yOff: 0.228,
+    const ixGeo = buildIntersectionPolygonGeo(hdData.intersections, stitchedRoads, exactGy, {
+      yOff: 0.242,
       uvScale: 0.12,
-      maxCount: 2000,
+      maxCount: 3000,
+      clusterDist: 15,
     });
     if (ixGeo) {
       const interMat = registerRainWetMaterial(
@@ -801,13 +812,13 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
           roughness: 0.85,
           metalness: 0.05,
           polygonOffset: true,
-          polygonOffsetFactor: -4,
+          polygonOffsetFactor: -6,
         }),
         { dryRough: 0.85, wetRough: 0.19, dryEnv: 1.0, wetEnv: 2.2 }
       );
       const ixMesh = new THREE.Mesh(ixGeo, interMat);
       ixMesh.receiveShadow = true;
-      ixMesh.renderOrder = 2;
+      ixMesh.renderOrder = 3;
       ixMesh.name = `HD_${districtId}_Intersections`;
       group.add(ixMesh);
     }
@@ -834,14 +845,14 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       const near = snapToSidewalkCurb(cw.x, cw.z, stitchedRoads, { extraClear: 0, maxPasses: 0 });
       const alignedRy = near.roadW > 0 ? near.ry + Math.PI * 0.5 : (cw.ry || 0);
       const clampedW = near.roadW > 0 ? Math.min(cw.w || 3.2, near.roadW * 0.92) : (cw.w || 3.2);
-      dummy.position.set(cw.x, gy(cw.x, cw.z) + 0.255, cw.z);
+      dummy.position.set(cw.x, gy(cw.x, cw.z) + 0.268, cw.z);
       dummy.rotation.set(0, alignedRy, 0);
       dummy.scale.set(clampedW, 1, 1.35);
       dummy.updateMatrix();
       cwInst.setMatrixAt(idx, dummy.matrix);
     });
     cwInst.instanceMatrix.needsUpdate = true;
-    cwInst.renderOrder = 3;
+    cwInst.renderOrder = 4;
     group.add(cwInst);
   }
 

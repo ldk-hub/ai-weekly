@@ -16,6 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { isInsideAnyHDDistrict } from "../../site/src/pages/weeklyland/SeoulMapData.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../..");
@@ -723,12 +724,12 @@ async function main() {
             const [lon, lat] = tileCoordToLonLat(tx, ty, z, px, py, ext);
             return project(lat, lon);
           });
-          const pts = simplifyRing(worldPts, 0.45, 10);
+          const pts = simplifyRing(worldPts, 0.45, 8);
           if (pts.length < 3) continue;
           const m = polygonMetrics(pts);
           if (Math.abs(m.cx) > HALF - 90 || Math.abs(m.cz) > HALF - 90) continue;
-          // Reject tiny huts & paper-thin wafer slivers!
-          if (m.area < 12 || m.effThickness < 1.35) continue;
+          // Keep normal Korean villas, shops & neighborhood blocks (only skip tiny huts / paper slivers!)
+          if (m.area < 3.6 || m.effThickness < 1.05) continue;
           const minH = Number(f.props.render_min_height || 0) * PROJ.scale;
           if (minH > 120) continue;
           const { h, a } = inferBuildingSpec(f.props, m.area, m.cx, m.cz);
@@ -751,12 +752,13 @@ async function main() {
     return landmask[gz * MASK_RES + gx] === 1;
   };
 
-  // Spatial grid index for major road clearance checks (prevents ANY building overlapping ANY road!)
+  // Spatial grid index for major road clearance checks (matched to realistic 1u=5m split-carriageway widths!)
   const roadCell = 40;
   const roadGrid = new Map();
+  const clsHalfWTable = [2.6, 2.3, 2.0, 1.65, 1.3, 1.05];
   for (const r of roadList) {
     if (r.b === 1) continue; // bridges cross water
-    const halfW = r.w * 0.5 + (r.c >= 5 ? 0.35 : r.c >= 4 ? 0.65 : 1.0); // class-scaled sidewalk clearance
+    const halfW = (clsHalfWTable[r.c] ?? 1.65) + 0.35;
     for (let i = 0; i < r.p.length - 1; i++) {
       const [ax, az] = r.p[i];
       const [bx, bz] = r.p[i + 1];
@@ -806,19 +808,23 @@ async function main() {
     return false;
   };
 
-  // Pass 2: Prioritize tall landmarks, district hubs & Line 2 corridors with realistic building spacing!
+  // Pass 2: 80u x 80u spatial round-robin stratified sampling across NON-HD outer Seoul!
+  // Eliminates empty urban voids in Dangsan, Songpa, Wangsimni, Apgujeong, Sillim, Guro & Gunja.
   rawBuildings.sort((a, b) => (b.h * 4 + Math.sqrt(b.m.area) * 2) - (a.h * 4 + Math.sqrt(a.m.area) * 2));
 
-  // Macro density cap per 100x100u cell (= 500x500m) to keep all of Seoul rich yet light (<14k buildings)
-  const CELL_CAP = 18;
-  const macroCount = new Map();
-  const placedCenters = new Map(); // 12u spacing hash to prevent overlapping duplicates
-  const spacingCell = 14;
-  const kept = [];
+  const CELL_SIZE = 80;
+  const CELL_CAP = 42;
+  const TARGET_TOTAL = 26000;
+  const spacingCell = 10;
+  const placedCenters = new Map();
+  const cellQueues = new Map();
+  const heroTowers = [];
 
   for (const b of rawBuildings) {
-    const { cx, cz, minX, maxX, minZ, maxZ } = b.m;
-    // Skip water centroids/corners (zero buildings sitting in the Han River or Seokchon Lake!)
+    const { cx, cz } = b.m;
+    // Skip buildings inside ANY of the 10 HD districts (prevents wasting outer budget on excluded zones!)
+    if (isInsideAnyHDDistrict(cx, cz)) continue;
+    // Skip water centroids/corners
     if (isWaterWorld(cx, cz)) continue;
     let wet = false;
     for (const [px, pz] of b.pts) {
@@ -826,55 +832,80 @@ async function main() {
     }
     if (wet) continue;
 
-    // Skip road overlaps (check centroid + all vertices so giant towers never block boulevards!)
-    if (!isClearOfRoads(cx, cz, 0.5)) continue;
-    let hitsRoad = false;
+    // Skip buildings whose centroid lies on a road or >25% of vertices encroach onto carriageways
+    if (!isClearOfRoads(cx, cz, 0.25)) continue;
+    let roadHits = 0;
     for (const [px, pz] of b.pts) {
-      if (!isClearOfRoads(px, pz, 0.0)) { hitsRoad = true; break; }
+      if (!isClearOfRoads(px, pz, 0.0)) roadHits++;
     }
-    if (hitsRoad) continue;
+    if (roadHits / b.pts.length > 0.25) continue;
 
     // Skip elevated Line 2 viaduct clearance
     if (nearElevLine2(cx, cz)) continue;
 
-    // Always keep iconic super-tall buildings (>= 30u = 150m+) regardless of macro cell cap
-    const isMajorTower = b.h >= 24;
-    const mk = `${Math.floor(cx / 100)},${Math.floor(cz / 100)}`;
-    const mc = macroCount.get(mk) || 0;
-    if (!isMajorTower && mc >= CELL_CAP) continue;
+    if (b.h >= 24) {
+      heroTowers.push(b);
+      continue;
+    }
+    const ck = `${Math.floor(cx / CELL_SIZE)},${Math.floor(cz / CELL_SIZE)}`;
+    let q = cellQueues.get(ck);
+    if (!q) { q = []; cellQueues.set(ck, q); }
+    if (q.length < CELL_CAP * 2) q.push(b);
+  }
 
-    // De-duplicate overlapping cross-tile polygons & enforce minimum center gap (~3.2u for small, scales lightly)
+  const kept = [];
+  const tryPlace = (b, isMajorTower = false) => {
+    const { cx, cz } = b.m;
     const sx = Math.floor(cx / spacingCell), sz = Math.floor(cz / spacingCell);
-    let tooClose = false;
-    for (let dx = -1; dx <= 1 && !tooClose; dx++) {
-      for (let dz = -1; dz <= 1 && !tooClose; dz++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
         const list = placedCenters.get(`${sx + dx},${sz + dz}`);
         if (!list) continue;
         for (const [ox, oz, oR] of list) {
-          const minDist = isMajorTower ? 2.5 : Math.min(4.8, (Math.sqrt(b.m.area) * 0.25 + oR * 0.25) + 1.2);
-          if (Math.hypot(cx - ox, cz - oz) < minDist) { tooClose = true; break; }
+          const minDist = isMajorTower ? 2.2 : Math.min(3.8, (Math.sqrt(b.m.area) * 0.20 + oR * 0.20) + 0.9);
+          if (Math.hypot(cx - ox, cz - oz) < minDist) return false;
         }
       }
     }
-    if (tooClose) continue;
-
-    // Gently shrink footprint inward for crisp Korean alley/setback spacing between neighbors
-    const inset = b.m.effThickness > 4.0 ? 0.35 : 0.16;
+    const inset = b.m.effThickness > 4.0 ? 0.28 : 0.12;
     const spacedPts = insetPolygon(b.pts, cx, cz, inset);
-    if (!spacedPts || spacedPts.length < 3) continue;
+    if (!spacedPts || spacedPts.length < 3) return false;
 
-    // Record placed
-    macroCount.set(mk, mc + 1);
     const sk = `${sx},${sz}`;
     let sl = placedCenters.get(sk);
     if (!sl) { sl = []; placedCenters.set(sk, sl); }
     sl.push([cx, cz, Math.sqrt(b.m.area)]);
 
-    // Compact flat representation: [h, a, minH, x0, z0, x1, z1, ...]
     const flat = [b.h, b.a, b.minH];
     for (const [px, pz] of spacedPts) flat.push(Math.round(px * 2) / 2, Math.round(pz * 2) / 2);
     kept.push(flat);
-    if (kept.length >= 13500) break;
+    return true;
+  };
+
+  // 1. Place all major skyscrapers first
+  for (const b of heroTowers) {
+    tryPlace(b, true);
+  }
+
+  // 2. Round-robin across ALL 80x80u cells so dense districts never starve quieter urban blocks!
+  const cellArrays = Array.from(cellQueues.values());
+  const cursors = new Int32Array(cellArrays.length);
+  const placedPerCell = new Int32Array(cellArrays.length);
+  let progressed = true;
+  while (kept.length < TARGET_TOTAL && progressed) {
+    progressed = false;
+    for (let ci = 0; ci < cellArrays.length && kept.length < TARGET_TOTAL; ci++) {
+      if (placedPerCell[ci] >= CELL_CAP) continue;
+      const arr = cellArrays[ci];
+      while (cursors[ci] < arr.length) {
+        const cand = arr[cursors[ci]++];
+        if (tryPlace(cand, false)) {
+          placedPerCell[ci]++;
+          progressed = true;
+          break;
+        }
+      }
+    }
   }
 
   // Keep ALL real motorway/trunk/primary/secondary/tertiary/minor roads across Seoul (no west-biased slice truncation!)

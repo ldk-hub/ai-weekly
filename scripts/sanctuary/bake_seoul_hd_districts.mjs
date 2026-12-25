@@ -705,11 +705,11 @@ async function bakeDistrict(district, maxBuildings = 1400) {
   const pushBldg = (bid, tags, rawRing) => {
     if (seenKeys.has(bid)) return;
     seenKeys.add(bid);
-    const pts = simplifyRing(rawRing, 0.35, 14);
+    const pts = simplifyRing(rawRing, 0.35, 10);
     if (pts.length < 3) return;
     const area = Math.abs(signedArea(pts));
-    if (area < 4.0) return;
-    // Reject ultra-thin wafer sliver polygons (effThickness < 1.35)
+    if (area < 2.2) return;
+    // Reject ultra-thin wafer sliver polygons (effThickness < 1.05)
     let perim = 0;
     for (let i = 0; i < pts.length; i++) {
       const [x1, z1] = pts[i];
@@ -717,7 +717,7 @@ async function bakeDistrict(district, maxBuildings = 1400) {
       perim += Math.hypot(x2 - x1, z2 - z1);
     }
     const effThickness = perim > 0 ? (4 * area) / perim : 0;
-    if (effThickness < 1.35) {
+    if (effThickness < 1.05) {
       droppedSlivers++;
       return;
     }
@@ -796,8 +796,37 @@ async function bakeDistrict(district, maxBuildings = 1400) {
     if (rawPts.length >= 3) pushBldg(`w${w.id}`, t, rawPts);
   }
 
+  // Spatial 60x60u round-robin stratified sampling: keep ALL hero-masked + named landmarks first,
+  // then distribute remaining budget evenly across every occupied city block (zero blank interiors!).
   candidates.sort((a, b) => b._score - a._score);
-  const kept = candidates.slice(0, maxBuildings).map(({ _score, ...rest }) => rest);
+  const priority = [];
+  const cellMap = new Map();
+  const S_CELL = 60;
+  for (const c of candidates) {
+    if (c.isHero === 1 || c.name) {
+      priority.push(c);
+    } else {
+      const ck = `${Math.floor(c.cx / S_CELL)},${Math.floor(c.cz / S_CELL)}`;
+      let arr = cellMap.get(ck);
+      if (!arr) { arr = []; cellMap.set(ck, arr); }
+      arr.push(c);
+    }
+  }
+  const keptRaw = priority.slice(0, maxBuildings);
+  const cellLists = Array.from(cellMap.values());
+  const cellPtr = new Int32Array(cellLists.length);
+  let added = true;
+  while (keptRaw.length < maxBuildings && added) {
+    added = false;
+    for (let i = 0; i < cellLists.length && keptRaw.length < maxBuildings; i++) {
+      const arr = cellLists[i];
+      if (cellPtr[i] < arr.length) {
+        keptRaw.push(arr[cellPtr[i]++]);
+        added = true;
+      }
+    }
+  }
+  const kept = keptRaw.map(({ _score, ...rest }) => rest);
 
   // Deduplicated named landmarks
   const namedLandmarks = [];
@@ -863,7 +892,9 @@ async function main() {
 
   const summary = [];
   for (const d of targets) {
-    const res = await bakeDistrict(d, 1400);
+    const area = (d.bounds.maxX - d.bounds.minX) * (d.bounds.maxZ - d.bounds.minZ);
+    const budget = Math.min(3800, Math.max(1800, Math.round(area / 115)));
+    const res = await bakeDistrict(d, budget);
     summary.push(res);
   }
   console.log("\n=== ALL HD DISTRICTS BAKED ===");

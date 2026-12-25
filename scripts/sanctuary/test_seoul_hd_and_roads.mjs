@@ -16,6 +16,8 @@ import {
 } from "../../site/src/pages/weeklyland/SeoulMapData.js";
 import {
   cleanPolyline,
+  clipPolylineOutsideBoxes,
+  filterMicroRoadStubs,
   stitchRoadPolylines,
   subdividePolylineForTerrain,
   buildCleanRoadRibbonGeo,
@@ -136,6 +138,44 @@ installOSMLandmask(osmWorld);
   const afterDist = Math.hypot(testAgents[1].x - testAgents[0].x, testAgents[1].z - testAgents[0].z);
   assert.ok(Number.isFinite(testAgents[0].x) && Number.isFinite(testAgents[1].z), "Yuka positions must stay finite");
   assert.ok(afterDist > initDist, `Yuka SeparationBehavior must separate stacked walkers (${initDist.toFixed(2)} -> ${afterDist.toFixed(2)})`);
+
+  // clipPolylineOutsideBoxes splits a road crossing an HD district cleanly at its borders
+  const clipped = clipPolylineOutsideBoxes([[0, 50], [100, 50]], [{ minX: 30, maxX: 70, minZ: 20, maxZ: 80 }], 2.0);
+  assert.equal(clipped.length, 2, "road crossing an HD box must split into 2 outer segments");
+  assert.ok(clipped[0][clipped[0].length - 1][0] <= 32.5, "left segment must stop at HD border + pad");
+  assert.ok(clipped[1][0][0] >= 67.5, "right segment must resume at HD border - pad");
+
+  // filterMicroRoadStubs removes disconnected short stubs while preserving connected roads
+  const stubFiltered = filterMicroRoadStubs([
+    { w: 2, cls: 5, isBridge: false, pts: [[0, 0], [1.5, 0]] }, // isolated stub
+    { w: 4, cls: 2, isBridge: false, pts: [[10, 0], [40, 0]] }, // main road
+  ], 3.5);
+  assert.equal(stubFiltered.length, 1, "isolated micro-stub must be removed");
+
+  // Clustered dual-carriageway intersection polygon merges 4 corners into 1 convex hull covering center (0,0)
+  const dualIx = [
+    { x: -4, z: -4, r: 2.8 },
+    { x: 4, z: -4, r: 2.8 },
+    { x: 4, z: 4, r: 2.8 },
+    { x: -4, z: 4, r: 2.8 },
+  ];
+  const dualGeo = buildIntersectionPolygonGeo(dualIx, [
+    { tier: "brt_arterial", w: 4, pts: [[-20, -4], [20, -4]] },
+    { tier: "brt_arterial", w: 4, pts: [[-20, 4], [20, 4]] },
+    { tier: "arterial", w: 4, pts: [[-4, -20], [-4, 20]] },
+    { tier: "arterial", w: 4, pts: [[4, -20], [4, 20]] },
+  ], () => 0, { clusterDist: 15 });
+  assert.ok(dualGeo && dualGeo.attributes.position.count >= 6, "clustered dual-carriageway intersection must emit triangles");
+  // Check center (0,0) is covered by verifying a triangle bounding box spans both sides of 0,0
+  const dp = dualGeo.attributes.position.array;
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (let i = 0; i < dp.length; i += 3) {
+    if (dp[i] < minX) minX = dp[i];
+    if (dp[i] > maxX) maxX = dp[i];
+    if (dp[i + 2] < minZ) minZ = dp[i + 2];
+    if (dp[i + 2] > maxZ) maxZ = dp[i + 2];
+  }
+  assert.ok(minX < -4 && maxX > 4 && minZ < -4 && maxZ > 4, "clustered hull must span across all 4 dual-carriageway corners");
 }
 
 // 2. Validate ALL 10 HD Districts (non-overlapping bounds, rich schema, rally clearance!)

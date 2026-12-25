@@ -311,6 +311,107 @@ function normalizeGeo(rawGeo) {
 }
 
 /**
+ * Clips a polyline outside a list of axis-aligned boxes (shrunk inward by borderPad so
+ * outer roads cleanly butt-join HD district roads without deep overlapping corridors).
+ */
+export function clipPolylineOutsideBoxes(pts, boxes, borderPad = 2.0) {
+  if (!Array.isArray(pts) || pts.length < 2) return [];
+  if (!Array.isArray(boxes) || !boxes.length) return [pts];
+
+  const isInsideAny = (x, z) => {
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i];
+      if (!b) continue;
+      if (x > b.minX + borderPad && x < b.maxX - borderPad && z > b.minZ + borderPad && z < b.maxZ - borderPad) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  // Sample each segment into sub-pieces when crossing a box boundary so roads stop cleanly at borders
+  const chunks = [];
+  let cur = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const steps = dist > 6 ? Math.min(20, Math.ceil(dist / 4)) : 1;
+    for (let s = 0; s < steps; s++) {
+      const t0 = s / steps;
+      const t1 = (s + 1) / steps;
+      const p0 = [a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0];
+      const p1 = [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1];
+      const in0 = isInsideAny(p0[0], p0[1]);
+      const in1 = isInsideAny(p1[0], p1[1]);
+      if (!in0 && !in1) {
+        if (!cur.length) cur.push(p0);
+        cur.push(p1);
+      } else if (!in0 && in1) {
+        // Binary search exact crossing exit point
+        let lo = 0, hi = 1;
+        for (let k = 0; k < 5; k++) {
+          const mid = (lo + hi) * 0.5;
+          if (isInsideAny(p0[0] + (p1[0] - p0[0]) * mid, p0[1] + (p1[1] - p0[1]) * mid)) hi = mid;
+          else lo = mid;
+        }
+        const edge = [p0[0] + (p1[0] - p0[0]) * lo, p0[1] + (p1[1] - p0[1]) * lo];
+        if (!cur.length) cur.push(p0);
+        cur.push(edge);
+        if (cur.length >= 2) chunks.push(cur);
+        cur = [];
+      } else if (in0 && !in1) {
+        let lo = 0, hi = 1;
+        for (let k = 0; k < 5; k++) {
+          const mid = (lo + hi) * 0.5;
+          if (isInsideAny(p0[0] + (p1[0] - p0[0]) * mid, p0[1] + (p1[1] - p0[1]) * mid)) lo = mid;
+          else hi = mid;
+        }
+        const edge = [p0[0] + (p1[0] - p0[0]) * hi, p0[1] + (p1[1] - p0[1]) * hi];
+        cur = [edge, p1];
+      }
+    }
+  }
+  if (cur.length >= 2) chunks.push(cur);
+  return chunks.map((c) => cleanPolyline(c, 0.25)).filter((c) => c.length >= 2);
+}
+
+/**
+ * Removes tiny disconnected dead-end micro-stubs (length < minLen with endpoint degree <= 1)
+ * that otherwise clutter roads with flickering scraps.
+ */
+export function filterMicroRoadStubs(roads, minLen = 3.5) {
+  if (!Array.isArray(roads) || !roads.length) return [];
+  const degMap = new Map();
+  const keyOf = (pt) => `${Math.round(pt[0])},${Math.round(pt[1])}`;
+  for (let i = 0; i < roads.length; i++) {
+    const pts = getRoadPts(roads[i]);
+    if (pts.length < 2) continue;
+    const k0 = keyOf(pts[0]);
+    const k1 = keyOf(pts[pts.length - 1]);
+    degMap.set(k0, (degMap.get(k0) || 0) + 1);
+    degMap.set(k1, (degMap.get(k1) || 0) + 1);
+  }
+  const out = [];
+  for (let i = 0; i < roads.length; i++) {
+    const r = roads[i];
+    const pts = getRoadPts(r);
+    if (pts.length < 2) continue;
+    if (!r.isBridge && !r.bridge) {
+      let len = 0;
+      for (let j = 0; j < pts.length - 1; j++) len += Math.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]);
+      if (len < minLen) {
+        const d0 = degMap.get(keyOf(pts[0])) || 0;
+        const d1 = degMap.get(keyOf(pts[pts.length - 1])) || 0;
+        if (d0 <= 1 && d1 <= 1) continue;
+      }
+    }
+    out.push(r);
+  }
+  return out;
+}
+
+/**
  * Builds a twist-free, miter-clamped road or 3D box-deck bridge ribbon BufferGeometry
  * with bevel corner fans at sharp bends (dot < 0.25), cross-slope clamping, optional
  * side curb skirts, guaranteed +Y top normals, and continuous metric UVs.
@@ -322,6 +423,7 @@ export function buildCleanRoadRibbonGeo(
     elevFn = null,
     groundHFn = null,
     yOff = 0.16,
+    yJitter = 0,
     uvScale = 0.12,
     maxMiter = 1.65,
     addSkirt = false,
@@ -332,6 +434,7 @@ export function buildCleanRoadRibbonGeo(
 ) {
   const pts = cleanPolyline(rawPts, 0.15);
   if (pts.length < 2) return null;
+  const effYOff = yOff + (Number.isFinite(yJitter) ? yJitter : 0);
 
   const n = pts.length;
   const hw = Math.max(0.25, Number(halfW) || 1.5);
@@ -352,9 +455,9 @@ export function buildCleanRoadRibbonGeo(
   }
 
   const sampleCenterY = (x, z, idx) => {
-    if (elevFn) return Number(elevFn(x, z, idx)) + yOff;
-    if (groundHFn) return Number(groundHFn(x, z)) + yOff;
-    return yOff;
+    if (elevFn) return Number(elevFn(x, z, idx)) + effYOff;
+    if (groundHFn) return Number(groundHFn(x, z)) + effYOff;
+    return effYOff;
   };
 
   const sampleEdgeHeights = (lx, lz, rx, rz, cx, cz, idx) => {
@@ -362,8 +465,8 @@ export function buildCleanRoadRibbonGeo(
     if (isBridge || !groundHFn) {
       return [cy, cy];
     }
-    const gL = Number(groundHFn(lx, lz)) + yOff;
-    const gR = Number(groundHFn(rx, rz)) + yOff;
+    const gL = Number(groundHFn(lx, lz)) + effYOff;
+    const gR = Number(groundHFn(rx, rz)) + effYOff;
     const maxTilt = hw * 0.16;
     // Slight adaptive lift on steeper side slopes prevents terrain triangle poke-through
     const crossSlope = Math.abs(gL - gR) / Math.max(0.5, hw * 2);
@@ -723,19 +826,48 @@ export function isStrayDeepRiverBridge(pts, sampleRiverFn, { deepThreshold = -0.
 }
 
 /**
+ * Andrew's monotone chain 2D convex hull (CCW) for clean dual-carriageway intersection pads.
+ */
+function convexHull2D(pts) {
+  if (pts.length <= 3) return pts.slice();
+  const sorted = pts.slice().sort((a, b) => (a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]));
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower = [];
+  for (const p of sorted) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper = [];
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const p = sorted[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  lower.pop();
+  upper.pop();
+  return lower.concat(upper);
+}
+
+/**
  * Builds true polygonized intersection asphalt patches (3-to-6-way road arm corners)
- * triangulated with `earcut`, eliminating grey CircleGeometry discs and jagged V-gaps.
- * Returns a single non-indexed BufferGeometry with +Y normals and metric UVs (or null).
+ * with nearby dual-carriageway corner clustering (clusterDist) + convex hull + `earcut`,
+ * cleanly masking crossing lane markings inside 4-way dual-carriageway junctions!
  */
 export function buildIntersectionPolygonGeo(
   intersections,
   roads,
   groundHFn = null,
-  { yOff = 0.185, uvScale = 0.12, maxCount = 2600, armPad = 0.35 } = {}
+  { yOff = 0.232, uvScale = 0.12, maxCount = 3000, armPad = 0.35, clusterDist = 15 } = {}
 ) {
   if (!Array.isArray(intersections) || !intersections.length) return null;
   const roadList = Array.isArray(roads) ? roads : [];
+  const validNodes = [];
   const cap = Math.min(intersections.length, maxCount);
+  for (let i = 0; i < cap; i++) {
+    const ix = intersections[i];
+    if (ix && Number.isFinite(ix.x) && Number.isFinite(ix.z)) validNodes.push(ix);
+  }
+  if (!validNodes.length) return null;
 
   // Spatial grid of road segments for fast O(1) junction-arm gathering
   const cell = 14;
@@ -745,7 +877,7 @@ export function buildIntersectionPolygonGeo(
     if (r?.isBridge || r?.bridge || r?.tier === "overpass" || r?.tier === "pedestrian") continue;
     const pts = getRoadPts(r);
     if (pts.length < 2) continue;
-    const hw = Math.max(0.8, Math.min(5.2, (Number(r.w) || 3.2) * 0.5));
+    const hw = Math.max(0.8, Math.min(4.8, (Number(r.w) || 3.2) * 0.5));
     for (let j = 0; j < pts.length - 1; j++) {
       const a = pts[j];
       const b = pts[j + 1];
@@ -758,105 +890,159 @@ export function buildIntersectionPolygonGeo(
         for (let gz = minGz; gz <= maxGz; gz++) {
           const k = `${gx},${gz}`;
           let arr = segGrid.get(k);
-          if (!arr) {
-            arr = [];
-            segGrid.set(k, arr);
-          }
+          if (!arr) { arr = []; segGrid.set(k, arr); }
           arr.push({ ax: a[0], az: a[1], bx: b[0], bz: b[1], hw });
         }
       }
     }
   }
 
+  // Cluster nearby dual-carriageway corner nodes (BFS within clusterDist, max 6 nodes per cluster so giant avenues stay clean)
+  const useCluster = Number.isFinite(clusterDist) && clusterDist > 0;
+  const clusters = [];
+  if (useCluster) {
+    const nCell = Math.max(6, clusterDist);
+    const nodeGrid = new Map();
+    for (let i = 0; i < validNodes.length; i++) {
+      const k = `${Math.floor(validNodes[i].x / nCell)},${Math.floor(validNodes[i].z / nCell)}`;
+      let arr = nodeGrid.get(k);
+      if (!arr) { arr = []; nodeGrid.set(k, arr); }
+      arr.push(i);
+    }
+    const visited = new Uint8Array(validNodes.length);
+    for (let i = 0; i < validNodes.length; i++) {
+      if (visited[i]) continue;
+      visited[i] = 1;
+      const group = [validNodes[i]];
+      const q = [i];
+      while (q.length && group.length < 6) {
+        const curIdx = q.shift();
+        const cur = validNodes[curIdx];
+        const gx0 = Math.floor(cur.x / nCell);
+        const gz0 = Math.floor(cur.z / nCell);
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dz = -1; dz <= 1; dz++) {
+            const list = nodeGrid.get(`${gx0 + dx},${gz0 + dz}`);
+            if (!list) continue;
+            for (const ni of list) {
+              if (visited[ni] || group.length >= 6) continue;
+              const cand = validNodes[ni];
+              // Only merge nodes with comparable arterial/collector scale inside clusterDist
+              if (Math.hypot(cand.x - cur.x, cand.z - cur.z) <= clusterDist) {
+                visited[ni] = 1;
+                group.push(cand);
+                q.push(ni);
+              }
+            }
+          }
+        }
+      }
+      clusters.push(group);
+    }
+  } else {
+    for (const nd of validNodes) clusters.push([nd]);
+  }
+
   const positions = [];
   const normals = [];
   const uvs = [];
 
-  for (let i = 0; i < cap; i++) {
-    const ix = intersections[i];
-    if (!ix || !Number.isFinite(ix.x) || !Number.isFinite(ix.z)) continue;
-    const cx = ix.x;
-    const cz = ix.z;
-    const baseR = Math.max(1.4, Math.min(6.2, Number(ix.r) || 2.8));
-    const searchR = baseR + 4.5;
-    const cy = (groundHFn ? Number(groundHFn(cx, cz)) : 0) + yOff;
+  for (let cIdx = 0; cIdx < clusters.length; cIdx++) {
+    const group = clusters[cIdx];
+    let sumX = 0, sumZ = 0, maxR = 0;
+    for (const nd of group) {
+      sumX += nd.x;
+      sumZ += nd.z;
+      maxR = Math.max(maxR, Math.max(1.4, Math.min(5.8, Number(nd.r) || 2.8)));
+    }
+    const gcx = sumX / group.length;
+    const gcz = sumZ / group.length;
+    const cy = (groundHFn ? Number(groundHFn(gcx, gcz)) : 0) + yOff;
 
     const ringPts = [];
-    const list = segGrid.get(`${Math.floor(cx / cell)},${Math.floor(cz / cell)}`) || [];
-    const armDirs = [];
+    for (const ix of group) {
+      const cx = ix.x;
+      const cz = ix.z;
+      const baseR = Math.max(1.4, Math.min(5.8, Number(ix.r) || 2.8));
+      const searchR = baseR + 4.5;
+      const list = segGrid.get(`${Math.floor(cx / cell)},${Math.floor(cz / cell)}`) || [];
+      const armDirs = [];
 
-    for (let s = 0; s < list.length; s++) {
-      const seg = list[s];
-      const da = Math.hypot(seg.ax - cx, seg.az - cz);
-      const db = Math.hypot(seg.bx - cx, seg.bz - cz);
-      if (da > searchR && db > searchR) continue;
-      // Compute tangent pointing away from junction center
-      let ux, uz;
-      if (da <= db) {
-        const dx = seg.bx - seg.ax;
-        const dz = seg.bz - seg.az;
-        const len = Math.hypot(dx, dz);
-        if (len < 0.25) continue;
-        ux = dx / len;
-        uz = dz / len;
-      } else {
-        const dx = seg.ax - seg.bx;
-        const dz = seg.az - seg.bz;
-        const len = Math.hypot(dx, dz);
-        if (len < 0.25) continue;
-        ux = dx / len;
-        uz = dz / len;
+      let addedForNode = 0;
+      for (let s = 0; s < list.length; s++) {
+        const seg = list[s];
+        const da = Math.hypot(seg.ax - cx, seg.az - cz);
+        const db = Math.hypot(seg.bx - cx, seg.bz - cz);
+        if (da > searchR && db > searchR) continue;
+        let ux, uz;
+        if (da <= db) {
+          const dx = seg.bx - seg.ax;
+          const dz = seg.bz - seg.az;
+          const len = Math.hypot(dx, dz);
+          if (len < 0.25) continue;
+          ux = dx / len;
+          uz = dz / len;
+        } else {
+          const dx = seg.ax - seg.bx;
+          const dz = seg.az - seg.bz;
+          const len = Math.hypot(dx, dz);
+          if (len < 0.25) continue;
+          ux = dx / len;
+          uz = dz / len;
+        }
+        if (armDirs.some((d) => d.ux * ux + d.uz * uz > 0.94)) continue;
+        armDirs.push({ ux, uz, hw: seg.hw });
+
+        const reach = Math.min(5.6, Math.max(baseR * 0.85, seg.hw + 0.95));
+        const rx = -uz;
+        const rz = ux;
+        const edgeW = seg.hw + armPad;
+        ringPts.push([cx + ux * reach - rx * edgeW, cz + uz * reach - rz * edgeW]);
+        ringPts.push([cx + ux * reach + rx * edgeW, cz + uz * reach + rz * edgeW]);
+        addedForNode += 2;
       }
-      // Deduplicate collinear arm directions
-      if (armDirs.some((d) => d.ux * ux + d.uz * uz > 0.94)) continue;
-      armDirs.push({ ux, uz, hw: seg.hw });
 
-      // Add beveled left/right curb corner vertices extending out along the arm
-      const reach = Math.min(6.5, Math.max(baseR * 0.92, seg.hw + 1.15));
-      const rx = -uz;
-      const rz = ux;
-      const edgeW = seg.hw + armPad;
-      ringPts.push([cx + ux * reach - rx * edgeW, cz + uz * reach - rz * edgeW]);
-      ringPts.push([cx + ux * reach + rx * edgeW, cz + uz * reach + rz * edgeW]);
-    }
-
-    // Add minimal chamfer octagon vertices when fewer than 3 distinct arms were found
-    if (ringPts.length < 4) {
-      const sides = 8;
-      for (let k = 0; k < sides; k++) {
-        const ang = (k / sides) * Math.PI * 2;
-        ringPts.push([cx + Math.cos(ang) * baseR, cz + Math.sin(ang) * baseR]);
-      }
-    }
-
-    // Sort polygon vertices CCW around junction center & remove near-duplicates
-    ringPts.sort((a, b) => Math.atan2(a[1] - cz, a[0] - cx) - Math.atan2(b[1] - cz, b[0] - cx));
-    const cleaned = [];
-    for (let k = 0; k < ringPts.length; k++) {
-      const p = ringPts[k];
-      if (!cleaned.length || Math.hypot(p[0] - cleaned[cleaned.length - 1][0], p[1] - cleaned[cleaned.length - 1][1]) >= 0.25) {
-        cleaned.push(p);
+      if (addedForNode < 4) {
+        const sides = 6;
+        for (let k = 0; k < sides; k++) {
+          const ang = (k / sides) * Math.PI * 2;
+          ringPts.push([cx + Math.cos(ang) * baseR, cz + Math.sin(ang) * baseR]);
+        }
       }
     }
-    if (cleaned.length >= 3 && Math.hypot(cleaned[0][0] - cleaned[cleaned.length - 1][0], cleaned[0][1] - cleaned[cleaned.length - 1][1]) < 0.25) {
-      cleaned.pop();
+
+    // Use Andrew's convex hull for multi-node clusters (covers central cross-hole cleanly!)
+    let poly;
+    if (group.length >= 2) {
+      poly = convexHull2D(ringPts);
+    } else {
+      ringPts.sort((a, b) => Math.atan2(a[1] - gcz, a[0] - gcx) - Math.atan2(b[1] - gcz, b[0] - gcx));
+      poly = [];
+      for (let k = 0; k < ringPts.length; k++) {
+        const p = ringPts[k];
+        if (!poly.length || Math.hypot(p[0] - poly[poly.length - 1][0], p[1] - poly[poly.length - 1][1]) >= 0.25) {
+          poly.push(p);
+        }
+      }
+      if (poly.length >= 3 && Math.hypot(poly[0][0] - poly[poly.length - 1][0], poly[0][1] - poly[poly.length - 1][1]) < 0.25) {
+        poly.pop();
+      }
     }
-    if (cleaned.length < 3) continue;
+    if (!poly || poly.length < 3) continue;
 
     // Flatten for earcut triangulation
-    const flat = new Float64Array(cleaned.length * 2);
-    for (let k = 0; k < cleaned.length; k++) {
-      flat[k * 2] = cleaned[k][0];
-      flat[k * 2 + 1] = cleaned[k][1];
+    const flat = new Float64Array(poly.length * 2);
+    for (let k = 0; k < poly.length; k++) {
+      flat[k * 2] = poly[k][0];
+      flat[k * 2 + 1] = poly[k][1];
     }
     const indices = earcut(flat, null, 2);
     if (!indices || indices.length < 3) continue;
 
     for (let t = 0; t < indices.length; t += 3) {
-      const p0 = cleaned[indices[t]];
-      const p1 = cleaned[indices[t + 1]];
-      const p2 = cleaned[indices[t + 2]];
-      // Guarantee upward (+Y) winding
+      const p0 = poly[indices[t]];
+      const p1 = poly[indices[t + 1]];
+      const p2 = poly[indices[t + 2]];
       const ux = p1[0] - p0[0];
       const uz = p1[1] - p0[1];
       const vx = p2[0] - p0[0];

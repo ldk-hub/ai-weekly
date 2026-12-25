@@ -16,6 +16,8 @@ import {
   SEOUL_BRIDGE_DECK_OFFSET,
 } from "./SeoulMapData.js";
 import {
+  clipPolylineOutsideBoxes,
+  filterMicroRoadStubs,
   stitchRoadPolylines,
   subdividePolylineForTerrain,
   buildCleanRoadRibbonGeo,
@@ -235,9 +237,9 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     if (isExcluded(cx, cz)) continue;
     if (sampleSeoulRiverCarve(cx, cz) < -0.05) continue;
     if (pts.some(([px, pz]) => sampleSeoulRiverCarve(px, pz) < -0.05)) continue;
-    if (terrain && terrain.getHeightAt(cx, cz) > 12.0) continue;
-    if (b.h < 3.4) continue;
-    if (!isPolygonClearOfRoads(pts, 1.4)) continue;
+    if (terrain && terrain.getHeightAt(cx, cz) > 16.0) continue;
+    if (b.h < 1.8) continue;
+    if (!isPolygonClearOfRoads(pts, 0.35)) continue;
     if (nearElevatedRail(cx, cz, 4.8)) continue;
 
     // Skip polygons overlapping handcrafted Hero Landmark plots (Lotte Tower, COEX, 63, Parc1, Gyeongbokgung, etc.)
@@ -411,20 +413,28 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     const waterDeckY = waterLevel + SEOUL_BRIDGE_DECK_OFFSET;
     const resolvedBridges = terrain?.getResolvedBridges?.() || [];
 
-    // 1. Unpack & weld split MVT tile-boundary segments
+    const exactGroundY = (x, z) => {
+      if (!terrain) return 0;
+      const base = typeof terrain.getExactSurfaceHeightAt === "function" ? terrain.getExactSurfaceHeightAt(x, z) : terrain.getHeightAt(x, z);
+      return Math.max(waterLevel + 0.14, base);
+    };
+
+    // 1. Unpack, drop dead-end micro-stubs, clip outside HD district boxes, and weld split MVT tile segments
     const unpackedRoads = [];
     for (const rawR of osmData.roads) {
       const r = unpackRoad(rawR);
       if (r.p.length < 2) continue;
-      unpackedRoads.push({
-        w: r.w,
-        cls: r.cls,
-        isBridge: r.isBridge,
-        oneway: 0,
-        pts: r.p,
-      });
+      if (exBoundsList.length && !r.isBridge) {
+        const clippedPieces = clipPolylineOutsideBoxes(r.p, exBoundsList, 2.0);
+        for (const cp of clippedPieces) {
+          unpackedRoads.push({ w: r.w, cls: r.cls, isBridge: false, oneway: 0, pts: cp });
+        }
+      } else {
+        unpackedRoads.push({ w: r.w, cls: r.cls, isBridge: r.isBridge, oneway: 0, pts: r.p });
+      }
     }
-    const stitchedRoads = stitchRoadPolylines(unpackedRoads, { tol: 0.75, minDot: 0.35 });
+    const cleanUnpacked = filterMicroRoadStubs(unpackedRoads, 3.5);
+    const stitchedRoads = stitchRoadPolylines(cleanUnpacked, { tol: 0.75, minDot: 0.35 });
 
     // 2. Detect intersections across non-HD outer Seoul
     const outerIntersections = [];
@@ -436,16 +446,11 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       outerIntersections.push(ix);
     }
 
-    // 3. Build clean miter/bevel ribbons with slope subdivision & auto stream bridges
-    for (const road of stitchedRoads) {
+    // 3. Build clean miter/bevel ribbons with exact BVH slope hugs, realistic widths & anti-Z-fight micro-jitter
+    for (let rIdx = 0; rIdx < stitchedRoads.length; rIdx++) {
+      const road = stitchedRoads[rIdx];
       let pts = road.pts;
       if (pts.length < 2) continue;
-      if (exBoundsList.length && !road.isBridge) {
-        // Keep road if any vertex falls outside excluded HD districts
-        const midPt = pts[Math.floor(pts.length * 0.5)];
-        const allInside = pts.every(([px, pz]) => isExcluded(px, pz));
-        if (allInside && isExcluded(midPt[0], midPt[1])) continue;
-      }
 
       // Suppress duplicate OSM bridge/road slivers directly overlapping, running parallel to the 17 primary bridges,
       // or floating as stray viaduct segments inside deep Han River water (e.g., Mapo-Seogang Olympicdaero strips).
@@ -468,26 +473,23 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
           if (deepWaterCount >= Math.max(1, Math.floor(pts.length * 0.4)) || isWaterBridgeRedundantWithMajor(pts, resolvedBridges, sampleSeoulRiverCarve, { lateralPad: 90, endPad: 36 })) {
             continue;
           }
-          // Clip out stray deep-water vertices along riverside dual carriageways
           const dryPts = pts.filter(([px, pz]) => sampleSeoulRiverCarve(px, pz) >= -0.45);
           if (dryPts.length < 2) continue;
           pts = dryPts;
         }
       }
 
-      // Subdivide long segments more tightly on sloped mountains (Namsan/Bugaksan) or near water
-      pts = subdividePolylineForTerrain(pts, 4.5, (ax, az, bx, bz) => {
+      // Subdivide tightly on sloped hills (Namsan/Bugaksan) so ribbons hug exact BVH triangles without tall retaining walls
+      pts = subdividePolylineForTerrain(pts, 3.5, (ax, az, bx, bz) => {
         const ha = rawGroundH(ax, az);
         const hb = rawGroundH(bx, bz);
         const dist = Math.hypot(bx - ax, bz - az) || 1;
-        const slope = Math.abs(ha - hb) / dist;
-        return slope > 0.04 || Math.abs(ha - hb) > 0.35 || ha < waterLevel + 0.8 || hb < waterLevel + 0.8;
+        return Math.abs(ha - hb) / dist > 0.035 || ha > 1.2 || hb > 1.2 || ha < waterLevel + 0.8 || hb < waterLevel + 0.8;
       });
 
       const isLocal = !road.isBridge && road.cls >= 4;
-      const halfW = isLocal
-        ? Math.max(1.15, Math.min(2.3, road.w * 0.48))
-        : Math.max(1.8, Math.min(4.8, road.w * 0.52));
+      const clsHalfW = [2.6, 2.3, 2.0, 1.65, 1.3, 1.05];
+      const halfW = clsHalfW[Math.max(0, Math.min(5, Number(road.cls) || 3))] ?? 1.65;
 
       // Check whether this road crosses water (explicit bridge OR minor inland tributary — never promote Han River non-bridges!)
       let touchesWater = false;
@@ -570,15 +572,17 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       }
 
       const isSloped = !isWaterBridge && pts.some(([px, pz]) => rawGroundH(px, pz) > 1.2);
-      const yOff = isWaterBridge ? 0.16 : isSloped ? 0.26 : isLocal ? 0.13 : 0.17;
+      const yOff = isWaterBridge ? 0.16 : isSloped ? 0.15 : isLocal ? 0.14 : 0.192;
+      const yJitter = ((rIdx % 7) - 3) * 0.0028;
       const g = buildCleanRoadRibbonGeo(pts, halfW, {
         elevFn: isWaterBridge ? (_px, _pz, i) => Math.max(groundY(_px, _pz) + 0.08, elevArr[i] ?? groundY(_px, _pz)) : null,
-        groundHFn: groundY,
+        groundHFn: isSloped ? exactGroundY : groundY,
         yOff,
+        yJitter,
         uvScale: isLocal ? 0.12 : 0.09,
         maxMiter: 1.65,
         addSkirt: isSloped || touchesWater,
-        skirtDepth: isSloped ? 1.8 : 0.65,
+        skirtDepth: isSloped ? 0.45 : 0.55,
         isBridge: isWaterBridge,
         bridgeThickness: 0.52,
       });
@@ -620,12 +624,13 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       group.add(pInst);
     }
 
-    // Outer Seoul polygonized intersection asphalt pads via earcut (raised above major roads to mask crossing lanes!)
+    // Outer Seoul polygonized intersection asphalt pads via clustered convex-hull + earcut (masks crossing lanes cleanly!)
     if (outerIntersections.length) {
-      const ixGeo = buildIntersectionPolygonGeo(outerIntersections, stitchedRoads, groundY, {
-        yOff: 0.205,
+      const ixGeo = buildIntersectionPolygonGeo(outerIntersections, stitchedRoads, exactGroundY, {
+        yOff: 0.232,
         uvScale: 0.12,
-        maxCount: 2600,
+        maxCount: 3000,
+        clusterDist: 14,
       });
       if (ixGeo) {
         const interMat = registerRainWetMaterial(
@@ -634,13 +639,13 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
             roughness: 0.86,
             metalness: 0.05,
             polygonOffset: true,
-            polygonOffsetFactor: -4,
+            polygonOffsetFactor: -6,
           }),
           { dryRough: 0.86, wetRough: 0.2, dryEnv: 0.9, wetEnv: 2.15 }
         );
         const ixMesh = new THREE.Mesh(ixGeo, interMat);
         ixMesh.receiveShadow = true;
-        ixMesh.renderOrder = 2;
+        ixMesh.renderOrder = 3;
         ixMesh.name = "SeoulOSM_Intersections";
         group.add(ixMesh);
       }
