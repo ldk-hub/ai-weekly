@@ -15760,7 +15760,8 @@
       "description": "关键词：AI 中转 · API 中转 · GPT 中转 · 大模型 API 排行 · 中转站排行榜 · AI中转站排行榜 · 最好用的AI中转站 · 国内AI中转站排行榜 · 全网最全AI中转站 · AI中转站推荐 · 真实AI中转站 · AI中转站 · AI中转站攻略 · 满血AI中转站 · 国内用户使用GPT · 国内AI中转站 · OpenAI API Proxy 排行 · Claude API 中转 · Claude Code 中转 · Codex 中转 · Codex API 中转 · 国内无法支付 OpenAI API 怎么办 · 找 ChatGPT API 优惠 · GPT API 便宜用法 · 全球AI中转站排行榜 · 海外AI中转站推荐 · 国内好用的AI中转站 · ",
       "language": "",
       "topics": [],
-      "owner_avatar": "https://avatars.githubusercontent.com/u/370595901?v=4"
+      "owner_avatar": "https://avatars.githubusercontent.com/u/370595901?v=4",
+      "suspect": "stars_dropped:895→621"
     },
     "xuliang2024/lowb": {
       "pushed_at": "2026-12-24T07:32:06Z",
@@ -15848,6 +15849,30 @@
       ],
       "owner_avatar": "https://avatars.githubusercontent.com/u/341013090?v=4"
     },
+    "cutetailbud/ruyijs": {
+      "pushed_at": "2026-12-22T14:29:40Z",
+      "archived": false,
+      "checked_at": "2026-12-25",
+      "gone": false,
+      "dormant": null,
+      "description": "This is a lightweight, headless browser purpose-built for AI agents (such as Codex or Claude Code) to perform browser automation tasks; it is designed to navigate through various web protection systems, login processes, and reverse-engineering scenarios",
+      "owner_avatar": "https://avatars.githubusercontent.com/u/212403118?v=4",
+      "suspect": "stars_dropped:1554→967",
+      "language": "C++",
+      "topics": [
+        "anti-bot",
+        "automation",
+        "firefox",
+        "headless-browser",
+        "javascript",
+        "python",
+        "spidermonkey",
+        "web-scraping"
+      ],
+      "aliases": [
+        "cutetailbud/ff-ruyijs"
+      ]
+    },
     "athola/night-market-flow": {
       "pushed_at": "2026-12-25T02:06:40Z",
       "archived": false,
@@ -15881,30 +15906,6 @@
       ],
       "aliases": [
         "athola/claude-night-market"
-      ]
-    },
-    "cutetailbud/ruyijs": {
-      "pushed_at": "2026-12-22T14:29:40Z",
-      "archived": false,
-      "checked_at": "2026-12-25",
-      "gone": false,
-      "dormant": null,
-      "description": "This is a lightweight, headless browser purpose-built for AI agents (such as Codex or Claude Code) to perform browser automation tasks; it is designed to navigate through various web protection systems, login processes, and reverse-engineering scenarios",
-      "owner_avatar": "https://avatars.githubusercontent.com/u/212403118?v=4",
-      "suspect": "stars_dropped:1554→967",
-      "language": "C++",
-      "topics": [
-        "anti-bot",
-        "automation",
-        "firefox",
-        "headless-browser",
-        "javascript",
-        "python",
-        "spidermonkey",
-        "web-scraping"
-      ],
-      "aliases": [
-        "cutetailbud/ff-ruyijs"
       ]
     },
     "xingrui7878-crypto/LokoSpace-AI-Desktop": {

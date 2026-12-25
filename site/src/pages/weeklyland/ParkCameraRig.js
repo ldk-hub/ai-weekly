@@ -1,6 +1,33 @@
 import * as THREE from "three";
 
 /**
+ * Pure deterministic hit-stop & real-time trauma decay step (unit-tested in Node).
+ * Ensures trauma always decays to 0 even during hit-stop freezes and restores timeScale to 1.0.
+ */
+export function stepHitStopAndTrauma(state, realDt, { reducedMotion = false } = {}) {
+  const safeDt = Number.isFinite(realDt) ? Math.max(0, Math.min(0.05, realDt)) : 0;
+  const decay = Number.isFinite(state.traumaDecay) ? Math.max(0.1, state.traumaDecay) : 1.9;
+  if (reducedMotion) {
+    state.hitStopTimer = 0;
+    state.trauma = 0;
+    return { simDt: safeDt, timeScale: 1.0, shake: 0 };
+  }
+  let timeScale = 1.0;
+  if (state.hitStopTimer > 0) {
+    state.hitStopTimer = Math.max(0, state.hitStopTimer - safeDt);
+    timeScale = state.hitStopTimer > 0 ? Math.max(0.05, Math.min(1.0, state.hitStopScale || 0.16)) : 1.0;
+  }
+  if (state.trauma > 0) {
+    state.trauma = Math.max(0, state.trauma - safeDt * decay);
+  }
+  return {
+    simDt: safeDt * timeScale,
+    timeScale,
+    shake: state.trauma * state.trauma,
+  };
+}
+
+/**
  * Unified 4-Mode 3D Park Camera Controller
  * - guest_third: Smooth 3rd-person avatar follow with orbit & zoom
  * - ride_pov: 1st-person coaster/ride seat POV synced to banked track up-vector
@@ -42,6 +69,11 @@ export class ParkCameraRig {
     this._justDragged = false;
 
     this.trauma = 0;
+    this.hitStopTimer = 0;
+    this.hitStopScale = 0.16;
+    this.traumaDecay = 1.9;
+    this._lastRealDt = 0.016;
+    this._bankRoll = 0;
     this.boostFovFactor = 0;
     this._boostPadPunch = 0;
     this._speedFovFactor = 0;
@@ -58,6 +90,19 @@ export class ParkCameraRig {
     if (this._reducedMotion) return;
     const safe = Number.isFinite(amount) ? amount : 0;
     this.trauma = Math.max(0, Math.min(1, this.trauma + safe));
+  }
+
+  triggerHitStop(durationSec = 0.045, slowScale = 0.16) {
+    if (this._reducedMotion) return;
+    const dur = Number.isFinite(durationSec) ? Math.max(0, Math.min(0.18, durationSec)) : 0;
+    this.hitStopTimer = Math.max(this.hitStopTimer, dur);
+    this.hitStopScale = Math.max(0.05, Math.min(0.8, Number(slowScale) || 0.16));
+  }
+
+  getSimDt(realDt) {
+    this._lastRealDt = Number.isFinite(realDt) ? Math.max(0, Math.min(0.05, realDt)) : 0.016;
+    const res = stepHitStopAndTrauma(this, this._lastRealDt, { reducedMotion: this._reducedMotion });
+    return res.simDt;
   }
 
   setSpeedBoostFactor(factor01 = 0) {
@@ -154,12 +199,12 @@ export class ParkCameraRig {
   }
 
   _applyDynamicFovAndTrauma(stepDt) {
-    this._shakeTime += stepDt;
+    const realStep = Math.max(stepDt, this._lastRealDt || stepDt);
+    this._shakeTime += realStep;
     if (this._boostPadPunch > 0) {
-      this._boostPadPunch = Math.max(0, this._boostPadPunch - stepDt * 1.45);
+      this._boostPadPunch = Math.max(0, this._boostPadPunch - realStep * 1.45);
     }
     if (this.trauma > 0) {
-      this.trauma = Math.max(0, this.trauma - stepDt * 1.9);
       const shake = this.trauma * this.trauma;
       if (shake > 0.001 && !this._reducedMotion) {
         const amp = (this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin") ? 0.08 : 0.28;
@@ -225,7 +270,11 @@ export class ParkCameraRig {
         Math.max(carState.y + 0.98, this.focus.y + vert),
         this.focus.z + Math.cos(this.azimuth) * horiz
       );
-      this.camera.up.set(0, 1, 0);
+      const targetBank = this._reducedMotion
+        ? 0
+        : THREE.MathUtils.clamp(((carState.driftAngle || 0) * 0.055) + ((carState.bodyRoll || 0) * 0.14), -0.032, 0.032);
+      this._bankRoll += (targetBank - this._bankRoll) * Math.min(1, stepDt * 8.0);
+      this.camera.up.set(Math.sin(this._bankRoll), Math.cos(this._bankRoll), 0).normalize();
       this.camera.lookAt(this.focus);
       this._applyDynamicFovAndTrauma(stepDt);
       return;

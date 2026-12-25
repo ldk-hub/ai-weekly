@@ -38,7 +38,7 @@ def hex_to_rgba(hex_str, alpha=1.0):
     return (to_lin(r), to_lin(g), to_lin(b), alpha)
 
 
-def make_mat(name, hex_color, roughness=0.62, metallic=0.0, emission=None, emission_strength=0.0):
+def make_mat(name, hex_color, roughness=0.62, metallic=0.0, coat=0.0, coat_rough=0.18, sheen=0.0, emission=None, emission_strength=0.0):
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     mat = bpy.data.materials.new(name=name)
@@ -49,7 +49,13 @@ def make_mat(name, hex_color, roughness=0.62, metallic=0.0, emission=None, emiss
         bsdf.inputs["Roughness"].default_value = roughness
         bsdf.inputs["Metallic"].default_value = metallic
         if "Specular IOR Level" in bsdf.inputs:
-            bsdf.inputs["Specular IOR Level"].default_value = 0.28
+            bsdf.inputs["Specular IOR Level"].default_value = 0.34 if roughness > 0.45 else 0.52
+        if "Coat Weight" in bsdf.inputs and coat > 0:
+            bsdf.inputs["Coat Weight"].default_value = coat
+        if "Coat Roughness" in bsdf.inputs and coat > 0:
+            bsdf.inputs["Coat Roughness"].default_value = coat_rough
+        if "Sheen Weight" in bsdf.inputs and sheen > 0:
+            bsdf.inputs["Sheen Weight"].default_value = sheen
         if emission and emission_strength > 0:
             if "Emission Color" in bsdf.inputs:
                 bsdf.inputs["Emission Color"].default_value = hex_to_rgba(emission)
@@ -339,11 +345,12 @@ def create_rounded_box(name, center, dims, mat, zone, rot_euler=(0, 0, 0), bevel
 def build_sculpted_head_and_face(parts, mats, head_z, is_fem, eye_color_hex):
     skin = mats["skin"]
     hair = mats["hair"]
-    eye_white = make_mat("EyeWhite", "#FFFFFF", roughness=0.22)
-    iris_mat = make_mat(f"Iris_{eye_color_hex}", eye_color_hex, roughness=0.18)
-    pupil_mat = make_mat("PupilDark", "#181326", roughness=0.16)
-    lash_mat = make_mat("LashDark", "#231B2E", roughness=0.52)
-    lip_mat = make_mat("LipSoft", "#E87A82" if is_fem else "#CE7E72", roughness=0.45)
+    eye_white = make_mat("EyeWhite", "#FFFFFF", roughness=0.14, coat=0.85, coat_rough=0.06)
+    iris_mat = make_mat(f"Iris_{eye_color_hex}", eye_color_hex, roughness=0.10, coat=0.92, coat_rough=0.04)
+    pupil_mat = make_mat("PupilDark", "#181326", roughness=0.12, coat=0.90, coat_rough=0.04)
+    lash_mat = make_mat("LashDark", "#231B2E", roughness=0.48)
+    crease_mat = make_mat("EyelidCrease", "#C99680" if is_fem else "#BD8B75", roughness=0.58)
+    lip_mat = make_mat("LipSoft", "#E87A82" if is_fem else "#CE7E72", roughness=0.38, coat=0.22, coat_rough=0.25)
     blush_mat = make_mat("BlushWarm", "#FCA5B8", roughness=0.72)
 
     w_s = 0.96 if is_fem else 1.01
@@ -397,6 +404,14 @@ def build_sculpted_head_and_face(parts, mats, head_z, is_fem, eye_color_hex):
         ]
         parts.append(create_hair_strand(f"Lash_{sx}", lash_pts, [0.0032, 0.0052 if is_fem else 0.0040, 0.0030], lash_mat, "head", res=4, bevel_res=2))
 
+        # Humanoit-inspired upper eyelid crease for close-up facial depth
+        crease_pts = [
+            (sx * (eye_x - 0.018), eye_y - 0.006, eye_z + eye_h * 1.15),
+            (sx * eye_x, eye_y - 0.010, eye_z + eye_h * 1.38),
+            (sx * (eye_x + 0.019), eye_y - 0.002, eye_z + eye_h * 1.06),
+        ]
+        parts.append(create_hair_strand(f"LidCrease_{sx}", crease_pts, [0.0016, 0.0024, 0.0014], crease_mat, "head", res=4, bevel_res=2))
+
         brow_pts = [
             (sx * (eye_x - 0.020), eye_y - 0.008, eye_z + 0.035),
             (sx * eye_x, eye_y - 0.011, eye_z + 0.039),
@@ -428,48 +443,89 @@ def build_hairstyle(parts, hair_mat, accent_mat, head_z, style):
     ]
     parts.append(create_lofted_mesh("HairCap", cap_rings, hair_mat, "head", segs=22))
 
+    # Mesh2Hair-inspired Multi-Zone Tapered Strand Grooming (crown + nape + face-framing locks!)
+    def add_macro_lock(tag, pts, rads, res=3, bevel_res=1):
+        parts.append(create_hair_strand(tag, pts, rads, hair_mat, "head", res=res, bevel_res=bevel_res))
+
+    # Universal cranial nape coverage locks so no bald seam appears from behind
+    for ni, nx in enumerate((-0.072, -0.036, 0.0, 0.036, 0.072)):
+        drop = 0.048 if abs(nx) < 0.04 else 0.062
+        add_macro_lock(
+            f"NapeLock_{ni}",
+            [
+                (nx * 0.85, 0.068, head_z + 0.212),
+                (nx, 0.120 - abs(nx) * 0.18, head_z + 0.130),
+                (nx * 0.92, 0.112 - abs(nx) * 0.15, head_z + drop),
+            ],
+            [0.024, 0.027, 0.011],
+            res=3, bevel_res=1
+        )
+
     if style == "ponytail":
         bangs = [
             ([(0.01, -0.075, head_z + 0.218), (-0.035, -0.116, head_z + 0.166), (-0.078, -0.104, head_z + 0.106)], [0.024, 0.028, 0.010]),
             ([(-0.01, -0.080, head_z + 0.215), (0.025, -0.120, head_z + 0.164), (0.060, -0.110, head_z + 0.118)], [0.024, 0.027, 0.009]),
+            ([(0.0, -0.062, head_z + 0.228), (-0.008, -0.122, head_z + 0.172), (0.004, -0.116, head_z + 0.124)], [0.018, 0.019, 0.006]),
             ([(0.03, -0.065, head_z + 0.208), (0.082, -0.098, head_z + 0.148), (0.102, -0.076, head_z + 0.055)], [0.022, 0.024, 0.009]),
             ([(-0.04, -0.065, head_z + 0.208), (-0.095, -0.084, head_z + 0.140), (-0.105, -0.056, head_z + 0.040)], [0.022, 0.024, 0.009]),
+            ([(0.06, -0.035, head_z + 0.210), (0.112, -0.052, head_z + 0.132), (0.104, -0.042, head_z + 0.020)], [0.014, 0.015, 0.005]),
+            ([(-0.06, -0.035, head_z + 0.210), (-0.112, -0.052, head_z + 0.132), (-0.104, -0.042, head_z + 0.020)], [0.014, 0.015, 0.005]),
         ]
         for idx, (pts, rads) in enumerate(bangs):
-            parts.append(create_hair_strand(f"Bang_{idx}", pts, rads, hair_mat, "head"))
+            add_macro_lock(f"Bang_{idx}", pts, rads)
         parts.append(create_ellipsoid("HairTie", (0.0, 0.132, head_z + 0.178), (0.040, 0.025, 0.040), accent_mat, "head", rot_euler=(0.45, 0, 0)))
         tail_strands = [
             ([(0.0, 0.128, head_z + 0.175), (0.0, 0.210, head_z + 0.135), (0.0, 0.242, head_z - 0.01), (0.0, 0.210, head_z - 0.16)], [0.036, 0.052, 0.040, 0.012]),
             ([(-0.018, 0.128, head_z + 0.170), (-0.052, 0.198, head_z + 0.120), (-0.058, 0.214, head_z - 0.03), (-0.036, 0.188, head_z - 0.13)], [0.028, 0.038, 0.028, 0.009]),
             ([(0.018, 0.128, head_z + 0.170), (0.052, 0.198, head_z + 0.120), (0.058, 0.214, head_z - 0.03), (0.036, 0.188, head_z - 0.13)], [0.028, 0.038, 0.028, 0.009]),
+            ([(-0.010, 0.132, head_z + 0.185), (-0.024, 0.222, head_z + 0.115), (-0.018, 0.248, head_z - 0.05), (-0.008, 0.224, head_z - 0.18)], [0.016, 0.022, 0.016, 0.005]),
+            ([(0.010, 0.132, head_z + 0.185), (0.024, 0.222, head_z + 0.115), (0.018, 0.248, head_z - 0.05), (0.008, 0.224, head_z - 0.18)], [0.016, 0.022, 0.016, 0.005]),
         ]
         for idx, (pts, rads) in enumerate(tail_strands):
-            parts.append(create_hair_strand(f"Ponytail_{idx}", pts, rads, hair_mat, "head"))
+            add_macro_lock(f"Ponytail_{idx}", pts, rads)
 
-    elif style == "short_textured":
+    elif style == "short_textured" or style == "street_layered":
+        is_street = style == "street_layered"
         locks = [
-            ([(0.0, -0.05, head_z + 0.232), (-0.02, -0.122, head_z + 0.176), (-0.035, -0.118, head_z + 0.126)], [0.027, 0.030, 0.011]),
-            ([(0.02, -0.05, head_z + 0.232), (0.032, -0.122, head_z + 0.172), (0.026, -0.116, head_z + 0.130)], [0.026, 0.028, 0.010]),
-            ([(-0.04, -0.04, head_z + 0.222), (-0.078, -0.105, head_z + 0.162), (-0.092, -0.084, head_z + 0.112)], [0.026, 0.026, 0.010]),
-            ([(0.04, -0.04, head_z + 0.222), (0.084, -0.098, head_z + 0.160), (0.098, -0.074, head_z + 0.110)], [0.026, 0.026, 0.010]),
-            ([(-0.02, 0.04, head_z + 0.242), (-0.058, 0.122, head_z + 0.16), (-0.060, 0.105, head_z + 0.055)], [0.032, 0.036, 0.016]),
-            ([(0.02, 0.04, head_z + 0.242), (0.058, 0.122, head_z + 0.16), (0.060, 0.105, head_z + 0.055)], [0.032, 0.036, 0.016]),
+            ([(0.0, -0.045, head_z + 0.236), (-0.02, -0.122, head_z + 0.176), (-0.035, -0.118, head_z + 0.124)], [0.026, 0.029, 0.010]),
+            ([(0.02, -0.045, head_z + 0.236), (0.034, -0.122, head_z + 0.172), (0.026, -0.116, head_z + 0.128)], [0.025, 0.027, 0.009]),
+            ([(-0.025, -0.035, head_z + 0.242), (0.005, -0.126, head_z + 0.182), (-0.012, -0.122, head_z + 0.136)], [0.017, 0.019, 0.006]),
+            ([(-0.045, -0.04, head_z + 0.224), (-0.082, -0.105, head_z + 0.162), (-0.095, -0.084, head_z + 0.108)], [0.025, 0.026, 0.009]),
+            ([(0.045, -0.04, head_z + 0.224), (0.086, -0.098, head_z + 0.160), (0.100, -0.074, head_z + 0.106)], [0.025, 0.026, 0.009]),
+            ([(-0.068, -0.015, head_z + 0.205), (-0.112, -0.056, head_z + 0.138), (-0.108, -0.032, head_z + 0.072)], [0.016, 0.016, 0.006]),
+            ([(0.068, -0.015, head_z + 0.205), (0.112, -0.056, head_z + 0.138), (0.108, -0.032, head_z + 0.072)], [0.016, 0.016, 0.006]),
+            # Swept crown texture locks (extra kinetic volume for street_layered Kai_Driver!)
+            ([(-0.032, 0.01, head_z + 0.248), (-0.048, -0.082, head_z + 0.228), (-0.078, -0.115, head_z + 0.180)], [0.020, 0.022, 0.007]),
+            ([(0.032, 0.01, head_z + 0.248), (0.048, -0.082, head_z + 0.228), (0.078, -0.115, head_z + 0.180)], [0.020, 0.022, 0.007]),
+            ([(-0.018, 0.045, head_z + 0.244), (-0.058, 0.122, head_z + 0.16), (-0.062, 0.108, head_z + 0.050)], [0.030, 0.034, 0.014]),
+            ([(0.018, 0.045, head_z + 0.244), (0.058, 0.122, head_z + 0.16), (0.062, 0.108, head_z + 0.050)], [0.030, 0.034, 0.014]),
         ]
+        if is_street:
+            locks.extend([
+                ([(0.0, 0.0, head_z + 0.252), (-0.018, -0.095, head_z + 0.224), (-0.054, -0.130, head_z + 0.168)], [0.014, 0.016, 0.005]),
+                ([(0.02, 0.02, head_z + 0.252), (0.062, -0.055, head_z + 0.214), (0.108, -0.092, head_z + 0.145)], [0.015, 0.016, 0.005]),
+                ([(-0.02, 0.02, head_z + 0.252), (-0.062, -0.055, head_z + 0.214), (-0.108, -0.092, head_z + 0.145)], [0.015, 0.016, 0.005]),
+                ([(0.0, 0.05, head_z + 0.244), (0.0, 0.132, head_z + 0.175), (0.0, 0.122, head_z + 0.036)], [0.022, 0.026, 0.009]),
+            ])
         for idx, (pts, rads) in enumerate(locks):
-            parts.append(create_hair_strand(f"ShortLock_{idx}", pts, rads, hair_mat, "head"))
+            add_macro_lock(f"ShortLock_{idx}", pts, rads)
 
     elif style == "long_wavy_beret":
         back_locks = [
             ([(0.0, 0.08, head_z + 0.18), (0.0, 0.148, head_z + 0.05), (0.0, 0.158, head_z - 0.10), (0.0, 0.130, head_z - 0.24)], [0.044, 0.054, 0.048, 0.018]),
             ([(-0.05, 0.06, head_z + 0.17), (-0.088, 0.128, head_z + 0.04), (-0.098, 0.128, head_z - 0.10), (-0.078, 0.108, head_z - 0.22)], [0.036, 0.044, 0.040, 0.016]),
             ([(0.05, 0.06, head_z + 0.17), (0.088, 0.128, head_z + 0.04), (0.098, 0.128, head_z - 0.10), (0.078, 0.108, head_z - 0.22)], [0.036, 0.044, 0.040, 0.016]),
+            ([(-0.025, 0.075, head_z + 0.18), (-0.032, 0.154, head_z + 0.03), (-0.024, 0.162, head_z - 0.12), (-0.018, 0.136, head_z - 0.25)], [0.020, 0.026, 0.022, 0.008]),
+            ([(0.025, 0.075, head_z + 0.18), (0.032, 0.154, head_z + 0.03), (0.024, 0.162, head_z - 0.12), (0.018, 0.136, head_z - 0.25)], [0.020, 0.026, 0.022, 0.008]),
             ([(-0.07, -0.02, head_z + 0.17), (-0.120, -0.045, head_z + 0.06), (-0.114, -0.058, head_z - 0.07), (-0.096, -0.068, head_z - 0.17)], [0.026, 0.030, 0.026, 0.010]),
             ([(0.07, -0.02, head_z + 0.17), (0.120, -0.045, head_z + 0.06), (0.114, -0.058, head_z - 0.07), (0.096, -0.068, head_z - 0.17)], [0.026, 0.030, 0.026, 0.010]),
+            ([(-0.055, -0.055, head_z + 0.175), (-0.104, -0.088, head_z + 0.075), (-0.098, -0.092, head_z - 0.04)], [0.014, 0.015, 0.005]),
+            ([(0.055, -0.055, head_z + 0.175), (0.104, -0.088, head_z + 0.075), (0.098, -0.092, head_z - 0.04)], [0.014, 0.015, 0.005]),
             ([(0.0, -0.07, head_z + 0.205), (-0.035, -0.118, head_z + 0.158), (-0.060, -0.110, head_z + 0.118)], [0.024, 0.026, 0.010]),
             ([(0.01, -0.07, head_z + 0.205), (0.042, -0.118, head_z + 0.158), (0.068, -0.106, head_z + 0.115)], [0.024, 0.026, 0.010]),
         ]
         for idx, (pts, rads) in enumerate(back_locks):
-            parts.append(create_hair_strand(f"WavyLock_{idx}", pts, rads, hair_mat, "head"))
+            add_macro_lock(f"WavyLock_{idx}", pts, rads)
         parts.append(create_ellipsoid("Beret", (-0.024, 0.015, head_z + 0.240), (0.135, 0.135, 0.048), accent_mat, "head", rot_euler=(-0.18, -0.22, 0.1)))
         parts.append(create_cylinder_part("BeretStem", (-0.032, 0.018, head_z + 0.276), (-0.038, 0.022, head_z + 0.308), 0.008, 0.005, accent_mat, "head", segs=8))
 
@@ -477,11 +533,14 @@ def build_hairstyle(parts, hair_mat, accent_mat, head_z, style):
         locks = [
             ([(-0.02, -0.06, head_z + 0.228), (-0.052, -0.118, head_z + 0.170), (-0.026, -0.120, head_z + 0.126)], [0.026, 0.028, 0.011]),
             ([(0.02, -0.06, head_z + 0.228), (0.064, -0.112, head_z + 0.165), (0.090, -0.084, head_z + 0.116)], [0.026, 0.028, 0.011]),
+            ([(-0.01, -0.04, head_z + 0.242), (-0.028, -0.106, head_z + 0.205), (0.016, -0.122, head_z + 0.162)], [0.016, 0.018, 0.006]),
             ([(-0.06, -0.03, head_z + 0.208), (-0.106, -0.060, head_z + 0.140), (-0.104, -0.025, head_z + 0.075)], [0.024, 0.024, 0.010]),
             ([(0.06, -0.03, head_z + 0.208), (0.106, -0.060, head_z + 0.140), (0.104, -0.025, head_z + 0.075)], [0.024, 0.024, 0.010]),
+            ([(-0.035, 0.03, head_z + 0.240), (-0.072, 0.104, head_z + 0.165), (-0.078, 0.084, head_z + 0.075)], [0.024, 0.026, 0.009]),
+            ([(0.035, 0.03, head_z + 0.240), (0.072, 0.104, head_z + 0.165), (0.078, 0.084, head_z + 0.075)], [0.024, 0.026, 0.009]),
         ]
         for idx, (pts, rads) in enumerate(locks):
-            parts.append(create_hair_strand(f"CommaLock_{idx}", pts, rads, hair_mat, "head"))
+            add_macro_lock(f"CommaLock_{idx}", pts, rads)
 
         frame_mat = make_mat("GlassesFrame", "#2B2630", roughness=0.25, metallic=0.65)
         eye_z = head_z + 0.098
@@ -499,9 +558,11 @@ def build_hairstyle(parts, hair_mat, accent_mat, head_z, style):
             ([(0.0, -0.07, head_z + 0.218), (0.0, -0.120, head_z + 0.168), (0.0, -0.118, head_z + 0.124)], [0.024, 0.026, 0.010]),
             ([(-0.03, -0.07, head_z + 0.215), (-0.058, -0.114, head_z + 0.162), (-0.070, -0.100, head_z + 0.112)], [0.022, 0.024, 0.009]),
             ([(0.03, -0.07, head_z + 0.215), (0.058, -0.114, head_z + 0.162), (0.070, -0.100, head_z + 0.112)], [0.022, 0.024, 0.009]),
+            ([(-0.06, -0.04, head_z + 0.205), (-0.106, -0.072, head_z + 0.132), (-0.102, -0.056, head_z + 0.025)], [0.015, 0.016, 0.005]),
+            ([(0.06, -0.04, head_z + 0.205), (0.106, -0.072, head_z + 0.132), (0.102, -0.056, head_z + 0.025)], [0.015, 0.016, 0.005]),
         ]
         for idx, (pts, rads) in enumerate(bangs):
-            parts.append(create_hair_strand(f"TwinBang_{idx}", pts, rads, hair_mat, "head"))
+            add_macro_lock(f"TwinBang_{idx}", pts, rads)
 
         for sx in (-1, 1):
             parts.append(create_ellipsoid(f"TwinTie_{sx}", (sx * 0.116, 0.045, head_z + 0.174), (0.026, 0.028, 0.028), accent_mat, "head"))
@@ -511,7 +572,14 @@ def build_hairstyle(parts, hair_mat, accent_mat, head_z, style):
                 (sx * 0.200, 0.075, head_z - 0.035),
                 (sx * 0.172, 0.055, head_z - 0.175),
             ]
-            parts.append(create_hair_strand(f"TwinTail_{sx}", t_pts, [0.032, 0.046, 0.036, 0.012], hair_mat, "head"))
+            add_macro_lock(f"TwinTail_{sx}", t_pts, [0.032, 0.046, 0.036, 0.012])
+            t2_pts = [
+                (sx * 0.118, 0.056, head_z + 0.168),
+                (sx * 0.172, 0.095, head_z + 0.095),
+                (sx * 0.182, 0.110, head_z - 0.055),
+                (sx * 0.152, 0.090, head_z - 0.188),
+            ]
+            add_macro_lock(f"TwinTailSub_{sx}", t2_pts, [0.018, 0.026, 0.020, 0.006])
             parts.append(create_cylinder_part(f"CatEar_{sx}", (sx * 0.068, -0.005, head_z + 0.236), (sx * 0.095, -0.005, head_z + 0.296), 0.026, 0.005, accent_mat, "head", segs=6))
 
         hb_pts = [(-0.118, 0.0, head_z + 0.13), (-0.098, -0.01, head_z + 0.218), (0.0, -0.015, head_z + 0.256), (0.098, -0.01, head_z + 0.218), (0.118, 0.0, head_z + 0.13)]
@@ -521,10 +589,13 @@ def build_hairstyle(parts, hair_mat, accent_mat, head_z, style):
         locks = [
             ([(-0.04, -0.05, head_z + 0.235), (0.015, -0.122, head_z + 0.180), (0.068, -0.106, head_z + 0.124)], [0.028, 0.032, 0.011]),
             ([(-0.05, -0.05, head_z + 0.225), (-0.090, -0.098, head_z + 0.160), (-0.102, -0.064, head_z + 0.100)], [0.026, 0.026, 0.010]),
+            ([(0.0, -0.035, head_z + 0.244), (0.042, -0.112, head_z + 0.194), (0.088, -0.102, head_z + 0.132)], [0.018, 0.020, 0.006]),
             ([(0.05, -0.03, head_z + 0.218), (0.100, -0.070, head_z + 0.148), (0.106, -0.032, head_z + 0.088)], [0.024, 0.024, 0.010]),
+            ([(-0.04, 0.03, head_z + 0.240), (-0.076, 0.102, head_z + 0.168), (-0.078, 0.082, head_z + 0.078)], [0.024, 0.026, 0.009]),
+            ([(0.04, 0.03, head_z + 0.240), (0.076, 0.102, head_z + 0.168), (0.078, 0.082, head_z + 0.078)], [0.024, 0.026, 0.009]),
         ]
         for idx, (pts, rads) in enumerate(locks):
-            parts.append(create_hair_strand(f"SideWave_{idx}", pts, rads, hair_mat, "head"))
+            add_macro_lock(f"SideWave_{idx}", pts, rads)
 
 
 # ---------------------------------------------------------------------------
@@ -537,16 +608,17 @@ def build_character_and_armature(spec):
     scale_z = H / 1.74
 
     mats = {
-        "skin": make_mat("Skin", spec["skin"], roughness=0.58),
-        "hair": make_mat("Hair", spec["hair"], roughness=0.52),
-        "top": make_mat("Top", spec["top"], roughness=0.68),
-        "inner": make_mat("Inner", spec["inner"], roughness=0.70),
-        "bottom": make_mat("Bottom", spec["bottom"], roughness=0.72),
-        "accent": make_mat("Accent", spec["accent"], roughness=0.46, emission=spec.get("accent_emit"), emission_strength=spec.get("accent_emit_str", 0.0)),
-        "shoe": make_mat("Shoe", spec["shoe"], roughness=0.44),
+        "skin": make_mat("Skin", spec["skin"], roughness=0.50, sheen=0.14),
+        "hair": make_mat("Hair", spec["hair"], roughness=0.34, coat=0.38, coat_rough=0.22),
+        "top": make_mat("Top", spec["top"], roughness=spec.get("top_rough", 0.78), sheen=0.32),
+        "inner": make_mat("Inner", spec["inner"], roughness=0.80, sheen=0.25),
+        "bottom": make_mat("Bottom", spec["bottom"], roughness=0.56, sheen=0.18),
+        "accent": make_mat("Accent", spec["accent"], roughness=0.40, coat=0.28, emission=spec.get("accent_emit"), emission_strength=spec.get("accent_emit_str", 0.0)),
+        "shoe": make_mat("Shoe", spec["shoe"], roughness=0.42, coat=0.22),
         "sole": make_mat("Sole", "#F8FAFC", roughness=0.55),
-        "sock": make_mat("Sock", spec.get("sock", "#F8FAFC"), roughness=0.72),
-        "metal": make_mat("Metal", "#E2E8F0", roughness=0.25, metallic=0.8),
+        "sock": make_mat("Sock", spec.get("sock", "#F8FAFC"), roughness=0.82),
+        "metal": make_mat("Metal", "#E2E8F0", roughness=0.22, metallic=0.88),
+        "glove": make_mat("Glove", spec.get("glove", spec["skin"]), roughness=0.44 if spec.get("glove") else 0.50),
     }
 
     z_ankle = 0.088 * scale_z
@@ -602,6 +674,10 @@ def build_character_and_armature(spec):
         parts.append(create_lofted_mesh("InnerTorso", torso_rings, mats["inner"], "torso", segs=24))
         jacket_rings = torso_rings[1:7]  # from upper hip to collarbone!
         parts.append(create_open_jacket_shell("OpenJacket", jacket_rings, mats["top"], "torso", gap_half_deg=24.0, thickness=0.013, segs=24))
+        # Humanoit-inspired tailored jacket pocket welts & metallic zipper/snap trim
+        for sx in (-1, 1):
+            parts.append(create_rounded_box(f"PocketWelt_{sx}", (sx * 0.092, -0.095, z_waist + 0.015), (0.056, 0.012, 0.016), mats["accent"], "torso", rot_euler=(0, 0, sx * -0.18), bevel_w=0.003))
+            parts.append(create_rounded_box(f"LapelTrim_{sx}", (sx * 0.056, -0.104, z_chest - 0.03), (0.012, 0.014, 0.165), mats["metal"], "torso", rot_euler=(0.06, sx * -0.1, sx * 0.08), bevel_w=0.003))
     else:
         parts.append(create_lofted_mesh("Torso", torso_rings, mats["top"], "torso", segs=24))
 
@@ -690,13 +766,15 @@ def build_character_and_armature(spec):
             ]
             parts.append(create_lofted_mesh(f"Sock_{side}", sock_rings, mats["sock"], z_tag, segs=18))
 
-        # Contoured Modern Sneaker (ankle collar + upper + curved midsole planted at Z=0!)
+        # Contoured Modern Sneaker (ankle collar + upper + toe cap + heel counter + curved midsole planted at Z=0!)
         parts.append(create_lofted_mesh(
             f"ShoeAnkle_{side}",
             [(0.042, 0.046, 0.056, lx, -0.012), (z_ankle + 0.018, 0.042, 0.044, lx, -0.002)],
             mats["shoe"], z_tag, segs=16
         ))
         parts.append(create_ellipsoid(f"ShoeUpper_{side}", (lx, -0.042, 0.050), (0.048, 0.104, 0.038), mats["shoe"], z_tag, segs=16, rings=10))
+        parts.append(create_ellipsoid(f"ShoeToeCap_{side}", (lx, -0.118, 0.038), (0.042, 0.040, 0.025), mats["accent"], z_tag, segs=12, rings=8))
+        parts.append(create_rounded_box(f"ShoeHeel_{side}", (lx, 0.044, 0.046), (0.072, 0.034, 0.048), mats["accent"], z_tag, bevel_w=0.008))
         parts.append(create_rounded_box(f"ShoeSole_{side}", (lx, -0.042, 0.016), (0.098, 0.214, 0.032), mats["sole"], z_tag, bevel_w=0.011))
 
     # 6. Seamless Continuous Sculpted Arms (rounded organic deltoid shoulder + connected hands!)
@@ -746,10 +824,18 @@ def build_character_and_armature(spec):
                 f"WristSkin_{side}", [p_cuff, p_wr, p_ha], [r_wr * 0.88, r_wr * 0.86, r_wr * 0.82], mats["skin"], z_tag, segs=12
             ))
 
-        # Sculpted Connected Hand + Curved Fingers + Thumb
-        parts.append(create_ellipsoid(f"Palm_{side}", p_ha, (0.024, 0.032, 0.040), mats["skin"], z_tag, rot_euler=(0.08, sx * -0.14, 0), segs=12, rings=8))
-        parts.append(create_ellipsoid(f"Fingers_{side}", p_ha + Vector((sx * 0.005, -0.006, -0.034)), (0.020, 0.024, 0.028), mats["skin"], z_tag, rot_euler=(0.2, sx * -0.1, 0), segs=10, rings=8))
-        parts.append(create_ellipsoid(f"Thumb_{side}", p_ha + Vector((sx * -0.020, -0.022, 0.004)), (0.011, 0.017, 0.014), mats["skin"], z_tag, segs=8, rings=6))
+        # Handcraft-inspired Articulated Palm + 4 Individual Curved Fingers + Opposed Thumb
+        hand_mat = mats["glove"] if spec.get("glove") else mats["skin"]
+        parts.append(create_rounded_box(f"Palm_{side}", p_ha, (0.034, 0.052, 0.052), hand_mat, z_tag, rot_euler=(0.08, sx * -0.14, 0), bevel_w=0.010))
+        for fi, fy in enumerate((-0.019, -0.006, 0.007, 0.019)):
+            flen = 0.036 if fi in (1, 2) else (0.031 if fi == 0 else 0.026)
+            f_start = p_ha + Vector((sx * 0.004, fy, -0.024))
+            f_mid = f_start + Vector((sx * 0.002, fy * 0.15 - 0.005, -flen * 0.55))
+            f_tip = f_mid + Vector((sx * -0.006, -0.009, -flen * 0.52))
+            parts.append(create_tube_along_points(f"Finger_{side}_{fi}", [f_start, f_mid, f_tip], [0.0062, 0.0056, 0.0042], hand_mat, z_tag, segs=6))
+        th_start = p_ha + Vector((sx * -0.014, -0.020, 0.006))
+        th_tip = th_start + Vector((sx * -0.010, -0.018, -0.018))
+        parts.append(create_tube_along_points(f"Thumb_{side}", [th_start, th_tip], [0.0078, 0.0054], hand_mat, z_tag, segs=6))
 
     # 7. Bespoke Accessories (tagged cleanly to torso/chest!)
     acc = spec.get("accessory")
@@ -1064,23 +1150,46 @@ def bake_animations(arm_obj):
         set_rot("UpperArm.R", -62.0 + s * 10.0, 0, -16.0)
         set_rot("LowerArm.R", -28.0 + c * 8.0, 0, 0)
 
+    # 4D. Drive_Steer: Handcraft-inspired seated racing driver pose gripping steering wheel with subtle counter-steer
+    def anim_drive_steer(ph, _t):
+        s = math.sin(ph)
+        c = math.cos(ph)
+        set_loc("Hips", 0.0, -0.44, 0.0)
+        set_rot("Spine", 8.0 + s * 1.0, s * 2.5, c * 1.5)
+        set_rot("Chest", 6.0, s * 3.5, c * 2.0)
+        set_rot("Head", -10.0 + s * 1.5, s * 5.0, c * 1.8)
+        set_rot("UpperLeg.L", -84.0, 0, 5.0)
+        set_rot("UpperLeg.R", -84.0, 0, -5.0)
+        set_rot("LowerLeg.L", 78.0, 0, 0)
+        set_rot("LowerLeg.R", 78.0, 0, 0)
+        set_rot("Foot.L", 8.0, 0, 0)
+        set_rot("Foot.R", 8.0, 0, 0)
+        # Hands extended forward to grip wheel rim (~9 & 3 o'clock) with counter-steer motion
+        set_rot("UpperArm.L", -78.0 + s * 8.0, 0, -14.0)
+        set_rot("UpperArm.R", -78.0 - s * 8.0, 0, 14.0)
+        set_rot("LowerArm.L", -36.0 + s * 4.0, 0, -16.0)
+        set_rot("LowerArm.R", -36.0 - s * 4.0, 0, 16.0)
+        set_rot("Hand.L", 8.0, s * 6.0, -8.0)
+        set_rot("Hand.R", 8.0, s * 6.0, 8.0)
+
     def anim_wave(ph, _t):
         s = math.sin(ph * 2.0)
         set_loc("Hips", 0.0, math.sin(ph) * 0.010, 0.0)
         set_rot("Spine", 0, 0, -3.5)
         set_rot("Head", -3.5, 5.5, -4.5)
-        set_rot("UpperArm.R", -142.0, 0, -24.0 - s * 14.0)
-        set_rot("LowerArm.R", -18.0, 0, -s * 16.0)
-        set_rot("UpperArm.L", 5.0, 0, 6.0)
-        set_rot("LowerArm.L", -12.0, 0, 0)
+        set_rot("UpperArm.R", -124.0, 0, -28.0 - s * 10.0)
+        set_rot("LowerArm.R", -26.0, 0, -14.0 - s * 18.0)
+        set_rot("UpperArm.L", 6.0, 0, 8.0)
+        set_rot("LowerArm.L", -18.0, 0, 0)
 
-    record_action("Idle", 49, anim_idle)
-    record_action("Walk", 25, anim_walk)
-    record_action("Run", 19, anim_run)
-    record_action("Sit_Thrill", 31, anim_sit_thrill)
-    record_action("Sit_Grip", 33, anim_sit_grip)
-    record_action("Sit_Chill", 49, anim_sit_chill)
-    record_action("Wave", 33, anim_wave)
+    record_action("Idle", 25, anim_idle)
+    record_action("Walk", 17, anim_walk)
+    record_action("Run", 13, anim_run)
+    record_action("Sit_Thrill", 19, anim_sit_thrill)
+    record_action("Sit_Grip", 19, anim_sit_grip)
+    record_action("Sit_Chill", 25, anim_sit_chill)
+    record_action("Drive_Steer", 21, anim_drive_steer)
+    record_action("Wave", 19, anim_wave)
 
     bpy.ops.object.mode_set(mode="OBJECT")
 
@@ -1202,6 +1311,28 @@ CHARACTER_SPECS = [
         "open_jacket": True,
         "accessory": "scarf",
     },
+    {
+        "id": "Kai_Driver",
+        "label": "카이 · 서울 레이서",
+        "gender": "M",
+        "height": 1.79,
+        "skin": "#F5D4BC",
+        "hair": "#1D2433",
+        "eye": "#06B6D4",
+        "hair_style": "street_layered",
+        "top": "#0F1E36",
+        "top_rough": 0.44,
+        "inner": "#162A44",
+        "bottom": "#1E293B",
+        "bottom_style": "pants",
+        "accent": "#22D3EE",
+        "accent_emit": "#22D3EE",
+        "accent_emit_str": 0.65,
+        "glove": "#151D2B",
+        "shoe": "#F1F5F9",
+        "open_jacket": True,
+        "accessory": None,
+    },
 ]
 
 
@@ -1230,14 +1361,14 @@ def export_character(spec):
     )
     size_kb = os.path.getsize(out_path) / 1024.0
     tris = sum(max(1, len(p.vertices) - 2) for p in char_mesh.data.polygons)
-    print(f"[OK] Exported {spec['id']}.glb ({size_kb:.1f} KB, {tris} tris, 5 anims)")
+    print(f"[OK] Exported {spec['id']}.glb ({size_kb:.1f} KB, {tris} tris, 8 anims)")
 
 
 def main():
-    print(f"Blender {bpy.app.version_string} -> Generating {len(CHARACTER_SPECS)} aesthetic humanoid characters (v2)...")
+    print(f"Blender {bpy.app.version_string} -> Generating {len(CHARACTER_SPECS)} aesthetic humanoid characters (v3)...")
     for spec in CHARACTER_SPECS:
         export_character(spec)
-    print("All 6 Blender characters exported cleanly to:", OUTPUT_DIR)
+    print(f"All {len(CHARACTER_SPECS)} Blender characters exported cleanly to:", OUTPUT_DIR)
 
 
 if __name__ == "__main__":

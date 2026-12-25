@@ -6,6 +6,16 @@
       "generated_at": "2026-12-25T04:29:56.615Z"
     },
     {
+      "file": "news_2026-12-24.json",
+      "version": "v2026.12.24",
+      "generated_at": "2026-12-23T23:50:00.000Z"
+    },
+    {
+      "file": "news_2026-12-23.json",
+      "version": "v2026.12.23",
+      "generated_at": "2026-12-23T05:35:00.000Z"
+    },
+    {
       "file": "news_2026-12-22.json",
       "date": "2026-12-22",
       "version": "v2026.12.22",
@@ -694,6 +704,5 @@
       "total_count": 2,
       "headline": "Llama 3 8B 로컬 구동 가이드 화제"
     }
-  ],
-  "updated_at": "2026-12-21T23:55:00.000Z"
+  ]
 }

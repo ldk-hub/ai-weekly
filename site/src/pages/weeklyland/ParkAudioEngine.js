@@ -84,6 +84,7 @@ export class ParkAudioEngine {
       this.windGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       this.rainGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       this.carEngineGain?.gain.setTargetAtTime(0.0001, now, 0.08);
+      this.driftSquealGain?.gain.setTargetAtTime(0.0001, now, 0.06);
       this.vvvfGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       for (const entry of Object.values(this._loopNodes)) {
         entry?.gain?.gain.setTargetAtTime(0.0001, now, 0.08);
@@ -253,6 +254,24 @@ export class ParkAudioEngine {
     this.vvvfHarm = vvvfHarm;
     this.vvvfFilter = vvvfFilter;
     this.vvvfGain = vvvfGain;
+
+    // 5. Dedicated Tire Drift Squeal Channel (bandpass harmonic noise driven by slip & speed)
+    const sqSrc = ctx.createBufferSource();
+    sqSrc.buffer = buffer;
+    sqSrc.loop = true;
+    const sqFilter = ctx.createBiquadFilter();
+    sqFilter.type = "bandpass";
+    sqFilter.frequency.value = 1520;
+    sqFilter.Q.value = 6.5;
+    const sqGain = ctx.createGain();
+    sqGain.gain.value = 0.0001;
+    sqSrc.connect(sqFilter);
+    sqFilter.connect(sqGain);
+    sqGain.connect(ctx.destination);
+    sqSrc.start();
+    this.driftSquealFilter = sqFilter;
+    this.driftSquealGain = sqGain;
+    this._noiseBuffer = buffer;
   }
 
   playClick(freq = 540) {
@@ -667,16 +686,91 @@ export class ParkAudioEngine {
     });
   }
 
+  playTurboBlowoff(intensity = 0.7) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx || !this._noiseBuffer) return;
+    const safe = Number.isFinite(intensity) ? Math.max(0.2, Math.min(1, intensity)) : 0.7;
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this._noiseBuffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(2800 + Math.random() * 450, now);
+    bp.frequency.exponentialRampToValueAtTime(860, now + 0.20);
+    bp.Q.value = 2.6;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.032 * safe, now + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0004, now + 0.22);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(ctx.destination);
+    src.start(now);
+    src.stop(now + 0.24);
+  }
+
   playCarCollide(impact01 = 0.5) {
     if (!this.enabled || this._collideCooldown > 0) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
     this._collideCooldown = 0.22;
     const safeImp = Number.isFinite(impact01) ? Math.max(0.15, Math.min(1, impact01)) : 0.45;
-    if (this._playBuffer("car_impact", { volume: 0.1 + safeImp * 0.18, playbackRate: 0.8 + safeImp * 0.35 })) {
-      return;
+    if (safeImp > 0.55) this._duckTimer = Math.max(this._duckTimer, 0.45);
+    const rateJitter = 0.90 + Math.random() * 0.22;
+    this._playBuffer("car_impact", { volume: 0.08 + safeImp * 0.16, playbackRate: (0.78 + safeImp * 0.35) * rateJitter });
+
+    // Layer 1: Low-end chassis thud (velocity-scaled pitch drop)
+    const now = ctx.currentTime;
+    const thud = ctx.createOscillator();
+    const thudG = ctx.createGain();
+    thud.type = "triangle";
+    thud.frequency.setValueAtTime(115 + safeImp * 48, now);
+    thud.frequency.exponentialRampToValueAtTime(34, now + 0.13);
+    thudG.gain.setValueAtTime(0.001, now);
+    thudG.gain.linearRampToValueAtTime(0.048 * safeImp, now + 0.008);
+    thudG.gain.exponentialRampToValueAtTime(0.0004, now + 0.15);
+    thud.connect(thudG);
+    thudG.connect(ctx.destination);
+    thud.start(now);
+    thud.stop(now + 0.16);
+
+    // Layer 2: Metal crunch filtered noise burst
+    if (this._noiseBuffer) {
+      const crunch = ctx.createBufferSource();
+      crunch.buffer = this._noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime((480 + safeImp * 620) * rateJitter, now);
+      bp.Q.value = 1.9;
+      const cg = ctx.createGain();
+      cg.gain.setValueAtTime(0.001, now);
+      cg.gain.linearRampToValueAtTime(0.036 * safeImp, now + 0.006);
+      cg.gain.exponentialRampToValueAtTime(0.0004, now + 0.12 + safeImp * 0.08);
+      crunch.connect(bp);
+      bp.connect(cg);
+      cg.connect(ctx.destination);
+      crunch.start(now);
+      crunch.stop(now + 0.22);
+
+      // Layer 3: High-frequency glass/debris transient only on heavy impact
+      if (safeImp > 0.55) {
+        const spark = ctx.createBufferSource();
+        spark.buffer = this._noiseBuffer;
+        const hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.setValueAtTime(3200 + Math.random() * 800, now);
+        const sg = ctx.createGain();
+        sg.gain.setValueAtTime(0.001, now + 0.02);
+        sg.gain.linearRampToValueAtTime(0.022 * safeImp, now + 0.03);
+        sg.gain.exponentialRampToValueAtTime(0.0004, now + 0.18);
+        spark.connect(hp);
+        hp.connect(sg);
+        sg.connect(ctx.destination);
+        spark.start(now + 0.02);
+        spark.stop(now + 0.20);
+      }
     }
-    this.playCarLand(safeImp);
   }
 
   updateRideSound(dt, rideSeat, { listenerPos = null, flatRideEngine = null, isRaining = false, zoneId = "sunlit-meadow" } = {}) {
@@ -798,6 +892,7 @@ export class ParkAudioEngine {
 
     if (!this.enabled || !active) {
       this.carEngineGain.gain.setTargetAtTime(0.0001, now, 0.09);
+      this.driftSquealGain?.gain.setTargetAtTime(0.0001, now, 0.06);
       idleNode?.gain?.gain.setTargetAtTime(0.0001, now, 0.09);
       highNode?.gain?.gain.setTargetAtTime(0.0001, now, 0.09);
       return;
@@ -808,6 +903,7 @@ export class ParkAudioEngine {
 
     if (gear && gear !== this._lastGear && safeKmh > 14 && gear !== "R") {
       this._playBuffer("car_shift", { volume: 0.13, playbackRate: 1.05 });
+      if (boosting || safeKmh > 78) this.playTurboBlowoff(boosting ? 0.85 : 0.5);
     }
     this._lastGear = gear;
 
@@ -834,6 +930,13 @@ export class ParkAudioEngine {
       const spd01 = Math.min(1, safeKmh / 240);
       this.windGain.gain.setTargetAtTime(boosting ? 0.046 : drifting ? 0.038 : spd01 * 0.022, now, 0.08);
       this.windFilter.frequency.setTargetAtTime(drifting ? 1480 : 320 + spd01 * 980 + (boosting ? 480 : 0), now, 0.08);
+    }
+    if (this.driftSquealGain && this.driftSquealFilter) {
+      const squealOn = Boolean(drifting && safeKmh > 24);
+      const sLevel = squealOn ? Math.min(0.026, 0.008 + ((safeKmh - 24) / 140) * 0.018) : 0.0001;
+      const sFreq = 1360 + Math.min(720, safeKmh * 4.5);
+      this.driftSquealGain.gain.setTargetAtTime(sLevel, now, 0.05);
+      this.driftSquealFilter.frequency.setTargetAtTime(sFreq, now, 0.06);
     }
   }
 

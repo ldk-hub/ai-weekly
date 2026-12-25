@@ -28,6 +28,7 @@ export class AIPavilionEngine {
     this.interactiveSpots = [];
     this.pickables = [];
     this.nightLights = [];
+    this._lastNight = null;
     this.archiveData = {
       plugins: { updated: "로딩 중", items: [] },
       news: { updated: "로딩 중", summary: "", items: [] },
@@ -196,6 +197,7 @@ export class AIPavilionEngine {
     this.interactiveSpots = [];
     this.pickables = [];
     this.nightLights = [];
+    this._lastNight = null;
   }
 
   _buildPavilion(def) {
@@ -522,9 +524,23 @@ export class AIPavilionEngine {
     );
   }
 
-  update(isNight) {
-    for (const mat of this.nightLights) {
-      mat.emissiveIntensity = isNight ? 1.55 : 0.4;
+  update(isNight, cameraPos = null) {
+    if (this._lastNight !== isNight) {
+      this._lastNight = isNight;
+      const inten = isNight ? 1.55 : 0.4;
+      for (const mat of this.nightLights) {
+        mat.emissiveIntensity = inten;
+      }
+    }
+    if (cameraPos) {
+      const cx = cameraPos.x;
+      const cz = cameraPos.z;
+      const maxSq = 680 * 680;
+      for (const ch of this.group.children) {
+        const dx = cx - ch.position.x;
+        const dz = cz - ch.position.z;
+        ch.visible = dx * dx + dz * dz <= maxSq;
+      }
     }
   }
 

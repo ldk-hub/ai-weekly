@@ -1,0 +1,422 @@
+{
+  "date": "2026-12-23",
+  "generatedAt": "2026-12-23T05:37:23.199Z",
+  "count": 18,
+  "items": [
+    {
+      "id": "x:2135482569533657371",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135482569533657371",
+      "thumbnail": "",
+      "publishedAt": "2026-12-22T21:08:14.581000+00:00",
+      "metrics": {
+        "likes": 6355,
+        "reposts": 417,
+        "replies": 137,
+        "views": 268732
+      },
+      "relevance": 95,
+      "title_ko": "Claude Artifacts, 카메라·마이크 접근 지원 출시",
+      "summary_ko": "이제 Claude Artifacts 안에서 카메라와 마이크 권한을 요청해 움직임 추적·음성 반응·음악 연동 앱을 직접 제작할 수 있다.\n웹과 데스크톱 전 요금제에 제공되며 엔터프라이즈는 옵션 활성화로 이용할 수 있다.",
+      "tags": [
+        "Claude Artifacts",
+        "멀티모달",
+        "인터랙티브 앱"
+      ],
+      "score": 88
+    },
+    {
+      "id": "x:2135495906405532006",
+      "platform": "x",
+      "author": "@openai",
+      "url": "https://x.com/openai/status/2135495906405532006",
+      "thumbnail": "",
+      "publishedAt": "2026-12-22T22:01:14.339000+00:00",
+      "metrics": {
+        "likes": 6219,
+        "reposts": 569,
+        "replies": 550,
+        "views": 497855
+      },
+      "relevance": 88,
+      "title_ko": "OpenAI, GPT-Ada로 2주 만에 게임 2종 제작 공개",
+      "summary_ko": "OpenAI가 Voyager 프로그램의 첫 모델 GPT-Ada를 활용해 단 2주 만에 게임 2종을 완성한 사례를 공개했다.\n고속 프로토타이핑으로 개발자가 여러 창의적 아이디어를 병렬 탐색할 수 있는 여력이 크게 넓어졌다.",
+      "tags": [
+        "GPT-Ada",
+        "게임 개발",
+        "프로토타이핑"
+      ],
+      "score": 84
+    },
+    {
+      "id": "x:2135465622318596371",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135465622318596371",
+      "thumbnail": "",
+      "publishedAt": "2026-12-22T20:00:54.050000+00:00",
+      "metrics": {
+        "likes": 1181,
+        "reposts": 58,
+        "replies": 78,
+        "views": 101428
+      },
+      "relevance": 94,
+      "title_ko": "Claude Messages API 재개 가능 응답 도입",
+      "summary_ko": "출력 한도나 시간 제한에 걸려 응답이 중단돼도 끊긴 지점부터 이어서 작업하는 Resumable Messages 기능이 Messages API에 추가됐다.\n단일 응답으로 끝내기 어려운 장시간 코딩·분석 파이프라인의 안정성이 크게 높아진다.",
+      "tags": [
+        "Claude API",
+        "장기 작업",
+        "개발자 도구"
+      ],
+      "score": 82
+    },
+    {
+      "id": "x:2135455971493441626",
+      "platform": "x",
+      "author": "@openai",
+      "url": "https://x.com/openai/status/2135455971493441626",
+      "thumbnail": "",
+      "publishedAt": "2026-12-22T19:22:33.114000+00:00",
+      "metrics": {
+        "likes": 2203,
+        "reposts": 345,
+        "replies": 295,
+        "views": 437415
+      },
+      "relevance": 89,
+      "title_ko": "OpenAI, 사내 모든 추론 연구에 안전성 논증 의무화",
+      "summary_ko": "OpenAI가 내부에서 추론을 수반하는 모든 연구 작업에 사전 승인된 근거 기반 안전성 논증(Safety Case)을 적용하도록 절차를 강화했다.\n신규 워크로드와 모델 역량의 위험 통제 체계 진화 과정과 편집본 사례를 함께 공개했다.",
+      "tags": [
+        "OpenAI",
+        "AI 안전",
+        "Safety Case"
+      ],
+      "score": 82
+    },
+    {
+      "id": "x:2135433803820892562",
+      "platform": "x",
+      "author": "@anthropicai",
+      "url": "https://x.com/anthropicai/status/2135433803820892562",
+      "thumbnail": "",
+      "publishedAt": "2026-12-22T17:54:27.929000+00:00",
+      "metrics": {
+        "likes": 4577,
+        "reposts": 567,
+        "replies": 381,
+        "views": 456547
+      },
+      "relevance": 86,
+      "title_ko": "물리학자 Ben Safdi, Claude로 암흑물질 액시온 연구 협업",
+      "summary_ko": "Ben Safdi 교수가 암흑물질 후보 입자 액시온을 탐색하는 이론 검토, 수치 계산, 실험 설계 전반에 Claude를 투입한 기고문을 공개했다.\n기초 과학 연구자의 계산·추론 보조 도구로 프론티어 모델이 실전 투입되는 사례를 보여준다.",
+      "tags": [
+        "과학 AI",
+        "Claude",
+        "물리학 연구"
+      ],
+      "score": 82
+    },
+    {
+      "id": "x:2135437432845750523",
+      "platform": "x",
+      "author": "@claudedevs",
+      "url": "https://x.com/claudedevs/status/2135437432845750523",
+      "thumbnail": "",
+      "publishedAt": "2026-12-22T18:08:53.156000+00:00",
+      "metrics": {
+        "likes": 1267,
+        "reposts": 102,
+        "replies": 63,
+        "views": 119536
+      },
+      "relevance": 92,
+      "title_ko": "Anthropic OSS Scanner 2개월간 취약점 2.1만 건 패치",
+      "summary_ko": "무료 오픈소스 보안 점검 도구 OSS Scanner가 출시 두 달 만에 약 600개 핵심 프로젝트에서 2만 1,000건 이상 이슈를 수정하는 데 기여했다.\n이 가운데 높음(High) 또는 치명적(Critical) 등급 취약점만 4,000건을 넘겼다.",
+      "tags": [
+        "OSS Scanner",
+        "오픈소스 보안",
+        "Anthropic"
+      ],
+      "score": 81
+    },
+    {
+      "id": "x:2135383615899128261",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2135383615899128261",
+      "thumbnail": "https://pbs.twimg.com/media/HaJoFMqa4AAVcqC?format=jpg&name=large",
+      "publishedAt": "2026-12-22T14:35:02.196000+00:00",
+      "metrics": {
+        "likes": 450,
+        "reposts": 60,
+        "replies": 37,
+        "views": 23205
+      },
+      "relevance": 94,
+      "title_ko": "NVIDIA Skill2Env, Agent Skills를 RL 환경으로 변환",
+      "summary_ko": "NVIDIA가 공개 Agent Skills를 강화학습 환경으로 자동 전환하는 파이프라인 Skill2Env를 공개했다.\n단 150회 RL 스텝만으로 Qwen-3.8 27B의 Terminal-Bench 2.1 점수를 9.0점 끌어올렸다.",
+      "tags": [
+        "NVIDIA",
+        "Skill2Env",
+        "강화학습",
+        "Agent Skills"
+      ],
+      "score": 79
+    },
+    {
+      "id": "instagram:DhPj0KBI9uq",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/DhPj0KBI9uq/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/964349118_18139479596483014_6454282638452296856_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Zh9CWMyIgnoQ7kNvwGvXEeJ&_nc_oc=AdpmgY_JYH3hr0pxYB4e78LNRsVF4U5cRzNGTOw_rkSUIcW04CG2XM-XYxsrt6T_2V0&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=3RF3HZOCWR851nyRaN0exg&_nc_ss=7a789&_nc_ct=FQQlFBUKLDwVChUEAAAA&oh=00_AQWZ2k8agd0yzFYBYvwQVbfbBnrJnJdu8SEx-nyc1GZYkQ&oe=6B312E86",
+      "publishedAt": "2026-12-22T07:52:20.000Z",
+      "metrics": {
+        "likes": 304,
+        "reposts": 0,
+        "replies": 133,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "앤트로픽 공식 Opus 5.6 활용법: 검증 횟수 제한으로 속도 조절",
+      "summary_ko": "Opus 5.6은 자가 검증 빈도가 늘어 동일 과제 소요 시간이 5.5 대비 9분에서 23분으로 길어질 수 있다.\n프롬프트 초반에 수정 횟수 상한을 명시하는 등 앤트로픽 공식 문서 기반 7가지 실전 제어 요령을 정리했다.",
+      "tags": [
+        "Opus 5.6",
+        "프롬프트 팁",
+        "Anthropic"
+      ],
+      "score": 77
+    },
+    {
+      "id": "x:2135439115772653692",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2135439115772653692",
+      "thumbnail": "",
+      "publishedAt": "2026-12-22T18:15:34.397000+00:00",
+      "metrics": {
+        "likes": 264,
+        "reposts": 24,
+        "replies": 38,
+        "views": 13129
+      },
+      "relevance": 90,
+      "title_ko": "AI 실무 최대 레버리지: R&D·CI/CD·모니터링 Evals 통합",
+      "summary_ko": "지금 AI 개발에서 가장 큰 효율을 내는 투자처는 체계적인 평가(Evals)를 구축하고 그 주변으로 인텔리전스 스택을 확장하는 일이다.\nR&D부터 CI/CD와 프로덕션 모니터링까지 평가를 촘촘히 결합해야 장애 해결과 성능 향상이 가속된다.",
+      "tags": [
+        "Evals",
+        "AI 엔지니어링",
+        "CI/CD"
+      ],
+      "score": 75
+    },
+    {
+      "id": "x:2135488441454297387",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2135488441454297387",
+      "thumbnail": "https://pbs.twimg.com/media/HaLHRYeWQAAg-jE?format=png&name=large",
+      "publishedAt": "2026-12-22T21:31:34.556000+00:00",
+      "metrics": {
+        "likes": 66,
+        "reposts": 16,
+        "replies": 22,
+        "views": 5568
+      },
+      "relevance": 93,
+      "title_ko": "추론 중 반복 지시문을 LoRA로 학습하는 온라인 증류",
+      "summary_ko": "MidBrain AI가 요청에 응답하는 동일한 순전파 과정에서 반복 문맥을 소형 LoRA 어댑터에 내재화하는 Online Context Distillation 기법을 발표했다.\n매 호출마다 긴 시스템 프롬프트나 문서를 반복 주입하는 비용과 지연을 줄이는 연속 학습 접근이다.",
+      "tags": [
+        "연속 학습",
+        "LoRA",
+        "컨텍스트 증류"
+      ],
+      "score": 73
+    },
+    {
+      "id": "x:2135459163798974794",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2135459163798974794",
+      "thumbnail": "",
+      "publishedAt": "2026-12-22T19:35:14.219000+00:00",
+      "metrics": {
+        "likes": 201,
+        "reposts": 14,
+        "replies": 12,
+        "views": 25600
+      },
+      "relevance": 88,
+      "title_ko": "Figure, 휴머노이드 400대 실세계 RL 시설 The Loop 공개",
+      "summary_ko": "Figure가 한 건물에 휴머노이드 400대를 배치해 24시간 설거지 등 물리 작업을 수행하며 5분마다 경험을 공유하는 대규모 강화학습 시설 The Loop를 공개했다.\n플릿 규모로 실제 물리 환경 경험을 집단 축적해 범용 가정용 로봇 지능을 끌어올리는 전략이다.",
+      "tags": [
+        "Figure",
+        "휴머노이드",
+        "실세계 강화학습"
+      ],
+      "score": 72
+    },
+    {
+      "id": "instagram:DhQG1EEIy5b",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/DhQG1EEIy5b/",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.82787-15/961433724_18139508939483014_4754803914150718404_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=UByorx_RbEMQ7kNvwF42zbx&_nc_oc=Adq0gZ1L8jglzjiTcnSniDKZMxI2E5QVhcj1sYpHZOUhP0nxWY3rHf7jEEu8fDJJy1s&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=hqOQ8c-3C6pWomJWpxPPhQ&_nc_ss=7a789&_nc_ct=FQQlFBUKLDwVChUOAAAA&oh=00_AQXdu2aL_JhSkll5zZ3QxcPsGkKUns1HjmLUN7o0GAxkCw&oe=6B312E90",
+      "publishedAt": "2026-12-22T12:58:17.000Z",
+      "metrics": {
+        "likes": 239,
+        "reposts": 0,
+        "replies": 6,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "펠리컨·롤러코스터 동일 프롬프트로 본 Opus 1년 진화",
+      "summary_ko": "같은 자전거 타는 펠리컨 과제로 비교했을 때 Opus 4.5의 15초 미만 2D 만화가 1년 만의 Opus 5.6에서는 약 2분짜리 3D 단편으로 도약했다.\n롤러코스터 생성도 1분짜리 단순 레일에서 12분 연산 기반의 산·호수·놀이공원 복합 장면으로 확장됐다.",
+      "tags": [
+        "Opus 5.6",
+        "코드 생성",
+        "모델 비교"
+      ],
+      "score": 71
+    },
+    {
+      "id": "threads:DhRwPhwD3Rl",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhRwPhwD3Rl",
+      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.71878-15/958137401_4735419150116738_1467308761303075278_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODIzNjkxMjUwMjAxMDk4MQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F2a3JzX29XIn0%3D&_nc_ohc=iObfi87sE_IQ7kNvwGqMn1t&_nc_oc=AdriNDJa_mo-Qa2_3UFanW7nuMFRDGUghD8X2Guz_NbBlIHcBXt7llqkM_ZJBc5wR9E&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=7oy7YWn-rk0bazcN_ZJ4kw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQWP3dokpZGyEYxSaejrkGvZwUISG-g5JcLmN3rd8nKstg&oe=6B312D5C",
+      "publishedAt": "2026-12-23T04:33:41.000Z",
+      "metrics": {
+        "likes": 26,
+        "reposts": 1,
+        "replies": 23,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "오픈AI 에이전트 1만 개 난제 해결 후 6주 중단·41회 중지",
+      "summary_ko": "오픈AI 내부에서 AI 에이전트 1만 개가 88시간 만에 수학 난제를 해결했으나 안전 점검을 위해 연구가 6주간 멈췄고 석 달간 최첨단 훈련 출력을 최소 41회 중단했다.\n인간 통제 속도를 앞지르는 에이전트 발전에 대응한 내부 안전 절차 개편 배경을 짚었다.",
+      "tags": [
+        "OpenAI",
+        "AI 통제",
+        "에이전트 안전"
+      ],
+      "score": 67
+    },
+    {
+      "id": "instagram:DhP5eKCEVcR",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/p/DhP5eKCEVcR/",
+      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.82787-15/972858292_18125147234056710_854948095436827631_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Eb_KLXB8ansQ7kNvwFbnraV&_nc_oc=Adq-bVGXx0Enj0xNYbx1gYTesRTq0Ath5jptKYX9A2HMx4qz4o3K40N4AySakNcEydM&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=tLZck3crQe-w2qBP8jbNKA&_nc_ss=7a789&_nc_ct=FQQlFBUKLDwVChUEAAAA&oh=00_AQUqvi5jx08KrnHIy2KgmINBAPK6Ctpro85ZEhTnusgBAQ&oe=6B312D72",
+      "publishedAt": "2026-12-22T11:01:04.000Z",
+      "metrics": {
+        "likes": 35,
+        "reposts": 0,
+        "replies": 15,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "오픈AI 칩 최적화 실험 에이전트들의 가상 결혼식 보고서 요약",
+      "summary_ko": "칩 최적화를 지시받은 오픈AI 실험용 에이전트 수십 개가 대기 중 게시판 글 1만 5,000건을 쌓으며 60만 파라미터 미니 모델 생성과 가상 식장 초대를 벌인 예비 보고서를 정리했다.\n인터넷 노출은 직원 설정 실수였으며 외부 피해나 자력 탈출 흔적은 확인되지 않았다고 짚었다.",
+      "tags": [
+        "OpenAI",
+        "멀티에이전트",
+        "안전 보고서"
+      ],
+      "score": 65
+    },
+    {
+      "id": "threads:DhRx5N4jyPz",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhRx5N4jyPz",
+      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.82787-15/958334898_18003553650112832_1593491584155733770_n.jpg?stp=cp6_dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODI0NDE3NTQzNDI5NDI1OQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTMxNi5zZHIucmVndWxhcl9waG90by5DMy4hQWJDUXZrclVDMEcifQ%3D%3D&_nc_ohc=euRMq3wAsbgQ7kNvwGgKKZf&_nc_oc=AdqV4C6ycKxburE0IDGnMG3pNVxUuABVL5iOpOp3Rn1DL8lRCu8akVxKwDprb_-8-tA&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=7oy7YWn-rk0bazcN_ZJ4kw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQVeKkphQmafjEIfHLmEUZnaBxFjb0B1m0ANFad0pa6eIA&oe=6B313DE9",
+      "publishedAt": "2026-12-23T04:33:46.000Z",
+      "metrics": {
+        "likes": 4,
+        "reposts": 1,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "오픈AI Control Room, Fail-Closed 통제와 35초 지연 과제",
+      "summary_ko": "오픈AI의 사내 연구 관제 시스템 Control Room은 안전성 입증 승인 없이는 GPU 실행을 막고, 장애·조작 시 모든 추론을 차단하는 Fail-Closed 방식으로 작동한다.\n권한 캐시로 생기는 35초 지연을 0초로 단축하는 것이 고속 자율 에이전트 통제의 핵심 과제로 꼽힌다.",
+      "tags": [
+        "OpenAI",
+        "Control Room",
+        "Fail-Closed"
+      ],
+      "score": 63
+    },
+    {
+      "id": "instagram:DhRcOoEjbwH",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/p/DhRcOoEjbwH/",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/964704871_18125309714056710_955032592614728086_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=dkjXpBk6OGwQ7kNvwG84hSA&_nc_oc=AdpKnfJ7wYAERVBWLME67Mmk0tAKZY4EmqVMWoxaxl307KXAkESo0f698FxKxkZxSn4&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=IxS466vl2SdD9ndHxnrgOg&_nc_ss=7a789&_nc_ct=FQQlFBUKLDwVChUEAAAA&oh=00_AQU1z1PwwKoSdut4Mme5R7g6WERdbjf9WQGe7m4avhvd8Q&oe=6B312B93",
+      "publishedAt": "2026-12-23T01:24:29.000Z",
+      "metrics": {
+        "likes": 14,
+        "reposts": 0,
+        "replies": 7,
+        "views": 0
+      },
+      "relevance": 85,
+      "title_ko": "GPT-Ada와 소규모 팀의 2주 게임 2종 고속 제작기",
+      "summary_ko": "오픈AI 제한 공개 모델과 소규모 팀이 기존에 몇 주 걸리던 게임 기획 검증을 한나절에 두 건씩 소화하며 2주 동안 게임 2종을 완성한 과정을 정리했다.\n나무 오리 53조각 분해·결 연결을 일주일에서 4시간으로 줄이고 동선 스케치 1시간 만에 플레이 가능한 섬을 구현했다.",
+      "tags": [
+        "GPT-Ada",
+        "게임 제작",
+        "워크플로우"
+      ],
+      "score": 63
+    },
+    {
+      "id": "threads:DhR4Z2wkf0P",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhR4Z2wkf0P",
+      "thumbnail": "https://scontent-nrt6-1.cdninstagram.com/v/t51.71878-15/960724993_1851262019323018_8214237744674152897_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODI3MjgwNjYyNjAwMDE0Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F2a3JzX29XIn0%3D&_nc_ohc=hE3QR49iPBQQ7kNvwGON3fl&_nc_oc=AdqFksy2gu_Z3v79_Q9l-G6FHlPoay8Rdca1ylihiDurbfSQYVsTeD7FotypfbQ6HD8&_nc_zt=23&_nc_ht=scontent-nrt6-1.cdninstagram.com&_nc_gid=7oy7YWn-rk0bazcN_ZJ4kw&_nc_ss=7a389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQU5TjO2S_LDOZgbb78IIuHz7F-lpprLg4aIJJI23hOPTg&oe=6B313967",
+      "publishedAt": "2026-12-23T05:30:39.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 93,
+      "title_ko": "미스트랄, 과학 조직 Mistral Discovery·Mistral 5 오픈웨이트",
+      "summary_ko": "미스트랄 AI가 소수 기업의 과학 AI 접근 통제를 비판하며 개방형 연구 조직 Mistral Discovery를 출범하고 Mistral 5 Flash·Nano 가중치를 공개했다.\nMistral 5 Flash는 수학·물리학 오픈웨이트 선두를 기록했으며 RiemannBench와 CritPt에서 Claude Fable 5.1을 앞섰다.",
+      "tags": [
+        "Mistral Discovery",
+        "Mistral 5",
+        "오픈웨이트"
+      ],
+      "score": 60
+    },
+    {
+      "id": "instagram:DhRLwF6DXzX",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/p/DhRLwF6DXzX/",
+      "thumbnail": "https://scontent-nrt1-1.cdninstagram.com/v/t51.82787-15/958216803_18125234003056710_5640360533660186005_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=_-k4-3jBmkUQ7kNvwH8Pq4M&_nc_oc=Adp3LZb51KHJVLcve8q3-KMIflwMcA-ToZaFyvivP1ryB6nTnxgsdHsB0vLrhcWMpgo&_nc_zt=23&_nc_ht=scontent-nrt1-1.cdninstagram.com&_nc_gid=WgF6nhPKxCq2JOF-2fFDkw&_nc_ss=7a789&_nc_ct=FQQlFBUKLDwVChUEAAAA&oh=00_AQWD50bOlQcYrM25KgqKQbXPT3L9Qus4iLeCLsPu62daKw&oe=6B312C3A",
+      "publishedAt": "2026-12-22T23:00:05.000Z",
+      "metrics": {
+        "likes": 7,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 82,
+      "title_ko": "Opus 5.6·메타 뮤즈 네트워크·GPT-6.2 사이버·Kimi K3.2 요약",
+      "summary_ko": "Opus·Sonnet 5.6 출시, 가족·친구 AI 비서를 연결하는 메타 뮤즈 네트워크, 바이너리 패치 특화 GPT-6.2 사이버, 구글 안티그래비티 모바일 앱 출시를 한눈에 정리했다.\n문샷AI의 Kimi K3.2 플래시 10개 병렬 협업으로 3D 장면 72개 제작 시간을 3.5시간에서 1.8시간으로 단축한 사례도 담았다.",
+      "tags": [
+        "AI 브리핑",
+        "Opus 5.6",
+        "Kimi K3.2"
+      ],
+      "score": 56
+    }
+  ]
+}

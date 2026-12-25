@@ -174,7 +174,7 @@ function seoPrerenderPlugin() {
             ],
           });
           return html
-            .replace(/<div class="grid" id="grid">[\s\S]*?<\/div>\s*<\/main>/, `<div class="grid" id="grid">${snapshot}</div>\n  </main>`)
+            .replace(/<div class="(?:pl-)?grid" id="grid">[\s\S]*?<\/div>(?=\s*<\/div>\s*<\/main>|\s*<\/main>)/, `<div class="pl-grid" id="grid">${snapshot}</div>`)
             .replace('</head>', `${itemListLd}\n${faqLd}\n</head>`);
         }
 
@@ -208,7 +208,7 @@ function seoPrerenderPlugin() {
             })),
           });
           return html
-            .replace(/<div id="news-feed-container">[\s\S]*?<\/div>\s*<\/main>/, `<div id="news-feed-container">${snapshot}</div>\n  </main>`)
+            .replace(/<div id="news-feed-container"[^>]*>[\s\S]*?<\/div>\s*<\/div>\s*<\/main>/, `<div id="news-feed-container" aria-live="polite">${snapshot}</div>\n  </main>`)
             .replace('</head>', `${ld}\n</head>`);
         }
 
@@ -272,7 +272,7 @@ function seoPrerenderPlugin() {
             })),
           });
           return html
-            .replace(/<div id="starboard-container">[\s\S]*?<\/div>\s*<\/main>/, `<div id="starboard-container">${snapshot}</div>\n  </main>`)
+            .replace(/<div id="starboard-container">[\s\S]*?<\/div>\s*<\/div>\s*<\/main>/, `<div id="starboard-container">${snapshot}</div>\n  </main>`)
             .replace('</head>', `${ld}\n</head>`);
         }
 
@@ -296,7 +296,7 @@ function seoPrerenderPlugin() {
             })),
           });
           return html
-            .replace(/<div id="benchmarks-container">[\s\S]*?<\/div>\s*<\/main>/, `<div id="benchmarks-container">${snapshot}</div>\n  </main>`)
+            .replace(/<div id="benchmarks-container">[\s\S]*?<\/div>\s*<\/div>\s*<\/main>/, `<div id="benchmarks-container">${snapshot}</div>\n  </main>`)
             .replace('</head>', `${ld}\n</head>`);
         }
 

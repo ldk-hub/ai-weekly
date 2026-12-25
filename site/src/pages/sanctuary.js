@@ -223,12 +223,14 @@ class WeeklyLandApp {
       },
       onBoostStart: (pos) => {
         this.audio.playTurboBoost();
-        this.cameraRig.addTrauma(0.22);
+        this.cameraRig.addTrauma(0.24);
         this.craft?.feedback("medium", pos, "NITRO BOOSTER!");
       },
       onDriftBoost: (pos) => {
         this.audio.playTurboBoost();
-        this.cameraRig.addTrauma(0.18);
+        this.audio.playTurboBlowoff?.(0.95);
+        this.cameraRig.triggerHitStop?.(0.042, 0.18);
+        this.cameraRig.addTrauma(0.28);
         this.craft?.feedback("medium", pos, "DRIFT MINI-BOOST!");
         this.rally?.recordDriftBoost(pos, (msg) => this.hud?.showToast(msg, 1800));
         this.hud?.showToast("⚡ 드리프트 탈출 미니부스트! (+12% 니트로)", 1800);
@@ -238,8 +240,10 @@ class WeeklyLandApp {
       },
       onCollide: (impact) => {
         if (impact > 8) {
-          this.cameraRig.addTrauma(Math.min(0.28, impact * 0.012));
-          this.audio.playCarCollide(Math.min(1, impact / 24));
+          const heavy = impact > 14;
+          if (heavy) this.cameraRig.triggerHitStop?.(0.065, 0.15);
+          this.cameraRig.addTrauma(Math.min(heavy ? 0.56 : 0.30, impact * 0.022));
+          this.audio.playCarCollide(Math.min(1, impact / 22));
         }
       },
       onWaterSplash: (pos) => {
@@ -2541,7 +2545,8 @@ class WeeklyLandApp {
     }
     this._rafId = requestAnimationFrame(() => this._loop());
     const rawDt = this.clock.getDelta();
-    const dt = Math.min(rawDt, 0.05);
+    const realDt = Math.min(rawDt, 0.05);
+    const dt = this.cameraRig.getSimDt ? this.cameraRig.getSimDt(realDt) : realDt;
     this._updateFpsAndAutoGuard(rawDt);
 
     // Track continuous spatial biome blending & auto-morph theme on realm entry!
@@ -2559,8 +2564,9 @@ class WeeklyLandApp {
     const nightFactor = timeKey === "night" ? 1.0 : timeKey === "sunset" ? 0.55 : timeKey === "dawn" ? 0.35 : 0.0;
     setRealisticNightFactor(nightFactor, this.clock.elapsedTime);
     const targetWet = isRaining ? 1.0 : 0.0;
-    this._rainWetness += (targetWet - this._rainWetness) * Math.min(1, dt * 1.8);
+    this._rainWetness += (targetWet - this._rainWetness) * Math.min(1, realDt * 1.8);
     setRealisticRainWetness(this._rainWetness);
+    this.vehicle?.setRainWetness?.(this._rainWetness);
     if (this.skyEnv) {
       const elev = timeKey === "night" ? -4 : timeKey === "sunset" ? 5 : timeKey === "dawn" ? 8 : 34;
       const turb = timeKey === "sunset" ? 6.5 : timeKey === "dawn" ? 4.8 : 2.8;
@@ -2585,7 +2591,7 @@ class WeeklyLandApp {
     this.subway?.update(dt, isNight, preRideSeat, { cameraMode: this.cameraRig.mode, isRaining });
     this.coaster.update(dt, isNight);
     this.flatRide.update(dt, isNight, this.cameraRig.camera.position);
-    this.pavilion.update(isNight);
+    this.pavilion.update(isNight, this.cameraRig.camera.position);
 
     const isDriving = Boolean(this.hasEntered && this.vehicle?.active && this.cameraRig.mode === "car_chase");
     let carTele = null;

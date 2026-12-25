@@ -11,6 +11,7 @@ const CHARACTER_MODELS = {
   Jihun_Creator: "assets/models/characters/Jihun_Creator.glb",
   Luna_CyberPop: "assets/models/characters/Luna_CyberPop.glb",
   Minjae_Resort: "assets/models/characters/Minjae_Resort.glb",
+  Kai_Driver: "assets/models/characters/Kai_Driver.glb",
 };
 
 export const AVATAR_KEYS = Object.keys(CHARACTER_MODELS);
@@ -21,6 +22,7 @@ export const AVATAR_LABELS = {
   Jihun_Creator: "지훈 · 포토그래퍼",
   Luna_CyberPop: "루나 · 사이버팝",
   Minjae_Resort: "민재 · 리조트",
+  Kai_Driver: "카이 · 서울 레이서",
 };
 
 const THRILL_RIDE_KINDS = new Set([
@@ -1023,6 +1025,9 @@ export class CrowdAndAvatarEngine {
           obj.castShadow = true;
           obj.receiveShadow = true;
           obj.frustumCulled = false;
+          if (obj.material && !Array.isArray(obj.material) && "envMapIntensity" in obj.material) {
+            obj.material.envMapIntensity = 1.15;
+          }
           if (applyTint && obj.material) {
             const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
             const clonedMats = mats.map((m) => {

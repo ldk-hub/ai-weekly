@@ -174,7 +174,8 @@ assert.equal(evalRes.vipJustUnlocked, true);
 assert.ok(computeBoostFactor(1.1) > 1.3 && computeBoostFactor(1.1) <= 1.45);
 
 // 5. Validate Seoul Vehicle Kinematics (urban speed caps, explicit Q drift + exit boost, jump & double jump)
-assert.equal(SEOUL_CARS.length, 5);
+assert.equal(SEOUL_CARS.length, 6);
+assert.equal(SEOUL_CARS[5].id, "seoul-ev", "6th flagship vehicle must be seoul-ev");
 const { SEOUL_SPEED_LIMIT_KMH, SEOUL_BOOST_LIMIT_KMH } = VehicleMod;
 assert.equal(SEOUL_SPEED_LIMIT_KMH, 140);
 assert.equal(SEOUL_BOOST_LIMIT_KMH, 180);

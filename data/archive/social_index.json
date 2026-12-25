@@ -1,7 +1,7 @@
 {
   "updated_at": "2026-12-25T04:27:51.124Z",
-  "total_days": 35,
-  "total_items": 626,
+  "total_days": 37,
+  "total_items": 664,
   "days": [
     {
       "date": "2026-12-25",
@@ -13,6 +13,28 @@
         "threads": 3
       },
       "generatedAt": "2026-12-25T04:27:51.124Z"
+    },
+    {
+      "date": "2026-12-24",
+      "file": "social_2026-12-24.json",
+      "count": 20,
+      "platforms": {
+        "x": 11,
+        "instagram": 6,
+        "threads": 3
+      },
+      "generatedAt": "2026-12-23T23:48:13.474Z"
+    },
+    {
+      "date": "2026-12-23",
+      "file": "social_2026-12-23.json",
+      "count": 18,
+      "platforms": {
+        "x": 10,
+        "instagram": 5,
+        "threads": 3
+      },
+      "generatedAt": "2026-12-23T05:37:23.199Z"
     },
     {
       "date": "2026-12-22",
