@@ -47,6 +47,11 @@ import {
   updateYeongdeungpoHDCulling,
   getYeongdeungpoHDStats,
 } from "./weeklyland/YeongdeungpoHDBuilder.js";
+import {
+  updateAllHDDistrictsCulling,
+  getAllHDDistrictStats,
+} from "./weeklyland/SeoulHDDistrictBuilder.js";
+import { SEOUL_HD_DISTRICTS } from "./weeklyland/SeoulMapData.js";
 import { installOSMLandmask, SEOUL_WORLD_SIZE } from "./weeklyland/SeoulMapData.js";
 import { initAnalytics } from "../shared/analytics.js";
 
@@ -207,7 +212,9 @@ class WeeklyLandApp {
 
     const snap = this.worldState.getSnapshot();
     this.cameraRig.setWorldSize(snap.terrain?.size || SEOUL_WORLD_SIZE);
-    this.terrain = new TerrainAndPathEngine(this.scene, snap.terrain, snap.paths);
+    this.terrain = new TerrainAndPathEngine(this.scene, snap.terrain, snap.paths, {
+      hasRealOSMRoads: Boolean(osmData?.roads?.length),
+    });
     this.seoul = new SeoulLandmarkEngine(this.scene, this.terrain, osmData, ydpHD);
     this.vehicle = new SeoulVehicleEngine(this.scene, this.terrain, {
       osmBuildings: this.seoul?.osmBuildings || [],
@@ -300,6 +307,9 @@ class WeeklyLandApp {
     if (ydpHD) {
       this.minimap.setYeongdeungpoHD(ydpHD);
     }
+
+    // Stream all remaining 9 real 1:1 Seoul HD districts (eager 2 first, then 7 background)
+    this._streamAllHDDistricts();
 
     const entrance = snap.parkMeta?.entrance || { x: 487.3, z: 622.7 };
     this.crowd.setSpawnPosition(entrance.x, entrance.z, -Math.PI * 0.38);
@@ -555,6 +565,52 @@ class WeeklyLandApp {
     this._syncCarHudVisibility();
   }
 
+  _streamAllHDDistricts() {
+    const extras = SEOUL_HD_DISTRICTS.filter((d) => d.id !== "yeongdeungpo");
+    const eager = extras.filter((d) => d.eager);
+    const lazy = extras.filter((d) => !d.eager);
+
+    const mountOne = async (def, redrawMinimap = true) => {
+      try {
+        const res = await fetch(def.dataUrl, { cache: "no-cache" });
+        if (!res.ok) return false;
+        const hdData = await res.json().catch(() => null);
+        if (!hdData) return false;
+        const mounted = this.seoul?.mountHDDistrict?.(hdData);
+        if (mounted?.mounted) {
+          this.minimap?.addHDDistrict?.(hdData, { redraw: redrawMinimap });
+          if (mounted.furnitureObstacles?.length) {
+            this.pedestrians?.addFurnitureObstacles?.(mounted.furnitureObstacles);
+          }
+          return true;
+        }
+      } catch {}
+      return false;
+    };
+
+    const refreshAllColliders = () => {
+      this.vehicle?.refreshColliders?.(this.seoul?.osmBuildings || [], this.seoul?.landmarkColliders || []);
+    };
+
+    this._hdStreamPromise = (async () => {
+      // 1. Eager districts (Gangnam/Yeoksam & COEX/Jamsil) mount in parallel immediately
+      const eagerRes = await Promise.all(eager.map((d) => mountOne(d, false)));
+      if (eagerRes.some(Boolean)) {
+        this.minimap?.refreshBaseMap?.();
+        refreshAllColliders();
+      }
+      // 2. Remaining 7 districts stream gently in sequence to preserve frame pacing
+      for (let i = 0; i < lazy.length; i++) {
+        await new Promise((r) => setTimeout(r, 120));
+        await mountOne(lazy[i], i === lazy.length - 1);
+      }
+      this.minimap?.refreshBaseMap?.();
+      refreshAllColliders();
+      const camPos = this.cameraRig?.camera?.position;
+      if (camPos) updateAllHDDistrictsCulling(camPos.x, camPos.z, 1450);
+    })();
+  }
+
   teleportTo(x, z, label = "") {
     if (this.crowd.player.riding) this.leaveAttraction();
     const bound = (this.terrain?.size || SEOUL_WORLD_SIZE) * 0.5 - 30;
@@ -750,6 +806,9 @@ class WeeklyLandApp {
       },
       getYeongdeungpoHDStats() {
         return getYeongdeungpoHDStats();
+      },
+      getAllHDDistrictStats() {
+        return getAllHDDistrictStats();
       },
       getPedestrianStats() {
         return app.pedestrians?.getStats?.() || { total: 0, visible: 0, yeongdeungpoCount: 0, finiteCoords: true };
@@ -2653,7 +2712,7 @@ class WeeklyLandApp {
     const camPos = this.cameraRig.camera.position;
     updateOSMCulling(camPos.x, camPos.z, 1350);
     updateUrbanCulling(camPos.x, camPos.z, 1100);
-    updateYeongdeungpoHDCulling(camPos.x, camPos.z, 1450);
+    updateAllHDDistrictsCulling(camPos.x, camPos.z, 1450);
 
     if (this.gradePass?.uniforms) {
       const targetBoost = isDriving && carTele

@@ -6,7 +6,7 @@ import {
   SEOUL_PATHS,
   getClearanceToSeoulRoads,
   sampleSeoulRiverCarve,
-  isInsideYeongdeungpoHD,
+  isInsideAnyHDDistrict,
 } from "./SeoulMapData.js";
 
 const _propLoader = new GLTFLoader();
@@ -217,7 +217,7 @@ function mulberry32(seed) {
  */
 export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightGlowMats = [], { hasRealOSM = false, hasYeongdeungpoHD = false } = {}) {
   const halfBound = (terrain?.size || SEOUL_WORLD_SIZE) * 0.5 - 60;
-  const skipInHD = (x, z) => hasYeongdeungpoHD && isInsideYeongdeungpoHD(x, z, 6);
+  const skipInHD = (x, z) => hasYeongdeungpoHD && isInsideAnyHDDistrict(x, z, 6);
   const groundY = (x, z) => (terrain ? Math.max(terrain.waterLevel + 0.12, terrain.getHeightAt(x, z)) : 0);
   const rand = mulberry32(20261220);
 

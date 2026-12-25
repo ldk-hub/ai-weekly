@@ -2328,7 +2328,7 @@ body.wl-modal-open .wl-mobile-actions,
   }
 
   .wl-interact-prompt {
-    top: 214px;
+    top: 224px;
     bottom: auto;
     padding: 5px 12px;
     white-space: nowrap;
@@ -2379,7 +2379,7 @@ body.wl-modal-open .wl-mobile-actions,
   }
 
   .wl-toast {
-    top: 262px;
+    top: 270px;
     bottom: auto;
     max-width: calc(100% - 20px);
     padding: 6px 12px;

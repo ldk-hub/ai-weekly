@@ -62,7 +62,21 @@ export class SeoulMinimap {
 
   setYeongdeungpoHD(hdData = null) {
     this._ydpHD = hdData || null;
+    if (hdData) {
+      if (!this._hdDistricts) this._hdDistricts = [];
+      if (!this._hdDistricts.some((d) => d.district === hdData.district)) {
+        this._hdDistricts.push(hdData);
+      }
+    }
     if (this.canvas && this.ctx) this._renderStaticBaseMap();
+  }
+
+  addHDDistrict(hdData = null, { redraw = true } = {}) {
+    if (!hdData?.district) return;
+    if (!this._hdDistricts) this._hdDistricts = [];
+    if (this._hdDistricts.some((d) => d.district === hdData.district)) return;
+    this._hdDistricts.push(hdData);
+    if (redraw && this.canvas && this.ctx) this._renderStaticBaseMap();
   }
 
   _worldToBg(wx, wz) {
@@ -168,33 +182,36 @@ export class SeoulMinimap {
       ctx.stroke();
     }
 
-    // 3b. Real 1:1 Yeongdeungpo HD Roads & Parks Overlay
-    if (this._ydpHD?.parks?.length) {
-      ctx.fillStyle = "rgba(45, 118, 66, 0.55)";
-      for (const p of this._ydpHD.parks) {
-        if (!p.pts?.length) continue;
-        ctx.beginPath();
-        p.pts.forEach(([px, pz], idx) => {
-          const [mx, my] = this._worldToBg(px, pz);
-          if (idx === 0) ctx.moveTo(mx, my);
-          else ctx.lineTo(mx, my);
-        });
-        ctx.closePath();
-        ctx.fill();
+    // 3b. All loaded 1:1 Seoul HD District Roads & Parks Overlays
+    const hdList = this._hdDistricts?.length ? this._hdDistricts : this._ydpHD ? [this._ydpHD] : [];
+    for (const hd of hdList) {
+      if (hd?.parks?.length) {
+        ctx.fillStyle = "rgba(45, 118, 66, 0.55)";
+        for (const p of hd.parks) {
+          if (!p.pts?.length) continue;
+          ctx.beginPath();
+          p.pts.forEach(([px, pz], idx) => {
+            const [mx, my] = this._worldToBg(px, pz);
+            if (idx === 0) ctx.moveTo(mx, my);
+            else ctx.lineTo(mx, my);
+          });
+          ctx.closePath();
+          ctx.fill();
+        }
       }
-    }
-    if (this._ydpHD?.roads?.length) {
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.65)";
-      for (const r of this._ydpHD.roads) {
-        if (r.tier === "local" || r.tier === "pedestrian") continue;
-        ctx.lineWidth = r.tier === "brt_arterial" ? 1.8 : 1.0;
-        ctx.beginPath();
-        r.pts.forEach(([px, pz], idx) => {
-          const [mx, my] = this._worldToBg(px, pz);
-          if (idx === 0) ctx.moveTo(mx, my);
-          else ctx.lineTo(mx, my);
-        });
-        ctx.stroke();
+      if (hd?.roads?.length) {
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.60)";
+        for (const r of hd.roads) {
+          if (r.tier === "local" || r.tier === "pedestrian") continue;
+          ctx.lineWidth = r.tier === "brt_arterial" ? 1.65 : 0.9;
+          ctx.beginPath();
+          r.pts.forEach(([px, pz], idx) => {
+            const [mx, my] = this._worldToBg(px, pz);
+            if (idx === 0) ctx.moveTo(mx, my);
+            else ctx.lineTo(mx, my);
+          });
+          ctx.stroke();
+        }
       }
     }
 

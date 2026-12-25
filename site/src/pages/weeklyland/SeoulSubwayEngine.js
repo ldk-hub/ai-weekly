@@ -7,7 +7,7 @@ import {
   getRealisticSteelTrussMat,
   getRealisticBallastMat,
 } from "./RealisticPBRMaterials.js";
-import { SEOUL_SUBWAY_LINES } from "./SeoulMapData.js";
+import { SEOUL_SUBWAY_LINES, getClearanceToSeoulRoads, isInsideAnyHDDistrict } from "./SeoulMapData.js";
 import {
   SUBWAY_M_PER_UNIT,
   SPEED_MULTIPLIERS,
@@ -1394,27 +1394,82 @@ export class SeoulSubwayEngine {
     deckInst.receiveShadow = true;
     root.add(deckInst, ballastInst, bandInst, wallLInst, wallRInst, railInst);
 
-    // Flared Concrete T-Piers (column + crosshead cap!) grounded deep into terrain
+    // Flared Concrete T-Piers OR Portal-Frame (문형 라멘) Piers when crossing arterial roads!
+    // Keeps roadway centers 100% unobstructed under Line 2 elevated viaducts (Seongsu, Dangsan, Konkuk, etc.)
     if (pierPoints.length) {
-      const colInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.68, 0.85, 1, 8), pierMat, pierPoints.length);
-      const capInst = new THREE.InstancedMesh(new THREE.BoxGeometry(deckW * 0.92, 0.95, 1.85), pierMat, pierPoints.length);
-      pierPoints.forEach((f, idx) => {
-        const baseY = this.terrain ? this.terrain.getHeightAt(f.pos.x, f.pos.z) - 2.0 : -3.0;
-        const h = Math.max(1.5, f.pos.y - 1.1 - baseY);
-        dummy.position.set(f.pos.x, baseY + h * 0.5, f.pos.z);
-        dummy.rotation.set(0, Math.atan2(f.tangent.x, f.tangent.z), 0);
-        dummy.scale.set(1, h, 1);
-        dummy.updateMatrix();
-        colInst.setMatrixAt(idx, dummy.matrix);
+      const centerPiers = [];
+      const portalPiers = [];
+      for (const f of pierPoints) {
+        const roadClear = getClearanceToSeoulRoads(f.pos.x, f.pos.z);
+        const onRoadCorridor = roadClear < 5.5 || isInsideAnyHDDistrict(f.pos.x, f.pos.z, 2);
+        if (onRoadCorridor) portalPiers.push(f);
+        else centerPiers.push(f);
+      }
 
-        dummy.position.set(f.pos.x, f.pos.y - 1.25, f.pos.z);
-        dummy.scale.set(1, 1, 1);
-        dummy.updateMatrix();
-        capInst.setMatrixAt(idx, dummy.matrix);
-      });
-      colInst.instanceMatrix.needsUpdate = true;
-      capInst.instanceMatrix.needsUpdate = true;
-      root.add(colInst, capInst);
+      if (centerPiers.length) {
+        const colInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.68, 0.85, 1, 8), pierMat, centerPiers.length);
+        const capInst = new THREE.InstancedMesh(new THREE.BoxGeometry(deckW * 0.92, 0.95, 1.85), pierMat, centerPiers.length);
+        centerPiers.forEach((f, idx) => {
+          const baseY = this.terrain ? this.terrain.getHeightAt(f.pos.x, f.pos.z) - 2.0 : -3.0;
+          const h = Math.max(1.5, f.pos.y - 1.1 - baseY);
+          dummy.position.set(f.pos.x, baseY + h * 0.5, f.pos.z);
+          dummy.rotation.set(0, Math.atan2(f.tangent.x, f.tangent.z), 0);
+          dummy.scale.set(1, h, 1);
+          dummy.updateMatrix();
+          colInst.setMatrixAt(idx, dummy.matrix);
+
+          dummy.position.set(f.pos.x, f.pos.y - 1.25, f.pos.z);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          capInst.setMatrixAt(idx, dummy.matrix);
+        });
+        colInst.instanceMatrix.needsUpdate = true;
+        capInst.instanceMatrix.needsUpdate = true;
+        root.add(colInst, capInst);
+      }
+
+      if (portalPiers.length) {
+        const halfSpan = Math.max(deckW * 0.56, 6.6);
+        const beamW = halfSpan * 2 + 1.9;
+        const pColInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.05, 1, 1.35), pierMat, portalPiers.length * 2);
+        const pBeamInst = new THREE.InstancedMesh(new THREE.BoxGeometry(beamW, 1.15, 1.65), pierMat, portalPiers.length);
+        const pFootInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.65, 0.75, 1.95), pierMat, portalPiers.length * 2);
+        let ci = 0;
+        portalPiers.forEach((f, idx) => {
+          const yaw = Math.atan2(f.tangent.x, f.tangent.z);
+          const baseY = this.terrain ? this.terrain.getHeightAt(f.pos.x, f.pos.z) - 2.0 : -3.0;
+          const beamY = f.pos.y - 1.35;
+          const h = Math.max(2.0, beamY - baseY);
+
+          dummy.position.set(f.pos.x, beamY, f.pos.z);
+          dummy.rotation.set(0, yaw, 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          pBeamInst.setMatrixAt(idx, dummy.matrix);
+
+          for (const side of [-halfSpan, halfSpan]) {
+            const lx = f.pos.x + f.right.x * side;
+            const lz = f.pos.z + f.right.z * side;
+            const lbY = this.terrain ? this.terrain.getHeightAt(lx, lz) - 2.0 : baseY;
+            const lh = Math.max(2.0, beamY - lbY);
+            dummy.position.set(lx, lbY + lh * 0.5, lz);
+            dummy.rotation.set(0, yaw, 0);
+            dummy.scale.set(1, lh, 1);
+            dummy.updateMatrix();
+            pColInst.setMatrixAt(ci, dummy.matrix);
+
+            dummy.position.set(lx, Math.max(lbY + 1.8, (this.terrain ? this.terrain.getHeightAt(lx, lz) : 0) + 0.1), lz);
+            dummy.scale.set(1, 1, 1);
+            dummy.updateMatrix();
+            pFootInst.setMatrixAt(ci, dummy.matrix);
+            ci++;
+          }
+        });
+        pColInst.instanceMatrix.needsUpdate = true;
+        pBeamInst.instanceMatrix.needsUpdate = true;
+        pFootInst.instanceMatrix.needsUpdate = true;
+        root.add(pColInst, pBeamInst, pFootInst);
+      }
     }
 
     // Overhead Catenary H-beam Portals + Contact/Messenger Wires + Concrete Railway Sleepers!
@@ -1657,10 +1712,23 @@ export class SeoulSubwayEngine {
         g.add(stopBoard);
       }
 
-      // Enclosed glass stair/elevator shaft descending flush to street ground!
-      const shaft = new THREE.Mesh(new THREE.BoxGeometry(2.6, platY + 0.8, 4.2), pbrMat(0x64748b, 0.72, 0.25));
-      shaft.position.set(side, platY * 0.5 - 0.2, 0);
-      g.add(shaft);
+      // Slim glass + steel elevator/stair core shifted outside roadway lanes (±8.4u) with skybridge access!
+      const coreSide = Math.sign(side) * 8.4;
+      const coreGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(1.7, platY + 0.5, 2.8),
+        pbrMat(0xbae6fd, 0.14, 0.25, { transparent: true, opacity: 0.42 })
+      );
+      coreGlass.position.set(coreSide, platY * 0.5 + 0.1, 0);
+      const coreFrame = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.28, 3.0), pbrMat(0x334155, 0.45, 0.65));
+      coreFrame.position.set(coreSide, platY + 0.4, 0);
+      const coreBase = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.5, 3.2), pbrMat(0x64748b, 0.82, 0.12));
+      coreBase.position.set(coreSide, 0.05, 0);
+      const skySpan = Math.abs(coreSide - side) + 0.6;
+      const skyBridge = new THREE.Mesh(new THREE.BoxGeometry(skySpan, 0.45, 2.6), concrete);
+      skyBridge.position.set((coreSide + side) * 0.5, platY - 0.12, 0);
+      const skyRail = new THREE.Mesh(new THREE.BoxGeometry(skySpan, 1.15, 2.68), glassMat);
+      skyRail.position.set((coreSide + side) * 0.5, platY + 0.68, 0);
+      g.add(coreGlass, coreFrame, coreBase, skyBridge, skyRail);
     }
 
     // Authentic Seoul Metro White-and-Green Station Roundel Signboard (← 이전역 | (214) 강변 | 다음역 →)

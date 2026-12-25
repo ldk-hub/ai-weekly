@@ -611,7 +611,13 @@ export class SeoulVehicleEngine {
 
   _groundY(x, z) {
     if (!this.terrain) return 0.31;
-    return Math.max(this.terrain.waterLevel + 0.18, this.terrain.getWalkableHeightAt(x, z)) + 0.31;
+    const wl = this.terrain.waterLevel + 0.18;
+    if (typeof this.terrain.getExactSurfaceHeightAt === "function") {
+      const deckY = this.terrain.getBridgeDeckHeightAt?.(x, z) ?? null;
+      const baseH = deckY !== null ? Math.max(this.terrain.getHeightAt(x, z), deckY) : this.terrain.getExactSurfaceHeightAt(x, z);
+      return Math.max(wl, baseH) + 0.31;
+    }
+    return Math.max(wl, this.terrain.getWalkableHeightAt(x, z)) + 0.31;
   }
 
   _buildCollisionWorld(osmBuildings = [], extraColliders = []) {
@@ -630,6 +636,16 @@ export class SeoulVehicleEngine {
       }
     }
     this._collisionIndex = buildCollisionIndex(polys, 28);
+    this._osmBuildingsRef = osmBuildings;
+    this._extraCollidersRef = extraColliders;
+  }
+
+  /** Rebuilds the spatial collision index after runtime HD district streaming. */
+  refreshColliders(osmBuildings = null, extraColliders = null) {
+    this._buildCollisionWorld(
+      osmBuildings ?? this._osmBuildingsRef ?? [],
+      extraColliders ?? this._extraCollidersRef ?? []
+    );
   }
 
   _preloadBlenderModels() {

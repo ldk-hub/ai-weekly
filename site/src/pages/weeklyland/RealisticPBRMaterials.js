@@ -444,14 +444,116 @@ function drawKoreanHighwayMarkings(ctx, size) {
 }
 
 /**
+ * Procedural 512x512 seamless Seoul light-grey ashlar granite pavement PBR set
+ * (replaces spotted paver_diff.jpg on plazas, sidewalks, and HD urban bases).
+ */
+export function getSeoulGranitePavementSet() {
+  const key = "seoulGranitePavement";
+  if (_pbrTexCache.has(key)) return _pbrTexCache.get(key);
+
+  const size = 512;
+  const hBuf = new Float32Array(size * size);
+  const hasDOM = typeof document !== "undefined";
+  const c = hasDOM ? document.createElement("canvas") : null;
+  if (c) {
+    c.width = size;
+    c.height = size;
+  }
+  const ctx = c ? c.getContext("2d") : null;
+
+  const tileRows = 8;
+  const tileCols = 4;
+  const rowH = size / tileRows;
+  const colW = size / tileCols;
+
+  if (ctx) {
+    ctx.fillStyle = "#b8bcc2";
+    ctx.fillRect(0, 0, size, size);
+    for (let r = 0; r < tileRows; r++) {
+      const xOff = (r % 2) * (colW * 0.5);
+      for (let col = -1; col <= tileCols; col++) {
+        const bx = col * colW + xOff;
+        const by = r * rowH;
+        const seed = ((r * 31 + (col + 4) * 17) & 255) / 255;
+        const lum = Math.round(176 + (seed - 0.5) * 18);
+        ctx.fillStyle = `rgb(${lum},${lum + 2},${lum + 5})`;
+        ctx.fillRect(bx + 2, by + 2, colW - 4, rowH - 4);
+      }
+    }
+    // Fine granite speckle grain (subtle neutral mineral tones, zero brown stains)
+    for (let i = 0; i < 6500; i++) {
+      const gx = (i * 197 + 13) % size;
+      const gy = (i * 311 + 29) % size;
+      const v = i % 3 === 0 ? 154 : i % 3 === 1 ? 196 : 212;
+      ctx.fillStyle = `rgba(${v},${v + 2},${v + 4},0.28)`;
+      ctx.fillRect(gx, gy, 2, 2);
+    }
+    // Crisp recessed ashlar mortar joints
+    ctx.strokeStyle = "rgba(88, 94, 104, 0.42)";
+    ctx.lineWidth = 3;
+    for (let r = 0; r <= tileRows; r++) {
+      const y = r * rowH;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(size, y);
+      ctx.stroke();
+    }
+    for (let r = 0; r < tileRows; r++) {
+      const xOff = (r % 2) * (colW * 0.5);
+      for (let col = 0; col <= tileCols; col++) {
+        const x = (col * colW + xOff) % size;
+        ctx.beginPath();
+        ctx.moveTo(x, r * rowH);
+        ctx.lineTo(x, (r + 1) * rowH);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Matching heightfield for crisp granite slab Sobel normal map
+  for (let y = 0; y < size; y++) {
+    const r = Math.floor(y / rowH);
+    const localY = y % rowH;
+    const xOff = (r % 2) * (colW * 0.5);
+    const isRowJoint = localY < 2 || localY >= rowH - 2;
+    for (let x = 0; x < size; x++) {
+      const sx = (x - xOff + size * 2) % colW;
+      const isColJoint = sx < 2 || sx >= colW - 2;
+      const grain = Math.sin(x * 0.65 + y * 0.41) * 0.03 + Math.cos(x * 1.13 - y * 0.87) * 0.025;
+      hBuf[y * size + x] = isRowJoint || isColJoint ? 0.25 : 0.72 + grain;
+    }
+  }
+
+  const map = c ? new THREE.CanvasTexture(c) : createSolidFallbackTexture(0.73, 0.74, 0.76, true);
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+
+  const normalMap = buildProceduralNormalFromHeight(hBuf, size, 1.35);
+  normalMap.wrapS = THREE.RepeatWrapping;
+  normalMap.wrapT = THREE.RepeatWrapping;
+
+  const set = { map, normalMap, roughnessMap: null };
+  _pbrTexCache.set(key, set);
+  return set;
+}
+
+/**
  * Photorealistic Seoul Road & Plaza PBR Texture Sets powered by Poly Haven CC0 1K scans!
  *  - sandstone -> Poly Haven asphalt_04 (Albedo + NormalGL + Roughness) + Korean 4-6 lane markings
- *  - pastel_pink -> Poly Haven patterned_concrete_pavers_03 (Gwanghwamun / Yeouido / Seoul Stone Plazas!)
+ *  - pastel_pink -> Clean procedural Seoul light-grey granite ashlar pavement (no spotted paver_diff)
  *  - brick -> Poly Haven brick_wall_003 (Yeongdeungpo / Mullae Brick Plaza!)
  */
 export function getRealisticRoadPBRSet(style = "sandstone") {
   const key = `roadPBR:${style}`;
   if (_pbrTexCache.has(key)) return _pbrTexCache.get(key);
+
+  if (style === "pastel_pink") {
+    const granite = getSeoulGranitePavementSet();
+    _pbrTexCache.set(key, granite);
+    return granite;
+  }
 
   const size = 512;
   const c = document.createElement("canvas");
@@ -460,10 +562,7 @@ export function getRealisticRoadPBRSet(style = "sandstone") {
   const ctx = c.getContext("2d");
 
   // Instant frame-0 base before Poly Haven scanned JPG swaps in cleanly
-  if (style === "pastel_pink") {
-    ctx.fillStyle = "#9e9a92";
-    ctx.fillRect(0, 0, size, size);
-  } else if (style === "brick") {
+  if (style === "brick") {
     ctx.fillStyle = "#7a4438";
     ctx.fillRect(0, 0, size, size);
   } else {
@@ -478,7 +577,7 @@ export function getRealisticRoadPBRSet(style = "sandstone") {
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
 
-  const prefix = style === "pastel_pink" ? "paver" : style === "brick" ? "brick" : "asphalt";
+  const prefix = style === "brick" ? "brick" : "asphalt";
   const normalMap = _texLoader.load(`textures/pbr/${prefix}_nor.jpg`, (t) => {
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;

@@ -1,32 +1,55 @@
 import * as THREE from "three";
+import * as YUKA from "yuka";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { SEOUL_PATHS, sampleSeoulRiverCarve } from "./SeoulMapData.js";
 import { buildCollisionIndex, resolveCarCollisions } from "./CarCollision.js";
 
-// 8 dry plaza/sidewalk hero spots showcasing Blender v3 strand-hair characters with Idle/Wave animations
+// 19 dry plaza/sidewalk hero spots across ALL 10 Seoul HD districts reusing 7 Blender v3 animated GLBs (culled at 110u)
 const HERO_PLAZA_SPOTS = [
-  { id: "hero-gangnam-1", model: "Kai_Driver", x: 479.0, z: 616.0, heading: 0.45 },
-  { id: "hero-gangnam-2", model: "Sera_Street", x: 495.5, z: 629.5, heading: -2.45 },
-  { id: "hero-coex", model: "Luna_CyberPop", x: 1030.0, z: 368.0, heading: 0.25 },
-  { id: "hero-jamsil", model: "Harin_Pastel", x: 1796.0, z: 306.0, heading: -1.1 },
+  // 1. 영등포 · 문래
   { id: "hero-ydp-ts-1", model: "Dohyun_Varsity", x: -1696.0, z: 206.0, heading: 0.3 },
   { id: "hero-ydp-ts-2", model: "Jihun_Creator", x: -1678.0, z: 204.0, heading: -0.6 },
   { id: "hero-ydp-stn", model: "Minjae_Resort", x: -1630.0, z: 215.0, heading: 0.1 },
+  // 2. 강남 · 역삼
+  { id: "hero-gangnam-1", model: "Kai_Driver", x: 479.0, z: 616.0, heading: 0.45 },
+  { id: "hero-gangnam-2", model: "Sera_Street", x: 495.5, z: 629.5, heading: -2.45 },
+  // 3. 삼성 COEX · 잠실
+  { id: "hero-coex", model: "Luna_CyberPop", x: 1030.0, z: 368.0, heading: 0.25 },
+  { id: "hero-jamsil", model: "Harin_Pastel", x: 1796.0, z: 306.0, heading: -1.1 },
+  // 4. 여의도 · 노량진
   { id: "hero-yeouido", model: "Sera_Street", x: -1322.0, z: 104.0, heading: -0.8 },
+  { id: "hero-noryangjin", model: "Minjae_Resort", x: -1082.0, z: 249.0, heading: 0.5 },
+  // 5. 종로 · 광화문 · DDP
+  { id: "hero-gwanghwamun", model: "Dohyun_Varsity", x: -408.0, z: -1042.0, heading: 0.0 },
+  { id: "hero-ddp", model: "Luna_CyberPop", x: 166.0, z: -906.0, heading: -1.4 },
+  // 6. 성수 · 건대입구
+  { id: "hero-seongsu", model: "Jihun_Creator", x: 972.0, z: -412.0, heading: 0.8 },
+  { id: "hero-konkuk", model: "Harin_Pastel", x: 1228.0, z: -320.0, heading: -0.4 },
+  // 7. 홍대입구 · 신촌
+  { id: "hero-hongdae", model: "Luna_CyberPop", x: -1352.0, z: -658.0, heading: 1.1 },
+  { id: "hero-sinchon", model: "Sera_Street", x: -1114.0, z: -642.0, heading: -0.7 },
+  // 8. 용산 · 이태원
+  { id: "hero-yongsan", model: "Kai_Driver", x: -602.0, z: -108.0, heading: 0.25 },
+  // 9. 사당 · 서울대입구
+  { id: "hero-sadang", model: "Minjae_Resort", x: -344.0, z: 1076.0, heading: -0.5 },
+  { id: "hero-snu", model: "Dohyun_Varsity", x: -828.0, z: 988.0, heading: 0.65 },
+  // 10. 신도림 · 구로
+  { id: "hero-sindorim", model: "Jihun_Creator", x: -1918.0, z: 378.0, heading: -0.3 },
 ];
 
+// High-contrast Seoul outerwear colors (no skin-tone beige/cream blending!)
 const TORSO_PALETTE = [
-  0x2c3e50, // Navy coat
-  0x475569, // Slate jacket
-  0xb8a38b, // Beige trench
-  0xe2ddd4, // Cream knit
-  0x4b5c4a, // Olive field jacket
-  0x3b4d63, // Denim
-  0x6b2f37, // Burgundy
-  0x1f2937, // Charcoal
-  0x7c6e65, // Taupe
-  0x334155, // Steel blue
+  0x1e3a5f, // Deep navy coat
+  0x334155, // Slate jacket
+  0x166534, // Forest green parka
+  0x1d4ed8, // Cobalt windbreaker
+  0xb45309, // Mustard bomber
+  0x3b4d63, // Indigo denim
+  0x7f1d1d, // Burgundy wool coat
+  0x111827, // Charcoal puffer
+  0x6d28d9, // Plum streetwear
+  0x0f766e, // Teal outdoor shell
 ];
 
 const PANTS_PALETTE = [0x1e293b, 0x262626, 0x334155, 0x3f3f46, 0x1e3a5f, 0x44403c];
@@ -335,6 +358,30 @@ export function buildPedestrianRoutes(ydpHD = null, buildingColliders = []) {
     spawnOnPts(offsetPolyline(road.points, off), rightCount, { district: "seoul", kind: "sidewalk" });
   }
 
+  // --- 3. Major Seoul District Plaza & Park Walkers (Gangnam, COEX, Jamsil, Yeouido, Gwanghwamun, Seongsu, Hongdae, Yongsan) ---
+  const districtPlazas = [
+    { pts: makeCircleLoop(487, 623, 12, 10), count: 4, kind: "plaza" },     // 강남역
+    { pts: makeCircleLoop(1046, 354, 14, 10), count: 4, kind: "plaza" },    // 삼성 COEX
+    { pts: makeCircleLoop(1813, 395, 48, 16), count: 6, kind: "park" },     // 잠실 석촌호수 둘레길
+    { pts: makeCircleLoop(-1337, 96, 12, 10), count: 4, kind: "plaza" },    // 여의도역 광장
+    { pts: makeCircleLoop(-1100, 249, 14, 10), count: 4, kind: "market" },  // 노량진 수산시장
+    { pts: [[-416, -1085], [-416, -1020], [-400, -1020], [-400, -1085], [-416, -1085]], count: 6, kind: "plaza" }, // 광화문광장
+    { pts: makeCircleLoop(168, -899, 18, 12), count: 4, kind: "plaza" },    // DDP 광장
+    { pts: makeCircleLoop(700, -404, 20, 12), count: 5, kind: "park" },     // 서울숲 산책로
+    { pts: [[-1375, -670], [-1340, -645], [-1320, -660]], count: 5, kind: "sidewalk" }, // 홍대 어울마당로
+    { pts: makeCircleLoop(-208, -559, 14, 10), count: 3, kind: "park" },    // 남산 정상 전망대
+    { pts: makeCircleLoop(-1920, 378, 12, 10), count: 3, kind: "plaza" },   // 신도림 디큐브
+  ];
+  for (const dp of districtPlazas) {
+    spawnOnPts(dp.pts, dp.count, {
+      district: "seoul",
+      kind: dp.kind,
+      loop: dp.kind === "plaza" || dp.kind === "park",
+      speedMin: 0.9,
+      speedMax: 1.5,
+    });
+  }
+
   return agents;
 }
 
@@ -415,11 +462,172 @@ export function stepPedestrianAgent(agent, dt, playerPos = null) {
 }
 
 /**
- * Lightweight InstancedMesh Seoul Pedestrian Engine (8 draw calls total for ~112 walkers).
- * Height ~1.22u matches CAR_SCALE = 0.62 sedans and BUS_SCALE = 0.58 Seoul buses.
+ * Creates a lightweight Yuka EntityManager + Steering Vehicle crowd controller
+ * with FollowPathBehavior, SeparationBehavior, furniture obstacle avoidance & player-car evade.
+ */
+export function createYukaCrowdController(agents = [], initialObstacles = []) {
+  const manager = new YUKA.EntityManager();
+  const pairs = [];
+  const obstacles = Array.isArray(initialObstacles) ? [...initialObstacles] : [];
+  const obsCell = 20;
+  const obsGrid = new Map();
+
+  const indexObstacle = (obs) => {
+    if (!obs || !Number.isFinite(obs.x) || !Number.isFinite(obs.z)) return;
+    const k = `${Math.floor(obs.x / obsCell)},${Math.floor(obs.z / obsCell)}`;
+    let arr = obsGrid.get(k);
+    if (!arr) { arr = []; obsGrid.set(k, arr); }
+    arr.push(obs);
+  };
+  obstacles.forEach(indexObstacle);
+
+  for (let i = 0; i < agents.length; i++) {
+    const a = agents[i];
+    if (!a || !Array.isArray(a.pts) || a.pts.length < 2) continue;
+
+    const veh = new YUKA.Vehicle();
+    veh.position.set(a.x, 0, a.z);
+    veh.maxSpeed = Math.max(0.6, a.speed);
+    veh.maxForce = 4.2;
+    veh.boundingRadius = 0.6;
+    veh.updateNeighborhood = true;
+    veh.neighborhoodRadius = 4.0;
+
+    const path = new YUKA.Path();
+    path.loop = Boolean(a.loop);
+    for (let k = 0; k < a.pts.length; k++) {
+      path.add(new YUKA.Vector3(a.pts[k][0], 0, a.pts[k][1]));
+    }
+    const follow = new YUKA.FollowPathBehavior(path, 2.2);
+    follow.weight = 1.0;
+    const sep = new YUKA.SeparationBehavior();
+    sep.weight = 1.45;
+    veh.steering.add(follow);
+    veh.steering.add(sep);
+
+    // Seed initial velocity along heading
+    veh.velocity.set(Math.sin(a.heading) * a.speed * 0.5, 0, Math.cos(a.heading) * a.speed * 0.5);
+    manager.add(veh);
+    pairs.push({ agent: a, vehicle: veh, path, follow, forward: true });
+  }
+
+  return {
+    manager,
+    pairs,
+    addObstacles(list = []) {
+      for (const o of list) {
+        if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.z)) continue;
+        obstacles.push(o);
+        indexObstacle(o);
+      }
+    },
+    step(dt, playerPos = null, { activeCenterX = null, activeCenterZ = null, activeRadius = 260 } = {}) {
+      const safeDt = Math.max(0, Math.min(0.08, Number.isFinite(dt) ? dt : 0));
+      if (safeDt <= 0 || !pairs.length) return;
+      const rSq = activeRadius * activeRadius;
+      const hasCull = Number.isFinite(activeCenterX) && Number.isFinite(activeCenterZ);
+
+      manager.update(safeDt);
+
+      for (let i = 0; i < pairs.length; i++) {
+        const p = pairs[i];
+        const a = p.agent;
+        const v = p.vehicle;
+
+        if (a.waveTimer > 0) a.waveTimer = Math.max(0, a.waveTimer - safeDt);
+
+        if (hasCull) {
+          const dx = a.x - activeCenterX;
+          const dz = a.z - activeCenterZ;
+          if (dx * dx + dz * dz > rSq) continue;
+        }
+
+        // Handle open-route ping-pong reversal at ends
+        if (!a.loop) {
+          const lastIdx = p.path._waypoints.length - 1;
+          if (p.forward && p.path._index >= lastIdx) {
+            const endPt = p.path._waypoints[lastIdx];
+            if (Math.hypot(v.position.x - endPt.x, v.position.z - endPt.z) < 2.6) {
+              p.path._waypoints.reverse();
+              p.path._index = 0;
+              p.forward = false;
+            }
+          } else if (!p.forward && p.path._index >= lastIdx) {
+            const endPt = p.path._waypoints[lastIdx];
+            if (Math.hypot(v.position.x - endPt.x, v.position.z - endPt.z) < 2.6) {
+              p.path._waypoints.reverse();
+              p.path._index = 0;
+              p.forward = true;
+            }
+          }
+        }
+
+        // Evade player vehicle cleanly
+        if (playerPos && Number.isFinite(playerPos.x) && Number.isFinite(playerPos.z) && a.kind !== "park") {
+          const dx = v.position.x - playerPos.x;
+          const dz = v.position.z - playerPos.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < 5.5 && dist > 0.05) {
+            const push = ((5.5 - dist) / 5.5) * 6.0 * safeDt;
+            v.position.x += (dx / dist) * push;
+            v.position.z += (dz / dist) * push;
+            a.pauseTimer = 0;
+          }
+        }
+
+        // Soft push clear of snapped bus shelters & subway exits
+        const gx0 = Math.floor(v.position.x / obsCell);
+        const gz0 = Math.floor(v.position.z / obsCell);
+        for (let gx = gx0 - 1; gx <= gx0 + 1; gx++) {
+          for (let gz = gz0 - 1; gz <= gz0 + 1; gz++) {
+            const list = obsGrid.get(`${gx},${gz}`);
+            if (!list) continue;
+            for (let oi = 0; oi < list.length; oi++) {
+              const o = list[oi];
+              const ox = v.position.x - o.x;
+              const oz = v.position.z - o.z;
+              const minR = (o.r || 1.4) + 0.55;
+              const d = Math.hypot(ox, oz);
+              if (d < minR && d > 0.01) {
+                const push = minR - d;
+                v.position.x += (ox / d) * push;
+                v.position.z += (oz / d) * push;
+              }
+            }
+          }
+        }
+
+        // Clamp off deep water
+        if (sampleSeoulRiverCarve(v.position.x, v.position.z) < -0.08) {
+          v.position.x = a.x;
+          v.position.z = a.z;
+          v.velocity.multiplyScalar(-0.4);
+          continue;
+        }
+
+        if (Number.isFinite(v.position.x) && Number.isFinite(v.position.z)) {
+          a.x = v.position.x;
+          a.z = v.position.z;
+          const spd = v.velocity.length();
+          if (spd > 0.08) {
+            a.tx = v.velocity.x / spd;
+            a.tz = v.velocity.z / spd;
+            a.heading = Math.atan2(a.tx, a.tz);
+            a.walkPhase += spd * safeDt * 5.2;
+          }
+        }
+      }
+    },
+  };
+}
+
+/**
+ * Lightweight InstancedMesh Seoul Pedestrian Engine (9 draw calls total for ~112+ walkers).
+ * Powered by Yuka steering AI (FollowPath + Separation + car evade + shelter avoidance)
+ * with soft AO ground contact shadow discs. Height ~1.22u matches CAR_SCALE = 0.62 sedans.
  */
 export class SeoulPedestrianEngine {
-  constructor(scene, terrainEngine, { ydpHD = null, buildingColliders = [] } = {}) {
+  constructor(scene, terrainEngine, { ydpHD = null, buildingColliders = [], furnitureObstacles = [] } = {}) {
     this.scene = scene;
     this.terrain = terrainEngine;
     this.group = new THREE.Group();
@@ -428,6 +636,7 @@ export class SeoulPedestrianEngine {
 
     this.agents = buildPedestrianRoutes(ydpHD, buildingColliders);
     this.yeongdeungpoCount = this.agents.filter((a) => a.district === "yeongdeungpo").length;
+    this._yuka = createYukaCrowdController(this.agents, furnitureObstacles);
     this._visibleCount = 0;
     this._dummy = new THREE.Object3D();
     this._color = new THREE.Color();
@@ -441,6 +650,10 @@ export class SeoulPedestrianEngine {
     if (typeof window !== "undefined") {
       this._loadSculptedPartsAndHeroes();
     }
+  }
+
+  addFurnitureObstacles(list = []) {
+    this._yuka?.addObstacles?.(list);
   }
 
   _loadSculptedPartsAndHeroes() {
@@ -571,6 +784,21 @@ export class SeoulPedestrianEngine {
     const rightArm = mk(new THREE.CapsuleGeometry(0.040, 0.28, 5, 8));
     const umbrella = mk(new THREE.ConeGeometry(0.46, 0.18, 12), umbMat);
 
+    const shadowGeo = new THREE.CircleGeometry(0.32, 12);
+    shadowGeo.rotateX(-Math.PI / 2);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      color: 0x05080f,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+    });
+    const shadow = new THREE.InstancedMesh(shadowGeo, shadowMat, count);
+    shadow.frustumCulled = false;
+    shadow.renderOrder = 2;
+    this.group.add(shadow);
+
     this._dummy.position.set(0, -999, 0);
     this._dummy.scale.setScalar(0.0001);
     this._dummy.rotation.set(0, 0, 0);
@@ -595,14 +823,15 @@ export class SeoulPedestrianEngine {
       leftArm.setMatrixAt(i, this._dummy.matrix);
       rightArm.setMatrixAt(i, this._dummy.matrix);
       umbrella.setMatrixAt(i, this._dummy.matrix);
+      shadow.setMatrixAt(i, this._dummy.matrix);
     }
 
-    for (const m of [head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella]) {
+    for (const m of [head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow]) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
 
-    this._meshes = { head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella };
+    this._meshes = { head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow };
   }
 
   _hideInstance(i) {
@@ -611,7 +840,7 @@ export class SeoulPedestrianEngine {
     d.rotation.set(0, 0, 0);
     d.scale.setScalar(0.0001);
     d.updateMatrix();
-    const { head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella } = this._meshes;
+    const { head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow } = this._meshes;
     head.setMatrixAt(i, d.matrix);
     hair.setMatrixAt(i, d.matrix);
     torso.setMatrixAt(i, d.matrix);
@@ -620,6 +849,7 @@ export class SeoulPedestrianEngine {
     leftArm.setMatrixAt(i, d.matrix);
     rightArm.setMatrixAt(i, d.matrix);
     umbrella.setMatrixAt(i, d.matrix);
+    shadow.setMatrixAt(i, d.matrix);
   }
 
   _writePart(mesh, i, wx, wy, wz, heading, lx, ly, lz, swingX = 0, scale = 1, rollZ = 0) {
@@ -639,13 +869,18 @@ export class SeoulPedestrianEngine {
     const cullX = cameraPos ? cameraPos.x : (playerPos?.x ?? 0);
     const cullZ = cameraPos ? cameraPos.z : (playerPos?.z ?? 0);
     const cullDistSq = 240 * 240;
-    const { head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella } = this._meshes;
+    const { head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow } = this._meshes;
     let dirty = false;
     let visible = 0;
 
+    // Step Yuka steering AI (FollowPath + Separation + car evade + shelter obstacle push)
+    if (this._yuka) {
+      this._yuka.step(dt, playerPos, { activeCenterX: cullX, activeCenterZ: cullZ, activeRadius: 260 });
+    }
+
     for (let i = 0; i < this.agents.length; i++) {
       const a = this.agents[i];
-      stepPedestrianAgent(a, dt, playerPos);
+      if (!this._yuka) stepPedestrianAgent(a, dt, playerPos);
 
       const dSq = (a.x - cullX) * (a.x - cullX) + (a.z - cullZ) * (a.z - cullZ);
       const isVis = dSq <= cullDistSq;
@@ -682,6 +917,7 @@ export class SeoulPedestrianEngine {
       }
       this._writePart(head, i, a.x, wy, a.z, h, 0, 0.99 + bob, 0);
       this._writePart(hair, i, a.x, wy, a.z, h, 0, 1.02 + bob, 0);
+      this._writePart(shadow, i, a.x, wy, a.z, 0, 0, 0.025, 0, 1);
       if (isRaining) {
         this._writePart(umbrella, i, a.x, wy, a.z, h, 0.02, 1.38 + bob, 0, 0, 1);
       } else if (this._hadUmbrellas) {
@@ -708,6 +944,7 @@ export class SeoulPedestrianEngine {
       rightLeg.instanceMatrix.needsUpdate = true;
       leftArm.instanceMatrix.needsUpdate = true;
       rightArm.instanceMatrix.needsUpdate = true;
+      shadow.instanceMatrix.needsUpdate = true;
       if (isRaining) umbrella.instanceMatrix.needsUpdate = true;
     }
 

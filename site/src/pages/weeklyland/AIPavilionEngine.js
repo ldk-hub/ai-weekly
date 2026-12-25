@@ -3,11 +3,11 @@ import { safeDisposeObjectTree } from "./ToonMaterials.js";
 import { getArchitecturalPBRMaterial } from "./RealisticPBRMaterials.js";
 
 const MEGA_BILLBOARD_SPECS = [
-  { key: "plugins", title: "인기 플러그인", kicker: "PLUGINS TAB · 여의도", accent: "#ff7657", x: -48, z: 274, rotY: 0.25 },
-  { key: "news", title: "AI 뉴스", kicker: "AI NEWS TAB · 광화문", accent: "#38bdf8", x: -82, z: -286, rotY: 0.45 },
-  { key: "social", title: "소셜 피드", kicker: "SOCIAL TAB · 영등포", accent: "#f472b6", x: -242, z: 342, rotY: 0.35 },
-  { key: "starboard", title: "스타보드", kicker: "STARBOARD TAB · 여의도", accent: "#fbbf24", x: 138, z: 242, rotY: -0.45 },
-  { key: "benchmarks", title: "점유율 · 성능", kicker: "BENCHMARKS TAB · 종로", accent: "#34d399", x: 162, z: -268, rotY: -0.35 },
+  { key: "plugins", title: "인기 플러그인", kicker: "PLUGINS TAB · 여의도", accent: "#ff7657", x: -1355, z: 18, rotY: 0.15 },
+  { key: "news", title: "AI 뉴스", kicker: "AI NEWS TAB · 강남 COEX", accent: "#38bdf8", x: 1005, z: 326, rotY: -0.25 },
+  { key: "social", title: "소셜 피드", kicker: "SOCIAL TAB · 광화문", accent: "#f472b6", x: -348, z: -1038, rotY: 0.1 },
+  { key: "starboard", title: "스타보드", kicker: "STARBOARD TAB · 영등포", accent: "#fbbf24", x: -1572, z: 222, rotY: 0.35 },
+  { key: "benchmarks", title: "점유율 · 성능", kicker: "BENCHMARKS TAB · 잠실", accent: "#34d399", x: 1705, z: 349, rotY: -0.3 },
 ];
 
 /**

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { MeshBVH } from "three-mesh-bvh";
 import { safeDisposeObjectTree } from "./ToonMaterials.js";
 import { STAGE_PALETTES, STAGE_IDS, getBiomeWeightsAt } from "./ParkThemeStages.js";
 import {
@@ -13,8 +14,11 @@ import {
   resolveSeoulBridgeSpans,
   sampleResolvedBridgesHeight,
   computeRampedPolylineElevations,
-  isInsideYeongdeungpoHD,
+  isInsideAnyHDDistrict,
+  isOnSeoulBridge,
+  SEOUL_BRIDGES,
   SEOUL_WORLD_SIZE,
+  SEOUL_WORLD_RES,
   SEOUL_WATER_LEVEL,
   SEOUL_BRIDGE_DECK_OFFSET,
   SEOUL_BRIDGE_RAMP_LEN,
@@ -34,12 +38,15 @@ const PATH_STYLES = {
  * - Real bridge elevation across all 17 Han River & Saetgang bridges
  */
 export class TerrainAndPathEngine {
-  constructor(scene, terrainConfig, pathsConfig = []) {
+  constructor(scene, terrainConfig, pathsConfig = [], options = {}) {
     this.scene = scene;
     this.size = terrainConfig?.size || SEOUL_WORLD_SIZE;
-    this.res = terrainConfig?.resolution || 200;
+    this.res = terrainConfig?.resolution || SEOUL_WORLD_RES;
     this.waterLevel = terrainConfig?.waterLevel ?? SEOUL_WATER_LEVEL;
+    this.hasRealOSMRoads = Boolean(options?.hasRealOSMRoads);
     this.heights = new Float32Array((this.res + 1) * (this.res + 1));
+    this.terrainBVH = null;
+    this._bvhRay = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
 
     this.group = new THREE.Group();
     this.group.name = "WeeklySeoul_Terrain";
@@ -68,10 +75,11 @@ export class TerrainAndPathEngine {
     this._waterTintNight = new THREE.Color(0x0b223a);
 
     this._initHeights(terrainConfig);
+    this._flattenTerrainAlongRoads(pathsConfig);
     this._refreshResolvedBridges();
     this._buildTerrainMesh();
     this._buildWaterMesh();
-    this.rebuildPaths(pathsConfig);
+    this.rebuildPaths(pathsConfig, { hasRealOSMRoads: this.hasRealOSMRoads });
   }
 
   setThemePalette(stageId) {
@@ -180,6 +188,137 @@ export class TerrainAndPathEngine {
     this.group.add(this.waterMesh);
   }
 
+  /**
+   * 도로 중심선을 따라 완만한 코사인 숄더(halfW + 10u)로 지형을 절·성토 평탄화한다.
+   * 한강·지천 수역 및 17개 교량 반경 100u 이내 정점은 제외하여 교량 진입 경사로 연속성을 보호한다.
+   */
+  _flattenTerrainAlongRoads(pathsConfig = []) {
+    if (!Array.isArray(pathsConfig) || !pathsConfig.length) return;
+    const stride = this.res + 1;
+    const half = this.size * 0.5;
+    const cell = 32;
+    const segGrid = new Map();
+
+    for (const p of pathsConfig) {
+      if (!p || !Array.isArray(p.points) || p.points.length < 2) continue;
+      if (p.id === "road-gangbyeon" || p.id === "road-olympicdaero") continue;
+      const hw = Math.max(3.2, (Number(p.width) || 8.0) * 0.5);
+      const shoulder = hw + 10.0;
+      for (let i = 0; i < p.points.length - 1; i++) {
+        const a = p.points[i];
+        const b = p.points[i + 1];
+        const ax = Number(a[0]);
+        const az = Number(a[1]);
+        const bx = Number(b[0]);
+        const bz = Number(b[1]);
+        if (!Number.isFinite(ax) || !Number.isFinite(az) || !Number.isFinite(bx) || !Number.isFinite(bz)) continue;
+        // 수역과 겹치는 구간은 제외
+        if (sampleSeoulRiverCarve((ax + bx) * 0.5, (az + bz) * 0.5) < 0.05) continue;
+        const hA = this.getHeightAt(ax, az);
+        const hB = this.getHeightAt(bx, bz);
+        if (hA < this.waterLevel + 0.5 || hB < this.waterLevel + 0.5) continue;
+        // 평지는 건드리지 않고 경사·언덕(>= 0.8u) 구간만 보정
+        if (Math.max(hA, hB) < 0.8 && Math.abs(hA - hB) < 0.35) continue;
+        const minGx = Math.floor((Math.min(ax, bx) - shoulder) / cell);
+        const maxGx = Math.floor((Math.max(ax, bx) + shoulder) / cell);
+        const minGz = Math.floor((Math.min(az, bz) - shoulder) / cell);
+        const maxGz = Math.floor((Math.max(az, bz) + shoulder) / cell);
+        for (let gx = minGx; gx <= maxGx; gx++) {
+          for (let gz = minGz; gz <= maxGz; gz++) {
+            const k = `${gx},${gz}`;
+            let arr = segGrid.get(k);
+            if (!arr) { arr = []; segGrid.set(k, arr); }
+            arr.push({ ax, az, bx, bz, hA, hB, hw, shoulder });
+          }
+        }
+      }
+    }
+    if (!segGrid.size) return;
+
+    const nearAnyBridge = (x, z) => {
+      for (let i = 0; i < SEOUL_BRIDGES.length; i++) {
+        const br = SEOUL_BRIDGES[i];
+        const minX = Math.min(br.x1, br.x2) - 100;
+        const maxX = Math.max(br.x1, br.x2) + 100;
+        const minZ = Math.min(br.z1, br.z2) - 100;
+        const maxZ = Math.max(br.z1, br.z2) + 100;
+        if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+        const dx = br.x2 - br.x1;
+        const dz = br.z2 - br.z1;
+        const lenSq = dx * dx + dz * dz || 1;
+        const t = Math.max(0, Math.min(1, ((x - br.x1) * dx + (z - br.z1) * dz) / lenSq));
+        if (Math.hypot(x - (br.x1 + dx * t), z - (br.z1 + dz * t)) < 100) return true;
+      }
+      return false;
+    };
+
+    const nextHeights = new Float32Array(this.heights);
+    for (let iz = 0; iz <= this.res; iz++) {
+      const wz = (iz / this.res) * this.size - half;
+      for (let ix = 0; ix <= this.res; ix++) {
+        const wx = (ix / this.res) * this.size - half;
+        const list = segGrid.get(`${Math.floor(wx / cell)},${Math.floor(wz / cell)}`);
+        if (!list) continue;
+        if (sampleSeoulRiverCarve(wx, wz) < 0.2) continue;
+        if (nearAnyBridge(wx, wz)) continue;
+
+        const idx = iz * stride + ix;
+        const curH = this.heights[idx];
+        if (curH < this.waterLevel + 0.5) continue;
+
+        let bestW = 0;
+        let targetH = curH;
+        for (let s = 0; s < list.length; s++) {
+          const seg = list[s];
+          const dx = seg.bx - seg.ax;
+          const dz = seg.bz - seg.az;
+          const lenSq = dx * dx + dz * dz || 1;
+          const t = Math.max(0, Math.min(1, ((wx - seg.ax) * dx + (wz - seg.az) * dz) / lenSq));
+          const dist = Math.hypot(wx - (seg.ax + dx * t), wz - (seg.az + dz * t));
+          if (dist > seg.shoulder) continue;
+          let w = 1;
+          if (dist > seg.hw) {
+            const u = (dist - seg.hw) / Math.max(1e-4, seg.shoulder - seg.hw);
+            w = 0.5 * (1 + Math.cos(u * Math.PI));
+          }
+          if (w > bestW) {
+            bestW = w;
+            targetH = seg.hA + (seg.hB - seg.hA) * t;
+          }
+        }
+        if (bestW > 0.01) {
+          // 급격한 절벽을 막기 위해 보정 폭을 최대 ±2.2u로 부드럽게 제한
+          const delta = THREE.MathUtils.clamp((targetH - curH) * bestW * 0.65, -2.2, 2.2);
+          nextHeights[idx] = Number((curH + delta).toFixed(3));
+        }
+      }
+    }
+    this.heights.set(nextHeights);
+  }
+
+  _rebuildTerrainBVH() {
+    if (!this.terrainGeo) return;
+    try {
+      this.terrainBVH = new MeshBVH(this.terrainGeo, { maxLeafTris: 16 });
+    } catch {
+      this.terrainBVH = null;
+    }
+  }
+
+  /**
+   * three-mesh-bvh 가속 트리를 사용해 경사면(남산·북악산 등)의 정확한 삼각형 표면 높이를 O(log N)으로 반환한다.
+   */
+  getExactSurfaceHeightAt(x, z) {
+    if (!this.terrainBVH) return this.getHeightAt(x, z);
+    this._bvhRay.origin.set(x, 220, z);
+    this._bvhRay.direction.set(0, -1, 0);
+    const hit = this.terrainBVH.raycastFirst(this._bvhRay, THREE.DoubleSide);
+    if (hit && hit.point && Number.isFinite(hit.point.y)) {
+      return hit.point.y;
+    }
+    return this.getHeightAt(x, z);
+  }
+
   _syncGeometryFromHeights() {
     const pos = this.terrainGeo.attributes.position;
     const col = this.colorAttr;
@@ -230,6 +369,7 @@ export class TerrainAndPathEngine {
     pos.needsUpdate = true;
     col.needsUpdate = true;
     this.terrainGeo.computeVertexNormals();
+    this._rebuildTerrainBVH();
   }
 
   getHeightAt(x, z) {
@@ -416,7 +556,10 @@ export class TerrainAndPathEngine {
     this.rebuildPaths(pathsConfig || []);
   }
 
-  rebuildPaths(pathsConfig) {
+  rebuildPaths(pathsConfig, options = {}) {
+    const hasRealOSMRoads = options?.hasRealOSMRoads ?? this.hasRealOSMRoads;
+    this.hasRealOSMRoads = Boolean(hasRealOSMRoads);
+
     while (this.pathGroup.children.length > 0) {
       const ch = this.pathGroup.children.pop();
       safeDisposeObjectTree(ch);
@@ -426,18 +569,42 @@ export class TerrainAndPathEngine {
     this.walkEdges.clear();
     this._pathDeckSegments = [];
 
-    // Real Seoul Landmark Stone Plazas (4600m unified coordinates)
+    // When real OSM roads & 17 unified Han River bridges are loaded, DO NOT paint
+    // giant synthetic 60m+85m spline road slabs on top of real Seoul streets!
+    // Still extract walkWaypoints & deck segments for navigation and AI routing.
+    if (this.hasRealOSMRoads) {
+      for (const pathDef of pathsConfig || []) {
+        const pts = (pathDef.points || []).map(([x, z]) => new THREE.Vector3(x, this.getHeightAt(x, z) + 0.16, z));
+        if (pts.length < 2) continue;
+        const curve = new THREE.CatmullRomCurve3(pts, Boolean(pathDef.closed), "centripetal", 0.25);
+        this._extractWalkNodes(curve, Math.max(12, Math.min(80, Math.round(curve.getLength() / 42))), Boolean(pathDef.closed), pathDef.id || `p-${this.walkWaypoints.length}`);
+      }
+      this._rebuildDeckGrid();
+      if (this.walkWaypoints.length < 4) {
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          this.walkWaypoints.push(new THREE.Vector3(Math.cos(a) * 40, 0, Math.sin(a) * 40));
+          this.walkNodePathId.push("fallback");
+        }
+        for (let i = 0; i < 8; i++) this._linkNodes(i, (i + 1) % 8);
+      }
+      this._stitchIntersections(26.0);
+      return;
+    }
+
+    // Offline fallback only: clipped synthetic arterial roads with normal Korean sidewalk width
     const hubPlazas = [
-      { x: -407, z: -1060, w: 46, d: 145, style: "pastel_pink" }, // 광화문광장
-      { x: -419, z: -841, w: 48, d: 44, style: "pastel_pink" },   // 서울광장
-      { x: -1337, z: 96, w: 42, d: 38, style: "pastel_pink" },    // 여의도역 광장
-      { x: 487, z: 623, w: 44, d: 44, style: "pastel_pink" },     // 강남역 사거리 광장
-      { x: 1096, z: 387, w: 58, d: 46, style: "pastel_pink" },    // 삼성 COEX 광장
-      { x: 1746, z: 290, w: 66, d: 52, style: "pastel_pink" },    // 잠실 롯데타워 광장
-      { x: -1024, z: 262, w: 44, d: 32, style: "brick" },         // 노량진역 광장
+      { x: -407, z: -1060, w: 38, d: 130, style: "pastel_pink" }, // 광화문광장
+      { x: -419, z: -841, w: 40, d: 36, style: "pastel_pink" },   // 서울광장
+      { x: -1337, z: 96, w: 34, d: 32, style: "pastel_pink" },    // 여의도역 광장
+      { x: 487, z: 623, w: 36, d: 36, style: "pastel_pink" },     // 강남역 사거리 광장
+      { x: 1096, z: 387, w: 46, d: 38, style: "pastel_pink" },    // 삼성 COEX 광장
+      { x: 1746, z: 290, w: 54, d: 42, style: "pastel_pink" },    // 잠실 롯데타워 광장
+      { x: -1024, z: 262, w: 36, d: 28, style: "brick" },         // 노량진역 광장
     ];
     for (const hub of hubPlazas) {
       if (Math.abs(hub.x) > this.size * 0.48 || Math.abs(hub.z) > this.size * 0.48) continue;
+      if (isInsideAnyHDDistrict(hub.x, hub.z, 10)) continue;
       const plazaSet = getRealisticRoadPBRSet(hub.style);
       const plazaMat = registerRainWetMaterial(
         new THREE.MeshStandardMaterial({
@@ -503,14 +670,12 @@ export class TerrainAndPathEngine {
       const samples = Math.max(48, Math.min(520, Math.round(curve.getLength() / 10)));
       const halfW = (pathDef.width || 10.0) * 0.5;
       const profile = this._sampleRampedRibbonProfile(curve, samples, halfW);
-      // Clip visual road ribbons inside the 1:1 HD Yeongdeungpo district (except elevated water spans)
-      // so YeongdeungpoHDBuilder renders exact real-width OSM roads with zero z-fighting!
+      // Clip visual road ribbons inside any HD district and over Han River bridges
       const outsideChunks = [];
       let curChunk = [];
       for (let i = 0; i < profile.samples.length; i++) {
         const s = profile.samples[i];
-        const isElevatedWater = s.elev > s.groundH + 0.25 || s.groundH < this.waterLevel + 0.35;
-        const skipVisual = isInsideYeongdeungpoHD(s.x, s.z, 14) && !isElevatedWater;
+        const skipVisual = isInsideAnyHDDistrict(s.x, s.z, 14) || isOnSeoulBridge(s.x, s.z, 8);
         if (!skipVisual) {
           curChunk.push(s);
         } else {
@@ -532,8 +697,8 @@ export class TerrainAndPathEngine {
         mesh.renderOrder = 2;
         this.pathGroup.add(mesh);
 
-        // Wide paved Korean granite pedestrian sidewalk cleanly reaching storefronts (eliminates empty mud gap!)
-        const borderGeo = this._buildRibbonGeometryFromProfile(subProfile, halfW + 8.5, 0.02);
+        // Normal sidewalk curb width (1.8u = 9m) instead of oversized 8.5u (42.5m per side) slab
+        const borderGeo = this._buildRibbonGeometryFromProfile(subProfile, halfW + 1.8, 0.02);
         const borderMesh = new THREE.Mesh(borderGeo, curbMat);
         borderMesh.receiveShadow = true;
         borderMesh.renderOrder = 1;

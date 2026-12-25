@@ -1,0 +1,1318 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import {
+  ARCHETYPE_NAMES,
+  getArchitecturalPBRMaterial,
+  getRealisticBallastMat,
+  getSeoulGranitePavementSet,
+  registerRainWetMaterial,
+  recordLoadedPropAsset,
+} from "./RealisticPBRMaterials.js";
+import { instanceGLBProp } from "./SeoulUrbanBlocks.js";
+import {
+  YEONGDEUNGPO_HD_BOUNDS,
+  SEOUL_HD_DISTRICTS,
+  sampleSeoulRiverCarve,
+} from "./SeoulMapData.js";
+import {
+  stitchRoadPolylines,
+  subdividePolylineForTerrain,
+  buildCleanRoadRibbonGeo,
+  buildIntersectionPolygonGeo,
+  snapToSidewalkCurb,
+  isSegmentCoveredByMajorBridge,
+  isWaterBridgeRedundantWithMajor,
+  isStrayDeepRiverBridge,
+} from "./SeoulRoadGeometry.js";
+
+const _gltfLoader = new GLTFLoader();
+const _activeDistricts = new Map(); // districtId -> { group, bounds, stats }
+
+export function getHDDistrictStats(districtId) {
+  const entry = _activeDistricts.get(districtId);
+  return entry ? { ...entry.stats } : { active: false, buildings: 0, roads: 0, railways: 0, parks: 0, crosswalks: 0, busStops: 0, subwayExits: 0, heroModelsLoaded: 0, heroModelsTotal: 0 };
+}
+
+export function getAllHDDistrictStats() {
+  const total = {
+    districtsLoaded: 0,
+    buildings: 0,
+    roads: 0,
+    intersections: 0,
+    crosswalks: 0,
+    busStops: 0,
+    subwayExits: 0,
+    parks: 0,
+    railways: 0,
+    byDistrict: {},
+  };
+  for (const [id, entry] of _activeDistricts.entries()) {
+    total.districtsLoaded++;
+    total.buildings += entry.stats.buildings || 0;
+    total.roads += entry.stats.roads || 0;
+    total.intersections += entry.stats.intersections || 0;
+    total.crosswalks += entry.stats.crosswalks || 0;
+    total.busStops += entry.stats.busStops || 0;
+    total.subwayExits += entry.stats.subwayExits || 0;
+    total.parks += entry.stats.parks || 0;
+    total.railways += entry.stats.railways || 0;
+    total.byDistrict[id] = { ...entry.stats };
+  }
+  return total;
+}
+
+export function updateAllHDDistrictsCulling(camX, camZ, horizonM = 1450) {
+  if (!Number.isFinite(camX) || !Number.isFinite(camZ)) return;
+  const rSq = horizonM * horizonM;
+  for (const entry of _activeDistricts.values()) {
+    const b = entry.bounds;
+    const dx = camX < b.minX ? b.minX - camX : camX > b.maxX ? camX - b.maxX : 0;
+    const dz = camZ < b.minZ ? b.minZ - camZ : camZ > b.maxZ ? camZ - b.maxZ : 0;
+    const vis = dx * dx + dz * dz <= rSq;
+    if (entry.group.visible !== vis) entry.group.visible = vis;
+  }
+}
+
+export function isHDDistrictLoaded(districtId) {
+  return _activeDistricts.has(districtId);
+}
+
+function normalizeGeo(rawGeo) {
+  const g = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo;
+  for (const attr of Object.keys(g.attributes)) {
+    if (attr !== "position" && attr !== "normal" && attr !== "uv") g.deleteAttribute(attr);
+  }
+  if (!g.attributes.normal) g.computeVertexNormals();
+  if (!g.attributes.uv) {
+    g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+  }
+  return g;
+}
+
+// Shared cached road/plaza/crosswalk textures across all 10 HD districts (huge GPU memory win!)
+const _roadTexCache = new Map();
+let _plazaTexCache = null;
+let _cwTexCache = null;
+
+function createHDRoadTexture(kind = "brt_twoway") {
+  if (_roadTexCache.has(kind)) return _roadTexCache.get(kind);
+  if (typeof document === "undefined") return null;
+  const w = kind.startsWith("brt") || kind.startsWith("arterial") ? 512 : 256;
+  const h = 256;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d");
+
+  const base = kind === "pedestrian" ? "#8c867e" : kind === "local" ? "#464e59" : "#3a424e";
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, w, h);
+
+  for (let i = 0; i < (kind === "pedestrian" ? 900 : 1800); i++) {
+    const gx = (i * 83) % w;
+    const gy = (i * 151) % h;
+    const v = kind === "pedestrian" ? 115 + (i % 38) : 34 + (i % 26);
+    ctx.fillStyle = `rgba(${v},${v + 2},${v + 6},0.34)`;
+    ctx.fillRect(gx, gy, 2, 2);
+  }
+
+  if (kind === "pedestrian") {
+    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+    ctx.lineWidth = 2;
+    for (let x = 0; x <= w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y <= h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  } else if (kind === "brt_oneway") {
+    // Separated one-way carriageway: outer concrete shoulder on right, crisp thin yellow median line on left
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(4, 0, 5, h);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillRect(w - 10, 0, 10, h);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(14, 0, 5, h);
+    ctx.fillRect(w - 20, 0, 5, h);
+    ctx.fillStyle = "#2582f6";
+    ctx.fillRect(w * 0.14, 0, 7, h);
+    ctx.fillStyle = "rgba(241,245,249,0.92)";
+    for (let y = 12; y < h; y += 64) {
+      ctx.fillRect(w * 0.42 - 3, y, 5, 30);
+      ctx.fillRect(w * 0.70 - 3, y, 5, 30);
+    }
+  } else if (kind === "brt_twoway") {
+    ctx.fillStyle = "#9ca3af";
+    ctx.fillRect(0, 0, 12, h);
+    ctx.fillRect(w - 12, 0, 12, h);
+    ctx.fillStyle = "#e5e7eb";
+    ctx.fillRect(19, 0, 6, h);
+    ctx.fillRect(w - 25, 0, 6, h);
+    ctx.fillStyle = "#2582f6";
+    ctx.fillRect(w * 0.85, 0, 7, h);
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(w * 0.5 - 8, 0, 5, h);
+    ctx.fillRect(w * 0.5 + 3, 0, 5, h);
+    ctx.fillStyle = "rgba(241,245,249,0.9)";
+    for (let y = 12; y < h; y += 64) {
+      ctx.fillRect(w * 0.25 - 3, y, 5, 30);
+      ctx.fillRect(w * 0.72 - 3, y, 5, 30);
+    }
+  } else if (kind === "arterial_oneway") {
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(4, 0, 5, h);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillRect(w - 9, 0, 9, h);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(w - 18, 0, 5, h);
+    ctx.fillStyle = "rgba(241,245,249,0.88)";
+    for (let y = 14; y < h; y += 64) ctx.fillRect(w * 0.5 - 3, y, 5, 30);
+  } else if (kind === "arterial_twoway") {
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillRect(0, 0, 12, h);
+    ctx.fillRect(w - 12, 0, 12, h);
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(w * 0.5 - 7, 0, 4, h);
+    ctx.fillRect(w * 0.5 + 3, 0, 4, h);
+    ctx.fillStyle = "rgba(241,245,249,0.8)";
+    for (let y = 16; y < h; y += 64) {
+      ctx.fillRect(w * 0.26 - 2, y, 4, 28);
+      ctx.fillRect(w * 0.74 - 2, y, 4, 28);
+    }
+  } else if (kind === "collector") {
+    ctx.fillStyle = "#64748b";
+    ctx.fillRect(0, 0, 10, h);
+    ctx.fillRect(w - 10, 0, 10, h);
+    ctx.fillStyle = "rgba(250,204,21,0.72)";
+    for (let y = 18; y < h; y += 64) ctx.fillRect(w * 0.5 - 3, y, 6, 30);
+  } else {
+    ctx.fillStyle = "#525b68";
+    ctx.fillRect(0, 0, 7, h);
+    ctx.fillRect(w - 7, 0, 7, h);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  _roadTexCache.set(kind, tex);
+  return tex;
+}
+
+function getSharedPlazaTex() {
+  if (_plazaTexCache) return _plazaTexCache;
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#b8bec8";
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = "rgba(75,85,99,0.28)";
+  ctx.lineWidth = 2;
+  for (let p = 0; p <= 256; p += 32) {
+    ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 256); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(256, p); ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  _plazaTexCache = t;
+  return t;
+}
+
+function getSharedCrosswalkTex() {
+  if (_cwTexCache) return _cwTexCache;
+  if (typeof document === "undefined") return null;
+  const cwC = document.createElement("canvas");
+  cwC.width = 128;
+  cwC.height = 64;
+  const cctx = cwC.getContext("2d");
+  cctx.fillStyle = "rgba(248,250,252,0.92)";
+  for (let x = 6; x < 122; x += 14) cctx.fillRect(x, 8, 8, 48);
+  const t = new THREE.CanvasTexture(cwC);
+  t.colorSpace = THREE.SRGBColorSpace;
+  _cwTexCache = t;
+  return t;
+}
+
+function createSignCanvasTex(title, subtitle = "", {
+  bg = "#0c4a6e",
+  border = "#e2e8f0",
+  fg = "#f8fafc",
+  accent = "#38bdf8",
+  vertical = false,
+} = {}) {
+  const c = document.createElement("canvas");
+  c.width = vertical ? 160 : 512;
+  c.height = vertical ? 512 : 128;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = border;
+  ctx.lineWidth = vertical ? 8 : 6;
+  ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
+
+  ctx.fillStyle = fg;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (vertical) {
+    ctx.font = "800 44px -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    const chars = [...title];
+    const step = Math.min(72, (c.height - 80) / Math.max(1, chars.length));
+    const startY = c.height * 0.5 - (chars.length - 1) * step * 0.5;
+    chars.forEach((ch, idx) => ctx.fillText(ch, c.width * 0.5, startY + idx * step));
+  } else {
+    ctx.font = "800 44px -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    ctx.fillText(title, c.width * 0.5, subtitle ? 46 : 64);
+    if (subtitle) {
+      ctx.fillStyle = accent;
+      ctx.font = "700 24px -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+      ctx.fillText(subtitle, c.width * 0.5, 92);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function buildFlatPolygonGeo(pts, y) {
+  if (!Array.isArray(pts) || pts.length < 3) return null;
+  const shape = new THREE.Shape();
+  shape.moveTo(pts[0][0], -pts[0][1]);
+  for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], -pts[i][1]);
+  shape.closePath();
+  let geo;
+  try {
+    geo = new THREE.ShapeGeometry(shape);
+  } catch {
+    return null;
+  }
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, y, 0);
+  return normalizeGeo(geo);
+}
+
+// Per-district Korean civic signs, avenue markers & neon alleyway signboards
+const DISTRICT_SIGN_PRESETS = {
+  yeongdeungpo: {
+    signs: [
+      ["TIMES SQUARE", "타임스퀘어 · 신세계", -1685, 5.4, 206, 9.6, 2.2, -0.36, { bg: "#0f172a", border: "#38bdf8", accent: "#7dd3fc" }],
+      ["SHINSEGAE 신세계", "리빙관 · 패션관", -1666, 9.0, 199, 8.2, 1.9, -0.36, { bg: "#4a1118", border: "#eab308", accent: "#fde047" }],
+      ["LOTTE 롯데백화점", "영등포점 · 민자역사", -1640, 10.6, 222, 9.6, 2.1, 0.47, { bg: "#7f1d1d", border: "#f8fafc", accent: "#fecaca" }],
+      ["영등포역", "경부선 · 수도권 1호선", -1626, 9.8, 217, 7.6, 1.8, 0.47, { bg: "#0052A4", border: "#f8fafc", accent: "#93c5fd" }],
+      ["영등포전통시장", "TRADITIONAL MARKET", -1655, 6.2, 136, 6.4, 1.6, 0.25, { bg: "#7c2d12", border: "#facc15", accent: "#fde68a" }],
+      ["경인로", "↑ 신도림  |  → 영등포로터리·서울교", -1634, 5.2, 206, 7.2, 1.65, 1.18, { bg: "#065f46", border: "#f8fafc", accent: "#a7f3d0" }],
+      ["영등포로터리", "↑ 여의도(서울교) | ← 영등포역", -1556, 5.4, 165, 7.8, 1.75, 0.45, { bg: "#0c4a6e", border: "#f8fafc", accent: "#bae6fd" }],
+      ["영중로", "영등포시장역 · 당산 방면", -1662, 5.0, 178, 6.0, 1.45, 0.38, { bg: "#065f46", border: "#f8fafc", accent: "#a7f3d0" }],
+    ],
+    neons: [
+      ["먹자골목", "#be123c", -1659, 174], ["커피·카페", "#0f766e", -1665, 160],
+      ["치킨·호프", "#b45309", -1671, 145], ["영등포시장", "#9a3412", -1675, 128],
+      ["약국·병원", "#1d4ed8", -1648, 193], ["편의점24", "#047857", -1618, 192],
+      ["문래창작", "#6d28d9", -1832, 164], ["베이커리", "#9f1239", -1636, 152],
+    ],
+    plazas: [
+      [[-1726, 178], [-1654, 180], [-1649, 210], [-1722, 224]],
+      [[-1656, 211], [-1608, 198], [-1599, 222], [-1648, 232]],
+    ],
+    landmarkRegex: /페어필드|토요코인|호텔 GMS|소방서|CM병원|영등포구청|영등포경찰서|세미콜론|위더스|현대프라자|영등포유통상가/,
+  },
+  gangnam_yeoksam: {
+    signs: [
+      ["강남역 사거리", "테헤란로 · 강남대로", 487, 6.4, 608, 8.6, 2.0, -0.36, { bg: "#00A84D", border: "#f8fafc", accent: "#bbf7d0" }],
+      ["역삼 · GFC", "강남파이낸스센터", 644, 6.2, 548, 7.6, 1.8, -0.36, { bg: "#0c4a6e", border: "#38bdf8", accent: "#bae6fd" }],
+      ["신논현역", "9호선 · 신분당선", 443, 5.8, 492, 6.6, 1.65, 0.28, { bg: "#b91c1c", border: "#f8fafc", accent: "#fecaca" }],
+    ],
+    neons: [
+      ["강남먹자", "#be123c", 464, 646], ["성형·피부", "#0369a1", 514, 640],
+      ["카페거리", "#0f766e", 538, 604], ["테헤란빌딩", "#1e3a8a", 602, 588],
+      ["이자카야", "#9a3412", 472, 594], ["스타트업", "#6d28d9", 688, 560],
+    ],
+  },
+  coex_jamsil: {
+    signs: [
+      ["COEX · 무역센터", "삼성역 · K-POP 스퀘어", 1072, 6.8, 376, 9.2, 2.1, -0.32, { bg: "#0f172a", border: "#38bdf8", accent: "#7dd3fc" }],
+      ["잠실 · 롯데월드타워", "123F · 555m · 석촌호수", 1748, 7.2, 276, 9.4, 2.1, -0.18, { bg: "#7f1d1d", border: "#facc15", accent: "#fde047" }],
+      ["올림픽주경기장", "잠실종합운동장 · 2호선", 1286, 6.5, 316, 8.2, 1.9, 0.1, { bg: "#065f46", border: "#f8fafc", accent: "#a7f3d0" }],
+    ],
+    neons: [
+      ["코엑스몰", "#0369a1", 1054, 366], ["송리단길", "#be123c", 1848, 344],
+      ["석촌카페", "#0f766e", 1764, 344], ["잠실새내", "#b45309", 1495, 336],
+      ["스포츠타운", "#047857", 1316, 318], ["면세·명품", "#78350f", 1782, 310],
+    ],
+  },
+  yeouido_noryangjin: {
+    signs: [
+      ["여의도 금융지구", "IFC · 파크원 · 더현대", -1322, 6.5, 86, 8.4, 1.95, 0.12, { bg: "#0c4a6e", border: "#38bdf8", accent: "#bae6fd" }],
+      ["국회의사당", "NATIONAL ASSEMBLY", -1440, 6.2, -18, 7.6, 1.8, 0, { bg: "#115e59", border: "#f8fafc", accent: "#99f6e4" }],
+      ["노량진 수산시장", "NORYANGJIN FISH MARKET", -1042, 6.2, 250, 8.2, 1.85, 0.1, { bg: "#0052A4", border: "#38bdf8", accent: "#bae6fd" }],
+    ],
+    neons: [
+      ["증권가", "#1e3a8a", -1356, 78], ["여의도카페", "#0f766e", -1288, 68],
+      ["컵밥거리", "#b45309", -1012, 276], ["수산직판", "#0369a1", -1072, 256],
+      ["63전망대", "#854d0e", -1076, 146], ["한강라면", "#be123c", -1188, -10],
+    ],
+  },
+  jongno_gwanghwamun: {
+    signs: [
+      ["광화문광장", "경복궁 · 세종대로", -406, 6.2, -1042, 8.0, 1.9, 0, { bg: "#78350f", border: "#facc15", accent: "#fde68a" }],
+      ["종로 · 보신각", "종각역 · 청계천", -294, 5.8, -982, 7.4, 1.75, 0, { bg: "#0052A4", border: "#f8fafc", accent: "#93c5fd" }],
+      ["동대문 · DDP", "흥인지문 · 디자인플라자", 164, 6.0, -922, 8.0, 1.85, -0.15, { bg: "#334155", border: "#38bdf8", accent: "#bae6fd" }],
+    ],
+    neons: [
+      ["북촌한옥", "#7c2d12", -286, -1212], ["익선동", "#9f1239", -196, -1034],
+      ["을지로노가리", "#b45309", -158, -882], ["광장시장", "#9a3412", 26, -1014],
+      ["동대문패션", "#6d28d9", 136, -942], ["명동쇼핑", "#be123c", -306, -792],
+    ],
+  },
+  seongsu_konkuk: {
+    signs: [
+      ["성수 카페거리", "서울숲 · 연무장길", 986, 5.8, -420, 7.6, 1.8, -0.35, { bg: "#7c2d12", border: "#f8fafc", accent: "#fed7aa" }],
+      ["건대입구", "맛의거리 · 커먼그라운드", 1236, 5.8, -328, 7.6, 1.8, -0.35, { bg: "#00A84D", border: "#f8fafc", accent: "#bbf7d0" }],
+    ],
+    neons: [
+      ["성수팝업", "#be123c", 956, -408], ["베이커리", "#9a3412", 996, -384],
+      ["수제화거리", "#78350f", 928, -432], ["건대양꼬치", "#b91c1c", 1218, -296],
+      ["로스터리", "#0f766e", 844, -448], ["편집숍", "#4338ca", 1028, -396],
+    ],
+  },
+  hongdae_sinchon: {
+    signs: [
+      ["홍대입구", "걷고싶은거리 · 연남동", -1346, 5.8, -668, 7.6, 1.8, 0.25, { bg: "#6d28d9", border: "#f472b6", accent: "#fbcfe8" }],
+      ["신촌 · 연세로", "이화여대 · 신촌역", -1112, 5.8, -636, 7.4, 1.75, 0.15, { bg: "#00A84D", border: "#f8fafc", accent: "#bbf7d0" }],
+    ],
+    neons: [
+      ["버스킹존", "#db2777", -1366, -654], ["연트럴파크", "#0f766e", -1382, -718],
+      ["홍대클럽", "#4c1d95", -1322, -636], ["신촌포차", "#b45309", -1126, -668],
+      ["합정카페", "#0369a1", -1488, -544], ["이대패션", "#be123c", -962, -664],
+    ],
+  },
+  yongsan_namsan: {
+    signs: [
+      ["용산역 · 아이파크", "KTX · 1호선 · 경의중앙", -608, 6.0, -98, 7.8, 1.85, 0.12, { bg: "#0052A4", border: "#f8fafc", accent: "#93c5fd" }],
+      ["이태원 · 한남", "경리단길 · 해방촌", -142, 5.6, -372, 7.2, 1.75, -0.2, { bg: "#7c2d12", border: "#facc15", accent: "#fde68a" }],
+    ],
+    neons: [
+      ["용리단길", "#be123c", -566, -158], ["경리단", "#0f766e", -232, -396],
+      ["이태원펍", "#b45309", -104, -366], ["해방촌", "#4338ca", -274, -448],
+    ],
+  },
+  sindorim_sadang: {
+    signs: [
+      ["사당역 환승", "2·4호선 · 동작대로", -346, 5.8, 1082, 7.4, 1.75, 0, { bg: "#00A84D", border: "#f8fafc", accent: "#bbf7d0" }],
+      ["서울대입구", "샤로수길 · 관악구", -832, 5.8, 982, 7.4, 1.75, 0.15, { bg: "#1e3a8a", border: "#38bdf8", accent: "#bae6fd" }],
+      ["신림역", "순대타운 · 도림천", -1236, 5.8, 916, 7.0, 1.7, 0.15, { bg: "#00A84D", border: "#f8fafc", accent: "#bbf7d0" }],
+    ],
+    neons: [
+      ["샤로수길", "#be123c", -812, 1006], ["사당먹자", "#b45309", -328, 1074],
+      ["신림순대", "#9a3412", -1218, 938], ["봉천시장", "#0f766e", -1028, 956],
+    ],
+  },
+  sindorim_guro: {
+    signs: [
+      ["신도림 · 디큐브", "1·2호선 환승", -1918, 6.0, 366, 7.6, 1.8, 0.25, { bg: "#0052A4", border: "#38bdf8", accent: "#bae6fd" }],
+      ["구로디지털단지", "G밸리 IT 밸리", -1748, 5.8, 882, 7.6, 1.8, 0.2, { bg: "#0c4a6e", border: "#f8fafc", accent: "#bae6fd" }],
+    ],
+    neons: [
+      ["테크노마트", "#1d4ed8", -1904, 412], ["대림차이나", "#b91c1c", -1852, 718],
+      ["IT타워", "#0f766e", -1772, 654], ["거리공원", "#047857", -1822, 548],
+    ],
+  },
+};
+
+function lineColorFromTag(tag = "") {
+  const s = String(tag);
+  if (/신분당/.test(s)) return 0xd4003b;
+  if (/1/.test(s)) return 0x0052a4;
+  if (/2/.test(s)) return 0x00a84d;
+  if (/3/.test(s)) return 0xef7c1c;
+  if (/4/.test(s)) return 0x00a5de;
+  if (/5/.test(s)) return 0x996cac;
+  if (/6/.test(s)) return 0xcd7c2f;
+  if (/7/.test(s)) return 0x747f00;
+  if (/8/.test(s)) return 0xe6186c;
+  if (/9/.test(s)) return 0xbdb092;
+  return 0x0052a4;
+}
+
+/**
+ * Generic 1:1 Real-Geography HD District Builder used for Yeongdeungpo AND all 9
+ * additional Seoul districts. Built on the shared SeoulRoadGeometry engine so every
+ * road is miter/bevel twist-free, slope-conforming, and deduplicated against the
+ * 17 unified Han River / Saetgang bridges.
+ */
+export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats = [], options = {}) {
+  if (!hdData || !Array.isArray(hdData.buildings) || !Array.isArray(hdData.roads)) {
+    return {
+      colliders: [],
+      buildings: [],
+      interactiveSpots: [],
+      readyPromise: Promise.resolve({ loaded: 0, total: 0 }),
+      stats: { active: false, buildings: 0, roads: 0 },
+    };
+  }
+
+  const districtId = hdData.district || options.districtId || "yeongdeungpo";
+  const isYDP = districtId === "yeongdeungpo";
+  const bounds = hdData.bounds || SEOUL_HD_DISTRICTS.find((d) => d.id === districtId)?.bounds || YEONGDEUNGPO_HD_BOUNDS;
+  const preset = DISTRICT_SIGN_PRESETS[districtId] || null;
+
+  // Replace previous group if re-mounted
+  const prev = _activeDistricts.get(districtId);
+  if (prev?.group?.parent) {
+    prev.group.parent.remove(prev.group);
+  }
+
+  const group = new THREE.Group();
+  group.name = `SeoulHD_${districtId}`;
+  group.userData.isDynamic = true;
+  parentGroup.add(group);
+
+  const waterLevel = terrain?.waterLevel ?? -0.8;
+  const rawGroundH = (x, z) => (terrain ? terrain.getHeightAt(x, z) : 0);
+  const gy = (x, z) => (terrain ? Math.max(waterLevel + 0.14, terrain.getHeightAt(x, z)) : 0);
+  const resolvedBridges = terrain?.getResolvedBridges?.() || [];
+  const colliders = [];
+  const interactiveSpots = [];
+  const dummy = new THREE.Object3D();
+
+  // 0. Subtle Urban Concrete District Base (skips river water AND high hills like Namsan/Bugaksan!)
+  const ucx = (bounds.minX + bounds.maxX) * 0.5;
+  const ucz = (bounds.minZ + bounds.maxZ) * 0.5;
+  const spanW = bounds.maxX - bounds.minX + 8;
+  const spanD = bounds.maxZ - bounds.minZ + 8;
+  const urbanBaseGeo = new THREE.PlaneGeometry(spanW, spanD, 28, 28);
+  urbanBaseGeo.rotateX(-Math.PI / 2);
+  const basePos = urbanBaseGeo.attributes.position;
+  for (let i = 0; i < basePos.count; i++) {
+    const wx = ucx + basePos.getX(i);
+    const wz = ucz + basePos.getZ(i);
+    const rawH = rawGroundH(wx, wz);
+    const isWet = sampleSeoulRiverCarve(wx, wz) < -0.05 || rawH < waterLevel + 0.25;
+    const isHill = rawH > 6.5;
+    const wy = isWet ? waterLevel - 1.5 : isHill ? rawH - 0.8 : gy(wx, wz) + 0.03;
+    basePos.setY(i, wy);
+  }
+  basePos.needsUpdate = true;
+  urbanBaseGeo.computeVertexNormals();
+  const graniteSet = getSeoulGranitePavementSet();
+  const ubMap = graniteSet.map.clone();
+  ubMap.needsUpdate = true;
+  ubMap.repeat.set(Math.max(12, Math.round(spanW / 24)), Math.max(12, Math.round(spanD / 24)));
+  const ubNor = graniteSet.normalMap.clone();
+  ubNor.needsUpdate = true;
+  ubNor.repeat.set(Math.max(12, Math.round(spanW / 24)), Math.max(12, Math.round(spanD / 24)));
+  const urbanBaseMat = registerRainWetMaterial(
+    new THREE.MeshStandardMaterial({
+      color: 0x8e959e,
+      map: ubMap,
+      normalMap: ubNor,
+      normalScale: new THREE.Vector2(0.35, 0.35),
+      roughness: 0.90,
+      metalness: 0.03,
+      polygonOffset: true,
+      polygonOffsetFactor: 0,
+    }),
+    { dryRough: 0.90, wetRough: 0.36, dryEnv: 0.7, wetEnv: 1.5 }
+  );
+  const urbanBase = new THREE.Mesh(urbanBaseGeo, urbanBaseMat);
+  urbanBase.position.set(ucx, 0, ucz);
+  urbanBase.receiveShadow = true;
+  urbanBase.name = `HD_${districtId}_UrbanBase`;
+  group.add(urbanBase);
+
+  // 1. Real OSM Parks & Green Plazas
+  const parkGeos = [];
+  for (const p of hdData.parks || []) {
+    if (sampleSeoulRiverCarve(p.cx, p.cz) < -0.1) continue;
+    const g = buildFlatPolygonGeo(p.pts, gy(p.cx, p.cz) + 0.09);
+    if (g) parkGeos.push(g);
+  }
+  if (parkGeos.length) {
+    const merged = mergeGeometries(parkGeos, false);
+    for (const g of parkGeos) g.dispose();
+    if (merged) {
+      const m = new THREE.Mesh(
+        merged,
+        new THREE.MeshStandardMaterial({
+          color: 0x3b6f3f,
+          roughness: 0.92,
+          metalness: 0.02,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+        })
+      );
+      m.receiveShadow = true;
+      m.name = `HD_${districtId}_Parks`;
+      group.add(m);
+    }
+  }
+
+  // Granite Pedestrian Plazas (preset per district)
+  if (preset?.plazas?.length) {
+    const plazaMat = registerRainWetMaterial(
+      new THREE.MeshStandardMaterial({
+        color: 0xd1d5db,
+        map: getSharedPlazaTex(),
+        roughness: 0.84,
+        metalness: 0.04,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+      }),
+      { dryRough: 0.84, wetRough: 0.24, dryEnv: 0.9, wetEnv: 1.9 }
+    );
+    const plazaGeos = preset.plazas.map((pts) => {
+      const g = buildFlatPolygonGeo(pts, gy(pts[0][0], pts[0][1]) + 0.11);
+      if (g?.attributes?.uv) {
+        const uv = g.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.16, uv.getY(i) * 0.16);
+        uv.needsUpdate = true;
+      }
+      return g;
+    }).filter(Boolean);
+    if (plazaGeos.length) {
+      const pm = mergeGeometries(plazaGeos, false);
+      for (const g of plazaGeos) g.dispose();
+      if (pm) {
+        const m = new THREE.Mesh(pm, plazaMat);
+        m.receiveShadow = true;
+        m.name = `HD_${districtId}_Plazas`;
+        group.add(m);
+      }
+    }
+  }
+
+  // 2. Real OSM 5-Tier Road Network (stitched + miter/bevel twist-free + slope-conforming + bridge deduplication!)
+  const roadBuckets = {
+    local: [],
+    collector: [],
+    arterial_twoway: [],
+    arterial_oneway: [],
+    brt_twoway: [],
+    brt_oneway: [],
+    pedestrian: [],
+    overpass: [],
+  };
+  const curbGeos = [];
+  const overpassPillars = [];
+  const overpassRails = [];
+
+  const filteredRawRoads = [];
+  for (const r of hdData.roads) {
+    if (
+      isYDP &&
+      (r.cls === "service" || r.tier === "local") &&
+      r.pts.some(([px, pz]) => px >= -1648 && px <= -1612 && pz >= 220 && pz <= 244)
+    ) {
+      continue;
+    }
+    // Skip non-bridge HD roads dipping into deep Han River water (e.g., Mapo/Yeouido bank edge artifacts)
+    if (!r.bridge && r.tier !== "overpass") {
+      const wetCnt = r.pts.filter(([px, pz]) => sampleSeoulRiverCarve(px, pz) < -0.55).length;
+      if (wetCnt > 0 && wetCnt >= Math.max(1, Math.floor(r.pts.length * 0.4))) {
+        continue;
+      }
+      if (wetCnt > 0) {
+        const dryPts = r.pts.filter(([px, pz]) => sampleSeoulRiverCarve(px, pz) >= -0.45);
+        if (dryPts.length < 2) continue;
+        r.pts = dryPts;
+      }
+    }
+    // Skip OSM bridge segments overlapping, parallel to any of the 17 primary bridges,
+    // or floating as stray viaducts across deep carved Han River water (Mapo-Seogang strips).
+    if (
+      r.bridge &&
+      r.tier !== "overpass" &&
+      (isSegmentCoveredByMajorBridge(r.pts, resolvedBridges, 9.0, 6.0) ||
+        isWaterBridgeRedundantWithMajor(r.pts, resolvedBridges, sampleSeoulRiverCarve, { lateralPad: 36, endPad: 20 }) ||
+        isStrayDeepRiverBridge(r.pts, sampleSeoulRiverCarve))
+    ) {
+      continue;
+    }
+    filteredRawRoads.push({ ...r, isBridge: Boolean(r.bridge) });
+  }
+  const stitchedRoads = stitchRoadPolylines(filteredRawRoads, { tol: 0.65, minDot: 0.35 });
+
+  for (const r of stitchedRoads) {
+    let key = "local";
+    let yOff = 0.15;
+    if (r.tier === "overpass") { key = "overpass"; yOff = 1.85; }
+    else if (r.tier === "pedestrian") { key = "pedestrian"; yOff = 0.14; }
+    else if (r.tier === "brt_arterial") { key = r.oneway ? "brt_oneway" : "brt_twoway"; yOff = r.isBridge ? 1.55 : 0.21; }
+    else if (r.tier === "arterial") { key = r.oneway ? "arterial_oneway" : "arterial_twoway"; yOff = r.isBridge ? 1.50 : 0.19; }
+    else if (r.tier === "collector") { key = "collector"; yOff = r.isBridge ? 1.45 : 0.175; }
+
+    const pts = subdividePolylineForTerrain(r.pts, 4.5, (ax, az, bx, bz) => {
+      const dist = Math.hypot(bx - ax, bz - az) || 1;
+      return Math.abs(rawGroundH(ax, az) - rawGroundH(bx, bz)) / dist > 0.04;
+    });
+    const halfW = Math.max(0.6, (r.w || 1.8) * 0.5);
+    const isSloped = pts.some(([px, pz]) => rawGroundH(px, pz) > 1.2);
+
+    const rg = buildCleanRoadRibbonGeo(pts, halfW, {
+      groundHFn: gy,
+      yOff: isSloped && r.tier !== "overpass" ? Math.max(yOff, 0.26) : yOff,
+      uvScale: r.tier === "local" ? 0.18 : 0.12,
+      maxMiter: 1.6,
+      addSkirt: isSloped || r.tier === "overpass",
+      skirtDepth: r.tier === "overpass" ? 0.35 : isSloped ? 1.6 : 0.55,
+      isBridge: r.isBridge && r.tier !== "overpass",
+      bridgeThickness: 0.48,
+    });
+    if (rg) roadBuckets[key].push(rg);
+
+    // Collect steel support pillars & translucent glass railings for elevated pedestrian overpasses
+    if (r.tier === "overpass" && pts.length >= 2) {
+      let acc = 0;
+      const pushPillar = (x, z) => {
+        const base = gy(x, z);
+        overpassPillars.push({ x, base, top: base + yOff - 0.15, z });
+      };
+      pushPillar(pts[0][0], pts[0][1]);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const dx = b[0] - a[0];
+        const dz = b[1] - a[1];
+        const segLen = Math.hypot(dx, dz);
+        if (segLen < 0.3) continue;
+        acc += segLen;
+        if (acc >= 18) {
+          pushPillar(b[0], b[1]);
+          acc = 0;
+        }
+        const rx = (-dz / segLen) * (halfW - 0.06);
+        const rz = (dx / segLen) * (halfW - 0.06);
+        const mx = (a[0] + b[0]) * 0.5;
+        const mz = (a[1] + b[1]) * 0.5;
+        const my = gy(mx, mz) + yOff + 0.52;
+        const ry = Math.atan2(dx, dz);
+        overpassRails.push({ x: mx - rx, y: my, z: mz - rz, len: segLen + 0.15, ry });
+        overpassRails.push({ x: mx + rx, y: my, z: mz + rz, len: segLen + 0.15, ry });
+      }
+      pushPillar(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+    }
+
+    if ((r.tier === "brt_arterial" || r.tier === "arterial") && !r.isBridge) {
+      const curbPad = r.oneway ? 0.25 : 0.72;
+      const cg = buildCleanRoadRibbonGeo(pts, halfW + curbPad, {
+        groundHFn: gy,
+        yOff: 0.115,
+        uvScale: 0.15,
+        maxMiter: 1.6,
+      });
+      if (cg) curbGeos.push(cg);
+    }
+  }
+
+  // Slender steel support pillars & translucent glass railings for HD overpasses
+  if (overpassPillars.length) {
+    const pMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.72 });
+    const pInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.22, 1, 8), pMat, overpassPillars.length);
+    overpassPillars.forEach((p, idx) => {
+      const h = Math.max(0.8, p.top - p.base + 0.35);
+      dummy.position.set(p.x, p.base + h * 0.5 - 0.35, p.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, h, 1);
+      dummy.updateMatrix();
+      pInst.setMatrixAt(idx, dummy.matrix);
+    });
+    pInst.instanceMatrix.needsUpdate = true;
+    pInst.name = `HD_${districtId}_OverpassPillars`;
+    group.add(pInst);
+  }
+  if (overpassRails.length) {
+    const rMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, roughness: 0.16, metalness: 0.28, transparent: true, opacity: 0.42, depthWrite: false });
+    const rInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.92, 1), rMat, overpassRails.length);
+    overpassRails.forEach((rl, idx) => {
+      dummy.position.set(rl.x, rl.y, rl.z);
+      dummy.rotation.set(0, rl.ry, 0);
+      dummy.scale.set(1, 1, rl.len);
+      dummy.updateMatrix();
+      rInst.setMatrixAt(idx, dummy.matrix);
+    });
+    rInst.instanceMatrix.needsUpdate = true;
+    rInst.name = `HD_${districtId}_OverpassRails`;
+    group.add(rInst);
+  }
+
+  if (curbGeos.length) {
+    const cm = mergeGeometries(curbGeos, false);
+    for (const g of curbGeos) g.dispose();
+    if (cm) {
+      const m = new THREE.Mesh(
+        cm,
+        new THREE.MeshStandardMaterial({ color: 0x9aa3ae, roughness: 0.88, metalness: 0.04, polygonOffset: true, polygonOffsetFactor: -1 })
+      );
+      m.receiveShadow = true;
+      group.add(m);
+    }
+  }
+
+  const orderMap = [
+    ["local", 0.90, 0.04, -2, 0],
+    ["pedestrian", 0.86, 0.04, -2, 0],
+    ["collector", 0.86, 0.05, -2, 1],
+    ["arterial_twoway", 0.84, 0.06, -3, 1],
+    ["arterial_oneway", 0.84, 0.06, -3, 1],
+    ["brt_twoway", 0.82, 0.07, -3, 2],
+    ["brt_oneway", 0.82, 0.07, -3, 2],
+    ["overpass", 0.72, 0.25, -4, 4],
+  ];
+  for (const [k, rough, metal, pof, rOrd] of orderMap) {
+    const geos = roadBuckets[k];
+    if (!geos.length) continue;
+    const merged = mergeGeometries(geos, false);
+    for (const g of geos) g.dispose();
+    if (!merged) continue;
+    const tex = createHDRoadTexture(k === "overpass" ? "pedestrian" : k);
+    const mat = registerRainWetMaterial(
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        color: tex ? 0xffffff : 0x303640,
+        roughness: rough,
+        metalness: metal,
+        side: k === "overpass" ? THREE.DoubleSide : THREE.FrontSide,
+        polygonOffset: true,
+        polygonOffsetFactor: pof,
+      }),
+      { dryRough: rough, wetRough: Math.max(0.16, rough - 0.62), dryEnv: 1.0, wetEnv: 2.3 }
+    );
+    const mesh = new THREE.Mesh(merged, mat);
+    mesh.receiveShadow = true;
+    mesh.renderOrder = rOrd;
+    mesh.name = `HD_${districtId}_Roads_${k}`;
+    group.add(mesh);
+  }
+
+  // Real Polygonized Intersection Asphalt Pads via earcut (zero grey CircleGeometry discs!)
+  if (hdData.intersections?.length) {
+    const ixGeo = buildIntersectionPolygonGeo(hdData.intersections, stitchedRoads, gy, {
+      yOff: 0.185,
+      uvScale: 0.12,
+      maxCount: 2000,
+    });
+    if (ixGeo) {
+      const interMat = registerRainWetMaterial(
+        new THREE.MeshStandardMaterial({
+          color: 0x3a424e,
+          roughness: 0.85,
+          metalness: 0.05,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+        }),
+        { dryRough: 0.85, wetRough: 0.19, dryEnv: 1.0, wetEnv: 2.2 }
+      );
+      const ixMesh = new THREE.Mesh(ixGeo, interMat);
+      ixMesh.receiveShadow = true;
+      ixMesh.renderOrder = 0;
+      ixMesh.name = `HD_${districtId}_Intersections`;
+      group.add(ixMesh);
+    }
+  }
+
+  // Real OSM Zebra Crosswalks (aligned strictly perpendicular to nearest road tangent & width-clamped)
+  const cwTex = getSharedCrosswalkTex();
+  if (hdData.crosswalks?.length && cwTex) {
+    const cwGeo = new THREE.PlaneGeometry(1, 1);
+    cwGeo.rotateX(-Math.PI / 2);
+    const cwInst = new THREE.InstancedMesh(
+      cwGeo,
+      new THREE.MeshStandardMaterial({
+        map: cwTex,
+        transparent: true,
+        roughness: 0.65,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -5,
+      }),
+      hdData.crosswalks.length
+    );
+    hdData.crosswalks.forEach((cw, idx) => {
+      const near = snapToSidewalkCurb(cw.x, cw.z, stitchedRoads, { extraClear: 0, maxPasses: 0 });
+      const alignedRy = near.roadW > 0 ? near.ry + Math.PI * 0.5 : (cw.ry || 0);
+      const clampedW = near.roadW > 0 ? Math.min(cw.w || 3.2, near.roadW * 0.92) : (cw.w || 3.2);
+      dummy.position.set(cw.x, gy(cw.x, cw.z) + 0.255, cw.z);
+      dummy.rotation.set(0, alignedRy, 0);
+      dummy.scale.set(clampedW, 1, 1.35);
+      dummy.updateMatrix();
+      cwInst.setMatrixAt(idx, dummy.matrix);
+    });
+    cwInst.instanceMatrix.needsUpdate = true;
+    cwInst.renderOrder = 3;
+    group.add(cwInst);
+  }
+
+  // 3. Surface Railway Corridors + Catenary Portals
+  if (hdData.railways?.length) {
+    const ballastGeos = [];
+    const railGeos = [];
+    const catenarySpots = [];
+    for (const rw of hdData.railways) {
+      const bg = buildCleanRoadRibbonGeo(rw.pts, 0.95, { groundHFn: gy, yOff: 0.14, uvScale: 0.3 });
+      if (bg) ballastGeos.push(bg);
+      for (const offset of [-0.30, 0.30]) {
+        const offPts = rw.pts.map(([x, z], i) => {
+          const prev = rw.pts[Math.max(0, i - 1)];
+          const next = rw.pts[Math.min(rw.pts.length - 1, i + 1)];
+          const dx = next[0] - prev[0], dz = next[1] - prev[1];
+          const l = Math.hypot(dx, dz) || 1;
+          return [x - (dz / l) * offset, z + (dx / l) * offset];
+        });
+        const rg = buildCleanRoadRibbonGeo(offPts, 0.08, { groundHFn: gy, yOff: 0.30, uvScale: 0.5 });
+        if (rg) railGeos.push(rg);
+      }
+      if (rw.pts.length >= 2) {
+        const mid = rw.pts[Math.floor(rw.pts.length * 0.5)];
+        if (catenarySpots.length < 32 && (!isYDP || Math.hypot(mid[0] + 1630.4, mid[1] - 229.0) > 26)) {
+          const a = rw.pts[0], b = rw.pts[rw.pts.length - 1];
+          catenarySpots.push({ x: mid[0], y: gy(mid[0], mid[1]), z: mid[1], ry: Math.atan2(b[0] - a[0], b[1] - a[1]) });
+        }
+      }
+    }
+    if (ballastGeos.length) {
+      const bm = mergeGeometries(ballastGeos, false);
+      for (const g of ballastGeos) g.dispose();
+      if (bm) {
+        const m = new THREE.Mesh(bm, getRealisticBallastMat(0x7c828a, { repeatX: 4, repeatY: 2 }));
+        m.receiveShadow = true;
+        group.add(m);
+      }
+    }
+    if (railGeos.length) {
+      const rm = mergeGeometries(railGeos, false);
+      for (const g of railGeos) g.dispose();
+      if (rm) {
+        group.add(new THREE.Mesh(rm, new THREE.MeshStandardMaterial({ color: 0x3a4350, roughness: 0.32, metalness: 0.85 })));
+      }
+    }
+    if (catenarySpots.length) {
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.38, metalness: 0.78 });
+      const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 3.6, 0.14), steelMat, catenarySpots.length);
+      const armInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, 0.12, 0.12), steelMat, catenarySpots.length);
+      catenarySpots.forEach((s, i) => {
+        dummy.position.set(s.x, s.y + 1.8, s.z);
+        dummy.rotation.set(0, s.ry, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        poleInst.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(s.x, s.y + 3.5, s.z);
+        dummy.updateMatrix();
+        armInst.setMatrixAt(i, dummy.matrix);
+      });
+      poleInst.instanceMatrix.needsUpdate = true;
+      armInst.instanceMatrix.needsUpdate = true;
+      group.add(poleInst, armInst);
+    }
+  }
+
+  // 4. Real OSM Buildings (7 Batched PBR Draw Calls + Rooftop Mechanicals + Colliders)
+  const archBuckets = ARCHETYPE_NAMES.map(() => []);
+  const beaconSpots = [];
+  const roofUnitSpots = [];
+
+  for (const b of hdData.buildings) {
+    if (b.isHero === 1) continue;
+    const pts = b.pts;
+    if (!Array.isArray(pts) || pts.length < 3) continue;
+
+    const baseY = gy(b.cx, b.cz);
+    const minH = Math.max(0, Math.min(b.h - 0.8, b.minH || 0));
+    const extDepth = Math.max(1.2, b.h - minH + (minH === 0 ? 1.0 : 0));
+
+    const shape = new THREE.Shape();
+    shape.moveTo(pts[0][0], -pts[0][1]);
+    for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], -pts[i][1]);
+    shape.closePath();
+
+    let geo;
+    try {
+      geo = new THREE.ExtrudeGeometry(shape, { depth: extDepth, bevelEnabled: false, steps: 1, curveSegments: 1 });
+    } catch {
+      continue;
+    }
+    geo.rotateX(-Math.PI / 2);
+    geo.translate(0, baseY + minH - (minH === 0 ? 1.0 : 0), 0);
+
+    const aIdx = Math.max(0, Math.min(ARCHETYPE_NAMES.length - 1, b.a || 0));
+    archBuckets[aIdx].push(normalizeGeo(geo));
+
+    if (b.h >= 7.5 && roofUnitSpots.length < 180) {
+      roofUnitSpots.push({
+        x: b.cx,
+        y: baseY + b.h,
+        z: b.cz,
+        w: Math.min(3.4, 1.3 + b.h * 0.04),
+        h: Math.min(2.2, 0.9 + b.h * 0.03),
+      });
+    }
+    if (b.h >= 16.0) beaconSpots.push({ x: b.cx, y: baseY + b.h + 0.55, z: b.cz });
+    colliders.push({ pts, topY: baseY + b.h });
+  }
+
+  for (let i = 0; i < archBuckets.length; i++) {
+    const geos = archBuckets[i];
+    if (!geos.length) continue;
+    const merged = mergeGeometries(geos, false);
+    for (const g of geos) g.dispose();
+    if (!merged) continue;
+    const mesh = new THREE.Mesh(merged, getArchitecturalPBRMaterial(ARCHETYPE_NAMES[i]));
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.name = `HD_${districtId}_${ARCHETYPE_NAMES[i]}`;
+    group.add(mesh);
+  }
+
+  if (roofUnitSpots.length) {
+    const rMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.72, metalness: 0.28 });
+    const rInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), rMat, roofUnitSpots.length);
+    roofUnitSpots.forEach((u, i) => {
+      dummy.position.set(u.x, u.y + u.h * 0.5, u.z);
+      dummy.rotation.set(0, (i % 4) * Math.PI * 0.5, 0);
+      dummy.scale.set(u.w, u.h, u.w * 0.78);
+      dummy.updateMatrix();
+      rInst.setMatrixAt(i, dummy.matrix);
+    });
+    rInst.instanceMatrix.needsUpdate = true;
+    rInst.receiveShadow = true;
+    group.add(rInst);
+  }
+
+  if (beaconSpots.length) {
+    const bMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xff2222, emissiveIntensity: 1.6, roughness: 0.2 });
+    nightGlowMats.push(bMat);
+    const bInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.34, 6, 6), bMat, beaconSpots.length);
+    beaconSpots.forEach((s, i) => {
+      dummy.position.set(s.x, s.y, s.z);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      bInst.setMatrixAt(i, dummy.matrix);
+    });
+    bInst.instanceMatrix.needsUpdate = true;
+    group.add(bInst);
+  }
+
+  // 5. Optional Hero Blender GLBs (Yeongdeungpo reference pack)
+  let heroModelsLoaded = 0;
+  let readyPromise = Promise.resolve({ loaded: 0, total: 0 });
+  if (Array.isArray(options.heroDefs) && options.heroDefs.length) {
+    for (const h of options.heroDefs) {
+      const hy = gy(h.x, h.z);
+      if (h.colliderBox) {
+        const { w, d, h: ch, rotY } = h.colliderBox;
+        const hw = w * 0.45, hd = d * 0.45;
+        const cosR = Math.cos(rotY), sinR = Math.sin(rotY);
+        const pts = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([lx, lz]) => [
+          h.x + lx * cosR + lz * sinR,
+          h.z - lx * sinR + lz * cosR,
+        ]);
+        colliders.push({ pts, topY: hy + ch });
+      }
+      interactiveSpots.push({
+        kind: "seoul_landmark",
+        id: h.id,
+        label: h.label,
+        info: h.info,
+        action: "info",
+        pos: new THREE.Vector3(h.x, hy, h.z),
+        radius: h.radius,
+      });
+    }
+    readyPromise = Promise.all(
+      options.heroDefs.map(
+        (h) =>
+          new Promise((resolve) => {
+            _gltfLoader.load(
+              h.url,
+              (gltf) => {
+                const obj = gltf.scene;
+                obj.position.set(h.x, gy(h.x, h.z), h.z);
+                obj.rotation.y = h.rotY;
+                obj.name = `HD_Hero_${h.id}`;
+                obj.traverse((ch) => {
+                  if (ch.isMesh) {
+                    ch.castShadow = true;
+                    ch.receiveShadow = true;
+                    if (ch.material && (ch.material.emissiveIntensity || 0) > 0.35) {
+                      nightGlowMats.push(ch.material);
+                    }
+                  }
+                });
+                group.add(obj);
+                heroModelsLoaded++;
+                const entry = _activeDistricts.get(districtId);
+                if (entry) entry.stats.heroModelsLoaded = heroModelsLoaded;
+                recordLoadedPropAsset("prop");
+                resolve(true);
+              },
+              undefined,
+              () => resolve(false)
+            );
+          })
+      )
+    ).then((res) => ({ loaded: res.filter(Boolean).length, total: options.heroDefs.length }));
+  }
+
+  // 6. Real Hangul Road Signs, Named Landmark Roof Signs & Vertical Neon Alley Signs
+  const addSignPanel = (title, sub, x, y, z, w, h, ry = 0, opts = {}) => {
+    if (typeof document === "undefined") return;
+    const tex = createSignCanvasTex(title, sub, opts);
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissiveMap: tex,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.60,
+      roughness: 0.28,
+      metalness: 0.14,
+      side: THREE.DoubleSide,
+    });
+    nightGlowMats.push(mat);
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    panel.position.set(x, y, z);
+    panel.rotation.y = ry;
+    group.add(panel);
+  };
+
+  if (preset?.signs) {
+    for (const [t, s, x, yo, z, w, h, ry, opts] of preset.signs) {
+      addSignPanel(t, s, x, gy(x, z) + yo, z, w, h, ry, opts);
+    }
+  }
+  if (preset?.neons) {
+    for (const [label, bg, nx, nz] of preset.neons) {
+      addSignPanel(label, "", nx, gy(nx, nz) + 3.6, nz, 1.15, 3.6, 0.35, { bg, border: "#f8fafc", vertical: true });
+    }
+  }
+  // Named OSM landmark roof signs (up to 10 key civic/landmark buildings per district)
+  let roofSignCount = 0;
+  for (const lm of hdData.namedLandmarks || []) {
+    if (roofSignCount >= (isYDP ? 12 : 8)) break;
+    const match = preset?.landmarkRegex
+      ? preset.landmarkRegex.test(lm.name)
+      : /타워|빌딩|센터|호텔|백화점|구청|시청|경찰서|소방서|병원|대학교|도서관|미술관|박물관|시장|극장/.test(lm.name);
+    if (!match || lm.h < 4.5) continue;
+    const short = lm.name
+      .replace("페어필드 바이 메리어트 서울", "FAIRFIELD")
+      .replace("토요코인 서울 영등포", "TOYOKO INN")
+      .slice(0, 14);
+    addSignPanel(short, `${lm.levels}F`, lm.x, gy(lm.x, lm.z) + lm.h + 1.0, lm.z, 6.4, 1.5, -0.35, {
+      bg: /소방서/.test(lm.name) ? "#991b1b" : /구청|시청|경찰서/.test(lm.name) ? "#1e3a8a" : "#111827",
+      border: "#e2e8f0",
+      accent: "#38bdf8",
+    });
+    roofSignCount++;
+  }
+
+  // 7. Curb-Snapped Real OSM Bus Shelters (2.25u 4-part) & Line-Colored Subway Entrance Canopies (2.35u 4-part)
+  const snappedFurnitureObstacles = [];
+  if (hdData.busStops?.length) {
+    const brtMat = new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.36, metalness: 0.65 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38, metalness: 0.78 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, roughness: 0.14, metalness: 0.25, transparent: true, opacity: 0.34, depthWrite: false });
+    const bitMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x38bdf8, emissiveIntensity: 0.75, roughness: 0.25 });
+    nightGlowMats.push(bitMat);
+
+    const n = hdData.busStops.length;
+    const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.10, 2.25, 0.10), steelMat, n * 2);
+    const backInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 1.70, 0.06), glassMat, n);
+    const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.85, 0.12, 1.25), brtMat, n);
+    const bitInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.45, 0.68, 0.12), bitMat, n);
+    const benchInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 0.10, 0.42), steelMat, n);
+
+    hdData.busStops.forEach((bs, i) => {
+      const snapped = snapToSidewalkCurb(bs.x, bs.z, stitchedRoads, { extraClear: 1.45 });
+      const bx = snapped.x;
+      const bz = snapped.z;
+      const by = gy(bx, bz);
+      const ry = snapped.roadW > 0 ? snapped.ry : (bs.ry || 0);
+      const sinR = Math.sin(ry);
+      const cosR = Math.cos(ry);
+      const sc = bs.isMedian ? 1.05 : 1.0;
+
+      // 2 grounded steel frame poles
+      for (let pi = 0; pi < 2; pi++) {
+        const lx = (pi === 0 ? -1.15 : 1.15) * sc;
+        const lz = -0.36 * sc;
+        dummy.position.set(bx + lx * cosR + lz * sinR, by + 1.125, bz - lx * sinR + lz * cosR);
+        dummy.rotation.set(0, ry, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        poleInst.setMatrixAt(i * 2 + pi, dummy.matrix);
+      }
+      // Glass back wall (0.35 .. 2.05u)
+      dummy.position.set(bx - 0.36 * sinR * sc, by + 1.20, bz - 0.36 * cosR * sc);
+      dummy.rotation.set(0, ry, 0);
+      dummy.scale.set(sc, 1, 1);
+      dummy.updateMatrix();
+      backInst.setMatrixAt(i, dummy.matrix);
+
+      // Cantilevered BRT roof (2.25u)
+      dummy.position.set(bx, by + 2.25, bz);
+      dummy.scale.set(sc, 1, sc);
+      dummy.updateMatrix();
+      roofInst.setMatrixAt(i, dummy.matrix);
+
+      // Glowing BIT info panel
+      dummy.position.set(bx + 1.15 * cosR * sc, by + 1.48, bz - 1.15 * sinR * sc);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      bitInst.setMatrixAt(i, dummy.matrix);
+
+      // Passenger bench
+      dummy.position.set(bx - 0.14 * sinR, by + 0.42, bz - 0.14 * cosR);
+      dummy.scale.set(sc, 1, 1);
+      dummy.updateMatrix();
+      benchInst.setMatrixAt(i, dummy.matrix);
+
+      snappedFurnitureObstacles.push({ x: bx, z: bz, r: 1.4 });
+    });
+    poleInst.instanceMatrix.needsUpdate = true;
+    backInst.instanceMatrix.needsUpdate = true;
+    roofInst.instanceMatrix.needsUpdate = true;
+    bitInst.instanceMatrix.needsUpdate = true;
+    benchInst.instanceMatrix.needsUpdate = true;
+    group.add(poleInst, backInst, roofInst, bitInst, benchInst);
+  }
+
+  if (hdData.subwayExits?.length) {
+    const n = hdData.subwayExits.length;
+    const parapetMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.80, metalness: 0.10 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.36, metalness: 0.78 });
+    const canopyMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, roughness: 0.14, metalness: 0.32, transparent: true, opacity: 0.38, depthWrite: false });
+    const signMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.32, metalness: 0.45 });
+
+    const baseInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.1, 0.95, 3.2), parapetMat, n);
+    const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 2.35, 0.12), frameMat, n * 4);
+    const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.25, 0.14, 3.45), canopyMat, n);
+    const badgeInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 12), signMat, n);
+    const col = new THREE.Color();
+
+    hdData.subwayExits.forEach((ex, i) => {
+      const snapped = snapToSidewalkCurb(ex.x, ex.z, stitchedRoads, { extraClear: 1.55 });
+      const exX = snapped.x;
+      const exZ = snapped.z;
+      const ey = gy(exX, exZ);
+      const ry = snapped.roadW > 0 ? snapped.ry : 0.35;
+      const sinR = Math.sin(ry);
+      const cosR = Math.cos(ry);
+
+      // Granite stair parapet (0 .. 0.95u)
+      dummy.position.set(exX, ey + 0.475, exZ);
+      dummy.rotation.set(0, ry, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      baseInst.setMatrixAt(i, dummy.matrix);
+
+      // 4 grounded steel frame poles (0 .. 2.35u)
+      const corners = [[-0.98, -1.52], [0.98, -1.52], [-0.98, 1.52], [0.98, 1.52]];
+      for (let pi = 0; pi < 4; pi++) {
+        const [lx, lz] = corners[pi];
+        dummy.position.set(exX + lx * cosR + lz * sinR, ey + 1.175, exZ - lx * sinR + lz * cosR);
+        dummy.rotation.set(0, ry, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        poleInst.setMatrixAt(i * 4 + pi, dummy.matrix);
+      }
+
+      // Sloped glass canopy roof (2.35u)
+      dummy.position.set(exX, ey + 2.35, exZ);
+      dummy.rotation.set(0.08, ry, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      roofInst.setMatrixAt(i, dummy.matrix);
+
+      // Line-colored roundel pole sign (2.85u)
+      dummy.position.set(exX + 1.52 * sinR, ey + 2.85, exZ + 1.52 * cosR);
+      dummy.rotation.set(Math.PI * 0.5, ry, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      badgeInst.setMatrixAt(i, dummy.matrix);
+      col.setHex(lineColorFromTag(ex.line || ex.name || ""));
+      badgeInst.setColorAt(i, col);
+
+      snappedFurnitureObstacles.push({ x: exX, z: exZ, r: 1.7 });
+    });
+    baseInst.instanceMatrix.needsUpdate = true;
+    poleInst.instanceMatrix.needsUpdate = true;
+    roofInst.instanceMatrix.needsUpdate = true;
+    badgeInst.instanceMatrix.needsUpdate = true;
+    if (badgeInst.instanceColor) badgeInst.instanceColor.needsUpdate = true;
+    group.add(baseInst, poleInst, roofInst, badgeInst);
+  }
+
+  // 8. Real Park Trees & Boulevard Streetlamps (GPU Instanced CC0 Props)
+  const treeSpots = [];
+  for (const p of hdData.parks || []) {
+    if (sampleSeoulRiverCarve(p.cx, p.cz) < -0.1) continue;
+    const count = Math.min(isYDP ? 18 : 10, Math.max(3, Math.floor(Math.sqrt(p.area || 100) * 0.32)));
+    for (let i = 0; i < count; i++) {
+      const ang = (i / count) * Math.PI * 2 + p.cx * 0.13;
+      const dist = 5 + ((i * 7) % Math.max(8, Math.min(26, Math.sqrt(p.area || 100) * 0.35)));
+      const tx = p.cx + Math.cos(ang) * dist;
+      const tz = p.cz + Math.sin(ang) * dist;
+      if (isYDP && Math.hypot(tx + 1572.1, tz - 241.9) < 12) continue;
+      if (sampleSeoulRiverCarve(tx, tz) < -0.1) continue;
+      treeSpots.push({ x: tx, y: gy(tx, tz), z: tz, ry: ang, scale: 0.72 + (i % 4) * 0.14 });
+    }
+    if (treeSpots.length >= (isYDP ? 140 : 85)) break;
+  }
+  if (treeSpots.length) {
+    const pines = treeSpots.filter((_, i) => i % 2 === 0);
+    const broads = treeSpots.filter((_, i) => i % 2 === 1);
+    if (pines.length) instanceGLBProp(group, "models/props/pine_tree_seoul.glb", pines, { castShadow: false, receiveShadow: true, category: "prop" });
+    if (broads.length) instanceGLBProp(group, "models/props/island_tree_01.glb", broads, { castShadow: false, receiveShadow: true, category: "prop" });
+  }
+
+  const lampSpots = [];
+  for (const r of hdData.roads) {
+    if (r.tier !== "brt_arterial" || r.bridge || r.pts.length < 2) continue;
+    for (let i = 0; i < r.pts.length - 1; i += 2) {
+      const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1];
+      if (Math.hypot(bx - ax, bz - az) < 8) continue;
+      const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1;
+      const off = r.w * 0.5 + 0.65;
+      const lx = (ax + bx) * 0.5 - (dz / l) * off;
+      const lz = (az + bz) * 0.5 + (dx / l) * off;
+      if (sampleSeoulRiverCarve(lx, lz) < -0.1) continue;
+      lampSpots.push({ x: lx, y: gy(lx, lz), z: lz, ry: Math.atan2(dz, -dx), scale: 0.62 });
+      if (lampSpots.length >= (isYDP ? 44 : 28)) break;
+    }
+    if (lampSpots.length >= (isYDP ? 44 : 28)) break;
+  }
+  if (lampSpots.length) {
+    instanceGLBProp(group, "models/props/street_lamp_02.glb", lampSpots, {
+      castShadow: false,
+      receiveShadow: true,
+      category: "prop",
+      materialTweak: (m) => { if (m.name && m.name.includes("SeoulLampGlow")) nightGlowMats.push(m); },
+    });
+  }
+
+  const stats = {
+    active: true,
+    district: districtId,
+    buildings: hdData.buildings.filter((b) => b.isHero !== 1).length,
+    roads: hdData.roads.length,
+    intersections: (hdData.intersections || []).length,
+    railways: (hdData.railways || []).length,
+    parks: (hdData.parks || []).length,
+    crosswalks: (hdData.crosswalks || []).length,
+    busStops: (hdData.busStops || []).length,
+    subwayExits: (hdData.subwayExits || []).length,
+    heroModelsLoaded,
+    heroModelsTotal: options.heroDefs?.length || 0,
+  };
+  _activeDistricts.set(districtId, { group, bounds, stats });
+
+  return {
+    group,
+    colliders,
+    furnitureObstacles: snappedFurnitureObstacles,
+    buildings: hdData.buildings,
+    interactiveSpots,
+    readyPromise,
+    stats,
+  };
+}

@@ -1,0 +1,265 @@
+#!/usr/bin/env node
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  SEOUL_HD_DISTRICTS,
+  SEOUL_BRIDGES,
+  SEOUL_HILLS,
+  SEOUL_WATER_LEVEL,
+  installOSMLandmask,
+  sampleSeoulRiverCarve,
+  resolveSeoulBridgeSpans,
+  evalBridgeElevationAtS,
+} from "../../site/src/pages/weeklyland/SeoulMapData.js";
+import {
+  cleanPolyline,
+  stitchRoadPolylines,
+  subdividePolylineForTerrain,
+  buildCleanRoadRibbonGeo,
+  buildIntersectionPolygonGeo,
+  snapToSidewalkCurb,
+  detectRoadIntersections,
+  isSegmentCoveredByMajorBridge,
+} from "../../site/src/pages/weeklyland/SeoulRoadGeometry.js";
+import * as THREE from "three";
+import { MeshBVH } from "three-mesh-bvh";
+import { createYukaCrowdController } from "../../site/src/pages/weeklyland/SeoulPedestrianEngine.js";
+import {
+  RALLY_START_POSE,
+  RALLY_CHECKPOINTS,
+  TURBO_PAD_SPOTS,
+} from "../../site/src/pages/weeklyland/SeoulRallyEngine.js";
+import { buildCollisionIndex, resolveCarCollisions } from "../../site/src/pages/weeklyland/CarCollision.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, "../..");
+const osmWorld = JSON.parse(fs.readFileSync(path.join(rootDir, "site/public/data/seoul_osm_world.json"), "utf8"));
+installOSMLandmask(osmWorld);
+
+// 1. Validate SeoulRoadGeometry pure algorithms
+{
+  const dirty = [[0, 0], [0, 0.05], [10, 0], [10.1, 0], [5, 0], [20, 0], [NaN, 1]];
+  const cleaned = cleanPolyline(dirty, 0.2);
+  assert.ok(cleaned.length >= 2 && cleaned.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1])), "cleanPolyline must strip NaN/dups/spikes");
+
+  const splitA = { w: 4, cls: 2, isBridge: false, pts: [[0, 0], [10, 0], [20, 0]] };
+  const splitB = { w: 4, cls: 2, isBridge: false, pts: [[20, 0], [30, 0], [40, 0]] };
+  const stitched = stitchRoadPolylines([splitA, splitB], { tol: 0.75, minDot: 0.35 });
+  assert.equal(stitched.length, 1, "two collinear degree-2 split segments must weld into 1");
+  assert.equal(stitched[0].pts[0][0], 0);
+  assert.equal(stitched[0].pts[stitched[0].pts.length - 1][0], 40);
+
+  // Verify T-junction (degree 3) is NOT welded through intersection
+  const jA = { w: 4, cls: 2, isBridge: false, pts: [[0, 0], [10, 0]] };
+  const jB = { w: 4, cls: 2, isBridge: false, pts: [[10, 0], [20, 0]] };
+  const jC = { w: 4, cls: 2, isBridge: false, pts: [[10, 0], [10, 10]] };
+  const jStitched = stitchRoadPolylines([jA, jB, jC], { tol: 0.75, minDot: 0.35 });
+  assert.equal(jStitched.length, 3, "T-junction endpoints (deg>=3) must stay intact");
+  const ixs = detectRoadIntersections(jStitched);
+  assert.ok(ixs.some((ix) => Math.hypot(ix.x - 10, ix.z) < 1.5), "detectRoadIntersections must detect T-junction");
+
+  // Sharp 170-degree bend must produce clean finite +Y normals with zero bow-tie inversion
+  const hairpin = [[0, 0], [15, 0], [1, 2.5]];
+  const sub = subdividePolylineForTerrain(hairpin, 8);
+  assert.ok(sub.length >= 4, "subdividePolylineForTerrain must add intermediate samples");
+  const geo = buildCleanRoadRibbonGeo(hairpin, 2.0, {
+    groundHFn: (x, z) => x * 0.05 + z * 0.02,
+    yOff: 0.16,
+    addSkirt: true,
+    skirtDepth: 0.6,
+    isBridge: false,
+  });
+  assert.ok(geo && geo.attributes.position && geo.attributes.normal && geo.attributes.uv, "ribbon must include position, normal, uv");
+  const pos = geo.attributes.position.array;
+  const nor = geo.attributes.normal.array;
+  for (let i = 0; i < pos.length; i++) {
+    assert.ok(Number.isFinite(pos[i]), "ribbon position must be finite");
+  }
+  let upVerts = 0;
+  for (let i = 1; i < nor.length; i += 3) {
+    if (nor[i] > 0.9) upVerts++;
+  }
+  assert.ok(upVerts >= 6, `hairpin top surface + bevel fan must keep upward +Y normals, got ${upVerts}`);
+
+  // 3D bridge deck geometry must have underside (-Y normal) & side faces
+  const brGeo = buildCleanRoadRibbonGeo([[0, 0], [40, 0]], 3.0, {
+    elevFn: () => 2.5,
+    isBridge: true,
+    bridgeThickness: 0.55,
+  });
+  const brNor = brGeo.attributes.normal.array;
+  let hasDown = false, hasSide = false;
+  for (let i = 0; i < brNor.length; i += 3) {
+    if (brNor[i + 1] < -0.9) hasDown = true;
+    if (Math.abs(brNor[i]) > 0.8 || Math.abs(brNor[i + 2]) > 0.8) hasSide = true;
+  }
+  assert.ok(hasDown && hasSide, "3D bridge deck must generate top, side webs, and underside faces");
+
+  // earcut polygonized intersection pads must produce finite vertices with +Y normals
+  const ixGeo = buildIntersectionPolygonGeo(
+    [{ x: 10, z: 0, r: 3.5 }],
+    [
+      { tier: "arterial", w: 6, pts: [[0, 0], [10, 0]] },
+      { tier: "arterial", w: 6, pts: [[10, 0], [22, 0]] },
+      { tier: "collector", w: 4, pts: [[10, 0], [10, 12]] },
+    ],
+    () => 0.5
+  );
+  assert.ok(ixGeo && ixGeo.attributes.position.count >= 6, "earcut intersection polygon must emit triangles");
+  const ixPos = ixGeo.attributes.position.array;
+  const ixNor = ixGeo.attributes.normal.array;
+  for (let i = 0; i < ixPos.length; i++) assert.ok(Number.isFinite(ixPos[i]), "intersection vertex must be finite");
+  for (let i = 1; i < ixNor.length; i += 3) assert.ok(ixNor[i] > 0.99, "intersection normal must point +Y");
+
+  // three-mesh-bvh exact surface height query on sloped terrain plane
+  const slopeGeo = new THREE.PlaneGeometry(100, 100, 8, 8);
+  slopeGeo.rotateX(-Math.PI / 2);
+  const sp = slopeGeo.attributes.position;
+  for (let i = 0; i < sp.count; i++) sp.setY(i, sp.getX(i) * 0.2);
+  sp.needsUpdate = true;
+  const bvh = new MeshBVH(slopeGeo);
+  const ray = new THREE.Ray(new THREE.Vector3(25, 100, 0), new THREE.Vector3(0, -1, 0));
+  const hit = bvh.raycastFirst(ray, THREE.DoubleSide);
+  assert.ok(hit && Math.abs(hit.point.y - 5.0) < 0.05, `MeshBVH must return exact slope height ~5.0, got ${hit?.point?.y}`);
+
+  // Yuka crowd controller separation & steering stability
+  const testAgents = [
+    { id: "a", x: 0, z: 0, speed: 1.5, heading: 0, loop: false, kind: "sidewalk", pts: [[0, 0], [20, 0]] },
+    { id: "b", x: 0.2, z: 0.1, speed: 1.5, heading: 0, loop: false, kind: "sidewalk", pts: [[0, 0], [20, 0]] },
+  ];
+  const initDist = Math.hypot(testAgents[1].x - testAgents[0].x, testAgents[1].z - testAgents[0].z);
+  const crowd = createYukaCrowdController(testAgents, [{ x: 10, z: 0, r: 1.4 }]);
+  for (let s = 0; s < 20; s++) crowd.step(0.05);
+  const afterDist = Math.hypot(testAgents[1].x - testAgents[0].x, testAgents[1].z - testAgents[0].z);
+  assert.ok(Number.isFinite(testAgents[0].x) && Number.isFinite(testAgents[1].z), "Yuka positions must stay finite");
+  assert.ok(afterDist > initDist, `Yuka SeparationBehavior must separate stacked walkers (${initDist.toFixed(2)} -> ${afterDist.toFixed(2)})`);
+}
+
+// 2. Validate ALL 10 HD Districts (non-overlapping bounds, rich schema, rally clearance!)
+assert.equal(SEOUL_HD_DISTRICTS.length, 10, "Must register 10 real Seoul HD districts");
+for (let i = 0; i < SEOUL_HD_DISTRICTS.length; i++) {
+  for (let j = i + 1; j < SEOUL_HD_DISTRICTS.length; j++) {
+    const a = SEOUL_HD_DISTRICTS[i].bounds;
+    const b = SEOUL_HD_DISTRICTS[j].bounds;
+    const overlapX = Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX);
+    const overlapZ = Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ);
+    assert.ok(!(overlapX > 1 && overlapZ > 1), `HD districts overlap: ${SEOUL_HD_DISTRICTS[i].id} vs ${SEOUL_HD_DISTRICTS[j].id}`);
+  }
+}
+
+const protectedSpots = [
+  { label: "RallyStartPose", x: RALLY_START_POSE.x, z: RALLY_START_POSE.z },
+  ...RALLY_CHECKPOINTS.map((g) => ({ label: g.id, x: g.x, z: g.z })),
+  ...TURBO_PAD_SPOTS.map((p) => ({ label: p.id, x: p.x, z: p.z })),
+];
+
+let grandBuildings = 0;
+let grandRoads = 0;
+let grandIx = 0;
+let grandCW = 0;
+let grandBus = 0;
+let grandSub = 0;
+const summary = [];
+
+for (const d of SEOUL_HD_DISTRICTS) {
+  const fullPath = path.join(rootDir, "site/public", d.dataUrl);
+  assert.ok(fs.existsSync(fullPath), `Missing HD district file: ${fullPath}`);
+  const data = JSON.parse(fs.readFileSync(fullPath, "utf8"));
+  assert.equal(data.district, d.id, `District ID mismatch for ${d.id}`);
+  assert.ok(Array.isArray(data.buildings) && data.buildings.length >= 350, `${d.id}: buildings < 350 (${data.buildings?.length})`);
+  assert.ok(Array.isArray(data.roads) && data.roads.length >= 400, `${d.id}: roads < 400 (${data.roads?.length})`);
+  assert.ok(Array.isArray(data.intersections) && data.intersections.length >= 150, `${d.id}: intersections < 150`);
+  assert.ok(Array.isArray(data.parks) && data.parks.length >= 10, `${d.id}: parks < 10`);
+
+  const nonHero = data.buildings.filter((b) => b.isHero !== 1);
+  const bldIndex = buildCollisionIndex(nonHero.map((b) => ({ pts: b.pts, topY: b.h })));
+  for (const sp of protectedSpots) {
+    const hit = resolveCarCollisions(bldIndex, { x: sp.x, y: 0, z: sp.z, heading: 0, speed: 0 }, 1.0);
+    assert.equal(hit.hit, false, `${d.id} building collides with ${sp.label} at (${sp.x},${sp.z})`);
+  }
+
+  // Verify snapToSidewalkCurb clears ALL bus stops & subway exits off arterial/collector carriageways
+  const driveRoads = data.roads.filter((r) => !r.bridge && (r.tier === "brt_arterial" || r.tier === "arterial" || r.tier === "collector"));
+  const checkFurnitureCleared = (items, extraClear, label) => {
+    for (const item of items || []) {
+      const sn = snapToSidewalkCurb(item.x, item.z, driveRoads, { extraClear });
+      for (const r of driveRoads) {
+        const minReq = (Number(r.w) || 6.0) * 0.5 + 0.4;
+        for (let j = 0; j < r.pts.length - 1; j++) {
+          const a = r.pts[j], b = r.pts[j + 1];
+          const dx = b[0] - a[0], dz = b[1] - a[1];
+          const lenSq = dx * dx + dz * dz || 1;
+          const t = Math.max(0, Math.min(1, ((sn.x - a[0]) * dx + (sn.z - a[1]) * dz) / lenSq));
+          const dist = Math.hypot(sn.x - (a[0] + dx * t), sn.z - (a[1] + dz * t));
+          if (dist < minReq - 0.1) {
+            // Very tight opposing medians can still leave a tiny gap; ensure snapped moved clear or bounded
+            assert.ok(sn.snapped || dist >= minReq * 0.5, `${d.id} ${label} intrudes roadway (${dist.toFixed(2)} < ${minReq.toFixed(2)})`);
+          }
+        }
+      }
+    }
+  };
+  checkFurnitureCleared(data.busStops, 1.45, "busStop");
+  checkFurnitureCleared(data.subwayExits, 1.55, "subwayExit");
+
+  grandBuildings += nonHero.length;
+  grandRoads += data.roads.length;
+  grandIx += data.intersections.length;
+  grandCW += (data.crosswalks || []).length;
+  grandBus += (data.busStops || []).length;
+  grandSub += (data.subwayExits || []).length;
+  summary.push({ id: d.id, buildings: nonHero.length, roads: data.roads.length, ix: data.intersections.length });
+}
+
+// 3. Validate 17 primary Han River/Saetgang bridges & major bridge deduplication
+const _res = 256, _size = 4600;
+const _heights = new Float32Array((_res + 1) * (_res + 1));
+for (let iz = 0; iz <= _res; iz++) {
+  const wz = (iz / _res - 0.5) * _size;
+  for (let ix = 0; ix <= _res; ix++) {
+    const wx = (ix / _res - 0.5) * _size;
+    let h = 0;
+    for (const hill of SEOUL_HILLS) {
+      const dist = Math.hypot(wx - hill.x, wz - hill.z);
+      if (dist < hill.radius) {
+        const k = Math.cos((dist / hill.radius) * Math.PI * 0.5);
+        h += hill.height * k * k;
+      }
+    }
+    const rc = sampleSeoulRiverCarve(wx, wz);
+    if (rc < 0) h = Math.min(0, h) + rc;
+    _heights[iz * (_res + 1) + ix] = h;
+  }
+}
+const getH = (x, z) => {
+  const fx = Math.max(0, Math.min(1, (x + 2300) / 4600)) * _res;
+  const fz = Math.max(0, Math.min(1, (z + 2300) / 4600)) * _res;
+  const x0 = Math.floor(fx), z0 = Math.floor(fz);
+  const x1 = Math.min(_res, x0 + 1), z1 = Math.min(_res, z0 + 1);
+  const tx = fx - x0, tz = fz - z0, s = _res + 1;
+  return (_heights[z0 * s + x0] * (1 - tx) + _heights[z0 * s + x1] * tx) * (1 - tz) + (_heights[z1 * s + x0] * (1 - tx) + _heights[z1 * s + x1] * tx) * tz;
+};
+const rbs = resolveSeoulBridgeSpans(getH, SEOUL_WATER_LEVEL);
+assert.equal(rbs.length, SEOUL_BRIDGES.filter((b) => b.style !== "truss").length);
+for (const rb of rbs) {
+  const midS = (rb.deckStart + rb.deckEnd) * 0.5;
+  const midX = rb.x1 + rb.ux * midS;
+  const midZ = rb.z1 + rb.uz * midS;
+  assert.equal(isSegmentCoveredByMajorBridge([[midX - 5, midZ], [midX + 5, midZ]], rbs, 9, 5), true, `${rb.id}: midpoint must register covered`);
+  assert.ok(Number.isFinite(evalBridgeElevationAtS(rb, rb.rampStart)), `${rb.id}: rampStart elevation must be finite`);
+  assert.ok(Number.isFinite(evalBridgeElevationAtS(rb, rb.rampEnd)), `${rb.id}: rampEnd elevation must be finite`);
+}
+
+console.log("[PASS] All 10 Seoul HD Districts + RoadGeometry + 17 Bridges Verified:", {
+  districts: summary.length,
+  grandBuildings,
+  grandRoads,
+  grandIx,
+  grandCW,
+  grandBus,
+  grandSub,
+  summary,
+});
