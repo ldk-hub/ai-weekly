@@ -8,6 +8,9 @@ import {
   formatKstDate,
   timeAgo,
   renderAvatarBadge,
+  resolveProfileAvatar,
+  formatAuthorHandle,
+  resolveAuthorProfileUrl,
   renderMarkdownBold,
   copyToClipboard,
   showToast,
@@ -378,7 +381,13 @@ function renderAuthorByline(item) {
     rawAuthor.toLowerCase() === 'aitimes' ||
     rawAuthor === 'AI타임스';
 
-  const authorHtml = isDup ? '' : `<strong>${escapeHTML(rawAuthor)}</strong>`;
+  const formattedAuthor = formatAuthorHandle(rawAuthor, item.category_id);
+  const profileUrl = resolveAuthorProfileUrl(item.category_id, rawAuthor);
+  const authorHtml = isDup || !formattedAuthor
+    ? ''
+    : (profileUrl
+      ? `<a class="news-author-link" href="${escapeHTML(safeUrl(profileUrl, '#'))}" target="_blank" rel="noopener noreferrer"><strong>${escapeHTML(formattedAuthor)}</strong></a>`
+      : `<strong>${escapeHTML(formattedAuthor)}</strong>`);
   const pubAgo = item.publish_date ? timeAgo(item.publish_date) : '';
   const pubKst = item.publish_date ? formatKstDate(item.publish_date, false) : '';
   const dateHtml = pubAgo
@@ -486,11 +495,18 @@ function renderNewsCard(item, idx, isLead) {
       : '';
 
   const avatarLabel = item.author_profile || item.author || item.category_name || 'AI';
+  const av = resolveProfileAvatar({
+    platform: item.category_id,
+    author: avatarLabel,
+    url: item.url,
+    explicitUrl: item.author_avatar,
+  });
+  const preferAuthor = ['x', 'instagram', 'threads', 'bluesky', 'reddit', 'github'].includes(String(item.category_id || '').toLowerCase());
 
   return `<article class="aw-card news-card${isLead ? ' is-lead' : ''}" id="news-card-${safeId}" data-id="${safeId}">
     <div class="news-card-head">
       <div class="news-card-author-row">
-        ${renderAvatarBadge(avatarLabel, item.category_id)}
+        ${renderAvatarBadge(avatarLabel, item.category_id, av.url, { preferAuthorMonogram: preferAuthor, isIcon: av.isIcon })}
         <div class="news-card-meta">
           <div class="news-card-badges">
             <span class="news-source-tag">${escapeHTML(item.category_name || item.category_id || 'NEWS')}</span>

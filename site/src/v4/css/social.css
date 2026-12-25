@@ -216,6 +216,12 @@
   max-width: 100%;
 }
 
+a.social-author:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .social-time {
   font-size: 11px;
   color: var(--text-muted);

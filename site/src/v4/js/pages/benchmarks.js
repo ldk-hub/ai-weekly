@@ -7,6 +7,8 @@ import {
   safeUrl,
   formatNum,
   formatKstDate,
+  renderAvatarBadge,
+  faviconAvatarUrl,
   openModal,
 } from '../core/dom.js';
 import { getUrlParams, setUrlParams } from '../core/state.js';
@@ -29,6 +31,9 @@ const PROVIDER_COLORS = {
   'Z.ai': '#2dd4bf',
   Tencent: '#38bdf8',
   xAI: '#f0758a',
+  MiniMax: '#fb7185',
+  'Liquid AI': '#34d399',
+  'Anthropic Research': '#e07a5f',
   'Thinking Machines': '#8fa5b5',
   default: '#8fa5b5',
 };
@@ -739,9 +744,12 @@ function render() {
     return `
       <div class="bm-sitem${s.name === state.selectedShare ? ' is-active' : ''}" data-bm-share-select="${escapeHTML(s.name)}" role="button" tabindex="0">
         <span class="mono tabular-nums" style="color:var(--text-muted);font-weight:700;">${idx + 1}</span>
-        <div style="min-width:0;">
-          <a href="${escapeHTML(domainHref)}" target="_blank" rel="noopener noreferrer" style="font-weight:700;color:var(--text-primary);">${escapeHTML(s.name)}</a>
-          <div style="font-size:11px;color:var(--text-muted);">${escapeHTML(s.provider || '')}</div>
+        <div style="min-width:0;display:flex;align-items:center;gap:10px;">
+          ${renderAvatarBadge(s.name, '', faviconAvatarUrl(s.domain), { isIcon: true })}
+          <div style="min-width:0;">
+            <a href="${escapeHTML(domainHref)}" target="_blank" rel="noopener noreferrer" style="font-weight:700;color:var(--text-primary);">${escapeHTML(s.name)}</a>
+            <div style="font-size:11px;color:var(--text-muted);">${escapeHTML(s.provider || '')}</div>
+          </div>
         </div>
         <div class="bm-sbars">
           <div class="bm-schan"><span>웹</span><div class="bm-mini-track"><div class="bm-mini-fill" style="width:${Math.min(100, webVal)}%;background:var(--accent)"></div></div><span class="mono tabular-nums">${webVal.toFixed(1)}%</span></div>

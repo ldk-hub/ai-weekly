@@ -190,6 +190,7 @@ function mergeCuratedItem(fact, judged) {
     id: fact.id,
     platform: fact.platform,
     author: fact.author,
+    ...(fact.author_avatar ? { author_avatar: fact.author_avatar } : {}),
     url: fact.url,
     text: fact.text,
     thumbnail: fact.thumbnail || "",

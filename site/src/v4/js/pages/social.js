@@ -9,6 +9,9 @@ import {
   formatKstDate,
   timeAgo,
   renderAvatarBadge,
+  resolveProfileAvatar,
+  formatAuthorHandle,
+  resolveAuthorProfileUrl,
   cleanPromoText,
   copyToClipboard,
   showToast,
@@ -220,14 +223,26 @@ function renderCard(it, dateStr) {
       </a>`
     : '';
 
+  const displayAuthor = formatAuthorHandle(it.author, plat) || '작성자';
+  const profileUrl = resolveAuthorProfileUrl(plat, it.author);
+  const av = resolveProfileAvatar({
+    platform: plat,
+    author: it.author,
+    url: it.url,
+    explicitUrl: it.author_avatar,
+  });
+  const authorNode = profileUrl
+    ? `<a class="social-author" href="${escapeHTML(safeUrl(profileUrl, '#'))}" target="_blank" rel="noopener noreferrer">${escapeHTML(displayAuthor)}</a>`
+    : `<strong class="social-author">${escapeHTML(displayAuthor)}</strong>`;
+
   return `<article class="aw-card social-card" id="social-card-${safeId}" data-platform="${escapeHTML(plat)}" data-date="${escapeHTML(dateStr)}">
     <div class="social-card-head">
       <div class="social-author-block">
-        ${renderAvatarBadge(it.author || plat, plat)}
+        ${renderAvatarBadge(displayAuthor, plat, av.url, { preferAuthorMonogram: true, isIcon: av.isIcon })}
         <div class="social-author-meta">
           <div class="social-author-line">
             <span class="aw-badge">${escapeHTML(platformLabel(plat))}</span>
-            <strong class="social-author">${escapeHTML(it.author || '작성자')}</strong>
+            ${authorNode}
           </div>
           ${timeText ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span class="social-time mono" title="${escapeHTML(kstTooltip)}">${escapeHTML(timeText)}</span></div>` : ''}
         </div>
@@ -411,11 +426,11 @@ function renderStatusAndPagination(scopedCount, matchedCount) {
   const summaryEl = document.getElementById('social-summary');
   if (summaryEl) {
     if (state.date !== 'all') {
-      summaryEl.textContent = `${formatDayHeader(state.date)} · ${scopedCount}건 · X · Threads · Reddit · Instagram`;
+      summaryEl.textContent = `${formatDayHeader(state.date)} · ${scopedCount}건 · X · Threads · Bluesky · Instagram · Reddit`;
     } else if (INDEX_DAYS.length > 1) {
       summaryEl.textContent = `누적 ${INDEX_DAYS.length}일 · 총 ${formatNum(TOTAL_ARCHIVE_ITEMS)}건 (표시 ${loadedOrder.length}일 ${scopedCount}건)`;
     } else {
-      summaryEl.textContent = `선별 ${scopedCount}건 · X · Threads · Reddit · Instagram`;
+      summaryEl.textContent = `선별 ${scopedCount}건 · X · Threads · Bluesky · Instagram · Reddit`;
     }
   }
 

@@ -12,6 +12,9 @@ import {
   isValidCliCommand,
   renderAvatarBadge,
   githubAvatarUrl,
+  resolveProfileAvatar,
+  formatAuthorHandle,
+  resolveAuthorProfileUrl,
   cleanPromoText,
   renderMarkdownBold,
   showToast,
@@ -51,6 +54,12 @@ const PROVIDER_COLORS = {
   xAI: 'var(--amber)',
   Alibaba: 'var(--accent)',
   Meta: '#58b4d1',
+  MiniMax: '#fb7185',
+  Moonshot: '#9b87f5',
+  Tencent: '#38bdf8',
+  'Z.ai': '#2dd4bf',
+  Xiaomi: '#f0b95b',
+  'Thinking Machines': '#8fa5b5',
 };
 
 const EXPECTED_NEWS_SOURCES = [
@@ -465,9 +474,18 @@ function renderNewsStack() {
   const leadSaved = isItemSaved('news', lead.id);
   const leadIsNew = state.newIds.has(`news:${lead.id}`);
 
+  const leadAv = resolveProfileAvatar({
+    platform: lead.category_id,
+    author: lead.author_profile || lead.author || leadSrc,
+    url: lead.url,
+    explicitUrl: lead.author_avatar,
+  });
+  const leadPreferAuthor = ['x', 'instagram', 'threads', 'bluesky', 'reddit', 'github'].includes(String(lead.category_id || '').toLowerCase());
+
   let html = `
     <div class="bf-lead-card">
       <div class="bf-meta-row">
+        ${renderAvatarBadge(lead.author_profile || leadSrc, lead.category_id, leadAv.url, { preferAuthorMonogram: leadPreferAuthor, isIcon: leadAv.isIcon })}
         ${leadIsNew ? `<span class="aw-badge aw-badge--mint">NEW</span>` : ''}
         <span class="aw-badge aw-badge--accent">${escapeHTML(shortSignalLabel(lead))}</span>
         <span>${escapeHTML(leadSrc)} · <span class="mono">${escapeHTML(String(lead.publish_date || '').slice(0, 10))}</span></span>
@@ -494,11 +512,19 @@ function renderNewsStack() {
     const ents = extractEntities(`${n.title_ko || n.headline} ${n.summary_ko || ''} ${(n.tags || []).join(' ')}`);
     const saved = isItemSaved('news', n.id);
     const isNew = state.newIds.has(`news:${n.id}`);
+    const nAv = resolveProfileAvatar({
+      platform: n.category_id,
+      author: n.author_profile || n.author || src,
+      url: n.url,
+      explicitUrl: n.author_avatar,
+    });
+    const nPreferAuthor = ['x', 'instagram', 'threads', 'bluesky', 'reddit', 'github'].includes(String(n.category_id || '').toLowerCase());
     html += `
       <div class="bf-news-row">
         <span class="bf-rank-num">0${idx + 2}</span>
         <div style="min-width:0">
           <div class="bf-meta-row" style="margin-bottom:4px">
+            ${renderAvatarBadge(n.author_profile || src, n.category_id, nAv.url, { preferAuthorMonogram: nPreferAuthor, isIcon: nAv.isIcon })}
             ${isNew ? `<span class="aw-badge aw-badge--mint">NEW</span>` : ''}
             <span>${escapeHTML(shortSignalLabel(n))} · ${escapeHTML(src)}</span>
           </div>
@@ -697,7 +723,7 @@ function renderStarboardTop() {
       <div class="bf-item-row">
         <div style="min-width:0">
           <div class="bf-item-head">
-            ${renderAvatarBadge(owner, 'github', githubAvatarUrl(owner, r.owner_avatar))}
+            ${renderAvatarBadge(owner, '', githubAvatarUrl(owner, r.owner_avatar))}
             <a class="bf-row-title-btn mono" style="font-size:13.5px" href="https://github.com/${escapeHTML(repoId)}" target="_blank" rel="noopener noreferrer">${escapeHTML(repoId)}</a>
             ${isNew ? `<span class="aw-badge aw-badge--mint">NEW</span>` : ''}
             ${r.language ? `<span class="aw-badge">${escapeHTML(r.language)}</span>` : ''}
@@ -872,12 +898,26 @@ function renderPulse() {
     const ents = extractEntities(`${title} ${summary} ${(it.tags || []).join(' ')}`);
     const saved = isItemSaved('social', it.id);
 
+    const displayAuthor = formatAuthorHandle(it.author, it.platform) || '';
+    const profileUrl = resolveAuthorProfileUrl(it.platform, it.author);
+    const pAv = resolveProfileAvatar({
+      platform: it.platform,
+      author: it.author,
+      url: it.url,
+      explicitUrl: it.author_avatar,
+    });
+    const authorNode = displayAuthor
+      ? (profileUrl
+        ? `<a href="${escapeHTML(safeUrl(profileUrl, '#'))}" target="_blank" rel="noopener noreferrer" style="font-weight:600;color:var(--text-secondary)">${escapeHTML(displayAuthor)}</a>`
+        : `<span style="font-weight:600;color:var(--text-secondary)">${escapeHTML(displayAuthor)}</span>`)
+      : '';
+
     return `
       <div class="bf-pulse-row">
         <div class="bf-meta-row">
-          ${renderAvatarBadge(it.author || plat, it.platform)}
+          ${renderAvatarBadge(displayAuthor || plat, it.platform, pAv.url, { preferAuthorMonogram: true, isIcon: pAv.isIcon })}
           <span class="aw-badge">${escapeHTML(plat)}</span>
-          <span style="font-weight:600;color:var(--text-secondary)">${escapeHTML(it.author || '')}</span>
+          ${authorNode}
         </div>
         <div class="bf-pulse-title">${escapeHTML(title)}</div>
         ${summary ? `<p class="bf-row-desc">${escapeHTML(summary)}</p>` : ''}
@@ -1043,8 +1083,10 @@ function openItemDrawer(type, id) {
       showMinMax: true,
       ariaLabel: `${r.id} 14일 스타 추이`,
     });
+    const starOwner = String(r.id || '').split('/')[0];
     openDrawer(`
       <div class="bf-meta-row">
+        ${renderAvatarBadge(starOwner, '', githubAvatarUrl(starOwner, r.owner_avatar))}
         <span class="aw-badge aw-badge--mint mono">+${formatNum(r.delta_7d)}/wk</span>
         ${r.language ? `<span class="aw-badge">${escapeHTML(r.language)}</span>` : ''}
         <span class="mono" style="color:var(--text-muted)">★ ${formatNum(r.stars)}</span>
@@ -1064,8 +1106,10 @@ function openItemDrawer(type, id) {
     if (!p) return;
     const cli = isValidCliCommand(p.install_hint) ? String(p.install_hint).trim() : '';
     const repoUrl = safeUrl(p.repo_url || p.official_url);
+    const pluginOwner = p.owner || String(p.id || '').split('/')[0];
     openDrawer(`
       <div class="bf-meta-row">
+        ${renderAvatarBadge(pluginOwner, '', githubAvatarUrl(pluginOwner, p.thumbnail_url))}
         <span class="aw-badge">${escapeHTML(String(p.category || 'TOOL').toUpperCase())}</span>
         ${isSuspiciousVelocity(p) ? `<span class="aw-badge aw-badge--amber">추정 속도</span>` : ''}
         <span class="mono" style="color:var(--text-muted)">★ ${formatNum(p.stars)}</span>
@@ -1298,6 +1342,7 @@ function normalizeFallbackStars(summaryData) {
         delta_7d: Math.max(0, Number(last.stars || 0) - Number(prev.stars || 0)),
         desc: String(reposMap[id].desc_ko || reposMap[id].description || ''),
         language: reposMap[id].language || '',
+        owner_avatar: reposMap[id].owner_avatar || '',
         spark: recent.map((p) => Number(p.stars || 0)),
         dates: recent.map((p) => String(p.date || '')),
       };

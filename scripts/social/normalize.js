@@ -114,10 +114,12 @@ function normalizeBlueskyPost(feedItem, fallbackHandle = "") {
   const textParts = [String(record.text || "").trim()];
   if (ext?.title && !textParts[0].includes(ext.title)) textParts.push(String(ext.title).trim());
   if (ext?.uri && /^https:\/\//.test(ext.uri) && !textParts[0].includes(ext.uri)) textParts.push(ext.uri);
+  const authorAvatar = /^https:\/\//.test(String(post?.author?.avatar || "")) ? post.author.avatar : "";
   return {
     id: `bluesky:${rkey || handle}`,
     platform: "bluesky",
     author: `@${handle}`,
+    ...(authorAvatar ? { author_avatar: authorAvatar } : {}),
     url,
     text: textParts.filter(Boolean).join("\n").slice(0, 2000),
     thumbnail,

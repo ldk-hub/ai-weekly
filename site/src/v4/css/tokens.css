@@ -213,6 +213,16 @@ html[data-theme="dark"] {
   --plat-github-fg:     #c8d6e0;
   --plat-claude-bg:     rgba(224, 122, 95, 0.16);
   --plat-claude-fg:     #f3a691;
+  --plat-theverge-bg:      rgba(167, 139, 250, 0.16);
+  --plat-theverge-fg:      #c4b5fd;
+  --plat-techcrunch-bg:    rgba(74, 222, 128, 0.15);
+  --plat-techcrunch-fg:    #86efac;
+  --plat-thedecoder-bg:    rgba(56, 189, 248, 0.16);
+  --plat-thedecoder-fg:    #7dd3fc;
+  --plat-simonwillison-bg: rgba(240, 185, 91, 0.16);
+  --plat-simonwillison-fg: #f9dc9e;
+  --plat-official_lab-bg:  rgba(115, 165, 248, 0.16);
+  --plat-official_lab-fg:  #b3d0fd;
 
   --badge-bg-1:         rgba(133, 206, 209, 0.16);
   --badge-ink-1:        #c7f0f2;
@@ -317,6 +327,16 @@ html[data-theme="light"] {
   --plat-github-fg:     #283e48;
   --plat-claude-bg:     rgba(184, 76, 43, 0.11);
   --plat-claude-fg:     #92381c;
+  --plat-theverge-bg:      rgba(109, 40, 217, 0.10);
+  --plat-theverge-fg:      #5b21b6;
+  --plat-techcrunch-bg:    rgba(21, 128, 61, 0.10);
+  --plat-techcrunch-fg:    #14532d;
+  --plat-thedecoder-bg:    rgba(3, 105, 161, 0.10);
+  --plat-thedecoder-fg:    #075985;
+  --plat-simonwillison-bg: rgba(154, 91, 8, 0.11);
+  --plat-simonwillison-fg: #713f08;
+  --plat-official_lab-bg:  rgba(27, 63, 141, 0.10);
+  --plat-official_lab-fg:  #16316e;
 
   --badge-bg-1:         rgba(133, 206, 209, 0.22);
   --badge-ink-1:        #073b40;

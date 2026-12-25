@@ -1301,6 +1301,12 @@ body.wl-page .aw-topbar-inner {
   background: var(--bg-surface);
 }
 
+.aw-avatar-badge .aw-avatar-img--icon {
+  padding: 4px;
+  object-fit: contain;
+  background: var(--bg-elevated);
+}
+
 /* --------------------------------------------------------------------------
    8. Synchronized Kinetic Choreography & Interactive Charts
    -------------------------------------------------------------------------- */

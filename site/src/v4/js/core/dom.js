@@ -137,8 +137,13 @@ const PLATFORM_SVG_COLORS = {
   aitimes:    { bg: 'var(--plat-aitimes-bg)',    fg: 'var(--plat-aitimes-fg)',    text: 'AI' },
   bluesky:    { bg: 'var(--plat-bluesky-bg)',    fg: 'var(--plat-bluesky-fg)',    text: 'BS' },
   hfpapers:   { bg: 'var(--plat-hfpapers-bg)',   fg: 'var(--plat-hfpapers-fg)',   text: 'HF' },
-  github:     { bg: 'var(--plat-github-bg)',     fg: 'var(--plat-github-fg)',     text: 'GH' },
-  claude:     { bg: 'var(--plat-claude-bg)',     fg: 'var(--plat-claude-fg)',     text: 'CC' },
+  github:        { bg: 'var(--plat-github-bg)',        fg: 'var(--plat-github-fg)',        text: 'GH' },
+  claude:        { bg: 'var(--plat-claude-bg)',        fg: 'var(--plat-claude-fg)',        text: 'CC' },
+  theverge:      { bg: 'var(--plat-theverge-bg)',      fg: 'var(--plat-theverge-fg)',      text: 'TV' },
+  techcrunch:    { bg: 'var(--plat-techcrunch-bg)',    fg: 'var(--plat-techcrunch-fg)',    text: 'TC' },
+  thedecoder:    { bg: 'var(--plat-thedecoder-bg)',    fg: 'var(--plat-thedecoder-fg)',    text: 'TD' },
+  simonwillison: { bg: 'var(--plat-simonwillison-bg)', fg: 'var(--plat-simonwillison-fg)', text: 'SW' },
+  official_lab:  { bg: 'var(--plat-official_lab-bg)',  fg: 'var(--plat-official_lab-fg)',  text: 'LB' },
 };
 
 const PALETTE_SWATCHES = [
@@ -159,31 +164,143 @@ function hashString(str) {
   return h >>> 0;
 }
 
+const MEDIA_FAVICON_DOMAINS = {
+  aitimes: 'aitimes.com',
+  geeknews: 'news.hada.io',
+  hackernews: 'news.ycombinator.com',
+  hfpapers: 'huggingface.co',
+  theverge: 'theverge.com',
+  techcrunch: 'techcrunch.com',
+  thedecoder: 'the-decoder.com',
+  simonwillison: 'simonwillison.net',
+};
+
+function appendGitHubSizeParam(url) {
+  const s = String(url || '');
+  if (!s) return '';
+  if (/^https:\/\/github\.com\/[^/?#]+\.png$/i.test(s)) {
+    return `${s}?size=80`;
+  }
+  if (/^https:\/\/avatars\.githubusercontent\.com\//i.test(s) && !/[?&](?:s|size)=/i.test(s)) {
+    return `${s}${s.includes('?') ? '&' : '?'}s=80`;
+  }
+  return s;
+}
+
 export function githubAvatarUrl(owner, explicitUrl = '') {
   const explicit = String(explicitUrl || '').trim();
   if (explicit && /^https?:\/\//i.test(explicit)) {
     const safe = safeUrl(explicit, '');
     if (safe) {
-      if (/^https:\/\/github\.com\/[A-Za-z0-9-]+\.png$/i.test(safe)) {
-        return `${safe}?size=80`;
-      }
-      return safe;
+      return appendGitHubSizeParam(safe);
     }
   }
   const cleanOwner = String(owner || '').replace(/^@/, '').trim();
-  if (/^[A-Za-z0-9-]+$/.test(cleanOwner)) {
-    return `https://github.com/${cleanOwner}.png?size=80`;
+  if (cleanOwner && !cleanOwner.includes('..') && /^[A-Za-z0-9._-]+$/.test(cleanOwner)) {
+    return `https://github.com/${encodeURIComponent(cleanOwner)}.png?size=80`;
   }
   return '';
+}
+
+export function faviconAvatarUrl(domainOrUrl) {
+  const raw = String(domainOrUrl || '').trim();
+  if (!raw) return '';
+  let host = '';
+  try {
+    const parsed = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+  } catch {
+    return '';
+  }
+  if (!host || !host.includes('.') || /\s/.test(host)) return '';
+  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
+}
+
+export function formatAuthorHandle(rawAuthor, platform = '') {
+  const raw = String(rawAuthor || '').trim();
+  if (!raw || raw.toLowerCase() === 'unknown') return '';
+  const plat = String(platform || '').toLowerCase().trim();
+  if (['x', 'twitter', 'instagram', 'threads', 'bluesky'].includes(plat)) {
+    const handle = raw.replace(/^@+/, '').trim();
+    return handle ? `@${handle}` : '';
+  }
+  return raw;
+}
+
+export function resolveAuthorProfileUrl(platform = '', rawAuthor = '') {
+  const plat = String(platform || '').toLowerCase().trim();
+  const raw = String(rawAuthor || '').trim();
+  if (!raw || raw.toLowerCase() === 'unknown') return '';
+  const handle = raw.replace(/^@+/, '').trim();
+  if (!handle) return '';
+
+  if (plat === 'x' || plat === 'twitter') {
+    return /^[A-Za-z0-9_]{1,30}$/.test(handle) ? `https://x.com/${encodeURIComponent(handle)}` : '';
+  }
+  if (plat === 'instagram') {
+    return /^[A-Za-z0-9._]{1,40}$/.test(handle) ? `https://www.instagram.com/${encodeURIComponent(handle)}/` : '';
+  }
+  if (plat === 'threads') {
+    return /^[A-Za-z0-9._]{1,40}$/.test(handle) ? `https://www.threads.com/@${encodeURIComponent(handle)}` : '';
+  }
+  if (plat === 'bluesky') {
+    return /^[A-Za-z0-9.:_-]{1,100}$/.test(handle) ? `https://bsky.app/profile/${encodeURIComponent(handle)}` : '';
+  }
+  if (plat === 'github') {
+    return !handle.includes('..') && /^[A-Za-z0-9._-]+$/.test(handle) ? `https://github.com/${encodeURIComponent(handle)}` : '';
+  }
+  if (plat === 'hackernews') {
+    return /^[A-Za-z0-9_-]{1,40}$/.test(handle) ? `https://news.ycombinator.com/user?id=${encodeURIComponent(handle)}` : '';
+  }
+  if (plat === 'reddit') {
+    const subMatch = raw.match(/(?:^|\s)r\/([A-Za-z0-9_]+)/i);
+    return subMatch ? `https://www.reddit.com/r/${encodeURIComponent(subMatch[1])}/` : '';
+  }
+  return '';
+}
+
+export function resolveProfileAvatar({ platform = '', author = '', url = '', domain = '', explicitUrl = '' } = {}) {
+  const plat = String(platform || '').toLowerCase().trim();
+  const explicit = String(explicitUrl || '').trim();
+  if (explicit) {
+    const safe = safeUrl(explicit, '');
+    if (safe && (/^https:\/\//i.test(safe) || safe.startsWith('./'))) {
+      return { url: appendGitHubSizeParam(safe), isIcon: false };
+    }
+  }
+  if (plat === 'github') {
+    return { url: githubAvatarUrl(author), isIcon: false };
+  }
+  const cleanHandle = String(author || '').replace(/^@+/, '').trim();
+  if ((plat === 'x' || plat === 'twitter') && /^[A-Za-z0-9_]{1,30}$/.test(cleanHandle)) {
+    return { url: `https://unavatar.io/x/${encodeURIComponent(cleanHandle)}`, isIcon: false };
+  }
+  if (plat === 'bluesky' && /^[A-Za-z0-9._-]{1,100}$/.test(cleanHandle)) {
+    return { url: `https://unavatar.io/bluesky/${encodeURIComponent(cleanHandle)}`, isIcon: false };
+  }
+  // Instagram · Threads · Reddit: unavatar 403 차단 회피 — 고유 작성자 모노그램 SVG 사용
+  if (plat === 'instagram' || plat === 'threads' || plat === 'reddit') {
+    return { url: '', isIcon: false };
+  }
+  if (domain) {
+    return { url: faviconAvatarUrl(domain), isIcon: true };
+  }
+  if (MEDIA_FAVICON_DOMAINS[plat]) {
+    return { url: faviconAvatarUrl(MEDIA_FAVICON_DOMAINS[plat]), isIcon: true };
+  }
+  if (plat === 'official_lab' && url) {
+    return { url: faviconAvatarUrl(url), isIcon: true };
+  }
+  return { url: '', isIcon: false };
 }
 
 /**
  * Deterministic local SVG monogram / platform badge with optional real avatar image overlay
  * (automatically falls back to the SVG monogram if the image fails to load).
  */
-export function renderAvatarBadge(label, platform = '', avatarUrl = '') {
+export function renderAvatarBadge(label, platform = '', avatarUrl = '', opts = {}) {
   const key = String(platform || '').toLowerCase().trim();
-  if (key === 'claude') {
+  if (key === 'claude' && !avatarUrl) {
     return `<span class="aw-avatar-badge" aria-hidden="true"><img src="claude-avatar.svg" alt="" width="20" height="20" /></span>`;
   }
   const preset = PLATFORM_SVG_COLORS[key];
@@ -191,13 +308,13 @@ export function renderAvatarBadge(label, platform = '', avatarUrl = '') {
   let fg;
   let glyphs;
 
-  if (preset) {
+  if (preset && !opts?.preferAuthorMonogram) {
     bg = preset.bg;
     fg = preset.fg;
     glyphs = preset.text;
   } else {
-    const clean = String(label || 'AI').replace(/^@/, '').trim();
-    const parts = clean.split(/[\s/_-]+/).filter(Boolean);
+    const clean = String(label || 'AI').replace(/^@+/, '').trim();
+    const parts = clean.split(/[\s/_.-]+/).filter(Boolean);
     glyphs = parts.length >= 2
       ? (parts[0][0] + parts[1][0]).toUpperCase()
       : clean.slice(0, 2).toUpperCase() || 'AI';
@@ -209,12 +326,10 @@ export function renderAvatarBadge(label, platform = '', avatarUrl = '') {
   let imgHtml = '';
   const rawAvatar = String(avatarUrl || '').trim();
   if (rawAvatar) {
-    let resolved = safeUrl(rawAvatar, '');
-    if (resolved && /^https:\/\/github\.com\/[A-Za-z0-9-]+\.png$/i.test(resolved)) {
-      resolved = `${resolved}?size=80`;
-    }
-    if (resolved && /^https:\/\//i.test(resolved)) {
-      imgHtml = `<img class="aw-avatar-img" src="${escapeHTML(resolved)}" alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`;
+    const resolved = appendGitHubSizeParam(safeUrl(rawAvatar, ''));
+    if (resolved && (/^https:\/\//i.test(resolved) || resolved.startsWith('./'))) {
+      const iconCls = opts?.isIcon ? ' aw-avatar-img--icon' : '';
+      imgHtml = `<img class="aw-avatar-img${iconCls}" src="${escapeHTML(resolved)}" alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`;
     }
   }
 
