@@ -181,29 +181,38 @@ for (const d of SEOUL_HD_DISTRICTS) {
     assert.equal(hit.hit, false, `${d.id} building collides with ${sp.label} at (${sp.x},${sp.z})`);
   }
 
-  // Verify snapToSidewalkCurb clears ALL bus stops & subway exits off arterial/collector carriageways
+  // Verify snapToSidewalkCurb clears ALL valid bus stops & subway exits off arterial/collector carriageways
   const driveRoads = data.roads.filter((r) => !r.bridge && (r.tier === "brt_arterial" || r.tier === "arterial" || r.tier === "collector"));
   const checkFurnitureCleared = (items, extraClear, label) => {
     for (const item of items || []) {
-      const sn = snapToSidewalkCurb(item.x, item.z, driveRoads, { extraClear });
+      const sn = snapToSidewalkCurb(item.x, item.z, driveRoads, { extraClear, maxPasses: 6 });
+      if (!sn.valid) continue; // Trapped items are skipped at runtime in SeoulHDDistrictBuilder
       for (const r of driveRoads) {
-        const minReq = (Number(r.w) || 6.0) * 0.5 + 0.4;
+        const minReq = (Number(r.w) || 6.0) * 0.5 + 0.95;
         for (let j = 0; j < r.pts.length - 1; j++) {
           const a = r.pts[j], b = r.pts[j + 1];
           const dx = b[0] - a[0], dz = b[1] - a[1];
           const lenSq = dx * dx + dz * dz || 1;
           const t = Math.max(0, Math.min(1, ((sn.x - a[0]) * dx + (sn.z - a[1]) * dz) / lenSq));
           const dist = Math.hypot(sn.x - (a[0] + dx * t), sn.z - (a[1] + dz * t));
-          if (dist < minReq - 0.1) {
-            // Very tight opposing medians can still leave a tiny gap; ensure snapped moved clear or bounded
-            assert.ok(sn.snapped || dist >= minReq * 0.5, `${d.id} ${label} intrudes roadway (${dist.toFixed(2)} < ${minReq.toFixed(2)})`);
-          }
+          assert.ok(dist >= minReq - 1e-3, `${d.id} ${label} valid snap intrudes roadway (${dist.toFixed(2)} < ${minReq.toFixed(2)})`);
         }
       }
     }
   };
   checkFurnitureCleared(data.busStops, 1.45, "busStop");
   checkFurnitureCleared(data.subwayExits, 1.55, "subwayExit");
+
+  // Also test dual-carriageway median escape
+  if (d.id === "yeongdeungpo") {
+    const dualRoads = [
+      { tier: "brt_arterial", w: 6, pts: [[0, -4], [40, -4]] },
+      { tier: "brt_arterial", w: 6, pts: [[0, 4], [40, 4]] },
+    ];
+    const medSnap = snapToSidewalkCurb(20, 0, dualRoads, { extraClear: 1.45, maxPasses: 6 });
+    assert.equal(medSnap.valid, true, "Dual-carriageway median point must snap cleanly outside both carriageways");
+    assert.ok(Math.abs(medSnap.z) >= 8.0, `Expected dual-carriageway escape |z| >= 8.0, got ${medSnap.z}`);
+  }
 
   grandBuildings += nonHero.length;
   grandRoads += data.roads.length;

@@ -882,18 +882,45 @@ export function buildIntersectionPolygonGeo(
 /**
  * Snaps street furniture (bus shelters, subway exits) off driving lanes onto the nearest
  * curb/sidewalk edge so zero props intrude into arterial/collector carriageways.
- * Returns { x, z, ry, snapped, roadW }.
+ * Handles dual-carriageway medians by scanning outward along road normals if trapped.
+ * Returns { x, z, ry, snapped, roadW, valid }.
  */
-export function snapToSidewalkCurb(x, z, roads, { extraClear = 1.45, maxPasses = 4 } = {}) {
+export function snapToSidewalkCurb(x, z, roads, { extraClear = 1.45, maxPasses = 6 } = {}) {
   let sx = Number(x);
   let sz = Number(z);
   if (!Number.isFinite(sx) || !Number.isFinite(sz) || !Array.isArray(roads) || !roads.length) {
-    return { x: sx, z: sz, ry: 0, snapped: false, roadW: 0 };
+    return { x: sx, z: sz, ry: 0, snapped: false, roadW: 0, valid: Number.isFinite(sx) && Number.isFinite(sz) };
   }
+
+  const isOnRoad = (tx, tz, minExtra = 1.05) => {
+    for (let i = 0; i < roads.length; i++) {
+      const r = roads[i];
+      if (!r || r.bridge || r.isBridge) continue;
+      if (r.tier !== "brt_arterial" && r.tier !== "arterial" && r.tier !== "collector") continue;
+      const pts = getRoadPts(r);
+      if (pts.length < 2) continue;
+      const req = (Number(r.w) || 6.0) * 0.5 + minExtra;
+      for (let j = 0; j < pts.length - 1; j++) {
+        const a = pts[j];
+        const b = pts[j + 1];
+        const dx = b[0] - a[0];
+        const dz = b[1] - a[1];
+        const lenSq = dx * dx + dz * dz;
+        if (lenSq < 1e-4) continue;
+        const t = Math.max(0, Math.min(1, ((tx - a[0]) * dx + (tz - a[1]) * dz) / lenSq));
+        if (Math.hypot(tx - (a[0] + dx * t), tz - (a[1] + dz * t)) < req) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
 
   let bestRy = 0;
   let bestRoadW = 0;
   let snapped = false;
+  let nearestNx = 0;
+  let nearestNz = 1;
 
   for (let pass = 0; pass < maxPasses; pass++) {
     let pushed = false;
@@ -902,6 +929,8 @@ export function snapToSidewalkCurb(x, z, roads, { extraClear = 1.45, maxPasses =
     let pushZ = 0;
     let hitW = 0;
     let hitRy = 0;
+    let hitNx = 0;
+    let hitNz = 1;
 
     for (let i = 0; i < roads.length; i++) {
       const r = roads[i];
@@ -928,7 +957,6 @@ export function snapToSidewalkCurb(x, z, roads, { extraClear = 1.45, maxPasses =
         if (d < reqClear && d < closestDist) {
           closestDist = d;
           const len = Math.sqrt(lenSq);
-          // Normal perpendicular to road tangent
           let nx, nz;
           if (d > 0.05) {
             nx = vx / d;
@@ -942,6 +970,8 @@ export function snapToSidewalkCurb(x, z, roads, { extraClear = 1.45, maxPasses =
           pushZ = nz * delta;
           hitW = roadW;
           hitRy = Math.atan2(dx, dz);
+          hitNx = -dz / len;
+          hitNz = dx / len;
           pushed = true;
         }
       }
@@ -952,10 +982,12 @@ export function snapToSidewalkCurb(x, z, roads, { extraClear = 1.45, maxPasses =
     sz += pushZ;
     bestRoadW = Math.max(bestRoadW, hitW);
     bestRy = hitRy;
+    nearestNx = hitNx;
+    nearestNz = hitNz;
     snapped = true;
   }
 
-  // Also record heading of closest arterial/collector road even if already on sidewalk
+  // Record heading of closest arterial/collector road even if already on sidewalk
   if (!snapped) {
     let minD = 12;
     for (let i = 0; i < roads.length; i++) {
@@ -974,12 +1006,33 @@ export function snapToSidewalkCurb(x, z, roads, { extraClear = 1.45, maxPasses =
         const d = Math.hypot(sx - (a[0] + dx * t), sz - (a[1] + dz * t));
         if (d < minD) {
           minD = d;
+          const len = Math.sqrt(lenSq);
           bestRy = Math.atan2(dx, dz);
           bestRoadW = Number(r.w) || 6.0;
+          nearestNx = -dz / len;
+          nearestNz = dx / len;
         }
       }
     }
   }
 
-  return { x: sx, z: sz, ry: bestRy, snapped, roadW: bestRoadW };
+  // Guard against dual-carriageway median ping-pong: scan outward along both perpendicular sides
+  const strictExtra = Math.min(extraClear, 1.05);
+  let valid = !isOnRoad(sx, sz, strictExtra);
+  if (!valid && maxPasses > 0) {
+    const offsets = [3, -3, 5, -5, 7, -7, 9, -9, 11, -11, 13, -13];
+    for (const off of offsets) {
+      const cx = sx + nearestNx * off;
+      const cz = sz + nearestNz * off;
+      if (!isOnRoad(cx, cz, strictExtra)) {
+        sx = cx;
+        sz = cz;
+        snapped = true;
+        valid = true;
+        break;
+      }
+    }
+  }
+
+  return { x: sx, z: sz, ry: bestRy, snapped, roadW: bestRoadW, valid };
 }

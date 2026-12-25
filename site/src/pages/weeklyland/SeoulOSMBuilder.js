@@ -620,27 +620,27 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       group.add(pInst);
     }
 
-    // Outer Seoul polygonized intersection asphalt pads via earcut (real 3-to-6-way junction hulls!)
+    // Outer Seoul polygonized intersection asphalt pads via earcut (raised above major roads to mask crossing lanes!)
     if (outerIntersections.length) {
       const ixGeo = buildIntersectionPolygonGeo(outerIntersections, stitchedRoads, groundY, {
-        yOff: 0.185,
+        yOff: 0.205,
         uvScale: 0.12,
         maxCount: 2600,
       });
       if (ixGeo) {
         const interMat = registerRainWetMaterial(
           new THREE.MeshStandardMaterial({
-            color: 0x353c46,
+            color: 0x303640,
             roughness: 0.86,
             metalness: 0.05,
             polygonOffset: true,
-            polygonOffsetFactor: -2,
+            polygonOffsetFactor: -4,
           }),
           { dryRough: 0.86, wetRough: 0.2, dryEnv: 0.9, wetEnv: 2.15 }
         );
         const ixMesh = new THREE.Mesh(ixGeo, interMat);
         ixMesh.receiveShadow = true;
-        ixMesh.renderOrder = 1;
+        ixMesh.renderOrder = 2;
         ixMesh.name = "SeoulOSM_Intersections";
         group.add(ixMesh);
       }

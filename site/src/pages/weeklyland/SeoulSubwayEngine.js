@@ -7,7 +7,7 @@ import {
   getRealisticSteelTrussMat,
   getRealisticBallastMat,
 } from "./RealisticPBRMaterials.js";
-import { SEOUL_SUBWAY_LINES, getClearanceToSeoulRoads, isInsideAnyHDDistrict } from "./SeoulMapData.js";
+import { SEOUL_SUBWAY_LINES, getClearanceToSeoulRoads, isInsideAnyHDDistrict, sampleSeoulRiverCarve } from "./SeoulMapData.js";
 import {
   SUBWAY_M_PER_UNIT,
   SPEED_MULTIPLIERS,
@@ -1745,11 +1745,47 @@ export class SeoulSubwayEngine {
    * Authentic Street-Level Seoul Metro Underground Entrance Canopy (curved glass roof + glowing line badge)!
    */
   _buildUndergroundEntranceCanopy(root, lineDef, stn) {
-    const g = new THREE.Group();
     const gy = this._groundY(stn.x, stn.z);
-    // Shift slightly to sidewalk edge so underground station entrances never block the driving lane center!
-    const sideX = stn.x + (stn.trackRightX || 1) * 10.6;
-    const sideZ = stn.z + (stn.trackRightZ || 0) * 10.6;
+    // Inside HD districts where real OSM subway exits already exist, register the boarding prompt without placing a duplicate synthetic canopy on roads
+    if (isInsideAnyHDDistrict(stn.x, stn.z, 2)) {
+      this.interactiveSpots.push({
+        kind: "subway",
+        id: lineDef.id,
+        stationId: stn.id,
+        label: `${lineDef.lineNo} ${stn.name} 전철 탑승`,
+        pos: new THREE.Vector3(stn.x, gy, stn.z),
+        radius: 18,
+      });
+      return;
+    }
+
+    const rx = stn.trackRightX || 1;
+    const rz = stn.trackRightZ || 0;
+    const offsets = [10.6, -10.6, 15.5, -15.5, 20.5, -20.5];
+    let sideX = null;
+    let sideZ = null;
+    for (const off of offsets) {
+      const cx = stn.x + rx * off;
+      const cz = stn.z + rz * off;
+      if (sampleSeoulRiverCarve(cx, cz) < -0.05) continue;
+      if (getClearanceToSeoulRoads(cx, cz) < 5.2) continue;
+      sideX = cx;
+      sideZ = cz;
+      break;
+    }
+    if (sideX === null || sideZ === null) {
+      this.interactiveSpots.push({
+        kind: "subway",
+        id: lineDef.id,
+        stationId: stn.id,
+        label: `${lineDef.lineNo} ${stn.name} 전철 탑승`,
+        pos: new THREE.Vector3(stn.x, gy, stn.z),
+        radius: 18,
+      });
+      return;
+    }
+
+    const g = new THREE.Group();
     const eg = this._groundY(sideX, sideZ);
     g.position.set(sideX, eg, sideZ);
     g.rotation.y = stn.yaw || 0;

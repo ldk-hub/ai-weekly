@@ -787,27 +787,27 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     group.add(mesh);
   }
 
-  // Real Polygonized Intersection Asphalt Pads via earcut (zero grey CircleGeometry discs!)
+  // Real Polygonized Intersection Asphalt Pads via earcut (raised above road ribbons to mask crossing centerlines!)
   if (hdData.intersections?.length) {
     const ixGeo = buildIntersectionPolygonGeo(hdData.intersections, stitchedRoads, gy, {
-      yOff: 0.185,
+      yOff: 0.228,
       uvScale: 0.12,
       maxCount: 2000,
     });
     if (ixGeo) {
       const interMat = registerRainWetMaterial(
         new THREE.MeshStandardMaterial({
-          color: 0x3a424e,
+          color: 0x343c48,
           roughness: 0.85,
           metalness: 0.05,
           polygonOffset: true,
-          polygonOffsetFactor: -2,
+          polygonOffsetFactor: -4,
         }),
         { dryRough: 0.85, wetRough: 0.19, dryEnv: 1.0, wetEnv: 2.2 }
       );
       const ixMesh = new THREE.Mesh(ixGeo, interMat);
       ixMesh.receiveShadow = true;
-      ixMesh.renderOrder = 0;
+      ixMesh.renderOrder = 2;
       ixMesh.name = `HD_${districtId}_Intersections`;
       group.add(ixMesh);
     }
@@ -1105,28 +1105,34 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     roofSignCount++;
   }
 
-  // 7. Curb-Snapped Real OSM Bus Shelters (2.25u 4-part) & Line-Colored Subway Entrance Canopies (2.35u 4-part)
+  // 7. Curb-Snapped Real OSM Bus Shelters (2.25u 4-part, parallel to curb) & Line-Colored Subway Entrance Canopies (2.35u 4-part + grounded roundel post)
   const snappedFurnitureObstacles = [];
-  if (hdData.busStops?.length) {
+  const validBusStops = [];
+  for (const bs of hdData.busStops || []) {
+    const snapped = snapToSidewalkCurb(bs.x, bs.z, stitchedRoads, { extraClear: 1.45, maxPasses: 6 });
+    if (!snapped.valid || sampleSeoulRiverCarve(snapped.x, snapped.z) < -0.1) continue;
+    validBusStops.push({ bs, snapped });
+  }
+  if (validBusStops.length) {
     const brtMat = new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.36, metalness: 0.65 });
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38, metalness: 0.78 });
     const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, roughness: 0.14, metalness: 0.25, transparent: true, opacity: 0.34, depthWrite: false });
     const bitMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x38bdf8, emissiveIntensity: 0.75, roughness: 0.25 });
     nightGlowMats.push(bitMat);
 
-    const n = hdData.busStops.length;
+    const n = validBusStops.length;
     const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.10, 2.25, 0.10), steelMat, n * 2);
     const backInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 1.70, 0.06), glassMat, n);
     const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.85, 0.12, 1.25), brtMat, n);
     const bitInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.45, 0.68, 0.12), bitMat, n);
     const benchInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 0.10, 0.42), steelMat, n);
 
-    hdData.busStops.forEach((bs, i) => {
-      const snapped = snapToSidewalkCurb(bs.x, bs.z, stitchedRoads, { extraClear: 1.45 });
+    validBusStops.forEach(({ bs, snapped }, i) => {
       const bx = snapped.x;
       const bz = snapped.z;
       const by = gy(bx, bz);
-      const ry = snapped.roadW > 0 ? snapped.ry : (bs.ry || 0);
+      // Long axis of shelter geometry is local X, while snapped.ry aligns local Z to road tangent -> add PI/2!
+      const ry = (snapped.roadW > 0 ? snapped.ry : (bs.ry || 0)) + Math.PI * 0.5;
       const sinR = Math.sin(ry);
       const cosR = Math.cos(ry);
       const sc = bs.isMedian ? 1.05 : 1.0;
@@ -1176,8 +1182,14 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     group.add(poleInst, backInst, roofInst, bitInst, benchInst);
   }
 
-  if (hdData.subwayExits?.length) {
-    const n = hdData.subwayExits.length;
+  const validSubwayExits = [];
+  for (const ex of hdData.subwayExits || []) {
+    const snapped = snapToSidewalkCurb(ex.x, ex.z, stitchedRoads, { extraClear: 1.55, maxPasses: 6 });
+    if (!snapped.valid || sampleSeoulRiverCarve(snapped.x, snapped.z) < -0.1) continue;
+    validSubwayExits.push({ ex, snapped });
+  }
+  if (validSubwayExits.length) {
+    const n = validSubwayExits.length;
     const parapetMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.80, metalness: 0.10 });
     const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.36, metalness: 0.78 });
     const canopyMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, roughness: 0.14, metalness: 0.32, transparent: true, opacity: 0.38, depthWrite: false });
@@ -1186,11 +1198,11 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     const baseInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.1, 0.95, 3.2), parapetMat, n);
     const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 2.35, 0.12), frameMat, n * 4);
     const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.25, 0.14, 3.45), canopyMat, n);
-    const badgeInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 12), signMat, n);
+    const signPostInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.42, 0.08), frameMat, n);
+    const badgeInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.24, 0.24, 0.10, 14), signMat, n);
     const col = new THREE.Color();
 
-    hdData.subwayExits.forEach((ex, i) => {
-      const snapped = snapToSidewalkCurb(ex.x, ex.z, stitchedRoads, { extraClear: 1.55 });
+    validSubwayExits.forEach(({ ex, snapped }, i) => {
       const exX = snapped.x;
       const exZ = snapped.z;
       const ey = gy(exX, exZ);
@@ -1223,8 +1235,15 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       dummy.updateMatrix();
       roofInst.setMatrixAt(i, dummy.matrix);
 
-      // Line-colored roundel pole sign (2.85u)
-      dummy.position.set(exX + 1.52 * sinR, ey + 2.85, exZ + 1.52 * cosR);
+      // Connecting steel post joining front canopy beam to roundel sign (zero floating gap!)
+      dummy.position.set(exX + 1.52 * sinR, ey + 2.48, exZ + 1.52 * cosR);
+      dummy.rotation.set(0, ry, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      signPostInst.setMatrixAt(i, dummy.matrix);
+
+      // Line-colored roundel mounted directly on top of connecting post (2.66u)
+      dummy.position.set(exX + 1.52 * sinR, ey + 2.66, exZ + 1.52 * cosR);
       dummy.rotation.set(Math.PI * 0.5, ry, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
@@ -1237,9 +1256,10 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     baseInst.instanceMatrix.needsUpdate = true;
     poleInst.instanceMatrix.needsUpdate = true;
     roofInst.instanceMatrix.needsUpdate = true;
+    signPostInst.instanceMatrix.needsUpdate = true;
     badgeInst.instanceMatrix.needsUpdate = true;
     if (badgeInst.instanceColor) badgeInst.instanceColor.needsUpdate = true;
-    group.add(baseInst, poleInst, roofInst, badgeInst);
+    group.add(baseInst, poleInst, roofInst, signPostInst, badgeInst);
   }
 
   // 8. Real Park Trees & Boulevard Streetlamps (GPU Instanced CC0 Props)
