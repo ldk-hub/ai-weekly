@@ -9,9 +9,9 @@ import {
 import { searchSeoulStations, getStationMeta } from "./SeoulSubwaySim.js";
 
 const ZOOM_STEPS = [
-  { scale: 1.0, label: "권역줌" },
-  { scale: 3.0, label: "동네줌" },
-  { scale: 7.0, label: "전체" },
+  { scale: 1.0, label: "전체" },
+  { scale: 3.0, label: "권역" },
+  { scale: 7.0, label: "동네" },
 ];
 
 /**
@@ -23,14 +23,15 @@ const ZOOM_STEPS = [
  * - 3-step zoom toggle: 전체 1x -> 권역 3x -> 동네 7x
  */
 export class SeoulMinimap {
-  constructor({ canvasId = "wl-minimap-canvas", onTeleport = null, onBoardSubway = null } = {}) {
+  constructor({ canvasId = "wl-minimap-canvas", onTeleport = null, onBoardSubway = null, onExpandChange = null } = {}) {
     this.canvas = document.getElementById(canvasId);
     this.ctx = this.canvas ? this.canvas.getContext("2d") : null;
     this.onTeleport = onTeleport;
     this.onBoardSubway = onBoardSubway;
+    this.onExpandChange = onExpandChange;
     this.collapsed = false;
     this.expanded = false;
-    this._zoomIdx = 0;
+    this._zoomIdx = 1;
     this._bgSize = 640;
     this._bgCanvas = null;
     this._osmBuildings = [];
@@ -42,13 +43,44 @@ export class SeoulMinimap {
     if (this.canvas && this.ctx) {
       this._renderStaticBaseMap();
       this._bindEvents();
-      if (typeof window !== "undefined" && window.innerWidth <= 768) {
-        this.collapsed = true;
-        this._dockEl?.classList.add("is-collapsed");
-        const toggleBtn = document.getElementById("btn-minimap-toggle");
-        if (toggleBtn) toggleBtn.textContent = "지도";
+      const zoomBtn = document.getElementById("btn-minimap-zoom");
+      if (zoomBtn) {
+        zoomBtn.textContent = ZOOM_STEPS[this._zoomIdx].label;
+        zoomBtn.classList.toggle("is-active", this._zoomIdx > 0);
+      }
+      if (typeof window !== "undefined") {
+        const autoCollapseMobile = () => {
+          if (window.innerWidth <= 768 && !this.collapsed) {
+            this.collapsed = true;
+            if (this.expanded) this.toggleExpand(false);
+            this._dockEl?.classList.add("is-collapsed");
+            const toggleBtn = document.getElementById("btn-minimap-toggle");
+            if (toggleBtn) toggleBtn.textContent = "지도";
+          }
+        };
+        autoCollapseMobile();
+        window.addEventListener("resize", autoCollapseMobile);
       }
     }
+  }
+
+  toggleExpand(force = null) {
+    const next = typeof force === "boolean" ? force : !this.expanded;
+    this.expanded = next;
+    if (next && this.collapsed) {
+      this.collapsed = false;
+      this._dockEl?.classList.remove("is-collapsed");
+      const toggleBtn = document.getElementById("btn-minimap-toggle");
+      if (toggleBtn) toggleBtn.textContent = "숨김";
+    }
+    this._dockEl?.classList.toggle("is-expanded", this.expanded);
+    const btn = document.getElementById("btn-minimap-expand");
+    if (btn) {
+      btn.textContent = this.expanded ? "축소" : "지도 M";
+      btn.classList.toggle("is-active", this.expanded);
+    }
+    this.onExpandChange?.(this.expanded);
+    return this.expanded;
   }
 
   refreshBaseMap() {
@@ -329,16 +361,14 @@ export class SeoulMinimap {
 
     document.getElementById("btn-minimap-toggle")?.addEventListener("click", () => {
       this.collapsed = !this.collapsed;
+      if (this.collapsed && this.expanded) this.toggleExpand(false);
       this._dockEl?.classList.toggle("is-collapsed", this.collapsed);
       const btn = document.getElementById("btn-minimap-toggle");
-      if (btn) btn.textContent = this.collapsed ? "지도" : "접기";
+      if (btn) btn.textContent = this.collapsed ? "지도" : "숨김";
     });
 
     document.getElementById("btn-minimap-expand")?.addEventListener("click", () => {
-      this.expanded = !this.expanded;
-      this._dockEl?.classList.toggle("is-expanded", this.expanded);
-      const btn = document.getElementById("btn-minimap-expand");
-      if (btn) btn.textContent = this.expanded ? "축소" : "확대";
+      this.toggleExpand();
     });
 
     // Korean Chosung Station & POI Search right inside the Minimap Dock!
@@ -494,18 +524,39 @@ export class SeoulMinimap {
       const [px, py] = toOut(playerPos.x, playerPos.z);
       const dirAngle = Math.atan2(-Math.cos(cameraAzimuth), -Math.sin(cameraAzimuth));
 
-      ctx.fillStyle = "rgba(250, 204, 21, 0.30)";
+      ctx.save();
+      ctx.translate(px, py);
+
+      // Subtle cyan radar ping halo
+      ctx.fillStyle = "rgba(34, 211, 238, 0.22)";
       ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.arc(px, py, 16, dirAngle - 0.45, dirAngle + 0.45);
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // View cone
+      ctx.fillStyle = "rgba(250, 204, 21, 0.26)";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 20, dirAngle - 0.42, dirAngle + 0.42);
       ctx.closePath();
       ctx.fill();
 
+      // Directional racing arrow chevron
+      ctx.rotate(dirAngle + Math.PI / 2);
       ctx.fillStyle = "#facc15";
-      ctx.fillRect(Math.round(px - 4), Math.round(py - 4), 8, 8);
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(Math.round(px - 4), Math.round(py - 4), 8, 8);
+      ctx.strokeStyle = "#070b14";
+      ctx.lineWidth = 1.8;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(6.2, 6);
+      ctx.lineTo(0, 2.8);
+      ctx.lineTo(-6.2, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
 
       if (this._coordEl) {
         this._coordEl.textContent = `X ${Math.round(playerPos.x)} · Z ${Math.round(playerPos.z)}`;

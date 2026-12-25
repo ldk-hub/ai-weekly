@@ -667,19 +667,27 @@ export class SanctuaryChat {
       this.els.collapseBtn.textContent = this.collapsed ? "열기" : "접기";
       this.els.collapseBtn.setAttribute("aria-expanded", this.collapsed ? "false" : "true");
     }
+    const topBtn = document.getElementById("btn-wl-chat-toggle");
+    if (topBtn) {
+      topBtn.setAttribute("aria-expanded", this.collapsed ? "false" : "true");
+      topBtn.classList.toggle("is-active", !this.collapsed);
+    }
     this._syncMobileUnreadBadge();
   }
 
   _syncMobileUnreadBadge() {
-    const badge = document.getElementById("wl-mob-chat-badge");
-    if (!badge) return;
     let totalUnread = 0;
     for (const v of this.unread.values()) totalUnread += v;
-    if (this.collapsed && totalUnread > 0) {
-      badge.textContent = totalUnread > 9 ? "9+" : String(totalUnread);
-      badge.hidden = false;
-    } else {
-      badge.hidden = true;
+    const label = totalUnread > 9 ? "9+" : String(totalUnread);
+    for (const id of ["wl-mob-chat-badge", "wl-chat-unread"]) {
+      const badge = document.getElementById(id);
+      if (!badge) continue;
+      if (this.collapsed && totalUnread > 0) {
+        badge.textContent = label;
+        badge.hidden = false;
+      } else {
+        badge.hidden = true;
+      }
     }
   }
 

@@ -105,7 +105,7 @@ export class GuestHudController {
 
     this.els.btnAudio?.addEventListener("click", () => {
       const enabled = this.cb.onToggleAudio?.();
-      if (this.els.audioLabel) this.els.audioLabel.textContent = enabled ? "사운드 켜짐" : "사운드 꺼짐";
+      if (this.els.audioLabel) this.els.audioLabel.textContent = enabled ? "소리" : "음소거";
       this.els.btnAudio?.classList.toggle("is-active", Boolean(enabled));
     });
   }

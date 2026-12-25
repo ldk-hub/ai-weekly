@@ -1480,6 +1480,14 @@ export class SeoulVehicleEngine {
     return this.spec;
   }
 
+  selectCar(index) {
+    const len = SEOUL_CARS.length;
+    this.carIndex = ((Number(index) || 0) % len + len) % len;
+    this.spec = SEOUL_CARS[this.carIndex];
+    this._rebuildCarMesh();
+    return this.spec;
+  }
+
   applyExternalBoostPad(speedBoost = 14, nitroGain = 25) {
     if (!this.active || this.state.inWater) return null;
     const boostCap = Math.min(this.spec.boostSpeed, MAX_BOOST_SPEED_U);

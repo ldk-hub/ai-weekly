@@ -38,7 +38,7 @@ import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
 import { SeoulSubwayEngine } from "./weeklyland/SeoulSubwayEngine.js";
 import { SCENIC_JUMP_PRESETS, searchSeoulStations, getStationMeta } from "./weeklyland/SeoulSubwaySim.js";
 import { SeoulMinimap } from "./weeklyland/SeoulMinimap.js";
-import { SeoulVehicleEngine } from "./weeklyland/SeoulVehicleEngine.js";
+import { SeoulVehicleEngine, SEOUL_CARS } from "./weeklyland/SeoulVehicleEngine.js";
 import { SeoulPedestrianEngine } from "./weeklyland/SeoulPedestrianEngine.js";
 import { SeoulRallyEngine, RALLY_START_POSE } from "./weeklyland/SeoulRallyEngine.js";
 import { updateCulling as updateOSMCulling } from "./weeklyland/SeoulOSMBuilder.js";
@@ -300,6 +300,9 @@ class WeeklyLandApp {
       canvasId: "wl-minimap-canvas",
       onTeleport: (tx, tz, label) => this.teleportTo(tx, tz, label),
       onBoardSubway: (lineId, stationCode) => this.boardAttraction("subway", lineId, { stationCode }),
+      onExpandChange: (isExp) => {
+        if (isExp && this.chat && !this.chat.collapsed) this.chat.setCollapsed(true);
+      },
     });
     if (this.seoul?.osmBuildings?.length) {
       this.minimap.setOSMBuildings(this.seoul.osmBuildings);
@@ -417,9 +420,8 @@ class WeeklyLandApp {
     });
     // Start multi-user Triple-Transport lobby (Nostr WSS Relays + Trystero WebRTC + BroadcastChannel)!
     this.chat.start();
-    if (window.innerWidth <= 768) {
-      this.chat.setCollapsed(true);
-    }
+    // Keep 3D viewport 100% uncluttered on initial load across desktop & mobile
+    this.chat.setCollapsed(true);
     const pInit = this.crowd.player;
     this.chat.broadcastState({
       classKey: pInit.classKey,
@@ -437,6 +439,7 @@ class WeeklyLandApp {
     this._bindPerfOptimizer();
     this._bindVehicleControls();
     this._bindRallyControls();
+    this._bindGameMenus();
     this._bindSubwaySimulatorUi();
     this._bindInteractPrompt();
     this._bindStageSelector();
@@ -644,7 +647,9 @@ class WeeklyLandApp {
     document.getElementById("btn-wl-quest")?.addEventListener("click", () => {
       this._closeTopbarMoreDrawer();
       if (!pop) return;
-      pop.hidden = !pop.hidden;
+      const open = pop.hidden;
+      if (open) this._closeGamePopovers({ keep: "quest" });
+      pop.hidden = !open;
       if (!pop.hidden) this._updateQuestUi();
     });
     document.getElementById("btn-quest-close")?.addEventListener("click", () => {
@@ -1065,6 +1070,172 @@ class WeeklyLandApp {
     document.getElementById("btn-wl-enter-drone")?.addEventListener("click", () => this._enterPark("drone"));
   }
 
+  _closeGamePopovers({ keep = null } = {}) {
+    const subPop = document.getElementById("wl-subway-popover");
+    const subBtn = document.getElementById("btn-wl-subway-menu");
+    if (keep !== "subway" && subPop && !subPop.hidden) {
+      subPop.hidden = true;
+      subBtn?.setAttribute("aria-expanded", "false");
+      subBtn?.classList.remove("is-active");
+    }
+    const menu = document.getElementById("wl-game-menu");
+    const menuBtn = document.getElementById("btn-wl-menu");
+    if (keep !== "menu" && menu && !menu.hidden) {
+      menu.hidden = true;
+      menuBtn?.setAttribute("aria-expanded", "false");
+      menuBtn?.classList.remove("is-active");
+    }
+    const perf = document.getElementById("wl-perf-panel");
+    if (keep !== "menu" && keep !== "perf" && perf && !perf.hidden) {
+      perf.hidden = true;
+    }
+    const quest = document.getElementById("wl-quest-popover");
+    if (keep !== "quest" && quest && !quest.hidden) {
+      quest.hidden = true;
+    }
+  }
+
+  _renderGarageCards(containerId) {
+    const grid = document.getElementById(containerId);
+    if (!grid) return;
+    const activeIdx = this.vehicle?.carIndex ?? 0;
+    grid.innerHTML = SEOUL_CARS.map((car, idx) => {
+      const hex = `#${(car.bodyColor >>> 0).toString(16).padStart(6, "0")}`;
+      const shortName = car.name.split(" ")[0];
+      const topKmh = Math.round(car.boostSpeed * 3.8);
+      return `
+        <button type="button" class="wl-garage-card ${idx === activeIdx ? "is-active" : ""}" data-garage-idx="${idx}" title="${car.subtitle}">
+          <span class="wl-garage-swatch" style="background:${hex}" aria-hidden="true"></span>
+          <span class="wl-garage-meta">
+            <strong>${shortName}</strong>
+            <small>${topKmh} km/h</small>
+          </span>
+        </button>`;
+    }).join("");
+    grid.querySelectorAll("[data-garage-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.selectSeoulCar(Number(btn.dataset.garageIdx));
+      });
+    });
+  }
+
+  _syncCarSelectionUi(spec) {
+    if (!spec) return;
+    const shortName = spec.name.split(" ")[0];
+    const hex = `#${(spec.bodyColor >>> 0).toString(16).padStart(6, "0")}`;
+    const lbl = document.getElementById("wl-car-cycle-label");
+    if (lbl) lbl.textContent = shortName;
+    const sw = document.getElementById("wl-car-swatch");
+    if (sw) sw.style.background = hex;
+    const badge = document.getElementById("wl-car-name-badge");
+    if (badge) badge.textContent = shortName;
+    const avLbl = document.getElementById("wl-avatar-label");
+    if (avLbl) avLbl.textContent = spec.name;
+    const activeIdx = this.vehicle?.carIndex ?? 0;
+    document.querySelectorAll("[data-garage-idx]").forEach((el) => {
+      el.classList.toggle("is-active", Number(el.dataset.garageIdx) === activeIdx);
+    });
+  }
+
+  selectSeoulCar(index) {
+    if (!this.vehicle) return null;
+    const spec = this.vehicle.selectCar(index);
+    this._syncCarSelectionUi(spec);
+    this.audio.playClick(820);
+    if (this.hasEntered && !this.vehicle.active && !this.crowd?.player?.riding && this.worldState.mode === "guest") {
+      this.toggleDriveMode(true, { silent: true });
+    }
+    this.hud.showToast(`차량 변경: ${spec.name}`, 2000);
+    return spec;
+  }
+
+  _bindGameMenus() {
+    this._renderGarageCards("wl-welcome-car-grid");
+    this._renderGarageCards("wl-menu-garage-grid");
+    this._syncCarSelectionUi(this.vehicle?.spec);
+
+    // Subway Line Selector Popover
+    const subBtn = document.getElementById("btn-wl-subway-menu");
+    const subPop = document.getElementById("wl-subway-popover");
+    subBtn?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (!subPop) return;
+      const open = subPop.hidden;
+      this._closeGamePopovers({ keep: open ? "subway" : null });
+      subPop.hidden = !open;
+      subBtn.setAttribute("aria-expanded", String(open));
+      subBtn.classList.toggle("is-active", open);
+    });
+    subPop?.querySelectorAll("[data-wl-ride]").forEach((btn) => {
+      btn.addEventListener("click", () => this._closeGamePopovers());
+    });
+    document.getElementById("btn-wl-subway-center")?.addEventListener("click", () => {
+      this._closeGamePopovers();
+      this._openSubwayModal("routes", true);
+    });
+
+    // Game Pause / World Menu Drawer
+    const menuBtn = document.getElementById("btn-wl-menu");
+    const menu = document.getElementById("wl-game-menu");
+    const setMenuOpen = (open) => {
+      if (!menu) return;
+      if (open) this._closeGamePopovers({ keep: "menu" });
+      menu.hidden = !open;
+      menuBtn?.setAttribute("aria-expanded", String(open));
+      menuBtn?.classList.toggle("is-active", open);
+      if (!open) {
+        const perf = document.getElementById("wl-perf-panel");
+        if (perf) perf.hidden = true;
+      }
+    };
+    menuBtn?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      setMenuOpen(Boolean(menu?.hidden));
+    });
+    document.getElementById("btn-game-menu-close")?.addEventListener("click", () => setMenuOpen(false));
+    document.getElementById("btn-wl-cinema")?.addEventListener("click", () => {
+      setMenuOpen(false);
+      this._toggleCinemaHud();
+    });
+
+    // Sync menu theme toggle button with legacy #theme-toggle
+    const menuThemeBtn = document.getElementById("btn-menu-theme");
+    const menuThemeLbl = document.getElementById("btn-menu-theme-label");
+    const syncThemeLbl = () => {
+      if (!menuThemeLbl) return;
+      const isDark = document.documentElement.dataset.theme !== "light";
+      menuThemeLbl.textContent = isDark ? "라이트 모드" : "다크 모드";
+    };
+    menuThemeBtn?.addEventListener("click", () => {
+      document.getElementById("theme-toggle")?.click();
+      syncThemeLbl();
+    });
+    syncThemeLbl();
+
+    // Desktop Chat Toggle Pill (auto-collapses expanded map to avoid overlap)
+    document.getElementById("btn-wl-chat-toggle")?.addEventListener("click", () => {
+      if (!this.chat) return;
+      const nextOpen = this.chat.collapsed;
+      if (nextOpen && this.minimap?.expanded) this.minimap.toggleExpand(false);
+      this.chat.setCollapsed(!nextOpen);
+      if (nextOpen) this.chat.focusInput();
+    });
+
+    // Close drone/architect menu automatically after mode jump
+    document.getElementById("btn-wl-drone")?.addEventListener("click", () => setMenuOpen(false));
+    document.getElementById("btn-wl-architect")?.addEventListener("click", () => setMenuOpen(false));
+
+    // Clicking outside floating popovers dismisses them cleanly
+    document.addEventListener("click", (ev) => {
+      const target = ev.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("#wl-subway-popover, #btn-wl-subway-menu, #wl-game-menu, #btn-wl-menu, #wl-perf-panel, #btn-wl-perf, #wl-quest-popover, #btn-wl-quest")) {
+        return;
+      }
+      this._closeGamePopovers();
+    });
+  }
+
   _bindRallyControls() {
     document.getElementById("btn-wl-rally")?.addEventListener("click", () => {
       this._closeTopbarMoreDrawer();
@@ -1205,16 +1376,28 @@ class WeeklyLandApp {
     this._lastRallyPhase = snap.phase;
 
     if (cdEl) {
+      let nextText = "";
+      let isGo = false;
       if (snap.phase === "countdown") {
-        cdEl.hidden = false;
-        cdEl.classList.remove("is-go");
-        cdEl.textContent = String(Math.max(1, Math.ceil(snap.countdownSec)));
+        nextText = String(Math.max(1, Math.ceil(snap.countdownSec)));
       } else if (this._rallyGoFlashTimer > 0 && snap.phase === "racing") {
+        nextText = "GO!";
+        isGo = true;
+      }
+      if (nextText) {
         cdEl.hidden = false;
-        cdEl.classList.add("is-go");
-        cdEl.textContent = "GO!";
+        cdEl.classList.toggle("is-go", isGo);
+        if (this._lastCountdownTxt !== nextText) {
+          this._lastCountdownTxt = nextText;
+          cdEl.textContent = nextText;
+          cdEl.classList.remove("is-pop");
+          void cdEl.offsetWidth;
+          cdEl.classList.add("is-pop");
+        }
       } else {
+        this._lastCountdownTxt = "";
         cdEl.hidden = true;
+        cdEl.classList.remove("is-pop");
       }
     }
   }
@@ -1354,15 +1537,12 @@ class WeeklyLandApp {
   cycleSeoulCar() {
     if (!this.vehicle) return;
     const spec = this.vehicle.cycleCar(1);
-    const lbl = document.getElementById("wl-car-cycle-label");
-    if (lbl) lbl.textContent = spec.name.split(" ")[0];
-    const avLbl = document.getElementById("wl-avatar-label");
-    if (avLbl) avLbl.textContent = spec.name;
+    this._syncCarSelectionUi(spec);
     this.audio.playClick(820);
     if (!this.vehicle.active && this.hasEntered) {
       this.toggleDriveMode(true, { silent: true });
     }
-    this.hud.showToast(`🚗 차고 변경: ${spec.name} — ${spec.subtitle}`, 2600);
+    this.hud.showToast(`차량 변경: ${spec.name} — ${spec.subtitle}`, 2400);
   }
 
   _syncCarHudVisibility() {
@@ -1373,6 +1553,14 @@ class WeeklyLandApp {
     if (mobBoost) mobBoost.hidden = !active;
     const mobDrift = document.getElementById("btn-mob-drift");
     if (mobDrift) mobDrift.hidden = !active;
+    if (!active) {
+      const fx = document.getElementById("wl-speed-fx");
+      if (fx) {
+        fx.classList.remove("is-active", "is-in-water");
+        fx.style.setProperty("--fx-boost", "0");
+        fx.style.setProperty("--fx-drift", "0");
+      }
+    }
   }
 
   _updateCarHud(tele) {
@@ -1388,24 +1576,45 @@ class WeeklyLandApp {
     setT("wl-car-gear", tele.inWater ? "W" : tele.gear);
     setT("wl-car-nitro-pct", `${tele.nitro}%`);
     setT("wl-car-limit", `LIM ${tele.speedLimitKmh}`);
+    const rpmPct = Math.max(0, Math.min(100, Math.round(tele.rpm01 * 100)));
+    const nitroPct = Math.max(0, Math.min(100, Number(tele.nitro) || 0));
     const rpmFill = document.getElementById("wl-car-rpm-fill");
-    if (rpmFill) rpmFill.style.width = `${Math.round(tele.rpm01 * 100)}%`;
+    if (rpmFill) rpmFill.style.width = `${rpmPct}%`;
     const nitroFill = document.getElementById("wl-car-nitro-fill");
-    if (nitroFill) nitroFill.style.width = `${tele.nitro}%`;
+    if (nitroFill) nitroFill.style.width = `${nitroPct}%`;
+    const rpmArc = document.getElementById("wl-car-rpm-arc");
+    if (rpmArc) {
+      rpmArc.setAttribute("stroke-dashoffset", String((100 - rpmPct).toFixed(1)));
+      rpmArc.setAttribute("stroke", tele.rpm01 > 0.86 ? "#f43f5e" : tele.rpm01 > 0.62 ? "#facc15" : "#22d3ee");
+    }
+    const nitroArc = document.getElementById("wl-car-nitro-arc");
+    if (nitroArc) {
+      nitroArc.setAttribute("stroke-dashoffset", String((100 - nitroPct).toFixed(1)));
+    }
+    const fx = document.getElementById("wl-speed-fx");
+    if (fx) {
+      const highSpeed = tele.kmh > 95 || tele.boosting || tele.drifting || tele.inWater;
+      fx.classList.toggle("is-active", highSpeed);
+      fx.classList.toggle("is-in-water", Boolean(tele.inWater));
+      const boostGlow = tele.boosting ? 1.0 : tele.driftBoostActive ? 0.85 : tele.kmh > 105 ? Math.min(0.45, (tele.kmh - 105) / 60) : 0;
+      const driftGlow = tele.drifting && !tele.inWater ? 0.85 : 0;
+      fx.style.setProperty("--fx-boost", boostGlow.toFixed(2));
+      fx.style.setProperty("--fx-drift", driftGlow.toFixed(2));
+    }
     const status = document.getElementById("wl-car-status");
     if (status) {
       status.textContent = tele.inWater
-        ? `🌊 침수! 리스폰 ${tele.respawnSec.toFixed(1)}s`
+        ? `침수 · 리스폰 ${tele.respawnSec.toFixed(1)}s`
         : tele.driftBoostActive
-          ? "⚡ DRIFT BOOST!"
+          ? "DRIFT BOOST"
           : tele.boosting
-            ? `🔥 BOOST (최대 ${tele.boostLimitKmh})`
+            ? `NITRO BOOST · MAX ${tele.boostLimitKmh}`
             : !tele.grounded
-              ? `✈️ AIR ${tele.airTime.toFixed(1)}s`
+              ? `AIR ${tele.airTime.toFixed(1)}s`
               : tele.handbrakeDrifting
-                ? `⚡ DRIFT ${tele.driftTime.toFixed(1)}s · 충전 중`
+                ? `DRIFT ${tele.driftTime.toFixed(1)}s`
                 : tele.drifting
-                  ? "⚡ SLIP DRIFT!"
+                  ? "SLIP DRIFT"
                   : `Q 드리프트 · LIM ${tele.speedLimitKmh}`;
     }
   }
@@ -2166,10 +2375,8 @@ class WeeklyLandApp {
 
   boardAttraction(kind, id, { stationCode = null, dir = null } = {}) {
     if (this.worldState.mode === "architect") this.toggleArchitectMode(false);
-    if (this.rally?.active) {
-      this.rally.stop();
-      this._updateRallyHud(null);
-    }
+    this.rally?.stop();
+    this._updateRallyHud(null);
     if (this.vehicle?.active) this.toggleDriveMode(false, { silent: true });
     if (!this.hasEntered) {
       this.hasEntered = true;
@@ -2371,9 +2578,9 @@ class WeeklyLandApp {
         if (code === "KeyM" && !ev?.repeat) {
           const on = this.audio.toggle();
           const lbl = document.getElementById("wl-audio-label");
-          if (lbl) lbl.textContent = on ? "사운드 켜짐" : "사운드 꺼짐";
+          if (lbl) lbl.textContent = on ? "소리" : "음소거";
           document.getElementById("btn-wl-audio")?.classList.toggle("is-active", Boolean(on));
-          this.hud?.showToast(on ? "🔊 서울 2호선 VVVF·레일·차임 사운드 켜짐" : "🔇 사운드 꺼짐", 1600);
+          this.hud?.showToast(on ? "서울 2호선 사운드 켜짐" : "음소거", 1600);
           return;
         }
         if ((code === "KeyL" || code === "Slash") && !ev?.repeat) {
@@ -2389,6 +2596,11 @@ class WeeklyLandApp {
         const subModal = document.getElementById("wl-subway-modal");
         if (subModal && !subModal.hidden) this._closeSubwayModal();
         else this._openSubwayModal("routes", true);
+        return;
+      }
+
+      if (down && code === "KeyM" && !ev?.repeat && !this.crowd?.player?.riding) {
+        this.minimap?.toggleExpand();
         return;
       }
 
@@ -2435,6 +2647,9 @@ class WeeklyLandApp {
         const finishModal = document.getElementById("wl-rally-finish-modal");
         const stageModal = document.getElementById("wl-stage-modal");
         const questPop = document.getElementById("wl-quest-popover");
+        const subPop = document.getElementById("wl-subway-popover");
+        const perfPop = document.getElementById("wl-perf-panel");
+        const gameMenu = document.getElementById("wl-game-menu");
         const topbar = document.getElementById("wl-topbar");
         if (subModal && !subModal.hidden) {
           this._closeSubwayModal();
@@ -2444,6 +2659,12 @@ class WeeklyLandApp {
         } else if (stageModal && !stageModal.hidden) {
           stageModal.hidden = true;
           this._syncModalOpenClass();
+        } else if (subPop && !subPop.hidden) {
+          this._closeGamePopovers();
+        } else if (perfPop && !perfPop.hidden) {
+          perfPop.hidden = true;
+        } else if (gameMenu && !gameMenu.hidden) {
+          this._closeGamePopovers();
         } else if (questPop && !questPop.hidden) {
           questPop.hidden = true;
         } else if (topbar?.classList.contains("is-more-open")) {
@@ -2453,6 +2674,13 @@ class WeeklyLandApp {
           this._syncModalOpenClass();
         } else if (this.crowd.player.riding) {
           this.leaveAttraction();
+        } else if (this.minimap?.expanded) {
+          this.minimap.toggleExpand(false);
+        } else if (gameMenu) {
+          this._closeGamePopovers({ keep: "menu" });
+          gameMenu.hidden = false;
+          document.getElementById("btn-wl-menu")?.setAttribute("aria-expanded", "true");
+          document.getElementById("btn-wl-menu")?.classList.add("is-active");
         }
       }
     };
@@ -2518,7 +2746,7 @@ class WeeklyLandApp {
     const onResize = () => {
       const parent = this.canvas.parentElement;
       const w = parent?.clientWidth || window.innerWidth;
-      const h = parent?.clientHeight || Math.max(560, window.innerHeight - 64);
+      const h = parent?.clientHeight || Math.max(560, window.innerHeight);
       this.renderer.setSize(w, h, false);
       this.composer.setSize(w, h);
       this.cameraRig.setAspect(w, h);

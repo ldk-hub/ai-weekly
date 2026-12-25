@@ -25,9 +25,23 @@
   --wl-prim-crimson-400: #f87171;
   --wl-prim-white: #ffffff;
 
-  --wl-font-display: 'Newsreader', Georgia, serif;
+  --wl-font-display: 'Chakra Petch', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
   --wl-font-sans: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --wl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Tactical Game HUD Tokens (High-contrast over bright 3D skies in both light/dark site themes) */
+  --wl-game-glass: rgba(7, 11, 20, 0.80);
+  --wl-game-glass-strong: rgba(8, 13, 24, 0.94);
+  --wl-game-border: rgba(148, 197, 255, 0.22);
+  --wl-game-border-hi: rgba(56, 189, 248, 0.58);
+  --wl-game-cyan: #22d3ee;
+  --wl-game-amber: #facc15;
+  --wl-game-nitro: #fb923c;
+  --wl-game-redline: #f43f5e;
+  --wl-game-emerald: #10b981;
+  --wl-game-ink: #f8fafc;
+  --wl-game-muted: #94a3b8;
+  --wl-hud-chamfer: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 
   --wl-radius-sm: 6px;
   --wl-radius-md: 12px;

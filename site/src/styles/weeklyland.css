@@ -3748,3 +3748,1610 @@ body.wl-modal-open .wl-mobile-actions,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* =========================================================================
+   AAA Open-World Driving Game UI/UX Overhaul (Full-Bleed 100dvh Tactical HUD)
+   Replaces legacy SaaS web-header & boxy sidebar layout with kinetic racing chrome
+   ========================================================================= */
+
+/* 1. True 100dvh Full-Bleed Viewport on ALL Viewports */
+body.wl-park-page .header-container {
+  display: none !important;
+}
+
+.wl-stage-shell {
+  height: 100dvh;
+  min-height: 100dvh;
+  background: #060a14;
+}
+
+/* 2. Reactive Speed / Nitro / Drift Peripheral FX (GPU-composited) */
+.wl-speed-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  background:
+    radial-gradient(ellipse 72% 70% at 50% 52%, transparent 56%, rgba(4, 10, 22, 0.58) 100%);
+}
+
+.wl-speed-fx::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--fx-boost, 0);
+  background:
+    radial-gradient(ellipse 68% 66% at 50% 52%, transparent 52%, rgba(34, 211, 238, 0.24) 84%, rgba(251, 146, 60, 0.28) 100%);
+  transition: opacity 120ms ease;
+}
+
+.wl-speed-fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--fx-drift, 0);
+  background:
+    radial-gradient(ellipse 70% 68% at 50% 52%, transparent 54%, rgba(250, 204, 21, 0.22) 100%);
+  transition: opacity 120ms ease;
+}
+
+.wl-speed-fx.is-active {
+  opacity: 1;
+}
+
+.wl-speed-fx.is-in-water::before {
+  opacity: 0.72;
+  background: radial-gradient(ellipse 64% 64% at 50% 50%, transparent 40%, rgba(14, 165, 233, 0.36) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-speed-fx,
+  .wl-speed-fx::before,
+  .wl-speed-fx::after {
+    transition: none;
+  }
+  .wl-rally-countdown.is-pop {
+    animation: none !important;
+  }
+}
+
+/* 3. Tactical Game Glass Base (High-contrast over daylight & night 3D skies) */
+.wl-topbar-group,
+.wl-subway-popover,
+.wl-game-menu,
+.wl-minimap-dock,
+.wl-car-hud,
+.wl-rally-hud,
+.wl-quest-popover,
+.wl-perf-popover {
+  background: var(--wl-game-glass);
+  border: 1px solid var(--wl-game-border);
+  color: var(--wl-game-ink);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(2, 6, 16, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.wl-topbar-group .wl-hud-btn,
+.wl-subway-popover .wl-hud-btn,
+.wl-game-menu .wl-hud-btn,
+.wl-minimap-dock .wl-hud-btn,
+.wl-car-hud .wl-hud-btn,
+.wl-quest-popover .wl-hud-btn,
+.wl-perf-popover .wl-hud-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(148, 197, 255, 0.20);
+  color: #e2e8f0;
+  font-family: var(--wl-font-sans);
+}
+
+.wl-topbar-group .wl-hud-btn:hover,
+.wl-subway-popover .wl-hud-btn:hover,
+.wl-game-menu .wl-hud-btn:hover,
+.wl-minimap-dock .wl-hud-btn:hover,
+.wl-car-hud .wl-hud-btn:hover,
+.wl-quest-popover .wl-hud-btn:hover,
+.wl-perf-popover .wl-hud-btn:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--wl-game-border-hi);
+  color: #ffffff;
+}
+
+.wl-topbar-group .wl-hud-btn.is-active,
+.wl-minimap-dock .wl-hud-btn.is-active,
+.wl-game-menu .wl-hud-btn.is-active,
+.wl-car-hud .wl-hud-btn.is-active,
+.wl-perf-popover .wl-hud-btn.is-active {
+  background: var(--wl-game-cyan);
+  border-color: #67e8f9;
+  color: #060c18;
+  font-weight: 700;
+}
+
+.wl-keycap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  font-family: var(--wl-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  color: #e2e8f0;
+}
+
+.wl-hud-btn.is-active .wl-keycap {
+  background: rgba(6, 12, 24, 0.18);
+  border-color: rgba(6, 12, 24, 0.28);
+  color: #060c18;
+}
+
+/* 4. Streamlined Top Game HUD Bar */
+.wl-topbar {
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  gap: 8px;
+}
+
+.wl-topbar-group {
+  border-radius: 10px;
+  padding: 4px 6px;
+  gap: 4px;
+}
+
+.wl-park-title {
+  font-family: var(--wl-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+  padding-inline: 6px;
+  text-transform: uppercase;
+}
+
+.wl-exit-btn {
+  padding: 4px 7px;
+  color: #cbd5e1;
+}
+
+.wl-car-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  flex-shrink: 0;
+}
+
+.wl-rally-btn {
+  background: rgba(34, 211, 238, 0.14) !important;
+  border-color: rgba(34, 211, 238, 0.58) !important;
+  color: #67e8f9 !important;
+  font-weight: 700 !important;
+}
+
+.wl-rally-btn:hover {
+  background: rgba(34, 211, 238, 0.26) !important;
+  color: #ffffff !important;
+}
+
+.wl-rally-btn.is-active {
+  background: linear-gradient(135deg, #22d3ee, #0284c7) !important;
+  color: #060c18 !important;
+  border-color: #a5f3fc !important;
+}
+
+.wl-chat-toggle-btn {
+  position: relative;
+}
+
+.wl-hud-unread {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--wl-game-redline);
+  color: #ffffff;
+  font-family: var(--wl-font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+.wl-hud-unread[hidden] {
+  display: none;
+}
+
+.wl-fps-pill {
+  font-size: 10.5px;
+  color: #6ee7b7;
+  padding-right: 4px;
+  border-right: 1px solid rgba(148, 197, 255, 0.22);
+}
+
+.wl-menu-trigger-btn.is-active .wl-fps-pill {
+  color: #060c18;
+  border-right-color: rgba(6, 12, 24, 0.24);
+}
+
+/* 5. Subway Line Selector Popover */
+.wl-subway-popover {
+  position: absolute;
+  top: 58px;
+  left: 14px;
+  z-index: 38;
+  width: 248px;
+  padding: 10px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.wl-subway-popover[hidden] {
+  display: none;
+}
+
+.wl-pop-title {
+  font-family: var(--wl-font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.04em;
+  padding-inline: 2px;
+}
+
+.wl-sub-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wl-sub-pop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 197, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.wl-sub-pop-item:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.52);
+  transform: translateX(2px);
+}
+
+.wl-sub-pop-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.wl-sub-pop-meta strong {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.wl-sub-pop-meta small {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.wl-sub-pop-center-btn {
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 10px;
+}
+
+/* 6. AAA Game Pause & World Settings Drawer */
+.wl-game-menu {
+  position: absolute;
+  top: 58px;
+  right: 14px;
+  z-index: 40;
+  width: 344px;
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.wl-game-menu[hidden] {
+  display: none;
+}
+
+.wl-gm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 197, 255, 0.16);
+}
+
+.wl-gm-title {
+  display: block;
+  font-family: var(--wl-font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.2;
+}
+
+.wl-gm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wl-gm-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.wl-gm-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.wl-gm-mini-btn {
+  padding: 2px 7px !important;
+  font-size: 10.5px !important;
+}
+
+.wl-garage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.wl-garage-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 197, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.wl-garage-card:hover {
+  border-color: rgba(56, 189, 248, 0.56);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.wl-garage-card.is-active {
+  border-color: var(--wl-game-cyan);
+  background: rgba(34, 211, 238, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.45);
+}
+
+.wl-garage-swatch {
+  width: 10px;
+  height: 24px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.wl-garage-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.wl-garage-meta strong {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wl-garage-meta small {
+  font-family: var(--wl-font-mono);
+  font-size: 9.5px;
+  color: #94a3b8;
+}
+
+.wl-game-menu .wl-atmo-capsule {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 0;
+  max-width: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.wl-game-menu .wl-atmo-capsule .wl-hud-btn {
+  justify-content: center;
+  padding: 7px 6px;
+  font-size: 11.5px;
+}
+
+.wl-gm-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.wl-gm-tool-grid .wl-hud-btn {
+  justify-content: center;
+  padding: 7px 4px;
+  font-size: 11px;
+}
+
+.wl-gm-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 197, 255, 0.14);
+  font-size: 10.5px;
+  color: #cbd5e1;
+}
+
+.wl-gm-keys kbd {
+  font-family: var(--wl-font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(34, 211, 238, 0.16);
+  color: #67e8f9;
+  margin-right: 2px;
+}
+
+.wl-gm-nav-section {
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 197, 255, 0.14);
+}
+
+.wl-gm-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.wl-gm-nav-grid a {
+  justify-content: center;
+  text-decoration: none;
+  font-size: 11px;
+  padding: 6px 4px;
+}
+
+.wl-perf-popover {
+  top: 58px;
+  bottom: auto;
+  right: 368px;
+  z-index: 42;
+}
+
+.wl-stage-shell:not(:has(#wl-game-menu:not([hidden]))) .wl-perf-popover {
+  right: 14px;
+}
+
+.wl-quest-popover {
+  top: 58px;
+  right: 14px;
+  z-index: 39;
+}
+
+/* 7. Bottom-Left Tactical Corner Radar (Compact in Drive Mode, Top-Right in Subway Mode) */
+.wl-minimap-dock {
+  top: auto;
+  right: auto;
+  bottom: 16px;
+  left: 16px;
+  width: 212px;
+  padding: 7px;
+  border-radius: 12px;
+  gap: 5px;
+  z-index: 25;
+}
+
+.wl-minimap-dock .wl-mm-search-wrap,
+.wl-minimap-dock .wl-minimap-legend,
+.wl-minimap-dock .wl-minimap-chips {
+  display: none;
+}
+
+.wl-minimap-dock.is-expanded {
+  width: 344px;
+  z-index: 34;
+}
+
+.wl-minimap-dock.is-expanded .wl-mm-search-wrap,
+.wl-minimap-dock.is-expanded .wl-minimap-legend,
+.wl-minimap-dock.is-expanded .wl-minimap-chips {
+  display: flex;
+}
+
+.wl-minimap-dock.is-expanded .wl-minimap-chips {
+  display: grid;
+}
+
+.wl-minimap-title {
+  font-family: var(--wl-font-display);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: #67e8f9;
+}
+
+.wl-minimap-zone {
+  font-size: 10px;
+  color: #cbd5e1;
+  opacity: 0.9;
+}
+
+.wl-minimap-canvas-wrap {
+  border-color: rgba(56, 189, 248, 0.42);
+  border-radius: 8px;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+.wl-minimap-canvas-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 7px;
+  background:
+    linear-gradient(to right, var(--wl-game-cyan) 10px, transparent 10px) 0 0 / 100% 2px no-repeat,
+    linear-gradient(to bottom, var(--wl-game-cyan) 10px, transparent 10px) 0 0 / 2px 100% no-repeat,
+    linear-gradient(to left, var(--wl-game-cyan) 10px, transparent 10px) 100% 100% / 100% 2px no-repeat,
+    linear-gradient(to top, var(--wl-game-cyan) 10px, transparent 10px) 100% 100% / 2px 100% no-repeat;
+  opacity: 0.72;
+  z-index: 2;
+}
+
+.wl-mm-btn {
+  padding: 2px 6px !important;
+  font-size: 10px !important;
+  min-height: 22px !important;
+}
+
+.wl-mm-hint-key {
+  font-family: var(--wl-font-mono);
+  font-size: 9.5px;
+  color: #67e8f9;
+}
+
+/* Subway Mode keeps minimap pinned Top-Right so bottom-left subway telemetry is 100% clear */
+.wl-stage-shell.is-subway-mode .wl-minimap-dock {
+  top: 58px;
+  right: 14px;
+  bottom: auto;
+  left: auto;
+  width: 210px;
+}
+
+.wl-stage-shell.is-subway-mode .wl-minimap-dock.is-collapsed {
+  width: auto;
+}
+
+.wl-stage-shell.is-subway-mode .wl-speed-fx {
+  opacity: 0 !important;
+}
+
+/* 8. Multi-User Chat — Completely hidden when collapsed on desktop too */
+.sc-chat-box {
+  bottom: 292px;
+  left: 16px;
+  width: 300px;
+  z-index: 28;
+}
+
+.sc-chat-box.is-collapsed {
+  display: none !important;
+}
+
+.sc-chat-log {
+  max-height: 148px;
+}
+
+/* 9. Bottom-Right Curved SVG Cockpit Speedometer & Nitro Cluster */
+.wl-car-hud {
+  top: auto;
+  bottom: 16px;
+  right: 16px;
+  left: auto;
+  transform: none;
+  width: 296px;
+  min-width: 0;
+  max-width: none;
+  padding: 10px 12px 9px;
+  border-radius: 16px;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 6px;
+  border-color: rgba(56, 189, 248, 0.34);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(14, 165, 233, 0.18), transparent 62%),
+    rgba(6, 11, 20, 0.84);
+}
+
+.wl-car-hud.is-boosting {
+  border-color: rgba(34, 211, 238, 0.92);
+  box-shadow: 0 0 32px rgba(34, 211, 238, 0.42), 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+.wl-car-hud.is-drifting {
+  border-color: rgba(250, 204, 21, 0.92);
+  box-shadow: 0 0 28px rgba(250, 204, 21, 0.36), 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+.wl-cockpit-dial {
+  position: relative;
+  width: 100%;
+  height: 128px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.wl-tach-svg {
+  width: 224px;
+  height: 132px;
+  overflow: visible;
+}
+
+#wl-car-rpm-arc,
+#wl-car-nitro-arc {
+  transition: stroke-dashoffset 80ms linear, stroke 140ms ease;
+}
+
+.wl-car-speed-block {
+  position: absolute;
+  inset: 18px 0 auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-right: 0;
+  border-right: 0;
+}
+
+.wl-car-gear {
+  width: 34px;
+  height: 36px;
+  border-radius: 6px;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  font-family: var(--wl-font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: #060c18;
+  background: var(--wl-game-amber);
+  border: 0;
+  box-shadow: 0 4px 14px rgba(250, 204, 21, 0.35);
+}
+
+.wl-car-kmh-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  min-width: 96px;
+}
+
+.wl-car-kmh {
+  font-family: var(--wl-font-display);
+  font-style: italic;
+  font-size: 46px;
+  line-height: 0.92;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(34, 211, 238, 0.34);
+  font-variant-numeric: tabular-nums;
+}
+
+.wl-car-unit-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-bottom: 3px;
+}
+
+.wl-car-unit {
+  font-family: var(--wl-font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--wl-game-cyan);
+}
+
+.wl-car-limit {
+  font-size: 8.5px;
+  padding: 1px 4px;
+}
+
+.wl-car-submeta {
+  position: absolute;
+  bottom: 4px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+}
+
+.wl-car-name-badge {
+  font-family: var(--wl-font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #cbd5e1;
+}
+
+.wl-car-nitro-readout {
+  font-size: 10px;
+  color: #7dd3fc;
+}
+
+.wl-car-nitro-readout strong {
+  color: #f8fafc;
+}
+
+/* Desktop hides duplicate horizontal bars; mobile displays them cleanly */
+.wl-car-hud .wl-car-bars {
+  display: none;
+}
+
+.wl-car-actions {
+  width: 100%;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wl-car-status-pill {
+  max-width: 100%;
+  width: 100%;
+  text-align: center;
+  font-family: var(--wl-font-mono);
+  font-size: 10px;
+  padding: 3px 8px;
+}
+
+.wl-car-key-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.wl-car-key-row .wl-hud-btn {
+  padding: 3px 6px;
+  font-size: 10px;
+  gap: 3px;
+}
+
+.wl-car-key-row kbd {
+  font-family: var(--wl-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #7dd3fc;
+}
+
+.wl-hud-btn.is-nitro-btn {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.85), rgba(249, 115, 22, 0.82)) !important;
+  border-color: rgba(125, 211, 252, 0.72) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+.wl-hud-btn.is-nitro-btn kbd {
+  background: rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+}
+
+/* 10. Grand Prix Motorsport Telemetry Strip & Countdown Pop */
+.wl-rally-hud {
+  top: 58px;
+  height: 38px;
+  padding: 0 14px;
+  gap: 12px;
+  border-radius: 8px;
+  border-color: rgba(34, 211, 238, 0.56);
+  transform: translateX(-50%) skewX(-8deg);
+}
+
+.wl-rally-hud > * {
+  transform: skewX(8deg);
+}
+
+.wl-rally-label {
+  font-family: var(--wl-font-display);
+  letter-spacing: 0.08em;
+}
+
+@keyframes wlCountdownPop {
+  0% { transform: translate(-50%, -50%) scale(1.65); opacity: 0.2; }
+  25% { transform: translate(-50%, -50%) scale(0.96); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.0); opacity: 1; }
+}
+
+.wl-rally-countdown {
+  font-family: var(--wl-font-display);
+  font-style: italic;
+  font-size: clamp(64px, 13vw, 116px);
+  color: #fde047;
+}
+
+.wl-rally-countdown.is-pop {
+  animation: wlCountdownPop 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wl-rally-countdown.is-go {
+  color: #34d399;
+}
+
+/* 11. Bottom-Center Interact Prompt & Clean District Slash Banner */
+.wl-interact-prompt {
+  top: auto;
+  bottom: 24px;
+  z-index: 27;
+  padding: 8px 16px;
+  background: rgba(6, 11, 20, 0.88);
+  border-color: var(--wl-game-cyan);
+  color: #f8fafc;
+}
+
+.wl-zone-banner {
+  top: 108px;
+  border-radius: 10px;
+  padding: 8px 22px;
+  border-width: 1px;
+  border-left: 3px solid var(--wl-zone-accent, #22d3ee);
+  border-right: 3px solid var(--wl-zone-accent, #22d3ee);
+}
+
+.wl-zone-banner-title {
+  font-family: var(--wl-font-display);
+  font-size: 18px;
+}
+
+.wl-toast {
+  top: 176px;
+  background: rgba(6, 11, 20, 0.88);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #f8fafc;
+  border-radius: 999px;
+}
+
+/* 12. Cinematic Asymmetric Game Title Screen (Right Side Open for Live 3D Seoul!) */
+.wl-welcome-backdrop {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+  background:
+    linear-gradient(95deg, rgba(5, 9, 18, 0.90) 0%, rgba(5, 9, 18, 0.68) 38%, rgba(5, 9, 18, 0.14) 72%, rgba(5, 9, 18, 0.04) 100%);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.wl-welcome-backdrop.wl-finish-backdrop {
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 9, 18, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.wl-title-panel {
+  width: min(468px, 100vw);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px 32px 22px;
+  background: linear-gradient(180deg, rgba(6, 10, 20, 0.72) 0%, rgba(6, 10, 20, 0.56) 100%);
+  border-right: 1px solid rgba(148, 197, 255, 0.16);
+}
+
+.wl-title-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-right: 4px;
+}
+
+.wl-title-lockup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wl-title-lockup .wl-welcome-title {
+  margin: 0;
+  font-family: var(--wl-font-display);
+  font-style: italic;
+  font-size: clamp(38px, 5vw, 52px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 4px 28px rgba(34, 211, 238, 0.36);
+}
+
+.wl-title-ko {
+  font-family: var(--wl-font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--wl-game-cyan);
+}
+
+.wl-mode-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wl-mode-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px 13px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 197, 255, 0.24);
+  background: rgba(10, 16, 30, 0.78);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.wl-mode-card:hover {
+  transform: translateX(4px);
+  border-color: rgba(56, 189, 248, 0.78);
+  background: rgba(14, 24, 44, 0.90);
+}
+
+.wl-mode-accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--wl-game-cyan);
+}
+
+.wl-mode-card.is-rally {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.92), rgba(2, 132, 199, 0.88)) !important;
+  border-color: #67e8f9 !important;
+  color: #060c18 !important;
+  box-shadow: 0 10px 28px rgba(6, 182, 212, 0.30);
+}
+
+.wl-mode-card.is-rally .wl-mode-accent {
+  background: #fde047;
+}
+
+.wl-mode-card.is-rally small {
+  color: rgba(6, 12, 24, 0.82);
+}
+
+.wl-mode-card.is-subway {
+  background: linear-gradient(135deg, rgba(0, 168, 77, 0.28), rgba(11, 216, 139, 0.14)) !important;
+  border-color: rgba(105, 255, 192, 0.56) !important;
+  color: #f8fafc !important;
+}
+
+.wl-mode-card.is-subway .wl-mode-accent {
+  background: #00A84D;
+}
+
+.wl-mode-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wl-mode-text strong {
+  font-family: var(--wl-font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.wl-mode-text small {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.wl-mode-key {
+  font-family: var(--wl-font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  min-width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.wl-mode-card.is-rally .wl-mode-key {
+  background: rgba(6, 12, 24, 0.18);
+  border-color: rgba(6, 12, 24, 0.3);
+  color: #060c18;
+}
+
+.wl-mode-go {
+  font-family: var(--wl-font-display);
+  font-style: italic;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--wl-game-cyan);
+}
+
+.wl-title-secondary-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wl-title-secondary-row .wl-hud-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 7px 10px;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(148, 197, 255, 0.24);
+  color: #e2e8f0;
+}
+
+.wl-title-panel .wl-welcome-stage-wrap {
+  margin-bottom: 0;
+}
+
+.wl-title-panel .wl-welcome-stage-label {
+  color: #94a3b8;
+  font-family: var(--wl-font-display);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+.wl-title-stage-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wl-title-stage-grid .wl-stage-card {
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 197, 255, 0.20);
+  background: rgba(10, 16, 30, 0.72);
+  color: #f8fafc;
+}
+
+.wl-title-stage-grid .wl-stage-card.is-active {
+  border-color: var(--wl-game-cyan);
+  background: rgba(34, 211, 238, 0.16);
+  box-shadow: none;
+}
+
+.wl-title-stage-grid .wl-stage-badge {
+  background: rgba(255, 255, 255, 0.10);
+  color: #bae6fd;
+}
+
+.wl-title-stage-grid .wl-stage-desc {
+  display: none;
+}
+
+.wl-title-car-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.wl-title-car-grid .wl-garage-card {
+  padding: 5px 6px;
+}
+
+.wl-title-car-grid .wl-garage-swatch {
+  width: 7px;
+  height: 22px;
+}
+
+.wl-title-keybar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-top: 14px;
+  margin-top: 12px;
+  border-top: 1px solid rgba(148, 197, 255, 0.16);
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.wl-title-keybar kbd {
+  font-family: var(--wl-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  margin-right: 2px;
+}
+
+.wl-finish-sub {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* 13. Cinema HUD hide new popovers cleanly */
+.wl-stage-shell.is-cinema-hud .wl-subway-popover,
+.wl-stage-shell.is-cinema-hud .wl-game-menu,
+.wl-stage-shell.is-cinema-hud .wl-speed-fx {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 14. Mobile Responsive Polish (<= 768px) */
+@media (max-width: 768px) {
+  .wl-topbar {
+    top: max(6px, env(safe-area-inset-top));
+    left: 8px;
+    right: 8px;
+  }
+
+  .wl-keycap,
+  .wl-exit-text,
+  .wl-car-swatch {
+    display: none;
+  }
+
+  .wl-subway-popover {
+    top: 48px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+
+  .wl-game-menu {
+    top: 48px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: calc(100dvh - 64px);
+  }
+
+  .wl-perf-popover {
+    top: 52px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+
+  .wl-car-hud {
+    top: 48px;
+    bottom: auto;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    padding: 5px 10px;
+    border-radius: 10px;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .wl-cockpit-dial {
+    height: auto;
+    width: auto;
+    flex-direction: row;
+  }
+
+  .wl-tach-svg,
+  .wl-car-submeta,
+  .wl-car-actions {
+    display: none;
+  }
+
+  .wl-car-speed-block {
+    position: static;
+    gap: 6px;
+  }
+
+  .wl-car-gear {
+    width: 26px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .wl-car-kmh {
+    font-size: 24px;
+  }
+
+  .wl-car-kmh-wrap {
+    min-width: 68px;
+  }
+
+  .wl-car-unit-stack {
+    padding-bottom: 1px;
+  }
+
+  .wl-car-hud .wl-car-bars {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .wl-rally-hud {
+    top: 104px;
+    left: 8px;
+    right: 104px;
+    transform: none;
+    height: 34px;
+    padding: 0 8px;
+    gap: 5px;
+  }
+
+  .wl-rally-hud > * {
+    transform: none;
+  }
+
+  .wl-minimap-dock {
+    top: 104px;
+    right: 8px;
+    bottom: auto;
+    left: auto;
+    width: 212px;
+  }
+
+  .wl-minimap-dock.is-collapsed {
+    top: 104px;
+    right: 8px;
+    width: 88px;
+    padding: 4px 6px;
+  }
+
+  .wl-minimap-dock.is-expanded {
+    width: min(92vw, 310px);
+    z-index: 38;
+  }
+
+  .wl-minimap-dock.is-expanded .wl-minimap-chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sc-chat-box {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    bottom: max(112px, calc(env(safe-area-inset-bottom) + 104px));
+    z-index: 36;
+  }
+
+  .wl-interact-prompt {
+    top: 190px;
+    bottom: auto;
+    padding: 5px 12px;
+    white-space: nowrap;
+  }
+
+  .wl-toast {
+    top: 238px;
+  }
+
+  .wl-title-panel {
+    width: 100vw;
+    padding: 24px 18px 18px;
+    background: linear-gradient(180deg, rgba(6, 10, 20, 0.84) 0%, rgba(6, 10, 20, 0.72) 100%);
+    border-right: 0;
+  }
+
+  .wl-title-car-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wl-title-keybar {
+    display: none;
+  }
+}
+
+
+/* =========================================================================
+   Browser QA Polish Pass (Zero Overlap on Desktop 1440/1280 & Mobile 390)
+   ========================================================================= */
+
+/* Title Screen: Hide underlying HUD chrome cleanly while title screen is active */
+.wl-welcome-backdrop {
+  z-index: 60;
+}
+
+.wl-stage-shell:has(#wl-welcome-modal:not([hidden])) .wl-topbar,
+.wl-stage-shell:has(#wl-welcome-modal:not([hidden])) .wl-minimap-dock,
+.wl-stage-shell:has(#wl-welcome-modal:not([hidden])) .wl-car-hud,
+.wl-stage-shell:has(#wl-welcome-modal:not([hidden])) .wl-rally-hud,
+.wl-stage-shell:has(#wl-welcome-modal:not([hidden])) .wl-zone-banner,
+.wl-stage-shell:has(#wl-welcome-modal:not([hidden])) .wl-interact-prompt,
+.wl-stage-shell:has(#wl-welcome-modal:not([hidden])) .wl-toast {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Title Panel: Fit ALL 6 Garage Cars above the fold on 1280x800 / 1440x900 with sleek dark scrollbar */
+.wl-title-panel {
+  padding: 20px 26px 14px;
+}
+
+.wl-title-scroll {
+  gap: 11px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.36) transparent;
+}
+
+.wl-title-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.wl-title-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.wl-title-scroll::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.34);
+  border-radius: 999px;
+}
+
+.wl-title-lockup .wl-welcome-title {
+  font-size: clamp(34px, 4.2vw, 46px);
+}
+
+.wl-mode-card {
+  padding: 10px 14px 10px 16px;
+}
+
+.wl-title-keybar {
+  padding-top: 10px;
+  margin-top: 8px;
+  gap: 4px 10px;
+}
+
+.wl-title-keybar span {
+  white-space: nowrap;
+}
+
+/* Desktop SVG Dual-Arc Speedometer: Clean inner clearance around gear & km/h readout */
+.wl-car-hud {
+  width: 304px;
+  padding: 10px 12px 9px;
+}
+
+.wl-cockpit-dial {
+  height: 142px;
+}
+
+.wl-tach-svg {
+  width: 244px;
+  height: 142px;
+}
+
+.wl-car-speed-block {
+  inset: 38px 0 auto 0;
+  gap: 6px;
+}
+
+.wl-car-gear {
+  width: 27px;
+  height: 29px;
+  font-size: 16px;
+}
+
+.wl-car-kmh-wrap {
+  min-width: 0;
+  gap: 4px;
+}
+
+.wl-car-kmh {
+  font-size: 36px;
+  line-height: 0.94;
+}
+
+.wl-car-unit {
+  font-size: 9px;
+}
+
+.wl-car-limit {
+  font-size: 8px;
+  padding: 1px 3px;
+}
+
+.wl-car-submeta {
+  bottom: 2px;
+  left: 14px;
+  right: 14px;
+}
+
+/* Game Menu Open: Smoothly hide bottom-right speedometer so digits never bleed through */
+.wl-stage-shell:has(#wl-game-menu:not([hidden])) .wl-car-hud {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.wl-game-menu {
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+/* Subway Mode: Never show Grand Prix HUD strip behind Subway route strip */
+.wl-stage-shell.is-subway-mode .wl-rally-hud,
+.wl-stage-shell.is-subway-mode .wl-rally-countdown {
+  display: none !important;
+}
+
+/* Desktop Toast: Dock cleanly above bottom-center interact prompt so Zone Banner never overlaps */
+.wl-toast {
+  top: auto;
+  bottom: 76px;
+}
+
+/* Mobile 390x844 Polish: Zero overlap + balanced 2x3 arcade thumb grid */
+@media (max-width: 768px) {
+  .wl-topbar-group {
+    padding: 3px 4px;
+    gap: 3px;
+  }
+
+  .wl-topbar-group .wl-hud-btn {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  #wl-stage-btn-label {
+    max-width: 78px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wl-car-hud {
+    top: 48px;
+    bottom: auto;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    padding: 5px 10px;
+    border-radius: 10px;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .wl-cockpit-dial {
+    height: auto;
+    width: auto;
+    flex-direction: row;
+  }
+
+  .wl-car-speed-block {
+    position: static;
+    gap: 6px;
+  }
+
+  .wl-car-gear {
+    width: 26px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .wl-car-kmh {
+    font-size: 24px;
+  }
+
+  .wl-car-kmh-wrap {
+    min-width: 68px;
+  }
+
+  .wl-car-unit {
+    font-size: 10px;
+  }
+
+  .wl-car-limit {
+    font-size: 8.5px;
+    padding: 1px 4px;
+  }
+
+  .wl-zone-banner {
+    top: 146px;
+  }
+
+  .wl-interact-prompt {
+    top: 226px;
+    bottom: auto;
+  }
+
+  .wl-toast {
+    top: auto;
+    bottom: 108px;
+    max-width: calc(100vw - 20px);
+    font-size: 11px;
+    padding: 5px 11px;
+    border-radius: 12px;
+  }
+
+  .wl-mobile-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(56px, auto));
+    gap: 5px;
+    max-width: 248px;
+    align-items: stretch;
+  }
+
+  .wl-mobile-actions .wl-mob-btn {
+    width: 100%;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  #btn-mob-greet { order: 1; }
+  #btn-mob-season { order: 2; }
+  #btn-mob-chat { order: 3; }
+  #btn-mob-boost { order: 4; height: 38px; font-weight: 800; }
+  #btn-mob-drift { order: 5; height: 38px; font-weight: 800; }
+  #btn-mob-jump { order: 6; height: 38px; font-weight: 800; }
+
+  .wl-title-panel {
+    padding: 20px 18px 16px;
+  }
+}
