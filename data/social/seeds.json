@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-21T23:55:49.358Z",
-  "lastDiscoveryAt": "2026-12-21T23:55:49.358Z",
+  "updatedAt": "2026-12-25T04:26:05.286Z",
+  "lastDiscoveryAt": "2026-12-25T04:26:05.286Z",
   "core": {
     "x": [
       "rowancheung",
@@ -40,6 +40,14 @@
   "discovered": {
     "x": [
       {
+        "handle": "openaidevs",
+        "verifiedAt": "2026-12-25T04:26:05.286Z",
+        "discoveredFrom": "x_graph:@minchoi",
+        "verifyScore": 93,
+        "aiRatio": 1,
+        "sampleCount": 4
+      },
+      {
         "handle": "anthropicai",
         "verifiedAt": "2026-11-30T00:05:40.189Z",
         "discoveredFrom": "corpus:2026-11-25.json",
@@ -70,17 +78,18 @@
         "verifyScore": 89,
         "aiRatio": 1,
         "sampleCount": 4
-      },
+      }
+    ],
+    "threads": [
       {
-        "handle": "karpathy",
-        "verifiedAt": "2026-11-30T00:05:40.189Z",
-        "discoveredFrom": "x_graph:@godofprompt",
-        "verifyScore": 85,
+        "handle": "higgsfield.ai",
+        "verifiedAt": "2026-12-25T04:26:05.286Z",
+        "discoveredFrom": "threads_graph:@ekke.now",
+        "verifyScore": 81,
         "aiRatio": 1,
         "sampleCount": 4
       }
     ],
-    "threads": [],
     "instagram": [],
     "reddit": [
       {
@@ -117,16 +126,17 @@
     "godofprompt",
     "heybarsee",
     "omarsar0",
+    "openaidevs",
     "anthropicai",
     "openai",
     "claudedevs",
-    "exm7777",
-    "karpathy"
+    "exm7777"
   ],
   "threads": [
     "prompt_what",
     "choi.openai",
-    "rowancheung"
+    "rowancheung",
+    "higgsfield.ai"
   ],
   "instagram": [
     "prompt_what",

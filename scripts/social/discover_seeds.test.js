@@ -121,6 +121,27 @@ try {
   assert.ok(retiredEvents.some((e) => e.platform === "threads" && e.handle === "ekke.now"));
   assert.ok(promotedEvents.some((e) => e.platform === "x" && e.handle === "karpathy"));
   assert.ok(evolved.discovered.threads.some((d) => d.handle === "subinium"));
+
+  // 5. evolveSeedRegistry must NOT report phantom promotions when slotsAvailable === 0 or truncated
+  const fullReg = {
+    core: { x: ["a", "b"], threads: [], instagram: ["ig1", "ig2"], reddit: [] },
+    discovered: { x: [], threads: [], instagram: [], reddit: [] },
+    retired: { x: [], threads: [], instagram: [], reddit: [] },
+  };
+  const { registry: fullEvolved, promotedEvents: fullPromoted } = evolveSeedRegistry(
+    fullReg,
+    {
+      x: [{ handle: "overflow_x", verifyScore: 95, aiRatio: 1, sampleCount: 3, discoveredFrom: "graph" }],
+      threads: [],
+      instagram: [{ handle: "overflow_ig", verifyScore: 95, aiRatio: 1, sampleCount: 3, discoveredFrom: "corpus" }],
+      reddit: [],
+    },
+    {},
+    { maxActive: 2 },
+  );
+  assert.strictEqual(fullEvolved.discovered.x.length, 0);
+  assert.strictEqual(fullEvolved.discovered.instagram.length, 0);
+  assert.strictEqual(fullPromoted.length, 0, "slotsAvailable=0일 때 유령 승격 이벤트가 기록되면 안 됨");
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }

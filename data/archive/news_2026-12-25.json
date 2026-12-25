@@ -1,0 +1,562 @@
+{
+  "generated_at": "2026-12-25T04:29:56.615Z",
+  "version": "v2026.12.25",
+  "summary": "🔥 오늘의 핵심 이슈: #멀티모달에이전트 #로컬경량화 #AI규제 — 모바일·음성·3D로 확장되는 에이전트 도구와 스트리밍·KV 캐시 최적화, 학습 데이터 투명성 규제가 동시에 부상한 하루입니다.",
+  "curated_by": "ldk-hub",
+  "signal_counts": {
+    "oss": 1,
+    "product": 2,
+    "practice": 3,
+    "devtool": 3,
+    "model": 3,
+    "research": 2,
+    "policy": 2,
+    "insight": 2
+  },
+  "news": [
+    {
+      "id": "aitimes_c053e8f52c",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "oss",
+      "signal_name": "개인·소규모 개발자 오픈소스·라이브러리·실험 도구",
+      "importance": 91,
+      "headline": "구글, 3D 디지털 휴먼 오픈소스 공개 및 전신 제어 확장",
+      "title_ko": "구글, 3D 디지털 휴먼 오픈소스 공개 및 전신 제어 확장",
+      "summary_ko": "• **기술 공개**: 구글이 일반 사진·영상으로 3D 얼굴과 전신을 재현하는 디지털 휴먼 프로젝트 GNM을 오픈소스로 공개했다.\n• **세밀한 제어**: 외형·표정·움직임을 분리 제어하고 안구·치아·혀·손까지 모션 캡처 장비 없이 재구성하며 스타 9,400개를 모았다.\n• **실무 영향**: 단순 영상 합성이 아니라 외부 프로그램에서 편집 가능한 3D 자산을 확보해 인터랙티브 앱 개발 장벽을 낮춘다.",
+      "body_ko": "구글이 3D 인간 모델 프로젝트 GNM의 전신 모델을 오픈소스로 공개하며 디지털 휴먼 기반 기술을 상업적 활용이 가능하도록 개방했다. 앞서 17일 3D 얼굴 재구성 기술을 공개한 데 이어 21일 손과 신체 움직임까지 지원하는 전신 모델로 범위를 넓혔다. 외형과 표정, 동작을 독립적으로 제어할 수 있으며 안구·치아·혀까지 구현해 시선과 입 모양 표현이 정밀하다. 별도의 모션 캡처 장비 없이 일반 사진이나 영상만으로 재현과 추적이 가능하다는 점이 기존 방식과 다르다. 기사 기준 깃허브 스타 9,400개와 포크 830건을 기록했고 22~23일 하루 2,300개 이상 스타가 늘며 높은 관심을 받았다. 생성 결과를 그대로 재생하는 영상 모델과 달리 다른 3D 도구에서 직접 수정할 수 있어 게임·시뮬레이션·아바타 서비스에 바로 결합할 수 있다.",
+      "author_profile": "박찬 기자",
+      "publish_date": "2026-12-25T02:47:08.000Z",
+      "tags": [
+        "오픈소스",
+        "3D 모델",
+        "디지털 휴먼",
+        "구글"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218865",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_c6fa86e73c",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "product",
+      "signal_name": "제품 신기능",
+      "importance": 90,
+      "headline": "코그니션, iOS·아이패드용 '데빈' 정식 출시로 모바일 코딩 제어 지원",
+      "title_ko": "코그니션, iOS·아이패드용 '데빈' 정식 출시로 모바일 코딩 제어 지원",
+      "summary_ko": "• **모바일 출시**: 코그니션이 AI 코딩 에이전트 데빈의 아이폰·아이패드 앱을 21일 애플 앱스토어에 정식 공개했다.\n• **백그라운드 제어**: 클라우드 실행 구조 덕분에 앱을 닫아도 작업을 지속하며 푸시 알림과 음성 지시로 검토·병합을 처리한다.\n• **실무 영향**: 데스크톱 앞에 앉아 있지 않아도 다중 데빈 봇의 대기 작업을 이동 중 즉시 승인할 수 있다.",
+      "body_ko": "코그니션이 AI 코딩 에이전트 데빈을 iOS와 아이패드 환경으로 확장했다. 데빈은 자체 클라우드 컴퓨터에서 돌아가므로 사용자가 노트북을 덮거나 모바일 앱을 닫아도 작업 흐름이 끊기지 않는다. 판단이나 추가 지시가 필요한 시점에 푸시 알림을 보내고, 개발자는 휴대폰 화면에서 코드 변경안을 검토해 병합할 수 있다. 음성 대화 기능을 지원해 화면을 계속 조작하지 않고도 진행 상황을 묻거나 지시를 내릴 수 있다. 여러 상시 작업을 묶은 데빈 봇도 한곳에서 관리하도록 설계했다. 안드로이드 앱은 구글 플레이에서 공개 테스트 중이며 코그니션은 이를 자사 데빈 봇으로 개발했다고 밝혔다.",
+      "author_profile": "박찬 기자",
+      "publish_date": "2026-12-25T01:54:02.000Z",
+      "tags": [
+        "코딩 에이전트",
+        "데빈",
+        "모바일 앱",
+        "원격 개발"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218862",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_fb2fab1880",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "practice",
+      "signal_name": "AI 활용 사례·워크플로우 팁",
+      "importance": 90,
+      "headline": "Claude Code 창시자 보리스 체르니의 12가지 워크플로우 변화 공개",
+      "title_ko": "Claude Code 창시자 보리스 체르니의 12가지 워크플로우 변화 공개",
+      "summary_ko": "• **실전 플레이북**: Claude Code 개발자 보리스 체르니가 1년 사이 달라진 자신의 12가지 에이전트 활용 전략을 공유했다.\n• **핵심 변화**: 작업의 95%를 클라우드 프로젝트로 옮기고 5%만 로컬에서 수행하며, 기존 CLAUDE.md 파일 삭제를 권고한 대목이 화제가 됐다.\n• **실무 영향**: 지나치게 비대한 정적 지침 파일보다 클라우드 실행과 결과 중심 위임으로 워크플로우를 단순화하는 추세를 보여준다.",
+      "body_ko": "Claude Code 창시자 보리스 체르니가 지난 1년 동안 자신의 코딩 에이전트 활용 방식이 어떻게 바뀌었는지 12가지 팁으로 정리해 공개했다. 특히 답글에서 기존 CLAUDE.md 파일을 삭제하라고 조언한 대목이 개발자들 사이에서 가장 큰 화제를 모았다. 공개된 요약에 따르면 전체 작업의 95%를 클라우드 프로젝트에서 돌리고 나머지 5%만 로컬 환경에서 수행하는 비중으로 전환했다. 이는 모델 추론력과 도구 실행 안정성이 높아지면서 과도한 수동 규칙 문서나 상시 모니터링의 효율이 떨어졌음을 시사한다. 원문은 X 요약 스레드로 12개 세부 항목 전체 본문은 별도 링크 확인이 필요하지만, 핵심 방향은 명확하다. 팀 단위 AI 코딩 가이드라인도 길게 쌓기보다 정기적으로 덜어내고 클라우드 백그라운드 실행 비중을 점검할 시점이다.",
+      "author_profile": "@minchoi",
+      "publish_date": "2026-12-24T20:35:08.047Z",
+      "tags": [
+        "Claude Code",
+        "워크플로우",
+        "CLAUDE.md",
+        "실무 팁"
+      ],
+      "url": "https://x.com/minchoi/status/2136199013137371197",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 60,
+        "reposts": 11,
+        "replies": 26,
+        "views": 10657,
+        "platform": "x",
+        "account": "minchoi"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_43fc07ddaf",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 89,
+      "headline": "OpenAI Codex 사운드 통합 이후 MIDI·악보 직접 작곡 거부 이슈",
+      "title_ko": "OpenAI Codex 사운드 통합 이후 MIDI·악보 직접 작곡 거부 이슈",
+      "summary_ko": "• **기능 회귀**: codex-cli 0.179.0 및 Astra-6.3 환경에서 새 Sound 통합 뒤 MIDI·악보·코드 기반 원작 작곡 거부 현상이 보고됐다.\n• **우회 불가**: config.toml에서 Sound 플러그인을 비활성화해도 직접 MIDI 작곡 제한이 남고 플러그인 재설치를 안내하는 문제가 발생했다.\n• **실무 영향**: 편집 가능한 MIDI·기보 데이터는 생성 오디오 파일로 대체할 수 없어 도구 통합 시 기존 출력 경로 보존이 필수다.",
+      "body_ko": "오픈AI Codex와 ChatGPT에 새 Sound 기능이 통합된 뒤 MIDI·악보·코드로 직접 창작 음악을 작성하는 작업이 차단된다는 이슈가 Hacker News에서 큰 반향을 얻었다. 작성자는 codex-cli 0.179.0과 Astra-6.3 환경에서 저작권과 무관한 오리지널 작곡 요청도 거부되거나 WAV 생성 후 변환으로 우회된다고 지적했다. 편집 가능한 MIDI와 악보는 단순 오디오 파형 생성과 전혀 다른 워크플로우라 상호 대체가 불가능하다. 더 큰 문제는 config.toml에서 Sound 플러그인을 꺼도 직접 MIDI 작곡 금지가 풀리지 않고 도리어 비활성화한 플러그인을 다시 설치하라고 안내한다는 점이다. 신규 멀티모달 기능을 기본 통합할 때 기존 구조화 출력 경로와 사용자 옵트아웃이 깨지는 전형적인 회귀 사례다. 해당 이슈는 Hacker News 469포인트·댓글 201개를 기록하며 개발자 워크플로우 통제권 논의를 촉발했다.",
+      "author_profile": "@zacalot",
+      "publish_date": "2026-12-24T20:02:13.000Z",
+      "tags": [
+        "Codex",
+        "MIDI",
+        "개발자 도구",
+        "기능 회귀"
+      ],
+      "url": "https://github.com/openai/codex/issues/70477",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 469,
+        "comments": 201,
+        "discussion_url": "https://news.ycombinator.com/item?id=51042083"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_53bc57bc1b",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 89,
+      "headline": "오픈AI 'GPT-Live-1.2', 실시간 비디오·화면 공유 음성 대화 적용",
+      "title_ko": "오픈AI 'GPT-Live-1.2', 실시간 비디오·화면 공유 음성 대화 적용",
+      "summary_ko": "• **모델 적용**: 오픈AI의 새 음성 모델 GPT-Live-1.2가 Plus 이상 iOS·안드로이드 앱에 실시간 비디오와 화면 공유를 지원한다.\n• **동작 구조**: 음성·카메라·화면을 연속으로 보며 발화 시점을 스스로 판단하고, 복잡한 추론은 프런티어 모델에 위임한다.\n• **실무 영향**: 개발자는 OpenAI API로 화면을 보며 안내하는 소프트웨어 코파일럿이나 실시간 현장 진단 앱을 직접 구현할 수 있다.",
+      "body_ko": "오픈AI가 새 음성 모델 GPT-Live-1.2를 ChatGPT 모바일 앱의 실시간 음성 대화에 적용하며 카메라 비디오와 화면 공유를 통합했다. Plus 이상 유료 사용자부터 iOS와 안드로이드 앱에서 사용할 수 있다. 모델은 듣고 말하고 보는 입력을 동시에 처리하며 언제 개입해 말할지 스스로 판단한다. 고난도 추론이 필요한 구간은 오픈AI 프런티어 모델로 넘기는 하이브리드 구성을 채택했다. 일상 예시로는 가전 고장 진단, 가구 조립 확인, 메뉴판 번역, 화면 공유 중 특정 조건 알림 같은 사전 요청 워크플로우가 제시됐다. 개발자는 OpenAI API를 통해 화면을 보며 돕는 소프트웨어 코파일럿 등 실시간 멀티모달 도우미를 자사 앱에 내장할 수 있다.",
+      "author_profile": "joshproductletter",
+      "publish_date": "2026-12-25T02:03:50.000Z",
+      "tags": [
+        "GPT-Live-1.2",
+        "음성 AI",
+        "화면 공유",
+        "오픈AI"
+      ],
+      "url": "https://www.instagram.com/joshproductletter/p/DhWqUd6j95T/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0,
+        "platform": "instagram",
+        "account": "joshproductletter"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_e43daab233",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 88,
+      "headline": "ReSink: 하이브리드 LLM의 KV 축출 시 반복 루프 원인과 무학습 해법",
+      "title_ko": "ReSink: 하이브리드 LLM의 KV 축출 시 반복 루프 원인과 무학습 해법",
+      "summary_ko": "• **원인 규명**: 9개 하이브리드 LLM 계열 분석 결과, KV 캐시를 비울 때 순환 상태를 유지하면 경계 어텐션 싱크 트리거가 사라져 반복 루프가 발생했다.\n• **제안 기법**: ReSink는 경계 토큰만 제로 선형 상태로 평가하고 이후 토큰에만 프리픽스 상태를 전달해 추가 KV 슬롯 없이 0.7% 미만 오버헤드로 안정화한다.\n• **실무 영향**: 장문 서빙 메모리를 줄이려는 하이브리드 모델 운영에서 무학습 상태로 안전하게 KV 축출 정책을 적용할 수 있다.",
+      "body_ko": "HF 데일리 페이퍼(목록일 12월 25일, 원 논문 발행일 12월 19일)에 오른 ReSink 연구는 하이브리드 LLM의 장문 서빙 중 KV 캐시 축출 문제를 분석한다. 선형 순환 계층과 소프트맥스 어텐션을 섞은 하이브리드 모델은 순환 상태를 유지한 채 과거 KV를 지우면 심한 반복 루프에 빠지는 현상을 보인다. 연구진은 9개 하이브리드 계열에서 초기 제로 선형 상태가 경계 단어를 공유 싱크 키와 비영(non-zero) 싱크 값으로 매핑한다는 원리를 찾아냈다. 축출 지점 사이에서 기존 상태를 그대로 넘기면 이 트리거가 지워지고, 순수 트랜스포머용 제로 값 가상 싱크는 상태 드리프트를 유발한다. 이를 해결한 ReSink는 재학습 없이 경계 토큰만 제로 선형 상태로 계산하고 후속 토큰에 프리픽스 상태를 전달하는 규칙을 제안한다. 별도 KV 슬롯이나 특수 토큰, RoPE 드리프트 없이 지연 오버헤드를 0.7% 미만으로 억제해 실전 서빙 효율을 높인다.",
+      "author_profile": "ooff123",
+      "publish_date": "2026-12-25T00:00:00.000Z",
+      "tags": [
+        "하이브리드 LLM",
+        "KV 캐시",
+        "추론 최적화",
+        "논문"
+      ],
+      "url": "https://huggingface.co/papers/2612.32186",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 30,
+        "comments": 1,
+        "arxiv_id": "2612.32186",
+        "paper_published_at": "2026-12-19T00:00:00.000Z",
+        "github_repo": null
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "x_1d65d184b6",
+      "category_id": "x",
+      "category_name": "X",
+      "signal_id": "product",
+      "signal_name": "제품 신기능",
+      "importance": 88,
+      "headline": "ChatGPT·Codex, 영상 화면과 동기화된 스테레오 사운드 생성 지원",
+      "title_ko": "ChatGPT·Codex, 영상 화면과 동기화된 스테레오 사운드 생성 지원",
+      "summary_ko": "• **기능 업데이트**: 오픈AI가 ChatGPT와 Codex의 사운드 생성 기능을 고도화해 영상 분석 기반 스테레오 오디오 합성을 공개했다.\n• **지원 범위**: 화면 속 동작에 맞춘 효과음, 환경음, 기악 음악, 음성을 고해상도 스테레오로 생성하고 레이어링할 수 있다.\n• **실무 영향**: 게임·숏폼·시뮬레이션 제작에서 별도 Foley 편집 없이 영상과 맞물린 사운드 프로토타입을 빠르게 확보한다.",
+      "body_ko": "오픈AI가 ChatGPT와 Codex에서 영상 내용을 인식해 화면 사건에 동기화된 사운드를 만드는 기능을 한층 강화했다. 효과음, 주변 환경음, 기악 음악, 대사를 모두 고품질 스테레오 오디오로 생성하고 여러 트랙으로 레이어링할 수 있다. 단순 텍스트 프롬프트 기반 효과음 생성을 넘어 입력된 영상 프레임의 타이밍을 따라가며 소리를 맞춘다는 점이 핵심이다. 게임 프로토타입, 짧은 영상 콘텐츠, 인터랙티브 월드 제작 시 사운드 에셋 수급과 싱크 작업 시간을 크게 줄여준다. 다만 별도 Hacker News 제보처럼 사운드 통합 이후 기존 MIDI·악보 직접 작성 경로와의 충돌 가능성은 개발자 입장에서 함께 주시할 필요가 있다. 멀티모달 생성 파이프라인이 영상에서 오디오 후반 작업까지 통합되는 흐름을 단적으로 보여준다.",
+      "author_profile": "@minchoi",
+      "publish_date": "2026-12-24T15:21:15.293Z",
+      "tags": [
+        "ChatGPT",
+        "Codex",
+        "오디오 생성",
+        "멀티모달"
+      ],
+      "url": "https://x.com/minchoi/status/2136120022842200421",
+      "sources": [
+        "X"
+      ],
+      "metrics": {
+        "likes": 96,
+        "reposts": 12,
+        "replies": 29,
+        "views": 11721,
+        "platform": "x",
+        "account": "minchoi"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_b2f0b70780",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 87,
+      "headline": "LLaVA-OneVision-2.5: 코덱 기반 30fps 스트리밍 멀티모달 모델",
+      "title_ko": "LLaVA-OneVision-2.5: 코덱 기반 30fps 스트리밍 멀티모달 모델",
+      "summary_ko": "• **모델 공개**: 4B·9B 규모의 OV2.5는 공유 가중치로 오프라인·실시간 영상 이해를 통합하고 코덱 토큰화로 최대 30fps 스트리밍을 지원한다.\n• **성능 수치**: OV2.5-9B는 23개 오프라인 벤치마크 중 22개에서 Qwen3.5-9B를 앞섰고 시각 토큰을 2.3~24.1배 줄였으며 OVO-Bench 72.0점을 기록했다.\n• **실무 영향**: 고주사율 화면 인지가 필요한 컴퓨터 유즈 에이전트와 로보틱스의 영상 입력 비용과 지연 병목을 대폭 완화한다.",
+      "body_ko": "HF 데일리 페이퍼(목록일 12월 25일, 원 논문 발행일 12월 23일)에 선정된 LLaVA-OneVision-2.5는 컴퓨터 유즈와 체화 AI를 위한 고프레임 스트리밍 멀티모달 모델군이다. 4B와 9B 두 크기로 구성되며 공유 가중치로 오프라인 영상 이해와 최대 30fps 실시간 스트리밍을 모두 처리한다. 핵심 기법인 Adaptive Peak-Canvas는 비디오 비트스트림의 코딩 비용을 활용해 가장 변화가 큰 공간 블록을 골라 고정 토큰 예산 안에서 전체 화면을 덮는다. 추론 시에는 부모 스트림이 프레임을 계속 읽는 동안 분기 디코더가 응답을 생성해 메모리에 커밋하는 fork-and-commit 듀플렉스 구조를 쓴다. 실험에서 OV2.5-9B는 오프라인 영상 벤치마크 23개 중 22개에서 Qwen3.5-9B를 앞섰고, 10개 과제에서는 시각 토큰을 2.3~24.1배 절감하면서도 동등 이상의 점수를 냈다. 스트리밍 평가인 OVO-Bench에서도 72.0점을 달성해 MOSS-VL-11B의 70.2점을 상회했다.",
+      "author_profile": "yiyexy",
+      "publish_date": "2026-12-25T00:00:00.000Z",
+      "tags": [
+        "멀티모달",
+        "스트리밍 영상",
+        "LLaVA",
+        "벤치마크"
+      ],
+      "url": "https://huggingface.co/papers/2612.38897",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 8,
+        "comments": 1,
+        "arxiv_id": "2612.38897",
+        "paper_published_at": "2026-12-23T00:00:00.000Z",
+        "github_repo": "https://github.com/EvolvingLMMs-Lab/LLaVA-OneVision-2.5"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hfpapers_125629bd8c",
+      "category_id": "hfpapers",
+      "category_name": "HF Daily Papers",
+      "signal_id": "research",
+      "signal_name": "연구·논문·새 기법",
+      "importance": 86,
+      "headline": "WorldVerse: 3D 일관성과 임의 경로 탐색을 통합한 생성형 월드 모델",
+      "title_ko": "WorldVerse: 3D 일관성과 임의 경로 탐색을 통합한 생성형 월드 모델",
+      "summary_ko": "• **통합 설계**: WorldVerse는 프레임별 VAE 잠재와 양방향 조인트 어텐션으로 이산 시점과 연속 궤적을 단일 패스로 합성한다.\n• **위치 인코딩**: 프레임 인덱스 대신 포즈 랭크를 쓰는 RankRoPE와 3DGS·포인트클라우드 가이드를 결합해 재방문 공간 일관성을 강화한다.\n• **실무 영향**: 불필요한 전환 프레임 연산을 줄이면서도 다중 경로 탐색이 가능한 3D 월드 생성의 기반 구조를 제시한다.",
+      "body_ko": "HF 데일리 페이퍼(목록일 12월 25일, 원 논문 발행일 12월 23일)에 올라온 WorldVerse는 제한된 관측에서 일관된 3D 월드를 만드는 비디오 디퓨전 월드 모델이다. 기존 시점 기반 모델은 궤적 매끄러움이 떨어지고, 궤적 기반 비디오 모델은 전환 프레임에 연산을 낭비하며 재방문 시 일관성이 약해지는 한계가 있었다. WorldVerse는 프레임별 VAE 잠재 표현과 양방향 조인트 어텐션을 도입해 이산·연속·혼합 레이아웃을 한 번에 구성하도록 시점과 연속 클립을 분리했다. 또한 프레임 순번 대신 포즈 순위를 사용하는 RankRoPE를 적용해 경로 부드러움, 순열 불변성, 재방문 공간 기억력을 함께 확보했다. 여기에 포인트클라우드 또는 3D Gaussian Splatting 사전 정보와 Plücker 레이를 통합 3D 렌더링 가이드로 주입했다. 초록에 정량 수치는 별도 요약돼 있지 않지만, 희소 관측 기반 3D 탐색과 생성형 시뮬레이션의 구조적 병목을 정면으로 겨냥한 연구다.",
+      "author_profile": "Yuppie1204",
+      "publish_date": "2026-12-25T00:00:00.000Z",
+      "tags": [
+        "월드 모델",
+        "3DGS",
+        "비디오 디퓨전",
+        "논문"
+      ],
+      "url": "https://huggingface.co/papers/2612.39578",
+      "sources": [
+        "HF Daily Papers"
+      ],
+      "metrics": {
+        "upvotes": 23,
+        "comments": 1,
+        "arxiv_id": "2612.39578",
+        "paper_published_at": "2026-12-23T00:00:00.000Z",
+        "github_repo": "https://github.com/YuxueYang1204/WorldVerse"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_f8a0085a1b",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "model",
+      "signal_name": "새 모델·버전 출시·프리뷰·벤치마크",
+      "importance": 85,
+      "headline": "일본 국립정보학연구소, 오픈웨이트 'LLM-jp-4.2' 8B 모델 공개",
+      "title_ko": "일본 국립정보학연구소, 오픈웨이트 'LLM-jp-4.2' 8B 모델 공개",
+      "summary_ko": "• **오픈 모델**: 일본 국립정보학연구소가 풀스크래치 사전학습 기반 LLM-jp-4.2의 8B thinking 모델과 GGUF·FP8 양자화본을 Apache 2.0으로 공개했다.\n• **학습 파이프라인**: SFT·DPO 후 수학·경쟁 프로그래밍·버그 수정 강화학습과 증류를 거쳐 동급 평균 점수에서 Qwen3.5-9B를 앞섰다.\n• **실무 영향**: 로컬 실행 가능한 8B 에이전트·추론 모델 선택지가 넓어졌으며 32B-A3B 및 33B 후속 공개도 예정돼 있다.",
+      "body_ko": "일본 국립정보학연구소(NII)가 12월 25일 오픈웨이트 모델 시리즈 LLM-jp-4.2의 첫 라인업인 8B 모델을 무상 공개했다. 타사 모델 추가 학습이 아니라 사전학습부터 독자 개발한 풀스크래치 모델로 Hugging Face를 통해 Apache 2.0 라이선스로 배포된다. 사후학습은 1단계 SFT·DPO에서 일반 지시·터미널 조작·버그 수정 데이터를 익힌 뒤, 2단계에서 수학·경쟁 프로그래밍·버그 수정 3개 분야 강화학습을 개별 수행했다. 마지막 3단계 증류를 거쳐 최종 모델 llm-jp-4.2-8b-thinking과 투기적 디코딩용 드래프트 모델 eagle3가 함께 공개됐다. 발표 자료 기준 평균 벤치마크 점수에서 Qwen3.5-9B를 웃돌며 동급 파라미터 대비 파레토 프론티어 성능을 보였다. FP8 및 GGUF 양자화 버전과 공개 가능한 학습 데이터셋도 함께 제공되며 32B-A3B와 33B 모델이 후속 준비 중이다.",
+      "author_profile": "@gigazine.net",
+      "publish_date": "2026-12-25T03:51:38.762Z",
+      "tags": [
+        "오픈웨이트",
+        "8B 모델",
+        "GGUF",
+        "강화학습"
+      ],
+      "url": "https://gigazine.net/news/20261225-llm-jp-4-2/",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 3,
+        "reposts": 1,
+        "replies": 0,
+        "bluesky_url": "https://bsky.app/profile/gigazine.net/post/3n5hoywfwif2v"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "instagram_b7a739949b",
+      "category_id": "instagram",
+      "category_name": "Instagram",
+      "signal_id": "practice",
+      "signal_name": "AI 활용 사례·워크플로우 팁",
+      "importance": 84,
+      "headline": "클로드 수정 프롬프트, '고쳐 줘' 대신 목표 한 줄 명시 시 누락 감소",
+      "title_ko": "클로드 수정 프롬프트, '고쳐 줘' 대신 목표 한 줄 명시 시 누락 감소",
+      "summary_ko": "• **실험 비교**: 연습용 보고서에 오류 7개를 숨긴 뒤 동일 원본과 함께 Claude Code(Sonnet)에 두 가지 방식으로 검수를 시켰다.\n• **결과 차이**: '고쳐 줘'만 보냈을 땐 6개만 수정했지만, '임원 보고에서 질문이 없게'라는 목표와 대조 지시를 주자 7개를 모두 바로잡았다.\n• **실무 영향**: 소요 시간 차이는 약 10초에 불과해 문서·코드 리뷰 프롬프트에 완료 기준과 목표를 한 줄 덧붙이는 가성비가 높다.",
+      "body_ko": "앤트로픽 클로드 개발 리드의 강연 팁을 바탕으로 수정 요청 프롬프트의 표현 차이를 직접 실험한 사례가 공유됐다. 실험자는 원본 파일과 함께 오류 7개를 심어둔 연습용 보고서를 Claude Code(Sonnet)에 두 번씩 입력했다. 단순히 '고쳐 줘'라고만 요청하자 모델은 6개만 수정하고 근거 없는 '2분기 연속' 감소 문구는 확인 필요 표시만 남긴 채 넘어갔다. 반면 '내일 임원 보고에서 질문이 하나도 안 나오게'라는 구체적 목표를 주고 원본과 한 줄씩 대조하게 하자 숨긴 오류 7개를 모두 바로잡았다. 전체 소요 시간은 목표 명시 버전이 약 10초 더 걸리는 데 그쳤다. 실무에서 에이전트에게 리뷰나 검증을 맡길 때는 동사형 지시 대신 통과 기준이 분명한 목표 문장을 제공하는 것이 품질을 높이는 간단한 방법이다.",
+      "author_profile": "joshproductletter",
+      "publish_date": "2026-12-24T11:11:32.000Z",
+      "tags": [
+        "프롬프트",
+        "Claude Code",
+        "문서 검증",
+        "실무 팁"
+      ],
+      "url": "https://www.instagram.com/joshproductletter/reel/DhVEIsqsUHo/",
+      "sources": [
+        "Instagram"
+      ],
+      "metrics": {
+        "likes": 12,
+        "reposts": 0,
+        "replies": 56,
+        "views": 0,
+        "platform": "instagram",
+        "account": "joshproductletter"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_f6b522cfe5",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 83,
+      "headline": "힉스필드, 클로드 오퍼스 5.6과 MCP 연동해 3D 시각효과 제어 지원",
+      "title_ko": "힉스필드, 클로드 오퍼스 5.6과 MCP 연동해 3D 시각효과 제어 지원",
+      "summary_ko": "• **MCP 연동**: Higgsfield가 MCP 서버를 통해 Claude Opus 5.6을 3D CGI·VFX 제작 워크플로우와 연결한다고 발표했다.\n• **주요 기능**: 3D 에셋 생성, 카메라·조명 세팅, 파괴·연기·화재 시뮬레이션, 얼굴 리깅 및 애니메이션을 Claude 내에서 제어한다.\n• **실무 영향**: 텍스트·코드 영역을 넘어 3D 영상 연출과 시각효과 툴체인이 표준 MCP 에이전트 제어 대상으로 확장되고 있다.",
+      "body_ko": "Higgsfield가 자사 MCP 연동을 통해 Claude Opus 5.6을 CGI와 VFX 제작 파이프라인에 직접 붙이는 기능을 공개했다. 사용자는 Claude 대화 인터페이스에서 Higgsfield MCP를 호출해 3D 에셋을 생성할 수 있다. 카메라 구도와 조명 배치 같은 연출 파라미터 설정은 물론 파괴·연기·화재 같은 물리 효과 시뮬레이션까지 명령 범위로 포함한다. 얼굴 리깅과 표정 애니메이션도 지원 목록에 올랐다. 공개 게시물은 기능 요약 안내 중심이라 구체적인 렌더링 시간이나 가격 정책은 공식 문서 확인이 필요하다. 그래도 최상위 추론 모델과 MCP가 3D 그래픽·VFX 전문 도구까지 통합하는 대표 사례로 주목된다.",
+      "author_profile": "@higgsfield.ai",
+      "publish_date": "2026-12-24T16:41:09.000Z",
+      "tags": [
+        "MCP",
+        "Claude Opus 5.6",
+        "3D",
+        "VFX"
+      ],
+      "url": "https://www.threads.com/@higgsfield.ai/post/DhVp7OfEUfZ",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 31,
+        "reposts": 2,
+        "replies": 4,
+        "platform": "threads",
+        "account": "higgsfield.ai"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_ed6fd20e2b",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 82,
+      "headline": "뉴욕주, 2022년 이후 AI 모델 학습 데이터 정보 공개 의무화",
+      "title_ko": "뉴욕주, 2022년 이후 AI 모델 학습 데이터 정보 공개 의무화",
+      "summary_ko": "• **법안 서명**: 캐시 호철 뉴욕주지사가 AI 학습 데이터 투명성법과 생성 콘텐츠 식별 의무화 법안 2건에 서명했다.\n• **적용 범위**: 기업 규모와 무관하게 2022년 이후 출시된 유·무료 생성 AI 모델에 내년 1월 1일까지 웹사이트 공개를 요구한다.\n• **실무 영향**: 개발팀은 데이터 출처·규모·저작권 및 개인정보 포함 여부와 라이선스 확보 이력을 사전 문서화해야 한다.",
+      "body_ko": "미국 뉴욕주가 AI 개발사를 대상으로 모델 학습 데이터 정보 공개를 의무화하는 법안을 확정했다. 내년 1월 1일부터 적용되며 2022년 1월 1일 이후 뉴욕 주민에게 제공된 기존 유·무료 생성 AI 모델도 대상에 포함된다. 기업 규모나 매출 예외를 두지 않았고 항공기 운항 전용이나 연방 국방·안보용 모델만 제외했다. 사업자는 학습 데이터 출처와 규모, 저작권 보호 자료와 개인정보 포함 여부, 구매·라이선스 취득 여부를 공개해야 한다. 신규 모델 출시나 대규모 수정 시에도 사전 공개가 요구된다. 다만 개별 저작물 목록까지 공개하도록 강제하지는 않아 앞서 유사법을 시행한 캘리포니아처럼 정보 공개 범위와 실효성을 둘러싼 논쟁은 이어질 전망이다.",
+      "author_profile": "박찬 기자",
+      "publish_date": "2026-12-25T03:00:20.000Z",
+      "tags": [
+        "AI 규제",
+        "학습 데이터",
+        "투명성",
+        "뉴욕주"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218866",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "aitimes_47ac88fe89",
+      "category_id": "aitimes",
+      "category_name": "AI타임스",
+      "signal_id": "policy",
+      "signal_name": "정책·규제·인프라 (기술 영향 큰 것만)",
+      "importance": 80,
+      "headline": "EU AI 과학자문단, 재귀적 자기개선 대응 국제 협약 촉구",
+      "title_ko": "EU AI 과학자문단, 재귀적 자기개선 대응 국제 협약 촉구",
+      "summary_ko": "• **의견서 공개**: EU AI법 기반 독립 전문가 60명으로 구성된 AI 과학자문단이 연구개발 자동화와 RSI 대응 의견서를 발표했다.\n• **핵심 권고**: 안전성이 입증될 때까지 최첨단 AI 성능 향상을 일시 중단할 수 있는 장치와 국제 협약 체결을 요청했다.\n• **실무 영향**: 프론티어 모델 개발 파이프라인의 인간 감독 요건과 자동화 평가 거버넌스 기준이 한층 강화될 수 있다.",
+      "body_ko": "유럽연합의 독립 AI 과학자문단이 AI 연구개발 자동화를 제한하고 재귀적 자기개선(RSI) 위험에 대비한 국제 협약 마련을 촉구했다. 자문단은 EU AI법에 따라 AI 평가·안전·사이버보안 등 다양한 분야 전문가 60명으로 구성된 기구다. 주요 개발사들이 연구개발 자동화에 속도를 내면서 일부 기업은 2027~2028년 RSI 가능성을 언급하고 있다고 전했다. 자문단은 고난도 AI 연구 전 과정이 단기간에 자동화될지는 불확실하지만 경쟁 구도에서 가능성을 배제할 수 없다고 봤다. 특히 AI가 후속 모델 개발에 직접 관여하면서 인간의 감독이 약화될 수 있다는 점을 핵심 위험으로 지목했다. 이에 따라 안전성 입증 전까지 필요 시 최첨단 성능 향상을 멈출 수 있는 제어 수단 마련을 권고했다.",
+      "author_profile": "임대준 기자",
+      "publish_date": "2026-12-25T02:23:40.000Z",
+      "tags": [
+        "EU AI법",
+        "RSI",
+        "AI 안전",
+        "국제 협약"
+      ],
+      "url": "https://www.aitimes.com/news/articleView.html?idxno=218867",
+      "sources": [
+        "AI타임스"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "hackernews_b75f5242de",
+      "category_id": "hackernews",
+      "category_name": "Hacker News",
+      "signal_id": "practice",
+      "signal_name": "AI 활용 사례·워크플로우 팁",
+      "importance": 78,
+      "headline": "M5 Ultra 256GB 로컬 머신 리스 vs 클라우드 AI 구독 비용 논의",
+      "title_ko": "M5 Ultra 256GB 로컬 머신 리스 vs 클라우드 AI 구독 비용 논의",
+      "summary_ko": "• **비용 비교**: 10,799달러 또는 월 224.16달러 36개월 리스 조건의 Apple Studio M5 Ultra 256GB를 AI 구독 대안으로 검토하는 논의가 이어졌다.\n• **실행 규모**: 작성자 추정 기준으로 1M 컨텍스트의 Muse Spark Glimmer급 모델 4~7개를 동시 구동해 멀티 에이전트 실험이 가능하다.\n• **실무 영향**: 프론티어 지능은 클라우드에 맡기더라도 상시 에이전트·소형 파인튜닝 비용을 로컬 하드웨어와 균형 배분하는 관점이 부상했다.",
+      "body_ko": "Hacker News에서 고사양 통합 메모리 로컬 머신을 장기 리스로 운용하는 것이 클라우드 AI 구독보다 나은지 묻는 스레드가 121포인트·댓글 122개를 모았다. 논의 대상은 일시불 10,799달러 또는 36개월 무이자 리스 성격의 월 224.16달러 구성인 Apple Studio M5 Ultra 256GB 모델이다. 작성자는 최근 애플 실리콘 기반 에이전트 클라우드 수요와 칩 수급 상황을 고려하면 감가 방어가 유리할 수 있다고 봤다. 해당 장비로는 1M 컨텍스트의 중·소형 모델 4~7개를 동시에 띄워 에이전트 스웜이나 소형 파인튜닝 실험을 돌릴 수 있다고 추정했다. 물론 최상위 프론티어 모델 성능에는 미치지 못한다는 한계를 분명히 전제했다. 지속적인 추론 호출량이 큰 개발자라면 API 종량제와 로컬 상시 추론의 손익분기점을 점검해볼 만한 사례다.",
+      "author_profile": "@tabs_and_coffee",
+      "publish_date": "2026-12-24T15:58:39.000Z",
+      "tags": [
+        "로컬 LLM",
+        "Apple Silicon",
+        "비용 최적화",
+        "에이전트"
+      ],
+      "url": "https://news.ycombinator.com/item?id=51039208",
+      "sources": [
+        "Hacker News"
+      ],
+      "metrics": {
+        "points": 121,
+        "comments": 122,
+        "discussion_url": "https://news.ycombinator.com/item?id=51039208"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "bluesky_53b4968d13",
+      "category_id": "bluesky",
+      "category_name": "Bluesky",
+      "signal_id": "devtool",
+      "signal_name": "개발자 도구·에이전트 (코딩 에이전트, MCP, CLI)",
+      "importance": 76,
+      "headline": "maki.sh Rust 코딩 하네스와 oMLX 조합 기반 로컬 LLM 스택 후기",
+      "title_ko": "maki.sh Rust 코딩 하네스와 oMLX 조합 기반 로컬 LLM 스택 후기",
+      "summary_ko": "• **도구 조합**: 네이티브 Rust TUI 코딩 에이전트 maki.sh와 North Mini Code 모델, oMLX 로컬 호스팅 조합이 블루스카이에서 주목받았다.\n• **효율 주장**: maki.sh는 컨텍스트 토큰 절감 기법으로 벤치마크 기준 2배 저렴하고 2배 빠르며, oMLX는 95% 캐시 적중률을 보였다고 소개됐다.\n• **실무 영향**: 모든 작업을 bash로만 밀어붙이지 않고 전용 도구를 잘 호출하는 소형 모델과 하네스 매칭이 로컬 생산성을 좌우한다.",
+      "body_ko": "블루스카이 개발자 커뮤니티에서 로컬 LLM 코딩 스택 조합으로 maki.sh 하네스와 North Mini Code, oMLX가 실사용 후기와 함께 공유됐다. maki.sh는 컨텍스트 토큰 절감 기법을 전면에 내세운 네이티브 Rust TUI 코딩 에이전트로, 소개 문구상 벤치마크에서 비용 2배 절감과 속도 2배 향상을 주장한다. 작성자는 다른 소형 모델들이 전용 툴 대신 모든 동작을 bash 명령으로 해결하려는 경향이 있는 반면 North Mini Code는 도구 활용이 안정적이라고 평가했다. 로컬 서빙 계층으로 사용한 oMLX는 설정 편의성과 함께 95% 수준의 캐시 적중률을 제공해 반복 코딩 루프 체감 속도를 높여준다고 전했다. 다만 개별 사용자 경험과 프로젝트 소개 문구에 기반한 정보이므로 실제 저장소 규모별 정확도와 회귀율은 자체 벤치마크가 필요하다. 로컬 코딩 에이전트를 꾸릴 때 모델 크기보다 하네스·도구 호출 궁합과 프롬프트 캐싱 효율이 중요함을 보여주는 사례다.",
+      "author_profile": "@jacobharr.is",
+      "publish_date": "2026-12-24T16:46:52.354Z",
+      "tags": [
+        "코딩 하네스",
+        "Rust TUI",
+        "로컬 LLM",
+        "캐싱"
+      ],
+      "url": "https://maki.sh/",
+      "sources": [
+        "Bluesky"
+      ],
+      "metrics": {
+        "likes": 11,
+        "reposts": 0,
+        "replies": 11,
+        "bluesky_url": "https://bsky.app/profile/jacobharr.is/post/3n5gju7cyjc2v"
+      },
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "geeknews_7e24862805",
+      "category_id": "geeknews",
+      "category_name": "GeekNews",
+      "signal_id": "insight",
+      "signal_name": "💡 소셜 인사이트·실무 활용 팁·모델 체감 리뷰·프롬프트 노하우",
+      "importance": 75,
+      "headline": "케빈 버자드, AI 시대 수학 박사 교육 실험 '랭글랜즈 랩' 구상",
+      "title_ko": "케빈 버자드, AI 시대 수학 박사 교육 실험 '랭글랜즈 랩' 구상",
+      "summary_ko": "• **교육 실험**: 케빈 버자드가 AI로 새 정리 증명이 쉬워진 변화에 맞춰 팀 기반 '랭글랜즈 랩' 운영 계획을 밝혔다.\n• **운영 구조**: 2027년 10월부터 임페리얼에서 박사생 5명과 박사후연구원 3명이 4년간 Lean 형식화와 지식 기록에 집중한다.\n• **실무 영향**: 정형화된 문제 풀이보다 추상 개념을 깊이 이해하고 설명·검증하는 역량이 연구와 엔지니어링의 핵심 자산이 된다.",
+      "body_ko": "형식 수학 연구자 케빈 버자드가 AI 시대에 맞춘 순수수학 박사과정 재설계 실험으로 랭글랜즈 랩 구상을 공개했다. 기존에는 개별 연구자가 난제를 풀어 새 정리를 증명하며 사고력과 끈기를 길렀지만, AI가 이 과정을 빠르게 돕는 환경이 되면서 교육 목표를 다시 세울 필요가 있다고 판단했다. 연구실은 임페리얼에서 박사과정생 5명과 박사후연구원 3명을 모집해 2027년 10월부터 4년간 한 팀으로 운영할 계획이다. 특정 난제 해결을 목표로 고정하지 않고 AI로 증명한 개수 대신 사람이 어려운 수학을 이해하고 설명하는 역량에 초점을 둔다. 참여자들은 Lean으로 수학을 형식화하고 전문가가 줄어드는 분야의 지식을 정리해 모든 결과물을 무료로 공개한다. 자동화 도구가 강해질수록 검증·설명·협업 능력을 어떻게 기를지 보여주는 흥미로운 학계 실험이다.",
+      "author_profile": "neo",
+      "publish_date": "2026-12-25T01:41:59.000Z",
+      "tags": [
+        "Lean",
+        "형식 검증",
+        "AI 교육",
+        "수학 연구"
+      ],
+      "url": "https://news.hada.io/topic?id=39659",
+      "sources": [
+        "GeekNews"
+      ],
+      "metrics": {},
+      "curated_by": "ldk-hub"
+    },
+    {
+      "id": "threads_5fcff0bbdb",
+      "category_id": "threads",
+      "category_name": "Threads",
+      "signal_id": "insight",
+      "signal_name": "💡 소셜 인사이트·실무 활용 팁·모델 체감 리뷰·프롬프트 노하우",
+      "importance": 72,
+      "headline": "96시간 AI 단편 애니메이션 대회 'RUN:TIME Sakuga' 결과 발표",
+      "title_ko": "96시간 AI 단편 애니메이션 대회 'RUN:TIME Sakuga' 결과 발표",
+      "summary_ko": "• **대회 결과**: 단 96시간 동안 단편 애니메이션을 제작하는 RUN:TIME Sakuga의 최종 수상작 23편이 발표됐다.\n• **규칙과 규모**: 화면 어딘가에 노란색 요소를 넣는 단일 제약 아래 총상금 20만 달러 규모로 진행됐다.\n• **실무 영향**: 생성형 AI와 에이전트 도구가 개인·소팀의 단편 애니메이션 프로덕션 리드타임을 며칠 단위로 압축하고 있음을 보여준다.",
+      "body_ko": "AI 단편 애니메이션 제작 대회 RUN:TIME Sakuga의 심사 결과가 Threads를 통해 공개됐다. 참가자들은 화면 속에 노란색 요소 하나를 반드시 포함한다는 단일 규칙 아래 96시간 안에 단편 작품을 완성해야 했다. 최종 수상작은 총 23편이며 전체 상금 규모는 20만 달러다. 게시물은 수상작 축하와 전체 명단 안내 중심이라 개별 작품의 파이프라인 상세는 별도 확인이 필요하다. 그럼에도 나흘이라는 짧은 제작 기간과 20만 달러 상금 규모는 AI 영상 제작 생태계가 실험 단계를 넘어 경쟁력 있는 창작 포맷으로 자리 잡고 있음을 보여준다. 향후 에이전트 기반 스토리보드·사운드·렌더 자동화가 결합되며 1인 애니메이션 제작 진입장벽은 더 낮아질 전망이다.",
+      "author_profile": "@higgsfield.ai",
+      "publish_date": "2026-12-24T04:46:55.000Z",
+      "tags": [
+        "AI 애니메이션",
+        "영상 생성",
+        "해커톤",
+        "크리에이티브"
+      ],
+      "url": "https://www.threads.com/@higgsfield.ai/post/DhUYMHdkmqh",
+      "sources": [
+        "Threads"
+      ],
+      "metrics": {
+        "likes": 23,
+        "reposts": 0,
+        "replies": 3,
+        "platform": "threads",
+        "account": "higgsfield.ai"
+      },
+      "curated_by": "ldk-hub"
+    }
+  ]
+}

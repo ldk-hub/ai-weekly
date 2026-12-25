@@ -1886,6 +1886,84 @@ module.exports = {
     ],
     use_case: "정형화된 영상 템플릿에서 벗어나 코드 기반 단편 애니메이션과 정밀 싱크 사운드를 처음부터 실험 제작할 때",
     tags: ["creative-coding", "shaders", "agent-skills", "claude-code", "motion-graphics"]
+  },
+  "lymvista/DeskDive": {
+    category: "agent",
+    title_ko: "DeskDive — Rust 기반 초경량 크로스플랫폼 컴퓨터 유즈(GUI) 에이전트",
+    catchphrase: "약 14~17MB 바이너리와 6ms 미만 화면 캡처·무텔레메트리로 동작하는 OpenAI Skydive 오픈소스 대안",
+    summary_ko: "OpenAI Skydive를 대체하는 Rust 네이티브 데스크톱 자동화·GUI 제어 에이전트입니다. Linux(Wayland), macOS, Windows에서 14~17MB 수준으로 실행되며 6ms 미만의 저지연 캡처와 즉각적인 사용자 제어권 회수를 지원합니다. DeepSeek, Ollama 등 임의의 LLM 백엔드와 MCP 프로토콜 연결, 음성 제어를 기본 제공합니다.",
+    key_features: [
+      "Linux·macOS·Windows 네이티브 Rust 바이너리(~14~17MB) 및 6ms 미만 저지연 화면 캡처",
+      "텔레메트리 없는 로컬 실행과 작업 중 즉각적인 사용자 테이크오버(제어권 전환)",
+      "DeepSeek·Ollama·Claude Code·Codex 등 모델 비종속 연동 및 MCP·음성 제어 지원"
+    ],
+    use_case: "무거운 클라우드 종속 없이 로컬 PC 화면을 빠르고 안전하게 제어하는 GUI 에이전트 대안을 찾을 때",
+    tags: ["computer-use", "rust", "desktop-agent", "mcp", "claude-code"]
+  },
+  "adaptyteam/paywall-expert": {
+    category: "skill",
+    title_ko: "paywall-expert — 수익 수치 기반으로 페이월·가격 결정을 돕는 Claude Code 스킬",
+    catchphrase: "구독형 앱의 페이월·가격 실험을 매출 근거로 출시·보류·롤백 판단하도록 안내하는 전용 스킬",
+    summary_ko: "모바일·SaaS 구독 서비스의 페이월(Paywall)과 요금제 실험 결과를 매출 영향 관점에서 검토하는 Python 기반 Claude Code 스킬입니다. 단순히 전환율만 보지 않고 실제 수익 지표를 근거로 출시(ship), 보류(hold), 롤백(roll back) 의사결정을 체계적으로 도출하도록 설계됐습니다.",
+    key_features: [
+      "수익 영향 수치를 중심으로 한 페이월·요금제 의사결정 프레임워크",
+      "실험 결과에 대한 출시·보류·롤백 판정 기준 구조화",
+      "Claude Code 스킬 포맷으로 구독 제품 분석 워크플로우에 즉시 결합"
+    ],
+    use_case: "구독형 서비스의 페이월 변경이나 요금제 실험을 출시·유지·롤백할지 데이터 기반으로 결정할 때",
+    tags: ["paywall", "pricing", "subscriptions", "claude-skills", "claude-code"]
+  },
+  "mirabase/mirabase": {
+    category: "mcp",
+    title_ko: "mirabase — 버전 파일·지식베이스·장기 메모리를 컨텍스트 팩으로 묶는 MCP 시스템",
+    catchphrase: "Claude Code·Codex·Cursor가 하나의 공유 공간에서 인용·토큰 예산 기반 컨텍스트 팩을 컴파일",
+    summary_ko: "AI 에이전트에 정확한 문맥을 공급하기 위한 오픈소스(TypeScript) 컨텍스트 시스템으로, 파일을 넣으면 태스크별 최적 컨텍스트로 변환하는 'Agentic Dropbox'를 지향합니다. 내장 Context Compiler가 버전 관리 파일, 검색 가능한 지식베이스, 장기 메모리를 인용과 토큰 예산이 적용된 단일 컨텍스트 팩으로 컴파일합니다. 하나의 Space를 Claude Code, Codex, Cursor 및 모든 MCP 클라이언트와 공유할 수 있습니다.",
+    key_features: [
+      "버전 파일·지식베이스·장기 메모리를 인용·토큰예산 적용 컨텍스트 팩으로 컴파일",
+      "Claude Code·Codex·Cursor 등 복수 코딩 에이전트가 하나의 공유 Space 동시 접근",
+      "셀프 호스팅 가능한 TypeScript 오픈소스 및 표준 MCP 서버 인터페이스 지원"
+    ],
+    use_case: "여러 코딩 에이전트가 프로젝트 문서와 장기 메모리를 토큰 낭비 없이 하나의 공간에서 공유해야 할 때",
+    tags: ["agent-context", "mcp-server", "agent-memory", "rag", "claude-code"]
+  },
+  "tt-a1i/archify": {
+    category: "skill",
+    title_ko: "archify — 아이디어·코드베이스를 10종 인터랙티브 다이어그램과 단일 HTML 답변으로 변환하는 스킬",
+    catchphrase: "아키텍처 진단·스토리 비디오·PR 워크스루까지 생성하는 Claude Code·Codex·Cursor용 시각화 스킬",
+    summary_ko: "임의의 아이디어, 설계 계획, 코드베이스를 10가지 유형의 인터랙티브 다이어그램이나 한 페이지 요약 답변으로 변환하는 에이전트 스킬입니다. 단순 정적 도표 생성을 넘어 아키텍처 진단(Architecture Diagnosis), 스토리 비디오, PR 변경점 워크스루 시각화를 지원합니다. Claude Code, Codex, Cursor, OpenCode, DeepSeek Harness 등 주요 코딩 에이전트 환경에서 폭넓게 동작합니다.",
+    key_features: [
+      "아이디어·계획·코드베이스 기반 10종 인터랙티브 다이어그램 및 단일 페이지 답변 생성",
+      "아키텍처 진단(Architecture Diagnosis), 스토리 비디오, PR 워크스루 시각화 내장",
+      "Claude Code·Codex·Cursor·OpenCode 등 다양한 에이전트 스킬 포맷 호환"
+    ],
+    use_case: "복잡한 시스템 아키텍처나 PR 변경 흐름을 인터랙티브 다이어그램과 단일 HTML 리포트로 설명할 때",
+    tags: ["architecture-diagram", "agent-skills", "visualization", "claude-code", "mermaid"]
+  },
+  "xingrui7878-crypto/LokoSpace-AI-Desktop": {
+    category: "harness",
+    title_ko: "LokoSpace AI Desktop — 멀티 에이전트 협업과 온프레미스 배포를 묶는 FDE 에이전트 하네스",
+    catchphrase: "Claude Code·Codex·MCP로 AI 업무 플러그인을 제작·배포하고 사내 온프레미스·엣지 장비에서 운영하는 데스크톱 플랫폼",
+    summary_ko: "Forward Deployed Engineering(FDE) 현장 적용을 목표로 설계된 TypeScript 기반 멀티 에이전트 협업·하네스 데스크톱 플랫폼입니다. 여러 에이전트가 참여하는 그룹챗 오케스트레이션과 Claude Code·Codex·MCP 기반 플러그인 마켓플레이스 및 SDK를 제공합니다. 자체 인프라 온프레미스 배포와 엣지 AI 어플라이언스 연동을 함께 지향합니다.",
+    key_features: [
+      "멀티 에이전트 그룹챗 협업과 워크플로우 오케스트레이션을 통합한 Agent Harness",
+      "Claude Code·Codex·MCP 기반 비즈니스 AI 플러그인 제작 SDK 및 마켓플레이스",
+      "엔터프라이즈 환경용 온프레미스 프라이빗 배포 및 엣지 AI 장비 지원"
+    ],
+    use_case: "사내 온프레미스 환경에서 Claude Code·MCP 기반 멀티 에이전트 협업과 커스텀 플러그인을 운영할 때",
+    tags: ["agent-harness", "multi-agent", "mcp", "on-premises", "claude-code"]
+  },
+  "hridaya423/kelvin": {
+    category: "mcp",
+    title_ko: "kelvin — KiCad 10 호환 Rust PCB 설계 도구 및 AI 에이전트 MCP 서버",
+    catchphrase: "오토라우터와 wgpu 렌더링을 갖춘 무료 오픈소스 EDA에 AI 에이전트 제어용 MCP 서버를 결합",
+    summary_ko: "Rust와 wgpu로 구현된 무료 오픈소스 PCB 설계(EDA) 도구로, 기존 KiCad 10 프로젝트를 그대로 열고 저장할 수 있습니다. 내장된 MCP 서버를 통해 Claude Code 같은 AI 에이전트가 회로·기판 설계 작업과 오토라우팅 워크플로우에 직접 연동됩니다.",
+    key_features: [
+      "Rust·wgpu 기반 크로스플랫폼 오픈소스 PCB 설계 및 오토라우터 지원",
+      "KiCad 10 프로젝트 포맷 호환 열기 및 저장",
+      "AI 에이전트 연동을 위한 내장 MCP 서버 제공"
+    ],
+    use_case: "KiCad 10 기반 PCB 설계 작업을 AI 에이전트와 MCP로 연결해 자동화·보조하고 싶을 때",
+    tags: ["pcb-design", "kicad", "mcp-server", "rust", "eda"]
   }
 };
 

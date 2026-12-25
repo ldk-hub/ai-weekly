@@ -329,31 +329,24 @@ async function runPythonJson(scriptPath, args) {
   return runPythonScriptJson(scriptPath, args, { timeoutMs: 600000 });
 }
 
+function isFeedXml(raw) {
+  return typeof raw === "string" && /<(?:rss|feed|rdf:rdf)\b/i.test(raw.slice(0, 1200));
+}
+
 async function fetchCandidatePosts(platform, handle, state = {}) {
   if (platform === "reddit") {
     const url = `https://www.reddit.com/r/${encodeURIComponent(handle)}/top/.rss?t=week`;
-    const altUrl = `https://old.reddit.com/r/${encodeURIComponent(handle)}/top/.rss?t=week`;
     // 1차 우선 시도: Scrapling (curl-cffi 브라우저 TLS 위장, 비동기)
-    for (const targetUrl of [url, altUrl]) {
-      try {
-        const rawXml = await fetchRawWithScraplingAsync(targetUrl, { timeoutMs: 15000, silent: true });
-        if (rawXml && rawXml.includes("<")) {
-          const feed = await rssParser.parseString(rawXml);
-          return (feed.items || []).slice(0, 5).map((it) => normalizeRedditItem(it, handle));
-        }
-      } catch {}
-    }
-    // 2차 폴백: 기존 rssParser.parseURL (www → old 순차 시도)
-    let lastErr = null;
-    for (const targetUrl of [url, altUrl]) {
-      try {
-        const feed = await rssParser.parseURL(targetUrl);
+    try {
+      const rawXml = await fetchRawWithScraplingAsync(url, { timeoutMs: 15000, silent: true });
+      if (isFeedXml(rawXml)) {
+        const feed = await rssParser.parseString(rawXml);
         return (feed.items || []).slice(0, 5).map((it) => normalizeRedditItem(it, handle));
-      } catch (e) {
-        lastErr = e;
       }
-    }
-    throw lastErr || new Error(`reddit RSS failed: r/${handle}`);
+    } catch {}
+    // 2차 폴백: 기존 rssParser.parseURL (old.reddit.com .rss는 404/HTML 반환으로 제외)
+    const feed = await rssParser.parseURL(url);
+    return (feed.items || []).slice(0, 5).map((it) => normalizeRedditItem(it, handle));
   }
   if (platform === "threads") {
     const res = await runPythonJson(THREADS_SCRIPT, ["--users", handle, "--limit", "4"]);
@@ -461,8 +454,9 @@ function evolveSeedRegistry(registry, verifiedByPlatform, accountStats = {}, opt
       }
     }
 
-    // 2. Promote verified candidates up to active capacity
+    // 2. Promote verified candidates up to active capacity (record only actually persisted promotions)
     const activeCore = (next.core[p] || []).filter((h) => !retiredSet.has(normalizeHandle(h)));
+    const prevDiscoveredHandles = new Set(next.discovered[p].map((d) => d.handle));
     const existingDiscoveredMap = new Map(next.discovered[p].map((d) => [d.handle, d]));
     const slotsAvailable = Math.max(0, maxActive - activeCore.length);
 
@@ -470,23 +464,25 @@ function evolveSeedRegistry(registry, verifiedByPlatform, accountStats = {}, opt
     for (const cand of sortedVerified) {
       const h = normalizeHandle(cand.handle);
       if (activeCore.includes(h) || retiredSet.has(h)) continue;
-      const record = {
+      existingDiscoveredMap.set(h, {
         handle: h,
         verifiedAt: nowIso,
         discoveredFrom: cand.discoveredFrom || "anchor",
         verifyScore: cand.verifyScore,
         aiRatio: cand.aiRatio,
         sampleCount: cand.sampleCount,
-      };
-      if (!existingDiscoveredMap.has(h)) {
-        promotedEvents.push({ platform: p, ...record });
-      }
-      existingDiscoveredMap.set(h, record);
+      });
     }
 
     next.discovered[p] = [...existingDiscoveredMap.values()]
       .sort((a, b) => (b.verifyScore || 0) - (a.verifyScore || 0))
       .slice(0, slotsAvailable);
+
+    for (const entry of next.discovered[p]) {
+      if (!prevDiscoveredHandles.has(entry.handle)) {
+        promotedEvents.push({ platform: p, ...entry });
+      }
+    }
   }
 
   next.updatedAt = nowIso;
@@ -551,6 +547,15 @@ async function discoverSeeds(opts = {}) {
 
     if (p === "instagram" && skipInstagram) continue;
 
+    const retiredSet = new Set((registry.retired?.[p] || []).map((r) => normalizeHandle(r.handle || r)));
+    const activeCoreCount = (registry.core?.[p] || []).filter((h) => !retiredSet.has(normalizeHandle(h))).length;
+    const slotsAvailable = Math.max(0, MAX_ACTIVE_PER_PLATFORM - activeCoreCount);
+    if (slotsAvailable === 0) {
+      console.log(`[social:discover:${p}] 여유 슬롯 0개 (core ${activeCoreCount}/${MAX_ACTIVE_PER_PLATFORM}) — 후보 검증 생략`);
+      continue;
+    }
+
+    let consecutiveRedditBlocked = 0;
     for (const [idx, cand] of pool.entries()) {
       if (p === "reddit" && idx > 0) await sleep(REDDIT_DELAY_MS);
       try {
@@ -562,8 +567,16 @@ async function discoverSeeds(opts = {}) {
         } else {
           rejectedByPlatform[p].push(entry);
         }
+        if (p === "reddit") consecutiveRedditBlocked = 0;
       } catch (e) {
         rejectedByPlatform[p].push({ handle: cand.handle, passed: false, reason: `fetch_error:${e.message}` });
+        if (p === "reddit" && /429|403|non-XML/i.test(String(e.message || ""))) {
+          consecutiveRedditBlocked++;
+          if (verifiedByPlatform.reddit.length === 0 && consecutiveRedditBlocked >= 2) {
+            console.warn("[social:discover:reddit] 연속 HTTP 429/403 차단 감지 — 나머지 후보 검증 조기 중단");
+            break;
+          }
+        }
       }
     }
   }

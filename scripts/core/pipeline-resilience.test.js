@@ -196,6 +196,88 @@ test("benchmarks: curate-benchmarks rejects NaN/future dates and LMSYS-old; fetc
   };
   await syncLeaderboards(bmData, [], { fetchLeaderboardPage: async () => null });
   assert.strictEqual(bmData.sources[0].as_of, "2026-11-01", "OpenRouter API 0건 시 기준일 거짓 갱신 금지");
+
+  // fetch-openrouter: HTTP 200 empty shell HTML must NOT bump arena/AA as_of, and auto-upgrade updates arena_name
+  const shellData = {
+    sources: [
+      { id: "arena", as_of: "2026-11-01", retrieved_at: "2026-11-01T00:00:00.000Z" },
+      { id: "artificial_analysis", as_of: "2026-11-01", retrieved_at: "2026-11-01T00:00:00.000Z" },
+    ],
+    model_benchmarks: [
+      {
+        model: "Claude Opus 5.5",
+        provider: "Anthropic",
+        openrouter_id: "anthropic/claude-opus-5.5",
+        arena_name: "Claude Opus 5.5 (Old)",
+        composite_score: 90,
+        coding_composite_score: 90,
+        arena_elo: 1490,
+        arena_coding_elo: 1700,
+        aa_intelligence: 60.0,
+        livebench_score: 88.0,
+      },
+    ],
+  };
+  await syncLeaderboards(shellData, [], {
+    fetchLeaderboardPage: async (t) => (t.id === "arena" || t.id === "artificial_analysis" ? { ok: true, status: 200, body: "<html><body>" + "x".repeat(300) + "</body></html>", via: "mock" } : null),
+  });
+  assert.strictEqual(shellData.sources[0].as_of, "2026-11-01", "LMArena 파싱 0건 시 기준일 거짓 갱신 금지");
+  assert.strictEqual(shellData.sources[1].as_of, "2026-11-01", "AA 파싱 0건 시 기준일 거짓 갱신 금지");
+
+  // Auto-discovered flagship must sync arena_name alongside model name
+  const upgradeData = {
+    sources: [
+      { id: "arena", as_of: "2026-11-01", retrieved_at: "2026-11-01T00:00:00.000Z" },
+      { id: "artificial_analysis", as_of: "2026-11-01", retrieved_at: "2026-11-01T00:00:00.000Z" },
+    ],
+    model_benchmarks: [
+      {
+        model: "Claude Opus 5.5",
+        provider: "Anthropic",
+        openrouter_id: "anthropic/claude-opus-5.5",
+        arena_name: "Claude Opus 5.5 (Old)",
+        composite_score: 90,
+        coding_composite_score: 90,
+        arena_elo: 1490,
+        arena_coding_elo: 1700,
+        aa_intelligence: 60.0,
+        livebench_score: 88.0,
+      },
+    ],
+  };
+  const mockAaHtml = JSON.stringify({
+    name: "Claude Opus 5.6 (Max)",
+    shortName: "Opus 5.6",
+    suffix: null,
+    deprecated: false,
+    modelCreatorName: "Anthropic",
+    intelligenceIndex: 64.8,
+  }) + " ".repeat(250);
+  const mockArenaHtml = JSON.stringify({
+    modelDisplayName: "Claude Opus 5.6 (High / Max)",
+    rating: 1504.2,
+  }) + " ".repeat(250);
+  await syncLeaderboards(
+    upgradeData,
+    [{ id: "anthropic/claude-opus-5.6", name: "Anthropic: Claude Opus 5.6", created: 1760000000 }],
+    {
+      fetchLeaderboardPage: async (t) => {
+        if (t.id === "artificial_analysis") return { ok: true, status: 200, body: mockAaHtml, via: "mock" };
+        if (t.id === "arena") return { ok: true, status: 200, body: mockArenaHtml, via: "mock" };
+        return null;
+      },
+    },
+  );
+  assert.strictEqual(upgradeData.model_benchmarks[0].model, "Claude Opus 5.6");
+  assert.strictEqual(upgradeData.model_benchmarks[0].arena_name, "Claude Opus 5.6 (High / Max)");
+});
+
+test("news: isFeedXml rejects HTML block pages and accepts RSS/Atom XML", () => {
+  const { isFeedXml } = require("../news/collect_news");
+  assert.strictEqual(isFeedXml("<!DOCTYPE html><html><body>Welcome to Reddit</body></html>"), false);
+  assert.strictEqual(isFeedXml('<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"></feed>'), true);
+  assert.strictEqual(isFeedXml('<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>'), true);
+  assert.strictEqual(isFeedXml(""), false);
 });
 
 test("social: collectX falls back for uncovered handles when below target; collectThreads falls back to cache; curate_social preserves fact fields", async () => {

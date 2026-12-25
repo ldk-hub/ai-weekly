@@ -129,6 +129,37 @@ function parseArtificialAnalysisModels(rawHtml) {
   return { byCreator, byCreatorList, byName };
 }
 
+function parseArenaDisplayNames(rawHtml) {
+  const byName = new Map();
+  if (!rawHtml) return byName;
+  const s = rawHtml.replace(/\\"/g, '"');
+  const re = /"modelDisplayName":"([^"]+)","rating":([0-9.]+)/g;
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    const [, displayName, ratingStr] = m;
+    const rating = Math.round(parseFloat(ratingStr));
+    if (Number.isNaN(rating) || rating <= 0) continue;
+    const baseName = displayName.replace(/\s*\([^)]*\)\s*$/g, "").trim();
+    const normKey = normalizeModelKey(baseName);
+    const prev = byName.get(normKey);
+    if (!prev || rating > prev.rating) {
+      byName.set(normKey, { rating, displayName });
+    }
+  }
+  const out = new Map();
+  for (const [k, v] of byName.entries()) out.set(k, v.displayName);
+  return out;
+}
+
+function isArenaNameMatchingModel(arenaName, modelName) {
+  const normArena = normalizeModelKey(arenaName);
+  const normModel = normalizeModelKey(modelName);
+  if (!normArena || !normModel) return false;
+  if (normArena.includes(normModel)) return true;
+  const tokens = normModel.split(" ").filter(Boolean);
+  return tokens.length > 0 && tokens.every((tok) => normArena.split(" ").includes(tok));
+}
+
 function parseArenaRatings(rawHtml) {
   const byName = new Map();
   if (!rawHtml) return byName;
@@ -238,12 +269,13 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
     { id: "livebench", url: "https://livebench.ai/", name: "LiveBench", maxDays: 30, stealthFallback: true },
     { id: "openrouter_rankings", url: "https://openrouter.ai/rankings", name: "OpenRouter Rankings", maxDays: 21, raw: true, stealthFallback: false },
     { id: "traffic", url: "https://trakkr.ai/", name: "Trakkr AI Index", maxDays: 21, stealthFallback: false },
-    { id: "similarweb", url: "https://www.similarweb.com/top-websites/computers-electronics-and-technology/ai-chatbots-and-tools/", name: "Similarweb", maxDays: 45, stealthFallback: false },
+    { id: "similarweb", url: "https://www.similarweb.com/top-websites/ai-chatbots-and-tools/", name: "Similarweb", maxDays: 45, stealthFallback: false },
   ];
 
   let changed = false;
   let aaData = { byCreator: new Map(), byCreatorList: new Map(), byName: new Map() };
   let arenaChatRatings = new Map();
+  let arenaChatNames = new Map();
   let arenaCodeRatings = new Map();
 
   for (const t of targets) {
@@ -251,21 +283,23 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
       const res = await fetchPage(t);
       if (res && res.status === 200 && res.body && res.body.length > 200) {
         const src = (data.sources || []).find((s) => s.id === t.id);
-        if (src) {
-          src.retrieved_at = nowIso;
-          src.as_of = today;
-          changed = true;
-          console.log(`  ✓ [${res.via || "sync"}] ${t.name} 출처 실시간 검증 및 기준일(${today}) 갱신 완료`);
-        }
+        let parsedOk = true;
         if (t.id === "artificial_analysis") {
           aaData = parseArtificialAnalysisModels(res.body);
           if (aaData.byName.size > 0) {
             console.log(`  ✓ [Scrapling AA] 현행 프론티어 모델 Intelligence Index ${aaData.byName.size}종(벤더 ${aaData.byCreator.size}곳) 실시간 파싱 완료`);
+          } else {
+            parsedOk = false;
+            console.warn(`  ⚠️ [Benchmarks] ${t.name} 응답은 수신했으나 모델 파싱 0건 — 기존 기준일 유지`);
           }
         } else if (t.id === "arena") {
           arenaChatRatings = parseArenaRatings(res.body);
+          arenaChatNames = parseArenaDisplayNames(res.body);
           if (arenaChatRatings.size > 0) {
             console.log(`  ✓ [Scrapling LMArena] 실시간 Chat Elo 레이팅 ${arenaChatRatings.size}종 파싱 완료`);
+          } else {
+            parsedOk = false;
+            console.warn(`  ⚠️ [Benchmarks] ${t.name} 응답은 수신했으나 레이팅 파싱 0건 — 기존 기준일 유지`);
           }
           const codeRes = await fetchPage({ id: "arena_code", url: "https://arena.ai/leaderboard/code/webdev", name: "LMArena Coding", raw: true, stealthFallback: true });
           if (codeRes && codeRes.status === 200 && codeRes.body) {
@@ -274,6 +308,12 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
               console.log(`  ✓ [Scrapling LMArena] 실시간 Coding Elo 레이팅 ${arenaCodeRatings.size}종 파싱 완료`);
             }
           }
+        }
+        if (src && parsedOk) {
+          src.retrieved_at = nowIso;
+          src.as_of = today;
+          changed = true;
+          console.log(`  ✓ [${res.via || "sync"}] ${t.name} 출처 실시간 검증 및 기준일(${today}) 갱신 완료`);
         }
       } else {
         console.warn(`  ⚠️ [Benchmarks] ${t.name} 1~3차 수집 모두 응답 없음 — 기존 기준일 유지`);
@@ -299,7 +339,9 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
         console.log(`  🔄 [Frontier Upgrade] ${item.model} -> ${fallbackUpgrade.model}`);
         existingModelKeys.delete(normItemName);
         Object.assign(item, fallbackUpgrade);
-        existingModelKeys.add(normalizeModelKey(item.model));
+        const upNorm = normalizeModelKey(fallbackUpgrade.model);
+        item.arena_name = arenaChatNames.get(upNorm) || fallbackUpgrade.model;
+        existingModelKeys.add(upNorm);
         changed = true;
       }
 
@@ -323,6 +365,7 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
               item.model = topCreatorModel.baseName;
               item.openrouter_id = matchedOr.id;
               item.aa_intelligence = topCreatorModel.aa_intelligence;
+              item.arena_name = arenaChatNames.get(topNorm) || topCreatorModel.variantName || topCreatorModel.baseName;
               existingModelKeys.add(topNorm);
               changed = true;
             }
@@ -345,6 +388,20 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
       const liveElo = arenaChatRatings.get(activeNormKey);
       if (Math.abs(item.arena_elo - liveElo) >= 1) {
         item.arena_elo = liveElo;
+        changed = true;
+      }
+    }
+
+    if (arenaChatNames.has(activeNormKey)) {
+      const liveArenaName = arenaChatNames.get(activeNormKey);
+      if (liveArenaName && item.arena_name !== liveArenaName) {
+        item.arena_name = liveArenaName;
+        changed = true;
+      }
+    } else if (!isArenaNameMatchingModel(item.arena_name, item.model)) {
+      const syncedName = aaData.byName?.get(activeNormKey)?.variantName || item.model;
+      if (item.arena_name !== syncedName) {
+        item.arena_name = syncedName;
         changed = true;
       }
     }
@@ -560,6 +617,7 @@ module.exports = {
   computeCompositeScore,
   parseArtificialAnalysisModels,
   parseArenaRatings,
+  parseArenaDisplayNames,
   findBestOpenRouterMatch,
   fetchLeaderboardPage,
   syncLeaderboards,

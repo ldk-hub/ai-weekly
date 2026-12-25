@@ -1,0 +1,487 @@
+{
+  "date": "2026-12-20",
+  "generatedAt": "2026-12-20T04:36:30.031Z",
+  "count": 20,
+  "items": [
+    {
+      "id": "instagram:DhHs9O0kUh2",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/DhHs9O0kUh2/",
+      "text": "클로드·챗GPT·코덱스·커서까지, 내가 쓰는 AI 전부 노트 하나로 연결하는 법 📒\n\n무료 노트 앱 옵시디언이 AI 앱에 붙이는 공식 커넥터를 공개했는데\n클로드와 챗GPT에 플러그인으로 추가하면 내 노트를 찾아 읽고 고쳐 줍니다.\n\n노트는 가입 없이 내 컴퓨터에 파일로 남아서\n말투와 진행 상황을 한 번 적어 두면 연결해 둔 AI 어디서든 그 기록부터 이어지고\n챗GPT용 커넥터 하나는 코덱스와 상시 비서 닷츠에서도 함께 작동해요.\n\n다만 AI가 읽은 노트는 그 대화 내용으로 넘어가서\n비밀번호나 개인 정보가 든 노트는 폴더 밖에 두는 편이 안전합니다.\n\n오늘은 내 말투와 하는 일을 적은 소개 노트 한 장부터 만들어 두세요.\n댓글 아무거나 남겨주시면 연결 가이드를 DM으로 보내드릴게요!\n\nClaude, ChatGPT, Codex, Cursor: how to connect every AI you use to one note 📒\n\nObsidian, the free note app, released official connectors that plug into AI apps,\nand once you add it as a plugin in Claude or ChatGPT, they find, read and edit your notes.\n\nYour notes stay on your own computer as files, no sign-up needed,\nso write your tone and progress down once and every connected AI picks up from that record,\nand one ChatGPT connector also works in Codex and the always-on assistant Dots.\n\nJust keep in mind that notes an AI reads become part of that conversation,\nso keep notes with passwords or personal info outside the folder.\n\nStart today with one intro note about your tone and what you do.\nLeave any comment below and we’ll DM you the connection guide!\n\nEdit: @prompt_what\nSource: Obsidian Help (Connectors), obsidianmd/obsidian-skills",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/964536433_18139042409483014_714971616434629976_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=aSUXhQBaG1EQ7kNvwHz63h6&_nc_oc=AdpYz_a-0KUDBgSJIWXaQsohQDV-tNaVzRYh0foLtBUh0FOYWkAXXo83WhrUXI1Dl48&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=sf39JyhMblzofqJQtvenkw&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUOAAAA&oh=00_AQUz8zGkWzxqslJAFuZleTfnDeM_sYXk2p6NHfqkd0kRMA&oe=6B2D1749",
+      "publishedAt": "2026-12-19T06:38:15.000Z",
+      "metrics": {
+        "likes": 1516,
+        "reposts": 0,
+        "replies": 2111,
+        "views": 0
+      },
+      "relevance": 95,
+      "title_ko": "옵시디언 공식 AI 커넥터로 노트 통합",
+      "summary_ko": "옵시디언이 클로드와 챗GPT에 붙이는 공식 커넥터를 공개해 로컬 노트를 검색·수정할 수 있게 됐다.\n말투와 작업 기록을 한 파일로 공유하되, 비밀번호나 개인정보 노트는 폴더 밖에 두는 것이 안전하다.",
+      "tags": [
+        "옵시디언",
+        "AI커넥터",
+        "컨텍스트관리"
+      ],
+      "score": 87
+    },
+    {
+      "id": "instagram:DhHyQrykbjk",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/ai.trend.kr/p/DhHyQrykbjk/",
+      "text": "AI로 앱을 만들다 하나 고치면 다른 데가 고장 난 적 있나요? 🧹\n\n버튼 하나 고쳐 달라고 했는데 잘 되던 로그인이 안 되는 건, AI가 고칠 때마다 코드를 덧붙이기만 해서 속이 엉켰기 때문이에요. 이럴 땐 또 고쳐 달라고 하지 말고 전체를 다시 정리시켜야 해요.\n\nOpenAI와 미드저니에서 AI를 연구하던 가브리엘이 지금까지 쓴 프롬프트의 요령을 하나로 모아 공개한 마스터 프롬프트가 그 일을 시켜요. 에디터가 연습용 카페 주문 앱에 넣어 봤더니 593줄이던 코드가 362줄로 짧아졌고, 같은 주문의 결제 금액은 정리 전후가 같았어요.\n\n쓰는 법도 쉬워요. 클로드 코드에서 작업하던 대화에 프롬프트를 붙여 넣고, 정리를 마친 AI가 더 고칠지 물어보면 ”다 고쳐 줘“ 한마디면 돼요.\n\n댓글로 ‘마스터’ 남겨주시면 마스터 프롬프트 원문과 9단계 한국어 정리, 내 프로젝트에 넣는 법을 DM으로 보내드릴게요.\n\nEditor ・ hahaseon\nSource ・ ©gabriel1 / X\nTitle Image ・ AI 생성 이미지\nContent curated by @ai.trend.kr\n\n-\n\nEver built an app with AI, fixed one thing, and watched another break? 🧹\n\nYou ask for one button fix and the login that worked fine stops working. That‘s because AI keeps adding code on top with every fix until the inside gets tangled. So don’t ask for one more fix. Have it clean up the whole thing.\n\nThat‘s the job of the master prompt shared by Gabriel, who did AI research at OpenAI and Midjourney. He gathered the tricks from every prompt he had written into one. Our editor ran it on a practice cafe ordering app: 593 lines of code became 362, and the same order came to the same total before and after.\n\nIt’s easy to use. Paste the prompt into the Claude Code conversation you were working in, and when the AI finishes cleaning up and asks whether to fix the rest, just say ”fix everything.“\n\nComment ‘MASTER’ and we‘ll DM you the original master prompt, a guide to its 9 steps, and how to use it on your project.\n\nEditor ・ hahaseon\nSource ・ ©gabriel1 / X\nTitle Image ・ AI-Generated Image\nContent curated by @ai.trend.kr",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958290432_17919308034473538_7541573657932697485_n.jpg?stp=c216.0.648.648a_dst-jpg_e35_s640x640_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=kcH8QiaqWj8Q7kNvwE-v633&_nc_oc=Ado-oYiKFtTSp__7nsNs2vwtWI_os8vSJaoG7wJrEQoXZtuevmTGym_936BKHNNJWs8&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=Cq9iFK46tAhqid8kLJ0ghQ&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUmslyEGHKLq4YGkDrksEtfILcAXDe4CpSGCnx6paSPJg&oe=6B2D125F",
+      "publishedAt": "2026-12-19T07:24:36.000Z",
+      "metrics": {
+        "likes": 394,
+        "reposts": 0,
+        "replies": 937,
+        "views": 0
+      },
+      "relevance": 93,
+      "title_ko": "AI 코드 엉킴을 푸는 마스터 프롬프트",
+      "summary_ko": "수정 요청을 누적해 코드가 꼬였을 때 전체 정리를 지시하는 마스터 프롬프트 활용법이다.\n연습용 카페 주문 앱에서 동작을 유지한 채 593줄을 362줄로 줄였고, 클로드 코드에서 바로 쓸 수 있다.",
+      "tags": [
+        "클로드코드",
+        "리팩토링",
+        "프롬프트"
+      ],
+      "score": 83
+    },
+    {
+      "id": "instagram:DhH4r_tEdqS",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/DhH4r_tEdqS/",
+      "text": "구글 새 모델 제미나이 헬륨, 클로드 오퍼스와 같은 점수에 값은 3분의 1 💎\n\n12월 18일 공개된 헬륨은 한 달 전 나온 하이드로젠의 다음 모델인데\n외부 평가에서 가장 깊게 생각하는 단계로 55점을 받아 오퍼스 5.5와 같았고\n과제 하나 비용은 3.80달러로 오퍼스의 11.99달러보다 훨씬 적었습니다.\n\n지어내는 비율은 기본값 high가 16%로 가장 낮았고\nhigh보다 생각을 줄이면 값은 싸지지만 가장 가벼운 단계에선 절반 넘게 지어냈어요.\n\n제미나이 앱 무료 사용자도 자동 모델 선택으로 질문에 따라 헬륨을 쓰게 되고\n개발자는 AI 스튜디오와 API에서 지금 바로 고를 수 있습니다.\n\n내 일에 맞는 생각 단계는 다섯 가지를 나란히 놓고 골라 보세요.\n댓글에 ‘AI’ 남겨주시면 출시 소식 정리본을 DM으로 보내드릴게요!\n\nGoogle’s new model Gemini Helium: same score as Claude Opus, 1/3 of the cost 💎\n\nReleased on December 18, Helium is the next model after Hydrogen, which came out just a month ago,\nand at its deepest thinking level it scored 55 in an outside evaluation, the same as Opus 5.5,\nwhile one task cost $3.80, far less than Opus at $11.99.\n\nThe default level, high, had the lowest rate of making up answers at 16%,\nand thinking less than high costs less, but the lightest level made up answers more than half the time.\n\nFree Gemini app users will get Helium for some questions through automatic model selection,\nand developers can pick it right now in AI Studio and the API.\n\nPut the five levels side by side and pick the one that fits your work.\nComment ‘AI’ below and we’ll send the launch summary by DM!\n\nEdit: @prompt_what\nSource: Google, Artificial Analysis",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/964457238_18139055498483014_582241582349585473_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=VA0Z6xxq3tEQ7kNvwEHTT0i&_nc_oc=AdrBxc8uH3mOMXYdoVqSLPm-8mJ1uF1QIWUfUlavjIwixo1bs1QOes3VYPO5vl1-11U&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=yo5sc_q98wc0BmmLZ-IeNw&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUKAAAA&oh=00_AQVEcJ2qCf5R93NXpZousbnLwaB4m0zCJz6uPkxlT4yQpA&oe=6B2D2731",
+      "publishedAt": "2026-12-19T08:20:46.000Z",
+      "metrics": {
+        "likes": 395,
+        "reposts": 0,
+        "replies": 80,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "제미나이 헬륨, 오퍼스 동점·비용 3분의 1",
+      "summary_ko": "12월 18일 공개된 제미나이 헬륨이 최고 사고 단계 55점으로 오퍼스 5.5와 동점을 기록하며 과제당 3.80달러(오퍼스 11.99달러)를 보였다.\n기본값 high의 환각률이 16%로 가장 낮았고 최저 단계에서는 절반 이상 허위 응답을 보여 단계 선택이 중요하다.",
+      "tags": [
+        "제미나이헬륨",
+        "모델비교",
+        "가성비"
+      ],
+      "score": 77
+    },
+    {
+      "id": "instagram:DhIiue1EbOy",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/DhIiue1EbOy/",
+      "text": "12월 17일 치지직 스트리머 똘삼의 방송에서\nGPT-6.3 아스트라가 앞부분 소리와 글자를 223번 짝지어 익힌 뒤\n화면을 지운 채 친 뒷부분 문장을 키보드 소리만으로 거의 그대로 맞혔고\n글쇠 하나하나를 첫 후보로 맞힌 비율은 78%였다고 합니다.\n\n다만 맞힌 건 앞뒤 문맥으로 짐작되는 평범한 문장이라\n무작위로 섞은 비밀번호는 정확도가 크게 떨어진다고 하는데\n\n방송이나 통화 중이라면 비밀번호를 칠 때만큼은\n마이크부터 꺼 두는 게 좋겠어요.\n\nOn Dec 17, during Korean streamer Ttolsam‘s broadcast on Chzzk,\nOpenAI’s GPT-6.3 Astra first paired sounds with letters from 223 visible keystrokes,\nthen recovered the hidden second half almost word for word from the audio alone,\nwith its top guess right on 78% of individual keystrokes.\n\nStill, what it got right was an ordinary sentence you can predict from context,\nand accuracy reportedly drops sharply for randomly mixed passwords.\n\nSo if you‘re streaming or on a call,\nmute your mic before you type a password.\n\nEdit: @prompt_what\nSource: OpenAI, Ajunews, Gameple, X pot1oooo, arXiv 2308.01074",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958901714_18139090310483014_5770755494937481586_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=-2_LP9O0HxQQ7kNvwFXeq_p&_nc_oc=AdpDZFl8_vtl-JvUA6Rpt-5AtgJ95vGMJoQQlYZUhGFaW-VJEd_bzeIzoUX7DY8r7zw&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=GRgvgNbuyQObyP9xt97xiQ&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUKAAAA&oh=00_AQXzA1AzXKkxrqWzLKJsBVH3ez5TYt3xu0RHKksh36i4Lw&oe=6B2D3F1B",
+      "publishedAt": "2026-12-19T14:28:07.000Z",
+      "metrics": {
+        "likes": 309,
+        "reposts": 0,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "키보드 소리만으로 문장 복원한 GPT-6.3",
+      "summary_ko": "치지직 방송 실험에서 GPT-6.3 아스트라가 223번의 타건 소리를 익힌 뒤 가려진 문장을 글쇠 단위 78% 정확도로 복원했다.\n무작위 비밀번호는 정확도가 크게 떨어지지만, 통화나 방송 중 입력할 때는 마이크를 끄는 것이 안전하다.",
+      "tags": [
+        "보안주의",
+        "GPT63아스트라",
+        "AI실험"
+      ],
+      "score": 73
+    },
+    {
+      "id": "instagram:DhJ1EfNEe4Y",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/DhJ1EfNEe4Y/",
+      "text": "구글이 공개한 신모델은 막는 실력만큼 뚫는 실력도 갖춘 AI입니다 🔓\n\n12월 16일 구글이 공개한 제미나이 티타늄은\n공격에도 방어에도 이용될 수 있는 ‘이중용도’ 보안 모델이라고 구글이 직접 밝혔는데\n문 따는 법을 알아야 자물쇠도 고칠 수 있는 것과 같은 원리입니다.\n\n위즈 시험에서는 다른 AI가 합쳐서 370시간 넘게 살펴도 멀쩡하던 곳을 한 번 실행해서 15분 만에 뚫었고\n구멍 37개를 숨긴 컴퓨터 9대에서는 관리자 권한까지 올라가는 길을 2시간 안에 전부 찾아냈으니\n\n구글은 자기 보안팀부터 먼저 들여놓고 악성코드 만들기는 막아 두었으며\n지금은 승인받은 기반시설 운영사와 우방국 정부, 보안 연구팀만 이용할 수 있습니다.\n\nGoogle‘s new model is as good at breaking in as it is at keeping hackers out 🔓\n\nGemini Titanium, announced by Google on December 16,\nis what Google itself calls a ’dual-use‘ security model that can serve both attack and defense,\nthe same way you have to know how to pick a lock before you can fix one.\n\nIn Wiz’s test, a target that other AI agents had checked for over 370 hours combined was breached in 15 minutes on a single run,\nand on a test network of 9 computers hiding 37 flaws it found every known path up to admin rights within 2 hours.\n\nThat‘s why Google is rolling it out to its own security teams first and has blocked it from building malware,\nand for now only approved infrastructure operators, allied governments and security research teams can use it.\n\nEdit: @prompt_what\nSource: Google, Google DeepMind, Wiz",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958369816_18139152179483014_176122197865777512_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=G-AD3x1-hl8Q7kNvwEXkzVP&_nc_oc=AdrgtWFzyZ_SYVBTJA-GlMjqncSJSss7J6B-EiViyT4BAMHnFnaI_LEmhGUxvfIjv6o&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=oWKR_dvNoUdsJujaFrNTdw&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUKAAAA&oh=00_AQXf_bv_mmgzrBzJYjuhNTtPRCAoZXdKUW1bz3AjALzAag&oe=6B2D23EC",
+      "publishedAt": "2026-12-20T02:27:38.000Z",
+      "metrics": {
+        "likes": 178,
+        "reposts": 0,
+        "replies": 6,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "구글 이중용도 보안 AI 제미나이 티타늄",
+      "summary_ko": "구글이 12월 16일 공격과 방어에 모두 쓸 수 있는 보안 모델 제미나이 티타늄을 발표했다.\n위즈 테스트에서 타 AI가 370시간 넘게 못 뚫은 대상을 15분 만에 돌파했고, 승인된 기관과 연구팀에만 제한 공개된다.",
+      "tags": [
+        "제미나이티타늄",
+        "AI보안",
+        "취약점"
+      ],
+      "score": 73
+    },
+    {
+      "id": "instagram:DhJq3Cvksd7",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/ai.trend.kr/p/DhJq3Cvksd7/",
+      "text": "클로드를 처음 깔았을 때 그대로 쓰고 있다면, 이 기능을 놓치고 있는 거예요. 🧩\n\n클로드 모드는 클로드 코드의 화면과 동작을 내 일에 맞게 바꾸는 기능이에요. 스마트폰에 앱을 깔듯 필요한 모드를 더하면, 처음엔 없던 창과 버튼, 명령어가 생겨요.\n\n지운 파일을 되찾거나, 메일이 나가기 전에 한 번 멈추거나, 남은 한도를 대화창 옆에 띄울 수도 있어요.\n\n들어 있는 모드를 켜거나, 남이 만든 모드를 설치하거나, 원하는 기능을 말해서 직접 만들면 돼요. 모드는 내 파일을 읽고 쓸 수 있으니 믿을 만한 제작자의 것만 설치하세요.\n\n댓글로 ‘클로드’를 남겨 주시면 클로드 모드 입문 가이드를 DM으로 보내드릴게요. 설치하고 끄는 법, 내 모드를 만드는 프롬프트까지 담았어요.\n\nTitle Image ・ AI 생성 이미지\nEditor ・ DAVINCI\nSource ・ 각 이미지 하단 표기\nContent curated by @ai.trend.kr\n\n-\n\nStill using Claude just the way you first installed it? Here‘s what you’re missing. 🧩\n\nClaude mods change how Claude Code looks and behaves. Add one like an app on your phone, and you get panes, buttons, and commands that weren‘t there before.\n\nBring back deleted files, pause an email before it goes out, or keep your remaining usage next to the chat.\n\nTurn on a built-in mod, install one, or just tell Claude what you want and have it build one. Mods can read and write your files, so only install from authors you trust.\n\nComment ’CLAUDE‘ and we’ll DM you our beginner‘s guide to Claude mods, including setup steps and prompts for making your own.\n\nTitle Image ・ AI-Generated Image\nEditor ・ DAVINCI\nSource ・ Credited at the bottom of each image\nContent curated by @ai.trend.kr",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958183057_17919421215473538_6048027650327108860_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=9ZZJFF44v5kQ7kNvwGLNQ02&_nc_oc=AdqEvbLKMGkeZYNzyBe-7GGhYu8McZF68dSTkAzZO9TXKfoEkHPdUKeAlH1wr_ixOuI&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=_CXPqlH2F10GnyrmgFdgGg&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUKAAAA&oh=00_AQW_KXfcRfuRKq1GSkDI00S5ByAkvwW0jkBCJYUNRisXPg&oe=6B2D31F3",
+      "publishedAt": "2026-12-20T00:58:25.000Z",
+      "metrics": {
+        "likes": 121,
+        "reposts": 0,
+        "replies": 91,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "클로드 모드로 클로드 코드 화면 확장",
+      "summary_ko": "클로드 코드에 창·버튼·명령어를 앱처럼 붙이는 클로드 모드 기능 소개다.\n삭제 파일 복구, 메일 발송 전 정지, 남은 한도 표시가 가능하며 파일 접근 권한이 있어 신뢰 제작자 것만 설치해야 한다.",
+      "tags": [
+        "클로드코드",
+        "클로드모드",
+        "생산성"
+      ],
+      "score": 72
+    },
+    {
+      "id": "x:2134298730689917225",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2134298730689917225",
+      "text": "The more time passes, the more obvious it becomes that open-source AI is about liberty and safety.   \n\nWe must protect that. And avoid a world where we are forced to use technology aligned with the beliefs of any single company.    \n\nThis affects me directly as an independent AI We’re expanding our safeguards on the use of Claude for AI research. Starting with our next Opus model, we’ll block research on LLM pretraining. These blocks will be visible, and blocked work will fall back to an earlier Claude model automatically in our apps. API developers can",
+      "thumbnail": "",
+      "publishedAt": "2026-12-19T14:44:05.406000+00:00",
+      "metrics": {
+        "likes": 115,
+        "reposts": 16,
+        "replies": 22,
+        "views": 7920
+      },
+      "relevance": 90,
+      "title_ko": "앤트로픽 사전학습 제한과 오픈소스 AI",
+      "summary_ko": "앤트로픽이 차기 Opus부터 LLM 사전학습 연구를 차단하고 앱에서 구형 모델로 자동 폴백하겠다고 발표했다.\nomarsar0는 단일 기업의 신념에 종속되지 않으려면 독립 연구자와 생태계가 오픈소스 AI를 지켜야 한다고 강조했다.",
+      "tags": [
+        "오픈소스AI",
+        "앤트로픽",
+        "연구자유"
+      ],
+      "score": 72
+    },
+    {
+      "id": "instagram:DhH8DNCkSSy",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/ai.trend.kr/p/DhH8DNCkSSy/",
+      "text": "챗GPT의 자비스 ’스카이다이브‘, 이제 윈도우에서도 돼요. 🖥️\n\n오픈AI가 지난 14일 맥에서 먼저 공개한 컴퓨터 조작 AI 스카이다이브가 18일 윈도우용 ChatGPT 데스크톱 앱에도 들어왔습니다. 말로 시키면 AI가 화면을 실시간 영상처럼 보면서, 사용자 대신 마우스와 키보드를 직접 움직이는 방식이에요.\n\n맥 출시 나흘 만의 윈도우 지원이라 이례적으로 빠른 편인데요. 그만큼 오픈AI가 밀고 있는 제품이라는 뜻이겠죠? 공개 영상도 GPT-6.3 Astra가 직접 제작했다고 합니다. 플러스 요금제도 1월 2일까지 주 1시간씩 써 볼 수 있어요.\n\n여러분은 내 PC 자비스한테 제일 먼저 뭘 시켜 보고 싶으세요?\n\nEditor ・ kiki\nSource ・ @openai\nTitle Image ・ AI 생성 이미지\nContent curated by @ai.trend.kr\n\n-\n\nChatGPT’s own JARVIS, Skydive, now works on Windows too. 🖥️\n\nSkydive, OpenAI‘s computer-use AI that first launched on Mac on December 14, arrived in the ChatGPT desktop app for Windows on December 18. Just tell it what to do, and the AI watches your screen like a live video and moves the mouse and keyboard for you.\n\nWindows support just four days after the Mac launch is unusually fast, a sign of how hard OpenAI is pushing this product. Even the launch video was made with GPT-6.3 Astra. Plus users can also try it for one hour a week until January 2.\n\nWhat would you ask your own PC JARVIS to do first?\n\nEditor ・ kiki\nSource ・ @openai\nTitle Image ・ AI-generated image\nContent curated by @ai.trend.kr",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/961421623_17919314337473538_4830857417518315600_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=-hVZ2H1ZDLcQ7kNvwFh-llh&_nc_oc=AdogMmBjJs0Q2KxrWCs2NZk-CiGuGdR3Yuf8Ku7pUkNKI8IXP7rgQEqBLVUXLDplwE0&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=6Lc97uPVZyb1cE0EaVdtsw&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUKAAAA&oh=00_AQU6wTu9G7yWe_HnCjzqdb49qD7gJZqfNtsBPRBkHqiMnA&oe=6B2D3034",
+      "publishedAt": "2026-12-19T08:50:09.000Z",
+      "metrics": {
+        "likes": 187,
+        "reposts": 0,
+        "replies": 19,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "스카이다이브, 맥 나흘 만에 윈도우 지원",
+      "summary_ko": "오픈AI의 실시간 화면 조작 AI 스카이다이브가 macOS 출시 나흘 만에 윈도우용 챗GPT 데스크톱 앱에도 적용됐다.\n플러스 요금제 사용자도 1월 2일까지 주 1시간씩 체험할 수 있으며 공개 영상은 GPT-6.3 아스트라가 제작했다.",
+      "tags": [
+        "스카이다이브",
+        "윈도우",
+        "컴퓨터제어"
+      ],
+      "score": 71
+    },
+    {
+      "id": "x:2134318362029076873",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2134318362029076873",
+      "text": "ChatGPT answers are turning into live mini-apps built on the spot, and OpenAI just revealed how it built, red-teamed, and optimized the whole stack with AI.\n\nIt's called \"Intelligent UI,\" and it's one of the biggest changes to how ChatGPT answers since launch.\n\nInstead of a wall",
+      "thumbnail": "",
+      "publishedAt": "2026-12-19T16:02:05.882000+00:00",
+      "metrics": {
+        "likes": 52,
+        "reposts": 6,
+        "replies": 41,
+        "views": 8283
+      },
+      "relevance": 89,
+      "title_ko": "오픈AI 인텔리전트 UI, AI로 구축·검증",
+      "summary_ko": "챗GPT 답변이 정적 텍스트 대신 즉석에서 생성되는 라이브 미니앱 인텔리전트 UI로 전환되고 있다.\n오픈AI는 이 스택 전체를 AI로 구축하고 레드팀 테스트와 최적화까지 수행한 과정을 함께 공개했다.",
+      "tags": [
+        "인텔리전트UI",
+        "챗GPT",
+        "오픈AI"
+      ],
+      "score": 71
+    },
+    {
+      "id": "threads:DhJ_rXRI83_",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhJ_rXRI83_",
+      "text": "🚨 앤트로픽이 AI 코딩을 위해 설계한 새 프로그래밍 언어 Rattle을 공개했습니다.\n프로그램의 정확성을 수학적으로 검증하면서도 기존 라이브러리보다 빠른 성능을 보여줬는데요.\n가장 빠른 기존 라이브러리보다 1.5배 빠른 검증된 zlib, 리눅스를 부팅하는 x86 모델부터 AI가 만든 검사기의 한계까지 전부 정리했습니다 🧵",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958842137_18002905911112832_3443402993710606710_n.webp?_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjA1Mjk5NjI3NTE2MjYyMw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci5yZWd1bGFyX3Bob3RvLkMzLiFBYkNRdmtyc1JMLSJ9&_nc_ohc=1QdLMJKhcNYQ7kNvwH-23yg&_nc_oc=AdqRxXPFo090C28xUQPkcKiZEPbk1t98khpy-rCQx7c6ye0qtu_SlY9WzXbYgFAPv8Q&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=5ePJ7MgOt8R7uGDEdpGArQ&_nc_ss=7b389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQXfCcVsWvtXyzNHfyVp4K4pgKyR-EfrCg0cmDA0tzH0Bg&oe=6B2D14C3",
+      "publishedAt": "2026-12-20T04:00:17.000Z",
+      "metrics": {
+        "likes": 20,
+        "reposts": 2,
+        "replies": 17,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "앤트로픽 새 검증 언어 Rattle 핵심 요약",
+      "summary_ko": "앤트로픽이 AI 코딩 시대를 겨냥해 수학적 정확성 검증 언어 Rattle을 공개했다.\n기존 최속 라이브러리보다 1.5배 빠른 검증된 zlib과 리눅스를 부팅하는 x86 모델, 검사기의 한계까지 다룬다.",
+      "tags": [
+        "Rattle",
+        "형식검증",
+        "앤트로픽"
+      ],
+      "score": 70
+    },
+    {
+      "id": "instagram:DhHmFr3EVGL",
+      "platform": "instagram",
+      "author": "@sebia.ai",
+      "url": "https://www.instagram.com/sebia.ai/p/DhHmFr3EVGL/",
+      "text": "GPT-Live-1.2로 ChatGPT 영상통화가 업그레이드됐어요.\n\n촬영 전에 제 촬영 자리를 비추고 물어봤더니, 이마가 살짝 뜬다며 양쪽 조명을 한 단계만 낮추라고 짚어 줬어요. ChatGPT Live Video는 이렇게 보면서 동시에 듣고 말해요. 메뉴판을 비추면 채식 메뉴를 골라 주고, 화면을 공유하면 쇼핑 앱에서 다음에 누를 곳도 알려 줘요.\n\n유료 플랜(Plus·Pro·Business·Enterprise)이라면 iOS·Android ChatGPT 앱에서 음성을 켜고 바로 써 볼 수 있어요.\n\n📌 댓글에 ’통화‘ 남겨 주시면 켜는 법 정리본을 DM으로 드려요.\n\n#GPTLive #ChatGPT #챗GPT #AI활용 #오픈AI\n\n🩵더 많은 팁 @sebia.ai",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958777083_17898463851620457_755466680797253492_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=tMDkoSKa7PAQ7kNvwH97xqo&_nc_oc=Adp8h5Qpb54NGUFFAlULQvI6FrwhqwP6cTDWC-T8wQYp_EwMwUxS0zu_Hw-L7y7GEuE&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=o9LCZ1O0VZmFs3jdS0rq7A&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUKAAAA&oh=00_AQU2ezCxePOzs1Cd3Sw_skXF47Q_iswisotzMIoMbI4lZg&oe=6B2D2341",
+      "publishedAt": "2026-12-19T05:38:15.000Z",
+      "metrics": {
+        "likes": 52,
+        "reposts": 0,
+        "replies": 73,
+        "views": 0
+      },
+      "relevance": 85,
+      "title_ko": "GPT-Live-1.2 실시간 영상통화 활용법",
+      "summary_ko": "GPT-Live-1.2로 업그레이드된 챗GPT 라이브 비디오는 카메라와 화면을 보면서 동시에 듣고 답한다.\n조명 보정, 메뉴판 확인, 앱 화면 안내 등에 활용할 수 있으며 유료 플랜 모바일 앱에서 바로 사용할 수 있다.",
+      "tags": [
+        "GPTLive12",
+        "멀티모달",
+        "활용팁"
+      ],
+      "score": 69
+    },
+    {
+      "id": "threads:DhJ4y9PjwVd",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhJ4y9PjwVd",
+      "text": "와.. 구글 딥마인드에서 해석 가능성 팀을 3년 동안 이끈 닐 난다가 회사를 떠나며 AI 개발 속도를 당장 늦춰야 한다고 밝혔습니다.\nAI의 생각을 읽는 연구를 6년 동안 해 온 그는, 모델의 사고 과정을 읽어 사고를 막는 방법이 앞으로 길어야 12개월 정도 통할 거라고 봤는데요.\n퇴사 이유와 그가 든 Gemini 4 Argon 수치, METR에서 하려는 일까지 정리했습니다 🧵",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958777684_18002893299112832_1594409062642573773_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjAyMjczMTc2MTU4MzQ1Mw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuODY3LnNkci5yZWd1bGFyX3Bob3RvLkMzLiFBYkNRdmtyczlnRyJ9&_nc_ohc=Ey7_bQRK5RYQ7kNvwFeDkdI&_nc_oc=Adr8Oq6ViHUQSGePRkL0zztMiAUQvXH9TUbsxYpjN54NepaI-XvEA7eBOAqwvhEZyWo&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=5ePJ7MgOt8R7uGDEdpGArQ&_nc_ss=7b389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQX15C2e83K9t4bIsdjkBzQFyDRT5p3L7L4lw11g6ShhDg&oe=6B2D3B51",
+      "publishedAt": "2026-12-20T03:00:10.000Z",
+      "metrics": {
+        "likes": 36,
+        "reposts": 3,
+        "replies": 18,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "딥마인드 닐 난다 퇴사·속도 조절 경고",
+      "summary_ko": "구글 딥마인드 해석 가능성 팀을 3년간 이끈 닐 난다가 퇴사하며 AI 개발 속도 조절을 촉구했다.\n사고 과정 해독으로 위험을 막는 방법이 길어야 12개월 통할 것이라 진단하며 Gemini 4 Argon 수치와 METR 계획을 언급했다.",
+      "tags": [
+        "AI안전",
+        "해석가능성",
+        "딥마인드"
+      ],
+      "score": 69
+    },
+    {
+      "id": "x:2134287134106534136",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2134287134106534136",
+      "text": "here are 7 rules to drastically improve ChatGPT's writing:\n\n1. have it dumb things down a lot... it loves to overcomplicate\n2. challenge it to write as little as possible, that's usually the sweet spot\n3. ask for contractions, small asides, ellipses: the human touch\n4. one idea",
+      "thumbnail": "",
+      "publishedAt": "2026-12-19T13:58:00.565000+00:00",
+      "metrics": {
+        "likes": 137,
+        "reposts": 5,
+        "replies": 23,
+        "views": 8991
+      },
+      "relevance": 84,
+      "title_ko": "챗GPT 글쓰기 품질을 높이는 7가지 규칙",
+      "summary_ko": "장황해지기 쉬운 챗GPT 문체를 다듬기 위해 내용을 단순화하고 최소 분량으로 쓰게 하라는 실전 팁이다.\n축약형·짧은 덧붙임·말줄임표 같은 사람다운 호흡을 요청해 AI 티를 줄이는 방법을 제시한다.",
+      "tags": [
+        "프롬프트팁",
+        "글쓰기",
+        "챗GPT"
+      ],
+      "score": 69
+    },
+    {
+      "id": "x:2134316838473576678",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2134316838473576678",
+      "text": "if your ads, hooks, or landing pages sound like AI slop, paste this prompt into Grok Bot:\n\nit turns Grok Bot into a live buyer-psychology research engine:\n- mines X complaints, Reddit threads, reviews, and real lost deals\n- maps the hidden anxiety and habit blockers keeping",
+      "thumbnail": "https://pbs.twimg.com/media/HZ6d2gDbMAA4qa6?format=jpg&name=large",
+      "publishedAt": "2026-12-19T15:56:02.638000+00:00",
+      "metrics": {
+        "likes": 152,
+        "reposts": 10,
+        "replies": 17,
+        "views": 9992
+      },
+      "relevance": 82,
+      "title_ko": "그록 봇으로 구매자 심리 조사하기",
+      "summary_ko": "광고 문구와 랜딩 페이지가 AI 상투어처럼 느껴질 때 그록 봇에 넣는 리서치 프롬프트 전략이다.\nX 불만, 레딧 스레드, 리뷰, 이탈 사례를 수집해 고객의 숨은 불안과 구매 장벽을 구조화한다.",
+      "tags": [
+        "그록봇",
+        "마케팅",
+        "프롬프트"
+      ],
+      "score": 68
+    },
+    {
+      "id": "x:2134347783461355638",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2134347783461355638",
+      "text": "AI rewards laziness more than hard work and nobody wants to admit it...\n\nthink about what you can do right now:\n- reverse engineer any system you see online\n- rebuild entire business models in hours\n- skip months of trial and error\n- copy successful frameworks and adapt them",
+      "thumbnail": "",
+      "publishedAt": "2026-12-19T17:59:00.498000+00:00",
+      "metrics": {
+        "likes": 173,
+        "reposts": 13,
+        "replies": 18,
+        "views": 7058
+      },
+      "relevance": 78,
+      "title_ko": "AI가 시도착오를 단축하는 실전 활용 관점",
+      "summary_ko": "AI 활용으로 온라인 시스템을 역공학하거나 비즈니스 모델을 몇 시간 만에 재구성하는 속도 변화를 짚었다.\n수개월의 시행착오를 건너뛰고 검증된 프레임워크를 빠르게 응용하는 전략을 강조한다.",
+      "tags": [
+        "AI활용",
+        "생산성",
+        "워크플로우"
+      ],
+      "score": 66
+    },
+    {
+      "id": "instagram:DhILI2AEbib",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/aiscene.kr/p/DhILI2AEbib/",
+      "text": "한글 파일 하나 고치려고, 아직도 프로그램 값 내세요? 문서, 영상, 그림까지 한 푼 안 내고 돼요. 돈 내던 프로그램, 공짜 오픈소스로 갈아타는 네 가지예요 💸\n\n카드에 도구마다 할 수 있는 것과 주의할 점을 한 장씩 정리했어요. 저장해 두고 이번 달 구독부터 끊어 보세요.\n\n🔁 갈아탈 목록(저장해 두고 이번 달 구독부터 끊어 보세요)\n① 한글 → 이음오피스\n② 캡컷 → Concat(콘캣)\n③ 포토샵(그림 그리기) → Krita(크리타)\n④ 일러스트레이터 → Graphite(그래파이트)\n도구 이름으로 검색하면 공식 사이트가 나와요.\n\n📄 이음오피스 — 문서 (한글 대신)\n· 한글·워드·엑셀·PPT·PDF를 한 창에서 열고 고쳐요.\n· 한글 파일은 한글 파일 그대로 저장해요.\n· 옆 AI 창에 말로 부탁하면 문서를 직접 고쳐 줘요. 되돌리기도 돼요.\n· 구독이 없어도 무료 AI를 하루 100번 쓸 수 있어요.\n· 공식 집계 누적 14만 회를 넘었어요(12월 18일 기준).\n\n🎬 Concat(콘캣) — 영상 (캡컷 대신)\n· 자동 자막, 목소리 분리, 배경 지우기를 내 컴퓨터 안에서 해요.\n· 영상이 밖으로 안 나가고, 인터넷 없이도 돌아가요.\n· 워터마크·계정·구독이 없어요.\n\n🎨 Krita(크리타) — 그림 (포토샵 대신)\n· 20년 넘은 무료 그림 프로그램이에요.\n· 레이어, 기본 브러시 100개 넘게, 손떨림 보정까지 있어요.\n· 포토샵 파일(PSD)도 열고 저장해요.\n\n✏️ Graphite(그래파이트) — 디자인 (일러스트레이터 대신)\n· 설치 없이 브라우저에서 바로 열려요. 가입도 필요 없어요.\n· 로고·포스터·일러스트 같은 벡터 그림을 그려요.\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.\n\n⚠️ 알아 둘 것\n· 이음오피스: 아직 베타라 중요한 문서는 원본을 백업하세요. AI를 부르면 그 내용은 AI 회사로 가요. 무료 AI는 하루 100번까지예요.\n· Concat: 아직 베타예요. 아이폰·아이패드판은 없어요.\n· Krita: 공식판은 무료이고, 스토어판은 개발 후원용 유료판이에요. 아이패드·아이폰은 안 돼요.\n· Graphite: 아직 알파라 사진 편집은 준비 중이에요.\n· 네 도구 모두 돈 받고 파는 곳은 공식이 아니에요. 이름으로 검색해 공식 사이트인지 꼭 확인하세요.\n\n출처: 이음오피스·Concat·Krita·Graphite 공식 사이트와 공식 문서(12월 18일 확인). 영상 속 일부 화면은 이해를 돕는 설명 그림이에요.\n\n#AI #오픈소스 #무료프로그램 #이음오피스 #한글파일 #Concat #크리타 #그래파이트 #AI씬",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958141685_18124653536056710_727044922677661928_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=4aO9RkL0vCwQ7kNvwF2YRNX&_nc_oc=Adq8pOlb4aoK3LRTwsDzBN1Tw-3XXoF9atT7u9XqLC_ApGQYQyEJZlTL9x5QY_JzuT8&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=PGyTcOarjvT2cMnMju5dcQ&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUEAAAA&oh=00_AQWe35Sz1WV0zIcY1OefYJCwQdDwkfdzcbXSf06t9GPfWQ&oe=6B2D4676",
+      "publishedAt": "2026-12-19T11:01:04.000Z",
+      "metrics": {
+        "likes": 17,
+        "reposts": 0,
+        "replies": 13,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "유료 툴 대체하는 무료 오픈소스 4선",
+      "summary_ko": "한글·캡컷·포토샵·일러스트레이터를 대신하는 이음오피스·Concat·Krita·Graphite 4종 정리다.\nConcat의 로컬 자막·배경 제거 등 장점이 크지만 베타·알파 단계 도구는 원본 백업과 공식 사이트 확인이 필수다.",
+      "tags": [
+        "오픈소스",
+        "무료도구",
+        "생산성"
+      ],
+      "score": 64
+    },
+    {
+      "id": "threads:DhJDW2TkhPl",
+      "platform": "threads",
+      "author": "@prompt_what",
+      "url": "https://www.threads.com/@prompt_what/post/DhJDW2TkhPl",
+      "text": "걍 지금 아스트라한테 만들고 싶은 클립 45초 구간 분석해줘 한 다음 클링 4.5로 만들어줘 하면 개쩖 (애니 한정)",
+      "thumbnail": "",
+      "publishedAt": "2026-12-19T19:13:12.000Z",
+      "metrics": {
+        "likes": 20,
+        "reposts": 1,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 78,
+      "title_ko": "아스트라 분석 + 클링 4.5 애니 클립 팁",
+      "summary_ko": "만들고 싶은 애니메이션 클립 45초 구간을 먼저 아스트라로 분석한 뒤 클링 4.5로 제작하는 워크플로우 팁이다.\n프롬프트 설계 전 장면 단위 사전 분석을 거치면 결과물 완성도를 끌어올리는 데 도움이 된다.",
+      "tags": [
+        "클링45",
+        "영상생성",
+        "워크플로우"
+      ],
+      "score": 58
+    },
+    {
+      "id": "x:2134358650881777914",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2134358650881777914",
+      "text": "The ONE prompt you need to audit and structure all your AI context \n\nuse it your main AI and see how much separate memory pools it will export \n\nall your files included in the zip I want you to own your AI memory \n\nand not use it as a soup of conversations, preferences and instructions \n\nuse this prompt to audit and export your context into specialized goal-oriented profiles 👇",
+      "thumbnail": "https://pbs.twimg.com/media/HZ7CyDbWMAEMVFy?format=jpg&name=large",
+      "publishedAt": "2026-12-19T18:42:11.493000+00:00",
+      "metrics": {
+        "likes": 3,
+        "reposts": 0,
+        "replies": 2,
+        "views": 632
+      },
+      "relevance": 83,
+      "title_ko": "AI 메모리를 목적별 프로필로 분리 관리",
+      "summary_ko": "주력 AI에 뒤섞인 대화·취향·지시문을 감사해 목적별 프로필 ZIP으로 내보내라는 컨텍스트 관리 팁이다.\n플랫폼 종속을 피하고 업무별 메모리 풀을 소유해 재사용성을 높이는 접근을 제안한다.",
+      "tags": [
+        "컨텍스트관리",
+        "AI메모리",
+        "프롬프트"
+      ],
+      "score": 57
+    },
+    {
+      "id": "threads:DhJ_tEGIwWy",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhJ_tEGIwWy",
+      "text": "2/ 작동 방식은 함수마다 계약을 적는 데서 시작합니다.\nrequires에는 함수를 부르기 전에 성립해야 할 조건을, ensures에는 함수가 끝난 뒤 보장할 결과를 적는데요.\n공식 예시인 벡터의 at 함수는 인덱스가 범위 안인지 검사하는 코드를 아예 넣지 않았습니다.\n대신 이 함수를 부르는 모든 코드가 인덱스가 길이보다 작다는 걸 증명해야 빌드가 통과됩니다.\n계약은 컴파일러의 중간 표현인 MIR에 대한 증명 과제로 바뀌고, 백엔드는 MIR을 x86 기계어로 옮기면서 의미가 그대로라는 걸 증명합니다.\n소스 코드를 MIR로 바꾸는 앞단만큼은 증명 없이 믿고 쓰는 구간입니다.",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958302703_18002905266112832_6615750030265398742_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjA1MzExMzEyODQyMDc4Ng%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTQ4NC5zZHIucmVndWxhcl9waG90by5DMy4hQWJDUXZrcnM5Z0cifQ%3D%3D&_nc_ohc=0zI6J0uZ1K4Q7kNvwFbeQ4J&_nc_oc=AdrTXF4s7NYMK1BpVWSSRjlmay9PBb6OVVor8xG_WdW5tuXoHHp6P-bRpi8f89JG3yc&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=5ePJ7MgOt8R7uGDEdpGArQ&_nc_ss=7b389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQV3nwtLDV_0AoiHz69Tt9d8rrOOKYxg6v7p6MsBAzKbAA&oe=6B2D1C2E",
+      "publishedAt": "2026-12-20T04:00:31.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 87,
+      "title_ko": "Rattle의 함수 계약 기반 검증 구조",
+      "summary_ko": "Rattle은 requires·ensures 계약을 선언하고 호출부가 인덱스 범위 등을 증명해야 빌드를 통과시킨다.\nMIR 단계 증명 과제와 x86 변환 의미 보존을 검증하되 소스에서 MIR로 가는 앞단은 신뢰 구간으로 남겼다.",
+      "tags": [
+        "Rattle",
+        "계약기반",
+        "컴파일러"
+      ],
+      "score": 56
+    },
+    {
+      "id": "threads:DhJ_uDEI99z",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhJ_uDEI99z",
+      "text": "3/ 앤트로픽은 이 언어를 만든 이유로 LLM이 대부분의 코드를 쓰는 시대를 들었습니다.\n그때 소프트웨어를 정확하고 안전하게 만들려면 프로그램의 형식 검증이 필수 기술이 된다고 본 건데요.\n코드베이스가 커질수록 증명을 사람이 모두 쓰기는 어려우니, 모델이 똑똑해질수록 더 복잡한 구현의 증명을 모델이 채우도록 설계했다고 밝혔습니다.\nAI 모델과 함께 쓰려면 저장소에 든 스킬 두 개를 넣어 주라고 안내합니다.\n수제이 자야카르도 증명이 다소 엉성해도, 쓰고 검사하는 일이 확장되고 정리의 명세만 빈틈없으면 괜찮다고 답했습니다.\n사람이 확인하는 대상을 코드에서 계약으로 옮기는 구조입니다.",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/960687149_18002905314112832_4764066570328581146_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NjA1MzE4MDc0MDY1NzAxMQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuMTU2OC5zZHIucmVndWxhcl9waG90by5DMy4hQWJDUXZrcnM5Z0cifQ%3D%3D&_nc_ohc=Nal5Hs37MvIQ7kNvwHePn8u&_nc_oc=Adq8xL5u15sG9M5p24b6qC0PvKwlmP_gKML6IlaoizS0ZLz9JnHl2-zyibSQNBGOQJw&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=5ePJ7MgOt8R7uGDEdpGArQ&_nc_ss=7b389&_nc_ct=FQQlAhUKLDwVCBUCJQQAAAA&oh=00_AQWnvKv9np_AUFvu0ldtow8j7cCGD7VedwbQ9VqNULPb6Q&oe=6B2D4321",
+      "publishedAt": "2026-12-20T04:00:39.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "LLM 코딩 시대에 형식 검증이 필요한 이유",
+      "summary_ko": "앤트로픽은 AI가 대다수 코드를 쓰는 시대에 모델이 복잡한 구현의 증명을 채우고 사람은 계약을 검토하는 구조를 지향한다.\n저장소에 동봉된 스킬 두 개로 AI와 함께 쓸 수 있으며 명세만 빈틈없으면 확장 가능하다고 설명했다.",
+      "tags": [
+        "형식검증",
+        "LLM코딩",
+        "Rattle"
+      ],
+      "score": 56
+    }
+  ]
+}

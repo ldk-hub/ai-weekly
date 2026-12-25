@@ -127,11 +127,12 @@ graph TD
 
     subgraph "사이트 배포 & 커뮤니티 (Phase 3)"
         B --> D1[🔥 인기 트렌드 index.html]
-        B --> D2[📰 AI 뉴스 news.html]
-        B --> D3[💬 소셜 피드 social.html]
-        B --> D4[📈 스타보드 starboard.html]
-        B --> D5[📊 점유율·성능 benchmarks.html]
-        B --> D6[🎡 위클리랜드 sanctuary.html]
+        B --> D2[⚡ 30초 브리핑 briefing.html]
+        B --> D3[📰 AI 뉴스 news.html]
+        B --> D4[💬 소셜 피드 social.html]
+        B --> D5[📈 스타보드 starboard.html]
+        B --> D6[📊 점유율·성능 benchmarks.html]
+        B --> D7[🎡 위클리 서울 3D sanctuary.html]
         B --> RSS[RSS & Sitemap & ARD 자동 생성]
     end
 \`\`\`
@@ -157,7 +158,7 @@ ${worklogSection}
 | 항목 | 내용 |
 |---|---|
 | **배포 사이트** | Vite 기반 정적 웹 애플리케이션 (GitHub Pages) |
-| **페이지 구성** | 6종 멀티페이지 (\`index.html\`, \`news.html\`, \`social.html\`, \`starboard.html\`, \`benchmarks.html\`, \`sanctuary.html\`) |
+| **페이지 구성** | 7종 멀티페이지 (\`index.html\`, \`briefing.html\`, \`news.html\`, \`social.html\`, \`starboard.html\`, \`benchmarks.html\`, \`sanctuary.html\`) |
 | **수집 매체** | 9대 플랫폼 (GeekNews, Hacker News, AI타임스, Reddit, Bluesky, X, Threads, Instagram, HF Daily Papers) |
 | **스타보드 대상** | ${repoLabel} 주요 AI/에이전트 오픈소스 리포지토리 전수 추적 |
 | **신호 분류** | 8축 (\`model\`, \`product\`, \`devtool\`, \`oss\`, \`research\`, \`practice\`, \`policy\`, \`insight\`) |

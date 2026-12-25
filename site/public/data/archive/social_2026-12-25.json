@@ -1,0 +1,367 @@
+{
+  "date": "2026-12-25",
+  "generatedAt": "2026-12-25T04:27:51.124Z",
+  "count": 15,
+  "items": [
+    {
+      "id": "instagram:DhWmhTiEz_m",
+      "platform": "instagram",
+      "author": "@ai_freaks.kr",
+      "url": "https://www.instagram.com/ai_freaks.kr/p/DhWmhTiEz_m/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/955797269_17920960857576368_8419050204361691434_n.jpg?stp=c432.0.1296.1296a_dst-jpg_e35_s640x640_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=SNBMm9MmskgQ7kNvwGpDEoz&_nc_oc=AdqlY1wBWOQbPENaVRZCTXjv_ZxuqV_tNlJOJ39OsasDAARj0u-AA0adtcO4QWpmCTU&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=lsZD5SF7bho4pJVhxzzx0w&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWFthIYtNy6W5fDm8JQMnsWNg-reUbm4fLYABSPfN_5Ag&oe=6B33CADA",
+      "publishedAt": "2026-12-25T01:30:38.000Z",
+      "metrics": {
+        "likes": 354,
+        "reposts": 0,
+        "replies": 293,
+        "views": 0
+      },
+      "relevance": 92,
+      "score": 79,
+      "title_ko": "보리스 체르니가 바꾼 Claude Code 실전 사용법",
+      "summary_ko": "Claude Code 개발자가 1년 사이 달라진 세 가지 핵심 변화로 결과 중심 지시, 클라우드 백그라운드 실행, 요일·시간 기반 반복 자동화를 꼽았다. 긴 프롬프트 작성과 실시간 모니터링 부담을 크게 줄인다.",
+      "tags": [
+        "클로드 코드",
+        "자동화",
+        "프롬프트",
+        "개발 팁"
+      ]
+    },
+    {
+      "id": "instagram:DhVMFbdI7C5",
+      "platform": "instagram",
+      "author": "@prompt_what",
+      "url": "https://www.instagram.com/prompt_what/p/DhVMFbdI7C5/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/965789691_18139735826483014_2234831612737156826_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=symS2YVUaIQQ7kNvwE29kGi&_nc_oc=Adr3dAtNKsH2J8HdQV4a0L5lnZ1f2NXODAsr7rJcy4wyPc5u8A_3-9GQEC1AFa_16AQ&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=6MYJ8AWkPRnyxmCQarO99w&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUKAAAA&oh=00_AQUj0FCFlcVV2VxHDqWpKYJmdS4ucgO4t6_79NChM0EggA&oe=6B33A9FD",
+      "publishedAt": "2026-12-24T12:20:26.000Z",
+      "metrics": {
+        "likes": 310,
+        "reposts": 0,
+        "replies": 206,
+        "views": 0
+      },
+      "relevance": 90,
+      "score": 77,
+      "title_ko": "챗GPT 효과음·배경음 생성 실전 활용 정리",
+      "summary_ko": "오픈AI가 12월 23일 추가한 사운드 생성 기능으로 '나무문이 삐걱 열리는 소리'처럼 묘사하면 효과음·배경음·연주곡 파일을 받을 수 있다. 무음 숏폼·애니메이션에 맞춤형 오디오를 빠르게 입힐 수 있다.",
+      "tags": [
+        "ChatGPT",
+        "효과음",
+        "오디오 생성",
+        "숏폼"
+      ]
+    },
+    {
+      "id": "x:2136199013137371197",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2136199013137371197",
+      "thumbnail": "https://pbs.twimg.com/media/HaVNqOGXoAAbsvD?format=jpg&name=large",
+      "publishedAt": "2026-12-24T20:35:08.047000+00:00",
+      "metrics": {
+        "likes": 60,
+        "reposts": 11,
+        "replies": 26,
+        "views": 10657
+      },
+      "relevance": 96,
+      "score": 75,
+      "title_ko": "클로드 코드 창시자의 12가지 최신 워크플로우",
+      "summary_ko": "Claude Code를 만든 보리스 체르니가 1년 만에 바뀐 실전 활용법 12가지를 정리해 공개했다. 클라우드 프로젝트 비중을 95%까지 높이고 기존 CLAUDE.md 의존을 과감히 덜어낸 점이 핵심이다.",
+      "tags": [
+        "클로드 코드",
+        "워크플로우",
+        "에이전트",
+        "개발 팁"
+      ]
+    },
+    {
+      "id": "x:2136120022842200421",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2136120022842200421",
+      "thumbnail": "https://pbs.twimg.com/media/HaRL_QOWsAAOuEq?format=jpg&name=medium",
+      "publishedAt": "2026-12-24T15:21:15.293000+00:00",
+      "metrics": {
+        "likes": 96,
+        "reposts": 12,
+        "replies": 29,
+        "views": 11721
+      },
+      "relevance": 91,
+      "score": 73,
+      "title_ko": "ChatGPT·Codex, 영상 싱크 스테레오 효과음 생성",
+      "summary_ko": "ChatGPT와 Codex가 입력 영상을 분석해 화면 사건에 맞춘 효과음·배경음·대사를 스테레오 오디오로 생성한다. 영상 후반 사운드 레이어링 작업을 단일 프롬프트로 줄여 제작 효율을 높인다.",
+      "tags": [
+        "ChatGPT",
+        "Codex",
+        "오디오 생성",
+        "멀티모달"
+      ]
+    },
+    {
+      "id": "x:2136153689526345900",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2136153689526345900",
+      "thumbnail": "https://pbs.twimg.com/media/HaUkdZ-bIAA7V0z?format=jpg&name=large",
+      "publishedAt": "2026-12-24T17:35:02.056000+00:00",
+      "metrics": {
+        "likes": 64,
+        "reposts": 21,
+        "replies": 18,
+        "views": 6608
+      },
+      "relevance": 93,
+      "score": 73,
+      "title_ko": "OSWorld 59.4% 달성한 에이전트 하네스 논문",
+      "summary_ko": "로봇·데스크톱·게임 제어용 에이전트 하네스 논문이 OSWorld에서 기존 GUI 정책 대비 13.0포인트 높은 59.4%를 기록했다. 매 행동마다 LLM 응답을 기다리는 병목을 줄여 속도와 비용을 함께 개선했다.",
+      "tags": [
+        "에이전트 하네스",
+        "OSWorld",
+        "GUI 에이전트",
+        "논문"
+      ]
+    },
+    {
+      "id": "instagram:DhVEIsqsUHo",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/reel/DhVEIsqsUHo/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/984597458_17996552808063763_3653624812019546742_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=tAa5tKJBxLYQ7kNvwFcALzm&_nc_oc=AdoOXAbIiTR0_r1cpkJO8LtXEIBs21drbOixMzQSrwZeUtlOQVxHBfkGTr4H_vXBOWg&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=GXz2lzKQaM3kRX_jTtSVxA&_nc_ss=7b789&_nc_ct=FQQlBhUKLDwVChUEAAAA&oh=00_AQWmKcPVLWmtHuDFuOQe13qjZU9jCNYTc4MTWhoTzXVkoA&oe=6B33CDE0",
+      "publishedAt": "2026-12-24T11:11:32.000Z",
+      "metrics": {
+        "likes": 12,
+        "reposts": 0,
+        "replies": 56,
+        "views": 0
+      },
+      "relevance": 94,
+      "score": 73,
+      "title_ko": "클로드 수정 요청, '고쳐 줘' 대신 목표 한 줄 주기",
+      "summary_ko": "동일 보고서 검증 실험에서 '고쳐 줘'만 입력했을 때는 오류 6개만 수정했지만, 최종 목표를 한 줄로 명시하자 숨긴 실수 7개를 모두 바로잡았다. 추상 지시보다 검증 가능한 목표 선언이 정확도를 높인다.",
+      "tags": [
+        "프롬프트",
+        "클로드",
+        "문서 검증",
+        "실무 팁"
+      ]
+    },
+    {
+      "id": "x:2136146035718426889",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2136146035718426889",
+      "thumbnail": "https://pbs.twimg.com/media/HaUXmvMWEAAx3jn?format=png&name=large",
+      "publishedAt": "2026-12-24T17:04:37.246000+00:00",
+      "metrics": {
+        "likes": 45,
+        "reposts": 4,
+        "replies": 13,
+        "views": 7440
+      },
+      "relevance": 88,
+      "score": 68,
+      "title_ko": "Gemma 4 31B 기반 Drex Max v2.5, 의사결정 1위",
+      "summary_ko": "Gemma 4 31B를 기반으로 튜닝된 Drex Max v2.5가 Artificial Analysis Decision Index 공동 1위에 올랐다. 표현을 바꿔 질문해도 일관된 판단을 유지하는 AA-Symmetry에서도 최상위를 기록했다.",
+      "tags": [
+        "Gemma 4",
+        "오픈모델",
+        "벤치마크",
+        "의사결정"
+      ]
+    },
+    {
+      "id": "x:2136154784352596017",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2136154784352596017",
+      "thumbnail": "https://pbs.twimg.com/media/HaQQweoW8AE8Ghk?format=jpg&name=medium",
+      "publishedAt": "2026-12-24T17:39:23.083000+00:00",
+      "metrics": {
+        "likes": 55,
+        "reposts": 10,
+        "replies": 10,
+        "views": 9001
+      },
+      "relevance": 84,
+      "score": 67,
+      "title_ko": "AI 시대의 사이버보안 경제학 에세이 추천",
+      "summary_ko": "프론티어 AI 확산으로 공격·방어 비대칭이 급변하며 '보안이 새로운 컴퓨트'가 됐다는 분석이다. 사티아 나델라의 최근 에세이를 바탕으로 방어 측 자동화와 보안 아키텍처 전환 필요성을 짚는다.",
+      "tags": [
+        "AI 보안",
+        "사이버보안",
+        "프론티어 AI",
+        "인사이트"
+      ]
+    },
+    {
+      "id": "threads:DhVp7OfEUfZ",
+      "platform": "threads",
+      "author": "@higgsfield.ai",
+      "url": "https://www.threads.com/@higgsfield.ai/post/DhVp7OfEUfZ",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/955406081_2078331779792281_699085293242904769_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=1&ig_cache_key=NDA1OTMzNTAyOTA1NDA2NDYwMQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F2a3JzX29XIn0%3D&_nc_ohc=gaAjy7DeCGUQ7kNvwG7bO_P&_nc_oc=AdqYHR4lxbczRkOyM2u1eYHtp7lZ5XqnaSG4aC4pwln72919pYemwYH5OYXZuWgoY3g&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=xP2zbDU7XZa7tKDR1_VmGQ&_nc_ss=7b389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQVDGaoKUwEJTL_m2MlThz5exzGdlObLZRu_pQM4f0q1FQ&oe=6B33AFB6",
+      "publishedAt": "2026-12-24T16:41:09.000Z",
+      "metrics": {
+        "likes": 31,
+        "reposts": 2,
+        "replies": 4,
+        "views": 0
+      },
+      "relevance": 89,
+      "score": 67,
+      "title_ko": "Higgsfield x Claude Opus 5.6, 3D·VFX 제작 연동",
+      "summary_ko": "Higgsfield가 Claude Opus 5.6과 연동해 CGI·VFX용 3D 에셋 생성과 카메라·조명 세팅 워크플로우를 공개했다. 고성능 추론 모델로 시각 연출 제어까지 자동화하는 사례다.",
+      "tags": [
+        "Claude Opus 5.6",
+        "Higgsfield",
+        "3D",
+        "VFX"
+      ]
+    },
+    {
+      "id": "x:2136291954392539338",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2136291954392539338",
+      "thumbnail": "",
+      "publishedAt": "2026-12-25T02:44:26.969000+00:00",
+      "metrics": {
+        "likes": 39,
+        "reposts": 2,
+        "replies": 10,
+        "views": 5183
+      },
+      "relevance": 85,
+      "score": 65,
+      "title_ko": "Grok 4.8 루프 모델 RL 진행 및 Grok 5 예고",
+      "summary_ko": "xAI가 비루프 1.7T 대비 성능 우위가 확인된 1.8T 루프 구조를 Grok 4.8에 채택해 RL 단계에 진입했다. 연말 직후 베타 공개를 목표로 하며 차기 3.6T 루프 모델 학습도 시작했다고 전했다.",
+      "tags": [
+        "Grok",
+        "xAI",
+        "루프 모델",
+        "모델 소식"
+      ]
+    },
+    {
+      "id": "instagram:DhWqUd6j95T",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/p/DhWqUd6j95T/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/966511947_17996680578063763_4563245464868803981_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=FHL_bCqxIvUQ7kNvwGBwpQm&_nc_oc=AdpCLhdjR8K3Dsi7O5FWJ6PBcgCL_kF-btJPzQskTmKx7qTGoCZvKkQYq98-rQ_Bz-k&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=sEVbPcf_LqMJP5IPRmyp9w&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUEAAAA&oh=00_AQWV2MNzvxtMw9p77O5Oxx21-drucRVQcSLSBpDoqeR4-g&oe=6B33D799",
+      "publishedAt": "2026-12-25T02:03:50.000Z",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 91,
+      "score": 61,
+      "title_ko": "GPT-Live-1.2 실시간 비디오·화면 공유 음성 기능",
+      "summary_ko": "오픈AI의 새 음성 모델 GPT-Live-1.2가 Plus 이상 모바일 앱에 적용되며 실시간 카메라 영상과 화면 공유를 지원한다. 듣고 말하고 보는 상호작용을 한 번에 묶어 현장 문제 해결 속도를 높인다.",
+      "tags": [
+        "GPT-Live",
+        "음성 AI",
+        "화면 공유",
+        "오픈AI"
+      ]
+    },
+    {
+      "id": "threads:DhUYMHdkmqh",
+      "platform": "threads",
+      "author": "@higgsfield.ai",
+      "url": "https://www.threads.com/@higgsfield.ai/post/DhUYMHdkmqh",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/958298368_1521785603168761_4203500593564835360_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODk3NTU0OTkyOTk3NDQzMw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F2a3JzX29XIn0%3D&_nc_ohc=ffyFFxVkyfgQ7kNvwEXEbB1&_nc_oc=AdoVAYsDp8YbSM05fOW8igrWbcOM3gwTUsKfAJDryEOwIvrwoKWRHlupnXn_iSHD_0I&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=xP2zbDU7XZa7tKDR1_VmGQ&_nc_ss=7b389&_nc_ct=FQQlAhUKLDwVCBUKJQQAAAA&oh=00_AQXULQ54hcmxStJwegrVr6PQTnwjYE0tfXIvowKeqjtc6g&oe=6B33A71C",
+      "publishedAt": "2026-12-24T04:46:55.000Z",
+      "metrics": {
+        "likes": 23,
+        "reposts": 0,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 76,
+      "score": 58,
+      "title_ko": "96시간 AI 단편 애니메이션 대회 수상작 공개",
+      "summary_ko": "화면에 노란색 요소를 넣는 단일 규칙 아래 96시간 내 단편 애니메이션을 제작한 RUN:TIME Sakuga 결과가 발표됐다. 총상금 20만 달러 규모로 23편의 수상작이 선정돼 AI 영상 연출 저변을 보여준다.",
+      "tags": [
+        "AI 애니메이션",
+        "영상 생성",
+        "해커톤",
+        "크리에이티브"
+      ]
+    },
+    {
+      "id": "instagram:DhWr4AaMB9k",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/reel/DhWr4AaMB9k/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/962650993_17996682864063763_228960474762775286_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=izjtrJp8kxMQ7kNvwEbGeS7&_nc_oc=AdpX7me09I8jE1mgys95CAu7qDUpw9w-BjcZNAfYAQT00jomJT5I_JLYfpC5QaAaPsY&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=sDtK5MgTFrcVA8hq1wO3kg&_nc_ss=7b789&_nc_ct=FQQlBhUKLDwVChUEAAAA&oh=00_AQVnVKyYOJw0t7oQkVQYOzSZnWWw0yQl1Crpxhxkji9YgQ&oe=6B33CE42",
+      "publishedAt": "2026-12-25T02:18:02.000Z",
+      "metrics": {
+        "likes": 4,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 87,
+      "score": 58,
+      "title_ko": "클로드 코드 디자인 스킬 적용 전후 웹페이지 비교",
+      "summary_ko": "빈 폴더에 동일한 카페 홈페이지 제작 프롬프트를 주고 무료 디자인 스킬 적용 전후 결과를 비교했다. 스킬 적용만으로 첫 화면 영상 연출 등 시각 완성도가 뚜렷하게 달라졌음을 실증했다.",
+      "tags": [
+        "클로드 코드",
+        "디자인 스킬",
+        "프론트엔드",
+        "비교 실험"
+      ]
+    },
+    {
+      "id": "threads:DhUYbxmj1Sy",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhUYbxmj1Sy",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.71878-15/982914157_3745074078980510_5056410187425228789_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=NDA1ODk3NjYxOTQyNjk3NTYwOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNjQwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F2a3JzX29XIn0%3D&_nc_ohc=LH-TLglQ8H4Q7kNvwGyobsN&_nc_oc=Adp99MVxjx7yIn9bL79jIOJOby23Zb15YmnrBO1LphXTgHvFIvnr5ILBeK_bsILCmiI&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=4QdqE9S5UBHSIf-IUdslWw&_nc_ss=7b389&_nc_ct=FQQlFBUKLDwVCBUKJQQAAAA&oh=00_AQVM06DtDE_6kh7TavseogCJHGRvZkBNHOLuGRZtt1A9YQ&oe=6B33B7F8",
+      "publishedAt": "2026-12-24T04:49:01.000Z",
+      "metrics": {
+        "likes": 26,
+        "reposts": 2,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 72,
+      "score": 56,
+      "title_ko": "AI 에이전트가 바꾼 외주·개발 생산성 회고",
+      "summary_ko": "2022년 이후 에이전트 서비스 구축 경험을 바탕으로 며칠 걸리던 외주 작업이 한 시간 내로 단축되는 흐름을 짚었다. 모델 발전 속도가 업무 구조 재편으로 직결되고 있음을 실무 시각으로 공유했다.",
+      "tags": [
+        "AI 에이전트",
+        "생산성",
+        "회고",
+        "자동화"
+      ]
+    },
+    {
+      "id": "instagram:DhUsstGGN5Y",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/ai.trend.kr/p/DhUsstGGN5Y/",
+      "thumbnail": "https://scontent-icn2-1.cdninstagram.com/v/t51.82787-15/958843638_17920030701473538_3773987381035455328_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=ErOaBtCDOVAQ7kNvwEADMQK&_nc_oc=Adr-Hy-zNo4jMxjVrxZT-T7RZ98_Zno3ZsEsrre9V9-JiTW8KiwLgh8-EvdvVuFa4b8&_nc_zt=23&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_gid=0Q3-vPa7Gbzw113j-XP0KA&_nc_ss=7b789&_nc_ct=FQQlFBUKLDwVChUKAAAA&oh=00_AQU4W_b54-CgOJ6GFNiRirU983lgj3DeGLZacJrXaG6z5g&oe=6B33BCBA",
+      "publishedAt": "2026-12-24T07:46:08.000Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 88,
+      "score": 53,
+      "title_ko": "Claude Opus 5.6 공식 가이드 기반 위임 팁",
+      "summary_ko": "앤트로픽 공식 가이드를 토대로 수정 범위를 좁히고 추가 제안만 끝에 목록으로 받게 하는 프롬프트 패턴을 소개했다. 원하는 문장은 보존하고 과잉 수정을 막아 비개발자도 품질을 제어할 수 있다.",
+      "tags": [
+        "Claude Opus 5.6",
+        "프롬프트",
+        "가이드",
+        "업무 팁"
+      ]
+    }
+  ]
+}

@@ -189,34 +189,32 @@ async function getJson(url, headers = {}) {
   return (await fetchWithTimeout(url, { headers })).json();
 }
 
-// 1차 Scrapling(curl-cffi TLS 위장) 우선 수집 -> 실패 시 기존 fetchWithTimeout 폴백 (www/old Reddit 양쪽 시도)
+function isFeedXml(raw) {
+  return typeof raw === "string" && /<(?:rss|feed|rdf:rdf)\b/i.test(raw.slice(0, 1200));
+}
+
+// 1차 Scrapling(curl-cffi TLS 위장) 우선 수집 -> 실패 시 기존 fetchWithTimeout 폴백
+// old.reddit.com/r/.../top/.rss는 404 또는 HTML 로그인/차단 페이지를 반환하므로 www만 사용한다.
 async function parseFeed(url) {
   const parser = new Parser();
-  const tryUrls = url.includes("www.reddit.com/")
-    ? [url, url.replace("www.reddit.com/", "old.reddit.com/")]
-    : [url];
 
-  for (const targetUrl of tryUrls) {
-    try {
-      const rawXml = await fetchRawWithScraplingAsync(targetUrl, { timeoutMs: NET_TIMEOUT_MS, silent: true });
-      if (rawXml && rawXml.includes("<")) {
-        return await parser.parseString(rawXml);
-      }
-    } catch {
-      // 다음 URL 또는 폴백으로 진행
+  try {
+    const rawXml = await fetchRawWithScraplingAsync(url, { timeoutMs: NET_TIMEOUT_MS, silent: true });
+    if (isFeedXml(rawXml)) {
+      return await parser.parseString(rawXml);
     }
+  } catch {
+    // 1차 Scrapling 실패 시 직접 fetch 폴백으로 진행
   }
 
-  let lastErr = null;
-  for (const targetUrl of tryUrls) {
-    try {
-      const res = await fetchWithTimeout(targetUrl);
-      return await parser.parseString(await res.text());
-    } catch (err) {
-      lastErr = err;
-    }
+  const res = await fetchWithTimeout(url);
+  const body = await res.text();
+  if (!isFeedXml(body)) {
+    const err = new Error("non-XML feed response");
+    err.status = res.status;
+    throw err;
   }
-  throw lastErr || new Error(`feed fetch failed: ${url}`);
+  return await parser.parseString(body);
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -576,6 +574,7 @@ async function fetchReddit() {
     return [];
   }
   const out = [];
+  let consecutiveBlocked = 0;
   for (const [idx, sub] of SUBREDDITS.entries()) {
     if (idx > 0) await sleep(REDDIT_DELAY_MS); // throttle 회피: 서브레딧 간 간격 확보
     try {
@@ -598,9 +597,18 @@ async function fetchReddit() {
         }));
         taken++;
       }
+      consecutiveBlocked = 0;
     } catch (e) {
       console.warn(`[reddit] r/${sub} 실패:`, e.message);
       recordSourceError("reddit", `r/${sub}: ${e.message}`);
+      const isBlocked = e.status === 429 || e.status === 403 || /429|403|non-XML/i.test(String(e.message || ""));
+      if (isBlocked) {
+        consecutiveBlocked++;
+        if (out.length === 0 && consecutiveBlocked >= 2) {
+          console.warn("[reddit] 연속 HTTP 429/403/비XML 차단 감지 — 나머지 서브레딧 조기 중단");
+          break;
+        }
+      }
     }
   }
   return out;
@@ -1238,5 +1246,6 @@ module.exports = {
   extractDynamicSeeds,
   RADAR_STOPWORDS,
   inWindow,
+  isFeedXml,
   loadRecentlyPublished,
 };

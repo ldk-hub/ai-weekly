@@ -33,52 +33,54 @@ const rssParser = new Parser({
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+function isFeedXml(raw) {
+  return typeof raw === "string" && /<(?:rss|feed|rdf:rdf)\b/i.test(raw.slice(0, 1200));
+}
+
 async function fetchRedditSub(sub) {
   const url = `https://www.reddit.com/r/${encodeURIComponent(sub)}/top/.rss?t=day`;
-  const altUrl = `https://old.reddit.com/r/${encodeURIComponent(sub)}/top/.rss?t=day`;
 
   // 1차 우선 시도: Scrapling (curl-cffi 브라우저 TLS 핑거프린트 위장, 비동기)
-  for (const targetUrl of [url, altUrl]) {
-    try {
-      const rawXml = await fetchRawWithScraplingAsync(targetUrl, { timeoutMs: 8000, silent: true });
-      if (rawXml && rawXml.includes("<")) {
-        return await rssParser.parseString(rawXml);
-      }
-    } catch {
-      // 다음 URL 또는 폴백으로 진행
+  try {
+    const rawXml = await fetchRawWithScraplingAsync(url, { timeoutMs: 8000, silent: true });
+    if (isFeedXml(rawXml)) {
+      return await rssParser.parseString(rawXml);
     }
+  } catch {
+    // 2차 폴백으로 진행
   }
 
-  // 2차 폴백: 기존 rssParser.parseURL (www → old 순차 시도 + 429 대기 재시도)
-  let lastErr = null;
-  for (const targetUrl of [url, altUrl]) {
-    try {
-      return await rssParser.parseURL(targetUrl);
-    } catch (e) {
-      lastErr = e;
-      if (String(e.message).includes("429")) {
-        console.warn(`[social:reddit] r/${sub} 429 → 대기 후 재시도 (${targetUrl})`);
-        await sleep(Math.max(REDDIT_DELAY_MS * 2, 10000));
-        try {
-          return await rssParser.parseURL(targetUrl);
-        } catch (retryErr) {
-          lastErr = retryErr;
-        }
-      }
+  // 2차 폴백: 기존 rssParser.parseURL (429 대기 1회 재시도; old.reddit.com .rss는 404/HTML 반환으로 제외)
+  try {
+    return await rssParser.parseURL(url);
+  } catch (e) {
+    if (String(e.message).includes("429")) {
+      console.warn(`[social:reddit] r/${sub} 429 → 대기 후 재시도 (${url})`);
+      await sleep(Math.max(REDDIT_DELAY_MS * 2, 10000));
+      return await rssParser.parseURL(url);
     }
+    throw e;
   }
-  throw lastErr || new Error(`reddit RSS failed: r/${sub}`);
 }
 
 async function collectReddit(subs) {
   const out = [];
+  let consecutiveBlocked = 0;
   for (const [i, sub] of subs.entries()) {
     if (i > 0) await sleep(REDDIT_DELAY_MS);
     try {
       const feed = await fetchRedditSub(sub);
       out.push(...(feed.items || []).slice(0, REDDIT_PER_SUB).map((it) => normalizeRedditItem(it, sub)));
+      consecutiveBlocked = 0;
     } catch (e) {
       console.warn(`[social:reddit] r/${sub} 실패: ${e.message}`);
+      if (/429|403|non-XML/i.test(String(e.message || ""))) {
+        consecutiveBlocked++;
+        if (out.length === 0 && consecutiveBlocked >= 2) {
+          console.warn("[social:reddit] 연속 HTTP 429/403 차단 감지 — 나머지 서브레딧 조기 중단");
+          break;
+        }
+      }
     }
   }
   return out;

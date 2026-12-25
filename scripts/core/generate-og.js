@@ -6,6 +6,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { atomicWriteFileSync } = require("./io");
 
 const PUBLIC_DIR = path.join(__dirname, "..", "..", "site", "public");
 const MAIN_DATA = path.join(PUBLIC_DIR, "data", "latest.json");
@@ -84,7 +85,11 @@ function fmtStars(n) {
 
 function fmtDate(iso) {
   if (!iso) return "";
+  if (typeof iso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) {
+    return iso.trim().replace(/-/g, ".");
+  }
   const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
 }
 
@@ -226,7 +231,7 @@ function buildSocialSvg(data) {
 async function writeOgAsset(svg, svgName, pngName) {
   const outSvg = path.join(PUBLIC_DIR, svgName);
   const outPng = path.join(PUBLIC_DIR, pngName);
-  fs.writeFileSync(outSvg, svg, "utf8");
+  atomicWriteFileSync(outSvg, svg, "utf8");
   console.log(`✓ wrote ${path.relative(process.cwd(), outSvg)}`);
   try {
     const sharp = require("sharp");

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-21",
   "generatedAt": "2026-12-21T00:00:20.166Z",
-  "count": 13,
+  "count": 12,
   "items": [
     {
       "id": "instagram:DhKbJ5gESHs",
@@ -46,29 +46,6 @@
         "Evals",
         "오픈웨이트",
         "벤치마크"
-      ],
-      "score": 75
-    },
-    {
-      "id": "instagram:DhJq3Cvksd7",
-      "platform": "instagram",
-      "author": "@ai.trend.kr",
-      "url": "https://www.instagram.com/p/DhJq3Cvksd7/",
-      "thumbnail": "https://scontent-nrt1-3.cdninstagram.com/v/t51.82787-15/958183057_17919421215473538_6048027650327108860_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=NDA1NTk2MTI0OTg4MzgxNDEwMA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuNzIwLnNkci52aWRlb19maXJzdF9mcmFtZV90aHVtYm5haWwuQzMuIUFiQ1F0aFNOOW9XIn0%3D&_nc_ohc=9ZZJFF44v5kQ7kNvwGRoSZp&_nc_oc=Adr452yhmconlu-gGOVenrqaUeDaWhjbKvA1MF4Vl19wdSiYJ_7E2wmhj1JNWyZd50M&_nc_zt=23&_nc_ht=scontent-nrt1-3.cdninstagram.com&_nc_gid=ynGqae53JcGNjEFuqyci-A&_nc_ss=7a7a8&_nc_ct=FQQlFBUKLDwVCBUKJQQAAAA&oh=00_AQU4ASIdOUGTQKyjbVo4eQSgrwK2fPn7YzRasxQ7JnlKdQ&oe=6B2E4B33",
-      "publishedAt": "2026-12-20T00:58:25.000Z",
-      "metrics": {
-        "likes": 176,
-        "reposts": 0,
-        "replies": 151,
-        "views": 0
-      },
-      "relevance": 89,
-      "title_ko": "Claude Code 화면·동작을 확장하는 클로드 모드 활용법",
-      "summary_ko": "클로드 모드는 앱을 더하듯 Claude Code에 새 창·버튼·명령어를 추가해 삭제 파일 복구, 메일 발송 전 정지, 잔여 한도 표시 등을 지원한다.\n모드는 파일 읽기·쓰기 권한을 가질 수 있어 반드시 신뢰할 수 있는 제작자의 모드만 설치해야 한다.",
-      "tags": [
-        "클로드코드",
-        "클로드모드",
-        "워크플로우"
       ],
       "score": 75
     },

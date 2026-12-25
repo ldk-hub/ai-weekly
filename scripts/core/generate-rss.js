@@ -180,11 +180,12 @@ function dataDate(relPath, fallback) {
 const today = kstDate();
 const pages = [
   { loc: SITE_URL, lastmod: dataDate("site/public/data/latest.json", today), extra: "    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>" },
+  { loc: `${SITE_URL}briefing`, lastmod: dataDate("site/public/data/news_latest.json", today), extra: "    <changefreq>daily</changefreq>\n    <priority>0.95</priority>" },
   { loc: `${SITE_URL}news`, lastmod: dataDate("site/public/data/news_latest.json", today), extra: "    <priority>0.9</priority>" },
   { loc: `${SITE_URL}social`, lastmod: dataDate("site/public/data/social_latest.json", today), extra: "    <changefreq>daily</changefreq>\n    <priority>0.8</priority>" },
   { loc: `${SITE_URL}starboard`, lastmod: dataDate("site/public/data/stars_meta.json", today), extra: "    <changefreq>daily</changefreq>\n    <priority>0.8</priority>" },
   { loc: `${SITE_URL}benchmarks`, lastmod: dataDate("site/public/data/benchmarks_latest.json", today), extra: "    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>" },
-  { loc: `${SITE_URL}sanctuary`, lastmod: dataDate("site/public/data/park_world.json", today), extra: "    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>" },
+  { loc: `${SITE_URL}sanctuary`, lastmod: dataDate("site/public/data/seoul_osm_world.json", dataDate("site/public/data/park_world.json", today)), extra: "    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>" },
 ];
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -203,6 +204,7 @@ const llmsTxt = `# AI위클리 (AI Weekly)
 ## Core Pages
 
 - [인기 플러그인 (홈)](${SITE_URL}): 매주 엄선하는 Claude Code 스킬·MCP·에이전트·하네스 Rising/Classic 인덱스
+- [30초 브리핑](${SITE_URL}briefing): 오늘의 AI 뉴스, 프론티어 모델, 급상승 도구를 한 화면에 모은 통합 브리핑
 - [AI 뉴스](${SITE_URL}news): 10개 기술·소셜 매체에서 수집한 최근 24시간 AI 기술 신호 한국어 3줄 요약
 - [소셜 피드](${SITE_URL}social): X·Threads·Reddit·Instagram AI 실무 팁과 프롬프트 데일리 큐레이션
 - [스타보드 (Starboard)](${SITE_URL}starboard): 600+ AI 오픈소스 리포지토리의 체급별 주간 스타 증감 및 활동성 순위표
@@ -225,6 +227,16 @@ console.log(`✓ llms.txt written: ${llmsPath}`);
 
 const ardManifest = {
   entries: [
+    {
+      identifier: "urn:air:ldk-hub.github.io:feed:ai-weekly-briefing",
+      displayName: "AI Weekly — Daily 30s Briefing",
+      type: "text/html",
+      url: `${SITE_URL}briefing`,
+      representativeQueries: [
+        "오늘의 AI 핵심 뉴스와 인기 개발 도구 통합 브리핑",
+        "AI위클리 30초 브리핑",
+      ],
+    },
     {
       identifier: "urn:air:ldk-hub.github.io:feed:ai-weekly-plugins",
       displayName: "AI Weekly — Claude Code Tools Index",
