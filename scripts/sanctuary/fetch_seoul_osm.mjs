@@ -16,7 +16,12 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { isInsideAnyHDDistrict } from "../../site/src/pages/weeklyland/SeoulMapData.js";
+import { isInsideAnyHDDistrict, sampleSeoulRiverCarve } from "../../site/src/pages/weeklyland/SeoulMapData.js";
+import {
+  RALLY_START_POSE,
+  RALLY_CHECKPOINTS,
+  TURBO_PAD_SPOTS,
+} from "../../site/src/pages/weeklyland/SeoulRallyEngine.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../..");
@@ -728,8 +733,8 @@ async function main() {
           if (pts.length < 3) continue;
           const m = polygonMetrics(pts);
           if (Math.abs(m.cx) > HALF - 90 || Math.abs(m.cz) > HALF - 90) continue;
-          // Keep normal Korean villas, shops & neighborhood blocks (only skip tiny huts / paper slivers!)
-          if (m.area < 3.6 || m.effThickness < 1.05) continue;
+          // 소규모 빌라·상가까지 보존하고 지나치게 얇은 파편만 제외한다.
+          if (m.area < 2.1 || m.effThickness < 0.85) continue;
           const minH = Number(f.props.render_min_height || 0) * PROJ.scale;
           if (minH > 120) continue;
           const { h, a } = inferBuildingSpec(f.props, m.area, m.cx, m.cz);
@@ -758,7 +763,8 @@ async function main() {
   const clsHalfWTable = [2.6, 2.3, 2.0, 1.65, 1.3, 1.05];
   for (const r of roadList) {
     if (r.b === 1) continue; // bridges cross water
-    const halfW = (clsHalfWTable[r.c] ?? 1.65) + 0.35;
+    const pad = r.c >= 4 ? 0.18 : 0.30;
+    const halfW = (clsHalfWTable[r.c] ?? 1.65) + pad;
     for (let i = 0; i < r.p.length - 1; i++) {
       const [ax, az] = r.p[i];
       const [bx, bz] = r.p[i + 1];
@@ -813,8 +819,8 @@ async function main() {
   rawBuildings.sort((a, b) => (b.h * 4 + Math.sqrt(b.m.area) * 2) - (a.h * 4 + Math.sqrt(a.m.area) * 2));
 
   const CELL_SIZE = 80;
-  const CELL_CAP = 42;
-  const TARGET_TOTAL = 26000;
+  const CELL_CAP = 48;
+  const TARGET_TOTAL = 31000;
   const spacingCell = 10;
   const placedCenters = new Map();
   const cellQueues = new Map();
@@ -832,13 +838,13 @@ async function main() {
     }
     if (wet) continue;
 
-    // Skip buildings whose centroid lies on a road or >25% of vertices encroach onto carriageways
-    if (!isClearOfRoads(cx, cz, 0.25)) continue;
+    // 도로 중심부 침범만 제거하고 골목 인접 빌라·상가는 최대한 보존한다.
+    if (!isClearOfRoads(cx, cz, 0.22)) continue;
     let roadHits = 0;
     for (const [px, pz] of b.pts) {
       if (!isClearOfRoads(px, pz, 0.0)) roadHits++;
     }
-    if (roadHits / b.pts.length > 0.25) continue;
+    if (roadHits / b.pts.length > 0.34) continue;
 
     // Skip elevated Line 2 viaduct clearance
     if (nearElevLine2(cx, cz)) continue;
@@ -908,6 +914,158 @@ async function main() {
     }
   }
 
+  // 3. 도로 정렬 도심 빈 블록 보완(OSM 미매핑 구역 전용):
+  // 수역·공원·HD 구역·랠리 경로·2호선 고가·기존 건물이 없는 도로 인접 도심 대지에만
+  // 결정론적 도로 정렬 소·중규모 건물을 보완하여 외곽 빈 격자를 제거한다.
+  const realKeptCount = kept.length;
+  const protectedPts = [RALLY_START_POSE, ...RALLY_CHECKPOINTS, ...TURBO_PAD_SPOTS];
+  const getLandmaskWorld = (wx, wz) => {
+    const gx = Math.floor(((wx + HALF) / PROJ.worldSize) * MASK_RES);
+    const gz = Math.floor(((wz + HALF) / PROJ.worldSize) * MASK_RES);
+    if (gx < 0 || gz < 0 || gx >= MASK_RES || gz >= MASK_RES) return 1;
+    return landmask[gz * MASK_RES + gx];
+  };
+  const findNearestRoad = (x, z, maxDist = 24) => {
+    const gx0 = Math.floor(x / roadCell);
+    const gz0 = Math.floor(z / roadCell);
+    let best = null;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        const list = roadGrid.get(`${gx0 + dx},${gz0 + dz}`);
+        if (!list) continue;
+        for (const [ax, az, bx, bz, halfW] of list) {
+          const sdx = bx - ax;
+          const sdz = bz - az;
+          const lenSq = sdx * sdx + sdz * sdz;
+          if (lenSq < 1e-4) continue;
+          const t = Math.max(0, Math.min(1, ((x - ax) * sdx + (z - az) * sdz) / lenSq));
+          const dist = Math.hypot(x - (ax + sdx * t), z - (az + sdz * t));
+          if (dist <= maxDist && (!best || dist < best.dist)) {
+            const len = Math.sqrt(lenSq);
+            best = { dist, halfW, tx: sdx / len, tz: sdz / len };
+          }
+        }
+      }
+    }
+    return best;
+  };
+  const hasNearbyBuilding = (x, z, radius = 12.5) => {
+    const span = Math.ceil(radius / spacingCell);
+    const sx = Math.floor(x / spacingCell);
+    const sz = Math.floor(z / spacingCell);
+    for (let dx = -span; dx <= span; dx++) {
+      for (let dz = -span; dz <= span; dz++) {
+        const list = placedCenters.get(`${sx + dx},${sz + dz}`);
+        if (!list) continue;
+        for (const [ox, oz] of list) {
+          if (Math.hypot(x - ox, z - oz) < radius) return true;
+        }
+      }
+    }
+    return false;
+  };
+  const isClearOfPlacedWithRadius = (x, z, rNew) => {
+    const sx = Math.floor(x / spacingCell);
+    const sz = Math.floor(z / spacingCell);
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dz = -2; dz <= 2; dz++) {
+        const list = placedCenters.get(`${sx + dx},${sz + dz}`);
+        if (!list) continue;
+        for (const [ox, oz, oR] of list) {
+          const minDist = Math.max(4.8, rNew + oR * 0.45 + 0.8);
+          if (Math.hypot(x - ox, z - oz) < minDist) return false;
+        }
+      }
+    }
+    return true;
+  };
+
+  let infillAdded = 0;
+  const INFILL_CAP = 7500;
+  const hash01 = (ix, iz, seed) => {
+    const s = Math.sin(ix * 12.9898 + iz * 78.233 + seed * 37.719) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  for (let z = -1520; z <= 1520 && infillAdded < INFILL_CAP; z += 15) {
+    for (let x = -2120; x <= 2120 && infillAdded < INFILL_CAP; x += 15) {
+      const jx = (hash01(x, z, 1) - 0.5) * 4.4;
+      const jz = (hash01(x, z, 2) - 0.5) * 4.4;
+      const cx = Math.round((x + jx) * 2) / 2;
+      const cz = Math.round((z + jz) * 2) / 2;
+
+      if (Math.abs(cx) > HALF - 95 || Math.abs(cz) > HALF - 95) continue;
+      if (isInsideAnyHDDistrict(cx, cz)) continue;
+      if (getLandmaskWorld(cx, cz) !== 0) continue;
+      if (sampleSeoulRiverCarve(cx, cz) < -0.05) continue;
+      if (nearElevLine2(cx, cz)) continue;
+
+      let nearProtected = false;
+      for (const sp of protectedPts) {
+        if (Math.hypot(cx - sp.x, cz - sp.z) < 18) {
+          nearProtected = true;
+          break;
+        }
+      }
+      if (nearProtected) continue;
+      if (hasNearbyBuilding(cx, cz, 12.5)) continue;
+
+      const nr = findNearestRoad(cx, cz, 24);
+      if (!nr || nr.dist < nr.halfW + 2.0) continue;
+
+      const hl = 1.9 + hash01(x, z, 3) * 1.7;
+      const hd = 1.4 + hash01(x, z, 4) * 1.0;
+      const nx = -nr.tz;
+      const nz = nr.tx;
+      const corners = [
+        [cx - nr.tx * hl - nx * hd, cz - nr.tz * hl - nz * hd],
+        [cx + nr.tx * hl - nx * hd, cz + nr.tz * hl - nz * hd],
+        [cx + nr.tx * hl + nx * hd, cz + nr.tz * hl + nz * hd],
+        [cx - nr.tx * hl + nx * hd, cz - nr.tz * hl + nz * hd],
+      ];
+      let valid = true;
+      for (const [px, pz] of corners) {
+        if (
+          isInsideAnyHDDistrict(px, pz) ||
+          getLandmaskWorld(px, pz) !== 0 ||
+          sampleSeoulRiverCarve(px, pz) < -0.05 ||
+          !isClearOfRoads(px, pz, 0.35) ||
+          nearElevLine2(px, pz)
+        ) {
+          valid = false;
+          break;
+        }
+      }
+      if (!valid) continue;
+
+      const rNew = Math.hypot(hl, hd);
+      if (!isClearOfPlacedWithRadius(cx, cz, rNew)) continue;
+
+      const area = (hl * 2) * (hd * 2);
+      const spec = inferBuildingSpec({}, area, cx, cz);
+      const worldH = Math.round(Math.max(3.6, Math.min(11.5, spec.h)) * 10) / 10;
+      const inCommercial = (cx >= 180 && cx <= 1280 && cz >= 260 && cz <= 820) || (cx >= -1560 && cx <= -960 && cz >= -120 && cz <= 220);
+      const aRoll = hash01(x, z, 5);
+      const arch = inCommercial
+        ? (aRoll < 0.35 ? 0 : aRoll < 0.72 ? 3 : 2)
+        : (aRoll < 0.42 ? 4 : aRoll < 0.78 ? 3 : 2);
+
+      const flat = [worldH, arch, 0];
+      for (const [px, pz] of corners) {
+        flat.push(Math.round(px * 2) / 2, Math.round(pz * 2) / 2);
+      }
+      kept.push(flat);
+
+      const sx = Math.floor(cx / spacingCell);
+      const sz = Math.floor(cz / spacingCell);
+      const sk = `${sx},${sz}`;
+      let sl = placedCenters.get(sk);
+      if (!sl) { sl = []; placedCenters.set(sk, sl); }
+      sl.push([cx, cz, Math.sqrt(area)]);
+      infillAdded++;
+    }
+  }
+  console.log(`[Infill] Real OSM kept: ${realKeptCount}, road-aligned urban infill added: ${infillAdded}, total: ${kept.length}`);
+
   // Keep ALL real motorway/trunk/primary/secondary/tertiary/minor roads across Seoul (no west-biased slice truncation!)
   const keptRoads = [...roadList]
     .sort((a, b) => (b.b - a.b) || (a.c - b.c))
@@ -930,6 +1088,8 @@ async function main() {
     buildings: kept,
     stats: {
       rawBuildings: rawBuildings.length,
+      realOsmBuildings: realKeptCount,
+      infillBuildings: infillAdded,
       keptBuildings: kept.length,
       roads: keptRoads.length,
       bridges: keptRoads.filter((r) => r[2] === 1).length,

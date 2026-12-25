@@ -322,10 +322,10 @@ export class TerrainAndPathEngine {
   _syncGeometryFromHeights() {
     const pos = this.terrainGeo.attributes.position;
     const col = this.colorAttr;
-    const cRock = new THREE.Color(0x314a35);
-    const cPark = new THREE.Color(0x28562d);
-    const cBank = new THREE.Color(0x6b7075); // Han River concrete embankment edge
-    const cBed = new THREE.Color(0x133045);
+    const cRock = new THREE.Color(0x3b593f);
+    const cPark = new THREE.Color(0x346b39);
+    const cBank = new THREE.Color(0x767c84); // Han River concrete embankment edge
+    const cBed = new THREE.Color(0x163850);
     const tmp = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
@@ -354,13 +354,13 @@ export class TerrainAndPathEngine {
         if (landCls === 2 || inYeouidoPark || inOlympicPark) {
           // Real OSM park / Seoul Forest / Namsan / Hangang park lawns
           const gVar = 0.88 + Math.sin(wx * 0.045) * 0.08 + Math.cos(wz * 0.05) * 0.06;
-          tmp.setRGB(0.24 * gVar, 0.46 * gVar, 0.25 * gVar);
+          tmp.setRGB(0.24 * gVar, 0.50 * gVar, 0.25 * gVar);
         } else if (inGwanghwamun) {
           tmp.setRGB(0.64, 0.61, 0.56);
         } else {
-          // Realistic Seoul granite/asphalt urban ground substrate (eliminates flat cartoon beige dirt!)
-          const uVar = 0.44 + Math.sin(wx * 0.018) * 0.025 + Math.cos(wz * 0.021) * 0.025;
-          tmp.setRGB(uVar * 1.01, uVar * 1.02, uVar * 1.05);
+          // 중립 그레이스케일 지면 맵에 맞춘 쿨톤 서울 화강석·콘크리트 도심 기저색
+          const uVar = 0.50 + Math.sin(wx * 0.018) * 0.02 + Math.cos(wz * 0.021) * 0.02;
+          tmp.setRGB(uVar * 0.96, uVar * 0.98, uVar * 1.03);
         }
       }
       col.setXYZ(i, tmp.r, tmp.g, tmp.b);

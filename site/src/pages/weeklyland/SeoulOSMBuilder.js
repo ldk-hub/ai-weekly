@@ -85,7 +85,7 @@ function createOSMRoadTexture(kind = "major") {
   const ctx = canvas.getContext("2d");
 
   // Korean granite-asphalt base with subtle aggregate variation
-  ctx.fillStyle = kind === "major" ? "#303640" : kind === "bridge" ? "#3f4856" : "#3a404a";
+  ctx.fillStyle = kind === "major" ? "#2e343e" : kind === "bridge" ? "#3b4351" : "#363c46";
   ctx.fillRect(0, 0, w, h);
   for (let i = 0; i < 1800; i++) {
     const gx = (i * 73) % w;
@@ -95,30 +95,30 @@ function createOSMRoadTexture(kind = "major") {
     ctx.fillRect(gx, gy, 2, 2);
   }
 
-  // Concrete shoulder/curb edge + outer white lines
+  // Subtle dark asphalt shoulder/curb edge + crisp lane lines
   if (kind === "major" || kind === "bridge") {
-    ctx.fillStyle = "#9ca3af";
-    ctx.fillRect(0, 0, 14, h);
-    ctx.fillRect(w - 14, 0, 14, h);
-    ctx.fillStyle = "#e5e7eb";
-    ctx.fillRect(22, 0, 7, h);
-    ctx.fillRect(w - 29, 0, 7, h);
+    ctx.fillStyle = "#4c5563";
+    ctx.fillRect(0, 0, 6, h);
+    ctx.fillRect(w - 6, 0, 6, h);
+    ctx.fillStyle = "#d1d5db";
+    ctx.fillRect(12, 0, 5, h);
+    ctx.fillRect(w - 17, 0, 5, h);
     // Double yellow Korean center line
-    ctx.fillStyle = "#facc15";
+    ctx.fillStyle = "#eab308";
     ctx.fillRect(w * 0.5 - 9, 0, 5, h);
     ctx.fillRect(w * 0.5 + 4, 0, 5, h);
     // Dashed white lane dividers (4-lane feel)
-    ctx.fillStyle = "rgba(241,245,249,0.9)";
+    ctx.fillStyle = "rgba(241,245,249,0.88)";
     for (let y = 12; y < h; y += 64) {
       ctx.fillRect(w * 0.25 - 3, y, 6, 32);
       ctx.fillRect(w * 0.75 - 3, y, 6, 32);
     }
   } else {
-    // Neighborhood street curb edge + faint dashed center line
-    ctx.fillStyle = "#64748b";
-    ctx.fillRect(0, 0, 8, h);
-    ctx.fillRect(w - 8, 0, 8, h);
-    ctx.fillStyle = "rgba(250,204,21,0.58)";
+    // Neighborhood street muted shoulder edge + faint dashed center line
+    ctx.fillStyle = "#444c58";
+    ctx.fillRect(0, 0, 4, h);
+    ctx.fillRect(w - 4, 0, 4, h);
+    ctx.fillStyle = "rgba(220,198,118,0.34)";
     for (let y = 16; y < h; y += 64) {
       ctx.fillRect(w * 0.5 - 3, y, 6, 28);
     }
@@ -425,7 +425,7 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       const r = unpackRoad(rawR);
       if (r.p.length < 2) continue;
       if (exBoundsList.length && !r.isBridge) {
-        const clippedPieces = clipPolylineOutsideBoxes(r.p, exBoundsList, 2.0);
+        const clippedPieces = clipPolylineOutsideBoxes(r.p, exBoundsList, 0.5);
         for (const cp of clippedPieces) {
           unpackedRoads.push({ w: r.w, cls: r.cls, isBridge: false, oneway: 0, pts: cp });
         }
@@ -572,7 +572,7 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       }
 
       const isSloped = !isWaterBridge && pts.some(([px, pz]) => rawGroundH(px, pz) > 1.2);
-      const yOff = isWaterBridge ? 0.16 : isSloped ? 0.15 : isLocal ? 0.14 : 0.192;
+      const yOff = isWaterBridge ? 0.16 : isSloped ? 0.14 : isLocal ? 0.122 : 0.168;
       const yJitter = ((rIdx % 7) - 3) * 0.0028;
       const g = buildCleanRoadRibbonGeo(pts, halfW, {
         elevFn: isWaterBridge ? (_px, _pz, i) => Math.max(groundY(_px, _pz) + 0.08, elevArr[i] ?? groundY(_px, _pz)) : null,
@@ -627,10 +627,11 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     // Outer Seoul polygonized intersection asphalt pads via clustered convex-hull + earcut (masks crossing lanes cleanly!)
     if (outerIntersections.length) {
       const ixGeo = buildIntersectionPolygonGeo(outerIntersections, stitchedRoads, exactGroundY, {
-        yOff: 0.232,
+        yOff: 0.212,
         uvScale: 0.12,
         maxCount: 3000,
         clusterDist: 14,
+        maxClusterRadius: 18,
       });
       if (ixGeo) {
         const interMat = registerRainWetMaterial(
@@ -639,13 +640,13 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
             roughness: 0.86,
             metalness: 0.05,
             polygonOffset: true,
-            polygonOffsetFactor: -6,
+            polygonOffsetFactor: -5,
           }),
           { dryRough: 0.86, wetRough: 0.2, dryEnv: 0.9, wetEnv: 2.15 }
         );
         const ixMesh = new THREE.Mesh(ixGeo, interMat);
         ixMesh.receiveShadow = true;
-        ixMesh.renderOrder = 3;
+        ixMesh.renderOrder = 2;
         ixMesh.name = "SeoulOSM_Intersections";
         group.add(ixMesh);
       }

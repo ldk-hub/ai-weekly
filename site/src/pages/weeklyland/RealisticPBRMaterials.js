@@ -629,7 +629,7 @@ export function getRealisticGroundPBRSet() {
   c.width = size;
   c.height = size;
   const ctx = c.getContext("2d");
-  ctx.fillStyle = "#b8c0b4";
+  ctx.fillStyle = "#d2d5d8";
   ctx.fillRect(0, 0, size, size);
 
   const map = new THREE.CanvasTexture(c);
@@ -663,11 +663,18 @@ export function getRealisticGroundPBRSet() {
   img.crossOrigin = "anonymous";
   img.onload = () => {
     ctx.drawImage(img, 0, 0, size, size);
-    // Preserve rich Poly Haven surface micro-detail with a light neutral calibration lift
-    ctx.globalCompositeOperation = "screen";
-    ctx.fillStyle = "rgba(180, 184, 180, 0.22)";
-    ctx.fillRect(0, 0, size, size);
-    ctx.globalCompositeOperation = "source-over";
+    // 도심 지면이 올리브·갈색 흙바닥으로 탁해지지 않도록 중립 그레이스케일 미세 질감으로 변환한다.
+    // 공원·산림 녹색은 TerrainAndPathEngine 정점 컬러로 선명하게 복원한다.
+    const imgData = ctx.getImageData(0, 0, size, size);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const v = Math.min(248, Math.round(168 + (lum / 255) * 78));
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v;
+    }
+    ctx.putImageData(imgData, 0, 0);
     map.needsUpdate = true;
     _assetStats.pbrGroundLoaded++;
   };

@@ -857,7 +857,7 @@ export function buildIntersectionPolygonGeo(
   intersections,
   roads,
   groundHFn = null,
-  { yOff = 0.232, uvScale = 0.12, maxCount = 3000, armPad = 0.35, clusterDist = 15 } = {}
+  { yOff = 0.232, uvScale = 0.12, maxCount = 3000, armPad = 0.35, clusterDist = 15, maxClusterRadius = 22 } = {}
 ) {
   if (!Array.isArray(intersections) || !intersections.length) return null;
   const roadList = Array.isArray(roads) ? roads : [];
@@ -897,7 +897,11 @@ export function buildIntersectionPolygonGeo(
     }
   }
 
-  // Cluster nearby dual-carriageway corner nodes (BFS within clusterDist, max 6 nodes per cluster so giant avenues stay clean)
+  // 계층별 교차로 클러스터링: 간선/분리차로 사거리는 하나의 아스팔트 패드로 통합하고,
+  // 이면도로/골목 노드는 인접 대지·보도를 덮지 않도록 좁은 반경으로만 병합한다.
+  const isMajorNode = (nd) =>
+    nd.tier === "brt_arterial" || nd.tier === "arterial" || (Number(nd.r) || 0) >= 3.2;
+
   const useCluster = Number.isFinite(clusterDist) && clusterDist > 0;
   const clusters = [];
   if (useCluster) {
@@ -913,9 +917,14 @@ export function buildIntersectionPolygonGeo(
     for (let i = 0; i < validNodes.length; i++) {
       if (visited[i]) continue;
       visited[i] = 1;
-      const group = [validNodes[i]];
+      const seed = validNodes[i];
+      const seedIsMajor = isMajorNode(seed);
+      const mergeDist = seedIsMajor ? clusterDist : Math.min(clusterDist, 5.5);
+      const maxRadius = seedIsMajor ? maxClusterRadius : 7.0;
+      const maxGroup = seedIsMajor ? 8 : 3;
+      const group = [seed];
       const q = [i];
-      while (q.length && group.length < 6) {
+      while (q.length && group.length < maxGroup) {
         const curIdx = q.shift();
         const cur = validNodes[curIdx];
         const gx0 = Math.floor(cur.x / nCell);
@@ -925,10 +934,13 @@ export function buildIntersectionPolygonGeo(
             const list = nodeGrid.get(`${gx0 + dx},${gz0 + dz}`);
             if (!list) continue;
             for (const ni of list) {
-              if (visited[ni] || group.length >= 6) continue;
+              if (visited[ni] || group.length >= maxGroup) continue;
               const cand = validNodes[ni];
-              // Only merge nodes with comparable arterial/collector scale inside clusterDist
-              if (Math.hypot(cand.x - cur.x, cand.z - cur.z) <= clusterDist) {
+              if (isMajorNode(cand) !== seedIsMajor) continue;
+              if (
+                Math.hypot(cand.x - cur.x, cand.z - cur.z) <= mergeDist &&
+                Math.hypot(cand.x - seed.x, cand.z - seed.z) <= maxRadius
+              ) {
                 visited[ni] = 1;
                 group.push(cand);
                 q.push(ni);
@@ -1047,10 +1059,15 @@ export function buildIntersectionPolygonGeo(
       const uz = p1[1] - p0[1];
       const vx = p2[0] - p0[0];
       const vz = p2[1] - p0[1];
-      const crossY = vz * ux - vx * uz;
-      const tri = crossY >= 0 ? [p0, p1, p2] : [p0, p2, p1];
+      // 오른손 법칙 기준 (p1 - p0) × (p2 - p0)의 Y 성분 = uz * vx - ux * vz 가 양수여야 +Y 상향면(FrontSide)으로 렌더링된다.
+      const normalY = uz * vx - ux * vz;
+      if (Math.abs(normalY) < 1e-6) continue;
+      const tri = normalY >= 0 ? [p0, p1, p2] : [p0, p2, p1];
       for (const p of tri) {
-        positions.push(p[0], cy, p[1]);
+        const py = groundHFn
+          ? Math.max(cy - 0.65, Math.min(cy + 0.65, Number(groundHFn(p[0], p[1])) + yOff))
+          : cy;
+        positions.push(p[0], py, p[1]);
         normals.push(0, 1, 0);
         uvs.push(p[0] * uvScale, p[1] * uvScale);
       }

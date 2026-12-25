@@ -63,6 +63,25 @@ installOSMLandmask(osmWorld);
   const ixs = detectRoadIntersections(jStitched);
   assert.ok(ixs.some((ix) => Math.hypot(ix.x - 10, ix.z) < 1.5), "detectRoadIntersections must detect T-junction");
 
+  // 기하학적 정점 좌표 기반 삼각형 상향(+Y) 와인딩 검증 헬퍼
+  const assertAllUpwardTriangles = (g, label, onlyTopNormals = false) => {
+    const pAttr = g.attributes.position;
+    const nAttr = g.attributes.normal;
+    let checked = 0;
+    for (let i = 0; i < pAttr.count; i += 3) {
+      if (onlyTopNormals && nAttr.getY(i) <= 0.9) continue;
+      const ax = pAttr.getX(i), az = pAttr.getZ(i);
+      const bx = pAttr.getX(i + 1), bz = pAttr.getZ(i + 1);
+      const cx = pAttr.getX(i + 2), cz = pAttr.getZ(i + 2);
+      const ux = bx - ax, uz = bz - az;
+      const vx = cx - ax, vz = cz - az;
+      const ny = uz * vx - ux * vz;
+      assert.ok(ny > 0, `${label}: triangle ${i / 3} has non-upward winding (ny=${ny.toFixed(6)})`);
+      checked++;
+    }
+    assert.ok(checked > 0, `${label}: expected at least 1 upward triangle`);
+  };
+
   // Sharp 170-degree bend must produce clean finite +Y normals with zero bow-tie inversion
   const hairpin = [[0, 0], [15, 0], [1, 2.5]];
   const sub = subdividePolylineForTerrain(hairpin, 8);
@@ -85,6 +104,7 @@ installOSMLandmask(osmWorld);
     if (nor[i] > 0.9) upVerts++;
   }
   assert.ok(upVerts >= 6, `hairpin top surface + bevel fan must keep upward +Y normals, got ${upVerts}`);
+  assertAllUpwardTriangles(geo, "hairpinRibbonTop", true);
 
   // 3D bridge deck geometry must have underside (-Y normal) & side faces
   const brGeo = buildCleanRoadRibbonGeo([[0, 0], [40, 0]], 3.0, {
@@ -100,7 +120,7 @@ installOSMLandmask(osmWorld);
   }
   assert.ok(hasDown && hasSide, "3D bridge deck must generate top, side webs, and underside faces");
 
-  // earcut polygonized intersection pads must produce finite vertices with +Y normals
+  // earcut polygonized intersection pads must produce finite vertices with +Y normals & true CCW (+Y) winding
   const ixGeo = buildIntersectionPolygonGeo(
     [{ x: 10, z: 0, r: 3.5 }],
     [
@@ -115,6 +135,7 @@ installOSMLandmask(osmWorld);
   const ixNor = ixGeo.attributes.normal.array;
   for (let i = 0; i < ixPos.length; i++) assert.ok(Number.isFinite(ixPos[i]), "intersection vertex must be finite");
   for (let i = 1; i < ixNor.length; i += 3) assert.ok(ixNor[i] > 0.99, "intersection normal must point +Y");
+  assertAllUpwardTriangles(ixGeo, "singleIntersectionPad", false);
 
   // three-mesh-bvh exact surface height query on sloped terrain plane
   const slopeGeo = new THREE.PlaneGeometry(100, 100, 8, 8);
@@ -154,18 +175,19 @@ installOSMLandmask(osmWorld);
 
   // Clustered dual-carriageway intersection polygon merges 4 corners into 1 convex hull covering center (0,0)
   const dualIx = [
-    { x: -4, z: -4, r: 2.8 },
-    { x: 4, z: -4, r: 2.8 },
-    { x: 4, z: 4, r: 2.8 },
-    { x: -4, z: 4, r: 2.8 },
+    { x: -4, z: -4, r: 2.8, tier: "brt_arterial" },
+    { x: 4, z: -4, r: 2.8, tier: "brt_arterial" },
+    { x: 4, z: 4, r: 2.8, tier: "arterial" },
+    { x: -4, z: 4, r: 2.8, tier: "arterial" },
   ];
   const dualGeo = buildIntersectionPolygonGeo(dualIx, [
     { tier: "brt_arterial", w: 4, pts: [[-20, -4], [20, -4]] },
     { tier: "brt_arterial", w: 4, pts: [[-20, 4], [20, 4]] },
     { tier: "arterial", w: 4, pts: [[-4, -20], [-4, 20]] },
     { tier: "arterial", w: 4, pts: [[4, -20], [4, 20]] },
-  ], () => 0, { clusterDist: 15 });
+  ], () => 0, { clusterDist: 18, maxClusterRadius: 22 });
   assert.ok(dualGeo && dualGeo.attributes.position.count >= 6, "clustered dual-carriageway intersection must emit triangles");
+  assertAllUpwardTriangles(dualGeo, "clusteredDualIntersectionPad", false);
   // Check center (0,0) is covered by verifying a triangle bounding box spans both sides of 0,0
   const dp = dualGeo.attributes.position.array;
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -176,6 +198,28 @@ installOSMLandmask(osmWorld);
     if (dp[i + 2] > maxZ) maxZ = dp[i + 2];
   }
   assert.ok(minX < -4 && maxX > 4 && minZ < -4 && maxZ > 4, "clustered hull must span across all 4 dual-carriageway corners");
+
+  // 계층별 클러스터링: 12u 떨어진 local 노드 2개는 clusterDist=18 이어도 중앙(0,0)을 덮지 않아야 한다.
+  const localPairGeo = buildIntersectionPolygonGeo(
+    [
+      { x: -6, z: 0, r: 2.0, tier: "local" },
+      { x: 6, z: 0, r: 2.0, tier: "local" },
+    ],
+    [
+      { tier: "local", w: 2.5, pts: [[-14, 0], [-6, 0]] },
+      { tier: "local", w: 2.5, pts: [[6, 0], [14, 0]] },
+    ],
+    () => 0,
+    { clusterDist: 18, maxClusterRadius: 22 }
+  );
+  assert.ok(localPairGeo && localPairGeo.attributes.position.count >= 6, "local pair must emit separate pads");
+  assertAllUpwardTriangles(localPairGeo, "localPairPads", false);
+  const lp = localPairGeo.attributes.position.array;
+  for (let i = 0; i < lp.length; i += 9) {
+    const tMinX = Math.min(lp[i], lp[i + 3], lp[i + 6]);
+    const tMaxX = Math.max(lp[i], lp[i + 3], lp[i + 6]);
+    assert.ok(!(tMinX < -1 && tMaxX > 1), `local nodes 12u apart must not merge across center (tMinX=${tMinX}, tMaxX=${tMaxX})`);
+  }
 }
 
 // 2. Validate ALL 10 HD Districts (non-overlapping bounds, rich schema, rally clearance!)
@@ -293,6 +337,22 @@ const getH = (x, z) => {
 };
 const rbs = resolveSeoulBridgeSpans(getH, SEOUL_WATER_LEVEL);
 assert.equal(rbs.length, SEOUL_BRIDGES.filter((b) => b.style !== "truss").length);
+
+// Validate outer seoul_osm_world.json buildings stay clear of rally start, checkpoints & turbo pads
+{
+  const outerBlds = [];
+  for (const raw of osmWorld.buildings || []) {
+    if (!Array.isArray(raw) || raw.length < 9) continue;
+    const pts = [];
+    for (let i = 3; i + 1 < raw.length; i += 2) pts.push([raw[i], raw[i + 1]]);
+    outerBlds.push({ pts, topY: Number(raw[0]) || 6 });
+  }
+  const outerIdx = buildCollisionIndex(outerBlds);
+  for (const sp of protectedSpots) {
+    const hit = resolveCarCollisions(outerIdx, { x: sp.x, y: 0, z: sp.z, heading: 0, speed: 0 }, 1.0);
+    assert.equal(hit.hit, false, `outer OSM building collides with ${sp.label} at (${sp.x},${sp.z})`);
+  }
+}
 for (const rb of rbs) {
   const midS = (rb.deckStart + rb.deckEnd) * 0.5;
   const midX = rb.x1 + rb.ux * midS;

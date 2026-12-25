@@ -803,12 +803,13 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       yOff: 0.242,
       uvScale: 0.12,
       maxCount: 3000,
-      clusterDist: 15,
+      clusterDist: 18,
+      maxClusterRadius: 22,
     });
     if (ixGeo) {
       const interMat = registerRainWetMaterial(
         new THREE.MeshStandardMaterial({
-          color: 0x343c48,
+          color: 0x38404c,
           roughness: 0.85,
           metalness: 0.05,
           polygonOffset: true,
