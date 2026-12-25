@@ -29,6 +29,7 @@ const PROVIDER_META = {
   "Xiaomi": { aaCreators: ["Xiaomi"], orPrefixes: ["xiaomi/"] },
   "Z.ai": { aaCreators: ["Z AI", "Z.ai", "Zhipu"], orPrefixes: ["z-ai/", "thudm/"] },
   "xAI": { aaCreators: ["SpaceXAI", "xAI"], orPrefixes: ["x-ai/"] },
+  "MiniMax": { aaCreators: ["MiniMax"], orPrefixes: ["minimax/"] },
   "Thinking Machines": { aaCreators: ["Thinking Machines", "Liquid AI"], orPrefixes: ["thinkingmachines/", "liquid/"] },
   "Liquid AI": { aaCreators: ["Thinking Machines", "Liquid AI"], orPrefixes: ["liquid/", "thinkingmachines/"] },
 };
@@ -98,17 +99,24 @@ function parseArtificialAnalysisModels(rawHtml) {
   if (!rawHtml) return { byCreator, byCreatorList, byName };
 
   const s = rawHtml.replace(/\\"/g, '"');
-  const re = /"name":"([^"]+)","shortName":"([^"]+)","suffix":(?:"[^"]*"|null),"deprecated":(true|false)[^}]*?"modelCreatorName":"([^"]+)"[^}]*?"intelligenceIndex":([0-9.]+|null)/g;
+  const re = /"name":"([^"]+)","shortName":"([^"]+)","suffix":(?:"[^"]*"|null),"deprecated":(true|false)(?:,"isReasoning":(?:true|false))?(?:,"isOpenWeights":(true|false))?[^}]*?"modelCreatorName":"([^"]+)"[^}]*?"intelligenceIndex":([0-9.]+|null)/g;
   let m;
   while ((m = re.exec(s)) !== null) {
-    const [, name, shortName, dep, creator, idxStr] = m;
+    const [, name, shortName, dep, openWeightsStr, creator, idxStr] = m;
     if (dep !== "false" || idxStr === "null") continue;
     const idx = Number(parseFloat(idxStr).toFixed(1));
     if (Number.isNaN(idx) || idx <= 0) continue;
 
     const baseName = name.replace(/\s*\([^)]*\)\s*$/g, "").replace(/\s+Full$/i, "").trim();
     const normKey = normalizeModelKey(baseName);
-    const entry = { creator, baseName, variantName: name, shortName, aa_intelligence: idx };
+    const entry = {
+      creator,
+      baseName,
+      variantName: name,
+      shortName,
+      aa_intelligence: idx,
+      isOpenWeights: openWeightsStr === "true",
+    };
     const existingByName = byName.get(normKey);
     if (!existingByName || idx > existingByName.aa_intelligence) {
       byName.set(normKey, entry);
@@ -180,6 +188,8 @@ function parseArenaRatings(rawHtml) {
   return byName;
 }
 
+const OR_EXCLUDED_SUFFIXES = [":free", ":batch", ":extended", ":exacto"];
+
 function findBestOpenRouterMatch(provider, baseName, apiModels) {
   if (!apiModels || !apiModels.length) return null;
   const meta = PROVIDER_META[provider];
@@ -187,9 +197,11 @@ function findBestOpenRouterMatch(provider, baseName, apiModels) {
   const targetTokens = normalizeModelKey(baseName).split(" ").filter(Boolean);
 
   const candidates = apiModels.filter((m) => {
-    if (!m.id || m.id.endsWith(":free")) return false;
+    const idLow = String(m.id || "").toLowerCase();
+    if (!idLow || idLow.startsWith("~")) return false;
+    if (OR_EXCLUDED_SUFFIXES.some((suf) => idLow.endsWith(suf))) return false;
     if (!prefixes.length) return true;
-    return prefixes.some((p) => m.id.toLowerCase().startsWith(p));
+    return prefixes.some((p) => idLow.startsWith(p));
   });
 
   let best = null;
@@ -207,6 +219,236 @@ function findBestOpenRouterMatch(provider, baseName, apiModels) {
     }
   }
   return bestScore >= 0.6 ? best : null;
+}
+
+const TRAKKR_CITATION_INDEX_URL = "https://storage.googleapis.com/trakkr-public/research/citation-index/latest-slim.json";
+
+const OR_BUCKET_AUTHORS = {
+  openai: "ChatGPT",
+  google: "Gemini",
+  anthropic: "Claude",
+  deepseek: "DeepSeek",
+  perplexity: "Perplexity & Grok",
+  "x-ai": "Perplexity & Grok",
+};
+
+/**
+ * OpenRouter Rankings 페이지 HTML에서 모델 작성자별 request_count를 합산해
+ * 6대 점유율 버킷(합계 100.0%)을 산출합니다.
+ */
+function parseOpenRouterRequestShares(rawHtml) {
+  if (!rawHtml) return null;
+  const s = rawHtml.replace(/\\"/g, '"');
+  const re = /"author":"([^"]+)","request_count":(\d+)/g;
+  const bucketTotals = {
+    ChatGPT: 0,
+    Gemini: 0,
+    Claude: 0,
+    DeepSeek: 0,
+    "Qwen · Hy4 · GLM 외": 0,
+    "Perplexity & Grok": 0,
+  };
+  let total = 0;
+  let match;
+  while ((match = re.exec(s)) !== null) {
+    const author = match[1].toLowerCase();
+    const count = Number(match[2]);
+    if (!Number.isFinite(count) || count <= 0) continue;
+    const bucket = OR_BUCKET_AUTHORS[author] || "Qwen · Hy4 · GLM 외";
+    bucketTotals[bucket] += count;
+    total += count;
+  }
+  if (total <= 0) return null;
+
+  const keys = Object.keys(bucketTotals);
+  const rawPcts = keys.map((k) => ({ key: k, val: (bucketTotals[k] / total) * 100 }));
+  const floored = rawPcts.map((r) => ({ key: r.key, num: Math.floor(r.val * 10) / 10, rem: (r.val * 10) % 1 }));
+  let diffTenths = Math.round((100 - floored.reduce((acc, r) => acc + r.num, 0)) * 10);
+  const byRem = [...floored].sort((a, b) => b.rem - a.rem);
+  for (let i = 0; i < byRem.length && diffTenths > 0; i++, diffTenths--) {
+    byRem[i].num = Number((byRem[i].num + 0.1).toFixed(1));
+  }
+  const out = {};
+  for (const r of floored) out[r.key] = Number(r.num.toFixed(1));
+  return out;
+}
+
+/**
+ * 3출처 점유율(Similarweb · Trakkr · OpenRouter)의 앙상블 평균·변동분·순위·설명을 재계산합니다.
+ */
+function recomputeMarketShares(shares, liveOpenRouterShares = null) {
+  if (!Array.isArray(shares) || !shares.length) return false;
+  let changed = false;
+
+  for (const item of shares) {
+    if (!item || !item.sources_breakdown) continue;
+    const bd = item.sources_breakdown;
+    if (liveOpenRouterShares && typeof liveOpenRouterShares[item.name] === "number") {
+      if (bd.openrouter_api !== liveOpenRouterShares[item.name]) {
+        bd.openrouter_api = liveOpenRouterShares[item.name];
+        changed = true;
+      }
+    }
+    const sw = Number(bd.similarweb_visit || 0);
+    const tk = Number(bd.trakkr_referral ?? bd.statcounter_referral ?? 0);
+    const or = Number(bd.openrouter_api || 0);
+    const avg = Number(((sw + tk + or) / 3).toFixed(2));
+    if (item.share_pct !== avg) {
+      item.prev_share_pct = item.share_pct;
+      item.share_pct = avg;
+      item.mom_change = Number((avg - Number(item.prev_share_pct ?? avg)).toFixed(2));
+      changed = true;
+    }
+    const nextDesc = `웹 방문 ${sw.toFixed(2)}% · 리퍼럴 ${tk.toFixed(2)}% · 개발자 API ${or.toFixed(2)}% (3곳 평균)`;
+    if (item.description !== nextDesc) {
+      item.description = nextDesc;
+      changed = true;
+    }
+  }
+
+  shares.sort((a, b) => Number(b.share_pct || 0) - Number(a.share_pct || 0));
+  shares.forEach((item, idx) => {
+    if (item.rank !== idx + 1) {
+      item.rank = idx + 1;
+      changed = true;
+    }
+  });
+  return changed;
+}
+
+/**
+ * LiveBench 2.0 table.csv + categories.json을 파싱해
+ * 모델명 정규화 키 기준 가중 종합 점수(score)와 coding 점수를 반환합니다.
+ */
+function parseLiveBenchCsv(csvText, categoriesJson = null) {
+  const byName = new Map();
+  if (!csvText || typeof csvText !== "string") return byName;
+  const lines = csvText.trim().split(/\r?\n/).filter(Boolean);
+  if (lines.length < 2) return byName;
+
+  const headers = lines[0].split(",").map((h) => h.trim());
+  const modelIdx = headers.indexOf("model");
+  const codingIdx = headers.indexOf("coding");
+  if (modelIdx < 0) return byName;
+
+  const catWeights = categoriesJson?._overall_weights || {};
+  const colWeights = headers.map((h) => {
+    if (h === "model") return 0;
+    for (const [catName, cols] of Object.entries(categoriesJson || {})) {
+      if (catName === "_overall_weights" || !Array.isArray(cols)) continue;
+      if (cols.includes(h)) return Number(catWeights[catName] ?? 1.0);
+    }
+    return 1.0;
+  });
+
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split(",").map((c) => c.trim());
+    const modelName = cols[modelIdx];
+    if (!modelName) continue;
+
+    let weightedSum = 0;
+    let weightTotal = 0;
+    for (let j = 0; j < headers.length; j++) {
+      if (j === modelIdx || colWeights[j] <= 0) continue;
+      const val = parseFloat(cols[j]);
+      if (Number.isFinite(val)) {
+        weightedSum += val * colWeights[j];
+        weightTotal += colWeights[j];
+      }
+    }
+    if (weightTotal <= 0) continue;
+
+    const score = Number((weightedSum / weightTotal).toFixed(1));
+    const rawCoding = codingIdx >= 0 ? parseFloat(cols[codingIdx]) : NaN;
+    const coding = Number.isFinite(rawCoding) ? Number(rawCoding.toFixed(1)) : score;
+    byName.set(normalizeModelKey(modelName), { model: modelName, score, coding });
+  }
+  return byName;
+}
+
+async function fetchLiveBenchData(deps = {}) {
+  const fetchImpl = deps.fetchImpl || fetch;
+  const htmlRes = await fetchImpl("https://livebench.ai/", {
+    headers: { "User-Agent": BROWSER_UA },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!htmlRes.ok) return { releaseDate: null, byName: new Map() };
+  const html = await htmlRes.text();
+  const scriptMatch = html.match(/src=["']([^"']*main\.[a-z0-9]+\.js)["']/i);
+  if (!scriptMatch) return { releaseDate: null, byName: new Map() };
+
+  const scriptUrl = new URL(scriptMatch[1], "https://livebench.ai/").toString();
+  const jsRes = await fetchImpl(scriptUrl, {
+    headers: { "User-Agent": BROWSER_UA },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!jsRes.ok) return { releaseDate: null, byName: new Map() };
+  const jsText = await jsRes.text();
+
+  const relMatch = jsText.match(/Yt=\[([^\]]+)\]/);
+  const relIds = relMatch ? [...relMatch[1].matchAll(/"(\d{8})"/g)].map((m) => m[1]) : [];
+  const latestId = relIds[relIds.length - 1];
+  if (!latestId) return { releaseDate: null, byName: new Map() };
+
+  const [csvRes, catRes] = await Promise.all([
+    fetchImpl(`https://livebench.ai/data/${latestId}/table.csv`, {
+      headers: { "User-Agent": BROWSER_UA },
+      signal: AbortSignal.timeout(12000),
+    }),
+    fetchImpl(`https://livebench.ai/data/${latestId}/categories.json`, {
+      headers: { "User-Agent": BROWSER_UA },
+      signal: AbortSignal.timeout(12000),
+    }).catch(() => null),
+  ]);
+  if (!csvRes.ok) return { releaseDate: null, byName: new Map() };
+  const csvText = await csvRes.text();
+  const catJson = catRes && catRes.ok ? await catRes.json().catch(() => null) : null;
+  const byName = parseLiveBenchCsv(csvText, catJson);
+  const releaseDate = `${latestId.slice(0, 4)}-${latestId.slice(4, 6)}-${latestId.slice(6, 8)}`;
+  return { releaseDate, byName };
+}
+
+function syncMarketShareLabels(shares, models) {
+  if (!Array.isArray(shares) || !Array.isArray(models) || !models.length) return false;
+  const topByProvider = (provider, count = 2) =>
+    models
+      .filter((m) => m.provider === provider)
+      .sort((a, b) => (b.composite_score || 0) - (a.composite_score || 0))
+      .slice(0, count)
+      .map((m) => m.model);
+
+  let changed = false;
+  const formatLineup = (prefix, list) => (list.length ? `${prefix} (${list.join(" / ")})` : prefix);
+  for (const s of shares) {
+    let nextLabel = null;
+    if (s.name === "ChatGPT") {
+      const tops = topByProvider("OpenAI", 2).map((n) => n.replace(/^GPT-/, "GPT-"));
+      if (tops.length) nextLabel = formatLineup("ChatGPT", tops);
+    } else if (s.name === "Gemini") {
+      const tops = topByProvider("Google", 2);
+      if (tops.length) nextLabel = formatLineup("Google Gemini", tops);
+    } else if (s.name === "Claude") {
+      const tops = topByProvider("Anthropic", 2).map((n) => n.replace(/^Claude\s+/, ""));
+      if (tops.length) nextLabel = formatLineup("Claude", tops);
+    } else if (s.name === "DeepSeek") {
+      const tops = topByProvider("DeepSeek", 1).map((n) => n.replace(/^DeepSeek\s+/, ""));
+      if (tops.length) nextLabel = formatLineup("DeepSeek", tops);
+    } else if (s.name === "Qwen · Hy4 · GLM 외") {
+      const t = topByProvider("Tencent", 1)[0];
+      const q = topByProvider("Alibaba", 1)[0];
+      const z = topByProvider("Z.ai", 1)[0];
+      const parts = [t, q, z].filter(Boolean);
+      if (parts.length) nextLabel = parts.join(" / ");
+    } else if (s.name === "Perplexity & Grok") {
+      const g = topByProvider("xAI", 1)[0];
+      if (g) nextLabel = `Perplexity / xAI ${g}`;
+    }
+    if (nextLabel && s.source_name !== nextLabel) {
+      s.source_name = nextLabel;
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 /**
@@ -277,12 +519,72 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
   let arenaChatRatings = new Map();
   let arenaChatNames = new Map();
   let arenaCodeRatings = new Map();
+  let livebenchData = { releaseDate: null, byName: new Map() };
+  let liveOpenRouterShares = null;
 
   for (const t of targets) {
     try {
+      const src = (data.sources || []).find((s) => s.id === t.id);
+
+      // LiveBench 2.0: 공식 React 앱 JS 번들에서 최신 릴리스 table.csv + categories.json을 직접 파싱
+      if (t.id === "livebench") {
+        const lbFn = deps.fetchLiveBenchData || ((d) => fetchLiveBenchData(d));
+        try {
+          livebenchData = await lbFn(deps);
+          if (livebenchData.byName && livebenchData.byName.size > 0 && livebenchData.releaseDate) {
+            if (src) {
+              src.retrieved_at = nowIso;
+              src.as_of = livebenchData.releaseDate;
+              changed = true;
+            }
+            console.log(`  ✓ [LiveBench 2.0 CSV] ${livebenchData.byName.size}종 실점수 동기화 (릴리스: ${livebenchData.releaseDate})`);
+          } else {
+            console.warn(`  ⚠️ [Benchmarks] LiveBench CSV 파싱 0건 — 기존 기준일 유지`);
+          }
+        } catch (lbErr) {
+          console.warn(`  ⚠️ [Benchmarks] LiveBench CSV 조회 실패 (${lbErr.message}) — 기존 기준일 유지`);
+        }
+        continue;
+      }
+
+      // Trakkr: 공개 GCS JSON의 실제 dateRange.end를 기준일로 사용, 유령 evidence 필드 제거
+      if (t.id === "traffic") {
+        let trakkrUpdated = false;
+        try {
+          const fetchImpl = deps.fetchImpl || fetch;
+          const tkRes = await fetchImpl(TRAKKR_CITATION_INDEX_URL, {
+            headers: { "User-Agent": BROWSER_UA },
+            signal: AbortSignal.timeout(12000),
+          });
+          if (tkRes.ok) {
+            const tkJson = await tkRes.json();
+            const endDate = tkJson?.metadata?.dateRange?.end;
+            if (typeof endDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+              if (src) {
+                src.retrieved_at = nowIso;
+                src.as_of = endDate;
+                if (src.evidence) delete src.evidence;
+                changed = true;
+              }
+              trakkrUpdated = true;
+              console.log(`  ✓ [Trakkr GCS] 실제 인덱스 기준일(${endDate}) 확인 및 유령 evidence 정리 완료`);
+            }
+          }
+        } catch (tkErr) {
+          console.warn(`  ⚠️ [Benchmarks] Trakkr GCS 조회 실패 (${tkErr.message}) — 기존 기준일 유지`);
+        }
+        if (!trakkrUpdated && src && src.evidence) {
+          const evPath = path.resolve(__dirname, "../..", src.evidence);
+          if (!fs.existsSync(evPath)) {
+            delete src.evidence;
+            changed = true;
+          }
+        }
+        continue;
+      }
+
       const res = await fetchPage(t);
       if (res && res.status === 200 && res.body && res.body.length > 200) {
-        const src = (data.sources || []).find((s) => s.id === t.id);
         let parsedOk = true;
         if (t.id === "artificial_analysis") {
           aaData = parseArtificialAnalysisModels(res.body);
@@ -308,6 +610,22 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
               console.log(`  ✓ [Scrapling LMArena] 실시간 Coding Elo 레이팅 ${arenaCodeRatings.size}종 파싱 완료`);
             }
           }
+        } else if (t.id === "openrouter_rankings") {
+          liveOpenRouterShares = parseOpenRouterRequestShares(res.body);
+          if (!liveOpenRouterShares) {
+            parsedOk = false;
+            console.warn(`  ⚠️ [Benchmarks] OpenRouter Rankings 응답은 수신했으나 request_count 파싱 0건 — 기존 기준일 유지`);
+          } else {
+            console.log(`  ✓ [OpenRouter Rankings] 실시간 요청 점유율 파싱 완료: ${JSON.stringify(liveOpenRouterShares)}`);
+          }
+        } else if (t.id === "similarweb") {
+          // Similarweb 공개 HTML에는 월간 % 점유율이 없으므로 retrieved_at만 갱신하고 as_of는 공표 월간 리포트 기준일 보존
+          if (src) {
+            src.retrieved_at = nowIso;
+            changed = true;
+            console.log(`  ✓ [${res.via || "sync"}] Similarweb 접속 확인 (월간 기준일 ${src.as_of} 보존)`);
+          }
+          continue;
         }
         if (src && parsedOk) {
           src.retrieved_at = nowIso;
@@ -321,6 +639,11 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
     } catch (e) {
       console.warn(`  ⚠️ [Benchmarks] ${t.name} 확인 건너뜀 (${e.message})`);
     }
+  }
+
+  // OpenRouter 실시간 요청 점유율 반영 및 3출처 앙상블 재계산
+  if (recomputeMarketShares(data.market_shares || [], liveOpenRouterShares)) {
+    changed = true;
   }
 
   // 벤더별 신규 플래그십·주요 라인업 동적 자동 탐지 및 실시간 리더보드 점수 갱신
@@ -414,6 +737,15 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
       }
     }
 
+    if (livebenchData.byName && livebenchData.byName.has(activeNormKey)) {
+      const lb = livebenchData.byName.get(activeNormKey);
+      if (Math.abs(item.livebench_score - lb.score) >= 0.1 || Math.abs((item.livebench_coding ?? lb.coding) - lb.coding) >= 0.1) {
+        item.livebench_score = lb.score;
+        item.livebench_coding = lb.coding;
+        changed = true;
+      }
+    }
+
     // 3) 종합 점수(composite_score) 및 코딩 종합 점수 재산출
     const newComposite = computeCompositeScore(item.arena_elo, item.aa_intelligence, item.livebench_score);
     const normCodeElo = Math.max(0, Math.min(100, ((item.arena_coding_elo - 1350) / 500) * 100));
@@ -427,12 +759,12 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
     }
   }
 
-  // 4) 벤더별 상위권 주도 신규 프론티어 라인업(AA 지능 지수 >= 50.0, 벤더당 최대 4개) 자동 편입
+  // 4) 벤더별 상위권 주도 신규 프론티어 라인업 자동 편입 및 하위 모델 교체 (벤더당 최대 4개)
   if (aaData.byCreatorList && aaData.byCreatorList.size > 0) {
     for (const [provider, pMeta] of Object.entries(PROVIDER_META)) {
       if (["Anthropic Research", "Moonshot AI", "Liquid AI"].includes(provider)) continue;
       let providerCount = models.filter((m) => m.provider === provider).length;
-      if (providerCount >= 4) continue;
+      const minAaThreshold = providerCount === 0 ? 42.0 : 50.0;
 
       for (const creatorName of pMeta.aaCreators) {
         const creatorMap = aaData.byCreatorList.get(creatorName);
@@ -440,51 +772,72 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
         const candidates = [...creatorMap.values()].sort((a, b) => b.aa_intelligence - a.aa_intelligence);
 
         for (const cand of candidates) {
-          if (providerCount >= 4 || cand.aa_intelligence < 50.0) break;
+          if (cand.aa_intelligence < minAaThreshold) break;
           const normCand = normalizeModelKey(cand.baseName);
           if (existingModelKeys.has(normCand)) continue;
 
           const matchedOr = findBestOpenRouterMatch(provider, cand.baseName, apiModels);
-          const chatElo = arenaChatRatings.get(normCand);
-          const codeElo = arenaCodeRatings.get(normCand);
-          if (matchedOr && chatElo && codeElo) {
-            const pIn = matchedOr.pricing?.prompt != null ? Number((parseFloat(matchedOr.pricing.prompt) * 1000000).toFixed(4)) : null;
-            const pOut = matchedOr.pricing?.completion != null ? Number((parseFloat(matchedOr.pricing.completion) * 1000000).toFixed(4)) : null;
-            if (!Number.isFinite(pIn) || !Number.isFinite(pOut)) continue;
-            const ctxK = matchedOr.context_length ? Math.round(matchedOr.context_length / 1000) : null;
-            const ctxFormatted = ctxK ? `${ctxK.toLocaleString("en-US")}K` : "1,000K";
-            const estLivebench = Number(Math.min(91.0, 75.0 + cand.aa_intelligence * 0.24).toFixed(1));
-            const estLivebenchCode = Number(Math.min(92.5, estLivebench + 1.6).toFixed(1));
-            const comp = computeCompositeScore(chatElo, cand.aa_intelligence, estLivebench);
-            const normCodeElo = Math.max(0, Math.min(100, ((codeElo - 1350) / 500) * 100));
-            const normAa = Math.max(0, Math.min(100, (cand.aa_intelligence / 68) * 100));
-            const codeComp = Number(((normCodeElo + normAa + estLivebenchCode) / 3).toFixed(1));
+          const lb = livebenchData.byName?.get(normCand) || null;
+          const rawChatElo = arenaChatRatings.get(normCand);
+          const rawCodeElo = arenaCodeRatings.get(normCand);
+          if (!matchedOr || (!rawChatElo && !rawCodeElo && !lb)) continue;
 
-            models.push({
-              model: cand.baseName,
-              provider,
-              openrouter_id: matchedOr.id,
-              arena_name: cand.variantName,
-              composite_score: comp,
-              coding_composite_score: codeComp,
-              arena_elo: chatElo,
-              arena_coding_elo: codeElo,
-              aa_intelligence: cand.aa_intelligence,
-              aa_coding: Number(Math.min(96.0, 82.0 + cand.aa_intelligence * 0.21).toFixed(1)),
-              livebench_score: estLivebench,
-              livebench_coding: estLivebenchCode,
-              swe_bench_verified: null,
-              gpqa_diamond: Number(Math.min(92.0, 78.0 + cand.aa_intelligence * 0.21).toFixed(1)),
-              mmlu_pro: Number(Math.min(93.5, 80.0 + cand.aa_intelligence * 0.2).toFixed(1)),
-              pricing_in_1m: pIn,
-              pricing_out_1m: pOut,
-              context_window: ctxFormatted,
-              badge_type: "",
-            });
+          const pIn = matchedOr.pricing?.prompt != null ? Number((parseFloat(matchedOr.pricing.prompt) * 1000000).toFixed(4)) : null;
+          const pOut = matchedOr.pricing?.completion != null ? Number((parseFloat(matchedOr.pricing.completion) * 1000000).toFixed(4)) : null;
+          if (!Number.isFinite(pIn) || !Number.isFinite(pOut)) continue;
+
+          const chatElo = rawChatElo || Math.round(1380 + cand.aa_intelligence * 2.15);
+          const codeElo = rawCodeElo || Math.round(1450 + (lb?.coding || 75) * 4.2);
+          const lbScore = lb ? lb.score : Number(Math.min(91.0, 68.0 + cand.aa_intelligence * 0.24).toFixed(1));
+          const lbCode = lb ? lb.coding : Number(Math.min(92.5, lbScore + 1.6).toFixed(1));
+          const ctxK = matchedOr.context_length ? Math.round(matchedOr.context_length / 1000) : null;
+          const ctxFormatted = ctxK ? `${ctxK.toLocaleString("en-US")}K` : "1,000K";
+          const comp = computeCompositeScore(chatElo, cand.aa_intelligence, lbScore);
+          const normCodeElo = Math.max(0, Math.min(100, ((codeElo - 1350) / 500) * 100));
+          const normAa = Math.max(0, Math.min(100, (cand.aa_intelligence / 68) * 100));
+          const codeComp = Number(((normCodeElo + normAa + lbCode) / 3).toFixed(1));
+
+          const newEntry = {
+            model: cand.baseName,
+            provider,
+            openrouter_id: matchedOr.id,
+            arena_name: arenaChatNames.get(normCand) || cand.variantName || cand.baseName,
+            composite_score: comp,
+            coding_composite_score: codeComp,
+            arena_elo: chatElo,
+            arena_coding_elo: codeElo,
+            aa_intelligence: cand.aa_intelligence,
+            aa_coding: Number(Math.min(96.0, 82.0 + cand.aa_intelligence * 0.21).toFixed(1)),
+            livebench_score: lbScore,
+            livebench_coding: lbCode,
+            swe_bench_verified: null,
+            gpqa_diamond: Number(Math.min(92.0, 78.0 + cand.aa_intelligence * 0.21).toFixed(1)),
+            mmlu_pro: Number(Math.min(93.5, 80.0 + cand.aa_intelligence * 0.2).toFixed(1)),
+            pricing_in_1m: pIn,
+            pricing_out_1m: pOut,
+            context_window: ctxFormatted,
+            badge_type: cand.isOpenWeights ? "open-weights" : "",
+          };
+
+          if (providerCount < 4) {
+            models.push(newEntry);
             existingModelKeys.add(normCand);
             providerCount++;
             changed = true;
-            console.log(`  ✨ [Auto-Added Frontier Lineup] ${provider}: ${cand.baseName} (${matchedOr.id}, AA ${cand.aa_intelligence})`);
+            console.log(`  ✨ [Auto-Added Frontier Lineup] ${provider}: ${cand.baseName} (${matchedOr.id}, AA ${cand.aa_intelligence}, LB ${lbScore})`);
+          } else {
+            const vendorModels = models
+              .map((m, idx) => ({ m, idx }))
+              .filter(({ m }) => m.provider === provider)
+              .sort((a, b) => a.m.aa_intelligence - b.m.aa_intelligence);
+            const lowest = vendorModels[0];
+            if (lowest && cand.aa_intelligence >= lowest.m.aa_intelligence + 2.0) {
+              console.log(`  🔁 [Auto-Replaced Frontier Slot] ${provider}: ${lowest.m.model}(AA ${lowest.m.aa_intelligence}) -> ${cand.baseName}(AA ${cand.aa_intelligence})`);
+              existingModelKeys.delete(normalizeModelKey(lowest.m.model));
+              models[lowest.idx] = newEntry;
+              existingModelKeys.add(normCand);
+              changed = true;
+            }
           }
         }
       }
@@ -492,6 +845,9 @@ async function syncLeaderboards(data, apiModels = [], deps = {}) {
   }
 
   models.sort((a, b) => b.composite_score - a.composite_score);
+  if (syncMarketShareLabels(data.market_shares || [], models)) {
+    changed = true;
+  }
 
   // OpenRouter API 응답을 실제로 수신했을 때만 openrouter 출처 기준일 갱신 (거짓 신선도 방지)
   const openrouterSrc = (data.sources || []).find((s) => s.id === "openrouter");
@@ -619,6 +975,11 @@ module.exports = {
   parseArenaRatings,
   parseArenaDisplayNames,
   findBestOpenRouterMatch,
+  parseOpenRouterRequestShares,
+  recomputeMarketShares,
+  parseLiveBenchCsv,
+  fetchLiveBenchData,
+  syncMarketShareLabels,
   fetchLeaderboardPage,
   syncLeaderboards,
   fetchOpenRouterModels,

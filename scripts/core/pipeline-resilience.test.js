@@ -16,7 +16,14 @@ const { matchesRepoMention } = require("../plugins/collect");
 const { derivedPaths } = require("../plugins/scan-install-entry");
 const { groundTruthMerge, findValidationErrors } = require("../plugins/curate");
 const { validateBenchmarksData } = require("../benchmarks/curate-benchmarks");
-const { syncLeaderboards } = require("../benchmarks/fetch-openrouter");
+const {
+  syncLeaderboards,
+  findBestOpenRouterMatch,
+  parseOpenRouterRequestShares,
+  recomputeMarketShares,
+  parseLiveBenchCsv,
+} = require("../benchmarks/fetch-openrouter");
+const { safeThumbId, mirrorSocialThumbnails } = require("../social/mirror_thumbnails");
 const { collectX, collectThreads } = require("../social/collect_social");
 const { mergeCuratedItem } = require("../social/curate_social");
 const { validate: validateNews } = require("../news/curate_news");
@@ -194,7 +201,11 @@ test("benchmarks: curate-benchmarks rejects NaN/future dates and LMSYS-old; fetc
     sources: [{ id: "openrouter", as_of: "2026-11-01", retrieved_at: "2026-11-01T00:00:00.000Z" }],
     model_benchmarks: [],
   };
-  await syncLeaderboards(bmData, [], { fetchLeaderboardPage: async () => null });
+  await syncLeaderboards(bmData, [], {
+    fetchLeaderboardPage: async () => null,
+    fetchLiveBenchData: async () => ({ releaseDate: null, byName: new Map() }),
+    fetchImpl: async () => ({ ok: false }),
+  });
   assert.strictEqual(bmData.sources[0].as_of, "2026-11-01", "OpenRouter API 0건 시 기준일 거짓 갱신 금지");
 
   // fetch-openrouter: HTTP 200 empty shell HTML must NOT bump arena/AA as_of, and auto-upgrade updates arena_name
@@ -220,6 +231,8 @@ test("benchmarks: curate-benchmarks rejects NaN/future dates and LMSYS-old; fetc
   };
   await syncLeaderboards(shellData, [], {
     fetchLeaderboardPage: async (t) => (t.id === "arena" || t.id === "artificial_analysis" ? { ok: true, status: 200, body: "<html><body>" + "x".repeat(300) + "</body></html>", via: "mock" } : null),
+    fetchLiveBenchData: async () => ({ releaseDate: null, byName: new Map() }),
+    fetchImpl: async () => ({ ok: false }),
   });
   assert.strictEqual(shellData.sources[0].as_of, "2026-11-01", "LMArena 파싱 0건 시 기준일 거짓 갱신 금지");
   assert.strictEqual(shellData.sources[1].as_of, "2026-11-01", "AA 파싱 0건 시 기준일 거짓 갱신 금지");
@@ -266,6 +279,8 @@ test("benchmarks: curate-benchmarks rejects NaN/future dates and LMSYS-old; fetc
         if (t.id === "arena") return { ok: true, status: 200, body: mockArenaHtml, via: "mock" };
         return null;
       },
+      fetchLiveBenchData: async () => ({ releaseDate: null, byName: new Map() }),
+      fetchImpl: async () => ({ ok: false }),
     },
   );
   assert.strictEqual(upgradeData.model_benchmarks[0].model, "Claude Opus 5.6");
@@ -278,6 +293,105 @@ test("news: isFeedXml rejects HTML block pages and accepts RSS/Atom XML", () => 
   assert.strictEqual(isFeedXml('<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"></feed>'), true);
   assert.strictEqual(isFeedXml('<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>'), true);
   assert.strictEqual(isFeedXml(""), false);
+});
+
+test("benchmarks: OpenRouter request share parsing, LiveBench CSV parsing, :batch guard, and missing evidence gate", () => {
+  const mockOrHtml = [
+    '"author":"openai","request_count":200',
+    '"author":"google","request_count":150',
+    '"author":"anthropic","request_count":100',
+    '"author":"deepseek","request_count":400',
+    '"author":"x-ai","request_count":50',
+    '"author":"qwen","request_count":100',
+  ].join(",");
+  const orShares = parseOpenRouterRequestShares(mockOrHtml);
+  const sum = Object.values(orShares).reduce((a, b) => a + b, 0);
+  assert.strictEqual(Number(sum.toFixed(1)), 100.0);
+  assert.strictEqual(orShares.DeepSeek, 40.0);
+
+  const shares = [
+    { rank: 1, name: "ChatGPT", share_pct: 50, prev_share_pct: 50, mom_change: 0, sources_breakdown: { similarweb_visit: 55.6, trakkr_referral: 78.4, openrouter_api: 16.8 }, description: "" },
+    { rank: 2, name: "DeepSeek", share_pct: 10, prev_share_pct: 10, mom_change: 0, sources_breakdown: { similarweb_visit: 3.3, trakkr_referral: 0.2, openrouter_api: 25.4 }, description: "" },
+  ];
+  assert.strictEqual(recomputeMarketShares(shares, orShares), true);
+  assert.strictEqual(shares[0].sources_breakdown.openrouter_api, 20.0);
+  assert.strictEqual(shares[0].share_pct, 51.33);
+  assert.ok(shares[0].description.includes("20.00%"));
+
+  const lbCsv = [
+    "model,long_agentic,reasoning,coding,browser,data_analysis,research,design",
+    "claude-sonnet-5.6,80.0,90.0,88.0,80.0,70.0,90.0,80.0",
+  ].join("\n");
+  const lbCat = {
+    "Long Agentic": ["long_agentic"],
+    Reasoning: ["reasoning"],
+    Coding: ["coding"],
+    Browser: ["browser"],
+    "Data Analysis": ["data_analysis"],
+    Research: ["research"],
+    Design: ["design"],
+    _overall_weights: { "Long Agentic": 2.0, Coding: 1.5, Design: 1.5 },
+  };
+  const lbMap = parseLiveBenchCsv(lbCsv, lbCat);
+  assert.strictEqual(lbMap.get("claude sonnet 5 6").coding, 88.0);
+  assert.ok(lbMap.get("claude sonnet 5 6").score > 80 && lbMap.get("claude sonnet 5 6").score < 85);
+
+  const matched = findBestOpenRouterMatch("Anthropic", "Claude Sonnet 5.6", [
+    { id: "anthropic/claude-sonnet-5.6:batch", name: "Claude Sonnet 5.6 (batch)", created: 999 },
+    { id: "~anthropic/claude-sonnet-5.6-latest", name: "Claude Sonnet 5.6", created: 998 },
+    { id: "anthropic/claude-sonnet-5.6", name: "Claude Sonnet 5.6", created: 100 },
+  ]);
+  assert.strictEqual(matched.id, "anthropic/claude-sonnet-5.6");
+
+  const today = new Date("2026-12-25T05:00:00Z");
+  const gateRes = validateBenchmarksData({
+    sources: [
+      { id: "similarweb", category: "share", name: "SW", url: "https://similarweb.com", as_of: "2026-11-30" },
+      { id: "traffic", category: "share", name: "TK", url: "https://trakkr.ai", as_of: "2026-12-24", evidence: "evidence/does-not-exist-2026-11.json" },
+      { id: "openrouter_rankings", category: "share", name: "OR", url: "https://openrouter.ai/rankings", as_of: "2026-12-25" },
+      { id: "arena", category: "benchmark", name: "Arena", url: "https://arena.ai", as_of: "2026-12-25" },
+      { id: "artificial_analysis", category: "benchmark", name: "AA", url: "https://artificialanalysis.ai", as_of: "2026-12-25" },
+      { id: "livebench", category: "benchmark", name: "LB", url: "https://livebench.ai", as_of: "2026-12-16" },
+    ],
+    market_shares: [
+      { name: "ChatGPT", share_pct: 100, sources_breakdown: { similarweb_visit: 100, trakkr_referral: 100, openrouter_api: 100 } },
+    ],
+    model_benchmarks: [
+      { model: "Claude Sonnet 5.6", provider: "Anthropic", openrouter_id: "anthropic/claude-sonnet-5.6:batch", composite_score: 90, coding_composite_score: 90, arena_elo: 1490, arena_coding_elo: 1800, aa_intelligence: 59, livebench_score: 82, pricing_in_1m: 2, pricing_out_1m: 10 },
+    ],
+  }, today);
+  assert.ok(gateRes.errors.some((e) => e.includes("존재하지 않는 evidence")));
+  assert.ok(gateRes.errors.some((e) => e.includes("비표준 OpenRouter 모델 ID")));
+});
+
+test("social: mirrorSocialThumbnails rewrites to ./media/social/*.webp and keeps original URL on failure", async () => {
+  assert.strictEqual(safeThumbId("instagram:DhWmhTiEz_m"), "instagram_DhWmhTiEz_m");
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "aiw-thumb-"));
+  try {
+    const mediaDir = path.join(tmpDir, "media");
+    const jsonPath = path.join(tmpDir, "social_latest.json");
+    atomicWriteJson(jsonPath, {
+      items: [
+        { id: "x:1", thumbnail: "https://pbs.twimg.com/media/ok.jpg" },
+        { id: "x:2", thumbnail: "https://pbs.twimg.com/media/fail.jpg" },
+      ],
+    });
+    const res = await mirrorSocialThumbnails([jsonPath], {
+      mediaDir,
+      convertFn: async (url, outPath) => {
+        if (url.includes("fail")) throw new Error("403");
+        fs.writeFileSync(outPath, "WEBP");
+        return 4;
+      },
+    });
+    assert.strictEqual(res.mirrored, 1);
+    assert.strictEqual(res.failed, 1);
+    const updated = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+    assert.strictEqual(updated.items[0].thumbnail, "./media/social/x_1.webp");
+    assert.strictEqual(updated.items[1].thumbnail, "https://pbs.twimg.com/media/fail.jpg");
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
 
 test("social: collectX falls back for uncovered handles when below target; collectThreads falls back to cache; curate_social preserves fact fields", async () => {

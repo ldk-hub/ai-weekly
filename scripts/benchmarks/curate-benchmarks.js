@@ -67,6 +67,13 @@ function validateBenchmarksData(data, runDate = new Date()) {
       }
     }
 
+    if (src.evidence) {
+      const evPath = path.resolve(__dirname, "../..", src.evidence);
+      if (!fs.existsSync(evPath)) {
+        errors.push(`[Staleness Gate 위반] 존재하지 않는 evidence 파일 참조: ${src.evidence}`);
+      }
+    }
+
     if (!src.as_of || !/^\d{4}-\d{2}-\d{2}$/.test(String(src.as_of))) {
       errors.push(`[Staleness Gate 위반] 출처 기준일(as_of)이 누락되거나 YYYY-MM-DD 형식이 아닙니다: ${src.id} (${src.as_of})`);
       continue;
@@ -168,6 +175,11 @@ function validateBenchmarksData(data, runDate = new Date()) {
         errors.push(`[정책 위반] 동일 벤더(${item.provider}) 모델 과다 수록(${cnt}개 > 최대 ${MAX_MODELS_PER_PROVIDER}개): "${item.model}"`);
       }
       providerCounts.set(item.provider, cnt);
+    }
+
+    const orId = String(item.openrouter_id || "").trim().toLowerCase();
+    if (orId && (orId.startsWith("~") || /:(?:free|batch|extended|exacto)$/.test(orId))) {
+      errors.push(`[정책 위반] 비표준 OpenRouter 모델 ID 변형 포함(${item.openrouter_id}): "${item.model}"`);
     }
 
     for (const pattern of LEGACY_PATTERNS) {

@@ -212,6 +212,13 @@ function renderCard(it, dateStr) {
 
   const saved = isBriefingSaved('social', id);
   const saveLabel = saved ? '저장됨' : '저장';
+  const rawThumb = String(it.thumbnail || '').trim();
+  const thumbUrl = rawThumb ? safeUrl(rawThumb, '') : '';
+  const mediaHtml = thumbUrl && thumbUrl !== '#'
+    ? `<a class="social-media-wrap" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">
+        <img class="social-thumb" src="${escapeHTML(thumbUrl)}" alt="${escapeHTML(it.title_ko || it.author || '소셜 이미지')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+      </a>`
+    : '';
 
   return `<article class="aw-card social-card" id="social-card-${safeId}" data-platform="${escapeHTML(plat)}" data-date="${escapeHTML(dateStr)}">
     <div class="social-card-head">
@@ -229,6 +236,8 @@ function renderCard(it, dateStr) {
     </div>
 
     ${formatMetricsHtml(it.metrics)}
+
+    ${mediaHtml}
 
     <h3 class="social-title">
       <a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(it.title_ko || '제목 없음')}</a>
@@ -840,6 +849,14 @@ function bindEvents() {
       }
     }
   });
+
+  const listEl = document.getElementById('social-list');
+  listEl?.addEventListener('error', (e) => {
+    const img = e.target;
+    if (img && img.classList?.contains('social-thumb')) {
+      img.closest('.social-media-wrap')?.remove();
+    }
+  }, true);
 
   document.getElementById('social-load-more')?.addEventListener('click', (e) => {
     const mode = e.currentTarget.dataset.mode;

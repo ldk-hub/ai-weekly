@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const moment = require("moment-timezone");
 const { buildSocialArchive } = require("./build_social_archive");
+const { mirrorSocialThumbnails, pruneOrphanThumbnails } = require("./mirror_thumbnails");
 const { atomicWriteJson } = require("../core/io");
 
 const ROOT = path.join(__dirname, "..", "..");
@@ -255,8 +256,16 @@ async function main() {
     throw new Error("큐레이션 통과 항목 0건 — 기존 social_latest.json 보존을 위해 저장 중단");
   }
   const out = { date, generatedAt: new Date().toISOString(), count: items.length, items };
+  const archiveFile = path.join(ARCHIVE_DIR, `${date}.json`);
   atomicWriteJson(LATEST, out);
-  atomicWriteJson(path.join(ARCHIVE_DIR, `${date}.json`), out);
+  atomicWriteJson(archiveFile, out);
+  try {
+    const thumbRes = await mirrorSocialThumbnails([LATEST, archiveFile]);
+    const pruned = pruneOrphanThumbnails();
+    console.log(`[social:thumb] mirrored=${thumbRes.mirrored} reused=${thumbRes.reused} failed=${thumbRes.failed} pruned=${pruned.removed}`);
+  } catch (e) {
+    console.warn(`[social:thumb] 미러링 경고 (기존 URL 유지): ${e.message}`);
+  }
   const archiveStats = buildSocialArchive();
   console.log(`[social:curate] ${posts.length} → 유지 ${kept.length} → 게시 ${items.length} (누적 ${archiveStats.total_days}일 · ${archiveStats.total_items}건)`);
 }
