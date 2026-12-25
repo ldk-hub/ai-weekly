@@ -12,6 +12,7 @@ import {
   isSuspiciousVelocity,
   isValidCliCommand,
   renderAvatarBadge,
+  githubAvatarUrl,
   showToast,
   copyToClipboard,
   openModal,
@@ -434,7 +435,7 @@ function cardHTML(item, idx, tieInfo) {
     <article class="aw-card pl-card" data-id="${safeId}" data-open="${safeId}">
       <div class="pl-card-top">
         <div class="pl-card-id-row">
-          ${renderAvatarBadge(owner, '')}
+          ${renderAvatarBadge(owner, '', githubAvatarUrl(owner, item.thumbnail_url))}
           <div style="min-width:0">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
               <span class="aw-badge mono">#${String(rank).padStart(2, '0')}</span>
@@ -502,7 +503,7 @@ function listRowHTML(item, idx, tieInfo) {
     <article class="pl-list-row" data-id="${safeId}" data-open="${safeId}">
       <span class="mono" style="font-weight:700;color:var(--text-muted)">#${String(rank).padStart(2, '0')}</span>
       <div style="display:flex;align-items:center;gap:10px;min-width:0">
-        ${renderAvatarBadge(owner, '')}
+        ${renderAvatarBadge(owner, '', githubAvatarUrl(owner, item.thumbnail_url))}
         <div style="min-width:0">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <span class="aw-badge">${escapeHTML(String(item.category || '').toUpperCase())}</span>
@@ -614,7 +615,7 @@ function openPluginModal(id) {
     </div>
 
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-      ${renderAvatarBadge(owner, '')}
+      ${renderAvatarBadge(owner, '', githubAvatarUrl(owner, item.thumbnail_url))}
       <div class="mono" style="font-size:13px;color:var(--text-secondary)">${formatRepoId(repoId)}</div>
     </div>
 
@@ -693,6 +694,7 @@ function openCriteriaModal() {
           <li>• 총 스타 ≥ 500</li>
           <li>• 생성 60일 경과</li>
           <li>• 최근 30일 내 커밋 존재</li>
+          <li>• Gemini(Google)·Claude(Anthropic)·ChatGPT(OpenAI) 공식 오픈소스 제외</li>
         </ul>
       </div>
     </div>
@@ -700,7 +702,7 @@ function openCriteriaModal() {
     <div class="pl-modal-section">
       <strong style="font-size:var(--text-xs);color:var(--text-muted)">편향 보정 및 동점 처리</strong>
       <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.6">• 한국어 README·블로그 발견 시 buzz +10 가산 (언어권 규모 차이 보정)</p>
-      <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.6">• Anthropic 공식 프로젝트는 배지만 부여하며 점수 특혜는 없습니다.</p>
+      <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.6">• Gemini·Claude·ChatGPT 공식 오픈소스는 Classic(이미 유명한) 목록에서 제외하고 커뮤니티 생태계 플러그인을 우선 선정합니다.</p>
       <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.6">• 모든 항목이 동일 점수(동점)일 때는 중복 배지를 숨기고 주간 스타 증가순으로 정렬합니다.</p>
     </div>
   `, { labelledBy: 'aw-modal-title' });

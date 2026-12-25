@@ -50,6 +50,7 @@ function isEligibleCandidate(c) {
   const socialSourcesCount = (c.threads?.length ? 1 : 0) +
     (c.instagram?.length ? 1 : 0) +
     (c.x?.length ? 1 : 0) +
+    (c.bluesky?.length ? 1 : 0) +
     (c.reddit?.length ? 1 : 0) +
     (c.hn?.length ? 1 : 0);
   const isNew = c.created_days_ago != null && c.created_days_ago <= 30;
@@ -75,7 +76,7 @@ const GH_QUERIES = [
   { q: `"claude code" skill in:name,description created:>${MONTH_AGO_ISO} stars:>=3`, sort: "updated" },
 ];
 
-const HN_QUERIES = ["claude code", "mcp server", "claude skill", "claude agent"];
+const HN_QUERIES = ["claude code", "mcp server", "claude skill", "claude agent", "ai agent", "coding agent"];
 
 async function fetchWithRetry(url, init = {}, { maxAttempts = 3, label = "" } = {}) {
   const retryable = new Set([403, 429, 500, 502, 503, 504]);
@@ -207,9 +208,11 @@ async function main() {
     created_at: r.created_at,
     created_days_ago: daysAgo(r.created_at),
     pushed_at: r.pushed_at,
+    pushed_days_ago: daysAgo(r.pushed_at),
     language: r.language,
     hn: [],
     x: [],
+    bluesky: [],
     reddit: [],
     threads: [],
     instagram: [],
@@ -228,14 +231,31 @@ async function main() {
     }
   }
 
-  // 이전 주 등재 리포도 유지 대상 (classic 연속성 + velocity 추적 · 동시성 4 제한)
-  const prevIdsToFetch = Object.keys(prevStars).filter((id) => {
+  // 이전 주 등재 리포 + stars_ledger.json 주간 급등 리포(v7d >= 300) 시딩 (동시성 4 제한)
+  const ledgerSurgers = [];
+  for (const [id, samples] of Object.entries(ledger || {})) {
+    if (!Array.isArray(samples) || samples.length < 2) continue;
+    if (starsMeta.repos?.[id]?.gone || starsMeta.repos?.[id]?.suspect) continue;
+    if (repos.has(id) || prevStars[id] != null) continue;
+    const latestSample = samples[samples.length - 1];
+    const v = velocity(ledger, id, latestSample.stars, latestSample.date);
+    if (v.v7d && v.v7d >= 300) {
+      ledgerSurgers.push({ id, v7d: v.v7d });
+    }
+  }
+  ledgerSurgers.sort((a, b) => b.v7d - a.v7d);
+  const ledgerSeedIds = ledgerSurgers.slice(0, 25).map((x) => x.id);
+
+  const prevIdsToFetch = [...new Set([...Object.keys(prevStars), ...ledgerSeedIds])].filter((id) => {
     if (starsMeta.repos?.[id]?.suspect) {
       console.warn(`[collect] skipping suspect prev repo: ${id}`);
       return false;
     }
     return !repos.has(id);
   });
+  if (ledgerSeedIds.length) {
+    console.log(`[collect] stars_ledger 주간 급등 시딩 ${ledgerSeedIds.length}건 병합 조회`);
+  }
   for (let i = 0; i < prevIdsToFetch.length; i += 4) {
     const slice = prevIdsToFetch.slice(i, i + 4);
     await Promise.all(slice.map(async (id) => {
@@ -301,6 +321,29 @@ async function main() {
     } catch {}
   }
 
+  const socialArchiveDir = path.join(ROOT, "data", "social");
+  try {
+    const sFiles = fs.readdirSync(socialArchiveDir)
+      .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
+      .sort()
+      .slice(-7);
+    for (const f of sFiles) {
+      try {
+        const d = JSON.parse(fs.readFileSync(path.join(socialArchiveDir, f), "utf8"));
+        for (const p of d.items || []) {
+          recentNewsItems.push({
+            source: p.platform,
+            title: (p.title_ko || p.text || "").split("\n")[0].slice(0, 100),
+            body: `${p.summary_ko || ""} ${p.text || ""}`,
+            url: p.url,
+            author: p.author,
+            metrics: p.metrics,
+          });
+        }
+      } catch {}
+    }
+  } catch {}
+
   const socialCandidatesPath = path.join(ROOT, "data", "social_candidates.json");
   if (fs.existsSync(socialCandidatesPath)) {
     try {
@@ -336,6 +379,8 @@ async function main() {
           if (!repo.threads.some((t) => t.url === evidenceItem.url)) repo.threads.push(evidenceItem);
         } else if (sourceLabel.includes("insta")) {
           if (!repo.instagram.some((i) => i.url === evidenceItem.url)) repo.instagram.push(evidenceItem);
+        } else if (sourceLabel.includes("bluesky") || sourceLabel.includes("bsky")) {
+          if (!repo.bluesky.some((b) => b.url === evidenceItem.url)) repo.bluesky.push(evidenceItem);
         } else if (sourceLabel.includes("x") || sourceLabel.includes("twitter")) {
           if (!repo.x.some((x) => x.url === evidenceItem.url)) repo.x.push(evidenceItem);
         } else if (sourceLabel.includes("reddit")) {
@@ -422,12 +467,14 @@ async function main() {
 
   const pick = new Map();
   const take = (list, n) => list.slice(0, n).forEach((c) => pick.set(c.id, c));
-  const byVelocity = [...listed].sort((a, b) => b.velocity_score - a.velocity_score || b.stars - a.stars);
+  const byVelocity = [...listed].sort((a, b) => b.velocity_score - a.velocity_score || (b.v7d || 0) - (a.v7d || 0) || b.stars - a.stars);
+  const byWeeklyGain = [...listed].sort((a, b) => (b.v7d || 0) - (a.v7d || 0) || b.stars - a.stars);
   const byStars = [...listed].sort((a, b) => b.stars - a.stars);
   take(listed.filter((c) => prevStars[c.id] != null), 40); // 직전 주 등재분 = classic 연속성
-  take(byVelocity, 40); // rising 후보
+  take(byVelocity, 40); // 성장률 기준 rising 후보
+  take(byWeeklyGain, 25); // 주간 절대 스타 급등 후보 (동점 100점 밀림 방지)
   take(byStars, 20); // classic 후보 (성장률 낮아도 풀에 남긴다)
-  const candidates = [...pick.values()].sort((a, b) => b.velocity_score - a.velocity_score);
+  const candidates = [...pick.values()].sort((a, b) => b.velocity_score - a.velocity_score || (b.v7d || 0) - (a.v7d || 0));
 
   if (candidates.length === 0) {
     console.error("no candidates collected — aborting so last week's data stays intact");

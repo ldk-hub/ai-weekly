@@ -11,6 +11,7 @@ import {
   isSuspiciousVelocity,
   isValidCliCommand,
   renderAvatarBadge,
+  githubAvatarUrl,
   cleanPromoText,
   renderMarkdownBold,
   showToast,
@@ -696,7 +697,7 @@ function renderStarboardTop() {
       <div class="bf-item-row">
         <div style="min-width:0">
           <div class="bf-item-head">
-            ${renderAvatarBadge(owner, 'github')}
+            ${renderAvatarBadge(owner, 'github', githubAvatarUrl(owner, r.owner_avatar))}
             <a class="bf-row-title-btn mono" style="font-size:13.5px" href="https://github.com/${escapeHTML(repoId)}" target="_blank" rel="noopener noreferrer">${escapeHTML(repoId)}</a>
             ${isNew ? `<span class="aw-badge aw-badge--mint">NEW</span>` : ''}
             ${r.language ? `<span class="aw-badge">${escapeHTML(r.language)}</span>` : ''}
@@ -751,7 +752,7 @@ function renderToolsTop() {
       <div class="bf-item-row">
         <div style="min-width:0">
           <div class="bf-item-head">
-            ${renderAvatarBadge(owner, '')}
+            ${renderAvatarBadge(owner, '', githubAvatarUrl(owner, item.thumbnail_url))}
             <button type="button" class="bf-row-title-btn" style="font-size:14px" data-open-item="plugin:${escapeHTML(item.id)}">${escapeHTML(item.name || item.id)}</button>
             <span class="aw-badge">${escapeHTML(String(item.category || 'TOOL').toUpperCase())}</span>
             ${suspicious ? `<span class="aw-badge aw-badge--amber" title="추정치·검증 필요">추정</span>` : ''}

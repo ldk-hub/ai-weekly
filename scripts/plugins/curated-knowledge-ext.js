@@ -2,6 +2,58 @@
 // 최신 Claude Code 생태계 핫 리포지토리 한국어 정밀 큐레이션 데이터
 
 module.exports = {
+  "sickn33/agentic-awesome-skills": {
+    category: "mcp",
+    title_ko: "agentic-awesome-skills — 3,946+ 재사용 AI 에이전트 스킬 라이브러리 및 로컬 카탈로그 MCP",
+    catchphrase: "Claude Code·Codex·Cursor·Gemini CLI용 3,946+ 스킬과 로컬 탐색·계획 미리보기 AAS Core 제공",
+    summary_ko: "Claude Code, Codex CLI, Cursor, Gemini CLI, Kiro 등 다양한 코딩 에이전트에서 재사용 가능한 3,946개 이상의 AI 에이전트 스킬을 모은 통합 라이브러리입니다. 내장된 AAS Core가 로컬 카탈로그 탐색, 에이전트 주도 스킬 선택, 실행 계획 미리보기를 지원하며 CLI, MCP 서버, 플러그인 형태로 바로 연결할 수 있습니다.",
+    key_features: [
+      "3,946개 이상의 재사용 가능한 AI 에이전트 스킬 카탈로그 제공",
+      "AAS Core 기반 로컬 스킬 탐색·에이전트 선택·계획 미리보기 지원",
+      "Claude Code·Codex·Cursor·Gemini CLI 등 멀티 도구 호환 및 CLI/MCP 연동"
+    ],
+    use_case: "여러 코딩 에이전트 환경에서 검증된 대규모 스킬 라이브러리를 로컬 카탈로그·MCP로 검색해 쓰고 싶을 때",
+    tags: ["agent-skills", "mcp", "claude-code", "codex-cli", "skill-library"]
+  },
+  "mattpocock/skills": {
+    category: "skill",
+    title_ko: "skills — 실전 엔지니어링 워크플로우를 담은 Matt Pocock의 에이전트 스킬 모음",
+    catchphrase: "저자가 실제 .agents 디렉터리에서 사용하는 엔지니어링 전용 에이전트 스킬 컬렉션",
+    summary_ko: "실무 소프트웨어 엔지니어를 위해 설계된 에이전트 스킬 저장소로, 제작자가 일상 개발 환경의 `.agents` 디렉터리에서 직접 운용하는 스킬들을 그대로 공개한 프로젝트입니다. 불필요한 데모성 프롬프트 대신 실제 코드 작성·검증·설계 흐름에 맞춘 간결한 쉘 기반 구성을 갖추고 있습니다. Claude Code 등 `.agents` 규약을 따르는 에이전트 환경에 쉽게 이식할 수 있습니다.",
+    key_features: [
+      "제작자의 실제 .agents 디렉터리에서 검증된 실전 엔지니어링 스킬 수록",
+      "Shell 기반의 가볍고 이식성 높은 스킬 구성 및 관리",
+      "실무 개발 워크플로우에 맞춘 간결한 지침 및 재사용 구조"
+    ],
+    use_case: "현업 엔지니어가 실제 개발 루틴에서 사용하는 정제된 에이전트 스킬 구성을 참고·도입하고 싶을 때",
+    tags: ["agent-skills", "engineering", "claude-code", "workflow", "shell"]
+  },
+  "heygen-com/hyperframes": {
+    category: "mcp",
+    title_ko: "hyperframes — HTML로 영상을 작성해 MP4로 렌더링하는 HeyGen 오픈소스 AI 비디오 에디터",
+    catchphrase: "Claude Code·Codex·HyperFrames Studio와 연동해 촬영본 편집부터 영상 제작·리메이크까지 지원",
+    summary_ko: "HeyGen이 공개한 TypeScript 기반 오픈소스 AI 비디오 에디터로, HTML·GSAP·FFmpeg·Puppeteer 파이프라인으로 영상을 코드로 작성하고 MP4로 렌더링합니다. Claude Code, Codex, 전용 HyperFrames Studio 앱과 연동해 기존 촬영본 편집, 모션 그래픽 제작, 레퍼런스 영상 리메이크를 자동화할 수 있습니다. Remotion 대안으로 코드 기반 영상 자동화를 구축할 때 유용하며 MCP 연동도 지원합니다.",
+    key_features: [
+      "HTML/GSAP 코드 작성만으로 FFmpeg·Puppeteer 기반 MP4 렌더링 파이프라인 제공",
+      "Claude Code·Codex·HyperFrames Studio 앱 연동 영상 편집 및 리메이크 자동화",
+      "에이전트 스킬 및 MCP 인터페이스를 통한 프로그래머블 비디오 워크플로우"
+    ],
+    use_case: "코딩 에이전트에게 HTML·모션 코드를 맡겨 제품 영상이나 편집본을 MP4로 자동 제작·리메이크하고 싶을 때",
+    tags: ["ai-video", "html-to-video", "mcp", "remotion-alternative", "claude-code"]
+  },
+  "anomalyco/opencode": {
+    category: "agent",
+    title_ko: "opencode — Rust로 개발된 오픈소스 AI 코딩 에이전트",
+    catchphrase: "터미널 환경에서 코드베이스를 탐색·편집하는 대표적인 오픈소스 코딩 에이전트 프로젝트",
+    summary_ko: "anomalyco가 공개한 Rust 기반 오픈소스 AI 코딩 에이전트입니다. Anthropic·Google·OpenAI 등 단일 벤더에 종속되지 않은 커뮤니티 중심의 오픈소스 코딩 에이전트로 널리 쓰이고 있습니다. 로컬 개발 환경과 직접 연동되며 플러그인 생태계와 활발한 업데이트로 실무 워크플로우에 폭넓게 채택되고 있습니다.",
+    key_features: [
+      "Rust로 구현된 경량·고속 오픈소스 AI 코딩 에이전트 아키텍처",
+      "특정 빅테크 단일 벤더에 종속되지 않는 개방형 에이전트 생태계",
+      "터미널 워크플로우 통합 및 서드파티 플러그인 확장성 지원"
+    ],
+    use_case: "특정 모델 벤더에 묶이지 않는 오픈소스 코딩 에이전트 런타임을 로컬 개발 환경에 구축하고 싶을 때",
+    tags: ["coding-agent", "open-source", "rust", "terminal-agent"]
+  },
   "JuneYaooo/rea-video": {
     category: "skill",
     title_ko: "rea-video — 영상의 각 샷을 분석해 촬영·AI 생성·코드 여부를 판별하고 복제 프롬프트를 역설계하는 도구",

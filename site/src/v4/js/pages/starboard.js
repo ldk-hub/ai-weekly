@@ -11,6 +11,7 @@ import {
   formatKstDate,
   isSuspiciousVelocity,
   renderAvatarBadge,
+  githubAvatarUrl,
   initAvatarFallback,
   openModal,
 } from '../core/dom.js';
@@ -361,7 +362,7 @@ function renderCardHTML(item, idx) {
   return `
     <article class="aw-card sb-card" data-sb-open="${safeId}">
       <div class="sb-card-head">
-        ${renderAvatarBadge(owner)}
+        ${renderAvatarBadge(owner, '', githubAvatarUrl(owner, item.meta?.owner_avatar))}
         <div class="sb-card-title-wrap">
           <div class="sb-owner-line">
             ${rankPill}
@@ -414,7 +415,7 @@ function renderListTableHTML(visibleList) {
         <td class="mono tabular-nums" style="color:var(--text-muted);font-weight:700;">#${rank}</td>
         <td>
           <div style="display:flex;align-items:center;gap:10px;min-width:200px;">
-            ${renderAvatarBadge(owner)}
+            ${renderAvatarBadge(owner, '', githubAvatarUrl(owner, item.meta?.owner_avatar))}
             <div style="min-width:0;">
               <button type="button" class="sb-list-open-btn" data-sb-open="${safeId}">${safeId}</button>
               ${desc ? `<div style="font-size:12px;color:var(--text-muted);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(desc)}</div>` : ''}
@@ -623,7 +624,7 @@ function openStarboardModal(id) {
     </div>
 
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:var(--space-3);">
-      ${renderAvatarBadge(owner)}
+      ${renderAvatarBadge(owner, '', githubAvatarUrl(owner, item.meta?.owner_avatar))}
       <div style="flex:1;min-width:180px;">
         <h2 id="aw-modal-title" style="font-size:var(--text-xl);font-weight:700;word-break:break-word;">${escapeHTML(item.id)}</h2>
       </div>

@@ -24,6 +24,7 @@ const PROMPT_RULES = `너는 Claude Code 생태계 주간 트렌드 큐레이터
 - velocity_score 는 주간 성장률(growth_rate) 기준이다. stars 절대값이 크다고 velocity 가 높은 게 아니다 — 14만 star 리포가 주 0.6% 성장이면 낮게 나오는 게 정상이니 stars 를 보고 올려잡지 마라.
 - category 는 skill | mcp | agent | harness 중 하나. description/topics 로 판단.
 - status: "rising" = velocity_score 높음(성장률 급등) 또는 신생(created_days_ago ≤ 30) 또는 커뮤니티 buzz 있음. "classic" = 이미 자리잡은 필수 레퍼런스(stars 높고 velocity_score 낮음).
+- **Classic(이미 유명한) 제외 규칙**: Gemini(Google), Claude(Anthropic), ChatGPT(OpenAI) 공식 오픈소스 저장소는 classic 에서 제외하고 커뮤니티 생태계 플러그인을 우선 선정하라.
 - rising 상한: skill 8, mcp 6, agent 4, harness 2. classic 상한: skill 6, mcp 4, agent 4, harness 2. 임계 미달이면 억지로 채우지 마라.
 - Claude Code/에이전트/MCP 생태계와 무관한 리포는 제외.
 - 각 항목의 한글 카피: title_ko ("이름 - 한줄설명"), catchphrase (한 줄 훅, 과장 금지, 숫자는 description 에 있는 것만), summary_ko (3~5문장), key_features (3개), use_case ("이럴 때" 1문장), tags (한글 3~5개).
@@ -868,6 +869,46 @@ function extractSmartFeatures(c, cat) {
 
 const { callGeminiJson } = require("../core/gemini-client");
 
+const CLASSIC_EXCLUDED_OFFICIAL_OWNERS = new Set([
+  // Claude (Anthropic)
+  "anthropics", "anthropic",
+  // Gemini (Google)
+  "google-gemini", "google", "google-deepmind", "deepmind", "googleapis", "gemini-cli-extensions",
+  // ChatGPT (OpenAI)
+  "openai",
+]);
+
+function isExcludedOfficialClassic(itemOrId) {
+  if (!itemOrId) return false;
+  const owner = typeof itemOrId === "string"
+    ? itemOrId.split("/")[0]
+    : (itemOrId.owner || String(itemOrId.id || "").split("/")[0]);
+  return CLASSIC_EXCLUDED_OFFICIAL_OWNERS.has(String(owner || "").trim().toLowerCase());
+}
+
+/**
+ * Fallback 큐레이션 경로에서 동점(70점 도배)을 제거하고 실측 메타 기반으로 변별력 있는 점수를 산출합니다.
+ */
+function computeFallbackScore(c, status = "rising") {
+  const pushedDays = c.pushed_days_ago ?? (c.pushed_at ? Math.max(0, Math.round((Date.now() - Date.parse(c.pushed_at)) / 86400000)) : 30);
+  const v7d = Math.max(0, Number(c.v7d ?? c.velocity_7d ?? 0));
+  const absVel = Math.min(100, (Math.log10(v7d + 1) / Math.log10(25000)) * 100);
+  const effectiveVel = 0.55 * Number(c.velocity_score || 0) + 0.45 * absVel;
+  const buzz = buzzScore(c);
+  const quality =
+    ((c.description || "").trim().length >= 30 ? 20 : 8) +
+    Math.min(20, (c.topics?.length || 0) * 5) +
+    (c.language ? 15 : 5) +
+    (!c.v7d_estimated && v7d > 0 ? 20 : 5) +
+    Math.min(25, Math.round((Math.log10(Math.max(c.stars || 10, 10)) / Math.log10(500000)) * 25));
+  const recency = recencyScore({ pushed_days_ago: pushedDays });
+  if (status === "classic") {
+    const logStars = Math.min(100, (Math.log10(Math.max(c.stars || 1, 1)) / Math.log10(600000)) * 100);
+    return Math.round(0.45 * logStars + 0.3 * absVel + 0.15 * quality + 0.1 * recency);
+  }
+  return Math.round(0.4 * effectiveVel + 0.3 * buzz + 0.2 * quality + 0.1 * recency);
+}
+
 async function callGemini(candidates) {
   if (API_KEY) {
     try {
@@ -893,6 +934,7 @@ async function callGemini(candidates) {
     "Seagey/couch-tv",
     "TestingSpecialist999/Global-AI-API-Gateway-Rankings", // 중문 API 중계 SEO 키워드 스팸 저장소
     "xuliang2024/lowb", // 중문 AI 구독 카드샵·API 중계 가격 비교 트래커 (개발 도구 외 상업 중계)
+    "zhaoyang51/vpn-tizi-fanqiang", // VPN 우회 도구 (개발자 에이전트 도구 외)
   ]);
 
   for (const c of candidates) {
@@ -907,14 +949,29 @@ async function callGemini(candidates) {
       else if (txt.includes("harness") || txt.includes("eval") || txt.includes("gateway")) cat = "harness";
     }
 
+    const pushedDays = c.pushed_days_ago ?? (c.pushed_at ? Math.max(0, Math.round((Date.now() - Date.parse(c.pushed_at)) / 86400000)) : 30);
+    const v7d = Math.max(0, Number(c.v7d ?? c.velocity_7d ?? 0));
     const v_score = c.velocity_score || 0;
+    const gr = Number(c.growth_rate || 0);
     const buzz = buzzScore(c);
-    const quality = Math.min(c.stars || 0, 100);
-    const recency = (c.created_days_ago != null && c.created_days_ago <= 30) ? 100 : 0;
-    const score = Math.round(0.4 * v_score + 0.3 * buzz + 0.2 * quality + 0.1 * recency);
 
-    let status = "classic";
-    if (v_score > 50 || recency === 100 || buzz === 100) status = "rising";
+    // Rising 활동성·성장성 정밀 판별 (3주 이상 방치 리포 차단)
+    const isActiveForRising = pushedDays <= 21;
+    const isBreakoutNew = c.created_days_ago != null && c.created_days_ago <= 45 && v7d >= 150 && v_score >= 60;
+    const isMidSurge = (c.stars || 0) < 100000 && v7d >= 800 && gr >= 0.04;
+    const isMegaSurge = (c.stars || 0) >= 100000 && v7d >= 5000 && gr >= 0.08;
+    const isSocialViral = c.created_days_ago != null && c.created_days_ago <= 30 && buzz >= 35;
+
+    let status = null;
+    if (isActiveForRising && (isBreakoutNew || isMidSurge || isMegaSurge || isSocialViral)) {
+      status = "rising";
+    } else if ((c.stars || 0) >= 500 && (c.created_days_ago ?? 60) >= 60 && pushedDays <= 30 && !isExcludedOfficialClassic(c)) {
+      status = "classic";
+    } else {
+      continue;
+    }
+
+    const score = computeFallbackScore(c, status);
 
     const item = {
       id: c.id,
@@ -922,6 +979,7 @@ async function callGemini(candidates) {
       status: status,
       trend_score: score,
       _velocity_score: v_score,
+      _v7d: v7d,
       _stars: c.stars || 0,
       title_ko: known?.title_ko || `${c.name} — ${c.description ? c.description.slice(0, 50) : "개발 도구"}`,
       catchphrase: known?.catchphrase || (c.description || `${c.name} 오픈소스 프로젝트`),
@@ -935,8 +993,8 @@ async function callGemini(candidates) {
     else classic.push(item);
   }
 
-  rising.sort((a, b) => (b.trend_score - a.trend_score) || (b._velocity_score - a._velocity_score) || (b._stars - a._stars));
-  classic.sort((a, b) => (b.trend_score - a.trend_score) || (b._velocity_score - a._velocity_score) || (b._stars - a._stars));
+  rising.sort((a, b) => (b.trend_score - a.trend_score) || (b._v7d - a._v7d) || (b._stars - a._stars));
+  classic.sort((a, b) => (b.trend_score - a.trend_score) || (b._stars - a._stars));
 
   return { rising, classic };
 }
@@ -944,6 +1002,7 @@ async function callGemini(candidates) {
 function groundTruthMerge(items, candMap, status, seenIds = new Set()) {
   const out = [];
   const counts = {};
+  const ownerCounts = new Map();
   for (const item of items || []) {
     const fact = candMap.get(item.id);
     if (!fact) {
@@ -954,11 +1013,21 @@ function groundTruthMerge(items, candMap, status, seenIds = new Set()) {
       console.warn(`drop duplicate id across/within sections: ${fact.id}`);
       continue;
     }
+    if (status === "classic" && isExcludedOfficialClassic(fact)) {
+      console.warn(`drop official vendor repo from classic: ${fact.id}`);
+      continue;
+    }
+    const ownerCnt = ownerCounts.get(fact.owner) || 0;
+    if (ownerCnt >= MAX_PER_OWNER) {
+      console.warn(`drop owner cap exceeded (${MAX_PER_OWNER}) in ${status}: ${fact.id}`);
+      continue;
+    }
     const cat = ["skill", "mcp", "agent", "harness"].includes(item.category)
       ? item.category
       : "skill";
     if ((counts[cat] || 0) >= CAPS[status][cat]) continue;
     counts[cat] = (counts[cat] || 0) + 1;
+    ownerCounts.set(fact.owner, ownerCnt + 1);
     seenIds.add(fact.id);
 
     const evidence = [];
@@ -975,6 +1044,9 @@ function groundTruthMerge(items, candMap, status, seenIds = new Set()) {
     for (const xItem of (fact.x || []).slice(0, 2)) {
       evidence.push({ source: "x", url: xItem.url, label: `X 언급 · ${xItem.title}` });
     }
+    for (const bItem of (fact.bluesky || []).slice(0, 2)) {
+      evidence.push({ source: "bluesky", url: bItem.url, label: `Bluesky 언급 · ${bItem.title}` });
+    }
     for (const rdtItem of (fact.reddit || []).slice(0, 2)) {
       evidence.push({ source: "reddit", url: rdtItem.url, label: `Reddit 언급 · ${rdtItem.title}` });
     }
@@ -988,10 +1060,15 @@ function groundTruthMerge(items, candMap, status, seenIds = new Set()) {
       "github",
       ...(fact.hn?.length ? ["hn"] : []),
       ...(fact.x?.length ? ["x"] : []),
+      ...(fact.bluesky?.length ? ["bluesky"] : []),
       ...(fact.reddit?.length ? ["reddit"] : []),
       ...(fact.threads?.length ? ["threads"] : []),
       ...(fact.instagram?.length ? ["instagram"] : []),
     ];
+    const badges = [status === "rising" ? "🔥 Rising" : "⭐ Classic"];
+    if (fact.created_days_ago != null && fact.created_days_ago <= 30) {
+      badges.push("🆕 신상");
+    }
     out.push({
       id: fact.id,
       name: fact.name,
@@ -1007,6 +1084,10 @@ function groundTruthMerge(items, candMap, status, seenIds = new Set()) {
       velocity_score: fact.velocity_score != null ? Number(fact.velocity_score.toFixed(1)) : null,
       growth_rate: fact.growth_rate != null ? Number(fact.growth_rate.toFixed(4)) : null,
       v7d_estimated: fact.v7d_estimated === true,
+      created_at: fact.created_at || null,
+      created_days_ago: fact.created_days_ago ?? null,
+      pushed_at: fact.pushed_at || null,
+      pushed_days_ago: fact.pushed_days_ago ?? null,
       source_count: sources.length,
       sources,
       evidence,
@@ -1016,15 +1097,14 @@ function groundTruthMerge(items, candMap, status, seenIds = new Set()) {
       key_features: (item.key_features || []).slice(0, 3).map(String),
       use_case: String(item.use_case || ""),
       install_hint: "README 참고",
-      badge: status === "rising" ? "🔥 Rising" : "⭐ Classic",
-      badges: [status === "rising" ? "🔥 Rising" : "⭐ Classic"],
+      badge: badges[0],
+      badges,
       tags: (item.tags || []).slice(0, 5).map(String),
       thumbnail_url: `https://github.com/${fact.owner}.png`,
     });
   }
   return out.sort((a, b) =>
     (b.trend_score - a.trend_score) ||
-    (b.velocity_score - a.velocity_score) ||
     ((b.velocity_7d || 0) - (a.velocity_7d || 0)) ||
     (b.stars - a.stars)
   );
@@ -1083,13 +1163,14 @@ function buzzScore(c) {
   if (!mentions.length) {
     if (c.hn && c.hn.length) mentions = c.hn.map(h => ({ platform: "hn", points: h.points || 0, comments: h.comments || 0 }));
     if (c.x && c.x.length) mentions.push(...c.x.map(x => ({ platform: "x", points: (x.likes || 0) + (x.retweets || 0), comments: 0 })));
+    if (c.bluesky && c.bluesky.length) mentions.push(...c.bluesky.map(b => ({ platform: "bluesky", points: (b.points || b.likes || 0), comments: b.comments || 0 })));
     if (c.reddit && c.reddit.length) mentions.push(...c.reddit.map(r => ({ platform: "reddit", points: r.points || 0, comments: r.comments || 0 })));
     if (c.threads && c.threads.length) mentions.push(...c.threads.map(t => ({ platform: "threads", points: t.points || t.likes || 0, comments: t.comments || 0 })));
     if (c.instagram && c.instagram.length) mentions.push(...c.instagram.map(i => ({ platform: "instagram", points: i.points || i.likes || 0, comments: i.comments || 0 })));
   }
   if (!mentions.length) return 0;
 
-  const weights = { hn: 15, reddit: 14, x: 12, threads: 12, instagram: 10 };
+  const weights = { hn: 15, reddit: 14, x: 12, bluesky: 12, threads: 12, instagram: 10 };
   let raw = 0;
   const platforms = new Set();
   for (const m of mentions) {
@@ -1229,6 +1310,7 @@ function curate(candidates) {
     } else {
       if (c.hn && c.hn.length) sources.push("hn");
       if (c.x && c.x.length) sources.push("x");
+      if (c.bluesky && c.bluesky.length) sources.push("bluesky");
       if (c.reddit && c.reddit.length) sources.push("reddit");
       if (c.threads && c.threads.length) sources.push("threads");
       if (c.instagram && c.instagram.length) sources.push("instagram");
@@ -1271,6 +1353,10 @@ function curate(candidates) {
       status = "rising";
       if (isSingleSource) lowConfidence = true;
     } else if (isClassicEligible) {
+      if (isExcludedOfficialClassic(c)) {
+        pending.push({ id: c.id, reason: "공식 빅테크(Gemini/Claude/ChatGPT) 오픈소스 — Classic 제외" });
+        continue;
+      }
       status = "classic";
     } else {
       pending.push({ id: c.id, reason: "임계치 미달" });
@@ -1371,6 +1457,9 @@ module.exports = {
   recencyScore,
   normalizeName,
   MAX_PER_OWNER,
+  CLASSIC_EXCLUDED_OFFICIAL_OWNERS,
+  isExcludedOfficialClassic,
+  computeFallbackScore,
   groundTruthMerge,
   loadPreviousSnapshot,
   applyRankDelta,
@@ -1455,6 +1544,10 @@ function findValidationErrors(latest) {
     for (const it of list) {
       if (seenIds.has(it.id)) errors.push(`${it.id}: 중복 id`);
       seenIds.add(it.id);
+
+      if (status === "classic" && isExcludedOfficialClassic(it)) {
+        errors.push(`${it.id}: Classic 제외 대상(Gemini/Claude/ChatGPT 공식 오픈소스)`);
+      }
 
       const cat = it.category || "skill";
       catCounts[cat] = (catCounts[cat] || 0) + 1;

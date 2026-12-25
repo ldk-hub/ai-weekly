@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node scripts/plugins/curate.test.js
 const assert = require("assert");
-const { curate, toItem, readmeSimilarity, qualityScore, buzzScore, recencyScore, normalizeName, MAX_PER_OWNER, applyRankDelta } = require("./curate");
+const { curate, toItem, readmeSimilarity, qualityScore, buzzScore, recencyScore, normalizeName, MAX_PER_OWNER, applyRankDelta, isExcludedOfficialClassic, computeFallbackScore, groundTruthMerge, findValidationErrors } = require("./curate");
 
 const base = (over) => ({
   id: "o/r",
@@ -200,6 +200,66 @@ assert.strictEqual(normalizeName("foo_v2"), normalizeName("foo"));
   // b/two: 직전 rising 에 있었고 이번 주 classic 으로 이동 (is_new = false, classic 내 prev_rank = null)
   assert.strictEqual(annotated.classic[1].is_new, false);
   assert.strictEqual(annotated.classic[1].rank_delta, null);
+}
+
+// Gemini(Google) · Claude(Anthropic) · ChatGPT(OpenAI) 공식 오픈소스 Classic 제외 검증
+{
+  for (const id of ["anthropics/claude-code", "anthropics/skills", "google-gemini/gemini-cli", "google/adk-python", "openai/codex"]) {
+    assert.strictEqual(isExcludedOfficialClassic(id), true, `공식 3사 제외 누락: ${id}`);
+  }
+  for (const id of ["DietrichGebert/ponytail", "Graphify-Labs/graphify", "mattpocock/skills"]) {
+    assert.strictEqual(isExcludedOfficialClassic(id), false, `커뮤니티 리포 오차단: ${id}`);
+  }
+
+  const officialOld = base({ id: "anthropics/claude-code", name: "claude-code", owner: "anthropics", created_days_ago: 400, velocity_score: 20, stars: 160000 });
+  const curateRes = curate([officialOld]);
+  assert.strictEqual(curateRes.classic.length, 0, "공식 3사 리포는 classic 제외");
+  assert.match(curateRes.pending[0].reason, /공식 빅테크/);
+
+  const candMap = new Map([
+    ["anthropics/claude-code", { id: "anthropics/claude-code", name: "claude-code", owner: "anthropics", url: "https://github.com/anthropics/claude-code", stars: 160000, velocity_7d: 800, velocity_score: 12 }],
+    ["dup/r1", { id: "dup/r1", name: "r1", owner: "dup", url: "https://github.com/dup/r1", stars: 3000, velocity_7d: 500, velocity_score: 80 }],
+    ["dup/r2", { id: "dup/r2", name: "r2", owner: "dup", url: "https://github.com/dup/r2", stars: 2500, velocity_7d: 400, velocity_score: 75 }],
+    ["dup/r3", { id: "dup/r3", name: "r3", owner: "dup", url: "https://github.com/dup/r3", stars: 2000, velocity_7d: 300, velocity_score: 70 }],
+  ]);
+  const mergedClassic = groundTruthMerge(
+    [{ id: "anthropics/claude-code", category: "agent", trend_score: 90, title_ko: "t", catchphrase: "c", summary_ko: "s" }],
+    candMap,
+    "classic",
+  );
+  assert.strictEqual(mergedClassic.length, 0, "groundTruthMerge에서도 공식 3사 classic 차단");
+
+  const mergedRising = groundTruthMerge(
+    [
+      { id: "dup/r1", category: "skill", trend_score: 90, title_ko: "t1", catchphrase: "c", summary_ko: "s" },
+      { id: "dup/r2", category: "mcp", trend_score: 85, title_ko: "t2", catchphrase: "c", summary_ko: "s" },
+      { id: "dup/r3", category: "agent", trend_score: 80, title_ko: "t3", catchphrase: "c", summary_ko: "s" },
+    ],
+    candMap,
+    "rising",
+  );
+  assert.strictEqual(mergedRising.length, MAX_PER_OWNER, "groundTruthMerge 섹션 내 owner 상한(2건) 강제");
+
+  const errs = findValidationErrors({
+    rising: [],
+    classic: [{ id: "google-gemini/gemini-cli", owner: "google-gemini", category: "agent", title_ko: "한글", summary_ko: "한글", catchphrase: "한글", key_features: ["a"] }],
+  });
+  assert.ok(errs.some((e) => e.includes("Classic 제외 대상")), "findValidationErrors가 공식 3사 classic 오류 탐지");
+}
+
+// computeFallbackScore 변별력 및 bluesky buzz 가산 검증
+{
+  const fast = computeFallbackScore({
+    stars: 6166, v7d: 4316, velocity_score: 100, v7d_estimated: false,
+    description: "Fast Rust computer use agent for desktop automation", topics: ["rust", "agent", "mcp", "claude-code"],
+    language: "Rust", pushed_days_ago: 0,
+  }, "rising");
+  const slow = computeFallbackScore({
+    stars: 989, v7d: 82, velocity_score: 100, v7d_estimated: true,
+    description: "Small tool", topics: [], language: null, pushed_days_ago: 18,
+  }, "rising");
+  assert.ok(fast - slow >= 20, `동점 70점 도배 대신 유의미한 변별력 확보 필요 (${fast} vs ${slow})`);
+  assert.ok(buzzScore(base({ hn: [], bluesky: [{ points: 50, comments: 10 }] })) > 0, "bluesky 버즈 가산 반영");
 }
 
 console.log("curate.test.js — all assertions passed");

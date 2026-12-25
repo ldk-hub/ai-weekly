@@ -2,7 +2,7 @@
    AI Weekly v4 Prototype — Unified Shell, Topbar, ⌘K Search, Subscribe & Footer
    ========================================================================== */
 
-import { escapeHTML, safeUrl, showToast, closeModal, closeDrawer } from './dom.js';
+import { escapeHTML, safeUrl, showToast, closeModal, closeDrawer, initAvatarFallback } from './dom.js';
 import { initTheme, toggleTheme, fetchJsonCached } from './state.js';
 import { initMotion } from './motion.js';
 import { initPlayground } from './playground.js';
@@ -631,6 +631,7 @@ export function initShell({
 
   setupBackToTop();
   bindGlobalKeys();
+  initAvatarFallback();
   initMotion();
   initPlayground({ activeTab });
 

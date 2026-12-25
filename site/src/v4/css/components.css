@@ -1271,8 +1271,10 @@ body.wl-page .aw-topbar-inner {
   text-underline-offset: 3px;
 }
 
-/* Deterministic Avatar Badge */
+/* Deterministic Avatar Badge (with optional real avatar image overlay) */
 .aw-avatar-badge {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1286,6 +1288,17 @@ body.wl-page .aw-topbar-inner {
   background: var(--bg-subtle);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
+}
+
+.aw-avatar-badge .aw-avatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+  background: var(--bg-surface);
 }
 
 /* --------------------------------------------------------------------------

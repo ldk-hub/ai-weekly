@@ -18,21 +18,36 @@
       <rect x="0" y="0" width="347" height="280" rx="20" fill="#ffeca0" stroke="#0e0e0e" stroke-width="1.5"/>
       <g clip-path="url(#mainCardClip0)">
         <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#01 · AGENT</text>
-        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">DeskDive — Rust 기반</text>
-      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">초경량 크로스플랫…</text>
-        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">약 14~17MB 바이너리와 6ms 미만 화면</text>
-      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">캡처·무텔레메트리로 동작하는</text>
-      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">OpenAI Skydive 오픈소스 대안</text>
+        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">orca — 수십 개의 병렬</text>
+      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">코딩 에이전트를 통…</text>
+        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">독립된 환경에서 여러 AI 에이전트를</text>
+      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">동시에 실행하고 결과를</text>
+      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">오케스트레이션하는 환경</text>
         <g transform="translate(24, 228)">
-          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">lymvista/DeskDive</text>
-          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 6.2k</text>
+          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">stablyai/orca</text>
+          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 211k</text>
         </g>
       </g>
     </g>
     <g transform="translate(427, 290)">
       <rect x="0" y="0" width="347" height="280" rx="20" fill="#d8edd0" stroke="#0e0e0e" stroke-width="1.5"/>
       <g clip-path="url(#mainCardClip1)">
-        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#02 · SKILL</text>
+        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#02 · MCP</text>
+        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">agentic-awesome-skills</text>
+      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">— 3,946+ 재사용 A…</text>
+        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">Claude Code·Codex·Cursor·Gemini</text>
+      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">CLI용 3,946+ 스킬과 로컬 탐색·계획</text>
+      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">미리보기 AAS Core 제공</text>
+        <g transform="translate(24, 228)">
+          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">sickn33/agentic-awesome…</text>
+          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 55k</text>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(794, 290)">
+      <rect x="0" y="0" width="347" height="280" rx="20" fill="#ffd8bd" stroke="#0e0e0e" stroke-width="1.5"/>
+      <g clip-path="url(#mainCardClip2)">
+        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#03 · SKILL</text>
         <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">Explainer Video —</text>
       <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">Three.js·Canva…</text>
         <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">AI 비디오 API 비용 0원으로</text>
@@ -41,21 +56,6 @@
         <g transform="translate(24, 228)">
           <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">doorlessai/explainer-video</text>
           <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 6.2k</text>
-        </g>
-      </g>
-    </g>
-    <g transform="translate(794, 290)">
-      <rect x="0" y="0" width="347" height="280" rx="20" fill="#ffd8bd" stroke="#0e0e0e" stroke-width="1.5"/>
-      <g clip-path="url(#mainCardClip2)">
-        <text x="24" y="38" font-size="11" font-weight="700" fill="#0e0e0e" letter-spacing="1.6">#03 · MCP</text>
-        <text x="24" y="78" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">OpenTV — 200+</text>
-      <text x="24" y="108" font-size="22" font-weight="700" fill="#0e0e0e" letter-spacing="-0.4">숏드라마·모션 코…</text>
-        <text x="24" y="144" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">Higgsfield·LibTV의 오픈소스</text>
-      <text x="24" y="165" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">대안으로 20+ 코딩 에이전트 및</text>
-      <text x="24" y="186" font-size="13.5" font-weight="500" fill="#0e0e0e" opacity="0.85">저비용/로컬 모델 기반 9:16 영…</text>
-        <g transform="translate(24, 228)">
-          <text x="0" y="0" font-size="12" font-weight="600" fill="#0e0e0e" opacity="0.7">nexu-io/opentv</text>
-          <text x="0" y="22" font-size="14" font-weight="700" fill="#0e0e0e">★ 2.5k</text>
         </g>
       </g>
     </g>

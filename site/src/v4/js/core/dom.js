@@ -159,10 +159,29 @@ function hashString(str) {
   return h >>> 0;
 }
 
+export function githubAvatarUrl(owner, explicitUrl = '') {
+  const explicit = String(explicitUrl || '').trim();
+  if (explicit && /^https?:\/\//i.test(explicit)) {
+    const safe = safeUrl(explicit, '');
+    if (safe) {
+      if (/^https:\/\/github\.com\/[A-Za-z0-9-]+\.png$/i.test(safe)) {
+        return `${safe}?size=80`;
+      }
+      return safe;
+    }
+  }
+  const cleanOwner = String(owner || '').replace(/^@/, '').trim();
+  if (/^[A-Za-z0-9-]+$/.test(cleanOwner)) {
+    return `https://github.com/${cleanOwner}.png?size=80`;
+  }
+  return '';
+}
+
 /**
- * Deterministic local SVG monogram / platform badge (zero external CDN calls).
+ * Deterministic local SVG monogram / platform badge with optional real avatar image overlay
+ * (automatically falls back to the SVG monogram if the image fails to load).
  */
-export function renderAvatarBadge(label, platform = '') {
+export function renderAvatarBadge(label, platform = '', avatarUrl = '') {
   const key = String(platform || '').toLowerCase().trim();
   if (key === 'claude') {
     return `<span class="aw-avatar-badge" aria-hidden="true"><img src="claude-avatar.svg" alt="" width="20" height="20" /></span>`;
@@ -187,7 +206,19 @@ export function renderAvatarBadge(label, platform = '') {
     fg = sFg;
   }
 
-  return `<span class="aw-avatar-badge" style="background:${bg};color:${fg}" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16" text-anchor="middle" fill="currentColor" font-family="var(--p-font-mono)" font-size="10.5" font-weight="700">${escapeHTML(glyphs)}</text></svg></span>`;
+  let imgHtml = '';
+  const rawAvatar = String(avatarUrl || '').trim();
+  if (rawAvatar) {
+    let resolved = safeUrl(rawAvatar, '');
+    if (resolved && /^https:\/\/github\.com\/[A-Za-z0-9-]+\.png$/i.test(resolved)) {
+      resolved = `${resolved}?size=80`;
+    }
+    if (resolved && /^https:\/\//i.test(resolved)) {
+      imgHtml = `<img class="aw-avatar-img" src="${escapeHTML(resolved)}" alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`;
+    }
+  }
+
+  return `<span class="aw-avatar-badge${imgHtml ? ' has-photo' : ''}" style="background:${bg};color:${fg}" aria-hidden="true"><svg class="aw-avatar-fallback" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16" text-anchor="middle" fill="currentColor" font-family="var(--p-font-mono)" font-size="10.5" font-weight="700">${escapeHTML(glyphs)}</text></svg>${imgHtml}</span>`;
 }
 
 let avatarFallbackBound = false;
@@ -197,6 +228,12 @@ export function initAvatarFallback() {
   document.addEventListener('error', (e) => {
     const img = e.target;
     if (!(img instanceof HTMLImageElement)) return;
+    if (img.classList.contains('aw-avatar-img')) {
+      const badge = img.closest('.aw-avatar-badge');
+      img.remove();
+      badge?.classList.remove('has-photo');
+      return;
+    }
     if (!img.dataset.avatarFallback && !img.closest('[data-avatar-guard]')) return;
     delete img.dataset.avatarFallback;
     img.src = 'claude-avatar.svg';
