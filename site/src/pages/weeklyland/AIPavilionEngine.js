@@ -76,9 +76,9 @@ export class AIPavilionEngine {
 
     if (newsJson) {
       this.archiveData.news = {
-        updated: newsJson.date || newsJson.updated_at || "최신",
-        summary: newsJson.daily_summary_ko || "",
-        items: newsJson.items || newsJson.articles || [],
+        updated: newsJson.version || (newsJson.generated_at || newsJson.date || "").slice(0, 10) || "최신",
+        summary: newsJson.summary || newsJson.daily_summary_ko || "",
+        items: newsJson.news || newsJson.items || newsJson.articles || [],
       };
     }
 
@@ -91,9 +91,9 @@ export class AIPavilionEngine {
 
     if (bmJson) {
       this.archiveData.benchmarks = {
-        updated: bmJson.updated_at || bmJson.date || "최신",
-        shares: bmJson.market_share || bmJson.shares || [],
-        models: bmJson.frontier_models || bmJson.models || [],
+        updated: (bmJson.updated_at || bmJson.date || "").slice(0, 10) || "최신",
+        shares: bmJson.market_shares || bmJson.market_share || bmJson.shares || [],
+        models: bmJson.model_benchmarks || bmJson.frontier_models || bmJson.models || [],
       };
     }
 
@@ -105,26 +105,55 @@ export class AIPavilionEngine {
         ? starsLedgerJson.repos
         : (starsLedgerJson || {});
       const items = metaEntries
-        .filter((e) => e && (e.repo || e.name))
+        .filter((e) => e && !e.gone && (e.repo || e.name))
         .map((e) => {
           const key = e.repo || e.name;
           const hist = ledgerRepos[key];
           let stars = Number(e.stars || e.stargazers_count || 0);
           let delta = Number(e.delta_7d || e.velocity_7d || 0);
           if (Array.isArray(hist) && hist.length) {
-            const last = hist[hist.length - 1];
+            const sorted = [...hist].filter((h) => h && h.date != null).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+            const last = sorted[sorted.length - 1];
             stars = Number(last?.stars ?? stars);
-            const prevIdx = Math.max(0, hist.length - 8);
-            const prev = hist[prevIdx];
-            if (prev && Number.isFinite(Number(prev.stars))) {
-              delta = Math.max(0, stars - Number(prev.stars));
+            const latestMs = Date.parse(last?.date || "");
+            if (sorted.length >= 2 && Number.isFinite(latestMs)) {
+              let best = null;
+              let bestDays = 0;
+              let minDiff = Infinity;
+              for (let i = 0; i < sorted.length - 1; i += 1) {
+                const s = sorted[i];
+                const sMs = Date.parse(s.date || "");
+                const days = Number.isFinite(sMs) ? Math.round((latestMs - sMs) / 86400000) : 0;
+                if (days > 0 && Math.abs(days - 7) < minDiff) {
+                  minDiff = Math.abs(days - 7);
+                  best = s;
+                  bestDays = days;
+                }
+              }
+              if (best && bestDays > 0) {
+                delta = Math.round(((stars - Number(best.stars || 0)) * 7) / bestDays);
+              }
             }
           } else if (hist && typeof hist === "object") {
             const dates = Object.keys(hist).sort();
             if (dates.length) {
-              stars = Number(hist[dates[dates.length - 1]] || stars);
-              const prevIdx = Math.max(0, dates.length - 8);
-              delta = Math.max(0, stars - Number(hist[dates[prevIdx]] || stars));
+              const lastDate = dates[dates.length - 1];
+              stars = Number(hist[lastDate] || stars);
+              const latestMs = Date.parse(lastDate);
+              if (dates.length >= 2 && Number.isFinite(latestMs)) {
+                let bestDate = dates[0];
+                let bestDays = Math.max(1, Math.round((latestMs - Date.parse(bestDate)) / 86400000));
+                let minDiff = Math.abs(bestDays - 7);
+                for (let i = 0; i < dates.length - 1; i += 1) {
+                  const days = Math.round((latestMs - Date.parse(dates[i])) / 86400000);
+                  if (days > 0 && Math.abs(days - 7) < minDiff) {
+                    minDiff = Math.abs(days - 7);
+                    bestDate = dates[i];
+                    bestDays = days;
+                  }
+                }
+                delta = Math.round(((stars - Number(hist[bestDate] || stars)) * 7) / bestDays);
+              }
             }
           }
           return {
@@ -168,11 +197,11 @@ export class AIPavilionEngine {
       : "FRONTIER BENCHMARK DROP TOWER";
 
     const guestLines = [
-      topPlugin ? `${topPlugin.name} 코스터 스폰서 열차 진짜 빠르다!` : "스타보드 하이퍼 코스터 뱅크턴 최고!",
-      topNews ? `북쪽 뉴스 전광판에서 "${String(topNews.title_ko || "").slice(0, 20)}..." 봤어요!` : "AI 뉴스 메가 전광판 멋져요!",
-      topModel ? `벤치마크 드롭타워 1위가 ${topModel.model}이라니!` : "벤치마크 드롭타워 낙하 쾌감 최고!",
-      topSocial ? `소셜 전광판에서 ${topSocial.author} 포스트가 핫해요!` : "동화 성 앞에서 불꽃놀이 봐야지!",
-      "아이스크림 카페 들렀다 풍선 달고 대관람차 탈 거예요!",
+      topPlugin ? `여의도 전광판 1위: ${topPlugin.name} (+${Number(topPlugin.velocity_7d || 0).toLocaleString()}★)` : "강남에서 잠실까지 서울 그랑프리 10게이트!",
+      topNews ? `강남 COEX 뉴스: "${String(topNews.title_ko || "").slice(0, 22)}..."` : "COEX AI 뉴스 전광판에서 최신 브리핑을 확인하세요!",
+      topModel ? `잠실 벤치마크 #1: ${topModel.model} (${topModel.arena_coding_elo || topModel.arena_elo || "—"} Elo)` : "서울 지하철 2호선 43개 전체 역 운행 중!",
+      topSocial ? `광화문 소셜 핫픽: ${topSocial.author}` : "G 키로 서울 그랑프리 타임어택에 도전해 보세요!",
+      "2호선 운전 시뮬레이터에서 Q 키로 객실 시점을 체험하세요!",
     ];
 
     return { headline, sub, metricLine, guestLines };

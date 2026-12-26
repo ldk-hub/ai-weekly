@@ -468,6 +468,7 @@ function recomputeMarketShares(shares, liveOpenRouterShares = null, liveNpmSdkSh
   for (const item of shares) {
     if (!item || !item.sources_breakdown) continue;
     const bd = item.sources_breakdown;
+    const hadTrakkr = "trakkr_referral" in bd;
     if (liveOpenRouterShares && typeof liveOpenRouterShares[item.name] === "number") {
       if (bd.openrouter_api !== liveOpenRouterShares[item.name]) {
         bd.openrouter_api = liveOpenRouterShares[item.name];
@@ -489,10 +490,25 @@ function recomputeMarketShares(shares, liveOpenRouterShares = null, liveNpmSdkSh
     const secondVal = Number(bd.npm_sdk ?? bd.trakkr_referral ?? bd.statcounter_referral ?? 0);
     const or = Number(bd.openrouter_api || 0);
     const avg = Number(((sw + secondVal + or) / 3).toFixed(2));
-    if (item.share_pct !== avg) {
+    const CURRENT_METHODOLOGY = hasNpm ? "sw_npmsdk_or" : "sw_referral_or";
+    const methodologySwitched = hadTrakkr || (item.share_methodology && item.share_methodology !== CURRENT_METHODOLOGY) || (!item.share_methodology && hasNpm);
+
+    if (methodologySwitched) {
+      item.share_methodology = CURRENT_METHODOLOGY;
+      item.prev_share_pct = avg;
+      item.share_pct = avg;
+      item.mom_change = null;
+      item.methodology_changed = true;
+      changed = true;
+    } else if (item.share_pct !== avg) {
+      item.share_methodology = CURRENT_METHODOLOGY;
       item.prev_share_pct = item.share_pct;
       item.share_pct = avg;
       item.mom_change = Number((avg - Number(item.prev_share_pct ?? avg)).toFixed(2));
+      item.methodology_changed = false;
+      changed = true;
+    } else if (item.share_methodology !== CURRENT_METHODOLOGY) {
+      item.share_methodology = CURRENT_METHODOLOGY;
       changed = true;
     }
     const secondLabel = hasNpm ? "개발자 SDK" : "리퍼럴";
@@ -1270,6 +1286,7 @@ module.exports = {
   fetchNpmSdkShares,
   parseSweRebenchHtml,
   matchSweRebenchScore,
+  recomputeMarketShares,
   parseOpenRouterRequestShares,
   recomputeMarketShares,
   parseLiveBenchCsv,

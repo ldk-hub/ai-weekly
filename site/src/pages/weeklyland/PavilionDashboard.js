@@ -119,7 +119,7 @@ export class PavilionDashboard {
         kpis: [
           { label: "DAILY BRIEFINGS", value: `${items.length}건`, sub: `${cats.length}개 토픽` },
           { label: "HIGH SIGNAL", value: `${items.filter((n) => Number(n.importance) >= 85).length}건`, sub: "중요도 85점 이상" },
-          { label: "UPDATED", value: updated, sub: "8대 소스 자동 큐레이션" },
+          { label: "UPDATED", value: updated, sub: "핵심 AI 매체 자동 큐레이션" },
         ],
         filters: [
           { id: "all", label: `전체 (${items.length})` },
@@ -148,7 +148,7 @@ export class PavilionDashboard {
         kpis: [
           { label: "CURATED POSTS", value: `${items.length}건`, sub: platforms.join(" · ") || "멀티 플랫폼" },
           { label: "TOP CREATOR", value: items[0]?.author || "—", sub: items[0]?.title_ko || "" },
-          { label: "UPDATED", value: updated, sub: "X · Threads · Reddit" },
+          { label: "UPDATED", value: updated, sub: "X · Threads · Bluesky · Instagram" },
         ],
         filters: [
           { id: "all", label: `전체 (${items.length})` },
@@ -205,11 +205,11 @@ export class PavilionDashboard {
     const cards = [
       ...models.map((m) => ({
         filterId: "models",
-        badge: `${m.provider} · Coding ${m.coding_composite_score || "—"}점`,
+        badge: `${m.provider} · 종합 ${m.composite_score ?? "—"} / 코딩 ${m.coding_composite_score ?? "—"}`,
         metaRight: `Arena ${m.arena_coding_elo || m.arena_elo || "—"} Elo`,
         title: m.model,
         summary: `컨텍스트 ${m.context_window || "—"} · 입력 $${m.pricing_in_1m ?? "—"} / 출력 $${m.pricing_out_1m ?? "—"}`,
-        body: `코딩 종합 점수: ${m.coding_composite_score || "—"}점\nArena Elo: ${m.arena_coding_elo || m.arena_elo || "—"}\n컨텍스트: ${m.context_window || "—"}`,
+        body: `3대 종합 점수: ${m.composite_score ?? "—"}점\n코딩 종합 점수: ${m.coding_composite_score ?? "—"}점\nArena Elo: ${m.arena_elo ?? "—"} / 코딩 Elo: ${m.arena_coding_elo ?? "—"}\n컨텍스트: ${m.context_window ?? "—"}`,
         linkUrl: "benchmarks",
         linkLabel: "전체 벤치마크 보기",
         sameTab: true,

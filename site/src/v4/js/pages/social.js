@@ -18,6 +18,7 @@ import {
 } from '../core/dom.js';
 import {
   PLATFORM_META,
+  ACTIVE_SOCIAL_PLATFORMS,
   getUrlParams,
   setUrlParams,
   isBriefingSaved,
@@ -425,12 +426,16 @@ function updateSearchAffordance() {
 function renderStatusAndPagination(scopedCount, matchedCount) {
   const summaryEl = document.getElementById('social-summary');
   if (summaryEl) {
+    const hasReddit = loadedOrder.some((dt) => (dayCache.get(dt)?.items || []).some((it) => it.platform === 'reddit'));
+    const platNames = [...ACTIVE_SOCIAL_PLATFORMS, ...(hasReddit ? ['reddit'] : [])]
+      .map((p) => (p === 'x' ? 'X' : (PLATFORM_META[p]?.fullName || p)))
+      .join(' · ');
     if (state.date !== 'all') {
-      summaryEl.textContent = `${formatDayHeader(state.date)} · ${scopedCount}건 · X · Threads · Bluesky · Instagram · Reddit`;
+      summaryEl.textContent = `${formatDayHeader(state.date)} · ${scopedCount}건 · ${platNames}`;
     } else if (INDEX_DAYS.length > 1) {
       summaryEl.textContent = `누적 ${INDEX_DAYS.length}일 · 총 ${formatNum(TOTAL_ARCHIVE_ITEMS)}건 (표시 ${loadedOrder.length}일 ${scopedCount}건)`;
     } else {
-      summaryEl.textContent = `선별 ${scopedCount}건 · X · Threads · Bluesky · Instagram · Reddit`;
+      summaryEl.textContent = `선별 ${scopedCount}건 · ${platNames}`;
     }
   }
 

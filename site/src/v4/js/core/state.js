@@ -55,6 +55,24 @@ export const PLATFORM_META = {
   instagram: { id: 'instagram', label: 'Instagram', fullName: 'Instagram',   color: '#f0758a' },
 };
 
+// SSOT: Active daily news & social platforms (Reddit kept in NEWS_CATEGORIES/PLATFORM_META for archive compatibility only)
+export const ACTIVE_NEWS_SOURCES = [
+  { id: 'geeknews',      label: 'GeekNews' },
+  { id: 'hackernews',    label: 'Hacker News' },
+  { id: 'aitimes',       label: 'AI타임스' },
+  { id: 'theverge',      label: 'The Verge AI' },
+  { id: 'techcrunch',    label: 'TechCrunch AI' },
+  { id: 'thedecoder',    label: 'The Decoder' },
+  { id: 'simonwillison', label: 'Simon Willison' },
+  { id: 'bluesky',       label: 'Bluesky' },
+  { id: 'x',             label: 'X' },
+  { id: 'threads',       label: 'Threads' },
+  { id: 'instagram',     label: 'Instagram' },
+  { id: 'hfpapers',      label: 'HF Daily Papers' },
+];
+
+export const ACTIVE_SOCIAL_PLATFORMS = ['x', 'threads', 'bluesky', 'instagram'];
+
 /* --------------------------------------------------------------------------
    Theme Manager
    -------------------------------------------------------------------------- */

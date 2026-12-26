@@ -18,6 +18,7 @@ import {
 import {
   NEWS_CATEGORIES,
   NEWS_SIGNALS,
+  ACTIVE_NEWS_SOURCES,
   VIEW_KEY,
   getUrlParams,
   setUrlParams,
@@ -27,7 +28,8 @@ import {
 import { initShell, registerSearchItems } from '../core/shell.js';
 
 const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
-const TOTAL_MEDIA_SOURCES = NEWS_CATEGORIES.filter((c) => c.id !== 'all').length;
+const ACTIVE_SOURCE_IDS = new Set(ACTIVE_NEWS_SOURCES.map((s) => s.id));
+const TOTAL_MEDIA_SOURCES = ACTIVE_NEWS_SOURCES.length;
 
 const SIGNAL_BADGE_CLASS = {
   model:    'aw-badge--accent',
@@ -205,7 +207,7 @@ function renderHeroMeta() {
 
   if (sumEl) {
     const list = Array.isArray(d.news) ? d.news : [];
-    const activeSources = new Set(list.map((n) => n.category_id).filter(Boolean));
+    const activeSources = new Set(list.map((n) => n.category_id).filter((id) => ACTIVE_SOURCE_IDS.has(id)));
     sumEl.textContent = `${list.length}건 수집 · 활성 매체 ${activeSources.size}/${TOTAL_MEDIA_SOURCES}`;
   }
 }
@@ -345,7 +347,7 @@ function renderDailyBriefingPanel(allNews) {
   const kstStr = formatKstDate(rawTs, true) || '—';
 
   const activeNames = [...new Set(allNews.map((n) => n.category_name).filter(Boolean))];
-  const activeCount = new Set(allNews.map((n) => n.category_id).filter(Boolean)).size;
+  const activeCount = new Set(allNews.map((n) => n.category_id).filter((id) => ACTIVE_SOURCE_IDS.has(id))).size;
   const srcMeta = activeNames.length
     ? `활성 매체 ${activeCount}/${TOTAL_MEDIA_SOURCES} (${activeNames.join(' · ')})`
     : '';

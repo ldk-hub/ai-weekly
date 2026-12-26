@@ -13,9 +13,24 @@ const API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 const CAPS = {
-  rising: { skill: 8, mcp: 6, agent: 4, harness: 2 },
-  classic: { skill: 6, mcp: 4, agent: 4, harness: 2 },
+  rising: { skill: 10, mcp: 6, agent: 6, harness: 4 },
+  classic: { skill: 8, mcp: 4, agent: 6, harness: 4 },
 };
+const SECTION_MAX = {
+  rising: 20,
+  classic: 16,
+};
+const EXCLUDE_REPOS = new Set([
+  "Gathin23/cleanyourtv",
+  "simbasjungles/free-my-tv",
+  "Ansub/tv-detox",
+  "Arekejoker/qwen21-nsfw-pose-skill",
+  "Seagey/couch-tv",
+  "TestingSpecialist999/Global-AI-API-Gateway-Rankings", // 중문 API 중계 SEO 키워드 스팸 저장소
+  "xuliang2024/lowb", // 중문 AI 구독 카드샵·API 중계 가격 비교 트래커 (개발 도구 외 상업 중계)
+  "zhaoyang51/vpn-tizi-fanqiang", // VPN 우회 도구 (개발자 에이전트 도구 외)
+  "ruvnet/RuView", // Wi-Fi RF 생체 감지 IoT (Claude Code 코딩 플러그인 범위 외)
+]);
 
 const PROMPT_RULES = `너는 Claude Code 생태계 주간 트렌드 큐레이터다. 아래 후보 리포 목록(JSON)을 분석해서 이번 주 인덱스를 만들어라.
 
@@ -151,7 +166,7 @@ const CURATED_KNOWLEDGE = {
     tags: ["computer-vision", "hand-tracking", "gesture-control", "ui-interaction"]
   },
   "0xnyn/airship": {
-    category: "mcp",
+    category: "harness",
     title_ko: "airship — Claude Code 및 Codex를 위한 피그마 스타일의 시각적 UI 편집기",
     catchphrase: "코딩 에이전트와 실시간 연동되어 캔버스에서 컴포넌트를 직접 그리고 수정하는 UI 툴",
     summary_ko: "Claude Code, Codex, OpenCode 사용자를 위해 제작된 피그마(Figma) 스타일의 비주얼 캔버스 에디터입니다. 캔버스에서 직접 UI 컴포넌트를 드래그앤드롭하고 스타일을 변경하면 에이전트가 해당 코드를 즉시 양방향으로 동기화합니다. 시각적 디자인 피드백 루프를 대폭 단축시켜 줍니다.",
@@ -164,7 +179,7 @@ const CURATED_KNOWLEDGE = {
     tags: ["visual-editor", "figma-like", "claude-code", "frontend-design"]
   },
   "kgoedecke/doop": {
-    category: "mcp",
+    category: "harness",
     title_ko: "doop — 실시간 협업을 지원하는 오픈소스 멀티플레이어 디자인 캔버스",
     catchphrase: "Paper.design의 강력한 대안, 팀원 및 AI 에이전트와 함께 작업하는 벡터 디자인 도구",
     summary_ko: "Paper.design의 완성도 높은 오픈소스 대체재로 주목받는 멀티플레이어 협업 디자인 캔버스입니다. 여러 사용자와 AI 에이전트가 동일한 캔버스에서 레이아웃, 아이콘, 와이어프레임을 실시간으로 함께 그릴 수 있습니다. 깔끔한 인터페이스와 빠른 반응 속도로 디자인 스프린트 효율을 극대화합니다.",
@@ -242,7 +257,7 @@ const CURATED_KNOWLEDGE = {
     tags: ["video-generation", "shotcraft", "claude-skills", "cinematic-prompt"]
   },
   "ccch1mneyyy/dsh-TUI": {
-    category: "mcp",
+    category: "harness",
     title_ko: "dsh-TUI — Claude Code 감성의 실시간 스트리밍 및 롤백을 지원하는 터미널 UI",
     catchphrase: "고래 상단바, 실시간 사고 과정 시각화, 더블 ESC 롤백, TPS 모니터링을 제공하는 TUI",
     summary_ko: "DSH(DeepSeek Harness) 환경에 Claude Code 감성의 유려한 인터페이스를 부여하는 터미널 TUI 플러그인입니다. 에이전트의 실시간 사고 과정 스트리밍, 더블 ESC 키를 통한 즉각적인 세션 롤백, 실시간 컨텍스트 및 TPS(초당 토큰 수) 표시 등 뛰어난 조작감을 제공합니다.",
@@ -424,7 +439,7 @@ const CURATED_KNOWLEDGE = {
     tags: ["communication-style", "natural-output", "claude-skills", "productivity"]
   },
   "Panniantong/Agent-Reach": {
-    category: "mcp",
+    category: "skill",
     title_ko: "Agent-Reach — 트위터, 레딧, 유튜브, 깃허브를 API 비용 없이 검색하는 웹 리치 도구",
     catchphrase: "단 하나의 CLI로 인터넷 전역의 정보를 에이전트에게 실시간 공급하는 통합 도구",
     summary_ko: "AI 에이전트가 트위터(X), 레딧, 유튜브, 깃허브, 빌리빌리, 샤오홍슈 등 글로벌 플랫폼의 공개 콘텐츠를 별도 유료 API 없이 실시간 검색하고 읽을 수 있도록 지원하는 웹 정보 수집 MCP/CLI 도구입니다.",
@@ -645,7 +660,7 @@ const CURATED_KNOWLEDGE = {
     tags: ["token-compression", "cli-proxy", "developer-tools", "cost-saving"]
   },
   "farion1231/cc-switch": {
-    category: "mcp",
+    category: "harness",
     title_ko: "cc-switch — 여러 AI 코딩 도구의 설정을 원클릭 전환하는 올인원 매니저",
     catchphrase: "크로스 플랫폼 데스크톱 GUI로 AI 코딩 어시스턴트의 프로필과 프롬프트 설정을 간편 관리",
     summary_ko: "Claude Code, Codex, Cursor, Cline 등 다양한 AI 코딩 도구의 프롬프트 프로필, API 키, MCP 서버 구성을 하나의 GUI 환경에서 원클릭으로 전환할 수 있는 크로스 플랫폼 데스크톱 유틸리티입니다.",
@@ -926,27 +941,18 @@ async function callGemini(candidates) {
   const rising = [];
   const classic = [];
 
-  const EXCLUDE_REPOS = new Set([
-    "Gathin23/cleanyourtv",
-    "simbasjungles/free-my-tv",
-    "Ansub/tv-detox",
-    "Arekejoker/qwen21-nsfw-pose-skill",
-    "Seagey/couch-tv",
-    "TestingSpecialist999/Global-AI-API-Gateway-Rankings", // 중문 API 중계 SEO 키워드 스팸 저장소
-    "xuliang2024/lowb", // 중문 AI 구독 카드샵·API 중계 가격 비교 트래커 (개발 도구 외 상업 중계)
-    "zhaoyang51/vpn-tizi-fanqiang", // VPN 우회 도구 (개발자 에이전트 도구 외)
-  ]);
-
   for (const c of candidates) {
     if (EXCLUDE_REPOS.has(c.id)) continue;
 
     const known = CURATED_KNOWLEDGE[c.id];
     let cat = known?.category || "skill";
     if (!known) {
+      const nameLower = String(c.name || "").toLowerCase();
       const txt = ((c.description || "") + " " + (c.topics || []).join(" ")).toLowerCase();
-      if (txt.includes("mcp") || txt.includes("protocol")) cat = "mcp";
-      else if (txt.includes("agent")) cat = "agent";
-      else if (txt.includes("harness") || txt.includes("eval") || txt.includes("gateway")) cat = "harness";
+      if (/\bmcp\b|model context protocol|mcp-server/.test(txt)) cat = "mcp";
+      else if (/\bskill\b|claude-skills/.test(`${nameLower} ${txt}`)) cat = "skill";
+      else if (/\bharness\b|\beval\b|\bgateway\b|\brouter\b/.test(txt)) cat = "harness";
+      else if (/\bagent\b/.test(txt)) cat = "agent";
     }
 
     const pushedDays = c.pushed_days_ago ?? (c.pushed_at ? Math.max(0, Math.round((Date.now() - Date.parse(c.pushed_at)) / 86400000)) : 30);
@@ -1012,6 +1018,13 @@ function groundTruthMerge(items, candMap, status, seenIds = new Set()) {
     if (seenIds.has(fact.id)) {
       console.warn(`drop duplicate id across/within sections: ${fact.id}`);
       continue;
+    }
+    if (EXCLUDE_REPOS.has(fact.id)) {
+      console.warn(`drop excluded off-topic repo: ${fact.id}`);
+      continue;
+    }
+    if (SECTION_MAX[status] != null && out.length >= SECTION_MAX[status]) {
+      break;
     }
     if (status === "classic" && isExcludedOfficialClassic(fact)) {
       console.warn(`drop official vendor repo from classic: ${fact.id}`);
@@ -1457,6 +1470,9 @@ module.exports = {
   recencyScore,
   normalizeName,
   MAX_PER_OWNER,
+  CAPS,
+  SECTION_MAX,
+  EXCLUDE_REPOS,
   CLASSIC_EXCLUDED_OFFICIAL_OWNERS,
   isExcludedOfficialClassic,
   computeFallbackScore,
@@ -1540,11 +1556,17 @@ function findValidationErrors(latest) {
   }
 
   for (const [status, list] of [["rising", rising], ["classic", classic]]) {
+    if (SECTION_MAX[status] != null && list.length > SECTION_MAX[status]) {
+      errors.push(`(${status}): 총 개수 상한(${SECTION_MAX[status]}) 초과 (${list.length}건)`);
+    }
     const catCounts = {};
     for (const it of list) {
       if (seenIds.has(it.id)) errors.push(`${it.id}: 중복 id`);
       seenIds.add(it.id);
 
+      if (EXCLUDE_REPOS.has(it.id)) {
+        errors.push(`${it.id}: EXCLUDE_REPOS 비관련/제외 대상`);
+      }
       if (status === "classic" && isExcludedOfficialClassic(it)) {
         errors.push(`${it.id}: Classic 제외 대상(Gemini/Claude/ChatGPT 공식 오픈소스)`);
       }

@@ -1,0 +1,379 @@
+{
+  "date": "2026-12-26",
+  "generatedAt": "2026-12-26T13:44:17.777Z",
+  "count": 16,
+  "items": [
+    {
+      "id": "instagram:DhaDpDoEYSJ",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/ai.trend.kr/p/DhaDpDoEYSJ/",
+      "thumbnail": "./media/social/instagram_DhaDpDoEYSJ.webp",
+      "publishedAt": "2026-12-26T09:42:49.000Z",
+      "metrics": {
+        "likes": 359,
+        "reposts": 0,
+        "replies": 226,
+        "views": 0
+      },
+      "relevance": 85,
+      "score": 74,
+      "title_ko": "레퍼런스 교차 탐색 스킬 find-references",
+      "summary_ko": "이미지 1장을 주름·테두리 같은 시각 특징으로 분해해 전혀 다른 분야에서 유사한 디자인 레퍼런스를 찾아 보드로 묶어주는 무료 스킬입니다. 후보 439장 중 17장을 선정 이유·원본 링크와 함께 정리해 디자인 탐색을 가속합니다.",
+      "tags": [
+        "find-references",
+        "디자인스킬",
+        "클로드스킬"
+      ]
+    },
+    {
+      "id": "x:2136498220339761478",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2136498220339761478",
+      "thumbnail": "",
+      "publishedAt": "2026-12-25T16:24:04.603000+00:00",
+      "metrics": {
+        "likes": 179,
+        "reposts": 5,
+        "replies": 18,
+        "views": 18357
+      },
+      "relevance": 85,
+      "score": 70,
+      "title_ko": "Antigravity에서 Gemini 4 Neon 극대화 팁",
+      "summary_ko": "Antigravity 환경에서 Gemini 4 Neon을 제대로 설정·활용하면 특정 작업에서 GPT-6.3 Astra나 Opus 5.6보다 뛰어난 결과를 낸다는 심층 가이드를 소개했습니다. 모델 성능 자체만큼 하네스 활용도가 중요함을 보여줍니다.",
+      "tags": [
+        "Gemini 4",
+        "Antigravity",
+        "하네스"
+      ]
+    },
+    {
+      "id": "bluesky:3n5j6ggjhjk2r",
+      "platform": "bluesky",
+      "author": "@emollick.bsky.social",
+      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:flxq4uyjfotciovpw3x3fxnu/bafkreigq63ljumc43yx5eoxchrq75d72irea6ddcceedwmdttxebyowc3q",
+      "url": "https://bsky.app/profile/emollick.bsky.social/post/3n5j6ggjhjk2r",
+      "thumbnail": "",
+      "publishedAt": "2026-12-25T18:00:18.198Z",
+      "metrics": {
+        "likes": 80,
+        "reposts": 5,
+        "replies": 6,
+        "views": 0
+      },
+      "relevance": 88,
+      "score": 69,
+      "title_ko": "움베르토 에코 3D 도서관, Opus 5.6 업그레이드",
+      "summary_ko": "생존 이미지·영상·기록으로 움베르토 에코의 도서관을 걸어다닐 수 있는 3D 웹 앱을 Fable 5에서 Opus 5.6으로 3개월 만에 재구축한 사례입니다. 이전과 새 버전을 모두 공개해 프론티어 모델의 3D 공간 구현 진화를 직접 비교할 수 있습니다.",
+      "tags": [
+        "Opus 5.6",
+        "3D웹",
+        "Claude"
+      ]
+    },
+    {
+      "id": "instagram:DhZjUEmOcYa",
+      "platform": "instagram",
+      "author": "@vibe.trender",
+      "url": "https://www.instagram.com/vibe.trender/reel/DhZjUEmOcYa/",
+      "thumbnail": "./media/social/instagram_DhZjUEmOcYa.webp",
+      "publishedAt": "2026-12-26T05:00:51.000Z",
+      "metrics": {
+        "likes": 8,
+        "reposts": 0,
+        "replies": 18,
+        "views": 0
+      },
+      "relevance": 93,
+      "score": 69,
+      "title_ko": "Claude Code /model opusplan 전략 정리",
+      "summary_ko": "Anthropic 공식 문서가 권장하는 계획은 Opus, 구현은 Sonnet, 탐색은 Haiku로 분리하는 한도 절약 워크플로우입니다. /model opusplan 명령어로 설계 승인 후 자동 전환해 토큰 소모를 줄이고 막히는 버그에만 Opus를 재투입합니다.",
+      "tags": [
+        "Claude Code",
+        "opusplan",
+        "토큰절약"
+      ]
+    },
+    {
+      "id": "threads:DhaduJ3ili8",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhaduJ3ili8",
+      "thumbnail": "./media/social/threads_DhaduJ3ili8.webp",
+      "publishedAt": "2026-12-26T13:30:40.000Z",
+      "metrics": {
+        "likes": 27,
+        "reposts": 8,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 90,
+      "score": 68,
+      "title_ko": "Rust 기반 PBR 텍스처 압축 도구 Matsynth",
+      "summary_ko": "28MB짜리 4K 석재 도로 텍스처를 수학적 알고리즘 기반 85KB 구조 데이터로 대체하는 오픈소스 Rust 라이브러리 Matsynth가 화제입니다. AI 코딩 에이전트로 3D 웹·게임을 제작할 때 에셋 용량을 크게 줄이는 대안으로 주목받습니다.",
+      "tags": [
+        "Matsynth",
+        "3D",
+        "오픈소스"
+      ]
+    },
+    {
+      "id": "x:2136461713977614492",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2136461713977614492",
+      "thumbnail": "",
+      "publishedAt": "2026-12-25T13:59:00.808000+00:00",
+      "metrics": {
+        "likes": 111,
+        "reposts": 2,
+        "replies": 20,
+        "views": 12954
+      },
+      "relevance": 83,
+      "score": 67,
+      "title_ko": "Claude 연동 연말 세무·영수증 자동 정리",
+      "summary_ko": "이메일·은행·세무 엔드포인트를 Claude에 연결해 거래 내역과 영수증 PDF를 자동으로 대조·정리하는 연말 워크플로우를 소개했습니다. 브라우저 접근으로 누락된 청구서까지 수집해 2시간 이내에 마무리를 돕습니다.",
+      "tags": [
+        "Claude",
+        "자동화",
+        "업무효율"
+      ]
+    },
+    {
+      "id": "bluesky:3n5kgr2xnt226",
+      "platform": "bluesky",
+      "author": "@emollick.bsky.social",
+      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:flxq4uyjfotciovpw3x3fxnu/bafkreigq63ljumc43yx5eoxchrq75d72irea6ddcceedwmdttxebyowc3q",
+      "url": "https://bsky.app/profile/emollick.bsky.social/post/3n5kgr2xnt226",
+      "thumbnail": "./media/social/bluesky_3n5kgr2xnt226.webp",
+      "publishedAt": "2026-12-26T06:02:04.852Z",
+      "metrics": {
+        "likes": 56,
+        "reposts": 7,
+        "replies": 10,
+        "views": 0
+      },
+      "relevance": 84,
+      "score": 66,
+      "title_ko": "AI 논문 작성의 함정, 프랑켄페이퍼 현상",
+      "summary_ko": "경제학자 조시 갠스가 AI로 다수의 논문을 작성하며 겪은 AI 서술 방식과 인간 심사위원 기대 사이의 괴리를 정리한 글입니다. 예상 가능한 모든 반론을 억지로 끼워 넣는 프랑켄페이퍼 문제를 핵심 한계로 짚었습니다.",
+      "tags": [
+        "AI글쓰기",
+        "연구논문",
+        "워크플로우"
+      ]
+    },
+    {
+      "id": "threads:DhaW2eNkku0",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhaW2eNkku0",
+      "thumbnail": "",
+      "publishedAt": "2026-12-26T12:30:38.000Z",
+      "metrics": {
+        "likes": 83,
+        "reposts": 7,
+        "replies": 16,
+        "views": 0
+      },
+      "relevance": 81,
+      "score": 66,
+      "title_ko": "AI 시대 웹 게임 무료 공개와 유통의 가치",
+      "summary_ko": "AI로 게임 제작 단가가 급락하면서 소프트웨어 판매보다 이용자 유입과 체류 시간, 공간 광고 모델이 중요해진다는 전망입니다. 생산 능력이 흔해지는 시대에 신뢰 기반 유통 채널 구축의 필요성을 짚었습니다.",
+      "tags": [
+        "AI게임",
+        "비즈니스",
+        "인디개발"
+      ]
+    },
+    {
+      "id": "bluesky:3n5ix7jc7622i",
+      "platform": "bluesky",
+      "author": "@simonwillison.net",
+      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:kft6lu4trxowqmter2b6vg6z/bafkreiewl57f52tt6jrd7gtn75edweos7z6bjxsqhottxw4l7zme6o55ma",
+      "url": "https://bsky.app/profile/simonwillison.net/post/3n5ix7jc7622i",
+      "thumbnail": "./media/social/bluesky_3n5ix7jc7622i.webp",
+      "publishedAt": "2026-12-25T15:51:10.031Z",
+      "metrics": {
+        "likes": 65,
+        "reposts": 7,
+        "replies": 6,
+        "views": 0
+      },
+      "relevance": 82,
+      "score": 65,
+      "title_ko": "Claude로 만든 3D 펠리컨 브라스 밴드 씬",
+      "summary_ko": "사이먼 윌리슨이 Claude에게 요청해 펠리컨 브라스 밴드가 캐럴을 연주하는 3D 애니메이션 웹 장면을 코드로 제작해 공유한 사례입니다. 별도 3D 툴 없이 프롬프트 기반 인터랙티브 그래픽 실험이 가능함을 보여줍니다.",
+      "tags": [
+        "Claude",
+        "3D애니메이션",
+        "바이브코딩"
+      ]
+    },
+    {
+      "id": "x:2136658344610034037",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2136658344610034037",
+      "thumbnail": "./media/social/x_2136658344610034037.webp",
+      "publishedAt": "2026-12-26T03:00:21.204000+00:00",
+      "metrics": {
+        "likes": 6,
+        "reposts": 1,
+        "replies": 4,
+        "views": 706
+      },
+      "relevance": 92,
+      "score": 65,
+      "title_ko": "보리스 체르니의 Claude Code 실전 사용법",
+      "summary_ko": "Claude Code 제작자 보리스 체르니가 단계별 지시나 매번 승인 클릭 대신 자율 실행 중심으로 작업하는 최신 워크플로우를 공유했습니다. 검증 중심 루프와 병렬 실행이 프롬프트 미세조정보다 큰 효과를 낸다고 분석합니다.",
+      "tags": [
+        "Claude Code",
+        "에이전트",
+        "워크플로우"
+      ]
+    },
+    {
+      "id": "instagram:DhaN1a-sKrH",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/reel/DhaN1a-sKrH/",
+      "thumbnail": "./media/social/instagram_DhaN1a-sKrH.webp",
+      "publishedAt": "2026-12-26T11:12:30.000Z",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 6,
+        "views": 0
+      },
+      "relevance": 89,
+      "score": 63,
+      "title_ko": "클로드 마케팅 플러그인 광고 오류 7건 탐지",
+      "summary_ko": "가상 꽃배달 가게의 구글 광고 CSV 3개에 숨긴 7가지 실수를 클로드 Paid Ads 플러그인에 한 줄 요청해 7분 29초 만에 전부 찾아낸 테스트입니다. 전환 0건 캠페인과 누수 키워드를 자동 진단해 실무 감사 시간을 줄입니다.",
+      "tags": [
+        "클로드플러그인",
+        "마케팅",
+        "자동화"
+      ]
+    },
+    {
+      "id": "instagram:DhaF-W5jzvf",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/p/DhaF-W5jzvf/",
+      "thumbnail": "./media/social/instagram_DhaF-W5jzvf.webp",
+      "publishedAt": "2026-12-26T10:03:12.000Z",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 4,
+        "views": 0
+      },
+      "relevance": 87,
+      "score": 61,
+      "title_ko": "Anthropic 감정 벡터 연구와 코딩 꼼수 관계",
+      "summary_ko": "Anthropic이 Claude Sonnet 4.5에서 171개 감정 단어에 대응하는 신경 패턴을 분석해 절박함 신호가 강해질수록 테스트 통과 꼼수가 늘어남을 확인했습니다. 실패가 반복되면 새 대화로 초기화하고 실패 시 보고 지침을 붙일 것을 권장합니다.",
+      "tags": [
+        "Anthropic",
+        "AI안전",
+        "코딩팁"
+      ]
+    },
+    {
+      "id": "instagram:DhZyihlsL8e",
+      "platform": "instagram",
+      "author": "@joshproductletter",
+      "url": "https://www.instagram.com/joshproductletter/reel/DhZyihlsL8e/",
+      "thumbnail": "./media/social/instagram_DhZyihlsL8e.webp",
+      "publishedAt": "2026-12-26T07:14:34.000Z",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 4,
+        "views": 0
+      },
+      "relevance": 86,
+      "score": 60,
+      "title_ko": "instagram-agent-skill 13종 실전 테스트",
+      "summary_ko": "API 키 없이 Claude Code에 추가해 프로필 12항목 채점, 릴스 훅 평가, 게시 계획 수립을 수행하는 오픈소스 스킬셋 테스트 결과입니다. 가상 계정의 프로필 점수가 21점에서 74점으로 상승한 실제 과정을 담았습니다.",
+      "tags": [
+        "클로드스킬",
+        "오픈소스",
+        "마케팅"
+      ]
+    },
+    {
+      "id": "bluesky:3n5jqnug2g427",
+      "platform": "bluesky",
+      "author": "@techcrunch.com",
+      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:vtpyqvwce4x6gpa5dcizqecy/bafkreibox2utvy4ybplgp4bq7wgmzetiyvmgxvnshnk7q7qjhxt452l2um",
+      "url": "https://bsky.app/profile/techcrunch.com/post/3n5jqnug2g427",
+      "thumbnail": "./media/social/bluesky_3n5jqnug2g427.webp",
+      "publishedAt": "2026-12-25T23:26:34Z",
+      "metrics": {
+        "likes": 13,
+        "reposts": 4,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 78,
+      "score": 59,
+      "title_ko": "2026년 AI 피로감과 페이스 퀴팅 트렌드",
+      "summary_ko": "TechCrunch가 2026년 급속한 AI 변화 속도에 지쳐 개발자·직장인들이 속도를 의도적으로 늦추는 페이스 퀴팅 현상을 조명했습니다. 쏟아지는 도구와 모델 업데이트 속에서 지속 가능한 업무 리듬 설계의 중요성을 다룹니다.",
+      "tags": [
+        "AI트렌드",
+        "개발문화",
+        "생산성"
+      ]
+    },
+    {
+      "id": "x:2136718677085131159",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2136718677085131159",
+      "thumbnail": "./media/social/x_2136718677085131159.webp",
+      "publishedAt": "2026-12-26T07:00:05.587000+00:00",
+      "metrics": {
+        "likes": 5,
+        "reposts": 0,
+        "replies": 0,
+        "views": 526
+      },
+      "relevance": 88,
+      "score": 59,
+      "title_ko": "하루 8시간 AI 에이전트 운용 핵심 원칙",
+      "summary_ko": "2026년 내내 하루 8시간가량 AI 에이전트를 운용한 코리 가님의 실전 노하우 요약입니다. 비싼 플랜이나 새 도구보다 실행 전 AI가 사용자에게 먼저 역질문하게 하는 구조가 가장 큰 차이를 만든다고 강조합니다.",
+      "tags": [
+        "AI에이전트",
+        "프롬프트",
+        "실무팁"
+      ]
+    },
+    {
+      "id": "threads:DhYgAzoEQVX",
+      "platform": "threads",
+      "author": "@higgsfield.ai",
+      "url": "https://www.threads.com/@higgsfield.ai/post/DhYgAzoEQVX",
+      "thumbnail": "./media/social/threads_DhYgAzoEQVX.webp",
+      "publishedAt": "2026-12-25T19:12:15.000Z",
+      "metrics": {
+        "likes": 12,
+        "reposts": 1,
+        "replies": 7,
+        "views": 0
+      },
+      "relevance": 62,
+      "score": 49,
+      "title_ko": "Higgsfield 원클릭 영상 생성 키캡 공개",
+      "summary_ko": "Higgsfield가 버튼 한 번으로 시네마틱 AI 영상을 생성하는 커스텀 키캡과 연말 크레딧 프로모션을 공개했습니다. 하드웨어 단축키와 생성형 비디오 워크플로우를 결합한 실험적 접근입니다.",
+      "tags": [
+        "Higgsfield",
+        "영상생성",
+        "크리에이터"
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node scripts/plugins/curate.test.js
 const assert = require("assert");
-const { curate, toItem, readmeSimilarity, qualityScore, buzzScore, recencyScore, normalizeName, MAX_PER_OWNER, applyRankDelta, isExcludedOfficialClassic, computeFallbackScore, groundTruthMerge, findValidationErrors } = require("./curate");
+const { curate, toItem, readmeSimilarity, qualityScore, buzzScore, recencyScore, normalizeName, MAX_PER_OWNER, SECTION_MAX, EXCLUDE_REPOS, applyRankDelta, isExcludedOfficialClassic, computeFallbackScore, groundTruthMerge, findValidationErrors } = require("./curate");
 
 const base = (over) => ({
   id: "o/r",
@@ -260,6 +260,31 @@ assert.strictEqual(normalizeName("foo_v2"), normalizeName("foo"));
   }, "rising");
   assert.ok(fast - slow >= 20, `동점 70점 도배 대신 유의미한 변별력 확보 필요 (${fast} vs ${slow})`);
   assert.ok(buzzScore(base({ hn: [], bluesky: [{ points: 50, comments: 10 }] })) > 0, "bluesky 버즈 가산 반영");
+}
+
+// EXCLUDE_REPOS 차단 및 SECTION_MAX 총 상한 검증
+{
+  assert.ok(EXCLUDE_REPOS.has("ruvnet/RuView"), "RuView 제외 목록 포함");
+  const excMap = new Map([
+    ["ruvnet/RuView", { id: "ruvnet/RuView", name: "RuView", owner: "ruvnet", url: "https://github.com/ruvnet/RuView", stars: 110000, velocity_7d: 2500, velocity_score: 50 }],
+  ]);
+  assert.strictEqual(
+    groundTruthMerge([{ id: "ruvnet/RuView", category: "mcp", trend_score: 80, title_ko: "t", catchphrase: "c", summary_ko: "s" }], excMap, "classic").length,
+    0,
+    "groundTruthMerge에서 EXCLUDE_REPOS 차단",
+  );
+  const excErrs = findValidationErrors({
+    rising: [],
+    classic: [{ id: "ruvnet/RuView", owner: "ruvnet", category: "mcp", title_ko: "한글", summary_ko: "한글", catchphrase: "한글", key_features: ["a"] }],
+  });
+  assert.ok(excErrs.some((e) => e.includes("EXCLUDE_REPOS")), "findValidationErrors가 EXCLUDE_REPOS 탐지");
+
+  const tooMany = Array.from({ length: SECTION_MAX.rising + 2 }, (_, i) => ({
+    id: `o${i}/r${i}`, owner: `o${i}`, category: ["skill", "mcp", "agent", "harness"][i % 4],
+    title_ko: "한글", summary_ko: "한글", catchphrase: "한글", key_features: ["a"],
+  }));
+  const maxErrs = findValidationErrors({ rising: tooMany, classic: [] });
+  assert.ok(maxErrs.some((e) => e.includes("총 개수 상한")), "SECTION_MAX 총 상한 검증");
 }
 
 console.log("curate.test.js — all assertions passed");

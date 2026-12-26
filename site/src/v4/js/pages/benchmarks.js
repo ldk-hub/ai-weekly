@@ -56,6 +56,7 @@ const SORT_TO_KEY = {
   arena: 'arena_elo',
   aa: 'aa_intelligence',
   livebench: 'livebench_score',
+  swe: 'swe_rebench',
 };
 
 const WORKLOAD_PRESETS = [
@@ -92,7 +93,10 @@ const fCtx = (s) => {
   return n >= 1000 ? `${+(n / 1000).toFixed(1)}M` : `${n}K`;
 };
 const blendedPrice = (m) => (3 * Number(m.pricing_in_1m ?? 1) + Number(m.pricing_out_1m ?? 1)) / 4;
-const numMetric = (m, k) => (m?.[k] != null && m[k] !== '' && Number.isFinite(Number(m[k])) ? Number(m[k]) : null);
+const numMetric = (m, k) => {
+  const raw = k === 'swe_rebench' ? (m?.swe_rebench ?? m?.swe_bench_verified) : m?.[k];
+  return raw != null && raw !== '' && Number.isFinite(Number(raw)) ? Number(raw) : null;
+};
 const getProviderColor = (p) => PROVIDER_COLORS[p] || PROVIDER_COLORS.default;
 
 function shortName(name) {
@@ -209,11 +213,11 @@ function normalizeRadarValues(m) {
     return Math.max(8, Math.min(100, ((n - min) / (max - min || 1)) * 100));
   };
   return [
-    clamp(m.composite_score, 62, 98),
-    clamp(m.coding_composite_score, 55, 98),
-    clamp(m.arena_elo, 1390, 1560),
-    clamp(m.livebench_score, 80, 92),
-    clamp(m.gpqa_diamond, 81, 93),
+    clamp(m.composite_score, 58, 98),
+    clamp(m.coding_composite_score, 44, 98),
+    clamp(m.arena_elo, 1400, 1560),
+    clamp(m.livebench_score, 58, 92),
+    clamp(m.gpqa_diamond, 80, 94),
   ];
 }
 
@@ -305,7 +309,7 @@ function openScopeModal() {
       <span class="aw-badge aw-badge--accent">측정 범위 · 수집 한계</span>
       <h2 id="aw-modal-title" style="font-size:var(--text-xl);font-weight:700;margin:10px 0 8px;">AI 점유율 및 성능 지표 수집 기준과 한계</h2>
       <p style="font-size:var(--text-sm);color:var(--text-secondary);line-height:1.6;">
-        단일 지표의 편향을 줄이기 위해 B2C 웹 방문, AI 검색 리퍼럴, 개발자 API 토큰 소비량과 3대 블라인드 성능 평가를 다중 출처 앙상블로 제공합니다.
+        단일 지표의 편향을 줄이기 위해 B2C 웹 방문, 개발자 SDK(npm @ai-sdk), 개발자 API 토큰 소비량과 4대 블라인드·실전 성능 평가를 다중 출처 앙상블로 제공합니다.
       </p>
       <table class="bm-scope-table">
         <thead>
@@ -613,7 +617,7 @@ function render() {
           <td class="num ${isBestMetric(m, 'aa_intelligence') ? 'is-best' : ''}">${f1(m.aa_intelligence)}</td>
           <td class="num ${isBestMetric(m, 'livebench_score') ? 'is-best' : ''}">${f1(m.livebench_score)}</td>
           <td class="num ${isBestMetric(m, 'gpqa_diamond') ? 'is-best' : ''}">${m.gpqa_diamond != null ? `${f1(m.gpqa_diamond)}%` : '—'}</td>
-          <td class="num">${(m.swe_rebench ?? m.swe_bench_verified) != null ? `${f1(m.swe_rebench ?? m.swe_bench_verified)}%` : '—'}</td>
+          <td class="num ${isBestMetric(m, 'swe_rebench') ? 'is-best' : ''}">${(m.swe_rebench ?? m.swe_bench_verified) != null ? `${f1(m.swe_rebench ?? m.swe_bench_verified)}%` : '—'}</td>
           <td class="num ${blendedPrice(m) === minP ? 'is-best' : ''}">$${f2(m.pricing_in_1m)} / $${f2(m.pricing_out_1m)}</td>
           <td class="num">${fCtx(m.context_window)}</td>
           <td class="num"><button type="button" class="aw-btn bm-detail-btn" data-bm-modal="${escapeHTML(m.model)}">상세</button></td>
@@ -694,7 +698,7 @@ function render() {
                 <th class="num ${state.sort === 'aa' ? 'is-sorted' : ''}" data-sort="aa">AA 지능</th>
                 <th class="num ${state.sort === 'livebench' ? 'is-sorted' : ''}" data-sort="livebench">LiveBench</th>
                 <th class="num ${state.sort === 'gpqa' ? 'is-sorted' : ''}" data-sort="gpqa">GPQA</th>
-                <th class="num">SWE-rebench</th>
+                <th class="num ${state.sort === 'swe' ? 'is-sorted' : ''}" data-sort="swe">SWE-rebench</th>
                 <th class="num ${state.sort === 'price' ? 'is-sorted' : ''}" data-sort="price">입력 / 출력 ($/1M)</th>
                 <th class="num">컨텍스트</th>
                 <th class="num">지표</th>
@@ -735,9 +739,11 @@ function render() {
     const apiVal = Number(bd.openrouter_api ?? 0);
     const val = getShareChannelValue(s, effectiveCh);
     const mom = s.mom_change;
-    const momHtml = mom == null || Math.abs(mom) < 0.01
-      ? '<span class="mono" style="color:var(--text-muted);">—</span>'
-      : `<span class="mono tabular-nums" style="font-size:12px;font-weight:700;color:${mom > 0 ? 'var(--mint)' : 'var(--rose)'};">${mom > 0 ? '▲' : '▼'} ${Math.abs(mom).toFixed(1)}%p</span>`;
+    const momHtml = s.methodology_changed || mom == null
+      ? '<span class="aw-badge" title="출처 개편(Trakkr → npm AI SDK) 기준일 — 다음 집계부터 전월 대비 %p 표기">기준 개편</span>'
+      : Math.abs(mom) < 0.01
+        ? '<span class="mono" style="color:var(--text-muted);">—</span>'
+        : `<span class="mono tabular-nums" style="font-size:12px;font-weight:700;color:${mom > 0 ? 'var(--mint)' : 'var(--rose)'};">${mom > 0 ? '▲' : '▼'} ${Math.abs(mom).toFixed(1)}%p</span>`;
     const domainRaw = String(s.domain || '').trim();
     const domainHref = safeUrl(domainRaw ? (domainRaw.startsWith('http') ? domainRaw : `https://${domainRaw}`) : '#');
 

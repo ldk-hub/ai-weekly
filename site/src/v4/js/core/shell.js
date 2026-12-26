@@ -163,11 +163,12 @@ async function ensureGlobalSearchDataset() {
   if (globalSearchPromise) return globalSearchPromise;
 
   globalSearchPromise = (async () => {
-    const [latestRes, newsRes, bmRes, starsRes] = await Promise.allSettled([
+    const [latestRes, newsRes, bmRes, starsRes, socialRes] = await Promise.allSettled([
       fetchJsonCached('data/latest.json').catch(() => null),
       fetchJsonCached('data/news_latest.json').catch(() => null),
       fetchJsonCached('data/benchmarks_latest.json').catch(() => null),
       fetchJsonCached('data/briefing_stars_top.json').catch(() => null),
+      fetchJsonCached('data/social_latest.json').catch(() => null),
     ]);
 
     const items = [];
@@ -232,6 +233,23 @@ async function ensureGlobalSearchDataset() {
           url: `starboard?q=${encodeURIComponent(r.id)}`,
           external: false,
           keywords: `${r.id} ${r.language || ''} ${r.desc || ''}`.toLowerCase(),
+        });
+      }
+    }
+
+    const social = socialRes.status === 'fulfilled' ? socialRes.value : null;
+    if (social && Array.isArray(social.items)) {
+      for (const s of social.items) {
+        const plat = String(s.platform || 'social');
+        items.push({
+          id: `social:${s.id}`,
+          group: '소셜 피드',
+          title: s.title_ko || s.author || s.id,
+          subtitle: `${plat.toUpperCase()} · ${s.author || ''} · ${String(s.summary_ko || '').replace(/\s+/g, ' ').slice(0, 72)}`,
+          badge: plat,
+          url: `social?q=${encodeURIComponent(s.title_ko || s.author || '')}`,
+          external: false,
+          keywords: `${plat} ${s.author || ''} ${(s.tags || []).join(' ')} ${s.summary_ko || ''}`.toLowerCase(),
         });
       }
     }

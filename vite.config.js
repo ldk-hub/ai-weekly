@@ -248,11 +248,8 @@ function seoPrerenderPlugin() {
           const rows = Object.keys(reposMap)
             .filter((id) => !reposMap[id]?.gone && Array.isArray(ledger[id]) && ledger[id].length > 0)
             .map((id) => {
-              const hist = ledger[id];
-              const last = hist[hist.length - 1];
-              const prev = hist.length >= 2 ? hist[Math.max(0, hist.length - 8)] : last;
-              const delta = (last.stars || 0) - (prev.stars || 0);
-              return { id, stars: last.stars || 0, delta, desc: reposMap[id].desc_ko || reposMap[id].description || '' };
+              const { lastStars, delta7d } = computeDateNormalizedDelta7d(ledger[id]);
+              return { id, stars: lastStars, delta: delta7d, desc: reposMap[id].desc_ko || reposMap[id].description || '' };
             })
             .sort((a, b) => b.delta - a.delta || b.stars - a.stars)
             .slice(0, 20);
@@ -338,7 +335,7 @@ function seoPrerenderPlugin() {
           const bldgCount = Array.isArray(osm?.buildings) ? osm.buildings.length : 12914;
           const roadCount = Array.isArray(osm?.roads) ? osm.roads.length : 29252;
           const l2Stations = Array.isArray(osm?.line2?.stations) ? osm.line2.stations.length : 43;
-          const snapshot = `<section class="ssr-snapshot" aria-label="위클리 서울 3D 오픈월드 요약"><h2>위클리 서울 3D 오픈월드 &amp; 서울 그랑프리 타임어택</h2><p>4600m 실사 PBR 스케일의 서울 도심을 웹 브라우저에서 즉시 주행하는 3D 오픈월드입니다. 실측 OpenStreetMap 건물 ${bldgCount.toLocaleString('en-US')}동, 도로 세그먼트 ${roadCount.toLocaleString('en-US')}개, 한강 교량 18개, 서울 지하철 2호선 ${l2Stations}개 전체 역(1·5·9호선 포함), 블렌더(Blender 5.3) PBR 차량 5종, AI 트래픽 44대, 검증된 3D/오디오 에셋 ${provenanceCount}종을 수록했습니다.</p><ul><li><strong>서울 그랑프리 타임어택 (10게이트)</strong>: 강남역 → 역삼 → 선릉 → 삼성 COEX → 잠실종합운동장 → 잠실 롯데월드타워 → 올림픽공원 → 신논현을 잇는 10개 체크포인트와 6개 터보 부스트 패드</li><li><strong>차량 3C 조작</strong>: WASD/방향키 주행, Q 핸드브레이크 드리프트(탈출 미니부스트), Shift 니트로 부스터, Space 유압 점프·2단 점프, C 차량 교체, H 경적·교감 인사, G 그랑프리 시작</li><li><strong>주요 랜드마크</strong>: 롯데월드타워(555m), 삼성 COEX, 여의도 63스퀘어·파크원·더현대 서울, 광화문·경복궁, 남산 N서울타워, 성수·서울숲, 홍대·신촌, 영등포·노량진</li></ul></section>`;
+          const snapshot = `<section class="ssr-snapshot" aria-label="위클리 서울 3D 오픈월드 요약"><h2>위클리 서울 3D 오픈월드 &amp; 서울 그랑프리 타임어택</h2><p>4600m 실사 PBR 스케일의 서울 도심을 웹 브라우저에서 즉시 주행하는 3D 오픈월드입니다. 실측 OpenStreetMap 건물 ${bldgCount.toLocaleString('en-US')}동, 도로 세그먼트 ${roadCount.toLocaleString('en-US')}개, 한강 교량 18개, 서울 지하철 2호선 ${l2Stations}개 전체 역(1·5·9호선 포함), 블렌더(Blender 5.3) PBR 차량 6종, AI 트래픽 44대, 검증된 3D/오디오 에셋 ${provenanceCount}종을 수록했습니다.</p><ul><li><strong>서울 그랑프리 타임어택 (10게이트)</strong>: 강남역 → 역삼 → 선릉 → 삼성 COEX → 잠실종합운동장 → 잠실 롯데월드타워 → 올림픽공원 → 신논현을 잇는 10개 체크포인트와 6개 터보 부스트 패드</li><li><strong>차량 3C 조작</strong>: WASD/방향키 주행, Q 핸드브레이크 드리프트(탈출 미니부스트), Shift 니트로 부스터, Space 유압 점프·2단 점프, C 차량 교체, H 경적·교감 인사, G 그랑프리 시작</li><li><strong>주요 랜드마크</strong>: 롯데월드타워(555m), 삼성 COEX, 여의도 63스퀘어·파크원·더현대 서울, 광화문·경복궁, 남산 N서울타워, 성수·서울숲, 홍대·신촌, 영등포·노량진</li></ul></section>`;
           return html.replace('<main id="main">', `<main id="main">\n${snapshot}`);
         }
 
@@ -376,46 +373,56 @@ function safeCleanOutDirPlugin() {
   };
 }
 
+function computeDateNormalizedDelta7d(hist = []) {
+  const sorted = [...hist]
+    .filter((h) => h && h.date != null)
+    .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  if (!sorted.length) return { sorted: [], lastStars: 0, delta7d: 0 };
+  const last = sorted[sorted.length - 1];
+  const lastStars = Number(last.stars || 0);
+  if (sorted.length < 2) return { sorted, lastStars, delta7d: 0 };
+  const latestMs = Date.parse(last.date);
+  let best = null;
+  let bestDays = 0;
+  let minDiff = Infinity;
+  for (let i = 0; i < sorted.length - 1; i += 1) {
+    const s = sorted[i];
+    const days = Number.isFinite(latestMs) && Number.isFinite(Date.parse(s.date))
+      ? Math.round((latestMs - Date.parse(s.date)) / 86400000)
+      : 0;
+    if (days > 0 && Math.abs(days - 7) < minDiff) {
+      minDiff = Math.abs(days - 7);
+      best = s;
+      bestDays = days;
+    }
+  }
+  const prevStars = best ? Number(best.stars || 0) : Number(sorted[0].stars || 0);
+  const delta7d = best && bestDays > 0
+    ? Math.round(((lastStars - prevStars) * 7) / bestDays)
+    : Math.max(0, lastStars - prevStars);
+  return { sorted, lastStars, delta7d };
+}
+
 function buildBriefingStarsTop() {
   const data = readPublicJson('stars_summary.json');
   const reposMap = data?.meta?.repos || {};
   const ledger = data?.ledger || {};
-  const allIds = Object.keys(reposMap);
+  const allIds = Object.keys(ledger);
   let activeCount = 0;
   let goneCount = 0;
   const rows = [];
 
   for (const id of allIds) {
     const repoMeta = reposMap[id];
-    if (repoMeta?.gone) {
-      goneCount += 1;
+    if (!repoMeta || repoMeta.gone) {
+      if (repoMeta?.gone) goneCount += 1;
       continue;
     }
-    activeCount += 1;
     const hist = ledger[id];
-    if (!Array.isArray(hist) || hist.length < 2) continue;
-    const sorted = [...hist].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
-    const last = sorted[sorted.length - 1];
-    const latestMs = Date.parse(last.date);
-    let best = null;
-    let bestDays = 0;
-    let minDiff = Infinity;
-    for (let i = 0; i < sorted.length - 1; i += 1) {
-      const s = sorted[i];
-      const days = Number.isFinite(latestMs) && Number.isFinite(Date.parse(s.date))
-        ? Math.round((latestMs - Date.parse(s.date)) / 86400000)
-        : 0;
-      if (days > 0 && Math.abs(days - 7) < minDiff) {
-        minDiff = Math.abs(days - 7);
-        best = s;
-        bestDays = days;
-      }
-    }
-    const lastStars = Number(last.stars || 0);
-    const prevStars = best ? Number(best.stars || 0) : Number(sorted[0].stars || 0);
-    const delta7d = best && bestDays > 0
-      ? Math.round(((lastStars - prevStars) * 7) / bestDays)
-      : Math.max(0, lastStars - prevStars);
+    if (!Array.isArray(hist) || hist.length === 0) continue;
+    activeCount += 1;
+    if (hist.length < 2) continue;
+    const { sorted, lastStars, delta7d } = computeDateNormalizedDelta7d(hist);
     const recent = sorted.slice(-14);
     rows.push({
       id,

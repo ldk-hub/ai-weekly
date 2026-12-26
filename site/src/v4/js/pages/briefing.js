@@ -24,6 +24,7 @@ import {
 } from '../core/dom.js';
 import {
   NEWS_SIGNALS,
+  ACTIVE_NEWS_SOURCES,
   fetchJsonCached,
   getSavedNews,
   isNewsSaved,
@@ -62,20 +63,8 @@ const PROVIDER_COLORS = {
   'Thinking Machines': '#8fa5b5',
 };
 
-const EXPECTED_NEWS_SOURCES = [
-  { id: 'geeknews', label: 'GeekNews' },
-  { id: 'hackernews', label: 'Hacker News' },
-  { id: 'aitimes', label: 'AI타임스' },
-  { id: 'theverge', label: 'The Verge AI' },
-  { id: 'techcrunch', label: 'TechCrunch AI' },
-  { id: 'thedecoder', label: 'The Decoder' },
-  { id: 'simonwillison', label: 'Simon Willison' },
-  { id: 'bluesky', label: 'Bluesky' },
-  { id: 'x', label: 'X' },
-  { id: 'threads', label: 'Threads' },
-  { id: 'instagram', label: 'Instagram' },
-  { id: 'hfpapers', label: 'HF Daily Papers' },
-];
+// Single source of truth imported from state.js (ACTIVE_NEWS_SOURCES)
+const EXPECTED_NEWS_SOURCES = ACTIVE_NEWS_SOURCES;
 
 const CORE_ENTITY_KEYWORDS = [
   { key: 'Claude Opus', pattern: /claude\s*opus|opus\s*\d/i },
@@ -347,7 +336,10 @@ function computeLastSeenDelta() {
 }
 
 function computeHealthSummary() {
-  const activeNewsSrcs = new Set(state.newsAll.map((n) => n.category_id).filter(Boolean));
+  const expectedIds = new Set(EXPECTED_NEWS_SOURCES.map((s) => s.id));
+  const activeNewsSrcs = new Set(
+    state.newsAll.map((n) => n.category_id).filter((id) => id && expectedIds.has(id)),
+  );
   const missingNewsSrcs = EXPECTED_NEWS_SOURCES.filter((s) => !activeNewsSrcs.has(s.id));
 
   const shareDates = state.shareSources
@@ -413,7 +405,7 @@ function renderHeroSignalBar() {
   barEl.querySelectorAll('[data-segment-id]').forEach((el) => {
     const sigId = el.dataset.segmentId;
     const go = () => {
-      window.location.href = `/news?sig=${encodeURIComponent(sigId)}`;
+      window.location.href = `news?sig=${encodeURIComponent(sigId)}`;
     };
     el.addEventListener('click', go);
     el.addEventListener('keydown', (e) => {
@@ -815,67 +807,32 @@ function renderShares() {
   const swLag = swSrc && latestDate ? daysBetween(latestDate, swSrc.as_of) : 0;
   const isSwStale = swLag > MAX_SOURCE_SKEW_DAYS;
 
-  const top5 = state.shares.slice(0, 5);
-  const maxOr = Math.max(...top5.map((s) => Number(s.sources_breakdown?.openrouter_api || 0)), 1);
-  const maxSdk = Math.max(...top5.map((s) => Number(s.sources_breakdown?.npm_sdk ?? s.sources_breakdown?.trakkr_referral ?? 0)), 1);
-  const maxSw = Math.max(...top5.map((s) => Number(s.sources_breakdown?.similarweb_visit || 0)), 1);
-
-  if (isSwStale) {
-    el.innerHTML = `
-      <div class="bf-share-header">
-        <span>실시간 동시점 · <strong style="color:var(--text-primary)">OpenRouter API</strong> / npm AI SDK</span>
-        <span class="aw-badge aw-badge--mint mono">${escapeHTML(latestDate)}</span>
-      </div>
-      ${top5.map((s) => {
-        const col = safeCssColor(s.color, 'var(--info)');
-        const orVal = Number(s.sources_breakdown?.openrouter_api || 0);
-        const sdkVal = Number(s.sources_breakdown?.npm_sdk ?? s.sources_breakdown?.trakkr_referral ?? 0);
-        return `
-          <div class="bf-share-row">
-            <span class="bf-share-name">${escapeHTML(s.name)}</span>
-            <div class="bf-share-dual">
-              <div class="bf-track" title="OpenRouter API ${orVal.toFixed(1)}%"><div class="bf-fill" style="width:${Math.max(3, (orVal / maxOr) * 100).toFixed(1)}%;background:${col}"></div></div>
-              <div class="bf-track" title="npm AI SDK ${sdkVal.toFixed(1)}%"><div class="bf-fill" style="width:${Math.max(3, (sdkVal / maxSdk) * 100).toFixed(1)}%;background:${col};opacity:0.45"></div></div>
-            </div>
-            <span class="mono" style="text-align:right;font-weight:700">${orVal.toFixed(1)}%</span>
-          </div>`;
-      }).join('')}
-      <p style="margin-top:6px;font-size:11px;color:var(--text-muted)">상단: 개발자 API (OpenRouter) · 하단: 개발자 SDK (npm @ai-sdk)</p>
-      <div class="bf-stale-box">
-        <div class="bf-share-header">
-          <span>월간 지연 참고 · Similarweb 웹 방문 (합산 분리)</span>
-          <span class="aw-badge aw-badge--amber mono">D-${swLag} · ${escapeHTML(swSrc.as_of)}</span>
-        </div>
-        ${top5.slice(0, 3).map((s) => {
-          const swVal = Number(s.sources_breakdown?.similarweb_visit || 0);
-          return `
-            <div class="bf-share-row">
-              <span class="bf-share-name">${escapeHTML(s.name)}</span>
-              <div class="bf-track"><div class="bf-fill" style="width:${Math.max(3, (swVal / maxSw) * 100).toFixed(1)}%;background:var(--amber)"></div></div>
-              <span class="mono" style="text-align:right">${swVal.toFixed(1)}%</span>
-            </div>`;
-        }).join('')}
-      </div>
-    `;
-    return;
-  }
-
+  // Unified default with benchmarks tab: ALWAYS sort & render primary bars by 3-source average (share_pct)
+  const top5 = [...state.shares]
+    .sort((a, b) => Number(b.share_pct || 0) - Number(a.share_pct || 0))
+    .slice(0, 5);
   const maxPct = Math.max(...top5.map((s) => Number(s.share_pct || 0)), 1);
+
   el.innerHTML = `
     <div class="bf-share-header">
-      <span>3출처 동시점 평균</span>
-      <span class="aw-badge aw-badge--mint mono">${escapeHTML(latestDate)}</span>
+      <span>3출처 평균 (웹 · SDK · API)</span>
+      <span class="aw-badge ${isSwStale ? 'aw-badge--amber' : 'aw-badge--mint'} mono">${escapeHTML(isSwStale ? `SW D-${swLag} · ${latestDate}` : latestDate)}</span>
     </div>
     ${top5.map((s) => {
       const pct = Number(s.share_pct || 0);
       const col = safeCssColor(s.color, 'var(--info)');
+      const bd = s.sources_breakdown || {};
+      const swVal = Number(bd.similarweb_visit ?? 0);
+      const sdkVal = Number(bd.npm_sdk ?? bd.trakkr_referral ?? 0);
+      const orVal = Number(bd.openrouter_api ?? 0);
       return `
-        <div class="bf-share-row">
+        <div class="bf-share-row" title="웹 ${swVal.toFixed(1)}% · SDK ${sdkVal.toFixed(1)}% · API ${orVal.toFixed(1)}%">
           <span class="bf-share-name">${escapeHTML(s.name)}</span>
           <div class="bf-track"><div class="bf-fill" style="width:${Math.max(3, (pct / maxPct) * 100).toFixed(1)}%;background:${col}"></div></div>
           <span class="mono" style="text-align:right;font-weight:700">${pct.toFixed(1)}%</span>
         </div>`;
     }).join('')}
+    ${isSwStale ? `<p style="margin-top:8px;font-size:11px;color:var(--text-muted)">Similarweb 월간 웹 방문(${escapeHTML(swSrc.as_of)}) · npm SDK/OpenRouter(${escapeHTML(latestDate)}) 시차 ${swLag}일 — 점유율 탭에서 동시점 2출처 평균 전환 가능</p>` : ''}
   `;
 }
 
@@ -1328,18 +1285,37 @@ async function fetchJson(url) {
 function normalizeFallbackStars(summaryData) {
   const reposMap = summaryData?.meta?.repos || {};
   const ledger = summaryData?.ledger || {};
-  const activeIds = Object.keys(reposMap).filter((id) => !reposMap[id]?.gone);
+  const ledgerIds = Object.keys(ledger);
+  const activeIds = ledgerIds.filter((id) => reposMap[id] && !reposMap[id].gone && Array.isArray(ledger[id]) && ledger[id].length > 0);
+  const goneCount = ledgerIds.filter((id) => reposMap[id]?.gone).length;
   const top = activeIds
     .filter((id) => Array.isArray(ledger[id]) && ledger[id].length >= 2)
     .map((id) => {
-      const hist = ledger[id];
-      const last = hist[hist.length - 1];
-      const prev = hist[Math.max(0, hist.length - 8)];
-      const recent = hist.slice(-14);
+      const sorted = [...ledger[id]].filter((h) => h && h.date != null).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const last = sorted[sorted.length - 1];
+      const latestMs = Date.parse(last?.date || '');
+      let best = null;
+      let bestDays = 0;
+      let minDiff = Infinity;
+      for (let i = 0; i < sorted.length - 1; i += 1) {
+        const sMs = Date.parse(sorted[i].date || '');
+        const days = Number.isFinite(latestMs) && Number.isFinite(sMs) ? Math.round((latestMs - sMs) / 86400000) : 0;
+        if (days > 0 && Math.abs(days - 7) < minDiff) {
+          minDiff = Math.abs(days - 7);
+          best = sorted[i];
+          bestDays = days;
+        }
+      }
+      const lastStars = Number(last?.stars || 0);
+      const prevStars = best ? Number(best.stars || 0) : Number(sorted[0]?.stars || 0);
+      const delta7d = best && bestDays > 0
+        ? Math.round(((lastStars - prevStars) * 7) / bestDays)
+        : Math.max(0, lastStars - prevStars);
+      const recent = sorted.slice(-14);
       return {
         id,
-        stars: Number(last.stars || 0),
-        delta_7d: Math.max(0, Number(last.stars || 0) - Number(prev.stars || 0)),
+        stars: lastStars,
+        delta_7d: delta7d,
         desc: String(reposMap[id].desc_ko || reposMap[id].description || ''),
         language: reposMap[id].language || '',
         owner_avatar: reposMap[id].owner_avatar || '',
@@ -1351,7 +1327,7 @@ function normalizeFallbackStars(summaryData) {
     .slice(0, 10);
   return {
     active_count: activeIds.length,
-    gone_count: Object.keys(reposMap).length - activeIds.length,
+    gone_count: goneCount,
     updated_date: summaryData?.updated_date || '',
     top,
   };

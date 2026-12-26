@@ -232,10 +232,28 @@ async function main() {
   }
 
   // 이전 주 등재 리포 + stars_ledger.json 주간 급등 리포(v7d >= 300) 시딩 (동시성 4 제한)
+  const SEED_EXCLUDE_IDS = new Set([
+    "ruvnet/RuView",
+    "zhaoyang51/vpn-tizi-fanqiang",
+    "xuliang2024/lowb",
+    "TestingSpecialist999/Global-AI-API-Gateway-Rankings",
+    "Gathin23/cleanyourtv",
+    "simbasjungles/free-my-tv",
+    "Ansub/tv-detox",
+    "Seagey/couch-tv",
+  ]);
+  const isRelevantPluginRepo = (id, meta = {}) => {
+    if (!id || SEED_EXCLUDE_IDS.has(id)) return false;
+    const text = `${id} ${meta.desc_ko || ""} ${meta.description || ""} ${(meta.topics || []).join(" ")}`.toLowerCase();
+    return /\b(ai|llm|agent|agents|skill|skills|mcp|harness|claude|codex|cursor|gemini|openai|gpt|prompt|coding|cli|eval|workflow|automation)\b/.test(text);
+  };
+
   const ledgerSurgers = [];
   for (const [id, samples] of Object.entries(ledger || {})) {
     if (!Array.isArray(samples) || samples.length < 2) continue;
-    if (starsMeta.repos?.[id]?.gone || starsMeta.repos?.[id]?.suspect) continue;
+    const meta = starsMeta.repos?.[id] || {};
+    if (meta.gone || meta.suspect) continue;
+    if (!isRelevantPluginRepo(id, meta)) continue;
     if (repos.has(id) || prevStars[id] != null) continue;
     const latestSample = samples[samples.length - 1];
     const v = velocity(ledger, id, latestSample.stars, latestSample.date);

@@ -2,9 +2,35 @@
 // 최신 Claude Code 생태계 핫 리포지토리 한국어 정밀 큐레이션 데이터
 
 module.exports = {
-  "sickn33/agentic-awesome-skills": {
+  "clipy-recorder/video-to-markdown": {
+    category: "skill",
+    title_ko: "video-to-markdown — YouTube·Loom·MP4 영상을 AI 에이전트용 마크다운으로 변환하는 CLI",
+    catchphrase: "타임스탬프 전사, 핵심 장면 및 스크린샷을 계정 없이 마크다운으로 추출하는 오픈소스 도구",
+    summary_ko: "YouTube, Loom, 로컬 MP4 영상을 AI 코딩 에이전트가 즉시 읽을 수 있는 마크다운 문서로 변환하는 Shell 기반 오픈소스 도구입니다. 타임스탬프가 포함된 음성 전사(Transcript), 핵심 구간(Key moments), 주요 스크린샷을 함께 추출합니다. 별도 계정이나 클라우드 가입 없이 Claude Code·Codex·Cursor 환경의 문서화·RAG 입력으로 바로 활용할 수 있습니다.",
+    key_features: [
+      "YouTube·Loom·MP4 영상을 타임스탬프 전사 포함 마크다운으로 변환",
+      "핵심 장면 요약 및 스크린샷 자동 추출로 에이전트 시각 문맥 보강",
+      "별도 계정 불필요 · 오픈소스 CLI로 로컬 워크플로우 즉시 연동"
+    ],
+    use_case: "강의·데모 영상을 타임스탬프 전사와 스크린샷이 담긴 마크다운으로 변환해 AI 에이전트에 학습·참고시킬 때",
+    tags: ["video-to-markdown", "transcript", "claude-code", "rag", "cli"]
+  },
+  "daugf2527/maiyulao-cad": {
     category: "mcp",
-    title_ko: "agentic-awesome-skills — 3,946+ 재사용 AI 에이전트 스킬 라이브러리 및 로컬 카탈로그 MCP",
+    title_ko: "maiyulao-cad — AI 에이전트가 DWG/DXF 도면을 읽고·그리고·측정하는 로컬 CAD MCP",
+    catchphrase: "AutoCAD 없이 도면 조회·PDF 일괄 변환·수량 산출 및 AI 도면 검토를 지원하는 Rust 기반 MCP 서버",
+    summary_ko: "AutoCAD 등 상용 CAD 프로그램 없이 DWG·DXF 도면을 로컬에서 열고 편집할 수 있는 Rust 기반 오픈소스 도구이자 MCP 서버입니다. 텍스트 기반 CAD 생성(text-to-cad), 평면도 초안 작성, DWG→PDF 일괄 변환, 자동 물량 산출(quantity takeoff) 및 치수 검토 기능을 제공합니다. Mac·Windows·Linux·Android를 지원하며 Claude Code·Codex·Cursor 등 MCP 클라이언트에 연결할 수 있습니다.",
+    key_features: [
+      "DWG/DXF 도면 읽기·그리기·측정 기능을 MCP 서버 인터페이스로 제공",
+      "AutoCAD 없이 DWG→PDF 일괄 변환 및 자동 물량 산출(BOM) 지원",
+      "Rust 기반 무료·로컬 구동 및 멀티플랫폼(Mac/Win/Linux/Android) 호환"
+    ],
+    use_case: "건축·기계 DWG/DXF 도면을 MCP로 AI 에이전트에 연결해 검토·치수 측정·PDF 변환을 자동화할 때",
+    tags: ["cad", "dwg-mcp", "mcp-server", "rust", "text-to-cad"]
+  },
+  "sickn33/agentic-awesome-skills": {
+    category: "skill",
+    title_ko: "agentic-awesome-skills — 3,946+ 재사용 AI 에이전트 스킬 라이브러리 및 로컬 카탈로그",
     catchphrase: "Claude Code·Codex·Cursor·Gemini CLI용 3,946+ 스킬과 로컬 탐색·계획 미리보기 AAS Core 제공",
     summary_ko: "Claude Code, Codex CLI, Cursor, Gemini CLI, Kiro 등 다양한 코딩 에이전트에서 재사용 가능한 3,946개 이상의 AI 에이전트 스킬을 모은 통합 라이브러리입니다. 내장된 AAS Core가 로컬 카탈로그 탐색, 에이전트 주도 스킬 선택, 실행 계획 미리보기를 지원하며 CLI, MCP 서버, 플러그인 형태로 바로 연결할 수 있습니다.",
     key_features: [
@@ -29,7 +55,7 @@ module.exports = {
     tags: ["agent-skills", "engineering", "claude-code", "workflow", "shell"]
   },
   "heygen-com/hyperframes": {
-    category: "mcp",
+    category: "skill",
     title_ko: "hyperframes — HTML로 영상을 작성해 MP4로 렌더링하는 HeyGen 오픈소스 AI 비디오 에디터",
     catchphrase: "Claude Code·Codex·HyperFrames Studio와 연동해 촬영본 편집부터 영상 제작·리메이크까지 지원",
     summary_ko: "HeyGen이 공개한 TypeScript 기반 오픈소스 AI 비디오 에디터로, HTML·GSAP·FFmpeg·Puppeteer 파이프라인으로 영상을 코드로 작성하고 MP4로 렌더링합니다. Claude Code, Codex, 전용 HyperFrames Studio 앱과 연동해 기존 촬영본 편집, 모션 그래픽 제작, 레퍼런스 영상 리메이크를 자동화할 수 있습니다. Remotion 대안으로 코드 기반 영상 자동화를 구축할 때 유용하며 MCP 연동도 지원합니다.",
@@ -1173,7 +1199,7 @@ module.exports = {
     tags: ["macos", "swiftui", "swift", "agent-skills", "native-apps"]
   },
   "ersinkoc/phonebox": {
-    category: "mcp",
+    category: "harness",
     title_ko: "phonebox — 구형 Android 폰을 AI 코딩·시스템 제어용 터치 데스크 덱으로 바꾸는 도구",
     catchphrase: "클라우드 없이 USB·Wi-Fi로 연결해 115개 위젯으로 시스템 상태와 AI 코딩을 터치 제어",
     summary_ko: "서랍 속에 방치된 구형 Android 스마트폰을 Windows, Linux, macOS용 커스텀 데스크 패널 및 터치 컨트롤 덱으로 재활용하는 프로젝트입니다. AI 코딩(Claude Code·Codex) 단축 제어, 시스템 자원 모니터링, 미디어 및 웹훅 자동화를 위한 115종의 위젯을 제공하며, 외부 클라우드 없이 USB나 로컬 Wi-Fi 페어링으로 안전하게 작동합니다.",
@@ -1420,7 +1446,7 @@ module.exports = {
     tags: ["mcp-server", "desktop-pet", "tauri", "rust", "coding-companion"]
   },
   "nexu-io/opengame": {
-    category: "mcp",
+    category: "agent",
     title_ko: "opengame — 코딩 에이전트를 풀스택 AI 게임 스튜디오로 전환하는 슈퍼 게임 에이전트",
     catchphrase: "Claude Code·Codex·DeepSeek 등 20개 이상의 에이전트와 25개+ 플레이 템플릿으로 3D·미니게임을 제작 및 배포",
     summary_ko: "Claude Code, Codex, DeepSeek(DSH) 등 20여 종의 로컬 코딩 에이전트를 Unity·Unreal 스타일의 풀스택 AI 게임 개발 스튜디오로 전환해 주는 오픈소스 슈퍼 게임 에이전트입니다. Three.js 및 내장 플레이 가능한 게임 템플릿을 리믹스·리스타일링하고 자동 테스트한 뒤, WeChat·Douyin·TikTok·Telegram·itch.io 등 다양한 플랫폼용 3D 및 9:16 미니게임으로 즉시 빌드하고 배포할 수 있습니다.",
@@ -1433,7 +1459,7 @@ module.exports = {
     tags: ["game-agent", "mcp", "claude-code", "threejs", "mini-games"]
   },
   "DeadInternetStudios/100x-engineer-skill": {
-    category: "agent",
+    category: "skill",
     title_ko: "100x-engineer-skill — 프롬프트를 정형 검증(Formal Verification) 기반 프로덕션 코드로 변환하는 엔지니어링 스킬",
     catchphrase: "전직 Cursor 엔지니어가 설계한 정형 검증 기반의 고신뢰 에이전트 코딩 스킬",
     summary_ko: "전직 Cursor 엔지니어가 월 1,000건 이상의 프로덕션 PR을 롤백률 2% 미만으로 배포하기 위해 구축한 정형 검증(Formal Verification) 중심 에이전트 스킬입니다. '거의 동작하는(almost works)' 수준의 AI 생성 코드 한계를 극복하기 위해 명세 검증, 불변식 체크, 엄격한 테스트 게이트를 에이전트 워크플로우에 강제하여 Claude Code·Codex·Cursor에서 즉시 투입 가능한 프로덕션 코드를 도출합니다.",
@@ -1498,7 +1524,7 @@ module.exports = {
     tags: ["agent-harness", "microsoft", "agentopt", "bash-agent", "frontier-models"]
   },
   "clipy-recorder/clipy": {
-    category: "mcp",
+    category: "harness",
     title_ko: "Clipy — AI 코딩 에이전트에게 화면과 영상을 직접 보여주는 오픈소스 AI 네이티브 스크린 레코더",
     catchphrase: "Claude Code·Codex·Cursor 에이전트가 버그 녹화 영상과 화면을 직접 시청하고 분석하도록 연결하는 오픈소스 도구",
     summary_ko: "Claude Code, Codex, Cursor 같은 AI 코딩 에이전트에게 화면과 동영상을 직접 읽고 분석할 수 있는 '눈'을 달아주는 오픈소스 AI 네이티브 스크린 레코더입니다. 크롬 확장 프로그램이나 로컬 CLI(@clipy/cli)로 버그 재현 화면을 녹화해 링크나 AREC 포맷으로 전달하면, Claude Code 마켓플레이스 플러그인(watch@clipy)을 통해 에이전트가 영상을 해석하고 즉시 원인을 파악해 수정할 수 있습니다. 팀원 간 버그 리포트 공유와 에이전트 기반 UI 디버깅을 30초 만에 연결하는 실전 워크플로우를 제공합니다.",
@@ -1758,7 +1784,7 @@ module.exports = {
     tags: ["explainer-video", "threejs", "webgl", "agent-skills", "claude-code"]
   },
   "nexu-io/opentv": {
-    category: "mcp",
+    category: "skill",
     title_ko: "OpenTV — 200+ 숏드라마·모션 코믹 템플릿과 로컬 코딩 에이전트를 연동한 오픈소스 AI 영상 스튜디오",
     catchphrase: "Higgsfield·LibTV의 오픈소스 대안으로 20+ 코딩 에이전트 및 저비용/로컬 모델 기반 9:16 영상 리믹스 파이프라인 제공",
     summary_ko: "Higgsfield 및 LibTV의 오픈소스(Apache-2.0) 대안을 표방하는 AI 영상·숏드라마·모션 코믹 제작 워크벤치입니다. 무한 캔버스 위에서 200개 이상의 숏드라마·모션 코믹 템플릿을 원클릭으로 리믹스할 수 있으며, Claude Code·Codex·DeepSeek 등 20개 이상의 로컬 코딩 에이전트 및 MCP와 연동해 제작 과정을 자동화합니다. 로컬 $0 워크플로우와 저비용 멀티모달 모델을 조합해 ReelShort·DramaBox·TikTok용 9:16 숏폼 영상 제작 단가를 크게 낮추는 것을 목표로 합니다.",

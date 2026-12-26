@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T05:04:00.789Z",
+  "updated_at": "2026-12-26T13:42:04.667Z",
   "policy": {
     "filter_rule": "multi_source_ensemble_average",
     "staleness_gate": {
@@ -22,7 +22,7 @@
       "aggregate": true,
       "header": true,
       "as_of": "2026-11-30",
-      "retrieved_at": "2026-12-25T05:03:47.249Z"
+      "retrieved_at": "2026-12-26T13:41:50.100Z"
     },
     {
       "id": "npm_sdk",
@@ -33,8 +33,8 @@
       "kind": "api",
       "aggregate": true,
       "header": true,
-      "as_of": "2026-12-23",
-      "retrieved_at": "2026-12-25T05:03:47.249Z"
+      "as_of": "2026-12-25",
+      "retrieved_at": "2026-12-26T13:41:50.100Z"
     },
     {
       "id": "openrouter_rankings",
@@ -45,8 +45,8 @@
       "kind": "api",
       "aggregate": true,
       "header": true,
-      "as_of": "2026-12-25",
-      "retrieved_at": "2026-12-25T05:03:47.249Z"
+      "as_of": "2026-12-26",
+      "retrieved_at": "2026-12-26T13:41:50.100Z"
     },
     {
       "id": "arena",
@@ -57,8 +57,8 @@
       "kind": "browser",
       "aggregate": true,
       "header": true,
-      "as_of": "2026-12-25",
-      "retrieved_at": "2026-12-25T05:03:47.249Z"
+      "as_of": "2026-12-26",
+      "retrieved_at": "2026-12-26T13:41:50.100Z"
     },
     {
       "id": "artificial_analysis",
@@ -69,8 +69,8 @@
       "kind": "page",
       "aggregate": true,
       "header": true,
-      "as_of": "2026-12-25",
-      "retrieved_at": "2026-12-25T05:03:47.249Z"
+      "as_of": "2026-12-26",
+      "retrieved_at": "2026-12-26T13:41:50.100Z"
     },
     {
       "id": "livebench",
@@ -82,7 +82,7 @@
       "aggregate": true,
       "header": true,
       "as_of": "2026-12-16",
-      "retrieved_at": "2026-12-25T05:03:47.249Z"
+      "retrieved_at": "2026-12-26T13:41:50.100Z"
     },
     {
       "id": "openrouter",
@@ -93,8 +93,8 @@
       "kind": "api",
       "aggregate": true,
       "header": false,
-      "as_of": "2026-12-25",
-      "retrieved_at": "2026-12-25T05:03:47.249Z"
+      "as_of": "2026-12-26",
+      "retrieved_at": "2026-12-26T13:41:50.100Z"
     },
     {
       "id": "swe_rebench",
@@ -106,7 +106,7 @@
       "aggregate": true,
       "header": true,
       "as_of": "2026-12-15",
-      "retrieved_at": "2026-12-25T05:03:47.249Z"
+      "retrieved_at": "2026-12-26T13:41:50.100Z"
     }
   ],
   "market_shares": [
@@ -115,85 +115,95 @@
       "name": "ChatGPT",
       "source_name": "ChatGPT (GPT-6.3 Astra / GPT-6.2 Sol)",
       "provider": "OpenAI",
-      "share_pct": 33.3,
-      "prev_share_pct": 49.7,
-      "mom_change": -16.4,
+      "share_pct": 33.47,
+      "prev_share_pct": 33.47,
+      "mom_change": null,
       "sources_breakdown": {
         "similarweb_visit": 55.6,
-        "openrouter_api": 15.1,
+        "openrouter_api": 15.6,
         "npm_sdk": 29.2
       },
       "color": "#10a37f",
       "domain": "chatgpt.com",
-      "description": "웹 방문 55.60% · 개발자 SDK 29.20% · 개발자 API 15.10% (3곳 평균)"
+      "description": "웹 방문 55.60% · 개발자 SDK 29.20% · 개발자 API 15.60% (3곳 평균)",
+      "share_methodology": "sw_npmsdk_or",
+      "methodology_changed": true
     },
     {
       "rank": 2,
       "name": "Gemini",
       "source_name": "Google Gemini (Gemini 4 Neon / Gemini 4 Carbon)",
       "provider": "Google",
-      "share_pct": 17.23,
-      "prev_share_pct": 12.93,
-      "mom_change": 4.3,
+      "share_pct": 17.13,
+      "prev_share_pct": 17.13,
+      "mom_change": null,
       "sources_breakdown": {
         "similarweb_visit": 23.6,
-        "openrouter_api": 11.6,
+        "openrouter_api": 11.3,
         "npm_sdk": 16.5
       },
       "color": "#4285f4",
       "domain": "gemini.google.com",
-      "description": "웹 방문 23.60% · 개발자 SDK 16.50% · 개발자 API 11.60% (3곳 평균)"
+      "description": "웹 방문 23.60% · 개발자 SDK 16.50% · 개발자 API 11.30% (3곳 평균)",
+      "share_methodology": "sw_npmsdk_or",
+      "methodology_changed": true
     },
     {
       "rank": 3,
       "name": "DeepSeek",
       "source_name": "DeepSeek (V4.1 Flash 1214)",
       "provider": "DeepSeek",
-      "share_pct": 16.37,
-      "prev_share_pct": 14.73,
-      "mom_change": 1.64,
+      "share_pct": 16.47,
+      "prev_share_pct": 16.47,
+      "mom_change": null,
       "sources_breakdown": {
         "similarweb_visit": 3.3,
-        "openrouter_api": 40.7,
+        "openrouter_api": 41,
         "npm_sdk": 5.1
       },
       "color": "#4d6bfe",
       "domain": "deepseek.com",
-      "description": "웹 방문 3.30% · 개발자 SDK 5.10% · 개발자 API 40.70% (3곳 평균)"
+      "description": "웹 방문 3.30% · 개발자 SDK 5.10% · 개발자 API 41.00% (3곳 평균)",
+      "share_methodology": "sw_npmsdk_or",
+      "methodology_changed": true
     },
     {
       "rank": 4,
       "name": "Claude",
       "source_name": "Claude (Opus 5.6 / Fable 5.2)",
       "provider": "Anthropic",
-      "share_pct": 15.67,
-      "prev_share_pct": 11.7,
-      "mom_change": 3.97,
+      "share_pct": 15.57,
+      "prev_share_pct": 15.57,
+      "mom_change": null,
       "sources_breakdown": {
         "similarweb_visit": 13.2,
-        "openrouter_api": 5.6,
+        "openrouter_api": 5.3,
         "npm_sdk": 28.2
       },
       "color": "#d97757",
       "domain": "claude.ai",
-      "description": "웹 방문 13.20% · 개발자 SDK 28.20% · 개발자 API 5.60% (3곳 평균)"
+      "description": "웹 방문 13.20% · 개발자 SDK 28.20% · 개발자 API 5.30% (3곳 평균)",
+      "share_methodology": "sw_npmsdk_or",
+      "methodology_changed": true
     },
     {
       "rank": 5,
       "name": "Qwen · Hy4 · GLM 외",
       "source_name": "Tencent Hy4 / Qwen4-Max / GLM-5.4",
       "provider": "Tencent · Alibaba · Z.ai",
-      "share_pct": 14.1,
-      "prev_share_pct": 9.8,
-      "mom_change": 4.3,
+      "share_pct": 14.03,
+      "prev_share_pct": 14.03,
+      "mom_change": null,
       "sources_breakdown": {
         "similarweb_visit": 1.7,
-        "openrouter_api": 26.8,
+        "openrouter_api": 26.6,
         "npm_sdk": 13.8
       },
       "color": "#0078d4",
       "domain": "qwen.ai",
-      "description": "웹 방문 1.70% · 개발자 SDK 13.80% · 개발자 API 26.80% (3곳 평균)"
+      "description": "웹 방문 1.70% · 개발자 SDK 13.80% · 개발자 API 26.60% (3곳 평균)",
+      "share_methodology": "sw_npmsdk_or",
+      "methodology_changed": true
     },
     {
       "rank": 6,
@@ -201,8 +211,8 @@
       "source_name": "Perplexity / xAI Grok 4.7",
       "provider": "Perplexity AI · xAI",
       "share_pct": 3.33,
-      "prev_share_pct": 1.13,
-      "mom_change": 2.2,
+      "prev_share_pct": 3.33,
+      "mom_change": null,
       "sources_breakdown": {
         "similarweb_visit": 2.6,
         "openrouter_api": 0.2,
@@ -210,7 +220,9 @@
       },
       "color": "#1fb8cd",
       "domain": "perplexity.ai",
-      "description": "웹 방문 2.60% · 개발자 SDK 7.20% · 개발자 API 0.20% (3곳 평균)"
+      "description": "웹 방문 2.60% · 개발자 SDK 7.20% · 개발자 API 0.20% (3곳 평균)",
+      "share_methodology": "sw_npmsdk_or",
+      "methodology_changed": true
     }
   ],
   "model_benchmarks": [
@@ -616,8 +628,8 @@
       "swe_bench_verified": 55,
       "gpqa_diamond": 85.1,
       "mmlu_pro": 87.8,
-      "pricing_in_1m": 0.013,
-      "pricing_out_1m": 0.21,
+      "pricing_in_1m": 0.02,
+      "pricing_out_1m": 0.1,
       "context_window": "1,049K",
       "badge_type": "open-weights",
       "terminalbench_score": 55.6,

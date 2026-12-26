@@ -299,6 +299,29 @@ test("news: isFeedXml rejects HTML block pages and accepts RSS/Atom XML", () => 
   assert.strictEqual(isFeedXml(""), false);
 });
 
+test("benchmarks: Trakkr -> npm_sdk switch resets mom_change to null and flags methodology_changed", () => {
+  const { recomputeMarketShares } = require("../benchmarks/fetch-openrouter");
+  const shares = [
+    {
+      rank: 1,
+      name: "ChatGPT",
+      share_pct: 49.7,
+      prev_share_pct: 49.7,
+      mom_change: -16.4,
+      sources_breakdown: { similarweb_visit: 55.6, trakkr_referral: 40.0, openrouter_api: 15.1 },
+    },
+  ];
+  recomputeMarketShares(shares, { ChatGPT: 15.1 }, { ChatGPT: 29.2 });
+  assert.strictEqual(shares[0].share_methodology, "sw_npmsdk_or");
+  assert.strictEqual(shares[0].mom_change, null);
+  assert.strictEqual(shares[0].methodology_changed, true);
+  assert.strictEqual(shares[0].share_pct, 33.3);
+  // Subsequent run with same methodology calculates normal mom_change
+  recomputeMarketShares(shares, { ChatGPT: 18.1 }, { ChatGPT: 29.2 });
+  assert.strictEqual(shares[0].methodology_changed, false);
+  assert.strictEqual(shares[0].mom_change, 1);
+});
+
 test("benchmarks: OpenRouter request share parsing, LiveBench CSV parsing, :batch guard, and missing evidence gate", () => {
   const mockOrHtml = [
     '"author":"openai","request_count":200',
