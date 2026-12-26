@@ -569,8 +569,8 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     { kind: "planter", x: -418, z: -1048, ry: 0 },
     { kind: "planter", x: -398, z: -1040, ry: 0 },
     { kind: "planter", x: -398, z: -1048, ry: 0 },
-    { kind: "trash", x: -420, z: -1044, ry: Math.PI * 0.5 },
-    { kind: "trash", x: -396, z: -1044, ry: -Math.PI * 0.5 },
+    { kind: "trash", x: -422, z: -1034, ry: Math.PI * 0.5 },
+    { kind: "trash", x: -394, z: -1034, ry: -Math.PI * 0.5 },
     { kind: "hydrant", x: -423, z: -1036, ry: Math.PI * 0.5 },
     { kind: "utility", x: -393, z: -1034, ry: -Math.PI * 0.5 },
     { kind: "chalkboard", x: -393, z: -1049, ry: -1.1 },
@@ -964,18 +964,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
   // =========================================================================
   // 5. New CC0 Urban, Hangang Riverside & Night Plaza Landmarks (6 GPU Instanced Sets!)
   // =========================================================================
-  // 5a. Hangang / Seongsu / Gangnam / Seokchon Lake Street Coffee Carts (Poly Haven CC0 CoffeeCart_01)
-  const coffeeCartRaw = [
-    [458, 616, 0.38], [1016, 336, -0.3], [1766, 354, 0.15],
-    [-1348, 42, 0.25], [-1284, 58, -0.2], [-392, -1042, -1.57],
-    [688, -408, 0.4], [656, -396, -0.3], [-1086, 236, 0.1],
-  ];
-  const coffeeCartSpots = coffeeCartRaw
-    .filter(([x, z]) => isDryLand(x, z, 7.5) && getClearanceToSeoulRoads(x, z) >= 1.4)
-    .map(([x, z, ry]) => ({ x, y: groundY(x, z), z, ry, scale: 1.0 }));
-  instanceGLBProp(group, "models/props/coffee_cart_01.glb", coffeeCartSpots, {
-    castShadow: false, receiveShadow: true, category: "prop",
-  });
+  // 5a. coffee_cart_01.glb는 원경/근접 시 하부 카트 메시 누락으로 에스프레소 머신만 떠 보이므로 제외한다.
 
   // 5b. Hangang Riverside Wooden Viewing Piers / Docks (Poly Haven CC0 modular_wooden_pier)
   const waterY = terrain?.waterLevel ?? -0.8;

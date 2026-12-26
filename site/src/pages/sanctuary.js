@@ -88,7 +88,7 @@ class WeeklyLandApp {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x9bdcff);
-    this.scene.fog = new THREE.FogExp2(0xc8dcf0, 0.00022);
+    this.scene.fog = new THREE.FogExp2(0xc4daf0, 0.00036);
 
     this.renderer = this._createRenderer(this.canvas);
     this.skyEnv = new RealisticSkyEnvironment(this.scene, this.renderer);
@@ -144,7 +144,7 @@ class WeeklyLandApp {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.04;
     renderer.info.autoReset = false;
     return renderer;
   }
@@ -154,7 +154,7 @@ class WeeklyLandApp {
     const h = this.canvas.clientHeight || 640;
     const composer = new EffectComposer(this.renderer);
     composer.addPass(new RenderPass(this.scene, this.cameraRig.camera));
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.12, 0.45, 0.90);
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.06, 0.42, 0.92);
     composer.addPass(this.bloomPass);
     this.gradePass = new ShaderPass(createSeoulGradeShader());
     composer.addPass(this.gradePass);
@@ -1036,7 +1036,7 @@ class WeeklyLandApp {
       setTimeout(() => {
         if (!banner.classList.contains("is-showing")) banner.hidden = true;
       }, 380);
-    }, 3200);
+    }, 2200);
   }
 
   _syncModalOpenClass() {
@@ -2865,11 +2865,18 @@ class WeeklyLandApp {
       this.lights.dirLight.position.set(atmoCenter.x + 120, 175, atmoCenter.z + 95);
     }
     if (this.bloomPass) {
-      const targetStrength = (timeKey === "night" ? 0.28 : isRaining ? 0.12 : 0.08) + (skyState.bloomBoost || 0) * 0.35;
+      // 낮 과노출/한강 네온 폭발 방지, 노을·야간에만 절제된 글로우 허용
+      const targetStrength = (timeKey === "night" ? 0.20 : timeKey === "sunset" ? 0.09 : isRaining ? 0.07 : 0.05) + (skyState.bloomBoost || 0) * 0.16;
+      const targetThresh = timeKey === "night" ? 0.86 : timeKey === "sunset" ? 0.90 : 0.92;
       this.bloomPass.strength += (targetStrength - this.bloomPass.strength) * Math.min(1, dt * 4);
+      this.bloomPass.threshold += (targetThresh - this.bloomPass.threshold) * Math.min(1, dt * 4);
+    }
+    if (this.renderer) {
+      const targetExp = timeKey === "night" ? 1.24 : isRaining ? 1.02 : timeKey === "sunset" ? 1.00 : 1.04;
+      this.renderer.toneMappingExposure += (targetExp - this.renderer.toneMappingExposure) * Math.min(1, dt * 3);
     }
 
-    this.terrain.update(dt, isNight);
+    this.terrain.update(dt, isNight, { timeKey, isRaining });
     this.seoul?.update(dt, isNight);
     const activeRiding = this.crowd.player.riding;
     const preRideSeat = activeRiding
@@ -2938,9 +2945,9 @@ class WeeklyLandApp {
     this._updateRallyHud(rallySnap);
 
     const camPos = this.cameraRig.camera.position;
-    updateOSMCulling(camPos.x, camPos.z, 1350);
-    updateUrbanCulling(camPos.x, camPos.z, 1100);
-    updateAllHDDistrictsCulling(camPos.x, camPos.z, 1450);
+    updateOSMCulling(camPos.x, camPos.z, 1180);
+    updateUrbanCulling(camPos.x, camPos.z, 920);
+    updateAllHDDistrictsCulling(camPos.x, camPos.z, 920);
 
     if (this.gradePass?.uniforms) {
       const targetBoost = isDriving && carTele

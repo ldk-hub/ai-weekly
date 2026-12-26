@@ -603,7 +603,9 @@ export class SeoulLandmarkEngine {
     // 이순신 장군 동상 & 분수대 (-408, -1018)
     const yss = new THREE.Group();
     const yBase = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.4, 4.2), granite); yBase.position.y = 1.2;
-    const yPool = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.8, 0.35, 24), pbrMat(0x2890c4, 0.12, 0.35)); yPool.position.y = 0.18;
+    const yCurb = new THREE.Mesh(new THREE.CylinderGeometry(5.9, 6.0, 0.32, 24), pbrMat(0x4b535e, 0.78, 0.08)); yCurb.position.y = 0.16;
+    const yPool = new THREE.Mesh(new THREE.CylinderGeometry(5.35, 5.35, 0.34, 24), pbrMat(0x16445e, 0.10, 0.25)); yPool.position.y = 0.17;
+    yss.add(yCurb);
     const yBody = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.85, 3.1, 10), pbrMat(0x4b5563, 0.34, 0.78)); yBody.position.y = 3.9;
     const yHead = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), pbrMat(0x4b5563, 0.34, 0.78)); yHead.position.y = 5.85;
     yss.add(yPool, yBase, yBody, yHead);

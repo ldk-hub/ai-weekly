@@ -285,11 +285,20 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
         vec3 archEmitColor = vec3(0.0);
 
         if (isRoof > 0.5) {
-          // Photorealistic concrete/gravel architectural rooftop slab with parapet edge darkening
+          // 서울 실사 콘크리트/자갈 옥상(선형 알베도 과노출 방지) + 저중층 일부 한국형 우레탄 방수(세이지 슬레이트)
           float n1 = archHash21(floor(vArchWorldPos.xz * 0.65));
           float n2 = archHash21(floor(vArchWorldPos.xz * 2.2));
-          vec3 roofBase = mix(vec3(0.32, 0.34, 0.36), vec3(0.45, 0.46, 0.47), n1 * 0.65 + n2 * 0.35);
-          diffuseColor.rgb = roofBase;
+          float roofSeed = archHash21(floor(vArchWorldPos.xz * 0.08));
+          vec3 concreteRoof = mix(vec3(0.085, 0.092, 0.102), vec3(0.145, 0.152, 0.160), n1 * 0.65 + n2 * 0.35);
+          vec3 urethaneRoof = mix(vec3(0.075, 0.122, 0.098), vec3(0.105, 0.150, 0.122), n2);
+          float useUrethane = step(0.74, roofSeed) * (1.0 - step(22.0, vArchWorldPos.y));
+          // 옥상 가장자리 미세 패러핏 음영 + 야간 옥상 감광(밤에 하얗게 빛나지 않도록)
+          vec2 cellF = abs(fract(vArchWorldPos.xz * 0.25) - 0.5);
+          float jointAO = mix(0.88, 1.0, smoothstep(0.42, 0.49, max(cellF.x, cellF.y)));
+          vec3 roofBase = mix(concreteRoof, urethaneRoof, useUrethane) * jointAO;
+          diffuseColor.rgb = roofBase * mix(1.0, 0.28, uNightFactor);
+          archRoughOut = 0.90;
+          archMetalOut = 0.02;
         } else {
           // Seamless world-space metric facade coordinates (0 stretching on arbitrary OSM polygons!)
           float horizCoord = abs(archN.x) > abs(archN.z) ? vArchWorldPos.z : vArchWorldPos.x;
@@ -841,6 +850,22 @@ export class RealisticSkyEnvironment {
       loader.load(
         url,
         (hdrTex) => {
+          // HDRI 내 비정상 무한대/초고휘도 청록 핫스팟(night_urban_1k.hdr 등)을 PMREM 베이킹 전에 클램핑해
+          // 야간 한강 수면 및 금속/유리 반사에서 발생하는 청록색 블룸 폭발을 원천 차단한다.
+          const imgData = hdrTex?.image?.data;
+          if (imgData && typeof imgData.length === "number") {
+            const maxVal = slot === "night" ? 2.2 : slot === "sunset" ? 8.0 : 10.0;
+            const stride = 4;
+            const isHalf = hdrTex.type === THREE.HalfFloatType && typeof THREE.DataUtils?.fromHalfFloat === "function";
+            if (!isHalf && (imgData instanceof Float32Array)) {
+              for (let i = 0; i < imgData.length; i += stride) {
+                for (let c = 0; c < 3; c++) {
+                  const v = imgData[i + c];
+                  imgData[i + c] = Number.isFinite(v) ? Math.max(0, Math.min(maxVal, v)) : 0;
+                }
+              }
+            }
+          }
           hdrTex.mapping = THREE.EquirectangularReflectionMapping;
           const rt = this.pmrem.fromEquirectangular(hdrTex);
           this._hdriRTs.set(slot, rt);
@@ -864,9 +889,27 @@ export class RealisticSkyEnvironment {
     if (!rt || !raw) return false;
     this.scene.environment = rt.texture;
     if (slot === "night") {
-      // Moody Raycity Seoul night sky backdrop + crisp urban night reflections on cars & wet asphalt!
-      this.scene.background = new THREE.Color(0x090f1c);
-      this.scene.environmentIntensity = 0.46;
+      // night_urban_1k.hdr 내 청록색 초고휘도 핫스팟이 한강 수면을 폭발시키므로,
+      // 야간 환경반사는 깨끗하고 안전한 딥블루·웜앰버 절차적 하늘 PMREM으로 생성한다.
+      if (!this._nightSafeRT) {
+        const safeEnvScene = new THREE.Scene();
+        safeEnvScene.background = new THREE.Color(0x162440);
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(50, 24, 16),
+          new THREE.MeshBasicMaterial({ color: 0x344e7d, side: THREE.BackSide })
+        );
+        const warmBand = new THREE.Mesh(
+          new THREE.TorusGeometry(42, 4.5, 8, 24),
+          new THREE.MeshBasicMaterial({ color: 0x8a6a4b })
+        );
+        warmBand.rotation.x = Math.PI * 0.5;
+        warmBand.position.y = -4;
+        safeEnvScene.add(dome, warmBand);
+        this._nightSafeRT = this.pmrem.fromScene(safeEnvScene, 0.04);
+      }
+      this.scene.environment = this._nightSafeRT.texture;
+      this.scene.background = new THREE.Color(0x0b1528);
+      this.scene.environmentIntensity = 1.08;
       this.sky.visible = false;
     } else if (slot === "rain") {
       // Authentic Poly Haven CC0 overcast pure-sky HDRI for monsoon/rain reflections!
@@ -877,7 +920,7 @@ export class RealisticSkyEnvironment {
     } else {
       this.scene.background = raw;
       this.scene.backgroundIntensity = slot === "sunset" ? 0.92 : 1.0;
-      this.scene.environmentIntensity = slot === "sunset" ? 0.85 : 0.98;
+      this.scene.environmentIntensity = slot === "sunset" ? 0.82 : 0.92;
       this.sky.visible = false;
     }
     return true;
@@ -932,6 +975,7 @@ export class RealisticSkyEnvironment {
 
   dispose() {
     if (this._envRT) this._envRT.dispose();
+    if (this._nightSafeRT) this._nightSafeRT.dispose();
     for (const rt of this._hdriRTs.values()) rt.dispose();
     for (const tex of this._hdriRaw.values()) tex.dispose();
     this.pmrem.dispose();
@@ -950,8 +994,8 @@ export function createSeoulGradeShader() {
       tDiffuse: { value: null },
       uSpeedBoost: { value: 0 },
       uNightFactor: { value: 0 },
-      uVignette: { value: 0.22 },
-      uContrast: { value: 1.06 },
+      uVignette: { value: 0.18 },
+      uContrast: { value: 1.05 },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -995,9 +1039,9 @@ export function createSeoulGradeShader() {
         float knee = smoothstep(0.76, 1.0, max(contrasted.r, max(contrasted.g, contrasted.b)));
         col = mix(contrasted, min(col, contrasted), knee * 0.65);
 
-        // Subtle saturation lift (slightly deeper cool shadows at night)
+        // Subtle saturation lift (clean natural daytime whites, richer cool night tone)
         float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-        float sat = 1.07 + boost * 0.07 - night * 0.02;
+        float sat = 1.04 + boost * 0.06 + night * 0.02;
         col = mix(vec3(luma), col, sat);
 
         // Dynamic speed-boost radial intensity pulse (warm amber-cyan rim lift without clipping)

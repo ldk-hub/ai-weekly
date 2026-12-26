@@ -11,9 +11,9 @@ const HERO_PLAZA_SPOTS = [
   { id: "hero-ydp-ts-1", model: "Dohyun_Varsity", x: -1696.0, z: 206.0, heading: 0.3 },
   { id: "hero-ydp-ts-2", model: "Jihun_Creator", x: -1678.0, z: 204.0, heading: -0.6 },
   { id: "hero-ydp-stn", model: "Minjae_Resort", x: -1630.0, z: 215.0, heading: 0.1 },
-  // 2. 강남 · 역삼
-  { id: "hero-gangnam-1", model: "Kai_Driver", x: 479.0, z: 616.0, heading: 0.45 },
-  { id: "hero-gangnam-2", model: "Sera_Street", x: 495.5, z: 629.5, heading: -2.45 },
+  // 2. 강남 · 역삼 (보도 안쪽 안전 배치)
+  { id: "hero-gangnam-1", model: "Kai_Driver", x: 478.0, z: 614.5, heading: 0.45 },
+  { id: "hero-gangnam-2", model: "Sera_Street", x: 497.0, z: 631.5, heading: -2.45 },
   // 3. 삼성 COEX · 잠실
   { id: "hero-coex", model: "Luna_CyberPop", x: 1030.0, z: 368.0, heading: 0.25 },
   { id: "hero-jamsil", model: "Harin_Pastel", x: 1796.0, z: 306.0, heading: -1.1 },
@@ -38,24 +38,44 @@ const HERO_PLAZA_SPOTS = [
   { id: "hero-sindorim", model: "Jihun_Creator", x: -1918.0, z: 378.0, heading: -0.3 },
 ];
 
-// High-contrast Seoul outerwear colors (no skin-tone beige/cream blending!)
+// 세련된 서울 도심 커뮤터 아우터 컬러 팔레트 (원색 파랑·주황 튀는 느낌 제거)
 const TORSO_PALETTE = [
-  0x1e3a5f, // Deep navy coat
-  0x334155, // Slate jacket
-  0x166534, // Forest green parka
-  0x1d4ed8, // Cobalt windbreaker
-  0xb45309, // Mustard bomber
-  0x3b4d63, // Indigo denim
-  0x7f1d1d, // Burgundy wool coat
-  0x111827, // Charcoal puffer
-  0x6d28d9, // Plum streetwear
-  0x0f766e, // Teal outdoor shell
+  0x1e293b, // Charcoal slate coat
+  0x2c3e55, // Muted navy trench
+  0x3b443c, // Olive field jacket
+  0x6b5847, // Warm camel coat
+  0x475569, // Heather steel knit
+  0x18181b, // Matte black puffer
+  0x5c2d38, // Deep muted burgundy
+  0x9a958b, // Soft taupe trench
+  0x374151, // Graphite blazer
+  0x2f4f4f, // Deep slate teal
 ];
 
-const PANTS_PALETTE = [0x1e293b, 0x262626, 0x334155, 0x3f3f46, 0x1e3a5f, 0x44403c];
+const PANTS_PALETTE = [0x1f242c, 0x262930, 0x323842, 0x3c3a36, 0x253042, 0x45413b];
 const SKIN_PALETTE = [0xf1c9a5, 0xe8be98, 0xf5d4b6, 0xdfb28a];
 const HAIR_PALETTE = [0x18181b, 0x27211d, 0x1f1d1b, 0x3b2f26];
-const UMBRELLA_PALETTE = [0x38bdf8, 0xe2e8f0, 0x334155, 0xfbbf24, 0x10b981, 0xf43f5e];
+const UMBRELLA_PALETTE = [0x334155, 0xd8dee6, 0x1e293b, 0x475569, 0x64748b, 0x1f2937];
+
+let _pedShadowTexCache = null;
+function getSoftPedestrianShadowTex() {
+  if (_pedShadowTexCache) return _pedShadowTexCache;
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+  g.addColorStop(0.0, "rgba(5, 8, 15, 0.56)");
+  g.addColorStop(0.45, "rgba(5, 8, 15, 0.28)");
+  g.addColorStop(1.0, "rgba(5, 8, 15, 0.0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  _pedShadowTexCache = tex;
+  return tex;
+}
 
 function seeded(seed) {
   const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
@@ -784,12 +804,14 @@ export class SeoulPedestrianEngine {
     const rightArm = mk(new THREE.CapsuleGeometry(0.040, 0.28, 5, 8));
     const umbrella = mk(new THREE.ConeGeometry(0.46, 0.18, 12), umbMat);
 
-    const shadowGeo = new THREE.CircleGeometry(0.32, 12);
+    const shadowGeo = new THREE.PlaneGeometry(0.84, 0.84);
     shadowGeo.rotateX(-Math.PI / 2);
+    const shadowTex = getSoftPedestrianShadowTex();
     const shadowMat = new THREE.MeshBasicMaterial({
-      color: 0x05080f,
+      color: 0xffffff,
+      ...(shadowTex ? { map: shadowTex } : { color: 0x05080f }),
       transparent: true,
-      opacity: 0.34,
+      opacity: shadowTex ? 0.88 : 0.30,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -4,

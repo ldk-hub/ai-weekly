@@ -843,16 +843,24 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-toast {
   position: absolute;
-  top: 234px;
+  top: 226px;
   bottom: auto;
   left: 50%;
   transform: translateX(-50%);
   z-index: 32;
-  padding: 7px 14px;
-  font-size: 12.5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
   font-weight: 500;
+  background: rgba(10, 14, 24, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   pointer-events: none;
-  max-width: min(92vw, 480px);
+  max-width: min(90vw, 440px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-align: center;
 }
 
@@ -1185,19 +1193,21 @@ body.wl-park-page #sanctuary-canvas {
 /* Festival Announcement Banner */
 .sc-festival-banner {
   position: absolute;
-  top: 76px;
+  top: 142px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 30;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 5px 13px;
   border-radius: var(--wl-radius-pill);
-  background: var(--wl-inspector-bg);
+  background: rgba(10, 14, 24, 0.78);
   border: 1px solid var(--wl-sem-gold);
   color: var(--wl-sem-ink);
-  font-size: 13px;
+  font-size: 11.5px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .sc-festival-banner[hidden] {
@@ -2043,22 +2053,22 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-zone-banner {
   position: absolute;
-  top: 104px;
+  top: 86px;
   left: 50%;
   transform: translate(-50%, 6px);
   z-index: 25;
   pointer-events: none;
   text-align: center;
-  max-width: min(92vw, 520px);
-  padding: 7px 20px;
+  max-width: min(88vw, 440px);
+  padding: 4px 14px;
   border-radius: 999px;
-  background: rgba(12, 16, 28, 0.76);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1.5px solid color-mix(in srgb, var(--wl-zone-accent, #65d472) 70%, rgba(255, 255, 255, 0.25));
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+  background: rgba(10, 14, 24, 0.64);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--wl-zone-accent, #65d472) 55%, rgba(255, 255, 255, 0.16));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26);
   opacity: 0;
-  transition: opacity 360ms ease, transform 360ms ease;
+  transition: opacity 320ms ease, transform 320ms ease;
 }
 
 .wl-zone-banner.is-showing {
@@ -2068,25 +2078,25 @@ body.wl-park-page #sanctuary-canvas {
 
 .wl-zone-banner-badge {
   font-family: var(--wl-font-mono);
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--wl-zone-accent, #65d472);
-  margin-bottom: 1px;
+  margin-bottom: 0;
 }
 
 .wl-zone-banner-title {
-  font-size: 15.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #f8fafc;
   letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .wl-zone-banner-sub {
-  font-size: 11px;
-  color: rgba(226, 232, 240, 0.86);
-  margin-top: 1px;
+  font-size: 10px;
+  color: rgba(226, 232, 240, 0.78);
+  margin-top: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

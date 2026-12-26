@@ -61,7 +61,7 @@ export function isInsideYeongdeungpoHD(x, z, pad = 0) {
 /** 교량 주행 상판 높이 오프셋 및 진입 경사로 길이(SSOT: 물리·랜드마크·도로 리본 공용) */
 export const SEOUL_BRIDGE_DECK_OFFSET = 2.8;
 export const SEOUL_BRIDGE_DECK_Y = SEOUL_WATER_LEVEL + SEOUL_BRIDGE_DECK_OFFSET;
-export const SEOUL_BRIDGE_RAMP_LEN = 26;
+export const SEOUL_BRIDGE_RAMP_LEN = 36;
 
 // Single uniform distortion-free affine projection shared with scripts/sanctuary/fetch_seoul_osm.mjs
 export const SEOUL_PROJECTION = {

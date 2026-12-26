@@ -1068,7 +1068,51 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     ).then((res) => ({ loaded: res.filter(Boolean).length, total: options.heroDefs.length }));
   }
 
-  // 6. Real Hangul Road Signs, Named Landmark Roof Signs & Vertical Neon Alley Signs
+let _bisTexCache = null;
+function getSharedBusInfoTex() {
+  if (_bisTexCache) return _bisTexCache;
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 192;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#0b1220";
+  ctx.fillRect(0, 0, 128, 192);
+  ctx.fillStyle = "#0c4a6e";
+  ctx.fillRect(0, 0, 128, 34);
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 16px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("버스도착정보", 64, 17);
+  const rows = [
+    ["143", "곧도착", "#38bdf8"],
+    ["402", "3분", "#38bdf8"],
+    ["3412", "5분", "#4ade80"],
+    ["N61", "9분", "#f59e0b"],
+  ];
+  rows.forEach(([num, min, col], idx) => {
+    const ry = 54 + idx * 32;
+    ctx.fillStyle = "rgba(30,41,59,0.85)";
+    ctx.fillRect(8, ry - 12, 112, 24);
+    ctx.fillStyle = col;
+    ctx.font = "bold 15px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(num, 14, ry);
+    ctx.fillStyle = "#fef08a";
+    ctx.textAlign = "right";
+    ctx.fillText(min, 112, ry);
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  _bisTexCache = tex;
+  return tex;
+}
+
+  // 6. Real Hangul Road Signs (True Double-Sided Framed Panels — zero mirrored backfaces!),
+  // Named Landmark Roof Signs & Vertical Neon Alley Signs
+  const signFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.45, metalness: 0.72 });
   const addSignPanel = (title, sub, x, y, z, w, h, ry = 0, opts = {}) => {
     if (typeof document === "undefined") return;
     const tex = createSignCanvasTex(title, sub, opts);
@@ -1076,16 +1120,25 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       map: tex,
       emissiveMap: tex,
       emissive: 0xffffff,
-      emissiveIntensity: 0.60,
-      roughness: 0.28,
+      emissiveIntensity: 0.52,
+      roughness: 0.30,
       metalness: 0.14,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
     });
     nightGlowMats.push(mat);
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-    panel.position.set(x, y, z);
-    panel.rotation.y = ry;
-    group.add(panel);
+    const signGrp = new THREE.Group();
+    signGrp.position.set(x, y, z);
+    signGrp.rotation.y = ry;
+    const thickness = 0.08;
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, h + 0.08, thickness), signFrameMat);
+    const faceGeo = new THREE.PlaneGeometry(w, h);
+    const front = new THREE.Mesh(faceGeo, mat);
+    front.position.z = thickness * 0.5 + 0.008;
+    const back = new THREE.Mesh(faceGeo, mat);
+    back.position.z = -(thickness * 0.5 + 0.008);
+    back.rotation.y = Math.PI;
+    signGrp.add(frame, front, back);
+    group.add(signGrp);
   };
 
   if (preset?.signs) {
@@ -1118,7 +1171,8 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     roofSignCount++;
   }
 
-  // 7. Curb-Snapped Real OSM Bus Shelters (2.25u 4-part, parallel to curb) & Line-Colored Subway Entrance Canopies (2.35u 4-part + grounded roundel post)
+  // 7. Curb-Snapped Modern Seoul Bus Shelters (smoked glass + titanium canopy + LED ceiling + wood bench + BIS kiosk)
+  // & Architectural Subway Entrance Canopies (dark granite walls + recessed dark stairwell + line header fascia + grounded roundel post)
   const snappedFurnitureObstacles = [];
   const validBusStops = [];
   for (const bs of hdData.busStops || []) {
@@ -1127,72 +1181,98 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     validBusStops.push({ bs, snapped });
   }
   if (validBusStops.length) {
-    const brtMat = new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.36, metalness: 0.65 });
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38, metalness: 0.78 });
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, roughness: 0.14, metalness: 0.25, transparent: true, opacity: 0.34, depthWrite: false });
-    const bitMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x38bdf8, emissiveIntensity: 0.75, roughness: 0.25 });
-    nightGlowMats.push(bitMat);
+    const canopyMat = new THREE.MeshStandardMaterial({ color: 0x1f2733, roughness: 0.34, metalness: 0.72 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x262e3a, roughness: 0.38, metalness: 0.80 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c5434, roughness: 0.78, metalness: 0.04 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x8aa4ba, roughness: 0.10, metalness: 0.22, transparent: true, opacity: 0.24, depthWrite: false });
+    const ledStripMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xfef3c7, emissiveIntensity: 0.95, roughness: 0.2 });
+    const bisTex = getSharedBusInfoTex();
+    const bisMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      ...(bisTex ? { map: bisTex, emissiveMap: bisTex } : {}),
+      emissive: 0x93c5fd,
+      emissiveIntensity: 0.78,
+      roughness: 0.24,
+    });
+    nightGlowMats.push(ledStripMat, bisMat);
 
     const n = validBusStops.length;
-    const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.10, 2.25, 0.10), steelMat, n * 2);
-    const backInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 1.70, 0.06), glassMat, n);
-    const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.85, 0.12, 1.25), brtMat, n);
-    const bitInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.45, 0.68, 0.12), bitMat, n);
-    const benchInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 0.10, 0.42), steelMat, n);
+    const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.09, 2.24, 0.09), steelMat, n * 2);
+    const backInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 1.72, 0.05), glassMat, n);
+    const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.90, 0.08, 1.28), canopyMat, n);
+    const ledInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.35, 0.03, 0.18), ledStripMat, n);
+    const bitFrameInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.50, 0.76, 0.08), steelMat, n);
+    const bitInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.66, 0.10), bisMat, n);
+    const benchInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.75, 0.09, 0.44), woodMat, n);
+    const benchLegInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.38, 0.36), steelMat, n * 2);
 
     validBusStops.forEach(({ bs, snapped }, i) => {
       const bx = snapped.x;
       const bz = snapped.z;
       const by = gy(bx, bz);
-      // Long axis of shelter geometry is local X, while snapped.ry aligns local Z to road tangent -> add PI/2!
       const ry = (snapped.roadW > 0 ? snapped.ry : (bs.ry || 0)) + Math.PI * 0.5;
       const sinR = Math.sin(ry);
       const cosR = Math.cos(ry);
       const sc = bs.isMedian ? 1.05 : 1.0;
 
-      // 2 grounded steel frame poles
       for (let pi = 0; pi < 2; pi++) {
-        const lx = (pi === 0 ? -1.15 : 1.15) * sc;
-        const lz = -0.36 * sc;
-        dummy.position.set(bx + lx * cosR + lz * sinR, by + 1.125, bz - lx * sinR + lz * cosR);
+        const lx = (pi === 0 ? -1.16 : 1.16) * sc;
+        const lz = -0.38 * sc;
+        dummy.position.set(bx + lx * cosR + lz * sinR, by + 1.12, bz - lx * sinR + lz * cosR);
         dummy.rotation.set(0, ry, 0);
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
         poleInst.setMatrixAt(i * 2 + pi, dummy.matrix);
       }
-      // Glass back wall (0.35 .. 2.05u)
-      dummy.position.set(bx - 0.36 * sinR * sc, by + 1.20, bz - 0.36 * cosR * sc);
+      // Smoked tempered glass rear wall
+      dummy.position.set(bx - 0.38 * sinR * sc, by + 1.20, bz - 0.38 * cosR * sc);
       dummy.rotation.set(0, ry, 0);
       dummy.scale.set(sc, 1, 1);
       dummy.updateMatrix();
       backInst.setMatrixAt(i, dummy.matrix);
 
-      // Cantilevered BRT roof (2.25u)
-      dummy.position.set(bx, by + 2.25, bz);
+      // Sleek charcoal-titanium roof canopy
+      dummy.position.set(bx, by + 2.26, bz);
       dummy.scale.set(sc, 1, sc);
       dummy.updateMatrix();
       roofInst.setMatrixAt(i, dummy.matrix);
 
-      // Glowing BIT info panel
-      dummy.position.set(bx + 1.15 * cosR * sc, by + 1.48, bz - 1.15 * sinR * sc);
+      // Subtle warm-white LED ceiling strip
+      dummy.position.set(bx, by + 2.21, bz);
+      dummy.scale.set(sc, 1, 1);
+      dummy.updateMatrix();
+      ledInst.setMatrixAt(i, dummy.matrix);
+
+      // Dark bezel + backlit Seoul BIS kiosk
+      const bisX = bx + 1.16 * cosR * sc;
+      const bisZ = bz - 1.16 * sinR * sc;
+      dummy.position.set(bisX, by + 1.48, bisZ);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
+      bitFrameInst.setMatrixAt(i, dummy.matrix);
       bitInst.setMatrixAt(i, dummy.matrix);
 
-      // Passenger bench
-      dummy.position.set(bx - 0.14 * sinR, by + 0.42, bz - 0.14 * cosR);
+      // Warm wood-slat bench + steel legs
+      const bX = bx - 0.14 * sinR;
+      const bZ = bz - 0.14 * cosR;
+      dummy.position.set(bX, by + 0.44, bZ);
       dummy.scale.set(sc, 1, 1);
       dummy.updateMatrix();
       benchInst.setMatrixAt(i, dummy.matrix);
+      for (let li = 0; li < 2; li++) {
+        const lx = (li === 0 ? -0.68 : 0.68) * sc;
+        dummy.position.set(bX + lx * cosR, by + 0.20, bZ - lx * sinR);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        benchLegInst.setMatrixAt(i * 2 + li, dummy.matrix);
+      }
 
       snappedFurnitureObstacles.push({ x: bx, z: bz, r: 1.4 });
     });
-    poleInst.instanceMatrix.needsUpdate = true;
-    backInst.instanceMatrix.needsUpdate = true;
-    roofInst.instanceMatrix.needsUpdate = true;
-    bitInst.instanceMatrix.needsUpdate = true;
-    benchInst.instanceMatrix.needsUpdate = true;
-    group.add(poleInst, backInst, roofInst, bitInst, benchInst);
+    for (const im of [poleInst, backInst, roofInst, ledInst, bitFrameInst, bitInst, benchInst, benchLegInst]) {
+      im.instanceMatrix.needsUpdate = true;
+    }
+    group.add(poleInst, backInst, roofInst, ledInst, bitFrameInst, bitInst, benchInst, benchLegInst);
   }
 
   const validSubwayExits = [];
@@ -1203,15 +1283,21 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   }
   if (validSubwayExits.length) {
     const n = validSubwayExits.length;
-    const parapetMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.80, metalness: 0.10 });
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.36, metalness: 0.78 });
-    const canopyMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, roughness: 0.14, metalness: 0.32, transparent: true, opacity: 0.38, depthWrite: false });
-    const signMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.32, metalness: 0.45 });
+    const graniteMat = new THREE.MeshStandardMaterial({ color: 0x3e4550, roughness: 0.82, metalness: 0.08 });
+    const wellMat = new THREE.MeshStandardMaterial({ color: 0x0d121a, roughness: 0.94, metalness: 0.02 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x242c37, roughness: 0.36, metalness: 0.80 });
+    const canopyMat = new THREE.MeshPhysicalMaterial({ color: 0x94b4cc, roughness: 0.12, metalness: 0.28, transparent: true, opacity: 0.26, depthWrite: false });
+    const fasciaMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x0f172a, emissiveIntensity: 0.14, roughness: 0.45, metalness: 0.25 });
+    const signMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.32, metalness: 0.42 });
 
-    const baseInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.1, 0.95, 3.2), parapetMat, n);
-    const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 2.35, 0.12), frameMat, n * 4);
-    const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.25, 0.14, 3.45), canopyMat, n);
-    const signPostInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.42, 0.08), frameMat, n);
+    // Solid granite side & rear parapet walls + dark recessed stairwell pit (no bright plastic box!)
+    const sideWallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.92, 3.25), graniteMat, n * 2);
+    const backWallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.14, 0.92, 0.22), graniteMat, n);
+    const wellInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.72, 0.32, 2.86), wellMat, n);
+    const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.10, 2.34, 0.10), frameMat, n * 4);
+    const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.28, 0.08, 3.48), canopyMat, n);
+    const headerInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.30, 0.24, 0.12), fasciaMat, n);
+    const signPostInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.38, 0.08), frameMat, n);
     const badgeInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.24, 0.24, 0.10, 14), signMat, n);
     const col = new THREE.Color();
 
@@ -1222,57 +1308,149 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       const ry = snapped.roadW > 0 ? snapped.ry : 0.35;
       const sinR = Math.sin(ry);
       const cosR = Math.cos(ry);
+      col.setHex(lineColorFromTag(ex.line || ex.name || ""));
 
-      // Granite stair parapet (0 .. 0.95u)
-      dummy.position.set(exX, ey + 0.475, exZ);
+      // Left & Right granite parapet walls
+      for (let wi = 0; wi < 2; wi++) {
+        const lx = wi === 0 ? -0.96 : 0.96;
+        dummy.position.set(exX + lx * cosR, ey + 0.46, exZ - lx * sinR);
+        dummy.rotation.set(0, ry, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        sideWallInst.setMatrixAt(i * 2 + wi, dummy.matrix);
+      }
+      // Rear parapet wall
+      dummy.position.set(exX - 1.52 * sinR, ey + 0.46, exZ - 1.52 * cosR);
       dummy.rotation.set(0, ry, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
-      baseInst.setMatrixAt(i, dummy.matrix);
+      backWallInst.setMatrixAt(i, dummy.matrix);
 
-      // 4 grounded steel frame poles (0 .. 2.35u)
+      // Dark recessed stairwell floor core
+      dummy.position.set(exX, ey + 0.16, exZ + 0.06 * cosR);
+      dummy.rotation.set(0, ry, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      wellInst.setMatrixAt(i, dummy.matrix);
+
+      // 4 slim steel frame poles
       const corners = [[-0.98, -1.52], [0.98, -1.52], [-0.98, 1.52], [0.98, 1.52]];
       for (let pi = 0; pi < 4; pi++) {
         const [lx, lz] = corners[pi];
-        dummy.position.set(exX + lx * cosR + lz * sinR, ey + 1.175, exZ - lx * sinR + lz * cosR);
+        dummy.position.set(exX + lx * cosR + lz * sinR, ey + 1.17, exZ - lx * sinR + lz * cosR);
         dummy.rotation.set(0, ry, 0);
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
         poleInst.setMatrixAt(i * 4 + pi, dummy.matrix);
       }
 
-      // Sloped glass canopy roof (2.35u)
-      dummy.position.set(exX, ey + 2.35, exZ);
-      dummy.rotation.set(0.08, ry, 0);
+      // Smoked architectural glass roof canopy
+      dummy.position.set(exX, ey + 2.34, exZ);
+      dummy.rotation.set(0.06, ry, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       roofInst.setMatrixAt(i, dummy.matrix);
 
+      // Line-colored backlit header fascia above front entrance opening
+      dummy.position.set(exX + 1.66 * sinR, ey + 2.26, exZ + 1.66 * cosR);
+      dummy.rotation.set(0, ry, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      headerInst.setMatrixAt(i, dummy.matrix);
+      headerInst.setColorAt(i, col);
+
       // Connecting steel post joining front canopy beam to roundel sign (zero floating gap!)
-      dummy.position.set(exX + 1.52 * sinR, ey + 2.48, exZ + 1.52 * cosR);
+      dummy.position.set(exX + 1.54 * sinR, ey + 2.48, exZ + 1.54 * cosR);
       dummy.rotation.set(0, ry, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       signPostInst.setMatrixAt(i, dummy.matrix);
 
-      // Line-colored roundel mounted directly on top of connecting post (2.66u)
-      dummy.position.set(exX + 1.52 * sinR, ey + 2.66, exZ + 1.52 * cosR);
+      // Line-colored roundel mounted directly on top of connecting post
+      dummy.position.set(exX + 1.54 * sinR, ey + 2.66, exZ + 1.54 * cosR);
       dummy.rotation.set(Math.PI * 0.5, ry, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       badgeInst.setMatrixAt(i, dummy.matrix);
-      col.setHex(lineColorFromTag(ex.line || ex.name || ""));
       badgeInst.setColorAt(i, col);
 
       snappedFurnitureObstacles.push({ x: exX, z: exZ, r: 1.7 });
     });
-    baseInst.instanceMatrix.needsUpdate = true;
-    poleInst.instanceMatrix.needsUpdate = true;
-    roofInst.instanceMatrix.needsUpdate = true;
-    signPostInst.instanceMatrix.needsUpdate = true;
-    badgeInst.instanceMatrix.needsUpdate = true;
-    if (badgeInst.instanceColor) badgeInst.instanceColor.needsUpdate = true;
-    group.add(baseInst, poleInst, roofInst, signPostInst, badgeInst);
+    for (const im of [sideWallInst, backWallInst, wellInst, poleInst, roofInst, headerInst, signPostInst, badgeInst]) {
+      im.instanceMatrix.needsUpdate = true;
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    }
+    group.add(sideWallInst, backWallInst, wellInst, poleInst, roofInst, headerInst, signPostInst, badgeInst);
+  }
+
+  // 7b. Korean L-Shaped Cantilever Traffic Signals at Major HD Intersections (4 InstancedMesh draw calls!)
+  const signalSpots = [];
+  for (const ix of hdData.intersections || []) {
+    if (ix.tier !== "brt_arterial" && ix.tier !== "arterial") continue;
+    if (sampleSeoulRiverCarve(ix.x, ix.z) < -0.1) continue;
+    if (signalSpots.some((s) => Math.hypot(s.x - ix.x, s.z - ix.z) < 26)) continue;
+    const sn = snapToSidewalkCurb(ix.x, ix.z, stitchedRoads, { extraClear: 1.25, maxPasses: 6 });
+    if (!sn.valid || sn.roadW <= 0) continue;
+    if (sampleSeoulRiverCarve(sn.x, sn.z) < -0.1) continue;
+    if (snappedFurnitureObstacles.some((o) => Math.hypot(o.x - sn.x, o.z - sn.z) < 3.6)) continue;
+    // Arm reaches back toward the intersection road center
+    const armYaw = Math.atan2(ix.x - sn.x, ix.z - sn.z);
+    signalSpots.push({ x: sn.x, z: sn.z, ry: armYaw, phase: signalSpots.length % 2 });
+    if (signalSpots.length >= (isYDP ? 24 : 20)) break;
+  }
+  if (signalSpots.length) {
+    const sCount = signalSpots.length;
+    const sigSteelMat = new THREE.MeshStandardMaterial({ color: 0x262e3a, roughness: 0.40, metalness: 0.78 });
+    const sigBoxMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.55, metalness: 0.35 });
+    const sigGlowG = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.4, roughness: 0.2 });
+    const sigGlowR = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.4, roughness: 0.2 });
+    nightGlowMats.push(sigGlowG, sigGlowR);
+
+    const poleInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.08, 0.11, 4.4, 8), sigSteelMat, sCount);
+    const armInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.09, 0.09, 3.1), sigSteelMat, sCount);
+    const headInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.15, 0.36, 0.28), sigBoxMat, sCount);
+    const greenSpots = signalSpots.filter((s) => s.phase === 0);
+    const redSpots = signalSpots.filter((s) => s.phase === 1);
+    const gLensInst = greenSpots.length ? new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 8, 6), sigGlowG, greenSpots.length) : null;
+    const rLensInst = redSpots.length ? new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 8, 6), sigGlowR, redSpots.length) : null;
+
+    let gi = 0, ri = 0;
+    signalSpots.forEach((s, i) => {
+      const sy = gy(s.x, s.z);
+      const sinR = Math.sin(s.ry);
+      const cosR = Math.cos(s.ry);
+      dummy.position.set(s.x, sy + 2.2, s.z);
+      dummy.rotation.set(0, s.ry, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      poleInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(s.x + sinR * 1.45, sy + 4.18, s.z + cosR * 1.45);
+      dummy.updateMatrix();
+      armInst.setMatrixAt(i, dummy.matrix);
+
+      const hx = s.x + sinR * 2.55;
+      const hz = s.z + cosR * 2.55;
+      dummy.position.set(hx, sy + 4.02, hz);
+      dummy.updateMatrix();
+      headInst.setMatrixAt(i, dummy.matrix);
+
+      if (s.phase === 0 && gLensInst) {
+        dummy.position.set(hx + cosR * 0.32, sy + 4.02, hz - sinR * 0.32);
+        dummy.updateMatrix();
+        gLensInst.setMatrixAt(gi++, dummy.matrix);
+      } else if (s.phase === 1 && rLensInst) {
+        dummy.position.set(hx - cosR * 0.32, sy + 4.02, hz + sinR * 0.32);
+        dummy.updateMatrix();
+        rLensInst.setMatrixAt(ri++, dummy.matrix);
+      }
+      snappedFurnitureObstacles.push({ x: s.x, z: s.z, r: 0.6 });
+    });
+    for (const im of [poleInst, armInst, headInst, gLensInst, rLensInst]) {
+      if (!im) continue;
+      im.instanceMatrix.needsUpdate = true;
+      group.add(im);
+    }
   }
 
   // 8. Real Park Trees & Boulevard Streetlamps (GPU Instanced CC0 Props)
@@ -1290,6 +1468,35 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       treeSpots.push({ x: tx, y: gy(tx, tz), z: tz, ry: ang, scale: 0.72 + (i % 4) * 0.14 });
     }
     if (treeSpots.length >= (isYDP ? 140 : 85)) break;
+  }
+  // Boulevard Street Trees (curb-snapped along HD arterials, skipping intersections/furniture/water!)
+  let blvdTreeCount = 0;
+  for (const r of hdData.roads) {
+    if ((r.tier !== "brt_arterial" && r.tier !== "arterial") || r.bridge || r.pts.length < 2) continue;
+    for (let i = 0; i < r.pts.length - 1 && blvdTreeCount < (isYDP ? 48 : 38); i++) {
+      const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1];
+      const segLen = Math.hypot(bx - ax, bz - az);
+      if (segLen < 14) continue;
+      const steps = Math.max(1, Math.floor(segLen / 26));
+      const dx = (bx - ax) / segLen;
+      const dz = (bz - az) / segLen;
+      for (let s = 0; s < steps && blvdTreeCount < (isYDP ? 48 : 38); s++) {
+        const t = (s + 0.5) / steps;
+        const side = (i + s) % 2 === 0 ? 1 : -1;
+        const off = (r.w || 6.0) * 0.5 + 1.85;
+        const rx = ax + (bx - ax) * t - dz * off * side;
+        const rz = az + (bz - az) * t + dx * off * side;
+        if (sampleSeoulRiverCarve(rx, rz) < -0.1) continue;
+        if (isYDP && Math.hypot(rx + 1572.1, rz - 241.9) < 12) continue;
+        if ((hdData.intersections || []).some((ix) => Math.hypot(ix.x - rx, ix.z - rz) < 10.5)) continue;
+        if (snappedFurnitureObstacles.some((o) => Math.hypot(o.x - rx, o.z - rz) < 6.0)) continue;
+        const sn = snapToSidewalkCurb(rx, rz, stitchedRoads, { extraClear: 1.55, maxPasses: 4 });
+        if (!sn.valid) continue;
+        if (treeSpots.some((ts) => Math.hypot(ts.x - sn.x, ts.z - sn.z) < 7.5)) continue;
+        treeSpots.push({ x: sn.x, y: gy(sn.x, sn.z), z: sn.z, ry: (blvdTreeCount * 1.7) % 6.28, scale: 0.58 + (blvdTreeCount % 3) * 0.08 });
+        blvdTreeCount++;
+      }
+    }
   }
   if (treeSpots.length) {
     const pines = treeSpots.filter((_, i) => i % 2 === 0);

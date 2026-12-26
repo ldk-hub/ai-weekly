@@ -189,21 +189,21 @@ export class SanctuaryAtmosphere {
       horizon: new THREE.Color(0x66778e),
     };
 
-    this._cSunNight = new THREE.Color(0x8bb4ff);
+    this._cSunNight = new THREE.Color(0xaac6ff);
     this._cSunDay = new THREE.Color(0xfff5dc);
     this._cSunDawn = new THREE.Color(0xffc88a);
     this._cSunSunset = new THREE.Color(0xff8f52);
-    this._cAmbNight = new THREE.Color(0x2d3f66);
+    this._cAmbNight = new THREE.Color(0x7a96ca);
     this._cAmbDay = new THREE.Color(0xeaf5ff);
     this._cAmbSunset = new THREE.Color(0xffcab0);
     this._cAmbRain = new THREE.Color(0x8fa3ba);
     this._cHemiSkyDay = new THREE.Color(0x7cc8ff);
     this._cHemiSkySunset = new THREE.Color(0xff9b85);
-    this._cHemiSkyNight = new THREE.Color(0x263b6b);
+    this._cHemiSkyNight = new THREE.Color(0x8aaae0);
     this._cHemiSkyRain = new THREE.Color(0x5d6e85);
     this._cHemiGroundDay = new THREE.Color(0x3b444e);
     this._cHemiGroundSunset = new THREE.Color(0x4a303d);
-    this._cHemiGroundNight = new THREE.Color(0x162033);
+    this._cHemiGroundNight = new THREE.Color(0x3b4960);
 
     this._tmpSky = new THREE.Color();
     this._tmpZenith = new THREE.Color();
@@ -487,8 +487,9 @@ export class SanctuaryAtmosphere {
 
     if (this.weatherMat) {
       this.weatherMat.map = getSoftParticleTexture(season === "rain" ? "rain" : season === "winter" ? "circle" : "petal");
-      this.weatherMat.size = season === "rain" ? 1.35 : season === "winter" ? 0.52 : season === "summer" ? 0.42 : 0.62;
-      this.weatherMat.opacity = season === "rain" ? 0.86 : 0.96;
+      // 봄 벚꽃 잎이 도로 위 큰 분홍 점으로 튀지 않도록 크기를 섬세하게 축소하고, 빗줄기는 선명하게 유지한다.
+      this.weatherMat.size = season === "rain" ? 1.15 : season === "winter" ? 0.46 : season === "summer" ? 0.36 : 0.42;
+      this.weatherMat.opacity = season === "rain" ? 0.72 : season === "spring" ? 0.62 : 0.86;
       this.weatherMat.blending = season === "summer" ? THREE.AdditiveBlending : THREE.NormalBlending;
       this.weatherMat.needsUpdate = true;
     }
@@ -615,10 +616,10 @@ export class SanctuaryAtmosphere {
     pts.frustumCulled = false;
     this.scene.add(pts);
 
-    // Reuse single scene fireworkLight (zero shader recompilations!)
+    // 야간 한강 수면에서 폭죽 플래시 포인트 라이트가 과반사되지 않도록 강도를 절제한다.
     this.fireworkLight.position.set(fw.x, fw.y, fw.z);
     this.fireworkLight.color.setHex(fw.pal[0]);
-    this._flashIntensity = 7.5;
+    this._flashIntensity = 2.6;
     this.fireworkLight.intensity = this._flashIntensity;
 
     fw.phase = "burst";
@@ -898,8 +899,13 @@ export class SanctuaryAtmosphere {
 
     if (this.scene.background?.isColor) this.scene.background.copy(this._tmpHorizon);
     if (this.scene.fog) {
-      this.scene.fog.color.copy(this._tmpHorizon);
-      this.scene.fog.density = isRain ? Math.max(0.0026, targetFog * 1.35) : targetFog;
+      // 4종 시간·날씨별 서울 대기 원근감 안개 정밀 튜닝 (과도한 근거리 탁함·야간 암전 방지)
+      const isNightNow = nightFactor > 0.65;
+      const isSunsetNow = sunsetFactor > 0.35 || dawnFactor > 0.35;
+      const fogColorHex = isRain ? 0x6d7d90 : isNightNow ? 0x0b1528 : isSunsetNow ? 0xd89c86 : 0xc4daf0;
+      this.scene.fog.color.setHex(fogColorHex);
+      const baseDensity = isRain ? 0.00058 : isNightNow ? 0.00042 : isSunsetNow ? 0.00044 : 0.00036;
+      this.scene.fog.density = baseDensity;
     }
 
     this._tmpSun
@@ -924,25 +930,29 @@ export class SanctuaryAtmosphere {
         this.lights.dirLight.target.position.set(anchorX, 0, anchorZ);
         this.lights.dirLight.target.updateMatrixWorld();
       }
-      const baseInt = (0.38 + dayFactor * 2.02 + twilight * 0.48) * (isRain ? 0.62 : 1.0);
-      this.lights.dirLight.intensity = baseInt + this._lightning * 0.9;
+      // 낮 자연광 2.15, 노을 1.85, 야간 선명한 달빛 0.56(_nightSafeRT 환경맵으로 과반사 없음), 우천 0.95
+      const baseInt = isRain
+        ? 0.95
+        : 0.56 + dayFactor * 1.59 + twilight * 0.34;
+      this.lights.dirLight.intensity = baseInt + this._lightning * 0.45;
     }
     if (this.lights.ambientLight) {
       this._tmpAmb
         .copy(this._cAmbNight)
         .lerp(this._cAmbDay, dayFactor)
         .lerp(this._cAmbSunset, twilight * 0.62);
-      if (biomeSkyWeight > 0.01) this._tmpAmb.lerp(this._biomeAmb, biomeSkyWeight * 0.7);
-      if (isRain) this._tmpAmb.lerp(this._cAmbRain, 0.7);
+      if (biomeSkyWeight > 0.01) this._tmpAmb.lerp(this._biomeAmb, biomeSkyWeight * 0.45);
+      if (isRain) this._tmpAmb.lerp(this._cAmbRain, 0.72);
       this.lights.ambientLight.color.copy(this._tmpAmb);
-      this.lights.ambientLight.intensity = (0.18 + dayFactor * 0.56 + twilight * 0.04) * (isRain ? 0.85 : 1.0);
+      // 야간 도로·저층 건물 시야가 검게 묻히지 않도록 충분한 쿨네이비 보조광 확보
+      this.lights.ambientLight.intensity = (0.82 - dayFactor * 0.20 + twilight * 0.06) * (isRain ? 0.96 : 1.0);
     }
     if (this.lights.hemiLight) {
       this._tmpHemi
         .copy(this._cHemiSkyNight)
         .lerp(this._cHemiSkyDay, dayFactor)
         .lerp(this._cHemiSkySunset, twilight * 0.72);
-      if (biomeSkyWeight > 0.01) this._tmpHemi.lerp(this._biomeHemi, biomeSkyWeight * 0.7);
+      if (biomeSkyWeight > 0.01) this._tmpHemi.lerp(this._biomeHemi, biomeSkyWeight * 0.45);
       if (isRain) this._tmpHemi.lerp(this._cHemiSkyRain, 0.78);
       this.lights.hemiLight.color.copy(this._tmpHemi);
       if (this.lights.hemiLight.groundColor) {
@@ -952,7 +962,7 @@ export class SanctuaryAtmosphere {
           .lerp(this._cHemiGroundSunset, twilight * 0.65);
         this.lights.hemiLight.groundColor.copy(this._tmpHemiGround);
       }
-      this.lights.hemiLight.intensity = (0.22 + dayFactor * 0.66 + twilight * 0.08) * (isRain ? 0.78 : 1.0);
+      this.lights.hemiLight.intensity = (0.98 - dayFactor * 0.32 + twilight * 0.08) * (isRain ? 0.94 : 1.0);
     }
 
     // Export unified sky state snapshot for CartoonSkyDecor shader, bloom & park lighting

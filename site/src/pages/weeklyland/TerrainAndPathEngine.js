@@ -71,8 +71,10 @@ export class TerrainAndPathEngine {
     this._waterTime = 0;
     this.themePalette = STAGE_PALETTES["sunlit-meadow"];
     this.unifiedBiomeMode = true;
-    this._waterTintDay = new THREE.Color(0x1f6485);
-    this._waterTintNight = new THREE.Color(0x0b223a);
+    this._waterTintDay = new THREE.Color(0x1b4e6b);
+    this._waterTintSunset = new THREE.Color(0x2b3e52);
+    this._waterTintNight = new THREE.Color(0x163052);
+    this._waterTintRain = new THREE.Color(0x22384a);
 
     this._initHeights(terrainConfig);
     this._flattenTerrainAlongRoads(pathsConfig);
@@ -170,16 +172,16 @@ export class TerrainAndPathEngine {
     this.waterTex = getRealisticWaterNormalMap();
     this.waterTex.repeat.set(160, 160);
     this.waterMat = new THREE.MeshPhysicalMaterial({
-      color: 0x165270,
+      color: 0x1b4e6b,
       normalMap: this.waterTex,
-      normalScale: new THREE.Vector2(0.62, 0.62),
-      roughness: 0.08,
-      metalness: 0.22,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.09,
-      envMapIntensity: 2.1,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      roughness: 0.14,
+      metalness: 0.18,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.18,
+      envMapIntensity: 0.95,
       transparent: true,
-      opacity: 0.94,
+      opacity: 0.95,
     });
     this.waterMesh = new THREE.Mesh(waterGeo, this.waterMat);
     this.waterMesh.position.y = this.waterLevel;
@@ -1029,15 +1031,32 @@ export class TerrainAndPathEngine {
     return { index: nextIdx, position: this.walkWaypoints[nextIdx] };
   }
 
-  update(dt, isNight) {
+  update(dt, isNight, opts = null) {
     this._waterTime += dt;
     if (this.waterTex) {
       this.waterTex.offset.x = (this._waterTime * 0.04) % 1;
       this.waterTex.offset.y = (this._waterTime * 0.015) % 1;
     }
-    if (this.waterMesh) {
+    if (this.waterMesh && this.waterMat) {
+      const k = Math.min(1, dt * 3.0);
+      const timeKey = opts?.timeKey || (isNight ? "night" : "day");
+      const isRaining = Boolean(opts?.isRaining);
       this.waterMesh.position.y = this.waterLevel + Math.sin(this._waterTime * 1.2) * 0.03;
-      this.waterMat.color.lerp(isNight ? this._waterTintNight : this._waterTintDay, Math.min(1, dt * 3.0));
+      const targetColor = timeKey === "night"
+        ? this._waterTintNight
+        : isRaining
+          ? this._waterTintRain
+          : timeKey === "sunset"
+            ? this._waterTintSunset
+            : this._waterTintDay;
+      this.waterMat.color.lerp(targetColor, k);
+      // 안전 PMREM(_nightSafeRT) 적용 상태에서 실키한 야간 한강 반사를 복원한다.
+      const targetRough = timeKey === "night" ? 0.22 : isRaining ? 0.22 : timeKey === "sunset" ? 0.16 : 0.14;
+      const targetCoat = timeKey === "night" ? 0.32 : isRaining ? 0.30 : 0.42;
+      const targetEnv = timeKey === "night" ? 0.72 : isRaining ? 0.65 : timeKey === "sunset" ? 0.80 : 0.95;
+      this.waterMat.roughness += (targetRough - this.waterMat.roughness) * k;
+      this.waterMat.clearcoat += (targetCoat - this.waterMat.clearcoat) * k;
+      this.waterMat.envMapIntensity += (targetEnv - this.waterMat.envMapIntensity) * k;
     }
   }
 
