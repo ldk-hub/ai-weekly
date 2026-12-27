@@ -736,3 +736,20 @@ html[data-theme="light"] .adm-btn-primary {
     font-size: 21px;
   }
 }
+
+.adm-gh-btn {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.adm-gh-btn:hover {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  opacity: 0.9;
+  transform: translateY(-1px);
+}

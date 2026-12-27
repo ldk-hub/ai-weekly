@@ -5365,3 +5365,29 @@ body.wl-park-page .header-container {
     padding: 20px 18px 16px;
   }
 }
+
+/* High-contrast GitHub Profile Landing CTA */
+.wl-hud-btn.wl-gh-btn,
+.wl-topbar-group .wl-hud-btn.wl-gh-btn,
+.wl-title-secondary-row .wl-hud-btn.wl-gh-btn,
+.wl-game-menu .wl-hud-btn.wl-gh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #f1f7fa;
+  color: #051118;
+  border-color: #f1f7fa;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.wl-hud-btn.wl-gh-btn:hover,
+.wl-topbar-group .wl-hud-btn.wl-gh-btn:hover,
+.wl-title-secondary-row .wl-hud-btn.wl-gh-btn:hover,
+.wl-game-menu .wl-hud-btn.wl-gh-btn:hover {
+  background: #5ce1e6;
+  border-color: #5ce1e6;
+  color: #051118;
+}

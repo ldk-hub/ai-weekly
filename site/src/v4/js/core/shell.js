@@ -16,6 +16,12 @@ const PRIMARY_TABS = [
   { id: 'benchmarks', href: 'benchmarks', label: '점유율·성능' },
 ];
 
+const GITHUB_PROFILE_URL = 'https://github.com/ldk-hub';
+
+function githubIconSvgHTML(size = 14) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>`;
+}
+
 const QUICK_JUMP_ITEMS = PRIMARY_TABS.map((t) => ({
   id: `tab:${t.id}`,
   group: '탭 이동',
@@ -33,6 +39,15 @@ QUICK_JUMP_ITEMS.push({
   badge: '3D',
   url: 'sanctuary',
   external: false,
+});
+QUICK_JUMP_ITEMS.push({
+  id: 'ext:github-profile',
+  group: '외부 링크',
+  title: 'GitHub 프로필 (@ldk-hub)',
+  subtitle: 'https://github.com/ldk-hub 로 이동',
+  badge: 'GitHub',
+  url: GITHUB_PROFILE_URL,
+  external: true,
 });
 
 const pageSearchItems = [];
@@ -460,6 +475,11 @@ function renderTopbarHTML(activeTab) {
         <a href="sanctuary" class="aw-world-btn hide-mobile${isWorld ? ' is-active' : ''}"${isWorld ? ' aria-current="page"' : ''} aria-label="위클리 서울 3D 오픈월드">
           <span>위클리 서울 3D</span>
         </a>
+        <a href="${GITHUB_PROFILE_URL}" class="aw-gh-btn" target="_blank" rel="noopener noreferrer" aria-label="ldk-hub GitHub 프로필로 이동 (새 탭)">
+          ${githubIconSvgHTML(14)}
+          <span>GitHub</span>
+          <span class="hide-mobile" aria-hidden="true">↗</span>
+        </a>
         <button type="button" class="aw-action-btn hide-mobile" id="theme-toggle" title="테마 전환">라이트</button>
         <button type="button" class="aw-mobile-nav-btn" id="aw-mobile-nav-btn" aria-expanded="false" aria-controls="aw-mobile-drawer" aria-label="메뉴 열기">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -473,8 +493,9 @@ function renderTopbarHTML(activeTab) {
       </nav>
       <div class="aw-mobile-drawer-actions">
         <a href="sanctuary" class="aw-world-btn${isWorld ? ' is-active' : ''}"${isWorld ? ' aria-current="page"' : ''}>위클리 서울 3D</a>
+        <a class="aw-gh-btn" href="${GITHUB_PROFILE_URL}" target="_blank" rel="noopener noreferrer">${githubIconSvgHTML(14)}<span>GitHub @ldk-hub ↗</span></a>
         <button type="button" class="aw-action-btn" id="aw-mobile-theme-toggle">라이트 모드</button>
-        <a class="aw-action-btn" href="https://github.com/ldk-hub/ai-weekly" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a class="aw-action-btn" href="https://github.com/ldk-hub/ai-weekly" target="_blank" rel="noopener noreferrer">저장소 ↗</a>
       </div>
     </div>
   `;
@@ -492,7 +513,8 @@ function renderFooterHTML(subscribeSourceUrl = 'https://ldk-hub.github.io/ai-wee
         <nav class="aw-footer-links" aria-label="푸터 메뉴">
           ${links}
           <a href="sanctuary">위클리 서울 3D</a>
-          <a href="https://github.com/ldk-hub/ai-weekly" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="${GITHUB_PROFILE_URL}" target="_blank" rel="noopener noreferrer">GitHub @ldk-hub ↗</a>
+          <a href="https://github.com/ldk-hub/ai-weekly" target="_blank" rel="noopener noreferrer">저장소 ↗</a>
         </nav>
       </div>
     </div>
