@@ -24,6 +24,7 @@ import {
   RealisticSkyEnvironment,
   setRealisticNightFactor,
   setRealisticRainWetness,
+  setRealisticWeatherState,
   getRealisticAssetStats,
   createSeoulGradeShader,
 } from "./weeklyland/RealisticPBRMaterials.js";
@@ -2849,10 +2850,18 @@ class WeeklyLandApp {
     const isRaining = Boolean(this.atmosphere.isRaining());
     const timeKey = this.atmosphere.getTimeKey();
     const nightFactor = timeKey === "night" ? 1.0 : timeKey === "sunset" ? 0.55 : timeKey === "dawn" ? 0.35 : 0.0;
-    setRealisticNightFactor(nightFactor, this.clock.elapsedTime);
+    const sunsetFactor = Math.max(skyState.sunsetFactor || 0, (skyState.dawnFactor || 0) * 0.85, timeKey === "sunset" ? 0.85 : 0);
+    const snowAmount = skyState.snowAmount || 0;
     const targetWet = isRaining ? 1.0 : 0.0;
     this._rainWetness += (targetWet - this._rainWetness) * Math.min(1, realDt * 1.8);
-    setRealisticRainWetness(this._rainWetness);
+    setRealisticWeatherState({
+      nightFactor,
+      rainWetness: this._rainWetness,
+      snowAmount,
+      sunsetFactor,
+      sunDir: skyState.sunDir,
+      elapsedSec: this.clock.elapsedTime,
+    });
     this.vehicle?.setRainWetness?.(this._rainWetness);
     if (this.skyEnv) {
       const elev = timeKey === "night" ? -4 : timeKey === "sunset" ? 5 : timeKey === "dawn" ? 8 : 34;
@@ -2860,19 +2869,28 @@ class WeeklyLandApp {
       const rayleigh = timeKey === "night" ? 0.45 : timeKey === "sunset" ? 2.6 : 1.45;
       this.skyEnv.updateAtmosphere({ elevationDeg: elev, azimuthDeg: 145, turbidity: turb, rayleigh, nightFactor, isRaining });
     }
-    if (this.lights?.dirLight) {
-      this.lights.dirLight.target.position.set(atmoCenter.x, 0, atmoCenter.z);
-      this.lights.dirLight.position.set(atmoCenter.x + 120, 175, atmoCenter.z + 95);
+    if (this.lights?.dirLight && skyState.sunDir) {
+      const snapX = Math.round(atmoCenter.x / 2) * 2;
+      const snapZ = Math.round(atmoCenter.z / 2) * 2;
+      const sunH = timeKey === "sunset" || timeKey === "dawn" ? 72 : 165;
+      const sunDist = timeKey === "sunset" || timeKey === "dawn" ? 195 : 155;
+      this.lights.dirLight.target.position.set(snapX, 0, snapZ);
+      this.lights.dirLight.position.set(
+        snapX + skyState.sunDir.x * sunDist,
+        Math.max(46, skyState.sunDir.y * sunH + 34),
+        snapZ + skyState.sunDir.z * sunDist
+      );
+      this.lights.dirLight.target.updateMatrixWorld();
     }
     if (this.bloomPass) {
       // 낮 과노출/한강 네온 폭발 방지, 노을·야간에만 절제된 글로우 허용
-      const targetStrength = (timeKey === "night" ? 0.20 : timeKey === "sunset" ? 0.09 : isRaining ? 0.07 : 0.05) + (skyState.bloomBoost || 0) * 0.16;
-      const targetThresh = timeKey === "night" ? 0.86 : timeKey === "sunset" ? 0.90 : 0.92;
+      const targetStrength = (timeKey === "night" ? 0.22 : timeKey === "sunset" ? 0.11 : isRaining ? 0.09 : 0.05) + (skyState.bloomBoost || 0) * 0.16;
+      const targetThresh = timeKey === "night" ? 0.84 : timeKey === "sunset" ? 0.88 : 0.92;
       this.bloomPass.strength += (targetStrength - this.bloomPass.strength) * Math.min(1, dt * 4);
       this.bloomPass.threshold += (targetThresh - this.bloomPass.threshold) * Math.min(1, dt * 4);
     }
     if (this.renderer) {
-      const targetExp = timeKey === "night" ? 1.24 : isRaining ? 1.02 : timeKey === "sunset" ? 1.00 : 1.04;
+      const targetExp = timeKey === "night" ? 1.28 : isRaining ? 1.03 : timeKey === "sunset" ? 1.02 : 1.04;
       this.renderer.toneMappingExposure += (targetExp - this.renderer.toneMappingExposure) * Math.min(1, dt * 3);
     }
 
@@ -2956,6 +2974,10 @@ class WeeklyLandApp {
       const curBoost = this.gradePass.uniforms.uSpeedBoost.value || 0;
       this.gradePass.uniforms.uSpeedBoost.value = curBoost + (targetBoost - curBoost) * Math.min(1, dt * 8);
       this.gradePass.uniforms.uNightFactor.value = nightFactor;
+      if (this.gradePass.uniforms.uRainWetness) this.gradePass.uniforms.uRainWetness.value = this._rainWetness;
+      if (this.gradePass.uniforms.uSunsetFactor) this.gradePass.uniforms.uSunsetFactor.value = sunsetFactor;
+      if (this.gradePass.uniforms.uSnowAmount) this.gradePass.uniforms.uSnowAmount.value = snowAmount;
+      if (this.gradePass.uniforms.uTime) this.gradePass.uniforms.uTime.value = this.clock.elapsedTime;
     }
 
     const riding = this.crowd.player.riding;

@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import {
   ARCHETYPE_NAMES,
   getArchitecturalPBRMaterial,
+  enhanceRoadPBRMaterial,
   registerRainWetMaterial,
 } from "./RealisticPBRMaterials.js";
 import { instanceGLBProp } from "./SeoulUrbanBlocks.js";
@@ -84,15 +85,23 @@ function createOSMRoadTexture(kind = "major") {
   canvas.height = h;
   const ctx = canvas.getContext("2d");
 
-  // Korean granite-asphalt base with subtle aggregate variation
+  // Korean granite-asphalt base with multi-scale mineral grain & worn tire tracks
   ctx.fillStyle = kind === "major" ? "#2e343e" : kind === "bridge" ? "#3b4351" : "#363c46";
   ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 1800; i++) {
-    const gx = (i * 73) % w;
-    const gy = (i * 137) % h;
-    const shade = 40 + ((i * 19) % 28);
-    ctx.fillStyle = `rgba(${shade},${shade + 4},${shade + 10},0.35)`;
-    ctx.fillRect(gx, gy, 2, 2);
+  for (let i = 0; i < 2800; i++) {
+    const gx = (i * 73 + ((i * 19) & 31)) % w;
+    const gy = (i * 137 + ((i * 13) & 15)) % h;
+    const shade = 36 + ((i * 19) % 36);
+    ctx.fillStyle = `rgba(${shade},${shade + 3},${shade + 8},0.34)`;
+    ctx.fillRect(gx, gy, i % 6 === 0 ? 3 : 2, 2);
+  }
+  for (const tx of kind === "major" || kind === "bridge" ? [0.16, 0.36, 0.64, 0.84] : [0.30, 0.70]) {
+    const tg = ctx.createLinearGradient(w * (tx - 0.06), 0, w * (tx + 0.06), 0);
+    tg.addColorStop(0.0, "rgba(15, 19, 25, 0.0)");
+    tg.addColorStop(0.5, "rgba(15, 19, 25, 0.22)");
+    tg.addColorStop(1.0, "rgba(15, 19, 25, 0.0)");
+    ctx.fillStyle = tg;
+    ctx.fillRect(w * (tx - 0.06), 0, w * 0.12, h);
   }
 
   // Subtle dark asphalt shoulder/curb edge + crisp lane lines
@@ -635,15 +644,18 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
         maxClusterRadius: 8.0,
       });
       if (ixGeo) {
-        const interMat = registerRainWetMaterial(
-          new THREE.MeshStandardMaterial({
-            color: 0x303640,
-            roughness: 0.86,
-            metalness: 0.05,
-            polygonOffset: true,
-            polygonOffsetFactor: -5,
-          }),
-          { dryRough: 0.86, wetRough: 0.2, dryEnv: 0.9, wetEnv: 2.15 }
+        const interMat = enhanceRoadPBRMaterial(
+          registerRainWetMaterial(
+            new THREE.MeshStandardMaterial({
+              color: 0x303640,
+              roughness: 0.86,
+              metalness: 0.05,
+              polygonOffset: true,
+              polygonOffsetFactor: -5,
+            }),
+            { dryRough: 0.86, wetRough: 0.17, dryEnv: 0.95, wetEnv: 2.35 }
+          ),
+          { puddleThreshold: 0.53 }
         );
         const ixMesh = new THREE.Mesh(ixGeo, interMat);
         ixMesh.receiveShadow = true;
@@ -660,16 +672,19 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
         const localTex = createOSMRoadTexture("local");
         const mesh = new THREE.Mesh(
           merged,
-          registerRainWetMaterial(
-            new THREE.MeshStandardMaterial({
-              map: localTex,
-              color: localTex ? 0xffffff : 0x3a404a,
-              roughness: 0.90,
-              metalness: 0.04,
-              polygonOffset: true,
-              polygonOffsetFactor: -1,
-            }),
-            { dryRough: 0.90, wetRough: 0.22, dryEnv: 0.9, wetEnv: 2.1 }
+          enhanceRoadPBRMaterial(
+            registerRainWetMaterial(
+              new THREE.MeshStandardMaterial({
+                map: localTex,
+                color: localTex ? 0xffffff : 0x3a404a,
+                roughness: 0.90,
+                metalness: 0.04,
+                polygonOffset: true,
+                polygonOffsetFactor: -1,
+              }),
+              { dryRough: 0.90, wetRough: 0.20, dryEnv: 0.95, wetEnv: 2.2 }
+            ),
+            { puddleThreshold: 0.58 }
           )
         );
         mesh.receiveShadow = true;
@@ -685,16 +700,19 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
         const majorTex = createOSMRoadTexture("major");
         const mesh = new THREE.Mesh(
           merged,
-          registerRainWetMaterial(
-            new THREE.MeshStandardMaterial({
-              map: majorTex,
-              color: majorTex ? 0xffffff : 0x303640,
-              roughness: 0.86,
-              metalness: 0.05,
-              polygonOffset: true,
-              polygonOffsetFactor: -2,
-            }),
-            { dryRough: 0.86, wetRough: 0.17, dryEnv: 1.0, wetEnv: 2.35 }
+          enhanceRoadPBRMaterial(
+            registerRainWetMaterial(
+              new THREE.MeshStandardMaterial({
+                map: majorTex,
+                color: majorTex ? 0xffffff : 0x303640,
+                roughness: 0.86,
+                metalness: 0.05,
+                polygonOffset: true,
+                polygonOffsetFactor: -2,
+              }),
+              { dryRough: 0.86, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.45 }
+            ),
+            { puddleThreshold: 0.54 }
           )
         );
         mesh.receiveShadow = true;
@@ -710,17 +728,20 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
         const bridgeTex = createOSMRoadTexture("bridge");
         const mesh = new THREE.Mesh(
           merged,
-          registerRainWetMaterial(
-            new THREE.MeshStandardMaterial({
-              map: bridgeTex,
-              color: bridgeTex ? 0xffffff : 0x454e5c,
-              roughness: 0.80,
-              metalness: 0.14,
-              side: THREE.DoubleSide,
-              polygonOffset: true,
-              polygonOffsetFactor: -2,
-            }),
-            { dryRough: 0.80, wetRough: 0.18, dryEnv: 1.0, wetEnv: 2.3 }
+          enhanceRoadPBRMaterial(
+            registerRainWetMaterial(
+              new THREE.MeshStandardMaterial({
+                map: bridgeTex,
+                color: bridgeTex ? 0xffffff : 0x454e5c,
+                roughness: 0.80,
+                metalness: 0.14,
+                side: THREE.DoubleSide,
+                polygonOffset: true,
+                polygonOffsetFactor: -2,
+              }),
+              { dryRough: 0.80, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.4 }
+            ),
+            { puddleThreshold: 0.58 }
           )
         );
         mesh.receiveShadow = true;

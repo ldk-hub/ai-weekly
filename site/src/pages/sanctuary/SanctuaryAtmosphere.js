@@ -40,13 +40,43 @@ function getSoftParticleTexture(shape = "circle") {
     ctx.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2);
     ctx.fill();
   } else if (shape === "rain") {
-    const g = ctx.createLinearGradient(32, 4, 32, 60);
-    g.addColorStop(0, "rgba(186,230,253,0)");
-    g.addColorStop(0.35, "rgba(186,230,253,0.92)");
-    g.addColorStop(0.8, "rgba(224,242,254,0.98)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
+    // Wind-slanted tapered aerodynamic rain streak (much more photographic than chunky bars)
+    ctx.save();
+    ctx.translate(32, 32);
+    ctx.rotate(-0.14);
+    const g = ctx.createLinearGradient(0, -29, 0, 29);
+    g.addColorStop(0.0, "rgba(210,235,255,0)");
+    g.addColorStop(0.25, "rgba(205,234,255,0.45)");
+    g.addColorStop(0.78, "rgba(235,248,255,0.96)");
+    g.addColorStop(1.0, "rgba(255,255,255,0)");
     ctx.fillStyle = g;
-    ctx.fillRect(28, 4, 8, 56);
+    ctx.beginPath();
+    ctx.moveTo(0, -29);
+    ctx.lineTo(2.4, 24);
+    ctx.lineTo(0, 29);
+    ctx.lineTo(-2.4, 24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  } else if (shape === "splash") {
+    // Ultra-subtle soft mist spray puff at road surface (no harsh bubble ring outline!)
+    const g = ctx.createRadialGradient(32, 42, 1, 32, 38, 22);
+    g.addColorStop(0.0, "rgba(232,244,255,0.72)");
+    g.addColorStop(0.45, "rgba(210,234,255,0.28)");
+    g.addColorStop(1.0, "rgba(210,234,255,0.0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(32, 40, 22, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (shape === "snow") {
+    // Soft luminous crystalline snowflake core + airy halo
+    const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 28);
+    g.addColorStop(0.0, "rgba(255,255,255,1.0)");
+    g.addColorStop(0.35, "rgba(240,248,255,0.92)");
+    g.addColorStop(0.70, "rgba(220,238,255,0.28)");
+    g.addColorStop(1.0, "rgba(220,238,255,0.0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
   } else if (shape === "star") {
     const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
     g.addColorStop(0, "rgba(255,255,255,1)");
@@ -189,21 +219,21 @@ export class SanctuaryAtmosphere {
       horizon: new THREE.Color(0x66778e),
     };
 
-    this._cSunNight = new THREE.Color(0xaac6ff);
-    this._cSunDay = new THREE.Color(0xfff5dc);
-    this._cSunDawn = new THREE.Color(0xffc88a);
-    this._cSunSunset = new THREE.Color(0xff8f52);
-    this._cAmbNight = new THREE.Color(0x7a96ca);
-    this._cAmbDay = new THREE.Color(0xeaf5ff);
-    this._cAmbSunset = new THREE.Color(0xffcab0);
-    this._cAmbRain = new THREE.Color(0x8fa3ba);
-    this._cHemiSkyDay = new THREE.Color(0x7cc8ff);
-    this._cHemiSkySunset = new THREE.Color(0xff9b85);
-    this._cHemiSkyNight = new THREE.Color(0x8aaae0);
-    this._cHemiSkyRain = new THREE.Color(0x5d6e85);
-    this._cHemiGroundDay = new THREE.Color(0x3b444e);
-    this._cHemiGroundSunset = new THREE.Color(0x4a303d);
-    this._cHemiGroundNight = new THREE.Color(0x3b4960);
+    this._cSunNight = new THREE.Color(0xb4ceff);
+    this._cSunDay = new THREE.Color(0xfff4de);
+    this._cSunDawn = new THREE.Color(0xffc688);
+    this._cSunSunset = new THREE.Color(0xff8c48);
+    this._cAmbNight = new THREE.Color(0x6d8cc2);
+    this._cAmbDay = new THREE.Color(0xf2f4f8);
+    this._cAmbSunset = new THREE.Color(0xf7c2a8);
+    this._cAmbRain = new THREE.Color(0x889cb4);
+    this._cHemiSkyDay = new THREE.Color(0xa6d2fa);
+    this._cHemiSkySunset = new THREE.Color(0xf29a82);
+    this._cHemiSkyNight = new THREE.Color(0x7c9ed6);
+    this._cHemiSkyRain = new THREE.Color(0x687b92);
+    this._cHemiGroundDay = new THREE.Color(0x4a4e54);
+    this._cHemiGroundSunset = new THREE.Color(0x4c363e);
+    this._cHemiGroundNight = new THREE.Color(0x3a4962);
 
     this._tmpSky = new THREE.Color();
     this._tmpZenith = new THREE.Color();
@@ -216,17 +246,21 @@ export class SanctuaryAtmosphere {
     this._tmpBurstColor = new THREE.Color();
     this._sunDir = new THREE.Vector3(0.45, 0.65, -0.58).normalize();
 
-    this._weatherMaxCount = 420;
+    this._weatherMaxCount = 640;
     this._weatherDensityScale = 1.0;
     this._autoWeatherScale = 1.0;
-    this._weatherActiveCount = 420;
+    this._weatherActiveCount = 640;
+    this._splashMaxCount = 150;
     this._dtEma = 0.0167;
 
     this._lightning = 0;
     this._lightningCooldown = 4.5;
+    this._snowAmount = 0;
     this._skyState = {
       isNight: false,
       isRain: false,
+      isWinter: false,
+      snowAmount: 0,
       dawnFactor: 0,
       sunsetFactor: 0,
       twilightFactor: 0,
@@ -426,6 +460,32 @@ export class SanctuaryAtmosphere {
     this.weatherPoints = new THREE.Points(this.weatherGeom, this.weatherMat);
     this.weatherPoints.frustumCulled = false;
     this.scene.add(this.weatherPoints);
+
+    // Road-surface raindrop splash mist layer (active only in rain, zero per-frame allocations)
+    const sCount = this._splashMaxCount;
+    const sPos = new Float32Array(sCount * 3);
+    this._splashSeeds = new Float32Array(sCount);
+    for (let i = 0; i < sCount; i++) {
+      sPos[i * 3] = (Math.random() - 0.5) * 62;
+      sPos[i * 3 + 1] = 0.28;
+      sPos[i * 3 + 2] = (Math.random() - 0.5) * 62;
+      this._splashSeeds[i] = Math.random();
+    }
+    this._splashGeom = new THREE.BufferGeometry();
+    this._splashGeom.setAttribute("position", new THREE.BufferAttribute(sPos, 3));
+    this._splashMat = new THREE.PointsMaterial({
+      map: getSoftParticleTexture("splash"),
+      color: 0xdbeafe,
+      size: 0.22,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+    });
+    this._splashPoints = new THREE.Points(this._splashGeom, this._splashMat);
+    this._splashPoints.frustumCulled = false;
+    this._splashPoints.visible = false;
+    this.scene.add(this._splashPoints);
+
     this._syncWeatherDrawRange();
     this._reseedWeatherColors(this.getCurrentSeason());
   }
@@ -486,10 +546,10 @@ export class SanctuaryAtmosphere {
     colAttr.needsUpdate = true;
 
     if (this.weatherMat) {
-      this.weatherMat.map = getSoftParticleTexture(season === "rain" ? "rain" : season === "winter" ? "circle" : "petal");
-      // 봄 벚꽃 잎이 도로 위 큰 분홍 점으로 튀지 않도록 크기를 섬세하게 축소하고, 빗줄기는 선명하게 유지한다.
-      this.weatherMat.size = season === "rain" ? 1.15 : season === "winter" ? 0.46 : season === "summer" ? 0.36 : 0.42;
-      this.weatherMat.opacity = season === "rain" ? 0.72 : season === "spring" ? 0.62 : 0.86;
+      this.weatherMat.map = getSoftParticleTexture(season === "rain" ? "rain" : season === "winter" ? "snow" : "petal");
+      // 봄 벚꽃 잎이 도로 위 큰 분홍 점으로 튀지 않도록 크기를 섬세하게 축소하고, 빗줄기는 날렵한 실사 사선으로 표현한다.
+      this.weatherMat.size = season === "rain" ? 1.48 : season === "winter" ? 0.52 : season === "summer" ? 0.36 : 0.40;
+      this.weatherMat.opacity = season === "rain" ? 0.78 : season === "spring" ? 0.58 : 0.86;
       this.weatherMat.blending = season === "summer" ? THREE.AdditiveBlending : THREE.NormalBlending;
       this.weatherMat.needsUpdate = true;
     }
@@ -902,9 +962,18 @@ export class SanctuaryAtmosphere {
       // 4종 시간·날씨별 서울 대기 원근감 안개 정밀 튜닝 (과도한 근거리 탁함·야간 암전 방지)
       const isNightNow = nightFactor > 0.65;
       const isSunsetNow = sunsetFactor > 0.35 || dawnFactor > 0.35;
-      const fogColorHex = isRain ? 0x6d7d90 : isNightNow ? 0x0b1528 : isSunsetNow ? 0xd89c86 : 0xc4daf0;
+      const isWinterNow = curSeason === "winter";
+      const fogColorHex = isRain
+        ? (isNightNow ? 0x162234 : 0x6c7d92)
+        : isNightNow
+          ? 0x0e1a30
+          : isSunsetNow
+            ? 0xdc9d82
+            : isWinterNow
+              ? 0xd0dfee
+              : 0xc8dcf0;
       this.scene.fog.color.setHex(fogColorHex);
-      const baseDensity = isRain ? 0.00058 : isNightNow ? 0.00042 : isSunsetNow ? 0.00044 : 0.00036;
+      const baseDensity = isRain ? 0.00068 : isWinterNow ? 0.00046 : isNightNow ? 0.00040 : isSunsetNow ? 0.00045 : 0.00034;
       this.scene.fog.density = baseDensity;
     }
 
@@ -930,11 +999,11 @@ export class SanctuaryAtmosphere {
         this.lights.dirLight.target.position.set(anchorX, 0, anchorZ);
         this.lights.dirLight.target.updateMatrixWorld();
       }
-      // 낮 자연광 2.15, 노을 1.85, 야간 선명한 달빛 0.56(_nightSafeRT 환경맵으로 과반사 없음), 우천 0.95
+      // 낮 자연광 2.25, 노을 1.92, 야간 선명한 달빛 0.68(_nightSafeRT 환경맵으로 과반사 없음), 우천 0.96
       const baseInt = isRain
-        ? 0.95
-        : 0.56 + dayFactor * 1.59 + twilight * 0.34;
-      this.lights.dirLight.intensity = baseInt + this._lightning * 0.45;
+        ? (0.96 - nightFactor * 0.36)
+        : 0.68 + dayFactor * 1.57 + twilight * 0.36;
+      this.lights.dirLight.intensity = baseInt + this._lightning * 0.65;
     }
     if (this.lights.ambientLight) {
       this._tmpAmb
@@ -944,8 +1013,8 @@ export class SanctuaryAtmosphere {
       if (biomeSkyWeight > 0.01) this._tmpAmb.lerp(this._biomeAmb, biomeSkyWeight * 0.45);
       if (isRain) this._tmpAmb.lerp(this._cAmbRain, 0.72);
       this.lights.ambientLight.color.copy(this._tmpAmb);
-      // 야간 도로·저층 건물 시야가 검게 묻히지 않도록 충분한 쿨네이비 보조광 확보
-      this.lights.ambientLight.intensity = (0.82 - dayFactor * 0.20 + twilight * 0.06) * (isRain ? 0.96 : 1.0);
+      // 야간 도로·저층 차량 실루엣이 검게 뭉개지지 않도록 균형 잡힌 쿨네이비 보조광 확보
+      this.lights.ambientLight.intensity = (0.92 - dayFactor * 0.28 + twilight * 0.06) * (isRain ? 0.96 : 1.0) + this._lightning * 0.22;
     }
     if (this.lights.hemiLight) {
       this._tmpHemi
@@ -962,12 +1031,17 @@ export class SanctuaryAtmosphere {
           .lerp(this._cHemiGroundSunset, twilight * 0.65);
         this.lights.hemiLight.groundColor.copy(this._tmpHemiGround);
       }
-      this.lights.hemiLight.intensity = (0.98 - dayFactor * 0.32 + twilight * 0.08) * (isRain ? 0.94 : 1.0);
+      this.lights.hemiLight.intensity = (1.06 - dayFactor * 0.36 + twilight * 0.08) * (isRain ? 0.96 : 1.0);
     }
 
     // Export unified sky state snapshot for CartoonSkyDecor shader, bloom & park lighting
+    const isWinter = curSeason === "winter";
+    const targetSnow = isWinter ? 1.0 : 0.0;
+    this._snowAmount += (targetSnow - this._snowAmount) * Math.min(1, dt * 1.4);
     this._skyState.isNight = nightFactor > 0.6 || targetNightBoost > 0.52;
     this._skyState.isRain = isRain;
+    this._skyState.isWinter = isWinter;
+    this._skyState.snowAmount = this._snowAmount;
     this._skyState.dawnFactor = dawnFactor;
     this._skyState.sunsetFactor = sunsetFactor;
     this._skyState.twilightFactor = twilight;
@@ -1041,9 +1115,9 @@ export class SanctuaryAtmosphere {
         let z = posAttr.getZ(i);
 
         if (season === "rain") {
-          x += (-3.4 + v.vx * 0.35) * dt;
-          y += (v.vy * 8.2 - 10.5) * dt;
-          z += (-1.2 + v.vz * 0.35) * dt;
+          x += (-4.6 + v.vx * 0.4) * dt;
+          y += (v.vy * 10.4 - 13.5) * dt;
+          z += (-1.5 + v.vz * 0.4) * dt;
           if (y < 0.2) y = 26 + Math.random() * 6;
         } else if (season === "summer") {
           x += Math.sin(nowSec * 1.4 + v.phase) * 1.2 * dt;
@@ -1076,6 +1150,33 @@ export class SanctuaryAtmosphere {
         posAttr.setXYZ(i, x, y, z);
       }
       posAttr.needsUpdate = true;
+    }
+
+    // Road-surface raindrop splash mist pulse around hero/camera during rain
+    if (this._splashPoints && this._splashMat && this._splashGeom) {
+      const showSplash = Boolean(this._weatherEnabled && season === "rain");
+      this._splashPoints.visible = showSplash;
+      if (showSplash) {
+        const sAttr = this._splashGeom.attributes.position;
+        const cx = this._heroPos.x;
+        const cz = this._heroPos.z;
+        const groundBase = Math.max(0.22, (this._heroPos.y || 0) - 0.24);
+        const nowSec = performance.now() * 0.001;
+        this._splashMat.opacity = 0.26 + 0.08 * Math.sin(nowSec * 9.0);
+        for (let i = 0; i < sAttr.count; i++) {
+          this._splashSeeds[i] += dt * (3.2 + (i % 5) * 0.5);
+          if (this._splashSeeds[i] >= 1.0) {
+            this._splashSeeds[i] -= 1.0;
+            const ang = Math.random() * Math.PI * 2;
+            const rad = 3.5 + Math.random() * 32.0;
+            sAttr.setXYZ(i, cx + Math.cos(ang) * rad, groundBase + 0.04, cz + Math.sin(ang) * rad);
+          } else {
+            const curY = groundBase + 0.03 + Math.sin(this._splashSeeds[i] * Math.PI) * 0.08;
+            sAttr.setY(i, curY);
+          }
+        }
+        sAttr.needsUpdate = true;
+      }
     }
 
     // 4. Night-Only Announced Grand Fireworks Festival
@@ -1112,6 +1213,11 @@ export class SanctuaryAtmosphere {
       this.scene.remove(this.weatherPoints);
       this.weatherGeom?.dispose();
       this.weatherMat?.dispose();
+    }
+    if (this._splashPoints) {
+      this.scene.remove(this._splashPoints);
+      this._splashGeom?.dispose();
+      this._splashMat?.dispose();
     }
     if (this.fireworkLight) {
       this.scene.remove(this.fireworkLight);

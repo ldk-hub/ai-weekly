@@ -6,6 +6,7 @@ import {
   getRealisticRoadPBRSet,
   getRealisticGroundPBRSet,
   getRealisticWaterNormalMap,
+  enhanceRoadPBRMaterial,
   registerRainWetMaterial,
 } from "./RealisticPBRMaterials.js";
 import {
@@ -640,34 +641,40 @@ export class TerrainAndPathEngine {
       const sidewalkMap = curbSet.map.clone();
       sidewalkMap.repeat.set(5, 1);
       sidewalkMap.needsUpdate = true;
-      const pathMat = registerRainWetMaterial(
-        new THREE.MeshStandardMaterial({
-          color: palette.main,
-          map: roadSet.map,
-          normalMap: roadSet.normalMap,
-          normalScale: new THREE.Vector2(0.55, 0.55),
-          ...(roadSet.roughnessMap ? { roughnessMap: roadSet.roughnessMap } : {}),
-          roughness: 0.84,
-          metalness: 0.06,
-          side: THREE.DoubleSide,
-          polygonOffset: true,
-          polygonOffsetFactor: -3,
-        }),
-        { dryRough: 0.84, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.45 }
+      const pathMat = enhanceRoadPBRMaterial(
+        registerRainWetMaterial(
+          new THREE.MeshStandardMaterial({
+            color: palette.main,
+            map: roadSet.map,
+            normalMap: roadSet.normalMap,
+            normalScale: new THREE.Vector2(0.58, 0.58),
+            ...(roadSet.roughnessMap ? { roughnessMap: roadSet.roughnessMap } : {}),
+            roughness: 0.84,
+            metalness: 0.06,
+            side: THREE.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: -3,
+          }),
+          { dryRough: 0.84, wetRough: 0.15, dryEnv: 1.0, wetEnv: 2.5 }
+        ),
+        { puddleThreshold: 0.54, wearStrength: 0.15 }
       );
-      const curbMat = registerRainWetMaterial(
-        new THREE.MeshStandardMaterial({
-          color: 0xdce2ea,
-          map: sidewalkMap,
-          normalMap: curbSet.normalMap,
-          normalScale: new THREE.Vector2(0.45, 0.45),
-          roughness: 0.86,
-          metalness: 0.04,
-          side: THREE.DoubleSide,
-          polygonOffset: true,
-          polygonOffsetFactor: -1,
-        }),
-        { dryRough: 0.86, wetRough: 0.28, dryEnv: 0.9, wetEnv: 1.85 }
+      const curbMat = enhanceRoadPBRMaterial(
+        registerRainWetMaterial(
+          new THREE.MeshStandardMaterial({
+            color: 0xdce2ea,
+            map: sidewalkMap,
+            normalMap: curbSet.normalMap,
+            normalScale: new THREE.Vector2(0.45, 0.45),
+            roughness: 0.86,
+            metalness: 0.04,
+            side: THREE.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: -1,
+          }),
+          { dryRough: 0.86, wetRough: 0.28, dryEnv: 0.9, wetEnv: 1.85 }
+        ),
+        { puddleThreshold: 0.62, wearStrength: 0.08, snowEdgeStrength: 0.55, isSidewalk: true }
       );
 
       const curve = new THREE.CatmullRomCurve3(pts, Boolean(pathDef.closed), "centripetal", 0.25);
@@ -779,18 +786,21 @@ export class TerrainAndPathEngine {
       interTex.colorSpace = THREE.SRGBColorSpace;
       interTex.anisotropy = 8;
     }
-    const interMat = registerRainWetMaterial(
-      new THREE.MeshStandardMaterial({
-        color: 0xdce3ec,
-        ...(interTex ? { map: interTex } : {}),
-        normalMap: roadBaseSet.normalMap,
-        normalScale: new THREE.Vector2(0.42, 0.42),
-        roughness: 0.84,
-        metalness: 0.06,
-        polygonOffset: true,
-        polygonOffsetFactor: -5,
-      }),
-      { dryRough: 0.84, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.45 }
+    const interMat = enhanceRoadPBRMaterial(
+      registerRainWetMaterial(
+        new THREE.MeshStandardMaterial({
+          color: 0xdce3ec,
+          ...(interTex ? { map: interTex } : {}),
+          normalMap: roadBaseSet.normalMap,
+          normalScale: new THREE.Vector2(0.48, 0.48),
+          roughness: 0.84,
+          metalness: 0.06,
+          polygonOffset: true,
+          polygonOffsetFactor: -5,
+        }),
+        { dryRough: 0.84, wetRough: 0.15, dryEnv: 1.0, wetEnv: 2.5 }
+      ),
+      { puddleThreshold: 0.52, wearStrength: 0.16 }
     );
     const interGeo = new THREE.PlaneGeometry(1, 1);
     interGeo.rotateX(-Math.PI / 2);

@@ -391,7 +391,7 @@ def build_wheel(name, loc, radius, width, tire_mat, rim_mat, rotor_mat, caliper_
     )
     parts.append(lip)
 
-    # Brushed steel brake rotor disc
+    # Brushed steel brake rotor disc + center hat
     rotor = create_cylinder(
         name + "_Rotor",
         (loc[0] + sign_x * width * 0.08, loc[1], loc[2]),
@@ -399,8 +399,15 @@ def build_wheel(name, loc, radius, width, tire_mat, rim_mat, rotor_mat, caliper_
         rim_r * 0.78, 0.036, 22, rotor_mat
     )
     parts.append(rotor)
+    rotor_hat = create_cylinder(
+        name + "_RotorHat",
+        (loc[0] + sign_x * width * 0.14, loc[1], loc[2]),
+        (0, math.pi * 0.5, 0),
+        rim_r * 0.36, 0.055, 16, tire_mat
+    )
+    parts.append(rotor_hat)
 
-    # Center lock nut cap
+    # Center lock nut cap + lug bolts ring
     hubcap = create_cylinder(
         name + "_HubCap",
         (loc[0] + sign_x * width * 0.28, loc[1], loc[2]),
@@ -408,6 +415,15 @@ def build_wheel(name, loc, radius, width, tire_mat, rim_mat, rotor_mat, caliper_
         rim_r * 0.22, width * 0.16, 14, rim_mat, bevel=0.008
     )
     parts.append(hubcap)
+    for k in range(5):
+        la = (k / 5.0) * math.tau
+        lug = create_cylinder(
+            f"{name}_Lug_{k}",
+            (loc[0] + sign_x * width * 0.34, loc[1] + math.cos(la) * rim_r * 0.14, loc[2] + math.sin(la) * rim_r * 0.14),
+            (0, math.pi * 0.5, 0),
+            0.011, 0.024, 6, rotor_mat
+        )
+        parts.append(lug)
 
     # 5-Y Twin Forged Spokes (concave dish angle from hub out to forged lip)
     for k in range(5):
@@ -445,20 +461,20 @@ def build_wheel(name, loc, radius, width, tire_mat, rim_mat, rotor_mat, caliper_
 def build_seoul_hyper_ev():
     clear_scene()
 
-    # Standard PBR materials matched to SeoulVehicleEngine._tuneClonedMat()
-    paint_mat = make_pbr_mat("CarPaint", (0.04, 0.29, 0.62), metallic=0.82, roughness=0.11, coat=1.0, coat_rough=0.04)
-    glass_mat = make_pbr_mat("CarGlass", (0.04, 0.08, 0.14), metallic=0.12, roughness=0.04, coat=1.0, coat_rough=0.02, alpha=0.45)
-    carbon_mat = make_pbr_mat("CarbonTrim", (0.045, 0.050, 0.062), metallic=0.42, roughness=0.26, coat=0.75, coat_rough=0.08)
-    head_mat = make_pbr_mat("LEDHeadlight", (0.94, 0.99, 1.0), metallic=0.08, roughness=0.06, emission=(0.82, 0.95, 1.0), emit_str=3.8)
-    tail_mat = make_pbr_mat("LEDTaillight", (0.95, 0.04, 0.07), metallic=0.12, roughness=0.08, emission=(1.0, 0.08, 0.10), emit_str=3.6)
-    cyan_led = make_pbr_mat("LEDAccentCyan", (0.06, 0.85, 1.0), metallic=0.1, roughness=0.12, emission=(0.08, 0.88, 1.0), emit_str=2.6)
-    rim_mat = make_pbr_mat("WheelRim", (0.84, 0.88, 0.94), metallic=0.92, roughness=0.14, coat=0.45)
-    rotor_mat = make_pbr_mat("BrakeRotor", (0.28, 0.30, 0.33), metallic=0.88, roughness=0.38)
-    caliper_mat = make_pbr_mat("BrakeCaliper", (0.04, 0.76, 0.96), metallic=0.35, roughness=0.24, coat=0.9)
-    tire_mat = make_pbr_mat("CarTire", (0.032, 0.034, 0.038), metallic=0.02, roughness=0.86)
-    cabin_mat = make_pbr_mat("CabinInterior", (0.07, 0.08, 0.10), metallic=0.08, roughness=0.68)
-    seat_trim_mat = make_pbr_mat("CabinSeatAccent", (0.08, 0.56, 0.82), metallic=0.18, roughness=0.46)
-    plate_mat = make_pbr_mat("EVPlate", (0.72, 0.88, 0.98), metallic=0.15, roughness=0.32)
+    # Standard PBR materials calibrated to physical albedo floors (>= sRGB 30) & restrained non-clipping LEDs
+    paint_mat = make_pbr_mat("CarPaint", (0.045, 0.27, 0.58), metallic=0.80, roughness=0.13, coat=1.0, coat_rough=0.035)
+    glass_mat = make_pbr_mat("CarGlass", (0.045, 0.075, 0.125), metallic=0.14, roughness=0.035, coat=1.0, coat_rough=0.02, alpha=0.46)
+    carbon_mat = make_pbr_mat("CarbonTrim", (0.055, 0.060, 0.072), metallic=0.38, roughness=0.28, coat=0.72, coat_rough=0.08)
+    head_mat = make_pbr_mat("LEDHeadlight", (0.94, 0.98, 1.0), metallic=0.08, roughness=0.06, emission=(0.86, 0.94, 1.0), emit_str=2.35)
+    tail_mat = make_pbr_mat("LEDTaillight", (0.88, 0.05, 0.07), metallic=0.12, roughness=0.08, emission=(0.98, 0.09, 0.10), emit_str=2.65)
+    cyan_led = make_pbr_mat("LEDAccentCyan", (0.10, 0.72, 0.88), metallic=0.12, roughness=0.14, emission=(0.14, 0.76, 0.94), emit_str=1.65)
+    rim_mat = make_pbr_mat("WheelRim", (0.66, 0.70, 0.76), metallic=0.92, roughness=0.22, coat=0.35)
+    rotor_mat = make_pbr_mat("BrakeRotor", (0.34, 0.36, 0.40), metallic=0.88, roughness=0.34)
+    caliper_mat = make_pbr_mat("BrakeCaliper", (0.06, 0.68, 0.92), metallic=0.38, roughness=0.22, coat=0.90)
+    tire_mat = make_pbr_mat("CarTire", (0.058, 0.062, 0.070), metallic=0.02, roughness=0.86)
+    cabin_mat = make_pbr_mat("CabinInterior", (0.075, 0.082, 0.096), metallic=0.08, roughness=0.68)
+    seat_trim_mat = make_pbr_mat("CabinSeatAccent", (0.08, 0.50, 0.74), metallic=0.18, roughness=0.46)
+    plate_mat = make_pbr_mat("EVPlate", (0.70, 0.80, 0.90), metallic=0.12, roughness=0.36)
 
     chassis_parts = []
 
@@ -511,39 +527,46 @@ def build_seoul_hyper_ev():
     roof_panel = create_box("RoofCenterPanel", (0.96, 0.94, 0.036), (0.0, 0.16, 1.235), mat=carbon_mat, bevel=0.016)
     chassis_parts.append(roof_panel)
 
-    # 3. Sculpted Hood Character Blades & Front Aero Splitter
-    chassis_parts.append(create_box("FrontSplitter", (1.64, 0.42, 0.038), (0.0, -2.23, 0.135), mat=carbon_mat, bevel=0.012))
+    # 3. Sculpted Flush-Tapered Front Aero Lip, Grille Blades & Side Character Sculpting
+    # (Replaces protruding boxy plank with flush integrated supercar chin lip + aero air curtains)
+    chassis_parts.append(create_box("FrontSplitterCenter", (1.28, 0.24, 0.034), (0.0, -2.26, 0.145), mat=carbon_mat, bevel=0.014))
+    chassis_parts.append(create_box("LowerGrilleCavity", (1.16, 0.08, 0.15), (0.0, -2.28, 0.26), mat=carbon_mat, bevel=0.012))
     for sx in (-1, 1):
-        chassis_parts.append(create_box(f"SplitterEnd_{sx}", (0.035, 0.26, 0.09), (sx * 0.82, -2.18, 0.18), mat=carbon_mat, bevel=0.008))
-        chassis_parts.append(create_box(f"HoodBlade_{sx}", (0.09, 1.05, 0.032), (sx * 0.44, -1.56, 0.75), rot=(0.18, 0, sx * 0.08), mat=carbon_mat, bevel=0.008))
-        # Side intake skirts + glowing cyan EV aero strip
-        chassis_parts.append(create_box(f"SideSkirt_{sx}", (0.14, 1.98, 0.07), (sx * 0.96, 0.0, 0.17), mat=carbon_mat, bevel=0.015))
-        chassis_parts.append(create_box(f"SideCyanStrip_{sx}", (0.025, 1.62, 0.022), (sx * 1.028, 0.0, 0.22), mat=cyan_led, bevel=0.004))
+        chassis_parts.append(create_box(f"FrontLipWing_{sx}", (0.34, 0.22, 0.032), (sx * 0.66, -2.18, 0.148), rot=(0, 0, sx * -0.26), mat=carbon_mat, bevel=0.012))
+        chassis_parts.append(create_box(f"SplitterEnd_{sx}", (0.032, 0.18, 0.082), (sx * 0.78, -2.14, 0.185), rot=(0, 0, sx * -0.18), mat=carbon_mat, bevel=0.008))
+        chassis_parts.append(create_box(f"HoodBlade_{sx}", (0.075, 1.02, 0.026), (sx * 0.44, -1.56, 0.745), rot=(0.18, 0, sx * 0.08), mat=carbon_mat, bevel=0.008))
+        # Side intake skirts + flush door character crease & recessed aero handle
+        chassis_parts.append(create_box(f"SideSkirt_{sx}", (0.12, 1.96, 0.068), (sx * 0.95, 0.0, 0.17), mat=carbon_mat, bevel=0.015))
+        chassis_parts.append(create_box(f"SideCyanStrip_{sx}", (0.020, 1.56, 0.016), (sx * 1.012, 0.0, 0.215), mat=cyan_led, bevel=0.004))
+        chassis_parts.append(create_box(f"SideAeroVent_{sx}", (0.045, 0.34, 0.22), (sx * 0.96, -0.78, 0.48), rot=(0, 0, sx * -0.06), mat=carbon_mat, bevel=0.012))
+        chassis_parts.append(create_box(f"DoorHandle_{sx}", (0.024, 0.17, 0.032), (sx * 0.965, 0.22, 0.67), mat=carbon_mat, bevel=0.008))
         # Wide sculpted upper semi-circular fender arch flares tightly hugging each wheel well
         for wy in (-1.42, 1.38):
             arch = create_wheel_arch(
                 f"FenderFlare_{sx}_{wy:.1f}",
                 sx * 0.96, wy, 0.365,
-                0.395, 0.048, 16, 8, carbon_mat
+                0.395, 0.045, 16, 8, carbon_mat
             )
             chassis_parts.append(arch)
         # Sleek aero wing mirrors
-        stalk = create_box(f"MirrorStalk_{sx}", (0.18, 0.06, 0.035), (sx * 0.95, -0.78, 0.80), rot=(0, 0, sx * -0.18), mat=carbon_mat, bevel=0.006)
-        cap = create_box(f"MirrorCap_{sx}", (0.20, 0.15, 0.075), (sx * 1.05, -0.75, 0.84), rot=(0, 0, sx * -0.22), mat=paint_mat, bevel=0.022)
+        stalk = create_box(f"MirrorStalk_{sx}", (0.17, 0.055, 0.032), (sx * 0.94, -0.78, 0.80), rot=(0, 0, sx * -0.18), mat=carbon_mat, bevel=0.006)
+        cap = create_box(f"MirrorCap_{sx}", (0.19, 0.145, 0.072), (sx * 1.04, -0.75, 0.84), rot=(0, 0, sx * -0.22), mat=paint_mat, bevel=0.022)
         chassis_parts.extend([stalk, cap])
 
-    # 4. Parametric Pixel LED Headlights & Full-Width Crimson Taillight Bar
+    # 4. Recessed Smoked Optical Headlights (Flush with Tapered Nose Silhouette + Dual Projectors)
     for sx in (-1, 1):
-        # Twin pixel DRL cluster blades (trimmed cleanly inside tapered nose silhouette)
-        chassis_parts.append(create_box(f"HeadHousing_{sx}", (0.36, 0.085, 0.064), (sx * 0.52, -2.22, 0.55), rot=(0.14, sx * 0.12, sx * -0.26), mat=carbon_mat, bevel=0.012))
-        for p in range(4):
-            px = sx * (0.39 + p * 0.084)
-            py = -2.285 + p * 0.036
-            chassis_parts.append(create_box(f"HeadPixel_{sx}_{p}", (0.068, 0.06, 0.040), (px, py, 0.562), rot=(0.12, 0, sx * -0.26), mat=head_mat, bevel=0.008))
+        chassis_parts.append(create_box(f"HeadHousing_{sx}", (0.34, 0.09, 0.068), (sx * 0.50, -2.18, 0.545), rot=(0.14, sx * 0.12, sx * -0.28), mat=carbon_mat, bevel=0.014))
+        chassis_parts.append(create_box(f"HeadLensCover_{sx}", (0.32, 0.020, 0.058), (sx * 0.505, -2.225, 0.550), rot=(0.14, sx * 0.12, sx * -0.28), mat=glass_mat, bevel=0.008))
+        for p in range(2):
+            px = sx * (0.42 + p * 0.13)
+            py = -2.235 + p * 0.048
+            chassis_parts.append(create_cylinder(f"HeadProjector_{sx}_{p}", (px, py, 0.552), (math.pi * 0.5, 0, sx * -0.28), 0.024, 0.042, 12, head_mat))
+        # Crisp slim upper eyebrow DRL blade tucked flush into nose recess
+        chassis_parts.append(create_box(f"HeadDRL_{sx}", (0.30, 0.024, 0.014), (sx * 0.49, -2.228, 0.578), rot=(0.12, sx * 0.10, sx * -0.28), mat=head_mat, bevel=0.004))
         # Lower aero intake fins
-        chassis_parts.append(create_box(f"FrontIntake_{sx}", (0.38, 0.08, 0.14), (sx * 0.50, -2.22, 0.26), rot=(0, 0, sx * -0.16), mat=carbon_mat, bevel=0.01))
-    # Full-width nose pixel bar accent
-    chassis_parts.append(create_box("FrontDRLBar", (0.76, 0.045, 0.028), (0.0, -2.355, 0.515), mat=cyan_led, bevel=0.006))
+        chassis_parts.append(create_box(f"FrontIntake_{sx}", (0.36, 0.08, 0.13), (sx * 0.52, -2.20, 0.255), rot=(0, 0, sx * -0.18), mat=carbon_mat, bevel=0.01))
+    # Subtle slim nose accent DRL (restrained width & emission so nose looks athletic, not toy-like)
+    chassis_parts.append(create_box("FrontDRLBar", (0.62, 0.032, 0.016), (0.0, -2.345, 0.518), mat=cyan_led, bevel=0.005))
 
     # Full-width Rear Taillight Blade + Center Brake Bar
     chassis_parts.append(create_box("RearLightHousing", (1.72, 0.12, 0.105), (0.0, 2.33, 0.72), mat=carbon_mat, bevel=0.015))

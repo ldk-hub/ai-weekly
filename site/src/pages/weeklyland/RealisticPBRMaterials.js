@@ -15,6 +15,9 @@ import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 const _sharedUniforms = {
   uNightFactor: { value: 0.0 },
   uRainWetness: { value: 0.0 },
+  uSnowAmount: { value: 0.0 },
+  uSunsetFactor: { value: 0.0 },
+  uSunDir: { value: new THREE.Vector3(0.45, 0.72, 0.52).normalize() },
   uTime: { value: 0.0 },
 };
 
@@ -44,6 +47,221 @@ export function getRealisticAssetStats() {
 export function setRealisticNightFactor(night01, elapsedSec = 0) {
   _sharedUniforms.uNightFactor.value = THREE.MathUtils.clamp(Number(night01) || 0, 0, 1);
   _sharedUniforms.uTime.value = Number(elapsedSec) || 0;
+}
+
+export function setRealisticWeatherState({
+  nightFactor = null,
+  rainWetness = null,
+  snowAmount = null,
+  sunsetFactor = null,
+  sunDir = null,
+  elapsedSec = null,
+} = {}) {
+  if (nightFactor !== null && Number.isFinite(nightFactor)) {
+    _sharedUniforms.uNightFactor.value = THREE.MathUtils.clamp(nightFactor, 0, 1);
+  }
+  if (rainWetness !== null && Number.isFinite(rainWetness)) {
+    setRealisticRainWetness(rainWetness);
+  }
+  if (snowAmount !== null && Number.isFinite(snowAmount)) {
+    _sharedUniforms.uSnowAmount.value = THREE.MathUtils.clamp(snowAmount, 0, 1);
+  }
+  if (sunsetFactor !== null && Number.isFinite(sunsetFactor)) {
+    _sharedUniforms.uSunsetFactor.value = THREE.MathUtils.clamp(sunsetFactor, 0, 1);
+  }
+  if (sunDir && Number.isFinite(sunDir.x) && Number.isFinite(sunDir.y) && Number.isFinite(sunDir.z)) {
+    _sharedUniforms.uSunDir.value.set(sunDir.x, sunDir.y, sunDir.z).normalize();
+  }
+  if (elapsedSec !== null && Number.isFinite(elapsedSec)) {
+    _sharedUniforms.uTime.value = elapsedSec;
+  }
+}
+
+/**
+ * Shared Poly Haven CC0 asphalt normal & roughness maps for HD/OSM roads & intersections
+ * (zero duplicate HTTP fetches or GPU uploads).
+ */
+export function getSharedAsphaltDetailMaps() {
+  const key = "sharedAsphaltDetail";
+  if (_pbrTexCache.has(key)) return _pbrTexCache.get(key);
+  if (typeof window === "undefined") {
+    const empty = { normalMap: null, roughnessMap: null };
+    _pbrTexCache.set(key, empty);
+    return empty;
+  }
+  const normalMap = _texLoader.load("textures/pbr/asphalt_nor.jpg", (t) => {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.NoColorSpace;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+  });
+  normalMap.wrapS = THREE.RepeatWrapping;
+  normalMap.wrapT = THREE.RepeatWrapping;
+  normalMap.colorSpace = THREE.NoColorSpace;
+  normalMap.anisotropy = 8;
+
+  const roughnessMap = _texLoader.load("textures/pbr/asphalt_rough.jpg", (t) => {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.NoColorSpace;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+  });
+  roughnessMap.wrapS = THREE.RepeatWrapping;
+  roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.colorSpace = THREE.NoColorSpace;
+
+  const set = { normalMap, roughnessMap };
+  _pbrTexCache.set(key, set);
+  return set;
+}
+
+/**
+ * World-space photorealistic asphalt PBR shader injection (zero extra draw calls):
+ * - Multi-scale mineral aggregate grain, subtle tar patch & tire-polished roughness contrast
+ * - Physical rain puddles (mirror specular 0.045 roughness + expanding raindrop ripple rings + wet albedo darkening)
+ * - Winter curb/shoulder frost dusting while keeping active tarmac darker
+ * - Night wet-road subtle warm streetlight & cool sky Fresnel sheen (prevents crushed-black road void)
+ */
+export function enhanceRoadPBRMaterial(mat, {
+  puddleScale = 0.058,
+  puddleThreshold = 0.56,
+  wearStrength = 0.16,
+  snowEdgeStrength = 0.24,
+  isSidewalk = false,
+} = {}) {
+  if (!mat || mat.userData?.roadPbrEnhanced) return mat;
+  mat.userData.roadPbrEnhanced = true;
+
+  if (!isSidewalk && !mat.normalMap) {
+    const det = getSharedAsphaltDetailMaps();
+    if (det.normalMap) {
+      mat.normalMap = det.normalMap;
+      mat.normalScale = new THREE.Vector2(0.48, 0.48);
+    }
+    if (det.roughnessMap && !mat.roughnessMap) {
+      mat.roughnessMap = det.roughnessMap;
+    }
+  }
+
+  const prevCompile = mat.onBeforeCompile;
+  mat.onBeforeCompile = (shader, renderer) => {
+    if (typeof prevCompile === "function") prevCompile(shader, renderer);
+    shader.uniforms.uNightFactor = _sharedUniforms.uNightFactor;
+    shader.uniforms.uRainWetness = _sharedUniforms.uRainWetness;
+    shader.uniforms.uSnowAmount = _sharedUniforms.uSnowAmount;
+    shader.uniforms.uSunsetFactor = _sharedUniforms.uSunsetFactor;
+    shader.uniforms.uTime = _sharedUniforms.uTime;
+    shader.uniforms.uRoadParams = { value: new THREE.Vector4(puddleScale, puddleThreshold, wearStrength, snowEdgeStrength) };
+
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 vRoadWorldPos;`
+      )
+      .replace(
+        "#include <worldpos_vertex>",
+        `#include <worldpos_vertex>
+        vec4 roadWp = modelMatrix * vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          roadWp = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
+        #endif
+        vRoadWorldPos = roadWp.xyz;`
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 vRoadWorldPos;
+        uniform float uNightFactor;
+        uniform float uRainWetness;
+        uniform float uSnowAmount;
+        uniform float uSunsetFactor;
+        uniform float uTime;
+        uniform vec4 uRoadParams;
+
+        float roadHash(vec2 p) {
+          p = fract(p * vec2(127.1, 311.7));
+          p += dot(p, p + 34.53);
+          return fract(p.x * p.y);
+        }
+        float roadNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(roadHash(i), roadHash(i + vec2(1.0, 0.0)), u.x),
+            mix(roadHash(i + vec2(0.0, 1.0)), roadHash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }`
+      )
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        vec2 rXZ = vRoadWorldPos.xz;
+        float nMacro = roadNoise(rXZ * uRoadParams.x);
+        float nMid = roadNoise(rXZ * 0.24 + vec2(11.3, 7.1));
+        float nFine = roadNoise(rXZ * 1.85);
+        float nMicro = roadNoise(rXZ * 6.4);
+
+        // Multi-scale aggregate & subtle asphalt patch variation (albedo floor >= 0.024 linear)
+        float aggMod = mix(1.0 - uRoadParams.z, 1.0 + uRoadParams.z * 0.85, nMid * 0.55 + nFine * 0.30 + nMicro * 0.15);
+        float tarPatch = smoothstep(0.76, 0.84, nMacro * 0.65 + nMid * 0.35);
+        diffuseColor.rgb *= aggMod * mix(1.0, 0.84, tarPatch * 0.45);
+        diffuseColor.rgb = max(diffuseColor.rgb, vec3(0.024, 0.026, 0.030));
+
+        // Physical rain puddle mask + wet porous asphalt darkening
+        float puddleField = nMacro * 0.68 + nMid * 0.32;
+        float puddleMask = smoothstep(uRoadParams.y - 0.08, uRoadParams.y + 0.10, puddleField) * uRainWetness;
+        float wetDark = mix(1.0, 0.62, uRainWetness * (0.55 + 0.45 * puddleMask));
+        diffuseColor.rgb *= wetDark;
+
+        // Fine, jittered, sparse organic raindrop micro-glints inside puddles (zero uniform grid pattern!)
+        float rippleBoost = 0.0;
+        if (puddleMask > 0.08) {
+          vec2 rpUv = rXZ * 3.1;
+          vec2 cell = floor(rpUv);
+          vec2 rnd = vec2(roadHash(cell), roadHash(cell + vec2(19.7, 7.3)));
+          float activeCell = step(0.58, roadHash(cell + vec2(3.1, 41.9)));
+          vec2 jitterCenter = (rnd - 0.5) * 0.56;
+          vec2 fCell = fract(rpUv) - 0.5 - jitterCenter;
+          float phase = fract(uTime * 1.65 + rnd.x * 3.7);
+          float ringDist = abs(length(fCell) - phase * 0.34);
+          rippleBoost = smoothstep(0.032, 0.006, ringDist) * (1.0 - phase) * (1.0 - phase) * puddleMask * activeCell;
+          diffuseColor.rgb += vec3(0.045, 0.058, 0.072) * rippleBoost;
+        }
+
+        // 3-octave fBM wispy winter frost/slush (clean snow blanket on sidewalks, light salted frost on tarmac — zero polka dots!)
+        float snowFbm = nMacro * 0.42 + nMid * 0.34 + nFine * 0.16 + nMicro * 0.08;
+        float snowMask = smoothstep(0.42, 0.72, snowFbm) * uSnowAmount * (1.0 - uRainWetness) * uRoadParams.w;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.76, 0.81, 0.88), snowMask);
+
+        // Grazing wet-road sky/streetlight reflection sheen (breaks dead black night roads!)
+        vec3 rView = normalize(cameraPosition - vRoadWorldPos);
+        float rFres = pow(max(0.001, 1.0 - clamp(rView.y, 0.0, 1.0)), 3.2);
+        vec3 wetSheenCol = mix(
+          mix(vec3(0.28, 0.34, 0.42), vec3(0.55, 0.36, 0.24), uSunsetFactor),
+          mix(vec3(0.10, 0.16, 0.26), vec3(0.42, 0.28, 0.14), smoothstep(0.35, 0.85, nMid)),
+          uNightFactor
+        );
+        diffuseColor.rgb += wetSheenCol * rFres * (puddleMask * 0.48 + uRainWetness * 0.12);`
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+        // Multi-scale roughness variation: polished tire aggregate vs gritty tarmac vs mirror rain puddles
+        float roadRoughMod = mix(-0.10, 0.08, nFine * 0.6 + nMicro * 0.4);
+        roughnessFactor = clamp(roughnessFactor + roadRoughMod, 0.05, 0.96);
+        roughnessFactor = mix(roughnessFactor, 0.048, puddleMask * 0.92);
+        roughnessFactor = mix(roughnessFactor, 0.78, snowMask * 0.85);`
+      );
+  };
+  mat.customProgramCacheKey = () => `road_pbr_v2_${isSidewalk ? 1 : 0}`;
+  return mat;
 }
 
 export function registerRainWetMaterial(mat, { dryRough = 0.84, wetRough = 0.16, dryEnv = 1.0, wetEnv = 2.35 } = {}) {
@@ -224,6 +442,10 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
 
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uNightFactor = _sharedUniforms.uNightFactor;
+    shader.uniforms.uRainWetness = _sharedUniforms.uRainWetness;
+    shader.uniforms.uSnowAmount = _sharedUniforms.uSnowAmount;
+    shader.uniforms.uSunsetFactor = _sharedUniforms.uSunsetFactor;
+    shader.uniforms.uSunDir = _sharedUniforms.uSunDir;
     shader.uniforms.uFacadeDiff = { value: diffTex };
     shader.uniforms.uFacadeNor = { value: norTex };
     shader.uniforms.uFacadeRough = { value: roughTex };
@@ -261,6 +483,10 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
         varying vec3 vArchWorldPos;
         varying vec3 vArchWorldNormal;
         uniform float uNightFactor;
+        uniform float uRainWetness;
+        uniform float uSnowAmount;
+        uniform float uSunsetFactor;
+        uniform vec3 uSunDir;
         uniform sampler2D uFacadeDiff;
         uniform sampler2D uFacadeNor;
         uniform sampler2D uFacadeRough;
@@ -289,16 +515,20 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
           float n1 = archHash21(floor(vArchWorldPos.xz * 0.65));
           float n2 = archHash21(floor(vArchWorldPos.xz * 2.2));
           float roofSeed = archHash21(floor(vArchWorldPos.xz * 0.08));
-          vec3 concreteRoof = mix(vec3(0.085, 0.092, 0.102), vec3(0.145, 0.152, 0.160), n1 * 0.65 + n2 * 0.35);
-          vec3 urethaneRoof = mix(vec3(0.075, 0.122, 0.098), vec3(0.105, 0.150, 0.122), n2);
+          vec3 concreteRoof = mix(vec3(0.082, 0.089, 0.098), vec3(0.142, 0.149, 0.158), n1 * 0.65 + n2 * 0.35);
+          vec3 urethaneRoof = mix(vec3(0.072, 0.118, 0.095), vec3(0.102, 0.146, 0.118), n2);
           float useUrethane = step(0.74, roofSeed) * (1.0 - step(22.0, vArchWorldPos.y));
-          // 옥상 가장자리 미세 패러핏 음영 + 야간 옥상 감광(밤에 하얗게 빛나지 않도록)
+          // 옥상 방수 패널 줄눈 음영 + 빗물 고임(우천) + 적설(겨울)
           vec2 cellF = abs(fract(vArchWorldPos.xz * 0.25) - 0.5);
-          float jointAO = mix(0.88, 1.0, smoothstep(0.42, 0.49, max(cellF.x, cellF.y)));
+          float jointAO = mix(0.86, 1.0, smoothstep(0.42, 0.49, max(cellF.x, cellF.y)));
           vec3 roofBase = mix(concreteRoof, urethaneRoof, useUrethane) * jointAO;
-          diffuseColor.rgb = roofBase * mix(1.0, 0.28, uNightFactor);
-          archRoughOut = 0.90;
-          archMetalOut = 0.02;
+          float roofPuddle = smoothstep(0.45, 0.75, n1) * uRainWetness;
+          roofBase *= mix(1.0, 0.64, uRainWetness * (0.45 + 0.55 * roofPuddle));
+          float roofSnow = smoothstep(0.18, 0.68, n1 * 0.55 + n2 * 0.45 + 0.25) * uSnowAmount * (1.0 - uRainWetness);
+          roofBase = mix(roofBase, vec3(0.74, 0.79, 0.86), roofSnow * 0.85);
+          diffuseColor.rgb = roofBase * mix(1.0, 0.34, uNightFactor);
+          archRoughOut = mix(mix(0.90, 0.10, roofPuddle * 0.85), 0.78, roofSnow);
+          archMetalOut = 0.03;
         } else {
           // Seamless world-space metric facade coordinates (0 stretching on arbitrary OSM polygons!)
           float horizCoord = abs(archN.x) > abs(archN.z) ? vArchWorldPos.z : vArchWorldPos.x;
@@ -311,32 +541,55 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
           float texRough = clamp(texture2D(uFacadeRough, facUv).r, 0.08, 0.96);
           vec3 texEmit = texture2D(uFacadeEmit, facUv).rgb;
 
-          // Subtle per-building architectural hue/value variation so neighboring towers feel distinct
-          vec3 toneVar = mix(vec3(0.90, 0.91, 0.93), vec3(1.08, 1.06, 1.03), bldgSeed);
+          // Subtle per-building architectural hue/value variation + floor slab subtle banding
+          vec3 toneVar = mix(vec3(0.89, 0.91, 0.94), vec3(1.09, 1.06, 1.02), bldgSeed);
+          float floorPhase = fract(vertCoord / 3.4);
+          float slabShade = mix(0.91, 1.03, smoothstep(0.0, 0.16, floorPhase) * (1.0 - smoothstep(0.86, 1.0, floorPhase)));
 
-          // Crisp micro-relief shading derived from OpenGame toroidal Sobel Normal Map
-          vec3 lightDirRef = normalize(vec3(0.55, 0.72, 0.42));
+          // Sun-synced micro-relief shading from toroidal Sobel Normal Map (dynamic with time of day!)
+          vec3 lightDirRef = normalize(mix(uSunDir, vec3(0.42, 0.76, 0.48), 0.28));
           vec3 tanU = normalize(cross(vec3(0.0, 1.0, 0.0), archN) + vec3(0.0001, 0.0, 0.0001));
           vec3 tanV = vec3(0.0, 1.0, 0.0);
           vec3 worldMicroN = normalize(archN + (tanU * texNor.x + tanV * texNor.y) * uNorStrength);
-          float microLit = mix(0.84, 1.14, clamp(dot(worldMicroN, lightDirRef) * 0.5 + 0.5, 0.0, 1.0));
+          float microLit = mix(0.80, 1.18, clamp(dot(worldMicroN, lightDirRef) * 0.5 + 0.5, 0.0, 1.0));
 
-          // Ground-floor contact ambient occlusion (realistic street grounding)
-          float groundAO = mix(0.68, 1.0, smoothstep(0.0, 3.0, vertCoord));
+          // Ground-floor street contact AO + vertical facade rainwater drip streaks
+          float groundAO = mix(0.62, 1.0, smoothstep(0.0, 3.6, vertCoord));
+          float dripStreak = mix(0.92, 1.0, archHash21(vec2(floor(horizCoord * 0.9), floor(bldgSeed * 31.0))));
 
-          // Glass mask derived from calibrated roughness map (glass < 0.24 roughness)
+          // Glass mask derived from calibrated roughness map (glass < 0.28 roughness)
           float glassMask = smoothstep(0.32, 0.14, texRough);
           vec3 vDir = normalize(cameraPosition - vArchWorldPos);
           float ndotv = clamp(abs(dot(archN, vDir)), 0.0, 1.0);
-          // GLSL NaN firewall per OpenGame game-3d-animation.md: pow(max(0.001, ...))
-          float fresnel = pow(max(0.001, 1.0 - ndotv), 3.0);
+          // Physical Schlick Fresnel (GLSL NaN firewall: pow(max(0.001, ...)))
+          float fresnel = pow(max(0.001, 1.0 - ndotv), 3.4);
 
-          vec3 baseRgb = texDiff * toneVar * microLit * groundAO;
-          // Subtle sky/horizon Fresnel sheen on glass panes
-          vec3 skySheen = mix(vec3(0.52, 0.68, 0.86), vec3(0.10, 0.16, 0.28), uNightFactor);
-          diffuseColor.rgb = mix(baseRgb, mix(baseRgb, skySheen, clamp(fresnel * 0.48, 0.0, 0.52)), glassMask);
+          // Procedural fake interior room parallax & per-room blinds/occupancy variation
+          vec2 roomCell = vec2(floor((horizCoord + bldgSeed * 6.0) / 2.6), floor(vertCoord / 3.4));
+          float roomSeed = archHash21(roomCell + vec2(bldgSeed * 19.0, 3.7));
+          float roomVertLocal = fract(vertCoord / 3.4);
+          // Subtle parallax ceiling/blind gradient shifts slightly with viewing elevation
+          float blindDepth = smoothstep(0.22, 0.82, roomVertLocal + vDir.y * 0.14);
+          vec3 interiorDayTint = mix(vec3(0.11, 0.15, 0.21), vec3(0.24, 0.28, 0.34), roomSeed * blindDepth);
 
-          archRoughOut = texRough;
+          // Rain wet-stone absorption & vertical wet gloss streaks on non-glass walls
+          float wetWallStreak = smoothstep(0.32, 0.78, archHash21(vec2(floor(horizCoord * 1.6), 7.0)) * 0.65 + 0.35) * uRainWetness;
+          vec3 baseRgb = texDiff * toneVar * slabShade * microLit * groundAO * dripStreak;
+          baseRgb *= mix(1.0, 0.72, uRainWetness * (1.0 - glassMask * 0.65));
+
+          // Sky/sunset/night grazing reflection on curtain-wall glass panes
+          vec3 daySkySheen = mix(vec3(0.46, 0.66, 0.88), vec3(0.92, 0.56, 0.34), uSunsetFactor * 0.85);
+          vec3 rainSkySheen = vec3(0.38, 0.46, 0.56);
+          vec3 skySheen = mix(mix(daySkySheen, rainSkySheen, uRainWetness * 0.75), vec3(0.11, 0.18, 0.32), uNightFactor);
+          vec3 glassCol = mix(mix(baseRgb, interiorDayTint, 0.34), skySheen, clamp(0.16 + fresnel * 0.58, 0.0, 0.72));
+          diffuseColor.rgb = mix(baseRgb, glassCol, glassMask);
+
+          // Subtle architectural edge specular bevel catch at grazing angles
+          float edgeCatch = smoothstep(0.72, 0.96, 1.0 - ndotv) * (1.0 - glassMask) * 0.14;
+          diffuseColor.rgb += mix(vec3(0.22, 0.24, 0.28), vec3(0.45, 0.30, 0.18), uSunsetFactor) * edgeCatch * (1.0 - uNightFactor * 0.6);
+
+          archRoughOut = mix(texRough, max(0.06, texRough * 0.42), wetWallStreak * 0.85);
+          archRoughOut = mix(archRoughOut, 0.08, glassMask * 0.82);
           archMetalOut = mix(uMetalRange.x, uMetalRange.y, glassMask);
 
           // Ground-floor dark slate storefront frame + warm amber recessed show-windows (NEVER clipped pure white!)
@@ -346,17 +599,25 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
           float shopSeed = archHash21(vec2(shopBay, floor(bldgSeed * 83.0)));
           float mullion = step(0.12, shopCellU) * step(shopCellU, 0.88) * step(0.08, fract(shopCellU * 3.0));
           float winVert = smoothstep(0.45, 0.65, vertCoord) * (1.0 - smoothstep(2.55, 2.75, vertCoord));
-          float interiorDepth = mix(0.65, 1.0, smoothstep(0.5, 2.4, vertCoord));
+          float interiorDepth = mix(0.62, 1.0, smoothstep(0.5, 2.4, vertCoord));
           float retailGlass = mullion * winVert * step(0.24, shopSeed);
-          // Deep dark granite/aluminum storefront pillars ground every building onto the granite sidewalk
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.09, 0.10, 0.12), plinthBand * (1.0 - retailGlass * 0.72));
-          // Deepen upper facade albedo at night so warm interior windows pop cleanly like Raycity Seoul
-          diffuseColor.rgb *= mix(1.0, 0.56, uNightFactor);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.095, 0.115), plinthBand * (1.0 - retailGlass * 0.72));
+          diffuseColor.rgb *= mix(1.0, 0.58, uNightFactor);
 
-          vec3 retailTint = shopSeed < 0.60 ? vec3(0.95, 0.72, 0.40) : shopSeed < 0.85 ? vec3(0.76, 0.86, 0.96) : vec3(0.92, 0.82, 0.54);
-          float retailEmit = retailGlass * interiorDepth * mix(0.03, 0.36, uNightFactor);
-          // Mask out upper-floor facade emit on 1F so bloom never blows 1F out into solid white rectangles!
-          archEmitColor = texEmit * (1.0 - plinthBand) * mix(0.04, 0.76, uNightFactor) + retailTint * retailEmit;
+          // Realistic Kelvin color-temperature variety per office/apartment window at night
+          // (2700K warm home tungsten, 4200K office neutral, 6000K cool monitor glow + dark unlit rooms!)
+          float roomLitMask = step(0.36, roomSeed);
+          vec3 roomKelvinTint = roomSeed < 0.62
+            ? vec3(1.08, 0.82, 0.50)
+            : roomSeed < 0.84
+              ? vec3(0.95, 0.97, 1.04)
+              : vec3(0.76, 0.88, 1.08);
+          float roomLumaMod = mix(0.55, 1.18, fract(roomSeed * 13.7)) * blindDepth;
+
+          vec3 retailTint = shopSeed < 0.60 ? vec3(0.96, 0.72, 0.40) : shopSeed < 0.85 ? vec3(0.78, 0.88, 0.98) : vec3(0.94, 0.82, 0.52);
+          float retailEmit = retailGlass * interiorDepth * mix(0.03, 0.42, uNightFactor);
+          vec3 upperWinEmit = texEmit * roomKelvinTint * roomLumaMod * mix(0.22, 1.0, roomLitMask) * (1.0 - plinthBand);
+          archEmitColor = upperWinEmit * mix(0.03, 0.84, uNightFactor) + retailTint * retailEmit;
         }`
       )
       .replace(
@@ -896,20 +1157,32 @@ export class RealisticSkyEnvironment {
         safeEnvScene.background = new THREE.Color(0x162440);
         const dome = new THREE.Mesh(
           new THREE.SphereGeometry(50, 24, 16),
-          new THREE.MeshBasicMaterial({ color: 0x344e7d, side: THREE.BackSide })
+          new THREE.MeshBasicMaterial({ color: 0x385586, side: THREE.BackSide })
         );
+        // Subtle silver moonlight reflection card overhead + warm Seoul urban skyline bounce band
+        const moonCard = new THREE.Mesh(
+          new THREE.SphereGeometry(8.5, 12, 10),
+          new THREE.MeshBasicMaterial({ color: 0x9ec0f2 })
+        );
+        moonCard.position.set(-22, 34, 18);
         const warmBand = new THREE.Mesh(
-          new THREE.TorusGeometry(42, 4.5, 8, 24),
-          new THREE.MeshBasicMaterial({ color: 0x8a6a4b })
+          new THREE.TorusGeometry(42, 5.2, 8, 28),
+          new THREE.MeshBasicMaterial({ color: 0x9c724c })
         );
         warmBand.rotation.x = Math.PI * 0.5;
-        warmBand.position.y = -4;
-        safeEnvScene.add(dome, warmBand);
+        warmBand.position.y = -3.5;
+        const coolAccent = new THREE.Mesh(
+          new THREE.TorusGeometry(43, 2.2, 6, 24),
+          new THREE.MeshBasicMaterial({ color: 0x456b9c })
+        );
+        coolAccent.rotation.x = Math.PI * 0.5;
+        coolAccent.position.y = 4.5;
+        safeEnvScene.add(dome, moonCard, warmBand, coolAccent);
         this._nightSafeRT = this.pmrem.fromScene(safeEnvScene, 0.04);
       }
       this.scene.environment = this._nightSafeRT.texture;
       this.scene.background = new THREE.Color(0x0b1528);
-      this.scene.environmentIntensity = 1.08;
+      this.scene.environmentIntensity = 1.18;
       this.sky.visible = false;
     } else if (slot === "rain") {
       // Authentic Poly Haven CC0 overcast pure-sky HDRI for monsoon/rain reflections!
@@ -983,9 +1256,12 @@ export class RealisticSkyEnvironment {
 }
 
 /**
- * Clean-room Seoul Cinema Grading & Speed-Boost Post-FX Shader for Three.js ShaderPass.
- * Provides subtle filmic contrast/saturation polish, crisp edge vignette, and dynamic
- * nitro speed-boost radial chroma/rim pulse without blowing out highlights.
+ * Blender 5.0 AgX / Cinema Lookdev Post-FX Shader for Three.js ShaderPass:
+ *  1. Subtle corner lens chromatic aberration (ramps cleanly on nitro speed boost)
+ *  2. Optical film Halation (warm crimson-amber emulsion bleed around bright highlights)
+ *  3. AgX-inspired highlight desaturation shoulder (prevents harsh digital neon clipping)
+ *  4. Time & weather split-tone color balance (Day / Sunset / Night / Rain / Winter)
+ *  5. Crisp edge vignette + strictly-final organic 35mm micro film grain
  */
 export function createSeoulGradeShader() {
   return {
@@ -994,7 +1270,11 @@ export function createSeoulGradeShader() {
       tDiffuse: { value: null },
       uSpeedBoost: { value: 0 },
       uNightFactor: { value: 0 },
-      uVignette: { value: 0.18 },
+      uRainWetness: { value: 0 },
+      uSunsetFactor: { value: 0 },
+      uSnowAmount: { value: 0 },
+      uTime: { value: 0 },
+      uVignette: { value: 0.16 },
       uContrast: { value: 1.05 },
     },
     vertexShader: /* glsl */ `
@@ -1008,9 +1288,19 @@ export function createSeoulGradeShader() {
       uniform sampler2D tDiffuse;
       uniform float uSpeedBoost;
       uniform float uNightFactor;
+      uniform float uRainWetness;
+      uniform float uSunsetFactor;
+      uniform float uSnowAmount;
+      uniform float uTime;
       uniform float uVignette;
       uniform float uContrast;
       varying vec2 vUv;
+
+      float gradeHash(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
 
       void main() {
         vec2 centered = vUv - vec2(0.5);
@@ -1018,42 +1308,79 @@ export function createSeoulGradeShader() {
         float edgeMask = smoothstep(0.28, 1.05, radial);
         float boost = clamp(uSpeedBoost, 0.0, 1.0);
         float night = clamp(uNightFactor, 0.0, 1.0);
+        float rain = clamp(uRainWetness, 0.0, 1.0);
+        float sunset = clamp(uSunsetFactor, 0.0, 1.0);
+        float snow = clamp(uSnowAmount, 0.0, 1.0);
 
         vec4 baseTex = texture2D(tDiffuse, vUv);
         vec3 col = baseTex.rgb;
 
-        // Subtle radial chroma split only along outer frame during speed boost
-        if (boost > 0.005) {
-          vec2 dir = radial > 0.0001 ? centered / radial : vec2(0.0);
-          float shift = boost * edgeMask * 0.0038;
-          float rSample = texture2D(tDiffuse, clamp(vUv + dir * shift, 0.0, 1.0)).r;
-          float bSample = texture2D(tDiffuse, clamp(vUv - dir * shift, 0.0, 1.0)).b;
-          col.r = mix(col.r, rSample, 0.65 * boost);
-          col.b = mix(col.b, bSample, 0.65 * boost);
-        }
+        // 1. Subtle physical corner lens dispersion (0.0007 resting, ramping cleanly with speed boost)
+        vec2 dir = radial > 0.0001 ? centered / radial : vec2(0.0);
+        float shift = (0.0007 + boost * 0.0036) * edgeMask;
+        float caMix = clamp(0.24 + boost * 0.56, 0.0, 0.80);
+        float rSample = texture2D(tDiffuse, clamp(vUv + dir * shift, 0.0, 1.0)).r;
+        float bSample = texture2D(tDiffuse, clamp(vUv - dir * shift, 0.0, 1.0)).b;
+        col.r = mix(col.r, rSample, caMix);
+        col.b = mix(col.b, bSample, caMix);
 
-        // Filmic contrast around mid-tones with soft highlight shoulder (prevents blowout)
-        float contrastAmt = clamp(uContrast + boost * 0.03, 0.9, 1.25);
+        // 2. Optical film Halation (warm crimson-amber emulsion halo around bright highlights, strongest at night/sunset)
+        float halWeight = 0.055 + night * 0.13 + sunset * 0.08 + rain * 0.04;
+        vec2 hOff = vec2(0.0032, 0.0056);
+        vec3 h1 = texture2D(tDiffuse, clamp(vUv + vec2( hOff.x,  0.0), 0.0, 1.0)).rgb;
+        vec3 h2 = texture2D(tDiffuse, clamp(vUv + vec2(-hOff.x,  0.0), 0.0, 1.0)).rgb;
+        vec3 h3 = texture2D(tDiffuse, clamp(vUv + vec2( 0.0,  hOff.y), 0.0, 1.0)).rgb;
+        vec3 h4 = texture2D(tDiffuse, clamp(vUv + vec2( 0.0, -hOff.y), 0.0, 1.0)).rgb;
+        vec3 avgBlur = (h1 + h2 + h3 + h4) * 0.25;
+        float blurPeak = max(avgBlur.r, max(avgBlur.g, avgBlur.b));
+        float halMask = smoothstep(0.74, 1.0, blurPeak);
+        col += vec3(1.0, 0.34, 0.12) * (halMask * halWeight * (1.0 - col * 0.55));
+
+        // 3. AgX-inspired highlight desaturation shoulder (creamy filmic highlight rolloff, zero neon clipping)
+        float peak = max(col.r, max(col.g, col.b));
+        float agxKnee = smoothstep(0.68, 1.0, peak);
+        float lumaPre = dot(col, vec3(0.2126, 0.7152, 0.0722));
+        col = mix(col, vec3(lumaPre) * vec3(1.01, 1.00, 0.985), agxKnee * 0.34);
+
+        // Soft shadow lift at night so car bodies & asphalt never crush to dead black void
+        col = mix(col, col + vec3(0.012, 0.018, 0.028) * (1.0 - smoothstep(0.0, 0.28, lumaPre)), night * 0.85);
+
+        // 4. Filmic S-curve contrast around mid-tones + split-tone weather/time Color Balance
+        float contrastAmt = clamp(uContrast + boost * 0.03 + rain * 0.025, 0.92, 1.24);
         vec3 contrasted = (col - 0.5) * contrastAmt + 0.5;
         contrasted = clamp(contrasted, 0.0, 1.0);
         float knee = smoothstep(0.76, 1.0, max(contrasted.r, max(contrasted.g, contrasted.b)));
-        col = mix(contrasted, min(col, contrasted), knee * 0.65);
+        col = mix(contrasted, min(col, contrasted), knee * 0.68);
 
-        // Subtle saturation lift (clean natural daytime whites, richer cool night tone)
         float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-        float sat = 1.04 + boost * 0.06 + night * 0.02;
+        float shadowW = 1.0 - smoothstep(0.05, 0.52, luma);
+        float highW = smoothstep(0.48, 0.94, luma);
+        // Subtle warm sunlit highlights + cool slate shadows in day; deeper cinematic grading in sunset/night/rain
+        vec3 shadowTint = mix(vec3(0.97, 0.99, 1.03), vec3(0.92, 0.96, 1.06), clamp(night + rain * 0.65 + snow * 0.4, 0.0, 1.0));
+        vec3 highTint = mix(vec3(1.02, 1.005, 0.985), vec3(1.08, 0.97, 0.88), sunset * 0.9);
+        highTint = mix(highTint, vec3(0.95, 0.99, 1.04), rain * 0.6 + snow * 0.45);
+        col *= mix(vec3(1.0), shadowTint, shadowW * 0.55);
+        col *= mix(vec3(1.0), highTint, highW * 0.55);
+
+        // Saturation tuning (slight moody desaturation in rain, crisp pop in day/sunset)
+        float sat = 1.05 + boost * 0.06 + sunset * 0.05 - rain * 0.10 - snow * 0.06;
         col = mix(vec3(luma), col, sat);
 
-        // Dynamic speed-boost radial intensity pulse (warm amber-cyan rim lift without clipping)
+        // Dynamic speed-boost radial intensity pulse
         if (boost > 0.005) {
           vec3 boostTint = mix(vec3(0.18, 0.52, 0.95), vec3(0.95, 0.55, 0.16), smoothstep(0.55, 1.0, radial));
           col += boostTint * (edgeMask * boost * 0.075) * (1.0 - luma * 0.65);
         }
 
         // Crisp edge vignette
-        float vigStrength = clamp(uVignette + night * 0.07 + boost * 0.06, 0.0, 0.55);
-        float vig = 1.0 - smoothstep(0.42, 1.18, radial) * vigStrength;
+        float vigStrength = clamp(uVignette + night * 0.06 + rain * 0.05 + boost * 0.06, 0.0, 0.48);
+        float vig = 1.0 - smoothstep(0.45, 1.20, radial) * vigStrength;
         col *= vig;
+
+        // 5. Strictly-final organic 35mm micro film grain (breaks overly clean digital CG sheen)
+        float gSeed = gradeHash(gl_FragCoord.xy + vec2(fract(uTime * 17.3) * 197.0, fract(uTime * 23.1) * 131.0)) - 0.5;
+        float grainAmt = (0.015 + night * 0.009 + rain * 0.006) * (0.45 + 0.55 * (1.0 - luma));
+        col += vec3(gSeed) * grainAmt;
 
         gl_FragColor = vec4(clamp(col, 0.0, 1.0), baseTex.a);
       }

@@ -150,6 +150,69 @@ const TRAFFIC_PAINT_PALETTE = [
   0x7f1d1d, // Deep Burgundy
 ];
 
+// Shared cached automotive micro-normal textures (Blender metallic flake + @primepoly_ radial brushed alloy rim)
+let _autoFlakeNormalTex = null;
+let _autoBrushedRimNormalTex = null;
+
+function getAutomotiveFlakeNormalMap() {
+  if (_autoFlakeNormalTex || typeof document === "undefined") return _autoFlakeNormalTex;
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const h1 = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+      const h2 = Math.sin(x * 39.346 + y * 11.135) * 24634.6345;
+      const f1 = (h1 - Math.floor(h1)) * 2 - 1;
+      const f2 = (h2 - Math.floor(h2)) * 2 - 1;
+      const nx = f1 * 0.34;
+      const ny = f2 * 0.34;
+      const nz = Math.sqrt(Math.max(0.1, 1 - nx * nx - ny * ny));
+      const idx = (y * size + x) * 4;
+      data[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+      data[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      data[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      data[idx + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(18, 18);
+  tex.needsUpdate = true;
+  _autoFlakeNormalTex = tex;
+  return tex;
+}
+
+function getBrushedRimNormalMap() {
+  if (_autoBrushedRimNormalTex || typeof document === "undefined") return _autoBrushedRimNormalTex;
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+  const half = size * 0.5;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = x - half;
+      const dy = y - half;
+      const rad = Math.hypot(dx, dy);
+      const groove = Math.sin(rad * 2.15) * 0.28 + Math.cos(rad * 4.8) * 0.14;
+      const invR = rad > 0.001 ? 1 / rad : 0;
+      const nx = dx * invR * groove;
+      const ny = dy * invR * groove;
+      const nz = Math.sqrt(Math.max(0.2, 1 - nx * nx - ny * ny));
+      const idx = (y * size + x) * 4;
+      data[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+      data[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      data[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      data[idx + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  _autoBrushedRimNormalTex = tex;
+  return tex;
+}
+
 /**
  * Pure deterministic Seoul vehicle kinematics step (unit-tested in Node; zero jump ramps!).
  * Supports explicit handbrake drift (Q), drift-release mini-boost, and hard urban speed caps.
@@ -536,6 +599,7 @@ export class SeoulVehicleEngine {
     this._driverBaseHeadY = 0;
     this._driverBaseChestZ = 0;
     this._playerPaintMats = [];
+    this._playerTireMats = [];
     this._ownedCarMats = [];
     this._sharedShadowGeo = null;
     this._sharedShadowMat = null;
@@ -543,12 +607,18 @@ export class SeoulVehicleEngine {
     this._sharedUgMat = null;
     this._sharedBeamGeo = null;
     this._sharedBeamMat = null;
+    this._sharedVolConeGeo = null;
+    this._sharedVolConeMat = null;
+    this._sharedBrakePoolGeo = null;
+    this._sharedBrakePoolMat = null;
     this._sharedTailMat = null;
     this._sharedFlameOuterGeo = null;
     this._sharedFlameInnerGeo = null;
     this._sharedFlameOuterMat = null;
     this._sharedFlameInnerMat = null;
     this._headlightPoint = null;
+    this._headlightCones = null;
+    this._brakeRoadPool = null;
     this._underglowMesh = null;
     this._rainWetness = 0;
     this._trafficAgents = [];
@@ -791,17 +861,39 @@ export class SeoulVehicleEngine {
   }
 
   _tuneClonedMat(mat, paintHexOverride, brakeMats, isPlayer = false) {
-    const isPaint = mat.name && mat.name.startsWith("CarPaint");
-    const isTail = mat.name && mat.name.startsWith("LEDTaillight");
-    const isGlass = mat.name && mat.name.includes("Glass");
+    const rawName = mat.name || "";
+    const lowerName = rawName.toLowerCase();
+    const isPaint = rawName.startsWith("CarPaint");
+    const isTail = rawName.startsWith("LEDTaillight");
+    const isHead = rawName.startsWith("LEDHeadlight");
+    const isGlass = rawName.includes("Glass");
+    const isRim = lowerName.includes("rim") || lowerName.includes("alloy") || lowerName.includes("hub") || lowerName.includes("spoke");
+    const isTire = lowerName.includes("tire") || lowerName.includes("tyre") || lowerName.includes("rubber");
+
     if (isPaint) {
-      const m = mat.clone();
+      // Multi-layer automotive clearcoat + metallic flake micro-normal + subtle Blender 5.0 Thin-Film iridescence flop
+      const flakeNor = isPlayer ? getAutomotiveFlakeNormalMap() : null;
+      const m = mat.isMeshPhysicalMaterial
+        ? mat.clone()
+        : new THREE.MeshPhysicalMaterial({
+            name: rawName,
+            color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
+            map: mat.map || null,
+            metalness: typeof mat.metalness === "number" ? mat.metalness : 0.56,
+            roughness: typeof mat.roughness === "number" ? mat.roughness : 0.16,
+          });
       if (paintHexOverride !== null) m.color.setHex(paintHexOverride);
-      if (typeof m.metalness === "number") m.metalness = Math.min(m.metalness, 0.56);
-      if (typeof m.roughness === "number") m.roughness = Math.max(0.12, Math.min(m.roughness, 0.24));
-      if ("clearcoat" in m) m.clearcoat = 1.0;
-      if ("clearcoatRoughness" in m) m.clearcoatRoughness = 0.045;
-      m.envMapIntensity = 2.2;
+      if (typeof m.metalness === "number") m.metalness = Math.max(0.42, Math.min(m.metalness, 0.68));
+      if (typeof m.roughness === "number") m.roughness = Math.max(0.11, Math.min(m.roughness, 0.22));
+      m.clearcoat = 1.0;
+      m.clearcoatRoughness = 0.032;
+      m.iridescence = isPlayer ? 0.18 : 0.08;
+      m.iridescenceIOR = 1.38;
+      if (flakeNor && !m.normalMap) {
+        m.normalMap = flakeNor;
+        m.normalScale = new THREE.Vector2(0.055, 0.055);
+      }
+      m.envMapIntensity = isPlayer ? 2.35 : 1.95;
       if (isPlayer) {
         this._playerPaintMats.push({ mat: m, baseRough: m.roughness, baseEnv: m.envMapIntensity });
         this._ownedCarMats.push(m);
@@ -809,13 +901,54 @@ export class SeoulVehicleEngine {
       return m;
     }
     if (isGlass) {
-      const m = mat.clone();
+      const m = mat.isMeshPhysicalMaterial
+        ? mat.clone()
+        : new THREE.MeshPhysicalMaterial({ name: rawName, color: mat.color ? mat.color.clone() : new THREE.Color(0x0b1626) });
       m.transparent = true;
-      m.opacity = 0.50;
-      m.roughness = 0.04;
-      if ("clearcoat" in m) m.clearcoat = 1.0;
-      m.envMapIntensity = 2.15;
+      m.opacity = 0.54;
+      m.roughness = 0.03;
+      m.metalness = 0.15;
+      m.clearcoat = 1.0;
+      m.clearcoatRoughness = 0.02;
+      m.ior = 1.52;
+      m.reflectivity = 0.96;
+      m.envMapIntensity = 2.4;
       m.depthWrite = false;
+      if (isPlayer) this._ownedCarMats.push(m);
+      return m;
+    }
+    if (isRim) {
+      const m = mat.clone();
+      const brushed = isPlayer ? getBrushedRimNormalMap() : null;
+      if (typeof m.metalness === "number") m.metalness = Math.max(0.86, m.metalness);
+      if (typeof m.roughness === "number") m.roughness = Math.max(0.18, Math.min(0.28, m.roughness));
+      if (brushed && !m.normalMap) {
+        m.normalMap = brushed;
+        m.normalScale = new THREE.Vector2(0.18, 0.18);
+      }
+      m.envMapIntensity = 1.85;
+      if (isPlayer) this._ownedCarMats.push(m);
+      return m;
+    }
+    if (isTire) {
+      const m = mat.clone();
+      // Physical vulcanized rubber albedo floor (>= sRGB 30 so tires never crush to void black)
+      if (m.color && m.color.r < 0.035 && m.color.g < 0.035 && m.color.b < 0.035) {
+        m.color.setHex(0x23272e);
+      }
+      if (typeof m.roughness === "number") m.roughness = 0.86;
+      if (typeof m.metalness === "number") m.metalness = 0.04;
+      m.envMapIntensity = 0.72;
+      if (isPlayer) {
+        this._playerTireMats.push({ mat: m, baseRough: 0.86, baseEnv: 0.72 });
+        this._ownedCarMats.push(m);
+      }
+      return m;
+    }
+    if (isHead) {
+      const m = mat.clone();
+      // Keep LED headlight lenses crisp without clipping to blown-out flat blobs (@blendcreate_official principle)
+      if (typeof m.emissiveIntensity === "number") m.emissiveIntensity = Math.min(m.emissiveIntensity, 2.4);
       if (isPlayer) this._ownedCarMats.push(m);
       return m;
     }
@@ -825,7 +958,7 @@ export class SeoulVehicleEngine {
       if (isPlayer) this._ownedCarMats.push(m);
       return m;
     }
-    if (mat.name && mat.name.includes("TaxiRoofGlow")) {
+    if (rawName.includes("TaxiRoofGlow")) {
       const m = mat.clone();
       m.color.setHex(0x22a6f2);
       m.emissive.setHex(0x0369a1);
@@ -834,7 +967,7 @@ export class SeoulVehicleEngine {
       return m;
     }
     if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
-      mat.envMapIntensity = 1.35;
+      mat.envMapIntensity = 1.42;
     }
     return mat;
   }
@@ -1124,8 +1257,9 @@ export class SeoulVehicleEngine {
   }
 
   _buildVfxPool() {
-    const geo = new THREE.DodecahedronGeometry(0.22, 0);
-    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+    // Soft translucent mist/spark spheres (eliminates harsh flat polygon artifact on rear trunk!)
+    const geo = new THREE.SphereGeometry(0.14, 8, 6);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.56, depthWrite: false });
     this._vfxMesh = new THREE.InstancedMesh(geo, mat, this._vfxCount);
     this._vfxMesh.frustumCulled = false;
     for (let i = 0; i < this._vfxCount; i++) {
@@ -1185,9 +1319,15 @@ export class SeoulVehicleEngine {
     for (let i = 0; i < this._playerPaintMats.length; i++) {
       const e = this._playerPaintMats[i];
       if (!e?.mat) continue;
-      e.mat.roughness = THREE.MathUtils.lerp(e.baseRough, 0.06, w);
-      if ("clearcoatRoughness" in e.mat) e.mat.clearcoatRoughness = THREE.MathUtils.lerp(0.045, 0.018, w);
-      e.mat.envMapIntensity = THREE.MathUtils.lerp(e.baseEnv, 2.75, w);
+      e.mat.roughness = THREE.MathUtils.lerp(e.baseRough, 0.055, w);
+      if ("clearcoatRoughness" in e.mat) e.mat.clearcoatRoughness = THREE.MathUtils.lerp(0.032, 0.014, w);
+      e.mat.envMapIntensity = THREE.MathUtils.lerp(e.baseEnv, 2.85, w);
+    }
+    for (let i = 0; i < this._playerTireMats.length; i++) {
+      const t = this._playerTireMats[i];
+      if (!t?.mat) continue;
+      t.mat.roughness = THREE.MathUtils.lerp(t.baseRough, 0.34, w);
+      t.mat.envMapIntensity = THREE.MathUtils.lerp(t.baseEnv, 1.55, w);
     }
   }
 
@@ -1238,7 +1378,10 @@ export class SeoulVehicleEngine {
     this._flameMeshes = [];
     this._brakeMats = [];
     this._playerPaintMats = [];
+    this._playerTireMats = [];
     this._underglowMesh = null;
+    this._headlightCones = null;
+    this._brakeRoadPool = null;
 
     const spec = this.spec;
     const isSuv = spec.style === "suv";
@@ -1367,6 +1510,66 @@ export class SeoulVehicleEngine {
     }
     this._headlightBeam.visible = false;
     chassis.add(this._headlightBeam);
+
+    // Volumetric headlight mist cones with smooth axial-feathered alpha texture (zero hard triangle edges!)
+    if (!this._sharedVolConeGeo) {
+      let coneAlphaTex = null;
+      if (typeof document !== "undefined") {
+        const vc = document.createElement("canvas");
+        vc.width = 64;
+        vc.height = 128;
+        const vctx = vc.getContext("2d");
+        const vg = vctx.createLinearGradient(0, 0, 0, 128);
+        vg.addColorStop(0.0, "rgba(255,250,236,0.0)");
+        vg.addColorStop(0.14, "rgba(255,250,236,0.88)");
+        vg.addColorStop(0.55, "rgba(232,244,255,0.28)");
+        vg.addColorStop(1.0, "rgba(220,238,255,0.0)");
+        vctx.fillStyle = vg;
+        vctx.fillRect(0, 0, 64, 128);
+        coneAlphaTex = new THREE.CanvasTexture(vc);
+        coneAlphaTex.colorSpace = THREE.SRGBColorSpace;
+      }
+      this._sharedVolConeGeo = new THREE.ConeGeometry(0.95, 6.8, 16, 1, true);
+      this._sharedVolConeGeo.translate(0, -3.4, 0);
+      this._sharedVolConeGeo.rotateX(-Math.PI * 0.5);
+      this._sharedVolConeMat = new THREE.MeshBasicMaterial({
+        map: coneAlphaTex,
+        color: 0xfff5de,
+        transparent: true,
+        opacity: 0.14,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+    }
+    this._headlightCones = new THREE.Group();
+    const headConeY = (isSuv ? 0.86 : 0.62) * CAR_SCALE;
+    for (const sx of [-0.54 * CAR_SCALE, 0.54 * CAR_SCALE]) {
+      const cone = new THREE.Mesh(this._sharedVolConeGeo, this._sharedVolConeMat);
+      cone.position.set(sx, headConeY, 2.28 * CAR_SCALE);
+      cone.rotation.x = 0.07;
+      this._headlightCones.add(cone);
+    }
+    this._headlightCones.visible = false;
+    chassis.add(this._headlightCones);
+
+    // Wet/night crimson brake light road reflection pool behind rear diffuser (@blendcreate_official light separation)
+    if (!this._sharedBrakePoolGeo) {
+      this._sharedBrakePoolGeo = new THREE.PlaneGeometry(2.6 * CAR_SCALE, 4.4 * CAR_SCALE);
+      this._sharedBrakePoolGeo.rotateX(-Math.PI * 0.5);
+      this._sharedBrakePoolMat = new THREE.MeshBasicMaterial({
+        map: this._softGlowTex || null,
+        color: 0xff2432,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+    }
+    this._brakeRoadPool = new THREE.Mesh(this._sharedBrakePoolGeo, this._sharedBrakePoolMat);
+    this._brakeRoadPool.position.set(0, 0.06, -3.3 * CAR_SCALE);
+    this._brakeRoadPool.visible = false;
+    chassis.add(this._brakeRoadPool);
 
     // Keep ONE PointLight permanently visible on chassis and modulate intensity only so NUM_POINT_LIGHTS never recompiles!
     if (!this._headlightPoint) {
@@ -1725,14 +1928,31 @@ export class SeoulVehicleEngine {
 
     if (!s.inWater) {
       if (s.boosting || (s.driftBoostTimer || 0) > 0) {
-        this._spawnVfx(s.x - fx * 1.7, s.y + 0.3, s.z - fz * 1.7, Math.random() < 0.65 ? 0x38bdf8 : 0xf97316, 0.32, -fx * 8, 0.4, -fz * 8, 0.2);
+        this._spawnVfx(s.x - fx * 1.95, s.y + 0.26, s.z - fz * 1.95, Math.random() < 0.65 ? 0x38bdf8 : 0xf97316, 0.28, -fx * 8.5, 0.35, -fz * 8.5, 0.18);
       }
       if (s.drifting && s.grounded) {
         if (this._skidCooldown <= 0) {
           this._skidCooldown = 0.045;
           this._stampSkidPair(s.x, s.y, s.z, s.heading + s.driftAngle * 0.65);
         }
-        this._spawnVfx(s.x - fx * 1.0, s.y + 0.14, s.z - fz * 1.0, s.handbrakeDrifting ? 0xf8fafc : 0xfef08a, s.handbrakeDrifting ? 0.36 : 0.24, 0, 1.1, 0, 0.3);
+        this._spawnVfx(s.x - fx * 1.25, s.y + 0.14, s.z - fz * 1.25, s.handbrakeDrifting ? 0xe2e8f0 : 0xfef08a, s.handbrakeDrifting ? 0.34 : 0.24, 0, 1.0, 0, 0.28);
+      }
+      // Realistic rain rear-wheel water spray mist when driving fast on wet asphalt
+      if (this._rainWetness > 0.25 && s.grounded && Math.abs(s.speed) > 9.5 && Math.random() < 0.68) {
+        const rx = fz;
+        const rz = -fx;
+        const side = Math.random() < 0.5 ? -0.58 * CAR_SCALE : 0.58 * CAR_SCALE;
+        this._spawnVfx(
+          s.x - fx * 1.42 + rx * side,
+          s.y + 0.18,
+          s.z - fz * 1.42 + rz * side,
+          0xdbeafe,
+          0.32 + this._rainWetness * 0.16,
+          -fx * (Math.abs(s.speed) * 0.26),
+          1.35,
+          -fz * (Math.abs(s.speed) * 0.26),
+          0.30
+        );
       }
     }
 
@@ -1799,17 +2019,34 @@ export class SeoulVehicleEngine {
 
     if (this._aiHeadMat) this._aiHeadMat.opacity = isNight ? 0.86 : 0.22;
     if (this._aiTailMat) this._aiTailMat.opacity = isNight ? 0.90 : 0.30;
-    for (const bm of this._brakeMats) bm.emissiveIntensity = s.braking ? 4.8 : isNight ? 2.6 : 1.4;
-    if (this._headlightBeam) this._headlightBeam.visible = Boolean(isNight);
-    if (this._headlightPoint) this._headlightPoint.intensity = isNight ? 1.45 : 0.0;
+    for (const bm of this._brakeMats) bm.emissiveIntensity = s.braking ? 3.8 : isNight ? 2.2 : 1.15;
+    const headOn = Boolean(isNight || this._rainWetness > 0.35);
+    if (this._headlightBeam) this._headlightBeam.visible = headOn;
+    if (this._headlightCones) {
+      this._headlightCones.visible = headOn;
+      if (this._sharedVolConeMat) {
+        this._sharedVolConeMat.opacity = isNight
+          ? (0.12 + this._rainWetness * 0.08)
+          : (0.06 * this._rainWetness);
+      }
+    }
+    if (this._headlightPoint) this._headlightPoint.intensity = isNight ? 1.65 : this._rainWetness > 0.35 ? 0.55 : 0.0;
+    if (this._brakeRoadPool && this._sharedBrakePoolMat) {
+      const showPool = Boolean(!s.inWater && (s.braking || isNight || this._rainWetness > 0.35));
+      this._brakeRoadPool.visible = showPool;
+      if (showPool) {
+        const wetBoost = 1.0 + this._rainWetness * 0.75;
+        this._sharedBrakePoolMat.opacity = Math.min(0.65, (s.braking ? 0.34 : isNight ? 0.16 : 0.08) * wetBoost);
+      }
+    }
     if (this._tailFlares) {
       const showTail = Boolean(isNight || s.braking || s.drifting);
-      const flareScale = s.braking ? 1.25 : s.drifting ? 1.0 : 0.82;
+      const flareScale = s.braking ? 1.12 : s.drifting ? 0.95 : 0.76;
       for (const sp of this._tailFlares) {
         sp.visible = showTail;
         if (showTail) {
-          sp.scale.set(0.46 * flareScale, 0.26 * flareScale, 1);
-          sp.material.opacity = s.braking ? 0.86 : 0.48;
+          sp.scale.set(0.38 * flareScale, 0.22 * flareScale, 1);
+          sp.material.opacity = s.braking ? 0.76 : 0.42;
         }
       }
     }

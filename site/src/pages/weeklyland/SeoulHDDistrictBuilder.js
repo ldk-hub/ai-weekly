@@ -6,6 +6,7 @@ import {
   getArchitecturalPBRMaterial,
   getRealisticBallastMat,
   getSeoulGranitePavementSet,
+  enhanceRoadPBRMaterial,
   registerRainWetMaterial,
   recordLoadedPropAsset,
 } from "./RealisticPBRMaterials.js";
@@ -105,16 +106,53 @@ function createHDRoadTexture(kind = "brt_twoway") {
   c.height = h;
   const ctx = c.getContext("2d");
 
-  const base = kind === "pedestrian" ? "#8c867e" : kind === "local" ? "#464e59" : "#3a424e";
+  const base = kind === "pedestrian" ? "#8c867e" : kind === "local" ? "#434a54" : "#373e48";
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, w, h);
 
-  for (let i = 0; i < (kind === "pedestrian" ? 900 : 1800); i++) {
-    const gx = (i * 83) % w;
-    const gy = (i * 151) % h;
-    const v = kind === "pedestrian" ? 115 + (i % 38) : 34 + (i % 26);
-    ctx.fillStyle = `rgba(${v},${v + 2},${v + 6},0.34)`;
-    ctx.fillRect(gx, gy, 2, 2);
+  // Multi-scale mineral aggregate grain (breaks plastic matte appearance)
+  for (let i = 0; i < (kind === "pedestrian" ? 1200 : 3200); i++) {
+    const gx = (i * 83 + ((i * 17) & 31)) % w;
+    const gy = (i * 151 + ((i * 29) & 15)) % h;
+    const v = kind === "pedestrian" ? 112 + (i % 44) : 32 + (i % 42);
+    const sz = i % 7 === 0 ? 3 : 2;
+    ctx.fillStyle = `rgba(${v},${v + 2},${v + 5},${i % 5 === 0 ? 0.42 : 0.24})`;
+    ctx.fillRect(gx, gy, sz, sz);
+  }
+
+  // Worn rubber tire tracks + subtle shoulder gutter dust/AO + fine tar repair seams on asphalt roads
+  if (kind !== "pedestrian") {
+    const tracks = kind.startsWith("brt") || kind.startsWith("arterial")
+      ? [0.16, 0.36, 0.64, 0.84]
+      : [0.30, 0.70];
+    for (const tx of tracks) {
+      const grad = ctx.createLinearGradient(w * (tx - 0.06), 0, w * (tx + 0.06), 0);
+      grad.addColorStop(0.0, "rgba(18, 22, 28, 0.0)");
+      grad.addColorStop(0.5, "rgba(18, 22, 28, 0.22)");
+      grad.addColorStop(1.0, "rgba(18, 22, 28, 0.0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(w * (tx - 0.06), 0, w * 0.12, h);
+    }
+    // Subtle curb gutter darkening along road edges
+    const gL = ctx.createLinearGradient(0, 0, w * 0.08, 0);
+    gL.addColorStop(0, "rgba(12, 16, 22, 0.38)");
+    gL.addColorStop(1, "rgba(12, 16, 22, 0.0)");
+    ctx.fillStyle = gL;
+    ctx.fillRect(0, 0, w * 0.08, h);
+    const gR = ctx.createLinearGradient(w, 0, w * 0.92, 0);
+    gR.addColorStop(0, "rgba(12, 16, 22, 0.38)");
+    gR.addColorStop(1, "rgba(12, 16, 22, 0.0)");
+    ctx.fillStyle = gR;
+    ctx.fillRect(w * 0.92, 0, w * 0.08, h);
+    // Faint longitudinal tar crack seam
+    ctx.strokeStyle = "rgba(16, 20, 26, 0.42)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.32, 0);
+    ctx.lineTo(w * 0.315, h * 0.35);
+    ctx.lineTo(w * 0.33, h * 0.72);
+    ctx.lineTo(w * 0.32, h);
+    ctx.stroke();
   }
 
   if (kind === "pedestrian") {
@@ -123,55 +161,54 @@ function createHDRoadTexture(kind = "brt_twoway") {
     for (let x = 0; x <= w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
     for (let y = 0; y <= h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
   } else if (kind === "brt_oneway") {
-    // Separated one-way carriageway: subtle dark granite edge on right, crisp thin yellow median line on left
-    ctx.fillStyle = "#facc15";
+    ctx.fillStyle = "#eab308";
     ctx.fillRect(4, 0, 5, h);
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#5a6574";
     ctx.fillRect(w - 6, 0, 6, h);
-    ctx.fillStyle = "#cbd5e1";
+    ctx.fillStyle = "rgba(218,224,232,0.84)";
     ctx.fillRect(13, 0, 4, h);
     ctx.fillRect(w - 14, 0, 4, h);
-    ctx.fillStyle = "#2582f6";
+    ctx.fillStyle = "rgba(37,130,246,0.88)";
     ctx.fillRect(w * 0.14, 0, 6, h);
-    ctx.fillStyle = "rgba(241,245,249,0.90)";
+    ctx.fillStyle = "rgba(232,238,244,0.86)";
     for (let y = 12; y < h; y += 64) {
       ctx.fillRect(w * 0.42 - 2, y, 5, 30);
       ctx.fillRect(w * 0.70 - 2, y, 5, 30);
     }
   } else if (kind === "brt_twoway") {
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#5a6574";
     ctx.fillRect(0, 0, 6, h);
     ctx.fillRect(w - 6, 0, 6, h);
-    ctx.fillStyle = "#cbd5e1";
+    ctx.fillStyle = "rgba(218,224,232,0.84)";
     ctx.fillRect(12, 0, 4, h);
     ctx.fillRect(w - 16, 0, 4, h);
-    ctx.fillStyle = "#2582f6";
+    ctx.fillStyle = "rgba(37,130,246,0.88)";
     ctx.fillRect(w * 0.85, 0, 6, h);
-    ctx.fillStyle = "#facc15";
+    ctx.fillStyle = "#eab308";
     ctx.fillRect(w * 0.5 - 7, 0, 4, h);
     ctx.fillRect(w * 0.5 + 3, 0, 4, h);
-    ctx.fillStyle = "rgba(241,245,249,0.88)";
+    ctx.fillStyle = "rgba(232,238,244,0.85)";
     for (let y = 12; y < h; y += 64) {
       ctx.fillRect(w * 0.25 - 2, y, 5, 30);
       ctx.fillRect(w * 0.72 - 2, y, 5, 30);
     }
   } else if (kind === "arterial_oneway") {
-    ctx.fillStyle = "#cbd5e1";
+    ctx.fillStyle = "rgba(218,224,232,0.82)";
     ctx.fillRect(4, 0, 4, h);
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#5a6574";
     ctx.fillRect(w - 6, 0, 6, h);
-    ctx.fillStyle = "#cbd5e1";
+    ctx.fillStyle = "rgba(218,224,232,0.82)";
     ctx.fillRect(w - 14, 0, 4, h);
-    ctx.fillStyle = "rgba(241,245,249,0.86)";
+    ctx.fillStyle = "rgba(232,238,244,0.84)";
     for (let y = 14; y < h; y += 64) ctx.fillRect(w * 0.5 - 2, y, 5, 30);
   } else if (kind === "arterial_twoway") {
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#5a6574";
     ctx.fillRect(0, 0, 6, h);
     ctx.fillRect(w - 6, 0, 6, h);
-    ctx.fillStyle = "#facc15";
+    ctx.fillStyle = "#eab308";
     ctx.fillRect(w * 0.5 - 7, 0, 4, h);
     ctx.fillRect(w * 0.5 + 3, 0, 4, h);
-    ctx.fillStyle = "rgba(241,245,249,0.80)";
+    ctx.fillStyle = "rgba(232,238,244,0.78)";
     for (let y = 16; y < h; y += 64) {
       ctx.fillRect(w * 0.26 - 2, y, 4, 28);
       ctx.fillRect(w * 0.74 - 2, y, 4, 28);
@@ -180,12 +217,22 @@ function createHDRoadTexture(kind = "brt_twoway") {
     ctx.fillStyle = "#4b5563";
     ctx.fillRect(0, 0, 6, h);
     ctx.fillRect(w - 6, 0, 6, h);
-    ctx.fillStyle = "rgba(250,204,21,0.70)";
+    ctx.fillStyle = "rgba(234,179,8,0.68)";
     for (let y = 18; y < h; y += 64) ctx.fillRect(w * 0.5 - 2, y, 5, 30);
   } else {
     ctx.fillStyle = "#3f4754";
     ctx.fillRect(0, 0, 5, h);
     ctx.fillRect(w - 5, 0, 5, h);
+  }
+
+  // Subtle asphalt wear speckles over thermoplastic markings so paint sits physically IN the tarmac
+  if (kind !== "pedestrian") {
+    for (let i = 0; i < 420; i++) {
+      const sx = (i * 131 + 19) % w;
+      const sy = (i * 97 + 7) % h;
+      ctx.fillStyle = "rgba(42, 48, 56, 0.36)";
+      ctx.fillRect(sx, sy, 2, 2);
+    }
   }
 
   const tex = new THREE.CanvasTexture(c);
@@ -228,8 +275,23 @@ function getSharedCrosswalkTex() {
   cwC.width = 128;
   cwC.height = 64;
   const cctx = cwC.getContext("2d");
-  cctx.fillStyle = "rgba(248,250,252,0.92)";
+  cctx.fillStyle = "rgba(238,242,247,0.88)";
   for (let x = 6; x < 122; x += 14) cctx.fillRect(x, 8, 8, 48);
+  // Tire-wear scuff streaks across zebra stripes so crosswalks integrate physically with asphalt
+  cctx.globalCompositeOperation = "destination-out";
+  for (const wy of [22, 42]) {
+    const wg = cctx.createLinearGradient(0, wy - 7, 0, wy + 7);
+    wg.addColorStop(0.0, "rgba(0,0,0,0)");
+    wg.addColorStop(0.5, "rgba(0,0,0,0.28)");
+    wg.addColorStop(1.0, "rgba(0,0,0,0)");
+    cctx.fillStyle = wg;
+    cctx.fillRect(0, wy - 7, 128, 14);
+  }
+  for (let i = 0; i < 140; i++) {
+    cctx.fillStyle = "rgba(0,0,0,0.22)";
+    cctx.fillRect((i * 29 + 5) % 128, 8 + ((i * 19) % 48), 2, 2);
+  }
+  cctx.globalCompositeOperation = "source-over";
   const t = new THREE.CanvasTexture(cwC);
   t.colorSpace = THREE.SRGBColorSpace;
   _cwTexCache = t;
@@ -504,18 +566,21 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   const ubNor = graniteSet.normalMap.clone();
   ubNor.needsUpdate = true;
   ubNor.repeat.set(Math.max(12, Math.round(spanW / 24)), Math.max(12, Math.round(spanD / 24)));
-  const urbanBaseMat = registerRainWetMaterial(
-    new THREE.MeshStandardMaterial({
-      color: 0x8e959e,
-      map: ubMap,
-      normalMap: ubNor,
-      normalScale: new THREE.Vector2(0.35, 0.35),
-      roughness: 0.90,
-      metalness: 0.03,
-      polygonOffset: true,
-      polygonOffsetFactor: 0,
-    }),
-    { dryRough: 0.90, wetRough: 0.36, dryEnv: 0.7, wetEnv: 1.5 }
+  const urbanBaseMat = enhanceRoadPBRMaterial(
+    registerRainWetMaterial(
+      new THREE.MeshStandardMaterial({
+        color: 0x8e959e,
+        map: ubMap,
+        normalMap: ubNor,
+        normalScale: new THREE.Vector2(0.42, 0.42),
+        roughness: 0.90,
+        metalness: 0.03,
+        polygonOffset: true,
+        polygonOffsetFactor: 0,
+      }),
+      { dryRough: 0.90, wetRough: 0.34, dryEnv: 0.75, wetEnv: 1.65 }
+    ),
+    { puddleScale: 0.045, puddleThreshold: 0.62, wearStrength: 0.08, snowEdgeStrength: 0.52, isSidewalk: true }
   );
   const urbanBase = new THREE.Mesh(urbanBaseGeo, urbanBaseMat);
   urbanBase.position.set(ucx, 0, ucz);
@@ -778,17 +843,23 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     for (const g of geos) g.dispose();
     if (!merged) continue;
     const tex = createHDRoadTexture(k === "overpass" ? "pedestrian" : k);
-    const mat = registerRainWetMaterial(
-      new THREE.MeshStandardMaterial({
-        map: tex,
-        color: tex ? 0xffffff : 0x303640,
-        roughness: rough,
-        metalness: metal,
-        side: k === "overpass" ? THREE.DoubleSide : THREE.FrontSide,
-        polygonOffset: true,
-        polygonOffsetFactor: pof,
-      }),
-      { dryRough: rough, wetRough: Math.max(0.16, rough - 0.62), dryEnv: 1.0, wetEnv: 2.3 }
+    const mat = enhanceRoadPBRMaterial(
+      registerRainWetMaterial(
+        new THREE.MeshStandardMaterial({
+          map: tex,
+          color: tex ? 0xffffff : 0x303640,
+          roughness: rough,
+          metalness: metal,
+          side: k === "overpass" ? THREE.DoubleSide : THREE.FrontSide,
+          polygonOffset: true,
+          polygonOffsetFactor: pof,
+        }),
+        { dryRough: rough, wetRough: Math.max(0.14, rough - 0.64), dryEnv: 1.0, wetEnv: 2.4 }
+      ),
+      {
+        isSidewalk: k === "pedestrian" || k === "overpass",
+        puddleThreshold: k.startsWith("brt") || k.startsWith("arterial") ? 0.54 : 0.58,
+      }
     );
     const mesh = new THREE.Mesh(merged, mat);
     mesh.receiveShadow = true;
@@ -808,15 +879,18 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       maxClusterRadius: 8.5,
     });
     if (ixGeo) {
-      const interMat = registerRainWetMaterial(
-        new THREE.MeshStandardMaterial({
-          color: 0x38404c,
-          roughness: 0.85,
-          metalness: 0.05,
-          polygonOffset: true,
-          polygonOffsetFactor: -6,
-        }),
-        { dryRough: 0.85, wetRough: 0.19, dryEnv: 1.0, wetEnv: 2.2 }
+      const interMat = enhanceRoadPBRMaterial(
+        registerRainWetMaterial(
+          new THREE.MeshStandardMaterial({
+            color: 0x38404c,
+            roughness: 0.85,
+            metalness: 0.05,
+            polygonOffset: true,
+            polygonOffsetFactor: -6,
+          }),
+          { dryRough: 0.85, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.4 }
+        ),
+        { puddleThreshold: 0.52, wearStrength: 0.18 }
       );
       const ixMesh = new THREE.Mesh(ixGeo, interMat);
       ixMesh.receiveShadow = true;
@@ -979,18 +1053,35 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   }
 
   if (roofUnitSpots.length) {
-    const rMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.72, metalness: 0.28 });
+    // Two-tier architectural rooftop mechanical penthouse + metallic louver/vent cap (replaces plain grey boxes)
+    const rMat = new THREE.MeshStandardMaterial({ color: 0x5b6472, roughness: 0.76, metalness: 0.24 });
+    const capMat = new THREE.MeshStandardMaterial({ color: 0x333c48, roughness: 0.42, metalness: 0.68, envMapIntensity: 1.25 });
     const rInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), rMat, roofUnitSpots.length);
+    const capInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.06, 0.22, 1.06), capMat, roofUnitSpots.length);
+    const ventInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.24, 0.26, 0.36, 8), capMat, roofUnitSpots.length);
     roofUnitSpots.forEach((u, i) => {
+      const ry = (i % 4) * Math.PI * 0.5;
       dummy.position.set(u.x, u.y + u.h * 0.5, u.z);
-      dummy.rotation.set(0, (i % 4) * Math.PI * 0.5, 0);
+      dummy.rotation.set(0, ry, 0);
       dummy.scale.set(u.w, u.h, u.w * 0.78);
       dummy.updateMatrix();
       rInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(u.x, u.y + u.h + 0.08, u.z);
+      dummy.scale.set(u.w, 1, u.w * 0.78);
+      dummy.updateMatrix();
+      capInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(u.x + Math.cos(ry) * (u.w * 0.24), u.y + u.h + 0.34, u.z + Math.sin(ry) * (u.w * 0.24));
+      dummy.scale.set(Math.min(1.4, u.w * 0.45), 1, Math.min(1.4, u.w * 0.45));
+      dummy.updateMatrix();
+      ventInst.setMatrixAt(i, dummy.matrix);
     });
-    rInst.instanceMatrix.needsUpdate = true;
-    rInst.receiveShadow = true;
-    group.add(rInst);
+    for (const im of [rInst, capInst, ventInst]) {
+      im.instanceMatrix.needsUpdate = true;
+      im.receiveShadow = true;
+      group.add(im);
+    }
   }
 
   if (beaconSpots.length) {
