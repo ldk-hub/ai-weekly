@@ -2,6 +2,32 @@
 // 최신 Claude Code 생태계 핫 리포지토리 한국어 정밀 큐레이션 데이터
 
 module.exports = {
+  "jidouqie/goldcage": {
+    category: "harness",
+    title_ko: "GoldCage — Docker·XFCE·Selkies로 Claude Desktop과 Claude Code를 격리 실행하는 샌드박스 데스크톱",
+    catchphrase: "프록시 킬스위치·랜덤 머신 ID·단일 호스트 다중 인스턴스 실행을 지원하는 오픈소스 Claude 격리 컨테이너",
+    summary_ko: "Docker, XFCE, Selkies, sing-box를 결합해 Claude Desktop, Claude Code, Chrome을 완전 격리된 Linux 데스크톱 환경에서 실행할 수 있게 해주는 Shell 기반 오픈소스 샌드박스 하네스입니다. 모든 트래픽이 호스트 프록시를 거치도록 강제하며 프록시 연결이 끊기면 네트워크를 차단하고, 인스턴스마다 고유 신원(머신 ID)을 분리해 한 대의 PC에서 여러 환경을 독립적으로 띄울 수 있습니다. macOS 및 Windows(Beta)의 arm64/amd64 아키텍처를 지원하며 Claude Code·Codex·Cursor 같은 AI 에이전트가 비대화형(--auto)으로 환경을 자동 배포할 수 있도록 설계되었습니다.",
+    key_features: [
+      "Docker + XFCE + Selkies 기반 브라우저 접근형 Claude Desktop·Claude Code 격리 데스크톱",
+      "호스트 프록시 강제 라우팅(킬스위치) 및 인스턴스별 신원 분리 기반 한 대 PC 다중 실행",
+      "Claude Code·Codex·Cursor용 --auto 비대화형 자동 배포 모드 및 arm64/amd64 지원"
+    ],
+    use_case: "Claude Desktop과 Claude Code를 호스트 OS와 네트워크에서 격리된 Docker Linux 데스크톱으로 여러 환경 나눠 운용할 때",
+    tags: ["claude-code", "sandbox", "docker", "isolation", "agent-harness"]
+  },
+  "pingdotgg/t3os": {
+    category: "harness",
+    title_ko: "t3os — Claude Code·Codex·T3 Code 에이전트 전용 Ubuntu 26.04 기반 헤드리스 OS",
+    catchphrase: "여분의 PC를 코딩 에이전트 전용 헤드리스 실행 노드로 전환해 권한 충돌과 환경 오류를 줄이는 오픈소스 OS",
+    summary_ko: "Theo(pingdotgg)가 공개한 AI 코딩 에이전트 전용 Ubuntu 26.04 기반 헤드리스 운영체제 하네스입니다. macOS 등 일반 데스크톱에서 발생하는 반복적인 권한 오류, sudo 입력, 스크린샷·브라우저 실행 제약과 병렬 스레드 충돌을 제거하기 위해 에이전트 실행 환경에 특화된 구성을 제공합니다. 여분의 미니 PC나 구형 컴퓨터에 플래싱해 Claude Code·Codex·T3 Code가 자율적으로 패키지를 설치하고 작업하는 전용 에이전트 플릿 노드로 활용할 수 있습니다. 아직 초기 알파 단계 프로젝트이므로 전용 보조 머신에 설치해 사용하는 것을 전제로 설계되었습니다.",
+    key_features: [
+      "Ubuntu 26.04 기반 AI 코딩 에이전트 전용 헤드리스 OS 이미지 및 자동 설치 구성",
+      "권한 프롬프트·sudo 입력·브라우저/스크린샷 제약 등 에이전트 실행 방해 요소 최소화",
+      "Claude Code·Codex·T3 Code와 연동해 여분의 PC를 전용 에이전트 실행 플릿으로 전환"
+    ],
+    use_case: "여분의 미니 PC나 홈랩 머신을 Claude Code·Codex 전용 헤드리스 실행 환경으로 구축해 권한 오류 없이 자율 작업을 돌릴 때",
+    tags: ["t3os", "agent-harness", "claude-code", "codex", "headless-os"]
+  },
   "clipy-recorder/video-to-markdown": {
     category: "skill",
     title_ko: "video-to-markdown — YouTube·Loom·MP4 영상을 AI 에이전트용 마크다운으로 변환하는 CLI",

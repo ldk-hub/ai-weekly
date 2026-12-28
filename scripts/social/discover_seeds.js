@@ -278,7 +278,7 @@ function extractCorpusCandidates(opts = {}) {
   const newsLatestPath = opts.newsLatestPath || NEWS_LATEST_FILE;
   const newsArchiveDir = opts.newsArchiveDir || NEWS_ARCHIVE_DIR;
 
-  const out = { x: new Map(), threads: new Map(), instagram: new Map(), reddit: new Map() };
+  const out = Object.fromEntries(PLATFORMS.map((p) => [p, new Map()]));
   const files = [];
 
   if (fs.existsSync(candidatesPath)) files.push(candidatesPath);
@@ -529,8 +529,8 @@ async function discoverSeeds(opts = {}) {
     }
   }
 
-  const verifiedByPlatform = { x: [], threads: [], instagram: [], reddit: [] };
-  const rejectedByPlatform = { x: [], threads: [], instagram: [], reddit: [] };
+  const verifiedByPlatform = Object.fromEntries(PLATFORMS.map((p) => [p, []]));
+  const rejectedByPlatform = Object.fromEntries(PLATFORMS.map((p) => [p, []]));
   const fetchState = { xFallbackDisabled: false };
 
   for (const p of PLATFORMS) {
@@ -540,7 +540,7 @@ async function discoverSeeds(opts = {}) {
       ...(registry.retired[p] || []).map((r) => normalizeHandle(r.handle || r)),
     ]);
 
-    const pool = [...candidates[p].values()]
+    const pool = [...(candidates[p]?.values() || [])]
       .filter((c) => !known.has(c.handle))
       .sort((a, b) => b.sources.size - a.sources.size)
       .slice(0, MAX_VERIFY_PER_PLATFORM);

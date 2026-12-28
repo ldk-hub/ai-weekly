@@ -1,0 +1,401 @@
+{
+  "date": "2026-12-28",
+  "generatedAt": "2026-12-28T00:04:53.475Z",
+  "count": 17,
+  "items": [
+    {
+      "id": "instagram:DhbwpKUj5ND",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/DhbwpKUj5ND/",
+      "thumbnail": "./media/social/instagram_DhbwpKUj5ND.webp",
+      "publishedAt": "2026-12-27T01:35:18.000Z",
+      "metrics": {
+        "likes": 224,
+        "reposts": 0,
+        "replies": 278,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "오늘의집 LOOM식 AI UI 프롬프트 팁",
+      "summary_ko": "AI로 화면을 만들 때 규칙만 글로 주면 범용 템플릿처럼 나오는 한계를 오늘의집 디자인팀은 화면·규칙·설계 이유를 묶은 LOOM으로 풀었습니다. 실무에서는 챗GPT에 기존 앱 캡처 3장과 설계 의도 한두 줄을 함께 첨부하면 서비스 고유의 톤을 살린 초안을 얻을 수 있습니다.",
+      "tags": [
+        "UI디자인",
+        "챗GPT팁",
+        "디자인시스템"
+      ],
+      "score": 78
+    },
+    {
+      "id": "instagram:DhcbcaQDwid",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/DhcbcaQDwid/",
+      "thumbnail": "./media/social/instagram_DhcbcaQDwid.webp",
+      "publishedAt": "2026-12-27T07:49:17.000Z",
+      "metrics": {
+        "likes": 796,
+        "reposts": 0,
+        "replies": 140,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "피규어 로봇 400대 집단학습·GPT-6.3 진단",
+      "summary_ko": "피규어 AI 휴머노이드 400대가 설거지 작업 중 한 대의 실수를 전체가 공유 학습하는 훈련 방식과 주간 주요 AI 소식을 묶어 정리했습니다. GPT-6.3 아스트라의 차량 고장음 6대 중 5대 진단 실험과 챗GPT 유료 플랜의 오디오 생성 기능도 함께 소개합니다.",
+      "tags": [
+        "휴머노이드",
+        "GPT-6.3",
+        "AI주간요약"
+      ],
+      "score": 76
+    },
+    {
+      "id": "instagram:DhcIDN8jwmJ",
+      "platform": "instagram",
+      "author": "@ai.trend.kr",
+      "url": "https://www.instagram.com/p/DhcIDN8jwmJ/",
+      "thumbnail": "./media/social/instagram_DhcIDN8jwmJ.webp",
+      "publishedAt": "2026-12-27T04:59:49.000Z",
+      "metrics": {
+        "likes": 152,
+        "reposts": 0,
+        "replies": 130,
+        "views": 0
+      },
+      "relevance": 90,
+      "title_ko": "메타 뮤즈로 KTX·한국 서비스 9곳 자동화",
+      "summary_ko": "메타의 AI 비서 뮤즈에 '결제 화면이 나오면 멈춰'라는 가드 문구를 붙여 코레일 부산행 KTX 좌석 선택 직전까지 자동 진행한 실측 사례입니다. 올리브영·쿠팡·야놀자·카카오맵 등 국내 서비스 11곳 중 9곳에서 가격과 영업시간 조회까지 성공했습니다.",
+      "tags": [
+        "메타뮤즈",
+        "AI에이전트",
+        "웹자동화"
+      ],
+      "score": 75
+    },
+    {
+      "id": "x:2137246132074123610",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2137246132074123610",
+      "thumbnail": "",
+      "publishedAt": "2026-12-27T17:56:00.656000+00:00",
+      "metrics": {
+        "likes": 227,
+        "reposts": 12,
+        "replies": 33,
+        "views": 12243
+      },
+      "relevance": 80,
+      "title_ko": "복잡한 멀티에이전트 대신 중소기업 단순 자동화",
+      "summary_ko": "대기업 영업이나 과도하게 설계된 멀티에이전트 SaaS보다, 반복 수작업으로 시간을 소모하는 중소기업에 단순하고 확실한 AI 자동화 파이프라인을 도입하는 편이 실질적 수익성과 성과가 높다는 현장 전략입니다.",
+      "tags": [
+        "AI자동화",
+        "워크플로우",
+        "비즈니스전략"
+      ],
+      "score": 68
+    },
+    {
+      "id": "threads:Dhdh3hOEYvc",
+      "platform": "threads",
+      "author": "@higgsfield.ai",
+      "url": "https://www.threads.com/@higgsfield.ai/post/Dhdh3hOEYvc",
+      "thumbnail": "./media/social/threads_Dhdh3hOEYvc.webp",
+      "publishedAt": "2026-12-27T18:04:39.000Z",
+      "metrics": {
+        "likes": 31,
+        "reposts": 1,
+        "replies": 7,
+        "views": 0
+      },
+      "relevance": 91,
+      "title_ko": "채팅창 하나로 영상·3D·게임 만드는 MCP 3.0",
+      "summary_ko": "힉스필드가 Claude와 ChatGPT 대화창 안에서 슬래시 명령만으로 멀티미디어를 제작하는 Higgsfield MCP 3.0을 공개했습니다. `/anime` 장편 애니메이션, `/3d` 사진 기반 3D 변환, `/use-roblox` 게임 제작, `/music`·`/sfx` 사운드까지 통합 지원합니다.",
+      "tags": [
+        "Higgsfield",
+        "MCP",
+        "멀티모달"
+      ],
+      "score": 68
+    },
+    {
+      "id": "instagram:DhcIOqfj1Pr",
+      "platform": "instagram",
+      "author": "@vibe.trender",
+      "url": "https://www.instagram.com/p/DhcIOqfj1Pr/",
+      "thumbnail": "./media/social/instagram_DhcIOqfj1Pr.webp",
+      "publishedAt": "2026-12-27T05:01:56.000Z",
+      "metrics": {
+        "likes": 9,
+        "reposts": 0,
+        "replies": 23,
+        "views": 0
+      },
+      "relevance": 88,
+      "title_ko": "바이브코딩 UI 정밀도 높이는 컴포넌트 용어",
+      "summary_ko": "AI에게 화면 동작을 추상적으로 설명하기보다 바텀시트·드로어·스켈레톤·캐러셀·토스트 같은 표준 UI 컴포넌트 명칭을 쓰면 의도한 구조가 바로 출력됩니다. 애플·구글·웹 표준 문서 기준으로 헷갈리기 쉬운 40개 부품 이름을 정리해 프롬프트 정확도를 높이는 팁입니다.",
+      "tags": [
+        "바이브코딩",
+        "UI컴포넌트",
+        "클로드코드"
+      ],
+      "score": 67
+    },
+    {
+      "id": "bluesky:3n5oekqxkcv2t",
+      "platform": "bluesky",
+      "author": "@techcrunch.com",
+      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:vtpyqvwce4x6gpa5dcizqecy/bafkreibox2utvy4ybplgp4bq7wgmzetiyvmgxvnshnk7q7qjhxt452l2um",
+      "url": "https://bsky.app/profile/techcrunch.com/post/3n5oekqxkcv2t",
+      "thumbnail": "./media/social/bluesky_3n5oekqxkcv2t.webp",
+      "publishedAt": "2026-12-27T19:33:24Z",
+      "metrics": {
+        "likes": 20,
+        "reposts": 8,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 89,
+      "title_ko": "구글, 제미나이 암호 해독 악용 방지 가드레일",
+      "summary_ko": "구글이 최신 제미나이 모델이 상용 암호체계를 약화시키거나 해독 공격에 악용되는 것을 막기 위해 전용 안전 가드레일을 추가한다고 밝혔습니다. AI 발전이 암호 보안과 양자내성암호 전환 속도에 미치는 직접적 영향을 보여줍니다.",
+      "tags": [
+        "제미나이",
+        "암호보안",
+        "AI가드레일"
+      ],
+      "score": 67
+    },
+    {
+      "id": "threads:Dhc8-lCEZ_f",
+      "platform": "threads",
+      "author": "@higgsfield.ai",
+      "url": "https://www.threads.com/@higgsfield.ai/post/Dhc8-lCEZ_f",
+      "thumbnail": "./media/social/threads_Dhc8-lCEZ_f.webp",
+      "publishedAt": "2026-12-27T12:42:19.000Z",
+      "metrics": {
+        "likes": 41,
+        "reposts": 1,
+        "replies": 97,
+        "views": 0
+      },
+      "relevance": 77,
+      "title_ko": "200만 달러 투입 AI 영화 제작 노하우 100장",
+      "summary_ko": "힉스필드 팀이 200만 달러 예산으로 AI 영화를 제작하며 축적한 연출·파이프라인 실전 노하우를 100장 이상의 슬라이드 자료로 정리해 공유했습니다. 대규모 생성형 영상 프로덕션의 제작 공정을 참고할 수 있습니다.",
+      "tags": [
+        "AI영화",
+        "영상제작",
+        "프로덕션팁"
+      ],
+      "score": 65
+    },
+    {
+      "id": "x:2137039827455611197",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2137039827455611197",
+      "thumbnail": "",
+      "publishedAt": "2026-12-27T04:16:13.802000+00:00",
+      "metrics": {
+        "likes": 92,
+        "reposts": 14,
+        "replies": 37,
+        "views": 25883
+      },
+      "relevance": 76,
+      "title_ko": "스튜디오급 품질로 도약한 AI 애니메이션 10선",
+      "summary_ko": "생성형 비디오와 AI 제작 파이프라인이 상업 스튜디오 수준에 근접하며 크리에이터들이 선보인 고품질 AI 애니메이션 제작 사례 10종을 모았습니다. 짧은 기간 내 연출 일관성과 화풍 제어가 크게 진전된 흐름을 확인할 수 있습니다.",
+      "tags": [
+        "AI애니메이션",
+        "영상생성",
+        "크리에이티브"
+      ],
+      "score": 64
+    },
+    {
+      "id": "x:2137262292698100101",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2137262292698100101",
+      "thumbnail": "",
+      "publishedAt": "2026-12-27T19:00:13.649000+00:00",
+      "metrics": {
+        "likes": 2,
+        "reposts": 0,
+        "replies": 3,
+        "views": 613
+      },
+      "relevance": 90,
+      "title_ko": "코딩 에이전트 오류를 막는 'Shift Left'",
+      "summary_ko": "구글 엔지니어링 리드 애디 오스마니가 소개한 에이전트 실수 교정 패턴으로, 틀린 코드만 고치지 말고 'Shift Left'를 지시하는 방법입니다. 오류 수정 직후 재발 방지 검증을 개발 흐름의 가장 앞단계로 옮겨 반복 디버깅을 줄입니다.",
+      "tags": [
+        "ShiftLeft",
+        "코딩에이전트",
+        "프롬프트팁"
+      ],
+      "score": 62
+    },
+    {
+      "id": "x:2137202132285845920",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2137202132285845920",
+      "thumbnail": "./media/social/x_2137202132285845920.webp",
+      "publishedAt": "2026-12-27T15:01:10.289000+00:00",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 6,
+        "views": 679
+      },
+      "relevance": 88,
+      "title_ko": "AI 의존 17% 학습 하락 실험과 대처법",
+      "summary_ko": "개발자 52명이 새 도구를 익힌 뒤 시험을 치른 앤트로픽 실험에서 AI 활용군(50%)이 직접 학습군(67%)보다 17%p 낮은 점수를 기록했습니다. 특히 본인의 오류를 스스로 찾아내는 역량이 가장 크게 떨어져 능동 검증형 프롬프트가 중요합니다.",
+      "tags": [
+        "앤트로픽",
+        "개발자학습",
+        "AI활용팁"
+      ],
+      "score": 62
+    },
+    {
+      "id": "threads:Dhd86n5iGKn",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/Dhd86n5iGKn",
+      "thumbnail": "./media/social/threads_Dhd86n5iGKn.webp",
+      "publishedAt": "2026-12-27T22:00:58.000Z",
+      "metrics": {
+        "likes": 9,
+        "reposts": 0,
+        "replies": 3,
+        "views": 0
+      },
+      "relevance": 86,
+      "title_ko": "앤트로픽 잭 클라크, VA 클로드 MCP 사례 강조",
+      "summary_ko": "앤트로픽 공동창업자 잭 클라크가 미 보훈부(VA)의 클로드 MCP 구축 사례를 들며 실질적 체감 혜택과 파트너십의 중요성을 역설했습니다. 매년 빠르게 진화하는 AI 특성에 맞춰 일회성 인프라가 아닌 장기 정책과 국가 안보 사전 평가 역량을 주문했습니다.",
+      "tags": [
+        "앤트로픽",
+        "MCP사례",
+        "AI정책"
+      ],
+      "score": 61
+    },
+    {
+      "id": "bluesky:3n5ooichekc2s",
+      "platform": "bluesky",
+      "author": "@eugenevinitsky.bsky.social",
+      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:5wm25vgenhgut3iqfjf4ozj5/bafkreiheuntnwzl6p2cyxmz3dkzpzompdrv2aekposlpsbsfureqdmfc7a",
+      "url": "https://bsky.app/profile/eugenevinitsky.bsky.social/post/3n5ooichekc2s",
+      "thumbnail": "",
+      "publishedAt": "2026-12-27T22:30:59.605Z",
+      "metrics": {
+        "likes": 14,
+        "reposts": 1,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 82,
+      "title_ko": "AI 보조 사이버보안 도입 여부가 가르는 방어 격차",
+      "summary_ko": "새해 사이버보안 환경이 AI 보조 방어를 수용해 피해를 관리하는 조직과, 이를 외면해 지속적인 침해를 겪는 조직으로 양극화될 것이라는 연구자의 경고입니다. AI 기반 공격 확산에 맞서 자동화 보안 체계 도입이 필수임을 시사합니다.",
+      "tags": [
+        "AI보안",
+        "사이버방어",
+        "보안트렌드"
+      ],
+      "score": 60
+    },
+    {
+      "id": "instagram:DhcxfMxjT1h",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DhcxfMxjT1h/",
+      "thumbnail": "./media/social/instagram_DhcxfMxjT1h.webp",
+      "publishedAt": "2026-12-27T11:01:03.000Z",
+      "metrics": {
+        "likes": 5,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 85,
+      "title_ko": "챗GPT·클로드·링크드인 학습 차단 설정",
+      "summary_ko": "개인용 챗GPT·클로드·링크드인의 모델 학습 데이터 제공 옵션을 해제하는 정확한 설정 경로를 안내합니다. 옵션을 꺼도 챗GPT 피드백 클릭 시 학습에 포함될 수 있고 임시 채팅도 최대 30일 보관되며, 2027년 1월 14일 틱톡 약관 변경도 미리 점검해야 합니다.",
+      "tags": [
+        "개인정보",
+        "학습옵트아웃",
+        "보안설정"
+      ],
+      "score": 59
+    },
+    {
+      "id": "x:2137322688813375528",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2137322688813375528",
+      "thumbnail": "./media/social/x_2137322688813375528.webp",
+      "publishedAt": "2026-12-27T23:00:13.205000+00:00",
+      "metrics": {
+        "likes": 1,
+        "reposts": 0,
+        "replies": 3,
+        "views": 306
+      },
+      "relevance": 86,
+      "title_ko": "AI 디자인 프롬프트 '깔끔하게' 대신 쓸 어휘",
+      "summary_ko": "'모던하게'나 '눈에 띄게' 같은 모호한 형용사를 넣으면 AI 디자인 결과가 오히려 어색해집니다. 모델의 디자인 역량 부족이 아니라 지시어 해상도 문제이므로 명확한 시각·타이포그래피 전문 어휘 50종으로 대체하라는 실무 조언입니다.",
+      "tags": [
+        "디자인프롬프트",
+        "UI생성",
+        "프롬프트엔지니어링"
+      ],
+      "score": 59
+    },
+    {
+      "id": "bluesky:3n5ocg6xw762r",
+      "platform": "bluesky",
+      "author": "@theverge.com",
+      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:7exlcsle4mjfhu3wnhcgizz6/bafkreiavnay6zpox43vgy6i2wbdwvrg2ydwp4haexq5k63ayuh5pzvg74i",
+      "url": "https://bsky.app/profile/theverge.com/post/3n5ocg6xw762r",
+      "thumbnail": "./media/social/bluesky_3n5ocg6xw762r.webp",
+      "publishedAt": "2026-12-27T18:55:00.930990Z",
+      "metrics": {
+        "likes": 19,
+        "reposts": 4,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 76,
+      "title_ko": "미국 시의회로 번진 AI 데이터센터 지역 반발",
+      "summary_ko": "미국 대도시와 소도시 시의회 공청회에서 AI 데이터센터 증설과 감시 기술(Flock)을 둘러싼 주민 반발이 거세진 2026년 지역 기술 갈등을 조명했습니다. AI 인프라 확장이 전력·지역 거버넌스 의제로 본격 이동했음을 보여줍니다.",
+      "tags": [
+        "AI데이터센터",
+        "AI인프라",
+        "지역정책"
+      ],
+      "score": 58
+    },
+    {
+      "id": "threads:DheHC44D7yM",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DheHC44D7yM",
+      "thumbnail": "./media/social/threads_DheHC44D7yM.webp",
+      "publishedAt": "2026-12-27T23:29:29.000Z",
+      "metrics": {
+        "likes": 8,
+        "reposts": 0,
+        "replies": 2,
+        "views": 0
+      },
+      "relevance": 78,
+      "title_ko": "미 대중국 AI 칩 규제 법안 무서명 발효 전망",
+      "summary_ko": "트럼프 대통령이 대중국 AI 반도체 수출 규제 강화 법안에 서명과 거부권 모두 행사하지 않아 자동 성립할 전망이라는 소식을 요약했습니다. 백악관 내부의 지정학적 우려와 중국의 희토류 수출 통제 보복 가능성까지 함께 짚었습니다.",
+      "tags": [
+        "AI반도체",
+        "수출규제",
+        "공급망"
+      ],
+      "score": 56
+    }
+  ]
+}

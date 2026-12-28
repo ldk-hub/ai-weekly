@@ -234,6 +234,7 @@ async function main() {
   // 이전 주 등재 리포 + stars_ledger.json 주간 급등 리포(v7d >= 300) 시딩 (동시성 4 제한)
   const SEED_EXCLUDE_IDS = new Set([
     "ruvnet/RuView",
+    "binkljinokef/hyperframes",
     "zhaoyang51/vpn-tizi-fanqiang",
     "xuliang2024/lowb",
     "TestingSpecialist999/Global-AI-API-Gateway-Rankings",

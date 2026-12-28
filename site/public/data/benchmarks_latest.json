@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T13:42:04.667Z",
+  "updated_at": "2026-12-27T23:50:37.063Z",
   "policy": {
     "filter_rule": "multi_source_ensemble_average",
     "staleness_gate": {
@@ -22,7 +22,7 @@
       "aggregate": true,
       "header": true,
       "as_of": "2026-11-30",
-      "retrieved_at": "2026-12-26T13:41:50.100Z"
+      "retrieved_at": "2026-12-27T23:50:24.834Z"
     },
     {
       "id": "npm_sdk",
@@ -33,8 +33,8 @@
       "kind": "api",
       "aggregate": true,
       "header": true,
-      "as_of": "2026-12-25",
-      "retrieved_at": "2026-12-26T13:41:50.100Z"
+      "as_of": "2026-12-26",
+      "retrieved_at": "2026-12-27T23:50:24.834Z"
     },
     {
       "id": "openrouter_rankings",
@@ -45,8 +45,8 @@
       "kind": "api",
       "aggregate": true,
       "header": true,
-      "as_of": "2026-12-26",
-      "retrieved_at": "2026-12-26T13:41:50.100Z"
+      "as_of": "2026-12-28",
+      "retrieved_at": "2026-12-27T23:50:24.834Z"
     },
     {
       "id": "arena",
@@ -57,8 +57,8 @@
       "kind": "browser",
       "aggregate": true,
       "header": true,
-      "as_of": "2026-12-26",
-      "retrieved_at": "2026-12-26T13:41:50.100Z"
+      "as_of": "2026-12-28",
+      "retrieved_at": "2026-12-27T23:50:24.834Z"
     },
     {
       "id": "artificial_analysis",
@@ -69,8 +69,8 @@
       "kind": "page",
       "aggregate": true,
       "header": true,
-      "as_of": "2026-12-26",
-      "retrieved_at": "2026-12-26T13:41:50.100Z"
+      "as_of": "2026-12-28",
+      "retrieved_at": "2026-12-27T23:50:24.834Z"
     },
     {
       "id": "livebench",
@@ -82,7 +82,7 @@
       "aggregate": true,
       "header": true,
       "as_of": "2026-12-16",
-      "retrieved_at": "2026-12-26T13:41:50.100Z"
+      "retrieved_at": "2026-12-27T23:50:24.834Z"
     },
     {
       "id": "openrouter",
@@ -93,8 +93,8 @@
       "kind": "api",
       "aggregate": true,
       "header": false,
-      "as_of": "2026-12-26",
-      "retrieved_at": "2026-12-26T13:41:50.100Z"
+      "as_of": "2026-12-28",
+      "retrieved_at": "2026-12-27T23:50:24.834Z"
     },
     {
       "id": "swe_rebench",
@@ -106,7 +106,7 @@
       "aggregate": true,
       "header": true,
       "as_of": "2026-12-15",
-      "retrieved_at": "2026-12-26T13:41:50.100Z"
+      "retrieved_at": "2026-12-27T23:50:24.834Z"
     }
   ],
   "market_shares": [
@@ -115,95 +115,95 @@
       "name": "ChatGPT",
       "source_name": "ChatGPT (GPT-6.3 Astra / GPT-6.2 Sol)",
       "provider": "OpenAI",
-      "share_pct": 33.47,
+      "share_pct": 34.97,
       "prev_share_pct": 33.47,
-      "mom_change": null,
+      "mom_change": 1.5,
       "sources_breakdown": {
         "similarweb_visit": 55.6,
-        "openrouter_api": 15.6,
-        "npm_sdk": 29.2
+        "openrouter_api": 20.2,
+        "npm_sdk": 29.1
       },
       "color": "#10a37f",
       "domain": "chatgpt.com",
-      "description": "웹 방문 55.60% · 개발자 SDK 29.20% · 개발자 API 15.60% (3곳 평균)",
+      "description": "웹 방문 55.60% · 개발자 SDK 29.10% · 개발자 API 20.20% (3곳 평균)",
       "share_methodology": "sw_npmsdk_or",
-      "methodology_changed": true
+      "methodology_changed": false
     },
     {
       "rank": 2,
       "name": "Gemini",
       "source_name": "Google Gemini (Gemini 4 Neon / Gemini 4 Carbon)",
       "provider": "Google",
-      "share_pct": 17.13,
+      "share_pct": 16.93,
       "prev_share_pct": 17.13,
-      "mom_change": null,
+      "mom_change": -0.2,
       "sources_breakdown": {
         "similarweb_visit": 23.6,
-        "openrouter_api": 11.3,
+        "openrouter_api": 10.7,
         "npm_sdk": 16.5
       },
       "color": "#4285f4",
       "domain": "gemini.google.com",
-      "description": "웹 방문 23.60% · 개발자 SDK 16.50% · 개발자 API 11.30% (3곳 평균)",
+      "description": "웹 방문 23.60% · 개발자 SDK 16.50% · 개발자 API 10.70% (3곳 평균)",
       "share_methodology": "sw_npmsdk_or",
-      "methodology_changed": true
+      "methodology_changed": false
     },
     {
       "rank": 3,
       "name": "DeepSeek",
       "source_name": "DeepSeek (V4.1 Flash 1214)",
       "provider": "DeepSeek",
-      "share_pct": 16.47,
+      "share_pct": 15.8,
       "prev_share_pct": 16.47,
-      "mom_change": null,
+      "mom_change": -0.67,
       "sources_breakdown": {
         "similarweb_visit": 3.3,
-        "openrouter_api": 41,
-        "npm_sdk": 5.1
+        "openrouter_api": 38.9,
+        "npm_sdk": 5.2
       },
       "color": "#4d6bfe",
       "domain": "deepseek.com",
-      "description": "웹 방문 3.30% · 개발자 SDK 5.10% · 개발자 API 41.00% (3곳 평균)",
+      "description": "웹 방문 3.30% · 개발자 SDK 5.20% · 개발자 API 38.90% (3곳 평균)",
       "share_methodology": "sw_npmsdk_or",
-      "methodology_changed": true
+      "methodology_changed": false
     },
     {
       "rank": 4,
       "name": "Claude",
       "source_name": "Claude (Opus 5.6 / Fable 5.2)",
       "provider": "Anthropic",
-      "share_pct": 15.57,
+      "share_pct": 15.5,
       "prev_share_pct": 15.57,
-      "mom_change": null,
+      "mom_change": -0.07,
       "sources_breakdown": {
         "similarweb_visit": 13.2,
-        "openrouter_api": 5.3,
+        "openrouter_api": 5.1,
         "npm_sdk": 28.2
       },
       "color": "#d97757",
       "domain": "claude.ai",
-      "description": "웹 방문 13.20% · 개발자 SDK 28.20% · 개발자 API 5.30% (3곳 평균)",
+      "description": "웹 방문 13.20% · 개발자 SDK 28.20% · 개발자 API 5.10% (3곳 평균)",
       "share_methodology": "sw_npmsdk_or",
-      "methodology_changed": true
+      "methodology_changed": false
     },
     {
       "rank": 5,
       "name": "Qwen · Hy4 · GLM 외",
       "source_name": "Tencent Hy4 / Qwen4-Max / GLM-5.4",
       "provider": "Tencent · Alibaba · Z.ai",
-      "share_pct": 14.03,
+      "share_pct": 13.47,
       "prev_share_pct": 14.03,
-      "mom_change": null,
+      "mom_change": -0.56,
       "sources_breakdown": {
         "similarweb_visit": 1.7,
-        "openrouter_api": 26.6,
+        "openrouter_api": 24.9,
         "npm_sdk": 13.8
       },
       "color": "#0078d4",
       "domain": "qwen.ai",
-      "description": "웹 방문 1.70% · 개발자 SDK 13.80% · 개발자 API 26.60% (3곳 평균)",
+      "description": "웹 방문 1.70% · 개발자 SDK 13.80% · 개발자 API 24.90% (3곳 평균)",
       "share_methodology": "sw_npmsdk_or",
-      "methodology_changed": true
+      "methodology_changed": false
     },
     {
       "rank": 6,

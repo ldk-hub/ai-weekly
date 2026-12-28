@@ -30,6 +30,7 @@ const EXCLUDE_REPOS = new Set([
   "xuliang2024/lowb", // 중문 AI 구독 카드샵·API 중계 가격 비교 트래커 (개발 도구 외 상업 중계)
   "zhaoyang51/vpn-tizi-fanqiang", // VPN 우회 도구 (개발자 에이전트 도구 외)
   "ruvnet/RuView", // Wi-Fi RF 생체 감지 IoT (Claude Code 코딩 플러그인 범위 외)
+  "binkljinokef/hyperframes", // heygen-com/hyperframes 사칭 껍데기 스팸/텔레그램 유도 저장소 (__main__.py: print("{}"))
 ]);
 
 const PROMPT_RULES = `너는 Claude Code 생태계 주간 트렌드 큐레이터다. 아래 후보 리포 목록(JSON)을 분석해서 이번 주 인덱스를 만들어라.

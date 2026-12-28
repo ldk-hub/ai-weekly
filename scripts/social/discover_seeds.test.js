@@ -97,6 +97,7 @@ try {
   assert.strictEqual(profile.accountStats["threads:ekke.now"].spamCount, 1);
 
   const cands = extractCorpusCandidates({ socialDir, candidatesPath: candPath, newsLatestPath: newsPath, newsArchiveDir: newsDir });
+  assert.ok(cands.bluesky instanceof Map, "PLATFORMS의 bluesky 키가 Map으로 초기화되어야 함");
   assert.ok(cands.x.has("karpathy"));
   assert.ok(cands.x.has("new_ai_dev"));
   assert.ok(cands.threads.has("subinium"));
