@@ -1,0 +1,27 @@
+# Google Cloud Run / Antigravity Apps Starter Tier (--no-build) 배포 업로드 필터
+# dist/ 산출물, package.json, scripts/sanctuary/serve.mjs만 업로드하여 전송 용량을 최소화합니다.
+.git
+.github
+.agents
+.claude
+.tmp
+.playwright-mcp
+.DS_Store
+node_modules
+data
+docs
+prototype
+site
+logs
+_workspace
+graphify-out
+*.md
+*.log
+*.pyc
+__pycache__
+vite.config.js
+package-lock.json
+scripts/*
+!scripts/sanctuary/
+scripts/sanctuary/*
+!scripts/sanctuary/serve.mjs
