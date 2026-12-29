@@ -1,418 +1,491 @@
 {
-  "date": "2026-12-28",
-  "generatedAt": "2026-12-28T00:04:53.475Z",
-  "count": 17,
+  "date": "2026-12-29",
+  "generatedAt": "2026-12-29T01:02:39.209Z",
+  "count": 20,
   "items": [
     {
-      "id": "instagram:DhbwpKUj5ND",
+      "id": "x:2137619257206976604",
+      "platform": "x",
+      "author": "@openaidevs",
+      "url": "https://x.com/openaidevs/status/2137619257206976604",
+      "text": "You can now build and preview iPhone apps from your iPhone 📱\n\nOn desktop or mobile, describe the iOS app you want to build in Codex Cloud, interact with a live preview right alongside your chat, and iterate as you go.\n\nNo Xcode setup required.",
+      "thumbnail": "./media/social/x_2137619257206976604.webp",
+      "publishedAt": "2026-12-28T18:38:40.620000+00:00",
+      "metrics": {
+        "likes": 17506,
+        "reposts": 2652,
+        "replies": 651,
+        "views": 2184526
+      },
+      "relevance": 96,
+      "title_ko": "Codex Cloud, Xcode 없이 아이폰서 iOS 앱 빌드·프리뷰",
+      "summary_ko": "오픈AI가 데스크톱과 아이폰 모바일 환경 모두에서 Codex Cloud로 iOS 앱을 직접 제작하고 실시간 미리보기하는 기능을 공개했습니다. 별도 Xcode 설치 없이 대화창 옆 라이브 프리뷰와 상호작용하며 즉시 반복 수정할 수 있습니다.",
+      "tags": [
+        "CodexCloud",
+        "iOS개발",
+        "오픈AI"
+      ],
+      "score": 93
+    },
+    {
+      "id": "instagram:DhepPjrD5Hx",
       "platform": "instagram",
       "author": "@ai.trend.kr",
-      "url": "https://www.instagram.com/p/DhbwpKUj5ND/",
-      "text": "챗GPT로 내 서비스다운 화면을 받는 방법\n\nAI로 화면을 만들면 그럴듯한데 어디서 본 듯할 때가 많죠. 오늘의집 디자인팀도 처음엔 규칙을 글로 정리해 줬는데, 나온 화면은 다른 쇼핑 앱 같았어요.\n\n그래서 만든 것이 LOOM이에요. 베틀이라는 이름처럼 흩어져 있던 앱 화면과 규칙, 그렇게 만든 이유를 한곳에 엮었어요. AI가 여기서 꺼내 그리니 오늘의집다운 화면이 나오고, 디자이너가 아닌 직원도 한 줄로 초안을 받아요.\n\n오늘 바로 해 볼 건 하나예요. 챗GPT에 새 화면을 부탁할 때 지금 쓰는 화면 캡처 3장과 왜 이렇게 만들었는지 한두 줄을 같이 주세요. 에트가 시험해 보니 그냥 부탁했을 때와 결과가 꽤 달랐어요.\n\n댓글로 ‘디자인’ 남겨주시면 붙여 넣을 명령어 3개와 한국 서비스 디자인 30곳을 담은 키트를 보내드릴게요.\n\nEditor ・ DAVINCI\nSource ・ @todayhouse\nContent curated by @ai.trend.kr\n\n-\n\nHow to get screens from ChatGPT that look like your own service\n\nAI screens often look fine but familiar. Ohouse‘s design team first gave AI their rules in writing, and got what looked like another shopping app.\n\nSo they built LOOM. Like the weaving loom it’s named after, it brings scattered app screens, rules and the reasons behind them into one place. AI draws from it, so screens look like Ohouse, and even non-designers get a draft from one line.\n\nTry one thing today. When you ask ChatGPT for a new screen, add 3 screenshots of your current ones and a line or two on why you built them that way. In our test, the result was clearly different from just asking.\n\nComment ‘DESIGN’ and we‘ll DM you the design kit.\n\nEditor ・ DAVINCI\nSource ・ @todayhouse\nContent curated by @ai.trend.kr",
-      "thumbnail": "./media/social/instagram_DhbwpKUj5ND.webp",
-      "publishedAt": "2026-12-27T01:35:18.000Z",
+      "url": "https://www.instagram.com/p/DhepPjrD5Hx/",
+      "text": "내 목소리 10초만 녹음해 두세요. 다음 영상부터는 대본만 붙여 넣으면 돼요 🎙️\n\n영상에 목소리를 넣을 때마다 새로 녹음하거나 목소리 AI에 매달 돈을 내고 있었다면 VoiceStudio를 써 보세요. 글을 내 목소리로 읽어 주는 앱인데, 내 컴퓨터에서 돌아가서 무료로 쓸 수 있어요.\n\n조용한 곳에서 녹음한 10초를 넣고 대본을 붙여 넣으면 끝이에요. 말을 틀려도 글자만 고치면 되니까 마이크 앞에 다시 앉지 않아도 되죠.\n\n외국어를 못해도 내 영상을 더빙할 수 있고, 저장만 해 둔 PDF는 오디오북처럼 들을 수 있어요. 출근길에 내 목소리로 자료를 듣는 재미도 느껴 보세요.\n\n광고나 수익용 영상에 쓸 거라면 이것만 기억하세요. 앱에 기본으로 들어 있는 AI는 비상업용이라, 수익용 설정으로 바꾼 뒤에 만들어야 해요.\n\n댓글로 ’목소리‘ 남겨주시면 앱 설치 가이드부터 사용법, 10초 녹음 대본, 수익용 설정까지 DM으로 보내드릴게요.\n\nEditor ・ hahaseon\nSource ・ ©debpalash / GitHub\nTitle Image ・ AI 생성 이미지\nContent curated by @ai.trend.kr\n\n-\n\nRecord just 10 seconds of your voice. From your next video on, all you do is paste the script 🎙️\n\nIf you re-record every voiceover or pay monthly for a voice AI, try VoiceStudio. It reads your text in your own voice, and it’s free because it runs on your computer.\n\nAdd 10 seconds recorded in a quiet room, paste your script, and you‘re done. Made a mistake? Just fix the text. No need to sit back down at the mic.\n\nYou can dub your videos into languages you don’t speak, and listen to those PDFs you saved but never read, like an audiobook. Try hearing them in your own voice on the way to work.\n\nPlanning to use it in ads or monetized videos? Remember one thing: the default AI model is non-commercial, so switch to the commercial-use setup first.\n\nComment ‘VOICE’ and we‘ll DM you the install guide, how-to, 10-second recording script, and commercial-use setup.\n\nEditor ・ hahaseon\nSource ・ ©debpalash / GitHub\nTitle Image ・ AI-Generated Image\nContent curated by @ai.trend.kr",
+      "thumbnail": "./media/social/instagram_DhepPjrD5Hx.webp",
+      "publishedAt": "2026-12-28T04:28:21.000Z",
       "metrics": {
-        "likes": 224,
+        "likes": 219,
         "reposts": 0,
-        "replies": 278,
+        "replies": 447,
         "views": 0
       },
-      "relevance": 92,
-      "title_ko": "오늘의집 LOOM식 AI UI 프롬프트 팁",
-      "summary_ko": "AI로 화면을 만들 때 규칙만 글로 주면 범용 템플릿처럼 나오는 한계를 오늘의집 디자인팀은 화면·규칙·설계 이유를 묶은 LOOM으로 풀었습니다. 실무에서는 챗GPT에 기존 앱 캡처 3장과 설계 의도 한두 줄을 함께 첨부하면 서비스 고유의 톤을 살린 초안을 얻을 수 있습니다.",
+      "relevance": 90,
+      "title_ko": "10초 녹음으로 로컬 무료 AI 더빙하는 VoiceStudio 활용법",
+      "summary_ko": "월 구독료 없이 내 컴퓨터에서 로컬 실행되는 무료 음성 합성 앱 VoiceStudio로 10초 목소리 샘플만 등록해 대본 낭독·외국어 더빙·PDF 오디오북을 만드는 방법을 소개합니다. 기본 내장 모델은 비상업용이므로 수익 영상 제작 시 반드시 상업 허용 설정으로 전환해야 합니다.",
       "tags": [
-        "UI디자인",
-        "챗GPT팁",
-        "디자인시스템"
+        "VoiceStudio",
+        "로컬TTS",
+        "음성AI"
       ],
       "score": 78
     },
     {
-      "id": "instagram:DhcbcaQDwid",
+      "id": "instagram:DheUyb-iEuC",
       "platform": "instagram",
       "author": "@ai.trend.kr",
-      "url": "https://www.instagram.com/p/DhcbcaQDwid/",
-      "text": "로봇 400대가 단체로 합숙 훈련을 시작했어요 🤖\n\n피규어 AI의 로봇들은 직접 설거지를 해 보며 배우고, 한 대가 실수하면 400대가 함께 배운다고 합니다.\n\nGPT-6.3 아스트라에 고장 난 차 소리만 들려준 이용자 실험에서는 6대 중 5대가 알려진 고장 원인과 일치했고요. 챗GPT는 이제 유료 요금제에서 효과음과 배경음, 사람 목소리까지 만들어 줘요.\n\n한 주간의 AI 소식이 더 궁금하지 않으세요? 궁금하다면 댓글에 ‘에트’ 남겨주세요. 이번 주 핵심 소식과 모든 자료 정리본 바로 보내드릴게요.\n\nEditor ・ kiki\nPeriod ・ 2026.12.19 ~ 2026.12.25\nSource ・ 이미지 출처 각 카드 하단 참고\nTitle Image ・ AI 생성 이미지\nContent curated by @ai.trend.kr\n\n-\n\n400 robots are in boot camp 🤖\n\nFigure‘s humanoids are learning by actually doing the dishes, and the company says that when one slips up, all 400 learn from it.\n\nIn one user’s test, GPT-6.3 Astra listened to nothing but the sound of broken cars and matched the known fault in 5 out of 6. ChatGPT can now create sound effects, background audio and voices on paid plans, too.\n\nCurious about the rest of this week‘s AI news? Drop ’AI‘ in the comments and we’ll send you this week‘s AI digest.\n\nEditor ・ kiki\nPeriod ・ 2026.12.19 ~ 2026.12.25\nSource ・ Image credits on each card\nTitle Image ・ AI-generated image\nContent curated by @ai.trend.kr",
-      "thumbnail": "./media/social/instagram_DhcbcaQDwid.webp",
-      "publishedAt": "2026-12-27T07:49:17.000Z",
+      "url": "https://www.instagram.com/p/DheUyb-iEuC/",
+      "text": "내 글, 광고 전설의 원칙으로 고쳐 보세요 ✍️\n\n열심히 썼는데 반응이 없을 때 있잖아요. ’광고의 아버지‘로 불리는 데이비드 오길비가 남긴 원칙 38개로 내 글을 고칠 수 있어요.\n\n방법은 어렵지 않아요. 롤스로이스 광고처럼 이름과 자랑거리를 제목에 넣고, 도브 광고처럼 제일 하고 싶은 말 하나만 남기면 됩니다.\n\n나머지 원칙까지 하나씩 대 보기 번거롭다면 AI에게 맡겨도 좋아요. 원칙 38개와 내 글을 같이 넣고 ”어긴 원칙을 짚고 고친 글도 써 줘“라고 하면 돼요.\n\n댓글로 ’오길비‘ 남겨주시면 원칙 38개 전체와 AI 프롬프트를 DM으로 보내드릴게요.\n\nEditor ・ hahaseon\nSource ・ 광고 David Ogilvy (©Ogilvy & Mather, ©Rolls-Royce, ©Dove), 광고 이미지 Hammock, Swiped, @ogilvy / 썸네일 사진 Rob Mieremet, Anefo, Nationaal Archief (CC0) / 그 외 각 이미지 하단 표기\nContent curated by @ai.trend.kr\n\n-\n\nFix your writing with an advertising legend’s rules ✍️\n\nEver work hard on a post and hear nothing back? You can fix it with the 38 rules left by David Ogilvy, known as the ”Father of Advertising.“\n\nIt‘s not hard. Put the name and the promise in the headline like the Rolls-Royce ad, and keep only the one thing you most want to say, like the Dove ad.\n\nDon’t want to check every rule yourself? Let AI do it. Paste the 38 rules with your text and ask, ”Point out the rules I broke and rewrite my text.“\n\nComment ‘OGILVY’ and we‘ll DM you all 38 rules and the AI prompt.\n\nEditor ・ hahaseon\nSource ・ Ads by David Ogilvy (©Ogilvy & Mather, ©Rolls-Royce, ©Dove), ad images from Hammock, Swiped, @ogilvy / Cover photo by Rob Mieremet, Anefo, Nationaal Archief (CC0) / Others credited on each image\nContent curated by @ai.trend.kr",
+      "thumbnail": "./media/social/instagram_DheUyb-iEuC.webp",
+      "publishedAt": "2026-12-28T01:29:38.000Z",
       "metrics": {
-        "likes": 796,
+        "likes": 433,
         "reposts": 0,
-        "replies": 140,
+        "replies": 633,
         "views": 0
       },
       "relevance": 86,
-      "title_ko": "피규어 로봇 400대 집단학습·GPT-6.3 진단",
-      "summary_ko": "피규어 AI 휴머노이드 400대가 설거지 작업 중 한 대의 실수를 전체가 공유 학습하는 훈련 방식과 주간 주요 AI 소식을 묶어 정리했습니다. GPT-6.3 아스트라의 차량 고장음 6대 중 5대 진단 실험과 챗GPT 유료 플랜의 오디오 생성 기능도 함께 소개합니다.",
+      "title_ko": "오길비 카피라이팅 38원칙을 AI에 적용하는 글 교정 프롬프트",
+      "summary_ko": "반응이 약한 초안을 개선하기 위해 광고 거장 데이비드 오길비의 38개 원칙과 내 글을 함께 AI에 입력하는 실무 기법을 소개합니다. 제목에 핵심 강점을 담고 단일 메시지에 집중하는 등 위반 원칙을 짚어낸 뒤 수정본까지 한 번에 생성하도록 요청할 수 있습니다.",
       "tags": [
-        "휴머노이드",
-        "GPT-6.3",
-        "AI주간요약"
+        "카피라이팅",
+        "AI글쓰기",
+        "프롬프트활용"
       ],
-      "score": 76
+      "score": 78
     },
     {
-      "id": "instagram:DhcIDN8jwmJ",
-      "platform": "instagram",
-      "author": "@ai.trend.kr",
-      "url": "https://www.instagram.com/p/DhcIDN8jwmJ/",
-      "text": "메타 뮤즈한테 KTX 예매까지 맡겨 봤어요 🚄\n\n요청 끝에 ”결제 화면이 나오면 거기서 멈춰.“ 한 줄만 붙이면 뮤즈가 코레일에서 열차와 좌석을 골라 결제 직전까지 가요. 에디터가 12월 26일 오전 부산행 KTX를 맡겼더니 17호차 2B 좌석을 잡아 두고 멈췄어요. 로그인과 결제만 직접 하면 끝이에요.\n\n기차표만 되는 게 아니에요. 한국 서비스 11곳에 직접 시켜 봤더니 올리브영 선크림 할인가, 쿠팡 검색 결과 가격, 야놀자 숙소 가격, 카카오맵 약국 영업시간까지 9곳에서 결과를 받아 왔어요.\n\n댓글로 ‘프롬프트’ 남겨주시면 에디터가 결과까지 받은 프롬프트 9개를 DM으로 보내드릴게요.\n\nEditor ・ hahaseon\nSource ・ @muse\nTitle Image ・ AI 생성 이미지\nContent curated by @ai.trend.kr\n\n-\n\nWe had Meta‘s Muse book a KTX train ticket 🚄\n\nAdd one line to your request, ”Stop when the payment screen appears,“ and Muse picks the train and the seat on the Korail site and goes right up to checkout. We asked for a Busan-bound KTX on the morning of December 26, and it held seat 2B in car 17 and stopped there. All you do is log in and pay.\n\nIt’s not just train tickets. We tried 11 Korean services, and Muse brought back results from 9 of them, from Olive Young sunscreen sale prices and Coupang search prices to Yanolja hotel rates and pharmacy hours on Kakao Map.\n\nComment ‘PROMPT’ and we‘ll DM you the 9 prompts that actually worked.\n\nEditor ・ hahaseon\nSource ・ @muse\nTitle Image ・ AI-Generated Image\nContent curated by @ai.trend.kr",
-      "thumbnail": "./media/social/instagram_DhcIDN8jwmJ.webp",
-      "publishedAt": "2026-12-27T04:59:49.000Z",
+      "id": "x:2137605488623960166",
+      "platform": "x",
+      "author": "@exm7777",
+      "url": "https://x.com/exm7777/status/2137605488623960166",
+      "text": "wait when did Higgsfield become Hugging Face for AI video? MAGI-2 is fully open-sourced, and MAGI-2.5 is live exclusively on Higgsfield. Download the weights on day 0 at open.higgsfield.ai .\n\nRanked #4 in our Video Arena after 71,000+ blind votes, MAGI-2 is a 480B parameter SOTA open-source video model that brings frontier cinematic",
+      "thumbnail": "",
+      "publishedAt": "2026-12-28T17:43:57.934000+00:00",
       "metrics": {
-        "likes": 152,
-        "reposts": 0,
-        "replies": 130,
+        "likes": 87,
+        "reposts": 1,
+        "replies": 10,
+        "views": 8176
+      },
+      "relevance": 92,
+      "title_ko": "480B 오픈소스 영상 모델 MAGI-2 공개·MAGI-2.5 출시",
+      "summary_ko": "7만 1천 건 이상의 블라인드 투표에서 Video Arena 4위에 오른 480B 파라미터 시네마틱 영상 모델 MAGI-2의 가중치가 공개됐습니다. 차기 버전 MAGI-2.5는 Higgsfield 플랫폼에서 단독 제공되며 오픈 가중치는 공개 첫날부터 내려받을 수 있습니다.",
+      "tags": [
+        "MAGI-2",
+        "AI영상",
+        "오픈소스모델"
+      ],
+      "score": 72
+    },
+    {
+      "id": "bluesky:3n5qgtrz6dk2u",
+      "platform": "bluesky",
+      "author": "@emollick.bsky.social",
+      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:flxq4uyjfotciovpw3x3fxnu/bafkreigq63ljumc43yx5eoxchrq75d72irea6ddcceedwmdttxebyowc3q",
+      "url": "https://bsky.app/profile/emollick.bsky.social/post/3n5qgtrz6dk2u",
+      "text": "Gartner put out this very weird Hype Cycle for AI.\n\nSo I asked Astra to see if the Hype Cycle is real. It dug up 32 Gartner charts (1,061 dots!) & compared them to Hacker News coverage & UK job ads. Little pattern of predicting either\n\nAnd in 32 Hype Cycles, it couldn’t find a single complete cycle",
+      "thumbnail": "./media/social/bluesky_3n5qgtrz6dk2u.webp",
+      "publishedAt": "2026-12-28T15:19:34.555Z",
+      "metrics": {
+        "likes": 58,
+        "reposts": 7,
+        "replies": 13,
+        "views": 0
+      },
+      "relevance": 92,
+      "title_ko": "이선 몰릭, Astra로 가트너 AI 하이프 사이클 32편 실증 검증",
+      "summary_ko": "와튼스쿨 이선 몰릭 교수가 가트너 하이프 사이클 32편(1,061개 항목)을 Astra로 수집해 해커뉴스 언급량 및 영국 채용 공고와 대조 분석했습니다. 분석 결과 실제 시장 예측 패턴이 거의 없었고 32편 중 완전한 사이클을 마친 사례는 단 한 건도 없었습니다.",
+      "tags": [
+        "하이프사이클",
+        "Astra분석",
+        "데이터검증"
+      ],
+      "score": 72
+    },
+    {
+      "id": "x:2137583982514463068",
+      "platform": "x",
+      "author": "@minchoi",
+      "url": "https://x.com/minchoi/status/2137583982514463068",
+      "text": "Xiaomi and HUST just open-sourced an AI that builds a live 3D map of the room while it watches video 🤯\n\nIt is called Uspace, and it does something robotics and AR teams have struggled to unify for years:\n\nreal-time 3D reconstruction and spatial reasoning inside one single model.",
+      "thumbnail": "",
+      "publishedAt": "2026-12-28T16:18:30.478000+00:00",
+      "metrics": {
+        "likes": 79,
+        "reposts": 18,
+        "replies": 32,
+        "views": 9106
+      },
+      "relevance": 90,
+      "title_ko": "샤오미·HUST, 실시간 3D 매핑·공간추론 오픈소스 Uspace 공개",
+      "summary_ko": "샤오미와 화중과기대(HUST)가 영상을 보며 실시간 3D 공간 지도를 구축하고 추론까지 수행하는 단일 모델 Uspace를 오픈소스로 공개했습니다. 로보틱스와 AR 분야에서 오랜 난제였던 3D 재구성과 공간 이해를 하나의 모델로 통합한 점이 핵심입니다.",
+      "tags": [
+        "Uspace",
+        "공간추론",
+        "로보틱스AI"
+      ],
+      "score": 72
+    },
+    {
+      "id": "x:2137583110653169903",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2137583110653169903",
+      "text": "Brilliant practical paper from AWS on what verifiers should tell writing agents.\n\nWhen a verifier catches a wrong number in an agent's draft, what should it send back?\n\nA flag saying the number is wrong, or the correct number itself?\n\nThis work tested this on twelve emissions",
+      "thumbnail": "./media/social/x_2137583110653169903.webp",
+      "publishedAt": "2026-12-28T16:15:02.610000+00:00",
+      "metrics": {
+        "likes": 53,
+        "reposts": 13,
+        "replies": 40,
+        "views": 6268
+      },
+      "relevance": 90,
+      "title_ko": "AWS 논문: 에이전트 검증기는 오류 표시 vs 정답 제시 중 무엇이 유리한가",
+      "summary_ko": "글쓰기 에이전트 초안에서 수치 오류를 잡아낸 검증기(Verifier)가 단순 오류 플래그만 보낼지, 올바른 수치를 직접 돌려줄지 비교한 AWS 실무 논문이 소개됐습니다. 12개 배출량 보고서 과제로 피드백 방식별 수정 정확도 차이를 실증했습니다.",
+      "tags": [
+        "에이전트검증",
+        "AWS논문",
+        "AI워크플로우"
+      ],
+      "score": 72
+    },
+    {
+      "id": "threads:Dhfdrx-km9H",
+      "platform": "threads",
+      "author": "@higgsfield.ai",
+      "url": "https://www.threads.com/@higgsfield.ai/post/Dhfdrx-km9H",
+      "text": "Introducing Higgsfield Genkai.\nTurn any video into anime.\n> Dozens of anime styles\n> Your own characters and locations\n> New camera angles and impact frames\nTry it on Higgsfield, free for new users in select countries.\nOr type /genkai in Claude with Higgsfield MCP.\nComment “GENKAI” to get the link 🔗\nAI 콘텐츠",
+      "thumbnail": "./media/social/threads_Dhfdrx-km9H.webp",
+      "publishedAt": "2026-12-28T12:06:34.000Z",
+      "metrics": {
+        "likes": 47,
+        "reposts": 2,
+        "replies": 8,
         "views": 0
       },
       "relevance": 90,
-      "title_ko": "메타 뮤즈로 KTX·한국 서비스 9곳 자동화",
-      "summary_ko": "메타의 AI 비서 뮤즈에 '결제 화면이 나오면 멈춰'라는 가드 문구를 붙여 코레일 부산행 KTX 좌석 선택 직전까지 자동 진행한 실측 사례입니다. 올리브영·쿠팡·야놀자·카카오맵 등 국내 서비스 11곳 중 9곳에서 가격과 영업시간 조회까지 성공했습니다.",
-      "tags": [
-        "메타뮤즈",
-        "AI에이전트",
-        "웹자동화"
-      ],
-      "score": 75
-    },
-    {
-      "id": "x:2137246132074123610",
-      "platform": "x",
-      "author": "@exm7777",
-      "url": "https://x.com/exm7777/status/2137246132074123610",
-      "text": "how to get stupidly rich implementing dead-simple AI systems in 2027:\n\neveryone on X is chasing over-engineered multi-agent SaaS while boring small and medium businesses still bleed hours on basic manual work\n\nskip large enterprises completely, selling AI there turns into an",
-      "thumbnail": "",
-      "publishedAt": "2026-12-27T17:56:00.656000+00:00",
-      "metrics": {
-        "likes": 227,
-        "reposts": 12,
-        "replies": 33,
-        "views": 12243
-      },
-      "relevance": 80,
-      "title_ko": "복잡한 멀티에이전트 대신 중소기업 단순 자동화",
-      "summary_ko": "대기업 영업이나 과도하게 설계된 멀티에이전트 SaaS보다, 반복 수작업으로 시간을 소모하는 중소기업에 단순하고 확실한 AI 자동화 파이프라인을 도입하는 편이 실질적 수익성과 성과가 높다는 현장 전략입니다.",
-      "tags": [
-        "AI자동화",
-        "워크플로우",
-        "비즈니스전략"
-      ],
-      "score": 68
-    },
-    {
-      "id": "threads:Dhdh3hOEYvc",
-      "platform": "threads",
-      "author": "@higgsfield.ai",
-      "url": "https://www.threads.com/@higgsfield.ai/post/Dhdh3hOEYvc",
-      "text": "Meet Higgsfield MCP 3.0.\nMake films, games and music in one Claude and ChatGPT chat. Start with a script, a photo or an idea.\n/anime turns scripts into long-form anime\n/3d makes 3D models from photos\n/use-roblox builds Roblox games\n/music and /sfx add sound\nTry it now in Claude and ChatGPT\nComment “MCP” to get the setup link 🔗\nAI 콘텐츠",
-      "thumbnail": "./media/social/threads_Dhdh3hOEYvc.webp",
-      "publishedAt": "2026-12-27T18:04:39.000Z",
-      "metrics": {
-        "likes": 31,
-        "reposts": 1,
-        "replies": 7,
-        "views": 0
-      },
-      "relevance": 91,
-      "title_ko": "채팅창 하나로 영상·3D·게임 만드는 MCP 3.0",
-      "summary_ko": "힉스필드가 Claude와 ChatGPT 대화창 안에서 슬래시 명령만으로 멀티미디어를 제작하는 Higgsfield MCP 3.0을 공개했습니다. `/anime` 장편 애니메이션, `/3d` 사진 기반 3D 변환, `/use-roblox` 게임 제작, `/music`·`/sfx` 사운드까지 통합 지원합니다.",
+      "title_ko": "Higgsfield Genkai 출시 및 Claude MCP /genkai 연동",
+      "summary_ko": "Higgsfield가 기존 실사 영상을 수십 가지 애니메이션 화풍으로 바꾸고 고유 캐릭터·배경·신규 카메라 앵글과 임팩트 프레임까지 생성하는 Genkai를 출시했습니다. 웹 무료 체험 외에 Higgsfield MCP를 연결한 Claude에서 /genkai 명령으로 바로 실행할 수 있습니다.",
       "tags": [
         "Higgsfield",
-        "MCP",
-        "멀티모달"
+        "Genkai",
+        "ClaudeMCP"
       ],
-      "score": 68
+      "score": 69
     },
     {
-      "id": "instagram:DhcIOqfj1Pr",
-      "platform": "instagram",
-      "author": "@vibe.trender",
-      "url": "https://www.instagram.com/p/DhcIOqfj1Pr/",
-      "text": "「밑에서 쓱 올라오는 그거」라고 하면 AI는 짐작으로 만들어요. 바텀시트라는 이름을 쓰면 모양이 바로 정해집니다. 표지의 여덟 개 중 몇 개나 맞히셨나요?\n\n떠오르는 것: 바텀시트, 드로어, 모달, 얼럿\n기다릴 때: 스켈레톤, 스피너, 진행 막대, 빈 화면\n넘기는 것: 캐러셀, 페이지 점, 탭, 아코디언\n고르는 것: 토글, 체크박스, 라디오 버튼, 칩\n알리는 것: 토스트, 스낵바, 뱃지\n\n부품 40개를 그림과 뜻, AI에게 하는 한 줄까지 묶어 13쪽 PDF로 정리했어요. 「부품」이라고 댓글 남겨 주시면 DM으로 보내 드립니다. 팔로우한 분께만 전해져요.\n\n이름은 2026년 12월 23일에 애플 · 구글 · 웹 표준 문서에서 확인했고, 문서마다 부르는 말이 조금씩 달라요.\n\n#바이브코딩 #UI디자인 #클로드코드 #웹디자인 #앱만들기 #AI코딩 #카드뉴스",
-      "thumbnail": "./media/social/instagram_DhcIOqfj1Pr.webp",
-      "publishedAt": "2026-12-27T05:01:56.000Z",
+      "id": "x:2137504105866395764",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2137504105866395764",
+      "text": "The guy who helped build Claude Code ends his prompts with one line, and it kills AI slop.\n\nThariq worked on Claude Code at Anthropic. He shared the line he's been using this week and 2,400+ people saved it:\n\n\"While implementing this, keep a running list of the taste and design",
+      "thumbnail": "",
+      "publishedAt": "2026-12-28T11:01:06.401000+00:00",
       "metrics": {
-        "likes": 9,
+        "likes": 15,
         "reposts": 0,
-        "replies": 23,
-        "views": 0
+        "replies": 13,
+        "views": 828
       },
       "relevance": 88,
-      "title_ko": "바이브코딩 UI 정밀도 높이는 컴포넌트 용어",
-      "summary_ko": "AI에게 화면 동작을 추상적으로 설명하기보다 바텀시트·드로어·스켈레톤·캐러셀·토스트 같은 표준 UI 컴포넌트 명칭을 쓰면 의도한 구조가 바로 출력됩니다. 애플·구글·웹 표준 문서 기준으로 헷갈리기 쉬운 40개 부품 이름을 정리해 프롬프트 정확도를 높이는 팁입니다.",
+      "title_ko": "Claude Code 개발자 Thariq의 AI 슬롭 방지 한 줄 프롬프트",
+      "summary_ko": "앤트로픽 Claude Code 개발에 참여한 Thariq이 공유해 2,400회 이상 저장된 실전 프롬프트 말미 추가 문구가 주목받았습니다. 구현 과정에서 모델 스스로 취향과 설계 판단 내역을 실시간 목록으로 기록하게 유도해 기계적인 AI 슬롭을 줄이는 기법입니다.",
       "tags": [
-        "바이브코딩",
-        "UI컴포넌트",
-        "클로드코드"
+        "ClaudeCode",
+        "프롬프트팁",
+        "설계품질"
       ],
-      "score": 67
+      "score": 66
     },
     {
-      "id": "bluesky:3n5oekqxkcv2t",
-      "platform": "bluesky",
-      "author": "@techcrunch.com",
-      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:vtpyqvwce4x6gpa5dcizqecy/bafkreibox2utvy4ybplgp4bq7wgmzetiyvmgxvnshnk7q7qjhxt452l2um",
-      "url": "https://bsky.app/profile/techcrunch.com/post/3n5oekqxkcv2t",
-      "text": "Google says it’s adding guardrails to prevent Gemini from weakening cryptography\nhttps://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/?utm_source=dlvr.it&utm_medium=bluesky",
-      "thumbnail": "./media/social/bluesky_3n5oekqxkcv2t.webp",
-      "publishedAt": "2026-12-27T19:33:24Z",
+      "id": "x:2137602933357256851",
+      "platform": "x",
+      "author": "@omarsar0",
+      "url": "https://x.com/omarsar0/status/2137602933357256851",
+      "text": "If you haven’t figured out distribution or trying to, you will have a very rough time in 2027. \n\nI work with founders everyday and so many of the discussions and challenges point to a lack of distribution.\n\nGone are the days when pretty good software and products were sufficient.\n\nSoftware is easy to build now. The distribution of it is still very challenging even with access to the most advanced AI. Distribution is the moat Marketing is the moat",
+      "thumbnail": "",
+      "publishedAt": "2026-12-28T17:33:48.711000+00:00",
       "metrics": {
         "likes": 20,
-        "reposts": 8,
-        "replies": 2,
-        "views": 0
+        "reposts": 2,
+        "replies": 17,
+        "views": 5544
       },
-      "relevance": 89,
-      "title_ko": "구글, 제미나이 암호 해독 악용 방지 가드레일",
-      "summary_ko": "구글이 최신 제미나이 모델이 상용 암호체계를 약화시키거나 해독 공격에 악용되는 것을 막기 위해 전용 안전 가드레일을 추가한다고 밝혔습니다. AI 발전이 암호 보안과 양자내성암호 전환 속도에 미치는 직접적 영향을 보여줍니다.",
+      "relevance": 83,
+      "title_ko": "AI 시대 소프트웨어 제작 평준화, 2027년 성패는 유통(Distribution)",
+      "summary_ko": "최신 AI 덕분에 준수한 소프트웨어와 제품을 만드는 장벽은 급격히 낮아졌지만, 이를 실제 사용자에게 도달시키는 유통(Distribution)은 여전히 가장 어려운 과제라는 창업 현장 분석을 전했습니다. 2027년에는 기술 구현력만으로는 부족하며 유통 전략 확보가 생존을 가른다고 강조합니다.",
       "tags": [
-        "제미나이",
-        "암호보안",
-        "AI가드레일"
-      ],
-      "score": 67
-    },
-    {
-      "id": "threads:Dhc8-lCEZ_f",
-      "platform": "threads",
-      "author": "@higgsfield.ai",
-      "url": "https://www.threads.com/@higgsfield.ai/post/Dhc8-lCEZ_f",
-      "text": "Comment “FILE\" and I’ll send it to you 🔗\nWe spent $2,000,000 on an AI film and put everything we learned into one free file 🎬\n100+ slides on how to make insanely good AI films.\nAI 콘텐츠",
-      "thumbnail": "./media/social/threads_Dhc8-lCEZ_f.webp",
-      "publishedAt": "2026-12-27T12:42:19.000Z",
-      "metrics": {
-        "likes": 41,
-        "reposts": 1,
-        "replies": 97,
-        "views": 0
-      },
-      "relevance": 77,
-      "title_ko": "200만 달러 투입 AI 영화 제작 노하우 100장",
-      "summary_ko": "힉스필드 팀이 200만 달러 예산으로 AI 영화를 제작하며 축적한 연출·파이프라인 실전 노하우를 100장 이상의 슬라이드 자료로 정리해 공유했습니다. 대규모 생성형 영상 프로덕션의 제작 공정을 참고할 수 있습니다.",
-      "tags": [
-        "AI영화",
-        "영상제작",
-        "프로덕션팁"
-      ],
-      "score": 65
-    },
-    {
-      "id": "x:2137039827455611197",
-      "platform": "x",
-      "author": "@minchoi",
-      "url": "https://x.com/minchoi/status/2137039827455611197",
-      "text": "AI anime just crossed into studio-level territory.\n\nAnd people can't stop getting creative with it.\n\n10 wild examples:",
-      "thumbnail": "",
-      "publishedAt": "2026-12-27T04:16:13.802000+00:00",
-      "metrics": {
-        "likes": 92,
-        "reposts": 14,
-        "replies": 37,
-        "views": 25883
-      },
-      "relevance": 76,
-      "title_ko": "스튜디오급 품질로 도약한 AI 애니메이션 10선",
-      "summary_ko": "생성형 비디오와 AI 제작 파이프라인이 상업 스튜디오 수준에 근접하며 크리에이터들이 선보인 고품질 AI 애니메이션 제작 사례 10종을 모았습니다. 짧은 기간 내 연출 일관성과 화풍 제어가 크게 진전된 흐름을 확인할 수 있습니다.",
-      "tags": [
-        "AI애니메이션",
-        "영상생성",
-        "크리에이티브"
+        "AI스타트업",
+        "제품유통",
+        "2027전망"
       ],
       "score": 64
     },
     {
-      "id": "x:2137262292698100101",
-      "platform": "x",
-      "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2137262292698100101",
-      "text": "A Google engineering lead stopped correcting his AI and says 2 words instead.\n\nAddy Osmani from Google posted it this week: when you catch your agent making a mistake, tell it to \"shift left.\" 1.6K saves.\n\nShift left = fix the error, then move the check as EARLY as possible, to",
+      "id": "bluesky:3n5r234rxu22a",
+      "platform": "bluesky",
+      "author": "@eugenevinitsky.bsky.social",
+      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:5wm25vgenhgut3iqfjf4ozj5/bafkreiheuntnwzl6p2cyxmz3dkzpzompdrv2aekposlpsbsfureqdmfc7a",
+      "url": "https://bsky.app/profile/eugenevinitsky.bsky.social/post/3n5r234rxu22a",
+      "text": "For the past couple of years we have been building scalable models of resource-rational decision making. With this one, a single parameter lets us flexibly change the behavior of a capable RL-based agent. In turn, this lets us do inference on human data very fast",
       "thumbnail": "",
-      "publishedAt": "2026-12-27T19:00:13.649000+00:00",
+      "publishedAt": "2026-12-28T21:03:41.820Z",
       "metrics": {
-        "likes": 2,
-        "reposts": 0,
-        "replies": 3,
-        "views": 613
-      },
-      "relevance": 90,
-      "title_ko": "코딩 에이전트 오류를 막는 'Shift Left'",
-      "summary_ko": "구글 엔지니어링 리드 애디 오스마니가 소개한 에이전트 실수 교정 패턴으로, 틀린 코드만 고치지 말고 'Shift Left'를 지시하는 방법입니다. 오류 수정 직후 재발 방지 검증을 개발 흐름의 가장 앞단계로 옮겨 반복 디버깅을 줄입니다.",
-      "tags": [
-        "ShiftLeft",
-        "코딩에이전트",
-        "프롬프트팁"
-      ],
-      "score": 62
-    },
-    {
-      "id": "x:2137202132285845920",
-      "platform": "x",
-      "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2137202132285845920",
-      "text": "Anthropic proved AI is making you 17% dumber, and this prompt is the fix.\n\nAnthropic ran a real experiment. 52 developers learned a new tool, half with AI, half by hand. Then a quiz right after. The AI group scored 50%. The hand group scored 67%. Biggest drop: spotting their own",
-      "thumbnail": "./media/social/x_2137202132285845920.webp",
-      "publishedAt": "2026-12-27T15:01:10.289000+00:00",
-      "metrics": {
-        "likes": 1,
-        "reposts": 0,
-        "replies": 6,
-        "views": 679
-      },
-      "relevance": 88,
-      "title_ko": "AI 의존 17% 학습 하락 실험과 대처법",
-      "summary_ko": "개발자 52명이 새 도구를 익힌 뒤 시험을 치른 앤트로픽 실험에서 AI 활용군(50%)이 직접 학습군(67%)보다 17%p 낮은 점수를 기록했습니다. 특히 본인의 오류를 스스로 찾아내는 역량이 가장 크게 떨어져 능동 검증형 프롬프트가 중요합니다.",
-      "tags": [
-        "앤트로픽",
-        "개발자학습",
-        "AI활용팁"
-      ],
-      "score": 62
-    },
-    {
-      "id": "threads:Dhd86n5iGKn",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/Dhd86n5iGKn",
-      "text": "앤트로픽 공동창업자 잭 클라크(Jack Clark)는 정치인들이 AI의 실질적 혜택을 증명하고, 기술의 지속적인 발전에 대비해야 한다고 강조했습니다.\n그는 미 보훈부(VA)와 협력해 클로드(Claude)를 연결하는 MCP 서비스를 구축한 사례를 들며, 복잡한 기술보다 파트너십을 통해 “AI에 회의적이던 사람들도 삶에서 유용함을 체감하게 됐다”고 설명했습니다.\n또한 정치인들이 기술을 기차나 댐처럼 한 번 사고 끝나는 프로젝트로 여기는 오해를 지적하며, “AI는 매년 끊임없이 진화하고 더 나아지는 기술”이므로 이에 맞춘 장기적 계획이 필요하다고 조언했습니다.\n마지막으로 영국 AI 안전연구소(AISI)처럼 국가 안보 리스크를 사전에 평가하고 파악할 역량을 갖출 것을 주문했습니다.",
-      "thumbnail": "./media/social/threads_Dhd86n5iGKn.webp",
-      "publishedAt": "2026-12-27T22:00:58.000Z",
-      "metrics": {
-        "likes": 9,
-        "reposts": 0,
-        "replies": 3,
+        "likes": 28,
+        "reposts": 2,
+        "replies": 0,
         "views": 0
       },
-      "relevance": 86,
-      "title_ko": "앤트로픽 잭 클라크, VA 클로드 MCP 사례 강조",
-      "summary_ko": "앤트로픽 공동창업자 잭 클라크가 미 보훈부(VA)의 클로드 MCP 구축 사례를 들며 실질적 체감 혜택과 파트너십의 중요성을 역설했습니다. 매년 빠르게 진화하는 AI 특성에 맞춰 일회성 인프라가 아닌 장기 정책과 국가 안보 사전 평가 역량을 주문했습니다.",
+      "relevance": 82,
+      "title_ko": "단일 파라미터로 RL 에이전트 행동을 제어하는 자원-합리적 모델",
+      "summary_ko": "연구진이 수년간 구축해 온 스케일러블 자원-합리적(resource-rational) 의사결정 모델의 진전을 공유했습니다. 단일 파라미터 조정만으로 고성능 강화학습 에이전트의 행동 특성을 유연하게 바꿀 수 있어 인간 행동 데이터에 대한 고속 추론이 가능해졌다고 설명합니다.",
       "tags": [
-        "앤트로픽",
-        "MCP사례",
-        "AI정책"
+        "강화학습",
+        "행동모델링",
+        "AI연구"
+      ],
+      "score": 62
+    },
+    {
+      "id": "instagram:DhfWMgDI7_2",
+      "platform": "instagram",
+      "author": "@aiscene.kr",
+      "url": "https://www.instagram.com/p/DhfWMgDI7_2/",
+      "text": "우리가 고른 열 개, 순서는 12월 23일 기준 별 수예요 ⭐\n올해 나온 공짜 프로그램 중에 진짜 써먹을 것만 골랐어요.\n마지막 장 표에 열 개를 다 모아 뒀어요.\n\n10위 오픈짐(openGym): 운동 계획이랑 기록을 남겨요\n9위 파일리(Filee): 한글 파일, PDF, 사진을 끌어다 놓으면 바꿔 줘요\n8위 레코들리(Recordly): 화면을 녹화하면 확대랑 자막이 들어가요\n7위 오픈마이크(OpenMAIC): 주제를 적으면 AI 선생님이 수업을 열어요\n6위 보이스박스(Voicebox): 내 컴퓨터 안에서 받아쓰고, 글을 읽어 줘요\n5위 클린유어티비(CleanYourTV): 구글 티비 첫 화면에서 광고를 걷어 내요. 삼성, LG 티비는 안 돼요\n4위 갓즈아이뷰(God's Eye View): 진짜 비행기랑 위성이 지구본에 떠요\n3위 포토크래프트(PhotoCraft): PSD 파일을 여는 사진 편집기예요. 아직 초기 시험판이에요\n2위 커리어옵스(Career-Ops): 채용 공고가 나랑 맞는지 따지고 이력서를 고쳐 줘요. 보내는 건 내가 직접 해요\n1위 오픈몽타주(OpenMontage): 말로 시키면 기획부터 편집까지 AI가 영상을 만들어요. AI 도구를 따로 연결해야 해요\n\n⚠️ 쓰기 전에 꼭 보세요\n· 오픈몽타주와 이름이 비슷한 가짜가 있었어요. 만든 곳 이름을 꼭 확인하세요.\n· 안전을 보장하는 목록은 아니에요. 별 수도 매일 바뀌어요.\n· 보이스박스로 남의 목소리를 쓸 때는 허락부터 받으세요.\n\n여러분은 몇 위부터 써 볼 건가요? 댓글로 알려 주세요.\n\n출처: 깃허브 공개 자료(별 수는 12월 23일 기준). 화면은 이해를 돕는 설명 그림이에요.\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.\n\n#AI #무료프로그램 #공짜프로그램 #컴퓨터꿀팁 #업무꿀팁 #파일변환 #2026결산 #AI씬",
+      "thumbnail": "./media/social/instagram_DhfWMgDI7_2.webp",
+      "publishedAt": "2026-12-28T11:01:05.000Z",
+      "metrics": {
+        "likes": 21,
+        "reposts": 0,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "올해 실전 무료 AI·오픈소스 유틸리티 Top 10 모음",
+      "summary_ko": "12월 23일 기준 GitHub 스타 순위를 토대로 올해 공개된 실용 무료 오픈소스 도구 10종을 정리했습니다. 로컬 음성 받아쓰기·낭독 도구 Voicebox, AI 튜터 OpenMAIC, 문서 변환기 Filee, 자막·확대 화면 녹화 도구 Recordly 등이 포함됐습니다.",
+      "tags": [
+        "오픈소스추천",
+        "AI도구모음",
+        "생산성앱"
       ],
       "score": 61
     },
     {
-      "id": "bluesky:3n5ooichekc2s",
-      "platform": "bluesky",
-      "author": "@eugenevinitsky.bsky.social",
-      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:5wm25vgenhgut3iqfjf4ozj5/bafkreiheuntnwzl6p2cyxmz3dkzpzompdrv2aekposlpsbsfureqdmfc7a",
-      "url": "https://bsky.app/profile/eugenevinitsky.bsky.social/post/3n5ooichekc2s",
-      "text": "There are going to be two groups of people: people who accept AI-assisted cybersecurity (and get hacked occasionally), and people whose systems get relentlessly hacked in the new year",
-      "thumbnail": "",
-      "publishedAt": "2026-12-27T22:30:59.605Z",
+      "id": "instagram:DhetBA0lLqs",
+      "platform": "instagram",
+      "author": "@vibe.trender",
+      "url": "https://www.instagram.com/p/DhetBA0lLqs/",
+      "text": "챗GPT가 나에 대해 적어 둔 걸 「엄마에게」 노트로 받아 보고, 남기기 싫은 줄만 지우는 순서를 6단계로 정리했어요.\n댓글에 「기억」 이라고 남겨 주시면 요청문 원문과 점검표가 든 13쪽 PDF를 DM으로 보내 드려요. 팔로우해야 DM이 갑니다.\n\n지울 때\n메모리 목록에서 한 줄을 지우고, 그 얘기를 처음 꺼낸 대화까지 지워야 해요. 둘은 저장되는 자리가 달라요. 클로드도 설정의 Your Claude 안에 주제별 목록이 따로 있어요.\n\n읽을 때\n노트에 적힌 게 전부 사실은 아니에요. 「짐작」 이라고 붙은 줄은 AI가 추측한 말이라, 설정 화면의 목록과 견줘 보고 판단하세요.\n\n조심할 것\n클로드의 초기화는 되돌릴 수 없어요. 잠깐 멈추고 싶을 때는 일시 중지를 고르세요. 다른 사람 계정에서는 하지 마세요.\n\n메뉴 이름은 2026년 12월 23일에 두 회사 도움말에서 본 것이고, 카드 속 노트는 지어낸 예시예요.\n\n#챗GPT #챗GPT메모리 #클로드 #개인정보 #AI활용 #카드뉴스",
+      "thumbnail": "./media/social/instagram_DhetBA0lLqs.webp",
+      "publishedAt": "2026-12-28T05:01:53.000Z",
       "metrics": {
-        "likes": 14,
-        "reposts": 1,
+        "likes": 2,
+        "reposts": 0,
         "replies": 2,
         "views": 0
       },
-      "relevance": 82,
-      "title_ko": "AI 보조 사이버보안 도입 여부가 가르는 방어 격차",
-      "summary_ko": "새해 사이버보안 환경이 AI 보조 방어를 수용해 피해를 관리하는 조직과, 이를 외면해 지속적인 침해를 겪는 조직으로 양극화될 것이라는 연구자의 경고입니다. AI 기반 공격 확산에 맞서 자동화 보안 체계 도입이 필수임을 시사합니다.",
+      "relevance": 88,
+      "title_ko": "챗GPT·클로드 저장 메모리 점검 및 안전 삭제 6단계 팁",
+      "summary_ko": "챗GPT와 클로드(Your Claude)가 축적한 개인 메모리 목록을 확인하고 원치 않는 항목만 정리하는 실무 절차를 정리했습니다. 메모리 목록과 최초 언급 대화가 별도 저장되므로 둘 다 지워야 하며, 클로드 초기화는 복구 불가라 일시 중지 옵션을 권장합니다.",
       "tags": [
-        "AI보안",
-        "사이버방어",
-        "보안트렌드"
+        "AI메모리관리",
+        "프라이버시",
+        "챗GPT팁"
       ],
       "score": 60
     },
     {
-      "id": "instagram:DhcxfMxjT1h",
+      "id": "x:2137685062233764213",
+      "platform": "x",
+      "author": "@godofprompt",
+      "url": "https://x.com/godofprompt/status/2137685062233764213",
+      "text": "Stop screwing with your ChatGPT prompts until you make it dangerously stupid.\n\nOpenAI published a guide on getting the most out of GPT-6.3 Astra, and the main advice is the opposite of what most people do.\n\nStop stacking rules. They literally tell you to remove broad instructions",
+      "thumbnail": "",
+      "publishedAt": "2026-12-28T23:00:09.761000+00:00",
+      "metrics": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 4,
+        "views": 378
+      },
+      "relevance": 87,
+      "title_ko": "오픈AI GPT-6.3 Astra 프롬프트 가이드: 과도한 규칙 덜어내기",
+      "summary_ko": "오픈AI가 공개한 GPT-6.3 Astra 최적화 가이드의 핵심은 통념과 반대로 시스템 프롬프트에 규칙을 겹겹이 쌓지 않는 것입니다. 포괄적이고 장황한 제약 지시를 과감히 제거해야 모델의 추론 성능 저하를 막을 수 있다고 강조합니다.",
+      "tags": [
+        "GPT-6.3",
+        "프롬프트최적화",
+        "오픈AI가이드"
+      ],
+      "score": 60
+    },
+    {
+      "id": "threads:DhfDvp9GUJD",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhfDvp9GUJD",
+      "text": "2/ 2023년 초 챗GPT를 처음 쓰면서, 저는 유독 '생성'이라는 단어에 오래 머물렀던 것 같습니다.\n나는 무엇을 생성하며 살고, 누가 생성한 것을 소비하며 사는가.\n그렇게 둘러보니 문서와 코드, 설계도와 노래 가사, 저녁 식사와 친구에게 보낸 메시지까지 모두 누군가 생성한 것이었는데요.\n법과 화폐와 회사도 사람이 생각해 내기 전에는 세상에 없었습니다.\n스티브 잡스는 우리가 인생이라고 부르는 모든 것을 우리보다 똑똑할 것 없는 사람들이 만들었다고 했습니다.\n생성은 사람이 세상을 만들어 온 방식이었습니다.\n그 일을 기계도 하기 시작했다면, 달라지지 않을 곳이 없다고 봤습니다.\n그래서 이 기술로 무엇까지 할 수 있는지, 제 손으로 확인해 보기로 했습니다.\n생성형 AI를 잘쓰는 방법중 하나는 먼저 “생성”으로 할 수 있는 것을 찾아보는 것\n내가 무엇을 생성하고 있는지 혹은 내가 생성된 어떤 것들을 소비하고 있는지.\n우리가 보는 콘텐츠도 생성된 것이고, 설계도, 물건 모든 것이 생성되었거나 생성해낸 것임\n그렇다면 “어떤 방식으로 생성해 내었는가?” 에 대한 고민을 던지게 되고 \"why\"와 \"how\"를 끊임 없이 던지다보면 내가 필요한 것을 어떤 AI를 사용해서 만들 수 있을지 가닥이 잡힌다.\n그리고 해당 AI의 코어가 되는 모델이나 서비스(gpt, stable diffusion, 일레븐랩스 등)사용하면서 현재 AI의 한계를 이해하고 발전 방향을 생각하면 “아직은 안되지만 미래에 가능한 것들”이 보이기 시작함\n당장 좋은 AI툴을 사용하는 것도 좋지만 흐름과 발전 동향을 같이 보면 남들보다 더 빠르게 활용할 수 있을 것이라고 생각하기에 아래는 제가 가끔 보는 툴을 모아둔 사이트니 참고하세요.\nfuturetools.io\nfuturetools.io\nFuture Tools - The Pulse of AI",
+      "thumbnail": "./media/social/threads_DhfDvp9GUJD.webp",
+      "publishedAt": "2026-12-28T08:26:15.000Z",
+      "metrics": {
+        "likes": 9,
+        "reposts": 1,
+        "replies": 1,
+        "views": 0
+      },
+      "relevance": 84,
+      "title_ko": "생성형 AI 실전 활용 관점: 생성 단위로 업무 분해하기",
+      "summary_ko": "문서·코드·설계도 등 일상의 모든 결과물을 생성 관점으로 바라보고 Why와 How를 역추적해야 적합한 AI 도구를 고를 수 있다는 실전 인사이트를 공유했습니다. GPT·Stable Diffusion·일레븐랩스 같은 코어 모델을 직접 다루며 현 한계선을 파악하면 미래 가능성을 선점할 수 있다고 조언합니다.",
+      "tags": [
+        "AI활용전략",
+        "코어모델",
+        "워크플로우"
+      ],
+      "score": 60
+    },
+    {
+      "id": "instagram:DhgojGcibxs",
       "platform": "instagram",
       "author": "@aiscene.kr",
-      "url": "https://www.instagram.com/p/DhcxfMxjT1h/",
-      "text": "내가 AI에 털어놓은 고민, 그 AI를 가르치는 데 쓰일 수 있어요 😶\n챗GPT 개인용은 처음부터 켜져 있거든요.\n끄는 자리만 한 장씩 정리했어요.\n\n📌 오늘 끌 곳 세 군데\n1. 챗GPT: 설정 → 데이터 제어 → 모두를 위한 모델 개선. 꺼도 대화 기록은 그대로 남아요.\n2. 클로드: 설정 → 개인정보 보호 → AI 모델 개선 지원. 끄면 새 대화는 앞으로 학습에 안 쓰여요.\n3. 링크드인: 생성형 AI 개선을 위한 데이터. 여기도 처음부터 켜져 있어요.\n\n👍 꺼 뒀어도 조심할 것\n챗GPT 답에 좋아요나 싫어요를 누르면, 그 대화 전체가 학습에 쓰일 수 있어요.\n진짜 비밀 얘기는 임시 채팅으로 하세요. 학습에는 안 쓰이지만, 안전을 위해 최대 30일 보관될 수 있어요.\n\n🗓️ 2027년 1월 14일, 틱톡 약관이 바뀌어요\n올린 콘텐츠를 내 플랫폼 설정에 따라 AI 학습에 쓸 수 있다고 적혀 있어요. 콘텐츠는 계속 내 것이라고도 적혀 있어요.\n\n⚠️ 이미 끝난 학습은 되돌릴 수 없어요. 그러니까 오늘 끄세요.\n\n여러분은 켜져 있었나요? 댓글로 알려 주세요.\n\n출처: 오픈AI·앤트로픽·링크드인·틱톡의 공식 한국어 안내와 약관(12월 23일 확인). 챗GPT는 개인용 기준이고, 화면은 다시 그린 예시 화면이에요.\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.\n\n#AI #챗GPT #클로드 #링크드인 #틱톡 #개인정보 #AI학습 #생활꿀팁 #AI씬",
-      "thumbnail": "./media/social/instagram_DhcxfMxjT1h.webp",
-      "publishedAt": "2026-12-27T11:01:03.000Z",
+      "url": "https://www.instagram.com/p/DhgojGcibxs/",
+      "text": "볼을 잡아당기면 쭉 늘어나는 이 남자, 진짜 사람 같나요? 😮\n\n12월 28일 AI 소식 5개, 만든 쪽 글을 직접 확인해서 카드뉴스로 정리했어요. 옆으로 넘겨 보세요.\n\n01 '노바디'는 세상에 없는 남자를 브라우저가 그 자리에서 그려 주는 작품이에요. 코드 1만 7천여 줄을 클로드 오퍼스 5.6이 썼다고 해요. 얼굴 생김새는 AI가 만든 인물 사진을 재서 숫자로 옮겼어요. 그래픽 성능이 좋은 컴퓨터가 필요해요.\n02 클로드 데스크톱 앱에서 숨은 점검 기능이 발견됐어요. 앤트로픽 직원은 계정을 되파는 사람을 잡으려던 시험이었고, 대화는 읽지 않았으며, 시험을 껐다고 밝혔어요. 외부 개발자는 윈도우 PC 정보 136가지를 볼 수 있는 기능이라고 분석했어요. 12월 28일에 나온 새 버전에서는 빠졌다고 해요. 실제로 어떤 정보를 모았는지는 밝히지 않았어요.\n03 힉스필드 '겐카이'는 3초에서 44��짜리 영상을 애니 장면으로 바꿔 줘요. 신규 무료 체험은 일부 나라만 되고, 한국이 들어가는지는 확인하지 못했어요. 직접 찍었거나 써도 되는 영상만 넣어 주세요.\n04 유니트리가 로봇 손이 펜을 돌리는 기술을 무료로 공개했어요. 모의시험 성공률은 93.4%라고 해요. 실제 로봇 손으로 잰 숫자는 아니에요.\n05 '테이블엑스트랙트'는 PDF와 웹의 표를 정리해 주는 39KB짜리 AI예요. 인터넷 없이도 돌아가요. 결과는 개발용 데이터로 나오고, 스캔한 표는 바로 읽지 못해요.\n\n이 외에 궁금한 내용은 댓글로 남겨 주세요. 답글로 알려 드릴게요.\n\n출처\n· 노바디 개발자 X, 깃허브 설명\n· 앤트로픽 직원 X, 더넥스트웹\n· 힉스필드 X, 겐카이 소개 페이지\n· 유니트리 X, 깃허브 설명\n· 테이블엑스트랙트 개발자 X, 깃허브 설명\n\n📋 복사용 (AI에게 표 정리를 맡길 때 이렇게 적어 보세요)\n이 PDF에 있는 표를 엑셀에 붙여 넣을 수 있게 정리해 줘. 합쳐진 칸은 풀어서 칸마다 값을 채우고, 읽기 어려운 숫자는 추측하지 말고 따로 표시해 줘\n\n#AI뉴스 #인공지능 #클로드 #로봇 #애니메이션 #AI씬\n\n최신 AI 소식은 AI씬에서. 좋아요와 팔로우 부탁드려요.",
+      "thumbnail": "./media/social/instagram_DhgojGcibxs.webp",
+      "publishedAt": "2026-12-28T23:00:05.000Z",
       "metrics": {
-        "likes": 5,
+        "likes": 4,
         "reposts": 0,
         "replies": 2,
         "views": 0
       },
       "relevance": 85,
-      "title_ko": "챗GPT·클로드·링크드인 학습 차단 설정",
-      "summary_ko": "개인용 챗GPT·클로드·링크드인의 모델 학습 데이터 제공 옵션을 해제하는 정확한 설정 경로를 안내합니다. 옵션을 꺼도 챗GPT 피드백 클릭 시 학습에 포함될 수 있고 임시 채팅도 최대 30일 보관되며, 2027년 1월 14일 틱톡 약관 변경도 미리 점검해야 합니다.",
+      "title_ko": "12월 28일 AI 주요 단신: 오퍼스 5.6 3D·클로드 데스크톱 논란",
+      "summary_ko": "클로드 오퍼스 5.6이 코드 1만 7천여 줄로 작성한 브라우저 실시간 3D 인물 작품 노바디와 클로드 데스크톱 숨은 PC 점검 기능 논란 등 주요 소식을 카드뉴스로 압축했습니다. 외부 개발자 분석에 따른 윈도우 136개 항목 조회 정황과 12월 28일 버전 제거 사실도 짚었습니다.",
       "tags": [
-        "개인정보",
-        "학습옵트아웃",
-        "보안설정"
+        "AI단신요약",
+        "클로드오퍼스",
+        "보안이슈"
       ],
       "score": 59
     },
     {
-      "id": "x:2137322688813375528",
+      "id": "x:2137624694874570989",
       "platform": "x",
       "author": "@godofprompt",
-      "url": "https://x.com/godofprompt/status/2137322688813375528",
-      "text": "Don't tell AI to \"make it pop\" ever again.\n\nIsaac posted 50 design words for AI this week and 2K people saved it in a day. Because we've all been there: you ask for \"modern\", you get something worse, you say \"no, cleaner\", it gets weirder.\n\nThe AI isn't bad at design. \"Pop\" just",
-      "thumbnail": "./media/social/x_2137322688813375528.webp",
-      "publishedAt": "2026-12-27T23:00:13.205000+00:00",
+      "url": "https://x.com/godofprompt/status/2137624694874570989",
+      "text": "Your 2026 was a 4/10. Send this to ChatGPT and find out why.\n\nGarry Tan runs Y Combinator. This week he shared the one question he asks his AI agents: rate us 1 to 10, and if it's not a 10, why not and what do we do about it.\n\nSteal it for your own 2026 before Jan 1:\n\n\"Interview",
+      "thumbnail": "./media/social/x_2137624694874570989.webp",
+      "publishedAt": "2026-12-28T19:00:17.061000+00:00",
       "metrics": {
-        "likes": 1,
+        "likes": 0,
         "reposts": 0,
         "replies": 3,
-        "views": 306
+        "views": 409
       },
-      "relevance": 86,
-      "title_ko": "AI 디자인 프롬프트 '깔끔하게' 대신 쓸 어휘",
-      "summary_ko": "'모던하게'나 '눈에 띄게' 같은 모호한 형용사를 넣으면 AI 디자인 결과가 오히려 어색해집니다. 모델의 디자인 역량 부족이 아니라 지시어 해상도 문제이므로 명확한 시각·타이포그래피 전문 어휘 50종으로 대체하라는 실무 조언입니다.",
+      "relevance": 85,
+      "title_ko": "YC 개리 탠의 AI 에이전트 1~10점 자기평가 역질문 프롬프트",
+      "summary_ko": "Y Combinator 대표 개리 탠이 AI 에이전트에게 결과물을 1~10점으로 채점시키고, 10점이 아닌 이유와 구체적 개선 행동을 묻는 점검 질문을 공개했습니다. 코드·제품 리뷰뿐 아니라 연말 개인 회고 인터뷰 프롬프트로도 바로 응용할 수 있습니다.",
       "tags": [
-        "디자인프롬프트",
-        "UI생성",
-        "프롬프트엔지니어링"
-      ],
-      "score": 59
-    },
-    {
-      "id": "bluesky:3n5ocg6xw762r",
-      "platform": "bluesky",
-      "author": "@theverge.com",
-      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:7exlcsle4mjfhu3wnhcgizz6/bafkreiavnay6zpox43vgy6i2wbdwvrg2ydwp4haexq5k63ayuh5pzvg74i",
-      "url": "https://bsky.app/profile/theverge.com/post/3n5ocg6xw762r",
-      "text": "In cities and small towns across the country, residents packed utilitarian meeting rooms to face local elected officials in long, contentious forums about Flock and data centers.\n\nwww.theverge.com/policy/10514...\nThe year the techlash came to city council\nhttps://www.theverge.com/policy/1051418/techlash-2026-data-centers-flock-city-council",
-      "thumbnail": "./media/social/bluesky_3n5ocg6xw762r.webp",
-      "publishedAt": "2026-12-27T18:55:00.930990Z",
-      "metrics": {
-        "likes": 19,
-        "reposts": 4,
-        "replies": 0,
-        "views": 0
-      },
-      "relevance": 76,
-      "title_ko": "미국 시의회로 번진 AI 데이터센터 지역 반발",
-      "summary_ko": "미국 대도시와 소도시 시의회 공청회에서 AI 데이터센터 증설과 감시 기술(Flock)을 둘러싼 주민 반발이 거세진 2026년 지역 기술 갈등을 조명했습니다. AI 인프라 확장이 전력·지역 거버넌스 의제로 본격 이동했음을 보여줍니다.",
-      "tags": [
-        "AI데이터센터",
-        "AI인프라",
-        "지역정책"
+        "개리탠",
+        "에이전트평가",
+        "자기비판프롬프트"
       ],
       "score": 58
     },
     {
-      "id": "threads:DheHC44D7yM",
-      "platform": "threads",
-      "author": "@choi.openai",
-      "url": "https://www.threads.com/@choi.openai/post/DheHC44D7yM",
-      "text": "트럼프 대통령이 중국에 대한 AI 반도체 수출 규제를 강화하는 법안에 서명하지 않겠다고 밝혔습니다.\n다만 거부권도 행사하지 않을 것으로 알려져 대통령의 서명 없이 법률로 성립할 전망인데요.\nAxios에 따르면 백악관은 공화당 의원들에게 해당 법안이 중국의 대만 침공을 불가피하게 만들고 제3차 세계대전으로 이어질 수 있다고 경고한 것으로 전해졌습니다.\n앞서 중국 정부도 보복 조치를 예고했으며, 희토류 수출 전면 중단 가능성까지 거론됐습니다.",
-      "thumbnail": "./media/social/threads_DheHC44D7yM.webp",
-      "publishedAt": "2026-12-27T23:29:29.000Z",
+      "id": "bluesky:3n5r75o4mr42a",
+      "platform": "bluesky",
+      "author": "@techcrunch.com",
+      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:vtpyqvwce4x6gpa5dcizqecy/bafkreibox2utvy4ybplgp4bq7wgmzetiyvmgxvnshnk7q7qjhxt452l2um",
+      "url": "https://bsky.app/profile/techcrunch.com/post/3n5r75o4mr42a",
+      "text": "AI’s gift to workers in 2027 could be more security holes to patch\nhttps://techcrunch.com/2026/12/28/ais-gift-to-workers-in-2027-could-be-more-security-holes-to-patch/?utm_source=dlvr.it&utm_medium=bluesky",
+      "thumbnail": "./media/social/bluesky_3n5r75o4mr42a.webp",
+      "publishedAt": "2026-12-28T22:34:35Z",
       "metrics": {
-        "likes": 8,
-        "reposts": 0,
-        "replies": 2,
+        "likes": 11,
+        "reposts": 3,
+        "replies": 0,
         "views": 0
       },
       "relevance": 78,
-      "title_ko": "미 대중국 AI 칩 규제 법안 무서명 발효 전망",
-      "summary_ko": "트럼프 대통령이 대중국 AI 반도체 수출 규제 강화 법안에 서명과 거부권 모두 행사하지 않아 자동 성립할 전망이라는 소식을 요약했습니다. 백악관 내부의 지정학적 우려와 중국의 희토류 수출 통제 보복 가능성까지 함께 짚었습니다.",
+      "title_ko": "2027년 AI가 개발 현장에 남길 과제: 보안 취약점 패치 폭증",
+      "summary_ko": "테크크런치는 2027년 직장인과 개발 조직이 AI 도입과 함께 직면할 대표적 부담으로 보안 구멍 증가와 패치 업무 확대를 지목했습니다. AI 코드·자동화 확산 속도에 맞춰 보안 검증 및 취약점 대응 체계를 재정비해야 한다는 경고입니다.",
       "tags": [
-        "AI반도체",
-        "수출규제",
-        "공급망"
+        "AI보안",
+        "취약점패치",
+        "개발트렌드"
       ],
-      "score": 56
+      "score": 57
+    },
+    {
+      "id": "threads:DhfEdpLD-Wz",
+      "platform": "threads",
+      "author": "@choi.openai",
+      "url": "https://www.threads.com/@choi.openai/post/DhfEdpLD-Wz",
+      "text": "1/ 누가 진솔하게 최선을 다했는지 알아주는 시대가 오면 좋겠습니다.\n연말이 되면 누가 얼마를 벌었고 누가 얼마나 유명해졌는지가 먼저 보입니다.\nAI가 글도 그림도 몇 초 만에 만들어 주니, 결과만 봐서는 그 사람이 얼마나 애썼는지 알아보기가 더 어려워졌는데요.\n그래서 올해 마지막 긴 글에는 제가 왜 쓰기 시작했고, 쓰면서 무엇을 배웠는지 적어 보려고 합니다.\n시작은 2023년 7월, \"스레드 한 달이면 망할 것 같은데\"라는 한 줄이었습니다.\n그 생각이 어떻게 바뀌었고 왜 매일 쓰게 됐는지, 처음부터 이야기해 보겠습니다.\n스레드 한 달이면 망할 것 같은데",
+      "thumbnail": "./media/social/threads_DhfEdpLD-Wz.webp",
+      "publishedAt": "2026-12-28T08:26:09.000Z",
+      "metrics": {
+        "likes": 35,
+        "reposts": 2,
+        "replies": 7,
+        "views": 0
+      },
+      "relevance": 72,
+      "title_ko": "AI가 몇 초 만에 결과를 내는 시대, 과정과 진정성의 가치 회고",
+      "summary_ko": "AI가 글과 이미지를 순식간에 생성하면서 결과물만으로는 제작자의 노력과 고민을 가늠하기 어려워진 시대의 변화를 짚은 연말 회고 글입니다. 2023년 7월 첫 기록부터 매일 AI 글을 써 내려오며 체득한 꾸준함과 진정성의 의미를 돌아봅니다.",
+      "tags": [
+        "AI시대회고",
+        "콘텐츠창작",
+        "스레드인사이트"
+      ],
+      "score": 57
+    },
+    {
+      "id": "bluesky:3n5qyiberd62l",
+      "platform": "bluesky",
+      "author": "@techcrunch.com",
+      "author_avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:vtpyqvwce4x6gpa5dcizqecy/bafkreibox2utvy4ybplgp4bq7wgmzetiyvmgxvnshnk7q7qjhxt452l2um",
+      "url": "https://bsky.app/profile/techcrunch.com/post/3n5qyiberd62l",
+      "text": "When OpenAI ships your roadmap: 5 lessons for AI founders in 2027\nhttps://techcrunch.com/2026/12/28/when-openai-ships-your-roadmap-5-lessons-for-ai-founders-in-2027/?utm_source=dlvr.it&utm_medium=bluesky",
+      "thumbnail": "./media/social/bluesky_3n5qyiberd62l.webp",
+      "publishedAt": "2026-12-28T20:35:15Z",
+      "metrics": {
+        "likes": 0,
+        "reposts": 1,
+        "replies": 0,
+        "views": 0
+      },
+      "relevance": 76,
+      "title_ko": "오픈AI가 내 제품 로드맵을 출시할 때: AI 창업자 5가지 교훈",
+      "summary_ko": "기반 모델 기업이 상위 앱 계층으로 빠르게 확장하며 스타트업 영역을 흡수하는 환경에서 AI 창업자가 살아남기 위한 5가지 대응 원칙을 테크크런치가 정리했습니다. 2027년 AI 제품 전략 수립 시 빅테크와의 기능 중첩 리스크를 피하는 관점을 다룹니다.",
+      "tags": [
+        "AI창업",
+        "제품전략",
+        "오픈AI생태계"
+      ],
+      "score": 50
     }
   ]
 }
