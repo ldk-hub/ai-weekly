@@ -1444,19 +1444,18 @@ function bindEvents() {
     renderQuadrant();
   });
 
-  document.getElementById('bf-density-l0')?.addEventListener('click', () => {
-    state.density = 'l0';
-    document.getElementById('bf-density-l0')?.setAttribute('aria-selected', 'true');
-    document.getElementById('bf-density-l2')?.setAttribute('aria-selected', 'false');
-    renderAll();
-  });
-
-  document.getElementById('bf-density-l2')?.addEventListener('click', () => {
-    state.density = 'l2';
-    document.getElementById('bf-density-l0')?.setAttribute('aria-selected', 'false');
-    document.getElementById('bf-density-l2')?.setAttribute('aria-selected', 'true');
-    renderAll();
-  });
+  for (const density of ['l0', 'l2']) {
+    document.getElementById(`bf-density-${density}`)?.addEventListener('click', () => {
+      if (state.density === density) return;
+      state.density = density;
+      const expanded = density === 'l2';
+      document.body.classList.toggle('is-l2', expanded);
+      document.getElementById('bf-density-l0')?.setAttribute('aria-selected', String(!expanded));
+      document.getElementById('bf-density-l2')?.setAttribute('aria-selected', String(expanded));
+      if (expanded) renderModelTable();
+      else document.getElementById('bf-model-table')?.replaceChildren();
+    });
+  }
 
   document.getElementById('bf-only-new')?.addEventListener('click', (e) => {
     state.onlyNew = !state.onlyNew;

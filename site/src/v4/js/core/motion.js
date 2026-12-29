@@ -166,16 +166,6 @@ function scanSegmentedControls(root = document, instant = false) {
 
 function setupSegmentedSync() {
   scanSegmentedControls(document, true);
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('.aw-seg-btn');
-    if (!btn) return;
-    const group = btn.closest('.aw-segmented');
-    if (!group) return;
-    requestAnimationFrame(() => syncSegmentedControl(group));
-    setTimeout(() => syncSegmentedControl(group), 80);
-  });
-
   window.addEventListener('resize', () => scanSegmentedControls(document, true), { passive: true });
 }
 
@@ -216,10 +206,12 @@ function setupPointerPhysics() {
     if (spotRaf) return;
     spotRaf = requestAnimationFrame(() => {
       spotRaf = 0;
-      if (!lastTarget) return;
-      const r = lastTarget.getBoundingClientRect();
-      lastTarget.style.setProperty('--mx', `${Math.round(lastX - r.left)}px`);
-      lastTarget.style.setProperty('--my', `${Math.round(lastY - r.top)}px`);
+      const target = lastTarget;
+      lastTarget = null;
+      if (!target?.isConnected) return;
+      const r = target.getBoundingClientRect();
+      target.style.setProperty('--mx', `${Math.round(lastX - r.left)}px`);
+      target.style.setProperty('--my', `${Math.round(lastY - r.top)}px`);
     });
   }, { passive: true });
 
@@ -264,6 +256,7 @@ function animateCountUp(el) {
   };
 
   const step = (now) => {
+    if (!el.isConnected) return;
     const t = Math.min(1, (now - start) / dur);
     const eased = 1 - Math.pow(1 - t, 3);
     el.textContent = `${prefix}${fmt(target * eased)}${suffix}`;
@@ -295,17 +288,13 @@ function registerRevealElements(root = document) {
     el.classList.add('aw-reveal');
     el.style.setProperty('--stagger-d', `${Math.min(idx % 6, 5) * 45}ms`);
     revealObserver.observe(el);
-    // Immediate safety pass for above-the-fold elements
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 1.05 && rect.bottom > 0) {
-      requestAnimationFrame(() => el.classList.add('is-in'));
-    }
   });
 
   // Fail-safe so dynamically injected cards can NEVER stay hidden
   setTimeout(() => {
     nodes.forEach((el) => {
-      if (!el.classList.contains('is-in')) {
+      revealObserver.unobserve(el);
+      if (el.isConnected && !el.classList.contains('is-in')) {
         el.classList.add('is-in');
       }
     });
@@ -322,34 +311,44 @@ function scanCountUps(root = document) {
 
 function setupRevealObserver() {
   if (document.body.classList.contains('wl-page')) return;
+  const main = document.querySelector('main');
+  if (!main) return;
 
-  revealObserver = new IntersectionObserver((entries) => {
+  if ('IntersectionObserver' in window) revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add('is-in');
         revealObserver.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.04, rootMargin: '0px 0px -24px 0px' });
+  }, { threshold: 0, rootMargin: '0px 0px 48px 0px' });
 
   registerRevealElements(document);
   scanCountUps(document);
 
   let mutRaf = 0;
-  const mo = new MutationObserver(() => {
+  // Ignore count-up text, hover and reveal class changes. Only structural updates
+  // can add new cards. Selection changes only need a thumb position update.
+  let structureChanged = false;
+  const mo = new MutationObserver((records) => {
+    if (!structureChanged) {
+      structureChanged = records.some(r => r.type === 'childList' &&
+        Array.from(r.addedNodes).some(n => n.nodeType === 1 && !n.classList.contains('aw-seg-thumb')));
+    }
     if (mutRaf) return;
+    if (!structureChanged && !records.some(r => r.type === 'attributes' && r.target.matches('.aw-seg-btn'))) return;
     mutRaf = requestAnimationFrame(() => {
       mutRaf = 0;
-      registerRevealElements(document);
-      scanSegmentedControls(document);
-      scanCountUps(document);
+      if (structureChanged) {
+        structureChanged = false;
+        registerRevealElements(main);
+        scanCountUps(main);
+      }
+      scanSegmentedControls(main);
     });
   });
 
-  const main = document.querySelector('main');
-  if (main) {
-    mo.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-pressed', 'class'] });
-  }
+  mo.observe(main, { childList: true, subtree: true, attributeFilter: ['aria-selected', 'aria-pressed'] });
 }
 
 /* 6. Synchronized Interactive Chart Hover Linking & Micro-Spark Bursts */

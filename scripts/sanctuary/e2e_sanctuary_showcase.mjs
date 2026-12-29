@@ -19,7 +19,9 @@ const outDirArg = process.env.GATE_SHOT_DIR || path.join(rootDir, ".tmp/sanctuar
 fs.mkdirSync(outDirArg, { recursive: true });
 
 const PORT = Number(process.env.E2E_PREVIEW_PORT || 4174);
-const BASE_URL = `http://127.0.0.1:${PORT}/sanctuary.html`;
+const deployed = process.argv.includes("--deployed");
+const BASE_URL = deployed ? "https://ldk-hub.github.io/ai-weekly/sanctuary"
+  : `http://127.0.0.1:${PORT}/sanctuary.html`;
 const SHOWCASE_DOC_URL = `file://${path.join(rootDir, "docs/sanctuary-showcase.html")}`;
 
 function startVitePreview(port) {
@@ -44,17 +46,29 @@ async function waitForServer(url, timeoutMs = 15000) {
   throw new Error(`Timed out waiting for preview server at ${url}`);
 }
 
-async function measureSampleFps(page, durationMs = 1000) {
+async function measureRendering(page, durationMs = 1000) {
   return page.evaluate(
     (ms) =>
       new Promise((resolve) => {
         let frames = 0;
+        let mapSamples = 0;
+        const { subway, minimap, renderer } = window.__weeklyland;
+        const sample = subway.getLiveTrainPositions;
+        subway.getLiveTrainPositions = function (...args) {
+          mapSamples++;
+          return sample.apply(this, args);
+        };
         const start = performance.now();
         function tick() {
           frames++;
           const elapsed = performance.now() - start;
           if (elapsed >= ms) {
-            resolve(Number(((frames * 1000) / Math.max(1, elapsed)).toFixed(1)));
+            subway.getLiveTrainPositions = sample;
+            resolve({
+              fps: Number(((frames * 1000) / Math.max(1, elapsed)).toFixed(1)),
+              mapSamples, collapsed: minimap.collapsed, elapsed,
+              resources: { ...renderer.info.memory },
+            });
           } else {
             requestAnimationFrame(tick);
           }
@@ -103,6 +117,9 @@ async function checkVisibleHudEdges(page) {
 async function runViewportScenario(browser, { name, viewport, isMobile, hasTouch, screenshotName, finishScreenshotName }) {
   const context = await browser.newContext({ viewport, isMobile, hasTouch });
   const page = await context.newPage();
+  // Exclude analytics beacons from synthetic sessions.
+  await page.route("https://www.googletagmanager.com/**", route =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
 
   const consoleErrors = [];
   const pageErrors = [];
@@ -123,7 +140,7 @@ async function runViewportScenario(browser, { name, viewport, isMobile, hasTouch
   try {
     const t0 = Date.now();
     await page.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: 30000 });
-    await page.waitForFunction(() => Boolean(window.__omGame && window.__weeklyland), { timeout: 20000 });
+    await page.waitForFunction(() => Boolean(window.__omGame && window.__weeklyland), null, { timeout: deployed ? 45000 : 20000 });
     const bootMs = Date.now() - t0;
 
     // 1. Welcome modal layout & mobile isolation check
@@ -161,13 +178,13 @@ async function runViewportScenario(browser, { name, viewport, isMobile, hasTouch
 
     // 2. Start Rally via primary CTA & await deterministic asset barrier
     await page.click("#btn-wl-enter-rally");
-    const assetsReady = await page.evaluate(() => window.__omGame.whenAssetsReady(15000));
+    const assetsReady = await page.evaluate(timeout => window.__omGame.whenAssetsReady(timeout), deployed ? 45000 : 15000);
     assert.equal(assetsReady.ready, true, `${name}: assets failed to settle: ${JSON.stringify(assetsReady)}`);
 
     // Wait for 3-2-1 countdown to transition into racing
     await page.waitForFunction(
       () => window.__omGame?.getStats?.()?.rally?.phase === "racing",
-      { timeout: 10000 }
+      null, { timeout: 10000 }
     );
 
     // 3. Run built-in self-tests
@@ -220,7 +237,7 @@ async function runViewportScenario(browser, { name, viewport, isMobile, hasTouch
     await page.keyboard.down("ShiftLeft");
     await page.waitForFunction(
       () => (window.__omGame?.getStats?.()?.rally?.gateIndex || 0) >= 1,
-      { timeout: 10000 }
+      null, { timeout: 10000 }
     );
     await page.keyboard.down("KeyQ");
     await page.waitForTimeout(260);
@@ -236,7 +253,13 @@ async function runViewportScenario(browser, { name, viewport, isMobile, hasTouch
     assert.ok(greetCount >= 1, `${name}: KeyH greet must increment guestSocialCount >= 1, got ${greetCount}`);
 
     // 5. Capture active racing HUD screenshot & validate zero HUD overlap / zero clipping
-    const settledFps = await measureSampleFps(page, 1000);
+    const { fps: settledFps, mapSamples, collapsed, elapsed, resources } = await measureRendering(page);
+    if (collapsed) {
+      assert.equal(mapSamples, 0, "A collapsed minimap should skip train positions");
+    } else {
+      assert.ok(mapSamples > 0 && mapSamples <= Math.ceil(30 * elapsed / 1000) + 1,
+        `Unexpected minimap sampling frequency: ${mapSamples} in ${elapsed} ms`);
+    }
     const racingStats = await page.evaluate(() => window.__omGame.getStats());
     const racingLayout = await checkVisibleHudEdges(page);
 
@@ -286,7 +309,7 @@ async function runViewportScenario(browser, { name, viewport, isMobile, hasTouch
       const m = document.getElementById("wl-rally-finish-modal");
       const r = window.__omGame?.getStats?.()?.rally;
       return Boolean(m?.hidden) && r?.gateIndex === 0 && (r?.phase === "countdown" || r?.phase === "racing");
-    }, { timeout: 5000 });
+    }, null, { timeout: 5000 });
 
     // 7. Strict 0-error, 0-404 gates
     assert.equal(consoleErrors.length, 0, `${name} console.error: ${JSON.stringify(consoleErrors)}`);
@@ -299,6 +322,8 @@ async function runViewportScenario(browser, { name, viewport, isMobile, hasTouch
       bootMs,
       assetsReady,
       settledFps,
+      mapSamples,
+      resources,
       drawCalls: racingStats.drawCalls,
       triangles: racingStats.triangles,
       showcaseModelsLoaded: racingStats.showcaseModelsLoaded,
@@ -371,9 +396,9 @@ async function verifyShowcaseDoc(browser) {
   return results;
 }
 
-const previewProc = startVitePreview(PORT);
+const previewProc = deployed ? null : startVitePreview(PORT);
 let previewStderr = "";
-previewProc.stderr.on("data", (d) => {
+previewProc?.stderr.on("data", (d) => {
   previewStderr += String(d);
 });
 
@@ -407,7 +432,7 @@ try {
     finishScreenshotName: null,
   });
 
-  const showcaseDoc = await verifyShowcaseDoc(browser);
+  const showcaseDoc = deployed ? undefined : await verifyShowcaseDoc(browser);
 
   console.log("[PASS] E2E Sanctuary Showcase verification passed:", JSON.stringify({ desktop, mobile, showcaseDoc }, null, 2));
 } catch (err) {
@@ -415,5 +440,5 @@ try {
   throw err;
 } finally {
   if (browser) await browser.close().catch(() => {});
-  previewProc.kill("SIGTERM");
+  previewProc?.kill("SIGTERM");
 }

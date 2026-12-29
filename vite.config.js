@@ -496,10 +496,43 @@ export default defineConfig({
       },
       output: {
         codeSplitting: {
+          includeDependenciesRecursively: false,
           groups: [
-            { name: 'vendor-three', test: /node_modules[\\/]three/ },
-            { name: 'vendor-trystero', test: /node_modules[\\/]trystero/ },
-            { name: 'vendor', test: /node_modules/ },
+            {
+              name: 'vendor-three-addons',
+              priority: 30,
+              test: /node_modules[\\/](?:three[\\/]examples[\\/]|three-mesh-bvh[\\/])/,
+            },
+            {
+              name: 'vendor-three',
+              priority: 25,
+              test: /node_modules[\\/]three[\\/]/,
+            },
+            {
+              name: 'vendor-trystero',
+              priority: 20,
+              test: /node_modules[\\/](?:trystero|@trystero-p2p)[\\/]/,
+            },
+            {
+              name: 'vendor',
+              priority: 10,
+              test: /node_modules[\\/]/,
+            },
+            {
+              name: 'sanctuary-core',
+              priority: 18,
+              test: /site[\\/]src[\\/]pages[\\/]weeklyland[\\/](?:SeoulMapData|SeoulSubwaySim|CarCollision|ParkThemeStages|PixelArt3D|ToonMaterials|RealisticPBRMaterials|SeoulRoadGeometry|ParkWorldState|ParkAudioEngine|ParkCameraRig|ParkPublisher|GuestHudController|PavilionDashboard|SeoulMinimap)\.js$/,
+            },
+            {
+              name: 'sanctuary-seoul-world',
+              priority: 16,
+              test: /site[\\/]src[\\/]pages[\\/]weeklyland[\\/](?:SeoulUrbanBlocks|SeoulOSMBuilder|SeoulHDDistrictBuilder|YeongdeungpoHDBuilder|SeoulLandmarkEngine|SeoulSubwayEngine|TerrainAndPathEngine)\.js$/,
+            },
+            {
+              name: 'sanctuary-gameplay',
+              priority: 14,
+              test: /site[\\/]src[\\/]pages[\\/]weeklyland[\\/](?:CoasterEngine|ExtendedRidesPack|FlatRideEngine|AIPavilionEngine|CrowdAndAvatarEngine|ArchitectBuilder|OpenGameCraftEngine|SeoulVehicleEngine|SeoulPedestrianEngine|SeoulRallyEngine)\.js$/,
+            },
           ],
         },
       },

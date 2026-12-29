@@ -16,11 +16,13 @@ const SEASONS = [
   { id: 'off',    icon: '⏸️', label: '끄기', name: '계절 효과 꺼짐', emojis: ['🔥', '⚡', '🤯', '✨'] },
 ];
 
-const REDUCED_MQ = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const coarsePointer = window.matchMedia?.('(pointer: coarse)');
+const REDUCED_MQ = () => reduceMotion?.matches;
 const FINE_POINTER_MQ = () => window.matchMedia?.('(pointer: fine)').matches;
 const isMobileOrLowPower = () => (
   window.innerWidth < 768 ||
-  window.matchMedia?.('(pointer: coarse)').matches ||
+  coarsePointer?.matches ||
   (Number(navigator.hardwareConcurrency) > 0 && Number(navigator.hardwareConcurrency) <= 4)
 );
 
@@ -397,14 +399,9 @@ function setupSeasonalCanvas() {
   state.canvas = canvas;
   state.ctx = canvas.getContext('2d');
 
-  resizeCanvas();
-  populateParticles();
-  startCanvasLoop();
-
-  window.addEventListener('resize', () => {
-    resizeCanvas();
-    if (!state.particles.length && state.season !== 'off') populateParticles();
-  }, { passive: true });
+  syncCanvas();
+  reduceMotion?.addEventListener('change', syncCanvas);
+  window.addEventListener('resize', syncCanvas, { passive: true });
 
   document.addEventListener('pointermove', (e) => {
     if (state.lastPointerX > -500) {
@@ -435,14 +432,24 @@ function setupSeasonalCanvas() {
     state.scrollGustX = Math.max(-5, Math.min(5, Math.sign(dy || 1) * 1.1));
   }, { passive: true });
 
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) startCanvasLoop();
-  });
+  document.addEventListener('visibilitychange', syncCanvas);
+  window.addEventListener('aiw:themechange', syncCanvas);
+}
 
-  window.addEventListener('aiw:themechange', () => {
-    populateParticles();
-    startCanvasLoop();
-  });
+function syncCanvas() {
+  const canvas = state.canvas;
+  if (!canvas) return;
+  if (state.season === 'off' || document.hidden || REDUCED_MQ()) {
+    cancelAnimationFrame(state.rafId);
+    state.rafId = 0;
+    state.particles.length = 0;
+    // Release the full-screen backing store while the effect is inactive.
+    canvas.width = canvas.height = 0;
+    return;
+  }
+  resizeCanvas();
+  populateParticles();
+  startCanvasLoop();
 }
 
 function setSeason(nextId) {
@@ -451,9 +458,8 @@ function setSeason(nextId) {
     localStorage.setItem(SEASON_KEY, state.season);
   } catch {}
   if (state.canvas) state.canvas.dataset.season = state.season;
-  populateParticles();
   state.surgeTimer = 45;
-  startCanvasLoop();
+  syncCanvas();
   updateDockUI();
   sfx.chime();
 }
@@ -581,7 +587,13 @@ function mountPlaygroundDock() {
     <button type="button" class="aw-dock-btn" id="aw-season-btn" aria-label="계절 이펙트 전환"></button>
     <button type="button" class="aw-dock-btn" id="aw-sfx-btn" aria-label="인터랙션 사운드 토글" aria-pressed="false"></button>
   `;
-  document.body.appendChild(dock);
+  const compact = window.matchMedia('(max-width: 900px)');
+  const placeDock = () => {
+    const menu = compact.matches && document.getElementById('aw-mobile-drawer');
+    (menu || document.body).appendChild(dock);
+  };
+  compact.addEventListener('change', placeDock);
+  placeDock();
   updateDockUI();
 
   document.getElementById('aw-season-btn')?.addEventListener('click', () => {

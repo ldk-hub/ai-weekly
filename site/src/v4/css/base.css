@@ -27,7 +27,8 @@ body {
   overflow-x: clip;
   font-family: var(--p-font-sans);
   font-size: var(--text-base);
-  line-height: 1.6;
+  line-height: 1.65;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   color: var(--text-primary);
   background-color: var(--bg-canvas);
   -webkit-font-smoothing: antialiased;
@@ -48,7 +49,7 @@ body::before {
   -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, #000 30%, transparent 100%);
 }
 
-body > *:not(.aw-scroll-progress):not(.aw-spark-burst):not(.aw-modal):not(.aw-drawer):not(.aw-cmdk):not(.aw-toast):not(.aw-back-to-top):not(#aw-season-canvas):not(#aw-play-dock):not(.aw-float-emoji) {
+body > *:not(.skip-link):not(.aw-scroll-progress):not(.aw-spark-burst):not(.aw-modal):not(.aw-drawer):not(.aw-cmdk):not(.aw-toast):not(.aw-back-to-top):not(#aw-season-canvas):not(#aw-play-dock):not(.aw-float-emoji) {
   position: relative;
   z-index: 1;
 }
@@ -114,10 +115,16 @@ h1, h2, h3, h4, p {
   display: none !important;
 }
 
-/* Focus Visibility */
+/* Focus Visibility (including Forced-Colors High Contrast support) */
 :focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--focus-ring);
+}
+
+main#main:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 /* Skip Link */
@@ -126,16 +133,19 @@ h1, h2, h3, h4, p {
   top: -100px;
   left: var(--space-4);
   z-index: var(--z-toast);
-  padding: var(--space-2) var(--space-4);
+  padding: 10px var(--space-4);
   border-radius: var(--r-sm);
   background: var(--accent-strong);
   color: var(--text-inverse);
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--text-sm);
+  box-shadow: var(--shadow-md);
   transition: top var(--dur-fast) var(--ease-out);
 }
-.skip-link:focus {
+.skip-link:focus,
+.skip-link:focus-visible {
   top: var(--space-3);
+  box-shadow: var(--focus-ring), var(--shadow-md);
 }
 
 /* Screen Reader Only */
@@ -210,10 +220,16 @@ h1, h2, h3, h4, p {
   }
   .aw-main {
     padding-top: var(--space-4);
-    padding-bottom: var(--space-12);
+    padding-bottom: calc(var(--space-16) + var(--space-4));
   }
   .hide-mobile {
     display: none !important;
+  }
+}
+
+@media (max-width: 375px) {
+  .container {
+    padding-inline: var(--space-3);
   }
 }
 

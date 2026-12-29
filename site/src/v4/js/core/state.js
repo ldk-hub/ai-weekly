@@ -269,13 +269,18 @@ export function fetchJsonCached(url, opts = {}) {
   if (!opts.bypassCache && cache.has(key)) {
     return cache.get(key);
   }
+  // Reuse the small set of latest datasets, but never retain a full archive in the shell.
   const p = fetch(key, { cache: opts.cache || 'no-cache' })
     .then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
     })
+    .then(data => {
+      if (key.startsWith('data/archive/') && cache.get(key) === p) cache.delete(key);
+      return data;
+    })
     .catch((err) => {
-      cache.delete(key);
+      if (cache.get(key) === p) cache.delete(key);
       throw err;
     });
   cache.set(key, p);

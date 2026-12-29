@@ -16,17 +16,17 @@ export function escapeHTML(value) {
 
 export function safeUrl(url, fallback = '#') {
   const raw = String(url ?? '').trim();
-  if (!raw) return fallback;
+  if (!raw || /[\u0000-\u001f\u007f\\]/.test(raw) || raw.startsWith('//')) return fallback;
   if (raw.startsWith('#')) return raw;
   if (raw.startsWith('./') || /^(?:briefing|news|social|starboard|benchmarks|sanctuary|admin)(?:[?#].*)?$/.test(raw)) {
     return raw;
   }
-  if (raw.startsWith('/') && !raw.startsWith('//')) {
-    return raw === '/' ? './' : raw.slice(1);
+  if (raw.startsWith('/')) {
+    return '.' + raw;
   }
   try {
     const parsed = new URL(raw, 'https://ldk-hub.github.io/ai-weekly/');
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+    if (!parsed.username && !parsed.password && (parsed.protocol === 'https:' || parsed.protocol === 'http:')) {
       return parsed.href;
     }
   } catch {
@@ -466,7 +466,7 @@ export function openModal(html, { labelledBy = 'aw-modal-title' } = {}) {
   const modal = ensureModalEl();
   const body = modal.querySelector('#aw-modal-body, #modal-body, .aw-modal-body, .modal-body');
   if (!body) return;
-  modalPrevFocus = document.activeElement;
+  if (!modal.classList.contains('open')) modalPrevFocus = document.activeElement;
   body.innerHTML = html;
   const panel = modal.querySelector('.aw-modal-panel, .modal-panel');
   if (panel && labelledBy) panel.setAttribute('aria-labelledby', labelledBy);
@@ -488,6 +488,7 @@ export function closeModal() {
   const modal = document.getElementById('aw-modal') || document.getElementById('modal');
   if (!modal || !modal.classList.contains('open')) return;
   modal.classList.remove('open');
+  modal.querySelector('#aw-modal-body, #modal-body, .aw-modal-body, .modal-body')?.replaceChildren();
   modal.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('modal-open');
   if (modalPrevFocus && typeof modalPrevFocus.focus === 'function') {
@@ -526,7 +527,7 @@ export function openDrawer(html, { title = '세부 정보' } = {}) {
   const bodyEl = drawer.querySelector('#aw-drawer-body');
   if (titleEl) titleEl.textContent = title;
   if (bodyEl) bodyEl.innerHTML = html;
-  drawerPrevFocus = document.activeElement;
+  if (!drawer.classList.contains('open')) drawerPrevFocus = document.activeElement;
   drawer.classList.add('open');
   drawer.setAttribute('aria-hidden', 'false');
   document.body.classList.add('drawer-open');
@@ -542,6 +543,7 @@ export function closeDrawer() {
   const drawer = document.getElementById('aw-drawer');
   if (!drawer || !drawer.classList.contains('open')) return;
   drawer.classList.remove('open');
+  drawer.querySelector('#aw-drawer-body')?.replaceChildren();
   drawer.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('drawer-open');
   if (drawerPrevFocus && typeof drawerPrevFocus.focus === 'function') {

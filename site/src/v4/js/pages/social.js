@@ -19,9 +19,10 @@ import {
 import {
   PLATFORM_META,
   ACTIVE_SOCIAL_PLATFORMS,
+  fetchJsonCached,
   getUrlParams,
   setUrlParams,
-  isBriefingSaved,
+  getSavedBriefing,
   toggleSavedBriefing,
 } from '../core/state.js';
 import { renderStackedBar } from '../core/charts.js';
@@ -43,16 +44,54 @@ let TOTAL_ARCHIVE_ITEMS = 0;
 const dayCache = new Map();
 const inFlight = new Map();
 const collapsedDays = new Set();
+const searchHayCache = new WeakMap();
+const cardNodeCache = new Map();
+const daySectionCache = new Map();
 let loadedOrder = [];
 let autoLoadedBatches = 0;
 let isLoadingMore = false;
 let searchTimer = null;
+let feedObserver = null;
+let scopedCacheKey = '';
+let scopedCacheData = null;
+let lastPlatformFilterKey = '';
+let lastCmdkScopeKey = '';
+let lastPulseScopeKey = '';
 
 const state = {
   date: 'all',
   platform: 'all',
   query: '',
 };
+
+function getScopeKey() {
+  return `${state.date}|${loadedOrder.join(',')}`;
+}
+
+function normalizeDayEntry(dateStr, data) {
+  return {
+    date: data?.date || dateStr,
+    generatedAt: data?.generatedAt || null,
+    items: Array.isArray(data?.items) ? data.items.filter(item => item?.id) : [],
+  };
+}
+
+function getItemSearchHay(it) {
+  let hay = searchHayCache.get(it);
+  if (hay !== undefined) return hay;
+  hay = [
+    it.title_ko,
+    it.summary_ko,
+    it.author,
+    it.platform,
+    ...(it.tags || []),
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  searchHayCache.set(it, hay);
+  return hay;
+}
 
 function formatDayHeader(dateStr) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
@@ -109,48 +148,64 @@ function hasActiveFilters() {
 function matchesItem(it, qLower) {
   if (state.platform !== 'all' && it.platform !== state.platform) return false;
   if (!qLower) return true;
-  const hay = [
-    it.title_ko,
-    it.summary_ko,
-    it.author,
-    it.platform,
-    ...(it.tags || []),
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-  return hay.includes(qLower);
+  return getItemSearchHay(it).includes(qLower);
 }
 
-function getScopedData() {
+function getBaseScopedDays() {
+  const scopeKey = getScopeKey();
+  if (scopedCacheKey === scopeKey && scopedCacheData) {
+    return scopedCacheData;
+  }
   const targetDates = state.date !== 'all' ? [state.date] : loadedOrder;
-  const qLower = state.query.trim().toLowerCase();
   const seenIds = new Set();
   const scopedAllItems = [];
-  const days = [];
-  let totalMatchedItems = 0;
+  const baseDays = [];
 
-  for (const dateStr of targetDates) {
+  for (let i = 0; i < targetDates.length; i += 1) {
+    const dateStr = targetDates[i];
     const dayObj = dayCache.get(dateStr);
     if (!dayObj) continue;
     const uniqueDayItems = [];
-    for (const it of dayObj.items || []) {
-      if (!it || !it.id || seenIds.has(it.id)) continue;
-      seenIds.add(it.id);
+    const rawItems = dayObj.items || [];
+    for (let j = 0; j < rawItems.length; j += 1) {
+      const it = rawItems[j];
+      if (!it || !it.id) continue;
+      const idStr = String(it.id);
+      if (seenIds.has(idStr)) continue;
+      seenIds.add(idStr);
       uniqueDayItems.push(it);
       scopedAllItems.push(it);
     }
-    const matched = uniqueDayItems.filter((it) => matchesItem(it, qLower));
+    baseDays.push({ date: dateStr, items: uniqueDayItems });
+  }
+
+  scopedCacheKey = scopeKey;
+  scopedCacheData = { scopeKey, scopedAllItems, baseDays };
+  return scopedCacheData;
+}
+
+function getScopedData() {
+  const { scopeKey, scopedAllItems, baseDays } = getBaseScopedDays();
+  const qLower = state.query.trim().toLowerCase();
+  const activeFilter = hasActiveFilters();
+  const days = [];
+  let totalMatchedItems = 0;
+
+  for (let i = 0; i < baseDays.length; i += 1) {
+    const d = baseDays[i];
+    const matched = activeFilter
+      ? d.items.filter((it) => matchesItem(it, qLower))
+      : d.items;
     totalMatchedItems += matched.length;
-    if (matched.length > 0 || !hasActiveFilters()) {
+    if (matched.length > 0 || !activeFilter) {
       days.push({
-        date: dateStr,
-        allCount: uniqueDayItems.length,
+        date: d.date,
+        allCount: d.items.length,
         items: matched,
       });
     }
   }
-  return { scopedAllItems, totalMatchedItems, days };
+  return { scopeKey, scopedAllItems, totalMatchedItems, days };
 }
 
 function getUnloadedDays() {
@@ -169,7 +224,11 @@ function formatMetricsHtml(m = {}) {
     : '';
 }
 
-function renderCard(it, dateStr) {
+function savedSocialIds() {
+  return new Set(getSavedBriefing().filter(item => item?.type === 'social').map(item => String(item.id)));
+}
+
+function renderCard(it, dateStr, savedIds) {
   const id = String(it.id);
   const safeId = escapeHTML(id);
   const url = safeUrl(it.url, '#');
@@ -214,7 +273,7 @@ function renderCard(it, dateStr) {
         .join('')}</div>`
     : '';
 
-  const saved = isBriefingSaved('social', id);
+  const saved = savedIds.has(id);
   const saveLabel = saved ? '저장됨' : '저장';
   const rawThumb = String(it.thumbnail || '').trim();
   const thumbUrl = rawThumb ? safeUrl(rawThumb, '') : '';
@@ -274,13 +333,63 @@ function renderCard(it, dateStr) {
 }
 
 function formatPlatformMix(items) {
-  const counts = items.reduce((m, it) => ({ ...m, [it.platform]: (m[it.platform] || 0) + 1 }), {});
+  const counts = Object.create(null);
+  for (let i = 0; i < items.length; i += 1) {
+    const p = items[i].platform;
+    counts[p] = (counts[p] || 0) + 1;
+  }
   return Object.entries(counts)
     .map(([p, n]) => `${platformLabel(p)} ${n}`)
     .join(' · ');
 }
 
-function renderDaySection(dayObj) {
+function syncCardSaveButton(cardEl, saved) {
+  if (!cardEl) return;
+  const btn = cardEl.querySelector('button[data-save-social]');
+  if (!btn) return;
+  const savedStr = String(saved);
+  if (btn.getAttribute('aria-pressed') === savedStr) return;
+  btn.setAttribute('aria-pressed', savedStr);
+  btn.textContent = saved ? '★ 저장됨' : '☆ 저장';
+}
+
+function getCardCacheKey(dateStr, idStr) {
+  return `${dateStr}::${idStr}`;
+}
+
+function pruneDetachedSocialDomCaches(activeDates) {
+  const activeSet = new Set(activeDates);
+  for (const cachedDate of Array.from(daySectionCache.keys())) {
+    if (!activeSet.has(cachedDate)) {
+      daySectionCache.delete(cachedDate);
+    }
+  }
+  for (const cardKey of Array.from(cardNodeCache.keys())) {
+    const sepIdx = cardKey.indexOf('::');
+    const cachedDate = sepIdx >= 0 ? cardKey.slice(0, sepIdx) : '';
+    if (!activeSet.has(cachedDate)) {
+      cardNodeCache.delete(cardKey);
+    }
+  }
+}
+
+function getOrCreateSocialCardNode(it, dateStr, savedIds) {
+  const idStr = String(it.id);
+  const cacheKey = getCardCacheKey(dateStr, idStr);
+  const saved = savedIds.has(idStr);
+  let node = cardNodeCache.get(cacheKey);
+  if (!node) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = renderCard(it, dateStr, savedIds).trim();
+    node = tpl.content.firstElementChild;
+    if (node) cardNodeCache.set(cacheKey, node);
+    return node;
+  }
+  syncCardSaveButton(node, saved);
+  return node;
+}
+
+function getOrUpdateDaySectionNode(dayObj, savedIds) {
   const isLatest = INDEX_DAYS[0]?.date === dayObj.date;
   const isCollapsed = collapsedDays.has(dayObj.date);
   const filtered = hasActiveFilters();
@@ -290,36 +399,69 @@ function renderDaySection(dayObj) {
       : `${dayObj.items.length}건`;
   const mix = formatPlatformMix(dayObj.items);
 
-  return `<section class="social-day-group${isCollapsed ? ' is-collapsed' : ''}" data-date="${escapeHTML(dayObj.date)}">
-    <header class="social-day-header">
-      <div class="social-day-title-wrap">
-        <h2 class="social-day-title">${escapeHTML(formatDayHeader(dayObj.date))}</h2>
-        ${isLatest ? `<span class="aw-badge aw-badge--mint">최신</span>` : ''}
-        <span class="aw-badge mono">${escapeHTML(countLabel)}</span>
-        ${mix ? `<span class="social-day-platforms">${escapeHTML(mix)}</span>` : ''}
-      </div>
-      <button type="button" class="aw-btn" data-toggle-day="${escapeHTML(dayObj.date)}" aria-expanded="${!isCollapsed}">
-        ${isCollapsed ? '펼치기' : '접기'}
-      </button>
-    </header>
-    <div class="social-grid">${dayObj.items.map((it) => renderCard(it, dayObj.date)).join('')}</div>
-  </section>`;
+  let section = daySectionCache.get(dayObj.date);
+  if (!section) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = `<section class="social-day-group${isCollapsed ? ' is-collapsed' : ''}" data-date="${escapeHTML(dayObj.date)}">
+      <header class="social-day-header">
+        <div class="social-day-title-wrap">
+          <h2 class="social-day-title">${escapeHTML(formatDayHeader(dayObj.date))}</h2>
+          ${isLatest ? `<span class="aw-badge aw-badge--mint">최신</span>` : ''}
+          <span class="aw-badge mono" data-day-count>${escapeHTML(countLabel)}</span>
+          <span class="social-day-platforms" data-day-mix${mix ? '' : ' hidden'}>${escapeHTML(mix)}</span>
+        </div>
+        <button type="button" class="aw-btn" data-toggle-day="${escapeHTML(dayObj.date)}" aria-expanded="${!isCollapsed}">
+          ${isCollapsed ? '펼치기' : '접기'}
+        </button>
+      </header>
+      <div class="social-grid"></div>
+    </section>`;
+    section = tpl.content.firstElementChild;
+    if (section) daySectionCache.set(dayObj.date, section);
+  } else {
+    section.classList.toggle('is-collapsed', isCollapsed);
+    const countEl = section.querySelector('[data-day-count]');
+    if (countEl && countEl.textContent !== countLabel) countEl.textContent = countLabel;
+    const mixEl = section.querySelector('[data-day-mix]');
+    if (mixEl) {
+      mixEl.hidden = !mix;
+      if (mixEl.textContent !== mix) mixEl.textContent = mix;
+    }
+    const toggleBtn = section.querySelector('button[data-toggle-day]');
+    if (toggleBtn) {
+      const nextText = isCollapsed ? '펼치기' : '접기';
+      if (toggleBtn.textContent !== nextText) toggleBtn.textContent = nextText;
+      toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+    }
+  }
+
+  const gridEl = section?.querySelector('.social-grid');
+  if (gridEl) {
+    const cardNodes = [];
+    for (let i = 0; i < dayObj.items.length; i += 1) {
+      const node = getOrCreateSocialCardNode(dayObj.items[i], dayObj.date, savedIds);
+      if (node) cardNodes.push(node);
+    }
+    gridEl.replaceChildren(...cardNodes);
+  }
+  return section;
 }
 
-function renderPulseAndTopTags(scopedItems) {
+function renderPulseAndTopTags(scopedItems, scopeKey) {
   const pulseMeta = document.getElementById('social-pulse-meta');
   const pulseBar = document.getElementById('social-pulse-bar');
   const topTagsWrap = document.getElementById('social-top-tags');
   const topTagsList = document.getElementById('social-top-tags-list');
+  if (!pulseMeta && !pulseBar && !topTagsWrap && !topTagsList) return;
 
   if (pulseMeta) {
     pulseMeta.textContent = `${loadedOrder.length}일 · ${scopedItems.length}건 기준`;
   }
 
-  if (pulseBar) {
-    const counts = {};
-    for (const it of scopedItems) {
-      const p = String(it.platform || '').toLowerCase();
+  if (pulseBar && lastPulseScopeKey !== scopeKey) {
+    const counts = Object.create(null);
+    for (let i = 0; i < scopedItems.length; i += 1) {
+      const p = String(scopedItems[i].platform || '').toLowerCase();
       if (p) counts[p] = (counts[p] || 0) + 1;
     }
     const orderedKeys = [...new Set([...PLATFORM_ORDER, ...Object.keys(counts)])];
@@ -338,13 +480,15 @@ function renderPulseAndTopTags(scopedItems) {
       showLegend: true,
       ariaLabel: '플랫폼별 소셜 포스트 분포',
     });
+    lastPulseScopeKey = scopeKey;
   }
 
   if (topTagsWrap && topTagsList) {
     const tagCounts = new Map();
-    for (const it of scopedItems) {
-      for (const t of it.tags || []) {
-        const clean = String(t || '').trim();
+    for (let i = 0; i < scopedItems.length; i += 1) {
+      const tags = scopedItems[i].tags || [];
+      for (let j = 0; j < tags.length; j += 1) {
+        const clean = String(tags[j] || '').trim();
         if (!clean) continue;
         tagCounts.set(clean, (tagCounts.get(clean) || 0) + 1);
       }
@@ -371,8 +515,25 @@ function renderPulseAndTopTags(scopedItems) {
   }
 }
 
-function renderPlatformFilters(scopedItems) {
-  const counts = scopedItems.reduce((m, it) => ({ ...m, [it.platform]: (m[it.platform] || 0) + 1 }), {});
+function renderPlatformFilters(scopedItems, scopeKey) {
+  const filterEl = document.getElementById('social-filter');
+  if (!filterEl) return;
+
+  const hasCurrentBtn = Boolean(filterEl.querySelector(`button[data-f="${CSS.escape(state.platform)}"]`));
+  if (lastPlatformFilterKey === scopeKey && filterEl.firstElementChild && hasCurrentBtn) {
+    filterEl.querySelectorAll('button[data-f]').forEach((btn) => {
+      const active = btn.dataset.f === state.platform;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    return;
+  }
+
+  const counts = Object.create(null);
+  for (let i = 0; i < scopedItems.length; i += 1) {
+    const p = scopedItems[i].platform;
+    counts[p] = (counts[p] || 0) + 1;
+  }
   const tabs = [['all', '전체', scopedItems.length]];
   for (const p of PLATFORM_ORDER) {
     if (counts[p] > 0 || state.platform === p) {
@@ -383,18 +544,16 @@ function renderPlatformFilters(scopedItems) {
     if (!PLATFORM_ORDER.includes(p)) tabs.push([p, platformLabel(p), n]);
   }
 
-  const filterEl = document.getElementById('social-filter');
-  if (filterEl) {
-    filterEl.innerHTML = tabs
-      .map(([f, label, count]) => {
-        const active = f === state.platform;
-        return `<button type="button" class="aw-chip${active ? ' is-active' : ''}" role="tab" aria-selected="${active}" data-f="${escapeHTML(f)}">
-          <span>${escapeHTML(label)}</span>
-          <span class="mono" style="opacity:0.8">${count}</span>
-        </button>`;
-      })
-      .join('');
-  }
+  filterEl.innerHTML = tabs
+    .map(([f, label, count]) => {
+      const active = f === state.platform;
+      return `<button type="button" class="aw-chip${active ? ' is-active' : ''}" role="tab" aria-selected="${active}" data-f="${escapeHTML(f)}">
+        <span>${escapeHTML(label)}</span>
+        <span class="mono" style="opacity:0.8">${count}</span>
+      </button>`;
+    })
+    .join('');
+  lastPlatformFilterKey = scopeKey;
 }
 
 function renderDateFilter() {
@@ -492,42 +651,55 @@ function renderStatusAndPagination(scopedCount, matchedCount) {
   }
 }
 
-function registerSocialCmdk(scopedItems) {
+function registerSocialCmdk(scopedItems, scopeKey) {
+  if (lastCmdkScopeKey === scopeKey) return;
+  lastCmdkScopeKey = scopeKey;
   registerSearchItems(
-    scopedItems.map((it) => ({
-      id: `social:${it.id}`,
-      group: '소셜 피드 (로드됨)',
-      title: it.title_ko || it.author || it.id,
-      subtitle: `${platformLabel(it.platform)} · ${it.author || ''}`,
-      badge: platformLabel(it.platform),
-      keywords: `${it.summary_ko || ''} ${(it.tags || []).join(' ')}`,
-      onSelect: () => {
-        const cards = document.querySelectorAll('.social-card');
-        const el = [...cards].find((c) => c.getAttribute('id') === `social-card-${it.id}`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          el.style.borderColor = 'var(--accent)';
-          setTimeout(() => {
-            el.style.borderColor = '';
-          }, 1800);
-        } else if (it.url) {
-          window.open(safeUrl(it.url, '#'), '_blank', 'noopener,noreferrer');
-        }
-      },
-    })),
+    scopedItems.map((it) => {
+      const idStr = String(it.id);
+      const itemUrl = it.url ? safeUrl(it.url, '#') : '';
+      return {
+        id: `social:${idStr}`,
+        group: '소셜 피드 (로드됨)',
+        title: it.title_ko || it.author || idStr,
+        subtitle: `${platformLabel(it.platform)} · ${it.author || ''}`,
+        badge: platformLabel(it.platform),
+        keywords: `${it.summary_ko || ''} ${(it.tags || []).join(' ')}`,
+        onSelect: () => {
+          const el = document.getElementById(`social-card-${idStr}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.style.borderColor = 'var(--accent)';
+            setTimeout(() => {
+              el.style.borderColor = '';
+            }, 1800);
+          } else if (itemUrl) {
+            window.open(itemUrl, '_blank', 'noopener,noreferrer');
+          }
+        },
+      };
+    }),
   );
 }
 
 function render() {
-  const { scopedAllItems, totalMatchedItems, days } = getScopedData();
-  renderPulseAndTopTags(scopedAllItems);
-  renderPlatformFilters(scopedAllItems);
-  registerSocialCmdk(scopedAllItems);
+  const { scopeKey, scopedAllItems, totalMatchedItems, days } = getScopedData();
+  const activeDates = state.date !== 'all' ? [state.date] : loadedOrder;
+  pruneDetachedSocialDomCaches(activeDates);
+  renderPulseAndTopTags(scopedAllItems, scopeKey);
+  renderPlatformFilters(scopedAllItems, scopeKey);
+  registerSocialCmdk(scopedAllItems, scopeKey);
 
   const root = document.getElementById('social-list');
   if (root) {
     if (days.length > 0 && totalMatchedItems > 0) {
-      root.innerHTML = days.map(renderDaySection).join('');
+      const savedIds = savedSocialIds();
+      const sections = [];
+      for (let i = 0; i < days.length; i += 1) {
+        const sec = getOrUpdateDaySectionNode(days[i], savedIds);
+        if (sec) sections.push(sec);
+      }
+      root.replaceChildren(...sections);
     } else {
       root.innerHTML = `<div class="aw-empty">
         <p>조건에 맞는 소셜 게시물이 없습니다.</p>
@@ -547,19 +719,22 @@ function appendDaysToDOM(newlyLoadedDates) {
     render();
     return;
   }
-  const { scopedAllItems, totalMatchedItems, days } = getScopedData();
+  const { scopeKey, scopedAllItems, totalMatchedItems, days } = getScopedData();
   const byDate = new Map(days.map((d) => [d.date, d]));
-  const html = newlyLoadedDates
-    .map((dateStr) => byDate.get(dateStr))
-    .filter((d) => d && d.items.length > 0)
-    .map(renderDaySection)
-    .join('');
-  if (html) {
-    root.insertAdjacentHTML('beforeend', html);
+  const savedIds = savedSocialIds();
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < newlyLoadedDates.length; i += 1) {
+    const dayObj = byDate.get(newlyLoadedDates[i]);
+    if (!dayObj || dayObj.items.length === 0) continue;
+    const sec = getOrUpdateDaySectionNode(dayObj, savedIds);
+    if (sec) frag.appendChild(sec);
   }
-  renderPulseAndTopTags(scopedAllItems);
-  renderPlatformFilters(scopedAllItems);
-  registerSocialCmdk(scopedAllItems);
+  if (frag.childNodes.length > 0) {
+    root.appendChild(frag);
+  }
+  renderPulseAndTopTags(scopedAllItems, scopeKey);
+  renderPlatformFilters(scopedAllItems, scopeKey);
+  registerSocialCmdk(scopedAllItems, scopeKey);
   updateSearchAffordance();
   renderStatusAndPagination(scopedAllItems.length, totalMatchedItems);
 }
@@ -578,11 +753,7 @@ async function fetchDay(dateStr) {
   const fileName = meta?.file || `social_${dateStr}.json`;
   const promise = fetchJsonSafe(`data/archive/${encodeURIComponent(fileName)}`)
     .then((data) => {
-      const normalized = {
-        date: data.date || dateStr,
-        generatedAt: data.generatedAt || null,
-        items: Array.isArray(data.items) ? data.items : [],
-      };
+      const normalized = normalizeDayEntry(dateStr, data);
       dayCache.set(dateStr, normalized);
       return normalized;
     })
@@ -668,7 +839,8 @@ async function switchToAllDates() {
 function setupIntersectionObserver() {
   const sentinel = document.getElementById('social-sentinel');
   if (!sentinel || typeof IntersectionObserver === 'undefined') return;
-  const observer = new IntersectionObserver(
+  if (feedObserver) feedObserver.disconnect();
+  feedObserver = new IntersectionObserver(
     (entries) => {
       const entry = entries[0];
       if (!entry?.isIntersecting) return;
@@ -679,18 +851,24 @@ function setupIntersectionObserver() {
     },
     { rootMargin: '350px 0px' },
   );
-  observer.observe(sentinel);
+  feedObserver.observe(sentinel);
 }
 
-function findLoadedSocialItem(id) {
-  for (const dateStr of loadedOrder) {
+function findLoadedSocialItem(id, dateStr = '') {
+  const idStr = String(id);
+  if (dateStr) {
     const dayObj = dayCache.get(dateStr);
-    const hit = (dayObj?.items || []).find((x) => String(x.id) === String(id));
+    const hitInDay = (dayObj?.items || []).find((x) => String(x.id) === idStr);
+    if (hitInDay) return hitInDay;
+  }
+  for (let i = 0; i < loadedOrder.length; i += 1) {
+    const dayObj = dayCache.get(loadedOrder[i]);
+    const hit = (dayObj?.items || []).find((x) => String(x.id) === idStr);
     if (hit) return hit;
   }
   for (const dayObj of dayCache.values()) {
-    const hit = (dayObj?.items || []).find((x) => String(x.id) === String(id));
-    if (hit) return hit;
+    const found = (dayObj?.items || []).find((x) => String(x.id) === idStr);
+    if (found) return found;
   }
   return null;
 }
@@ -842,7 +1020,8 @@ function bindEvents() {
     const copyBtn = e.target.closest('button[data-copy-social]');
     if (copyBtn) {
       const id = copyBtn.dataset.copySocial;
-      const item = findLoadedSocialItem(id);
+      const cardDate = copyBtn.closest('.social-card')?.dataset.date || '';
+      const item = findLoadedSocialItem(id, cardDate);
       if (item) {
         const cleaned = cleanPromoText(item.summary_ko || '').clean || item.summary_ko || '';
         const text = `[AI Weekly 소셜] ${item.title_ko || ''}\n(${platformLabel(item.platform)} · ${item.author || ''})\n\n${cleaned}\n\n원문: ${item.url || ''}`;
@@ -854,7 +1033,8 @@ function bindEvents() {
     const saveBtn = e.target.closest('button[data-save-social]');
     if (saveBtn) {
       const id = saveBtn.dataset.saveSocial;
-      const item = findLoadedSocialItem(id);
+      const cardDate = saveBtn.closest('.social-card')?.dataset.date || '';
+      const item = findLoadedSocialItem(id, cardDate);
       if (item) {
         const saved = toggleSavedBriefing({
           type: 'social',
@@ -889,12 +1069,18 @@ function bindEvents() {
 
   document.getElementById('social-status-bar')?.addEventListener('click', (e) => {
     if (e.target.closest('#social-search-more')) {
-      loadMoreDays(SEARCH_BATCH_DAYS).then(() => render());
+      loadMoreDays(SEARCH_BATCH_DAYS);
     }
   });
 
   window.addEventListener('aiw:bookmarkschange', (e) => {
-    if (e.detail?.scope === 'briefing') render();
+    if (e.detail?.scope !== 'briefing') return;
+    const savedIds = savedSocialIds();
+    cardNodeCache.forEach((node, cacheKey) => {
+      const sepIdx = cacheKey.indexOf('::');
+      const idStr = sepIdx >= 0 ? cacheKey.slice(sepIdx + 2) : cacheKey;
+      syncCardSaveButton(node, savedIds.has(idStr));
+    });
   });
 }
 
@@ -910,17 +1096,13 @@ async function init() {
   try {
     const [indexRes, latestRes] = await Promise.allSettled([
       fetchJsonSafe('data/archive/social_index.json'),
-      fetchJsonSafe('data/social_latest.json'),
+      fetchJsonCached('data/social_latest.json', { cache: 'no-store' }),
     ]);
 
     let latestData = null;
     if (latestRes.status === 'fulfilled' && latestRes.value?.date) {
       latestData = latestRes.value;
-      dayCache.set(latestData.date, {
-        date: latestData.date,
-        generatedAt: latestData.generatedAt || null,
-        items: Array.isArray(latestData.items) ? latestData.items : [],
-      });
+      dayCache.set(latestData.date, normalizeDayEntry(latestData.date, latestData));
     }
 
     if (indexRes.status === 'fulfilled' && Array.isArray(indexRes.value?.days) && indexRes.value.days.length > 0) {

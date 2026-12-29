@@ -137,23 +137,23 @@ html[data-theme="dark"] {
   color-scheme: dark;
 
   --bg-canvas:        var(--p-ink-950);
-  --bg-elevated:      var(--p-ink-900);
-  --bg-surface:       var(--p-ink-850);
-  --bg-surface-hover: var(--p-ink-800);
-  --bg-subtle:        rgba(200, 214, 224, 0.05);
-  --bg-glass:         rgba(12, 18, 30, 0.76);
+  --bg-elevated:      #0d1522;
+  --bg-surface:       #121c2c;
+  --bg-surface-hover: #19273b;
+  --bg-subtle:        rgba(200, 214, 224, 0.06);
+  --bg-glass:         rgba(10, 17, 29, 0.84);
   --bg-code:          #070c16;
-  --bg-backdrop:      rgba(4, 8, 15, 0.72);
+  --bg-backdrop:      rgba(4, 8, 15, 0.74);
   --dot-color:        rgba(133, 206, 209, 0.14);
 
   --text-primary:     var(--p-ink-50);
   --text-secondary:   var(--p-ink-200);
-  --text-muted:       var(--p-ink-400);
+  --text-muted:       #9db4c4;
   --text-inverse:     #051118;
 
-  --border-subtle:    rgba(184, 201, 214, 0.10);
-  --border-default:   rgba(184, 201, 214, 0.17);
-  --border-strong:    rgba(184, 201, 214, 0.30);
+  --border-subtle:    rgba(184, 201, 214, 0.12);
+  --border-default:   rgba(184, 201, 214, 0.21);
+  --border-strong:    rgba(184, 201, 214, 0.34);
   --border-accent:    rgba(92, 225, 230, 0.44);
   --border-mint:      rgba(74, 222, 128, 0.36);
   --border-amber:     rgba(240, 185, 91, 0.36);
@@ -237,11 +237,11 @@ html[data-theme="dark"] {
   --badge-bg-6:         rgba(240, 117, 138, 0.16);
   --badge-ink-6:        #f9b4c1;
 
-  --shadow-sm:        0 1px 2px rgba(4, 9, 14, 0.36);
-  --shadow-md:        0 8px 24px rgba(4, 9, 14, 0.44);
-  --shadow-lg:        0 20px 56px rgba(4, 9, 14, 0.62);
-  --spec-highlight:   inset 0 1px 0 rgba(200, 225, 232, 0.06);
-  --focus-ring:       0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent);
+  --shadow-sm:        0 1px 2px rgba(2, 6, 12, 0.44), 0 1px 4px rgba(2, 6, 12, 0.24);
+  --shadow-md:        0 10px 28px -4px rgba(2, 6, 12, 0.56), 0 4px 10px -2px rgba(2, 6, 12, 0.32);
+  --shadow-lg:        0 20px 56px rgba(2, 6, 12, 0.68);
+  --spec-highlight:   inset 0 1px 0 rgba(200, 225, 232, 0.08);
+  --focus-ring:       0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent-strong);
 }
 
 /* --------------------------------------------------------------------------
@@ -250,24 +250,24 @@ html[data-theme="dark"] {
 html[data-theme="light"] {
   color-scheme: light;
 
-  --bg-canvas:        var(--p-paper-50);
-  --bg-elevated:      #ffffff;
+  --bg-canvas:        #eef4f8;
+  --bg-elevated:      #f7fafc;
   --bg-surface:       #ffffff;
-  --bg-surface-hover: var(--p-paper-100);
-  --bg-subtle:        rgba(17, 34, 42, 0.045);
-  --bg-glass:         rgba(255, 255, 255, 0.80);
+  --bg-surface-hover: #f3f8fb;
+  --bg-subtle:        rgba(17, 34, 42, 0.055);
+  --bg-glass:         rgba(255, 255, 255, 0.88);
   --bg-code:          var(--p-paper-100);
-  --bg-backdrop:      rgba(14, 31, 41, 0.42);
+  --bg-backdrop:      rgba(14, 31, 41, 0.44);
   --dot-color:        rgba(11, 110, 120, 0.13);
 
   --text-primary:     var(--p-paper-900);
-  --text-secondary:   #243d4a;
-  --text-muted:       var(--p-paper-700);
+  --text-secondary:   #1e3745;
+  --text-muted:       #415866;
   --text-inverse:     #ffffff;
 
-  --border-subtle:    rgba(14, 31, 41, 0.08);
-  --border-default:   rgba(14, 31, 41, 0.15);
-  --border-strong:    rgba(14, 31, 41, 0.28);
+  --border-subtle:    rgba(14, 31, 41, 0.10);
+  --border-default:   rgba(14, 31, 41, 0.18);
+  --border-strong:    rgba(14, 31, 41, 0.32);
   --border-accent:    rgba(11, 110, 120, 0.34);
   --border-mint:      rgba(21, 128, 61, 0.32);
   --border-amber:     rgba(154, 91, 8, 0.32);
@@ -351,9 +351,9 @@ html[data-theme="light"] {
   --badge-bg-6:         rgba(185, 28, 66, 0.10);
   --badge-ink-6:        #881337;
 
-  --shadow-sm:        0 1px 3px rgba(17, 34, 42, 0.06);
-  --shadow-md:        0 8px 24px rgba(17, 34, 42, 0.08);
-  --shadow-lg:        0 20px 52px rgba(17, 34, 42, 0.14);
-  --spec-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --shadow-sm:        0 1px 2px rgba(14, 31, 41, 0.06), 0 2px 6px rgba(14, 31, 41, 0.04);
+  --shadow-md:        0 10px 26px -4px rgba(14, 31, 41, 0.10), 0 3px 8px -2px rgba(14, 31, 41, 0.05);
+  --shadow-lg:        0 20px 52px rgba(14, 31, 41, 0.16);
+  --spec-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --focus-ring:       0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent);
 }

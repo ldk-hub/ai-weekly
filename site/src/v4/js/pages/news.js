@@ -20,6 +20,7 @@ import {
   NEWS_SIGNALS,
   ACTIVE_NEWS_SOURCES,
   VIEW_KEY,
+  fetchJsonCached,
   getUrlParams,
   setUrlParams,
   getSavedNews,
@@ -54,6 +55,59 @@ const state = {
   allExpanded: false,
   viewMode: 'card',
 };
+
+let dataVersion = 0;
+let indexedNews = [];
+let itemById = new Map();
+const cardNodeCache = new Map();
+let lastCatSelectKey = '';
+let lastSignalBarKey = '';
+let lastBriefingKey = '';
+let searchDebounceTimer = null;
+
+function buildNewsIndex(rawList) {
+  const list = Array.isArray(rawList) ? rawList : [];
+  itemById = new Map();
+  const entries = [];
+  for (let idx = 0; idx < list.length; idx += 1) {
+    const item = list[idx];
+    if (!item) continue;
+    const idStr = String(item.id || `news-${idx}`);
+    itemById.set(idStr, item);
+    const hay = [
+      item.headline,
+      item.title_ko,
+      item.title_en,
+      item.summary_ko,
+      item.body_ko,
+      item.author_profile,
+      item.author,
+      item.category_name,
+      ...(item.tags || []),
+      ...(item.sources || []),
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    entries.push({
+      item,
+      idStr,
+      hay,
+      idx,
+      importance: Number(item.importance ?? -1),
+    });
+  }
+  entries.sort((a, b) => {
+    if (b.importance !== a.importance) return b.importance - a.importance;
+    return a.idx - b.idx;
+  });
+  indexedNews = entries;
+  cardNodeCache.clear();
+  dataVersion += 1;
+  lastCatSelectKey = '';
+  lastSignalBarKey = '';
+  lastBriefingKey = '';
+}
 
 try {
   const savedView = localStorage.getItem(VIEW_KEY);
@@ -131,50 +185,19 @@ function isFiltered() {
   );
 }
 
-function matchesNews(item, qLower) {
-  if (!qLower) return true;
-  const hay = [
-    item.headline,
-    item.title_ko,
-    item.title_en,
-    item.summary_ko,
-    item.body_ko,
-    item.author_profile,
-    item.author,
-    item.category_name,
-    ...(item.tags || []),
-    ...(item.sources || []),
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-  return hay.includes(qLower);
-}
-
-function getFilteredNews() {
-  const raw = Array.isArray(state.data?.news) ? state.data.news : [];
-  const savedSet = getSavedNews();
+function getFilteredNews(savedSet) {
   const qLower = state.query.trim().toLowerCase();
-
-  const filtered = raw.filter((item) => {
-    if (!item) return false;
-    if (state.category !== 'all' && item.category_id !== state.category) return false;
-    if (state.signal !== 'all' && item.signal_id !== state.signal) return false;
-    if (state.bookmarksOnly && !savedSet.has(String(item.id))) return false;
-    if (!matchesNews(item, qLower)) return false;
-    return true;
-  });
-
-  // Preserve stability while sorting by importance descending when present
-  return filtered
-    .map((item, idx) => ({ item, idx }))
-    .sort((a, b) => {
-      const impA = Number(a.item.importance ?? -1);
-      const impB = Number(b.item.importance ?? -1);
-      if (impB !== impA) return impB - impA;
-      return a.idx - b.idx;
-    })
-    .map((x) => x.item);
+  const out = [];
+  for (let i = 0; i < indexedNews.length; i += 1) {
+    const entry = indexedNews[i];
+    const item = entry.item;
+    if (state.category !== 'all' && item.category_id !== state.category) continue;
+    if (state.signal !== 'all' && item.signal_id !== state.signal) continue;
+    if (state.bookmarksOnly && !savedSet.has(entry.idStr)) continue;
+    if (qLower && !entry.hay.includes(qLower)) continue;
+    out.push(entry);
+  }
+  return out;
 }
 
 function renderHeroMeta() {
@@ -250,58 +273,116 @@ function renderArchiveMenu() {
   }
 }
 
-function renderFilterControls() {
-  const list = Array.isArray(state.data?.news) ? state.data.news : [];
-  const catWrap = document.getElementById('cat-filter');
-  if (catWrap) {
-    const opts = NEWS_CATEGORIES.map((c) => {
-      const count = c.id === 'all' ? list.length : list.filter((x) => x.category_id === c.id).length;
-      if (c.id !== 'all' && count === 0 && state.category !== c.id) return '';
-      return `<option value="${escapeHTML(c.id)}"${state.category === c.id ? ' selected' : ''}>${escapeHTML(c.label_ko)} (${count})</option>`;
-    }).join('');
-    catWrap.innerHTML = `
-      <label class="news-select-wrap" for="news-source-select">
-        <span>매체</span>
-        <select id="news-source-select" class="aw-select" aria-label="매체별 필터">${opts}</select>
-      </label>
-    `;
+function updateBookmarkChipCount(savedSet) {
+  const bmChip = document.getElementById('bookmark-filter-chip');
+  if (!bmChip) return;
+  let bmCount = 0;
+  for (let i = 0; i < indexedNews.length; i += 1) {
+    if (savedSet.has(indexedNews[i].idStr)) bmCount += 1;
   }
+  const numEl = bmChip.querySelector('.mono');
+  if (numEl) numEl.textContent = String(bmCount);
+  bmChip.classList.toggle('is-active', state.bookmarksOnly);
+  bmChip.setAttribute('aria-pressed', String(state.bookmarksOnly));
+}
 
-  const sigWrap = document.getElementById('signal-chip-bar');
-  if (sigWrap) {
-    const catFiltered = state.category === 'all'
-      ? list
-      : list.filter((x) => x.category_id === state.category);
-    const savedSet = getSavedNews();
+function syncCardBookmarkButton(cardEl, isSaved) {
+  if (!cardEl) return;
+  const btn = cardEl.querySelector('[data-action="bookmark"]');
+  if (!btn) return;
+  const savedStr = String(isSaved);
+  if (btn.getAttribute('aria-pressed') === savedStr) return;
+  btn.setAttribute('aria-pressed', savedStr);
+  btn.setAttribute('aria-label', isSaved ? '저장 해제' : '뉴스 저장');
+  btn.title = isSaved ? '저장 해제' : '저장하기';
+  btn.textContent = isSaved ? '★' : '☆';
+}
 
-    const chips = NEWS_SIGNALS.map((s) => {
-      const count = s.id === 'all'
-        ? catFiltered.length
-        : catFiltered.filter((x) => x.signal_id === s.id).length;
-      if (s.id !== 'all' && count === 0 && state.signal !== s.id) return '';
-      const active = !state.bookmarksOnly && state.signal === s.id;
-      return `<button type="button" class="aw-chip${active ? ' is-active' : ''}" data-signal="${escapeHTML(s.id)}" aria-pressed="${active}">
-        <span>${escapeHTML(s.label_ko)}</span>
-        <span class="mono" style="opacity:0.78">${count}</span>
-      </button>`;
-    }).join('');
-
-    const bmCount = list.filter((x) => savedSet.has(String(x.id))).length;
-    const bmActive = state.bookmarksOnly;
-    const bmChip = `<button type="button" class="aw-chip${bmActive ? ' is-active' : ''}" id="bookmark-filter-chip" aria-pressed="${bmActive}" title="저장한 뉴스 모아보기">
-      <span>★ 저장</span>
-      <span class="mono" style="opacity:0.85">${bmCount}</span>
-    </button>`;
-
-    sigWrap.innerHTML = chips + bmChip;
-  }
-
+function updateSearchAffordance() {
   const searchEl = document.getElementById('news-search');
   if (searchEl && searchEl.value !== state.query) searchEl.value = state.query;
   const clearBtn = document.getElementById('news-search-clear');
   const kbdHint = document.getElementById('news-search-kbd');
   if (clearBtn) clearBtn.hidden = !state.query;
   if (kbdHint) kbdHint.hidden = Boolean(state.query);
+}
+
+function renderFilterControls(savedSet) {
+  const catWrap = document.getElementById('cat-filter');
+  if (catWrap) {
+    const existingSel = document.getElementById('news-source-select');
+    const hasSelectedOption = existingSel && Array.from(existingSel.options).some((o) => o.value === state.category);
+    const catKey = `${dataVersion}`;
+    if (lastCatSelectKey !== catKey || !existingSel || !hasSelectedOption) {
+      const catCounts = new Map();
+      for (let i = 0; i < indexedNews.length; i += 1) {
+        const cid = indexedNews[i].item.category_id;
+        catCounts.set(cid, (catCounts.get(cid) || 0) + 1);
+      }
+      const opts = NEWS_CATEGORIES.map((c) => {
+        const count = c.id === 'all' ? indexedNews.length : (catCounts.get(c.id) || 0);
+        if (c.id !== 'all' && count === 0 && state.category !== c.id) return '';
+        return `<option value="${escapeHTML(c.id)}"${state.category === c.id ? ' selected' : ''}>${escapeHTML(c.label_ko)} (${count})</option>`;
+      }).join('');
+      catWrap.innerHTML = `
+        <label class="news-select-wrap" for="news-source-select">
+          <span>매체</span>
+          <select id="news-source-select" class="aw-select" aria-label="매체별 필터">${opts}</select>
+        </label>
+      `;
+      lastCatSelectKey = catKey;
+    } else if (existingSel.value !== state.category) {
+      existingSel.value = state.category;
+    }
+  }
+
+  const sigWrap = document.getElementById('signal-chip-bar');
+  if (sigWrap) {
+    const sigKey = `${dataVersion}|${state.category}`;
+    const hasSignalBtn = state.signal === 'all' || Boolean(sigWrap.querySelector(`button[data-signal="${CSS.escape(state.signal)}"]`));
+    if (lastSignalBarKey !== sigKey || !sigWrap.firstElementChild || !hasSignalBtn) {
+      const sigCounts = new Map();
+      let catTotal = 0;
+      let bmCount = 0;
+      for (let i = 0; i < indexedNews.length; i += 1) {
+        const e = indexedNews[i];
+        if (savedSet.has(e.idStr)) bmCount += 1;
+        if (state.category === 'all' || e.item.category_id === state.category) {
+          catTotal += 1;
+          const sid = e.item.signal_id;
+          sigCounts.set(sid, (sigCounts.get(sid) || 0) + 1);
+        }
+      }
+
+      const chips = NEWS_SIGNALS.map((s) => {
+        const count = s.id === 'all' ? catTotal : (sigCounts.get(s.id) || 0);
+        if (s.id !== 'all' && count === 0 && state.signal !== s.id) return '';
+        const active = !state.bookmarksOnly && state.signal === s.id;
+        return `<button type="button" class="aw-chip${active ? ' is-active' : ''}" data-signal="${escapeHTML(s.id)}" aria-pressed="${active}">
+          <span>${escapeHTML(s.label_ko)}</span>
+          <span class="mono" style="opacity:0.78">${count}</span>
+        </button>`;
+      }).join('');
+
+      const bmActive = state.bookmarksOnly;
+      const bmChip = `<button type="button" class="aw-chip${bmActive ? ' is-active' : ''}" id="bookmark-filter-chip" aria-pressed="${bmActive}" title="저장한 뉴스 모아보기">
+        <span>★ 저장</span>
+        <span class="mono" style="opacity:0.85">${bmCount}</span>
+      </button>`;
+
+      sigWrap.innerHTML = chips + bmChip;
+      lastSignalBarKey = sigKey;
+    } else {
+      sigWrap.querySelectorAll('button[data-signal]').forEach((btn) => {
+        const active = !state.bookmarksOnly && btn.dataset.signal === state.signal;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      updateBookmarkChipCount(savedSet);
+    }
+  }
+
+  updateSearchAffordance();
 
   const vtBtn = document.getElementById('view-toggle');
   const vtLabel = document.getElementById('vt-label');
@@ -400,12 +481,12 @@ function renderAuthorByline(item) {
   return `<div class="news-byline">${authorHtml}${authorHtml && dateHtml ? '<span>·</span>' : ''}${dateHtml}</div>`;
 }
 
-function renderNewsCard(item, idx, isLead) {
+function renderNewsCard(item, idx, isLead, savedSet) {
   const id = String(item.id || `news-${idx}`);
   const safeId = escapeHTML(id);
   const title = item.headline || item.title_ko || item.title_en || '제목 없음';
   const link = item.url ? safeUrl(item.url, '#') : '';
-  const isSaved = getSavedNews().has(id);
+  const isSaved = savedSet.has(id);
 
   const sigMeta = NEWS_SIGNALS.find((s) => s.id === item.signal_id);
   const sigLabel = sigMeta ? sigMeta.label_ko : (item.signal_name || '기술 신호');
@@ -548,43 +629,74 @@ function renderNewsCard(item, idx, isLead) {
   </article>`;
 }
 
+function getOrCreateNewsCardNode(entry, isLead, savedSet) {
+  const isSaved = savedSet.has(entry.idStr);
+  let node = cardNodeCache.get(entry.idStr);
+  if (!node) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = renderNewsCard(entry.item, entry.idx, isLead, savedSet).trim();
+    node = tpl.content.firstElementChild;
+    if (node) cardNodeCache.set(entry.idStr, node);
+    return node;
+  }
+
+  const wasLead = node.classList.contains('is-lead');
+  if (wasLead !== isLead) {
+    node.classList.toggle('is-lead', isLead);
+    const det = node.querySelector('details.news-details');
+    if (det && !state.allExpanded) {
+      det.open = isLead;
+    }
+  } else if (state.allExpanded) {
+    const det = node.querySelector('details.news-details');
+    if (det && !det.open) det.open = true;
+  }
+  syncCardBookmarkButton(node, isSaved);
+  return node;
+}
+
 function registerNewsCmdk(newsList) {
   registerSearchItems(
-    newsList.map((n) => ({
-      id: `news-page:${n.id}`,
-      group: 'AI 뉴스 (현재 피드)',
-      title: n.title_ko || n.headline || n.id,
-      subtitle: `${n.category_name || ''} · ${NEWS_SIGNALS.find((s) => s.id === n.signal_id)?.label_ko || ''}`.replace(/^\s*·\s*|\s*·\s*$/g, ''),
-      badge: n.category_name || '뉴스',
-      keywords: `${(n.tags || []).join(' ')} ${n.summary_ko || ''}`,
-      onSelect: () => {
-        const el = document.getElementById(`news-card-${n.id}`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          el.style.borderColor = 'var(--accent)';
-          setTimeout(() => {
-            el.style.borderColor = '';
-          }, 1800);
-        } else if (n.url) {
-          window.open(safeUrl(n.url, '#'), '_blank', 'noopener,noreferrer');
-        }
-      },
-    })),
+    newsList.map((n) => {
+      const itemId = String(n.id || '');
+      const itemUrl = n.url ? safeUrl(n.url, '#') : '';
+      return {
+        id: `news-page:${itemId}`,
+        group: 'AI 뉴스 (현재 피드)',
+        title: n.title_ko || n.headline || itemId,
+        subtitle: `${n.category_name || ''} · ${NEWS_SIGNALS.find((s) => s.id === n.signal_id)?.label_ko || ''}`.replace(/^\s*·\s*|\s*·\s*$/g, ''),
+        badge: n.category_name || '뉴스',
+        keywords: `${(n.tags || []).join(' ')} ${n.summary_ko || ''}`,
+        onSelect: () => {
+          const el = document.getElementById(`news-card-${itemId}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.style.borderColor = 'var(--accent)';
+            setTimeout(() => {
+              el.style.borderColor = '';
+            }, 1800);
+          } else if (itemUrl) {
+            window.open(itemUrl, '_blank', 'noopener,noreferrer');
+          }
+        },
+      };
+    }),
   );
 }
 
 function renderFeed() {
-  renderHeroMeta();
-  renderFilterControls();
+  const savedSet = getSavedNews();
+  renderFilterControls(savedSet);
   syncToUrl();
 
   const container = document.getElementById('news-feed-container');
   if (!container) return;
 
   const allNews = Array.isArray(state.data?.news) ? state.data.news : [];
-  const list = getFilteredNews();
+  const filteredEntries = getFilteredNews(savedSet);
 
   if (state.loadError && allNews.length === 0) {
+    lastBriefingKey = '';
     container.innerHTML = `<div class="aw-error" role="alert">
       <strong>AI 뉴스를 불러오지 못했습니다.</strong>
       <p style="font-size:var(--text-sm);color:var(--text-secondary);">${escapeHTML(state.loadError)}</p>
@@ -593,40 +705,81 @@ function renderFeed() {
     return;
   }
 
-  const briefingHtml = renderDailyBriefingPanel(allNews);
+  const filteredFlag = isFiltered();
+  const briefingKey = `${dataVersion}|${filteredFlag ? 'filtered' : 'full'}`;
 
-  if (list.length === 0) {
+  let briefingSlot = container.querySelector(':scope > [data-news-slot="briefing"]');
+  let feedBarSlot = container.querySelector(':scope > [data-news-slot="bar"]');
+  let gridEl = container.querySelector(':scope > .news-grid');
+  let emptyEl = container.querySelector(':scope > .aw-empty');
+
+  if (!briefingSlot) {
+    container.innerHTML = '';
+    briefingSlot = document.createElement('div');
+    briefingSlot.dataset.newsSlot = 'briefing';
+    feedBarSlot = document.createElement('div');
+    feedBarSlot.dataset.newsSlot = 'bar';
+    gridEl = document.createElement('div');
+    gridEl.className = 'news-grid';
+    container.append(briefingSlot, feedBarSlot, gridEl);
+    lastBriefingKey = '';
+  }
+
+  if (lastBriefingKey !== briefingKey) {
+    briefingSlot.innerHTML = renderDailyBriefingPanel(allNews);
+    lastBriefingKey = briefingKey;
+  }
+
+  if (filteredEntries.length === 0) {
+    feedBarSlot.hidden = true;
+    feedBarSlot.innerHTML = '';
+    gridEl.hidden = true;
+    gridEl.replaceChildren();
     const emptyMsg = state.bookmarksOnly
       ? '저장한 뉴스가 없습니다. 카드 우측 상단의 ☆ 버튼을 눌러 저장해 보세요.'
       : '조건에 일치하는 뉴스가 없습니다. 매체·신호 필터나 검색어를 조정해 보세요.';
-    container.innerHTML = `${briefingHtml}
-      <div class="aw-empty">
-        <p>${escapeHTML(emptyMsg)}</p>
-        <button type="button" class="aw-btn aw-btn--primary" id="clear-filters-btn">전체 필터 초기화</button>
-      </div>`;
+    if (!emptyEl) {
+      emptyEl = document.createElement('div');
+      emptyEl.className = 'aw-empty';
+      container.appendChild(emptyEl);
+    }
+    emptyEl.hidden = false;
+    emptyEl.innerHTML = `<p>${escapeHTML(emptyMsg)}</p>
+      <button type="button" class="aw-btn aw-btn--primary" id="clear-filters-btn">전체 필터 초기화</button>`;
     return;
   }
 
-  const expandLabel = state.allExpanded ? '심층 해설 모두 접기' : '심층 해설 모두 펼치기';
-  const showLead = !isFiltered() && state.viewMode === 'card' && list.length > 0;
-  const gridClass = `news-grid${state.viewMode === 'list' ? ' is-list' : ''}`;
+  if (emptyEl) {
+    emptyEl.remove();
+  }
+  feedBarSlot.hidden = false;
+  gridEl.hidden = false;
 
-  const feedBarHtml = `<div class="news-feed-bar">
+  const expandLabel = state.allExpanded ? '심층 해설 모두 접기' : '심층 해설 모두 펼치기';
+  feedBarSlot.innerHTML = `<div class="news-feed-bar">
     <div class="news-results-count">
-      <span>표시 중 <strong>${list.length}</strong>건</span>
-      ${isFiltered() ? `<button type="button" class="aw-btn aw-btn--ghost" id="clear-filters-btn" style="color:var(--accent-ink);">필터 초기화</button>` : ''}
+      <span>표시 중 <strong>${filteredEntries.length}</strong>건</span>
+      ${filteredFlag ? `<button type="button" class="aw-btn aw-btn--ghost" id="clear-filters-btn" style="color:var(--accent-ink);">필터 초기화</button>` : ''}
     </div>
     <button type="button" class="aw-btn" id="expand-toggle-btn" aria-pressed="${state.allExpanded}">
       <span>${expandLabel}</span>
     </button>
   </div>`;
 
-  const cardsHtml = list.map((it, idx) => renderNewsCard(it, idx, showLead && idx === 0)).join('');
-  container.innerHTML = `${briefingHtml}${feedBarHtml}<div class="${gridClass}">${cardsHtml}</div>`;
+  const showLead = !filteredFlag && state.viewMode === 'card' && filteredEntries.length > 0;
+  gridEl.classList.toggle('is-list', state.viewMode === 'list');
+
+  const nodes = [];
+  for (let i = 0; i < filteredEntries.length; i += 1) {
+    const node = getOrCreateNewsCardNode(filteredEntries[i], showLead && i === 0, savedSet);
+    if (node) nodes.push(node);
+  }
+  gridEl.replaceChildren(...nodes);
 }
 
 async function loadNews(source = 'latest') {
-  state.source = source || 'latest';
+  source ||= 'latest';
+  state.source = source;
   state.loadError = null;
 
   let url;
@@ -638,9 +791,8 @@ async function loadNews(source = 'latest') {
   }
 
   try {
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await fetchJsonCached(url, { cache: 'no-store' });
+    if (state.source !== source) return;
     if (data && !data.generated_at) {
       data.generated_at = data.updated_at || (data.curated_date ? `${data.curated_date}T00:00:00Z` : (data.date ? `${data.date}T00:00:00Z` : null));
     }
@@ -649,12 +801,17 @@ async function loadNews(source = 'latest') {
       data.version = `v${String(dt).replace(/-/g, '.')}`;
     }
     state.data = data;
-    registerNewsCmdk(Array.isArray(data?.news) ? data.news : []);
+    const rawList = Array.isArray(data?.news) ? data.news : [];
+    buildNewsIndex(rawList);
+    registerNewsCmdk(rawList);
   } catch (err) {
+    if (state.source !== source) return;
     state.loadError = err?.message || '네트워크 오류';
     state.data = { generated_at: null, news: [] };
+    buildNewsIndex([]);
   }
 
+  renderHeroMeta();
   renderArchiveMenu();
   renderFeed();
 }
@@ -735,19 +892,26 @@ function bindEvents() {
 
   searchEl?.addEventListener('input', (e) => {
     state.query = e.target.value;
-    renderFeed();
+    updateSearchAffordance();
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(renderFeed, 100);
   });
 
   searchEl?.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && state.query) {
       e.preventDefault();
+      clearTimeout(searchDebounceTimer);
       state.query = '';
       searchEl.value = '';
+      renderFeed();
+    } else if (e.key === 'Enter') {
+      clearTimeout(searchDebounceTimer);
       renderFeed();
     }
   });
 
   clearSearchBtn?.addEventListener('click', () => {
+    clearTimeout(searchDebounceTimer);
     state.query = '';
     if (searchEl) {
       searchEl.value = '';
@@ -775,6 +939,7 @@ function bindEvents() {
 
     const segEl = e.target.closest('[data-segment-id]');
     if (segEl) {
+      clearTimeout(searchDebounceTimer);
       const segId = segEl.dataset.segmentId;
       state.bookmarksOnly = false;
       state.signal = state.signal === segId ? 'all' : segId;
@@ -784,6 +949,7 @@ function bindEvents() {
 
     const tagBtn = e.target.closest('[data-tag-filter]');
     if (tagBtn) {
+      clearTimeout(searchDebounceTimer);
       const tag = tagBtn.dataset.tagFilter || '';
       state.query = tag;
       if (searchEl) searchEl.value = tag;
@@ -796,15 +962,15 @@ function bindEvents() {
     if (bmBtn) {
       const id = bmBtn.dataset.id;
       const saved = toggleSavedNews(id);
+      syncCardBookmarkButton(bmBtn.closest('.news-card'), saved);
       showToast(saved ? '뉴스를 저장했습니다 ★' : '저장 목록에서 뺐습니다');
-      renderFeed();
       return;
     }
 
     const copyBtn = e.target.closest('[data-action="copy-summary"]');
     if (copyBtn) {
       const id = copyBtn.dataset.id;
-      const item = (state.data?.news || []).find((x) => String(x.id) === String(id));
+      const item = itemById.get(String(id));
       if (item) {
         const title = item.title_ko || item.headline || '';
         const summary = item.summary_ko ? String(item.summary_ko).replace(/\*\*/g, '') : '';
@@ -817,8 +983,9 @@ function bindEvents() {
     const expandBtn = e.target.closest('#expand-toggle-btn');
     if (expandBtn) {
       state.allExpanded = !state.allExpanded;
-      document.querySelectorAll('#news-feed-container details.news-details').forEach((det) => {
-        det.open = state.allExpanded;
+      cardNodeCache.forEach((card) => {
+        const details = card.querySelector('details.news-details');
+        if (details) details.open = state.allExpanded;
       });
       expandBtn.setAttribute('aria-pressed', String(state.allExpanded));
       const span = expandBtn.querySelector('span');
@@ -828,6 +995,7 @@ function bindEvents() {
 
     const clearBtn = e.target.closest('#clear-filters-btn');
     if (clearBtn) {
+      clearTimeout(searchDebounceTimer);
       state.category = 'all';
       state.signal = 'all';
       state.bookmarksOnly = false;
@@ -842,6 +1010,7 @@ function bindEvents() {
     const segEl = e.target.closest('rect[data-segment-id]');
     if (segEl && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
+      clearTimeout(searchDebounceTimer);
       const segId = segEl.dataset.segmentId;
       state.bookmarksOnly = false;
       state.signal = state.signal === segId ? 'all' : segId;
@@ -851,7 +1020,16 @@ function bindEvents() {
 
   // Sync bookmark changes triggered externally (e.g. Briefing drawer)
   window.addEventListener('aiw:bookmarkschange', (e) => {
-    if (e.detail?.scope === 'news') renderFeed();
+    if (e.detail?.scope !== 'news') return;
+    const savedSet = getSavedNews();
+    if (state.bookmarksOnly) {
+      renderFeed();
+      return;
+    }
+    updateBookmarkChipCount(savedSet);
+    cardNodeCache.forEach((node, idStr) => {
+      syncCardBookmarkButton(node, savedSet.has(idStr));
+    });
   });
 }
 

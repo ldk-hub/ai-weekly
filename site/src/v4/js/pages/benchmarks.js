@@ -11,7 +11,7 @@ import {
   faviconAvatarUrl,
   openModal,
 } from '../core/dom.js';
-import { getUrlParams, setUrlParams } from '../core/state.js';
+import { fetchJsonCached, getUrlParams, setUrlParams } from '../core/state.js';
 import {
   renderParetoScatter,
   renderRadar,
@@ -494,7 +494,20 @@ function render() {
     </section>
   `;
 
-  // VIEW 1: Model Performance Cockpit
+  // Only the selected panel owns DOM nodes and chart event handlers.
+  const panel = state.tab === 'share' ? renderSharePanel(shares, sources)
+    : state.tab === 'compare' ? renderComparePanel(models, pinnedModels)
+    : renderBenchPanel(models);
+  const focus = container.contains(document.activeElement) ? document.activeElement : null;
+  const attr = focus?.getAttributeNames().find(k => k.startsWith('data-'));
+  const selector = focus?.id ? '#' + CSS.escape(focus.id)
+    : attr ? '[' + attr + '="' + CSS.escape(focus.getAttribute(attr)) + '"]' : null;
+  container.innerHTML = kpiStripHTML + commandBarHTML + panel;
+  if (state.tab === 'bench') bindScatterHover();
+  if (selector) container.querySelector(selector)?.focus({ preventScroll: true });
+}
+
+function renderBenchPanel(models) {
   const filtered = getFilteredModels(models);
   const metricKey = METRIC_INFO[state.metric] ? state.metric : 'composite_score';
   const selectedModelObj = filtered.find((m) => m.model === state.selectedModel) || filtered[0] || models[0];
@@ -546,8 +559,9 @@ function render() {
       }).join('')
     : emptyBenchHTML;
 
+  const normalized = models.map(normalizeRadarValues);
   const avgValues = RADAR_AXES.map((_, i) => {
-    const vals = models.map((m) => normalizeRadarValues(m)[i]);
+    const vals = normalized.map((values) => values[i]);
     return vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
   });
 
@@ -585,19 +599,19 @@ function render() {
   ` : '';
 
   const sortKey = SORT_TO_KEY[state.sort] || 'composite_score';
-  const tableModels = [...filtered].sort((a, b) =>
+  const tableModels = !state.tableOpen ? [] : [...filtered].sort((a, b) =>
     state.sort === 'price'
       ? blendedPrice(a) - blendedPrice(b)
       : (numMetric(b, sortKey) ?? -Infinity) - (numMetric(a, sortKey) ?? -Infinity),
   );
-  const bestOf = (k) => {
-    const vals = filtered.map((m) => numMetric(m, k)).filter((v) => v != null);
-    return vals.length ? Math.max(...vals) : null;
-  };
+  const maxima = new Map();
   const isBestMetric = (m, k) => {
     const v = numMetric(m, k);
-    const b = bestOf(k);
-    return v != null && b != null && v === b;
+    if (v == null) return false;
+    if (!maxima.has(k)) {
+      maxima.set(k, filtered.reduce((best, row) => Math.max(best, numMetric(row, k) ?? -Infinity), -Infinity));
+    }
+    return v === maxima.get(k);
   };
   const minP = filtered.length ? Math.min(...filtered.map(blendedPrice)) : Infinity;
 
@@ -625,8 +639,8 @@ function render() {
       `).join('')
     : `<tr><td colspan="12">${emptyBenchHTML}</td></tr>`;
 
-  const benchPanelHTML = `
-    <section id="bm-bench" role="tabpanel" aria-labelledby="tab-bench" ${state.tab !== 'bench' ? 'hidden' : ''}>
+  return `
+    <section id="bm-bench" role="tabpanel" aria-labelledby="tab-bench">
       <div class="bm-cockpit">
         <article class="bm-panel">
           <div class="bm-panel-head">
@@ -681,12 +695,12 @@ function render() {
       <article class="bm-panel">
         <div class="bm-panel-head">
           <div>
-            <h2 class="bm-title">전체 세부 스펙 비교표 (${tableModels.length}종 · 열 헤더 클릭 정렬)</h2>
+            <h2 class="bm-title">전체 세부 스펙 비교표 (${filtered.length}종 · 열 헤더 클릭 정렬)</h2>
             <p class="bm-sub">LMArena · Artificial Analysis · LiveBench 2.0 · SWE-rebench · OpenRouter 실시간 단가</p>
           </div>
-          <button type="button" class="aw-btn" data-bm-toggle-table>${state.tableOpen ? '상세 표 접기 ▴' : '상세 표 펼치기 ▾'}</button>
+          <button type="button" class="aw-btn" data-bm-toggle-table aria-expanded="${state.tableOpen}">${state.tableOpen ? '상세 표 접기 ▴' : '상세 표 펼치기 ▾'}</button>
         </div>
-        <div class="bm-tbl-wrap" ${state.tableOpen ? '' : 'hidden'}>
+        ${state.tableOpen ? `<div class="bm-tbl-wrap">
           <table class="bm-tbl" id="bm-bench-table">
             <thead>
               <tr>
@@ -706,12 +720,13 @@ function render() {
             </thead>
             <tbody>${tableRowsHTML}</tbody>
           </table>
-        </div>
+        </div>` : ''}
       </article>
     </section>
   `;
+}
 
-  // VIEW 2: Market Share + Freshness Alert Pill & 2-Source Average Toggle
+function renderSharePanel(shares, sources) {
   const skew = computeShareSkew(sources);
   const ch = state.shareChannel;
   const effectiveCh = ch === 'share_pct' && state.shareMode === '2source' ? '2source_avg' : ch;
@@ -768,8 +783,8 @@ function render() {
     `;
   }).join('');
 
-  const sharePanelHTML = `
-    <section id="bm-share" role="tabpanel" aria-labelledby="tab-share" ${state.tab !== 'share' ? 'hidden' : ''}>
+  return `
+    <section id="bm-share" role="tabpanel" aria-labelledby="tab-share">
       ${skew.skewDays > 7 ? `
         <div class="bm-fresh-banner" role="note">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -825,8 +840,9 @@ function render() {
       </div>
     </section>
   `;
+}
 
-  // VIEW 3: 1:1 Compare + 3 Quick Workload Presets
+function renderComparePanel(models, pinnedModels) {
   const compareSelectsHTML = [0, 1, 2].map((slot) => {
     const cur = pinnedModels[slot]?.model || '';
     return `
@@ -843,8 +859,8 @@ function render() {
     values: normalizeRadarValues(m),
   }));
 
-  const comparePanelHTML = `
-    <section id="bm-compare" role="tabpanel" aria-labelledby="tab-compare" ${state.tab !== 'compare' ? 'hidden' : ''}>
+  return `
+    <section id="bm-compare" role="tabpanel" aria-labelledby="tab-compare">
       <article class="bm-panel">
         <div class="bm-panel-head">
           <div>
@@ -889,9 +905,6 @@ function render() {
       </div>
     </section>
   `;
-
-  container.innerHTML = kpiStripHTML + commandBarHTML + benchPanelHTML + sharePanelHTML + comparePanelHTML;
-  bindScatterHover();
 }
 
 function bindScatterHover() {
@@ -937,6 +950,7 @@ function bindEvents() {
   });
 
   const container = document.getElementById('benchmarks-container');
+  let searchTimer = null;
   container?.addEventListener('click', (e) => {
     if (e.target.closest('#bm-retry-btn')) {
       loadData();
@@ -950,6 +964,7 @@ function bindEvents() {
         state.sort = 'composite';
         state.metric = 'composite_score';
       }
+      clearTimeout(searchTimer);
       state.query = '';
       render();
       return;
@@ -1011,6 +1026,7 @@ function bindEvents() {
     if (!btn) return;
 
     if (btn.dataset.tab) {
+      if (state.tab === btn.dataset.tab) return;
       state.tab = btn.dataset.tab;
       render();
       return;
@@ -1083,16 +1099,15 @@ function bindEvents() {
     render();
   });
 
-  let searchTimer = null;
   container?.addEventListener('input', (e) => {
     if (e.target.id === 'bench-search') {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
+        if (!e.target.isConnected) return;
         state.query = e.target.value.trim();
         render();
         const el = document.getElementById('bench-search');
-        if (el) {
-          el.focus();
+        if (el && document.activeElement === el) {
           el.setSelectionRange?.(el.value.length, el.value.length);
         }
       }, 120);
@@ -1154,9 +1169,7 @@ function bindEvents() {
 async function loadData() {
   state.loadError = '';
   try {
-    const res = await fetch('data/benchmarks_latest.json', { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await fetchJsonCached('data/benchmarks_latest.json');
     state.data = data;
 
     const models = data.model_benchmarks || [];

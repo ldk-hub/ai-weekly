@@ -7,7 +7,43 @@ import {
   resolveAuthorProfileUrl,
   resolveProfileAvatar,
   renderAvatarBadge,
+  safeUrl,
+  renderMarkdownBold,
 } from "../../site/src/v4/js/core/dom.js";
+import { fetchJsonCached } from "../../site/src/v4/js/core/state.js";
+
+test("local paths stay relative to the project and external links use HTTP(S)", () => {
+  assert.equal(safeUrl("/media/post.jpg"), "./media/post.jpg");
+  assert.equal(safeUrl("news?q=ai"), "news?q=ai");
+  assert.equal(safeUrl("https://example.com/story"), "https://example.com/story");
+  for (const link of ["", "//example.com", "file:///notes", "https://user@example.com", "news\nfeed"]) {
+    assert.equal(safeUrl(link, ""), "");
+  }
+  assert.equal(renderMarkdownBold("**A & B** <tag>"), "<strong>A &amp; B</strong> &lt;tag&gt;");
+});
+
+test("page and search share a request, archives expire and failed requests can retry", async (t) => {
+  globalThis.window = {};
+  t.after(() => { delete globalThis.window; });
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    calls++;
+    if (calls === 1) throw new Error("offline");
+    return { ok: true, json: async () => ({ count: calls }) };
+  });
+  const latest = "data/latest.json";
+  await assert.rejects(fetchJsonCached(latest), /offline/);
+  const result = fetchJsonCached(latest);
+  assert.equal(fetchJsonCached(latest), result);
+  await result;
+  assert.equal(fetchJsonCached(latest), result);
+  const archive = "data/archive/previous.json";
+  const pending = fetchJsonCached(archive);
+  assert.equal(fetchJsonCached(archive), pending);
+  await pending;
+  await fetchJsonCached(archive);
+  assert.equal(calls, 4);
+});
 
 test("dom profile helpers: githubAvatarUrl appends size=80/s=80 and handles valid owners", () => {
   assert.strictEqual(

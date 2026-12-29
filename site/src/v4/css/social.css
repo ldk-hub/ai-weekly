@@ -130,7 +130,9 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--r-md);
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--accent);
+  box-shadow: var(--spec-highlight), var(--shadow-sm);
 }
 
 .social-day-title-wrap {
@@ -207,6 +209,9 @@
 }
 
 .social-author {
+  display: inline-block;
+  padding-block: 2px;
+  border-radius: 4px;
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--text-primary);
@@ -223,7 +228,7 @@ a.social-author:hover {
 }
 
 .social-time {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
 }
 
@@ -231,8 +236,8 @@ a.social-author:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  font-size: 11px;
+  gap: 10px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
 }
 
@@ -260,8 +265,8 @@ a.social-author:hover {
 .social-title {
   font-size: var(--text-md);
   font-weight: 700;
-  line-height: 1.42;
-  letter-spacing: -0.015em;
+  line-height: 1.44;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
@@ -272,12 +277,13 @@ a.social-author:hover {
 }
 
 .social-quote-box {
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--r-sm);
   background: var(--bg-subtle);
-  border-left: 3px solid var(--border-accent);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
   font-size: var(--text-sm);
-  line-height: 1.65;
+  line-height: 1.68;
   color: var(--text-secondary);
 }
 
@@ -332,14 +338,14 @@ a.social-author:hover {
 .social-tag-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 26px;
-  padding: 0 9px;
+  min-height: 28px;
+  padding: 0 10px;
   border-radius: var(--r-pill);
   border: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-family: var(--p-font-mono);
-  font-size: 11px;
+  font-size: var(--text-xs);
   transition: all var(--dur-fast) var(--ease-out);
 }
 
@@ -406,30 +412,47 @@ a.social-author:hover {
 @media (max-width: 767px) {
   .social-toolbar-right {
     justify-content: stretch;
+    width: 100%;
   }
   .social-date-wrap {
     width: 100%;
+    min-width: 0;
   }
   .social-date-wrap .aw-select {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
     min-height: 44px;
   }
   .social-tag-chip,
   .social-top-tag-pill {
-    min-width: 44px;
-    min-height: 44px;
+    min-height: 36px;
+    padding: 0 11px;
     justify-content: center;
   }
   .social-origin-link {
-    min-height: 44px;
+    min-height: 42px;
+    padding: 0 12px;
   }
   .so-promo-toggle {
-    min-height: 44px;
+    min-height: 40px;
     padding: 0 12px;
   }
   .so-search-clear {
-    min-width: 44px;
-    min-height: 44px;
+    min-width: 40px;
+    min-height: 40px;
     padding: 0 10px;
+  }
+}
+
+@media (max-width: 375px) {
+  .social-day-header {
+    padding: var(--space-3);
+  }
+  .social-card {
+    padding: var(--space-4);
+  }
+  .social-quote-box {
+    padding: var(--space-3);
   }
 }

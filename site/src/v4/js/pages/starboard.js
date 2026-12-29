@@ -39,7 +39,7 @@ const state = {
   query: '',
   view: 'card',
   limit: PAGE_SIZE,
-  raw: null,
+  header: null,
   loadError: '',
   leagues: { heavy: [], middle: [], light: [] },
   allProcessed: [],
@@ -101,7 +101,7 @@ function processData(data) {
     const rawHist = ledger[id];
     if (!Array.isArray(rawHist) || rawHist.length === 0) continue;
 
-    const history = [...rawHist]
+    const history = rawHist
       .filter((h) => h && h.date != null)
       .sort((a, b) => String(a.date).localeCompare(String(b.date)));
     if (!history.length) continue;
@@ -113,12 +113,12 @@ function processData(data) {
 
     // Date-normalized 7-day star velocity: Math.round((delta * 7) / bestDays)
     let velocity = 0;
-    const before = history.filter((h) => String(h.date) < latestDate);
-    if (before.length > 0 && Number.isFinite(latestMs)) {
+    if (history.length > 1 && Number.isFinite(latestMs)) {
       let bestSample = null;
       let minDiff = Infinity;
       let bestDays = 0;
-      for (const s of before) {
+      for (const s of history) {
+        if (String(s.date) >= latestDate) break;
         const sMs = Date.parse(s.date);
         if (!Number.isFinite(sMs)) continue;
         const days = Math.round((latestMs - sMs) / 86400000);
@@ -128,6 +128,7 @@ function processData(data) {
             minDiff = diffFrom7;
             bestSample = s;
             bestDays = days;
+            if (days === 7) break;
           }
         }
       }
@@ -222,7 +223,7 @@ function renderHeroMeta() {
   const leaderEl = document.getElementById('sb-hero-leader');
   const topVelEl = document.getElementById('sb-hero-top-vel');
 
-  const d = state.raw;
+  const d = state.header;
   if (updatedEl) {
     updatedEl.textContent = d?.generated_at ? formatKstDate(d.generated_at, true) : (d?.updated_date || '—');
   }
@@ -509,14 +510,11 @@ function render() {
   }
 
   const baseList = state.leagues[state.tab] || [];
-  let list = baseList
-    .filter((it) => state.act === 'all' || it.activity === state.act)
-    .filter((it) => matchesQuery(it, state.query));
+  const list = baseList.filter((it) =>
+    (state.act === 'all' || it.activity === state.act) && matchesQuery(it, state.query));
 
   if (state.sort === 'stars') {
-    list = [...list].sort((a, b) => b.currentStars - a.currentStars || b.velocity - a.velocity);
-  } else {
-    list = [...list].sort((a, b) => b.velocity - a.velocity || b.currentStars - a.currentStars);
+    list.sort((a, b) => b.currentStars - a.currentStars || b.velocity - a.velocity);
   }
 
   const hasFilters = Boolean(state.query) || state.act !== 'all';
@@ -800,7 +798,8 @@ async function loadData() {
     const res = await fetch('data/stars_summary.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    state.raw = data;
+    const { generated_at, updated_date, version } = data;
+    state.header = { generated_at, updated_date, version };
     processData(data);
     render();
   } catch (err) {

@@ -278,23 +278,22 @@ async function ensureGlobalSearchDataset() {
 
 function getFilteredCmdkItems(query) {
   const q = String(query || '').trim().toLowerCase();
-  const merged = [...pageSearchItems, ...globalSearchItems, ...QUICK_JUMP_ITEMS];
-  const seen = new Set();
-  const unique = [];
-  for (const it of merged) {
-    if (seen.has(it.id)) continue;
-    seen.add(it.id);
-    unique.push(it);
-  }
-
   if (!q) {
     return [...QUICK_JUMP_ITEMS, ...pageSearchItems.slice(0, 6), ...globalSearchItems.slice(0, 8)].slice(0, 18);
   }
 
-  return unique.filter((it) => {
-    const hay = `${it.title} ${it.subtitle} ${it.badge} ${it.group} ${it.keywords || ''}`.toLowerCase();
-    return hay.includes(q);
-  }).slice(0, 24);
+  const seen = new Set();
+  const results = [];
+  for (const group of [pageSearchItems, globalSearchItems, QUICK_JUMP_ITEMS]) {
+    for (const it of group) {
+      if (seen.has(it.id)) continue;
+      seen.add(it.id);
+      const hay = `${it.title} ${it.subtitle} ${it.badge} ${it.group} ${it.keywords || ''}`.toLowerCase();
+      if (hay.includes(q)) results.push(it);
+      if (results.length === 24) return results;
+    }
+  }
+  return results;
 }
 
 function ensureCmdkEl() {
@@ -309,7 +308,7 @@ function ensureCmdkEl() {
     <div class="aw-cmdk-panel" role="dialog" aria-modal="true" aria-label="통합 검색">
       <div class="aw-cmdk-input-row">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--text-muted)" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
-        <input id="aw-cmdk-input" type="search" autocomplete="off" spellcheck="false" placeholder="${escapeHTML(currentSearchPlaceholder)}" aria-label="통합 검색어 입력" />
+        <input id="aw-cmdk-input" type="search" role="combobox" aria-controls="aw-cmdk-list" aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${escapeHTML(currentSearchPlaceholder)}" aria-label="통합 검색어 입력" />
         <button type="button" class="aw-btn aw-btn--ghost" data-cmdk-close aria-label="검색 닫기" style="min-height:28px;padding:0 8px;">Esc</button>
       </div>
       <div class="aw-cmdk-list" id="aw-cmdk-list" role="listbox" aria-label="검색 결과"></div>
@@ -336,21 +335,21 @@ function ensureCmdkEl() {
     renderCmdkList(input.value);
   });
   input?.addEventListener('keydown', (e) => {
-    const items = getFilteredCmdkItems(input.value);
-    if (e.key === 'ArrowDown') {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      if (items.length) cmdkSelectedIdx = (cmdkSelectedIdx + 1) % items.length;
-      renderCmdkList(input.value);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (items.length) cmdkSelectedIdx = (cmdkSelectedIdx - 1 + items.length) % items.length;
-      renderCmdkList(input.value);
+      const options = el.querySelectorAll('[data-cmdk-idx]');
+      if (!options.length) return;
+      options[cmdkSelectedIdx]?.setAttribute('aria-selected', 'false');
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      cmdkSelectedIdx = (cmdkSelectedIdx + step + options.length) % options.length;
+      const current = options[cmdkSelectedIdx];
+      current.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', current.id);
+      current.scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter') {
       e.preventDefault();
       activateCmdkItem(cmdkSelectedIdx);
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      closeCommandPalette();
     }
   });
   document.body.appendChild(el);
@@ -361,7 +360,9 @@ function renderCmdkList(query = '') {
   const listEl = document.getElementById('aw-cmdk-list');
   if (!listEl) return;
   const items = getFilteredCmdkItems(query);
+  const input = document.getElementById('aw-cmdk-input');
   if (!items.length) {
+    input.removeAttribute('aria-activedescendant');
     listEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:var(--text-sm);">일치하는 결과가 없습니다. 다른 키워드로 검색해 보세요.</div>`;
     return;
   }
@@ -375,7 +376,7 @@ function renderCmdkList(query = '') {
       html += `<div class="aw-cmdk-group-label">${escapeHTML(lastGroup)}</div>`;
     }
     const sel = idx === cmdkSelectedIdx ? 'true' : 'false';
-    html += `<button type="button" class="aw-cmdk-item" role="option" aria-selected="${sel}" data-cmdk-idx="${idx}">
+    html += `<button type="button" class="aw-cmdk-item" role="option" id="aw-option-${idx}" tabindex="-1" aria-selected="${sel}" data-cmdk-idx="${idx}">
       <div style="min-width:0;flex:1;">
         <div class="aw-cmdk-item-title">${escapeHTML(it.title)}</div>
         ${it.subtitle ? `<div class="aw-cmdk-item-sub">${escapeHTML(it.subtitle)}</div>` : ''}
@@ -384,6 +385,8 @@ function renderCmdkList(query = '') {
     </button>`;
   });
   listEl.innerHTML = html;
+  input.setAttribute('aria-activedescendant', `aw-option-${cmdkSelectedIdx}`);
+  listEl.scrollTop = 0;
 }
 
 function activateCmdkItem(idx) {
@@ -409,7 +412,7 @@ export function openCommandPalette() {
   const el = ensureCmdkEl();
   const input = el.querySelector('#aw-cmdk-input');
   if (input) input.placeholder = currentSearchPlaceholder;
-  cmdkPrevFocus = document.activeElement;
+  if (!el.classList.contains('open')) cmdkPrevFocus = document.activeElement;
   cmdkSelectedIdx = 0;
   el.classList.add('open');
   el.setAttribute('aria-hidden', 'false');
@@ -430,7 +433,9 @@ export function closeCommandPalette() {
   if (!el || !el.classList.contains('open')) return;
   el.classList.remove('open');
   el.setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('modal-open');
+  if (!document.querySelector('.aw-modal.open')) document.body.classList.remove('modal-open');
+  el.querySelector('#aw-cmdk-list').replaceChildren();
+  el.querySelector('#aw-cmdk-input').removeAttribute('aria-activedescendant');
   if (cmdkPrevFocus && typeof cmdkPrevFocus.focus === 'function') {
     cmdkPrevFocus.focus();
   }
@@ -542,11 +547,44 @@ function setupBackToTop() {
   onScroll();
 }
 
+function navigateTabList(e) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  const group = e.target.closest('[role=tablist]');
+  if (!group) return;
+  const tabs = [...group.querySelectorAll('[role=tab]:not(:disabled)')];
+  const index = tabs.indexOf(e.target);
+  if (index < 0) return;
+  e.preventDefault();
+  const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1
+    : (index + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+  const tab = tabs[next];
+  tab.focus();
+  tab.click();
+  // The social filter and benchmark panel rebuild their controls on selection.
+  if (!tab.isConnected) {
+    const replacement = tab.id ? document.getElementById(tab.id) : group.querySelector('[aria-selected=true]');
+    replacement?.focus({ preventScroll: true });
+  }
+}
+
+function keepFocusInDialog(e, dialog) {
+  const focusable = [...dialog.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')]
+    .filter(el => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length);
+  const first = focusable[0];
+  const last = focusable.at(-1);
+  if (!first) return;
+  if (!focusable.includes(e.target) || e.target === (e.shiftKey ? first : last)) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  }
+}
+
 function bindGlobalKeys() {
   if (globalKeybindsBound) return;
   globalKeybindsBound = true;
 
   document.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.defaultPrevented) return;
     // ⌘K / Ctrl+K opens universal command palette
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -559,6 +597,13 @@ function bindGlobalKeys() {
       return;
     }
 
+    const dialog = document.querySelector('.aw-cmdk.open [role=dialog]') ||
+      document.querySelector('.aw-modal.open [role=dialog], .aw-drawer.open [role=dialog]');
+    if (dialog && e.key !== 'Escape') {
+      if (e.key === 'Tab') keepFocusInDialog(e, dialog);
+      return;
+    }
+    navigateTabList(e);
     const active = document.activeElement;
     const isTyping = active && (
       active.tagName === 'INPUT' ||
@@ -569,7 +614,7 @@ function bindGlobalKeys() {
 
     // '/' focuses page search input if available, otherwise opens Command Palette
     if (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
-      const searchEl = document.querySelector('#search, #news-search, #social-search, #sb-search, #bench-search, main input[type="search"]');
+      const searchEl = document.querySelector('main input[type="search"]:not([hidden] *)');
       if (searchEl) {
         e.preventDefault();
         searchEl.focus();
@@ -585,13 +630,8 @@ function bindGlobalKeys() {
     if (e.key === 'Escape') {
       const cmdk = document.getElementById('aw-cmdk');
       if (cmdk && cmdk.classList.contains('open')) {
+        e.preventDefault();
         closeCommandPalette();
-        return;
-      }
-      const mobileDrawer = document.getElementById('aw-mobile-drawer');
-      if (mobileDrawer && !mobileDrawer.hidden) {
-        mobileDrawer.hidden = true;
-        document.getElementById('aw-mobile-nav-btn')?.setAttribute('aria-expanded', 'false');
         return;
       }
       // Close custom page modals/drawers too
@@ -603,6 +643,12 @@ function bindGlobalKeys() {
       const openModalEl = document.getElementById('aw-modal') || document.getElementById('modal');
       if (openModalEl && openModalEl.classList.contains('open')) {
         closeModal();
+        return;
+      }
+      const mobileBtn = document.getElementById('aw-mobile-nav-btn');
+      if (mobileBtn?.getAttribute('aria-expanded') === 'true') {
+        mobileBtn.click();
+        mobileBtn.focus();
       }
     }
   });
@@ -650,6 +696,12 @@ export function initShell({
     mobileDrawer.hidden = !willOpen;
     mobileBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
     mobileBtn.setAttribute('aria-label', willOpen ? '메뉴 닫기' : '메뉴 열기');
+  });
+  document.addEventListener('click', e => {
+    if (mobileDrawer && !mobileDrawer.hidden && !topbarMount.contains(e.target)) mobileBtn.click();
+  });
+  window.matchMedia('(max-width: 900px)').addEventListener('change', () => {
+    if (!mobileDrawer.hidden) mobileBtn.click();
   });
 
   // ⌘K trigger

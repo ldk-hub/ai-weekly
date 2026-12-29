@@ -21,6 +21,7 @@ import {
 import {
   CATEGORIES,
   VIEW_KEY,
+  fetchJsonCached,
   getUrlParams,
   setUrlParams,
   getSavedPlugins,
@@ -184,9 +185,8 @@ function sortItems(items) {
   return arr;
 }
 
-function getFilteredList(tabName = STATE.tab) {
-  const raw = STATE.data?.[tabName] || [];
-  const savedSet = getSavedPlugins();
+function getFilteredList(savedSet) {
+  const raw = STATE.data?.[STATE.tab] || [];
   return sortItems(
     raw.filter((it) => {
       if (STATE.savedOnly && !savedSet.has(getRepoId(it))) return false;
@@ -354,11 +354,10 @@ function renderHeroPanel() {
 /* --------------------------------------------------------------------------
    Toolbar, Chips & Counts
    -------------------------------------------------------------------------- */
-function renderCategoryChips() {
+function renderCategoryChips(savedSet) {
   const wrap = document.getElementById('cat-filter');
   if (!wrap) return;
   const list = STATE.data?.[STATE.tab] || [];
-  const savedSet = getSavedPlugins();
 
   const chipsHtml = CATEGORIES.map((c) => {
     const count = c.id === 'all' ? list.length : list.filter((x) => x.category === c.id).length;
@@ -379,7 +378,7 @@ function renderCategoryChips() {
   wrap.innerHTML = chipsHtml + bmChip;
 }
 
-function updateTabCounts() {
+function updateTabCounts(savedSet) {
   const d = STATE.data || {};
   const rEl = document.getElementById('rising-count');
   const cEl = document.getElementById('classic-count');
@@ -393,7 +392,6 @@ function updateTabCounts() {
     return;
   }
 
-  const savedSet = getSavedPlugins();
   const fn = (it) => {
     if (STATE.savedOnly && !savedSet.has(getRepoId(it))) return false;
     if (STATE.category !== 'all' && it.category !== STATE.category) return false;
@@ -406,13 +404,13 @@ function updateTabCounts() {
 /* --------------------------------------------------------------------------
    Card & List Item Templates
    -------------------------------------------------------------------------- */
-function cardHTML(item, idx, tieInfo) {
+function cardHTML(item, idx, tieInfo, savedSet) {
   const repoId = getRepoId(item);
   const safeId = escapeHTML(repoId);
   const owner = item.owner || repoId.split('/')[0] || 'CC';
   const rank = item.rank ?? idx + 1;
   const isNew = Boolean(item.is_new) || (item.badges || []).some((b) => /신상|7일|NEW/i.test(b));
-  const isBookmarked = isPluginSaved(repoId);
+  const isBookmarked = savedSet.has(repoId);
   const weeklyDelta = item.velocity_7d ?? item.weekly_stars;
   const suspicious = isSuspiciousVelocity(item);
   const hasValidCli = STATE.source === 'latest' && isValidCliCommand(item.install_hint);
@@ -485,12 +483,12 @@ function cardHTML(item, idx, tieInfo) {
   `;
 }
 
-function listRowHTML(item, idx, tieInfo) {
+function listRowHTML(item, idx, tieInfo, savedSet) {
   const repoId = getRepoId(item);
   const safeId = escapeHTML(repoId);
   const owner = item.owner || repoId.split('/')[0] || 'CC';
   const rank = item.rank ?? idx + 1;
-  const isBookmarked = isPluginSaved(repoId);
+  const isBookmarked = savedSet.has(repoId);
   const weeklyDelta = item.velocity_7d ?? item.weekly_stars;
   const suspicious = isSuspiciousVelocity(item);
   const hasValidCli = STATE.source === 'latest' && isValidCliCommand(item.install_hint);
@@ -746,8 +744,9 @@ function render() {
   if (viewLabel) viewLabel.textContent = STATE.view === 'list' ? '카드 보기' : '리스트 보기';
 
   renderHeroPanel();
-  renderCategoryChips();
-  updateTabCounts();
+  const savedSet = getSavedPlugins();
+  renderCategoryChips(savedSet);
+  updateTabCounts(savedSet);
 
   const rawList = STATE.data?.[STATE.tab] || [];
   const tieInfo = checkTiedScores(rawList);
@@ -766,7 +765,7 @@ function render() {
   if (!grid) return;
   grid.classList.toggle('is-list', STATE.view === 'list');
 
-  const items = getFilteredList();
+  const items = getFilteredList(savedSet);
   if (!items.length) {
     let msg = '일치하는 플러그인이 없습니다. 필터나 검색어를 변경해 보세요.';
     if (STATE.loadError) msg = `데이터를 불러오지 못했습니다 (${STATE.loadError}).`;
@@ -779,7 +778,7 @@ function render() {
   }
 
   grid.innerHTML = items
-    .map((it, idx) => (STATE.view === 'list' ? listRowHTML(it, idx, tieInfo) : cardHTML(it, idx, tieInfo)))
+    .map((it, idx) => (STATE.view === 'list' ? listRowHTML(it, idx, tieInfo, savedSet) : cardHTML(it, idx, tieInfo, savedSet)))
     .join('');
 }
 
@@ -805,17 +804,18 @@ function registerPluginSearch() {
 }
 
 async function load(source = 'latest') {
-  STATE.source = source || 'latest';
+  source ||= 'latest';
+  STATE.source = source;
   const url = STATE.source === 'latest' ? 'data/latest.json' : `data/archive/${encodeURIComponent(STATE.source)}`;
   try {
-    const res = await fetch(url, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await fetchJsonCached(url, { cache: 'no-cache' });
+    if (STATE.source !== source) return;
     if (Array.isArray(data?.rising)) data.rising.forEach((it, idx) => { it.rank ??= idx + 1; });
     if (Array.isArray(data?.classic)) data.classic.forEach((it, idx) => { it.rank ??= idx + 1; });
     STATE.data = data;
     STATE.loadError = null;
   } catch (err) {
+    if (STATE.source !== source) return;
     STATE.loadError = err?.message || 'Fetch error';
     STATE.data = { generated_at: null, rising: [], classic: [] };
   }

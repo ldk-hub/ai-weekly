@@ -106,6 +106,7 @@ class WeeklyLandApp {
     this.pointer = new THREE.Vector2();
     this.clock = new THREE.Clock();
     this._rafId = 0;
+    this._minimapElapsed = 0;
     this._presenceAccum = 0;
     this._broadcastPatchTimer = null;
     this.nearbySpot = null;
@@ -3031,14 +3032,22 @@ class WeeklyLandApp {
       zoneId: this.activeStageId,
     });
     this._updateProximityPrompt();
-    this.minimap?.update({
-      playerPos: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect"
-        ? this.cameraRig.focus
-        : this.crowd.player.position,
-      cameraAzimuth: this.cameraRig.azimuth,
-      zoneName: STAGE_PALETTES[this.activeStageId]?.name || "강남 · 삼성 COEX · 잠실 롯데타워",
-      liveTrains: this.subway?.getLiveTrainPositions() || [],
-    });
+    // Avoid sampling every train when the map is hidden. Keep the expanded map
+    // at the scene frame rate, and draw the small overview at most 30 times/s.
+    const mapStep = 1 / 30;
+    this._minimapElapsed += realDt;
+    if (this.minimap && !this.minimap.collapsed &&
+        (this.minimap.expanded || this._minimapElapsed >= mapStep)) {
+      this._minimapElapsed = this.minimap.expanded ? 0 : this._minimapElapsed % mapStep;
+      this.minimap.update({
+        playerPos: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect"
+          ? this.cameraRig.focus
+          : this.crowd.player.position,
+        cameraAzimuth: this.cameraRig.azimuth,
+        zoneName: STAGE_PALETTES[this.activeStageId]?.name || "강남 · 삼성 COEX · 잠실 롯데타워",
+        liveTrains: this.subway?.getLiveTrainPositions(),
+      });
+    }
 
     this._presenceAccum += dt;
     if (this._presenceAccum >= 0.16 && this.chat) {

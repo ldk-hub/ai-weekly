@@ -416,7 +416,7 @@ export class SeoulSubwayEngine {
       for (let ti = 0; ti < inst.trains.length; ti++) {
         const tr = inst.trains[ti];
         const f = this._sampleFrameAtS(inst, tr.s);
-        const tan = tr.dir >= 0 ? f.tangent : f.tangent.clone().negate();
+        const direction = tr.dir >= 0 ? 1 : -1;
         const isPlayerTrain = this.activeLineId === inst.def.id && ti === 0;
         list.push({
           lineId: inst.def.id,
@@ -424,7 +424,7 @@ export class SeoulSubwayEngine {
           color: inst.def.color,
           x: f.pos.x + f.right.x * tr.trackOffset,
           z: f.pos.z + f.right.z * tr.trackOffset,
-          heading: Math.atan2(tan.x, tan.z),
+          heading: Math.atan2(direction * f.tangent.x, direction * f.tangent.z),
           isPlayer: isPlayerTrain,
           stationName: tr.currentStation?.name || tr.nextStation?.name || "",
         });
