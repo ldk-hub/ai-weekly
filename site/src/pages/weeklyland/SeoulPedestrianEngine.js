@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { SEOUL_PATHS, sampleSeoulRiverCarve } from "./SeoulMapData.js";
 import { buildCollisionIndex, resolveCarCollisions } from "./CarCollision.js";
+import { getStreetFlowTopology } from "./SeoulStreetFlow.js";
 
 // 19 dry plaza/sidewalk hero spots across ALL 10 Seoul HD districts reusing 7 Blender v3 animated GLBs (culled at 110u)
 const HERO_PLAZA_SPOTS = [
@@ -12,13 +13,13 @@ const HERO_PLAZA_SPOTS = [
   { id: "hero-ydp-ts-2", model: "Jihun_Creator", x: -1678.0, z: 204.0, heading: -0.6 },
   { id: "hero-ydp-stn", model: "Minjae_Resort", x: -1630.0, z: 215.0, heading: 0.1 },
   // 2. 강남 · 역삼 (보도 안쪽 안전 배치)
-  { id: "hero-gangnam-1", model: "Kai_Driver", x: 478.0, z: 614.5, heading: 0.45 },
+  { id: "hero-gangnam-1", model: "Kai_Driver", x: 474.5, z: 610.5, heading: 0.45 },
   { id: "hero-gangnam-2", model: "Sera_Street", x: 497.0, z: 631.5, heading: -2.45 },
   // 3. 삼성 COEX · 잠실
   { id: "hero-coex", model: "Luna_CyberPop", x: 1030.0, z: 368.0, heading: 0.25 },
   { id: "hero-jamsil", model: "Harin_Pastel", x: 1796.0, z: 306.0, heading: -1.1 },
   // 4. 여의도 · 노량진
-  { id: "hero-yeouido", model: "Sera_Street", x: -1322.0, z: 104.0, heading: -0.8 },
+  { id: "hero-yeouido", model: "Sera_Street", x: -1322.0, z: 112.0, heading: -0.8 },
   { id: "hero-noryangjin", model: "Minjae_Resort", x: -1082.0, z: 249.0, heading: 0.5 },
   // 5. 종로 · 광화문 · DDP
   { id: "hero-gwanghwamun", model: "Dohyun_Varsity", x: -408.0, z: -1042.0, heading: 0.0 },
@@ -50,11 +51,16 @@ const TORSO_PALETTE = [
   0x9a958b, // Soft taupe trench
   0x374151, // Graphite blazer
   0x2f4f4f, // Deep slate teal
+  0xc8c0b4, // Oatmeal wool coat
+  0x4e5b6e, // Dusty slate jacket
+  0x3e322b, // Espresso leather blouson
+  0x6d756b, // Muted sage parka
 ];
 
-const PANTS_PALETTE = [0x1f242c, 0x262930, 0x323842, 0x3c3a36, 0x253042, 0x45413b];
-const SKIN_PALETTE = [0xf1c9a5, 0xe8be98, 0xf5d4b6, 0xdfb28a];
-const HAIR_PALETTE = [0x18181b, 0x27211d, 0x1f1d1b, 0x3b2f26];
+const PANTS_PALETTE = [0x1f242c, 0x262930, 0x323842, 0x3c3a36, 0x253042, 0x45413b, 0x524c44, 0x2d3540];
+const SKIN_PALETTE = [0xf1c9a5, 0xe8be98, 0xf5d4b6, 0xdfb28a, 0xd4a47e];
+const HAIR_PALETTE = [0x18181b, 0x27211d, 0x1f1d1b, 0x3b2f26, 0x4a3a2d, 0x2b2623];
+const BAG_PALETTE = [0x242933, 0x4b3b31, 0x3d443c, 0x7c7468];
 const UMBRELLA_PALETTE = [0x334155, 0xd8dee6, 0x1e293b, 0x475569, 0x64748b, 0x1f2937];
 
 let _pedShadowTexCache = null;
@@ -238,6 +244,10 @@ export function buildPedestrianRoutes(ydpHD = null, buildingColliders = []) {
       const dir = i % 2 === 0 ? 1 : -1;
       const speed = speedMin + seeded(seed + 2.3) * (speedMax - speedMin);
       const pos = samplePolyline(best, cum, s);
+      const rH = seeded(seed + 11.7);
+      const rW = seeded(seed + 17.3);
+      const rStyle = seeded(seed + 23.1);
+      const rBag = seeded(seed + 29.4);
       agents.push({
         id: `ped-${nextId}`,
         seed: nextId,
@@ -254,17 +264,37 @@ export function buildPedestrianRoutes(ydpHD = null, buildingColliders = []) {
         pauseMax,
         pauseTimer: 0,
         dodge: 0,
+        targetDodge: 0,
+        speedMult: 1.0,
         waveTimer: 0,
         walkPhase: seeded(seed + 5.1) * Math.PI * 2,
+        decisionTimer: (nextId % 6) * (0.10 / 6),
+        crosswalkId: null,
+        intersectionId: null,
+        isHubCrosswalk: false,
+        crossState: "walk",
+        inRoadway: false,
+        waitingAtSignal: false,
+        hurrying: false,
         x: pos.x,
         z: pos.z,
         tx: pos.tx * dir,
         tz: pos.tz * dir,
         heading: Math.atan2(pos.tx * dir, pos.tz * dir),
+        groundY: 0,
+        lastGroundX: NaN,
+        lastGroundZ: NaN,
+        heightScale: 0.91 + rH * 0.20,
+        widthScale: 0.92 + rW * 0.17,
+        strideBias: 0.90 + seeded(seed + 31.9) * 0.22,
+        hairStyle: rStyle < 0.44 ? "long" : "short",
+        torsoStyle: seeded(seed + 37.2) < 0.42 ? "coat" : "jacket",
+        bagStyle: rBag < 0.30 ? "backpack" : (rBag < 0.50 ? "tote" : "none"),
         torsoColor: TORSO_PALETTE[nextId % TORSO_PALETTE.length],
         pantsColor: PANTS_PALETTE[(nextId * 3) % PANTS_PALETTE.length],
         skinColor: SKIN_PALETTE[nextId % SKIN_PALETTE.length],
         hairColor: HAIR_PALETTE[(nextId * 5) % HAIR_PALETTE.length],
+        bagColor: BAG_PALETTE[(nextId * 7) % BAG_PALETTE.length],
         umbrellaColor: UMBRELLA_PALETTE[nextId % UMBRELLA_PALETTE.length],
         wasVisible: false,
       });
@@ -378,12 +408,42 @@ export function buildPedestrianRoutes(ydpHD = null, buildingColliders = []) {
     spawnOnPts(offsetPolyline(road.points, off), rightCount, { district: "seoul", kind: "sidewalk" });
   }
 
-  // --- 3. Major Seoul District Plaza & Park Walkers (Gangnam, COEX, Jamsil, Yeouido, Gwanghwamun, Seongsu, Hongdae, Yongsan) ---
+  // --- 3. Major Seoul District Plaza & Park Walkers + 12 Signalized Hub Crosswalks (Gangnam, COEX, Yeouido) ---
+  // Re-anchors the 12 walkers from Gangnam/COEX/Yeouido intersections onto real crosswalks (exact 160 total, zero mid-intersection circles!)
+  const flowTopo = getStreetFlowTopology();
+  const hubCrosswalks = flowTopo?.crosswalks || [];
+  for (let i = 0; i < hubCrosswalks.length; i++) {
+    const cw = hubCrosswalks[i];
+    const beforeLen = agents.length;
+    spawnOnPts(cw.points, 1, {
+      district: "seoul",
+      kind: "crosswalk",
+      speedMin: 2.05,
+      speedMax: 2.45,
+      pauseMin: 0.4,
+      pauseMax: 1.0,
+    });
+    if (agents.length > beforeLen) {
+      const ped = agents[agents.length - 1];
+      ped.crosswalkId = cw.id;
+      ped.intersectionId = cw.intersectionId;
+      ped.isHubCrosswalk = true;
+      // Start all hub walkers safely at one curb waiting/starting cleanly
+      ped.s = i % 2 === 0 ? 0 : ped.totalLen;
+      ped.dir = i % 2 === 0 ? 1 : -1;
+      const startPos = samplePolyline(ped.pts, ped.cum, ped.s);
+      ped.x = startPos.x;
+      ped.z = startPos.z;
+      ped.tx = startPos.tx * ped.dir;
+      ped.tz = startPos.tz * ped.dir;
+      ped.heading = Math.atan2(ped.tx, ped.tz);
+      ped.waitingAtSignal = true;
+      ped.inRoadway = false;
+    }
+  }
+
   const districtPlazas = [
-    { pts: makeCircleLoop(487, 623, 12, 10), count: 4, kind: "plaza" },     // 강남역
-    { pts: makeCircleLoop(1046, 354, 14, 10), count: 4, kind: "plaza" },    // 삼성 COEX
     { pts: makeCircleLoop(1813, 395, 48, 16), count: 6, kind: "park" },     // 잠실 석촌호수 둘레길
-    { pts: makeCircleLoop(-1337, 96, 12, 10), count: 4, kind: "plaza" },    // 여의도역 광장
     { pts: makeCircleLoop(-1100, 249, 14, 10), count: 4, kind: "market" },  // 노량진 수산시장
     { pts: [[-416, -1085], [-416, -1020], [-400, -1020], [-400, -1085], [-416, -1085]], count: 6, kind: "plaza" }, // 광화문광장
     { pts: makeCircleLoop(168, -899, 18, 12), count: 4, kind: "plaza" },    // DDP 광장
@@ -407,15 +467,91 @@ export function buildPedestrianRoutes(ydpHD = null, buildingColliders = []) {
 
 /**
  * Deterministic, zero-allocation pedestrian simulation step (safe for Node unit tests).
+ * Supports synchronized crosswalk wait/walk/blink/clear phases when `streetFlow` is passed.
  */
-export function stepPedestrianAgent(agent, dt, playerPos = null) {
+export function stepPedestrianAgent(agent, dt, playerPos = null, streetFlow = null) {
   if (!agent || !Array.isArray(agent.pts) || agent.pts.length < 2) return agent;
   const safeDt = Math.max(0, Math.min(0.1, Number.isFinite(dt) ? dt : 0));
 
   if (agent.waveTimer > 0) agent.waveTimer = Math.max(0, agent.waveTimer - safeDt);
 
+  const isHubCw = Boolean(agent.isHubCrosswalk && agent.crosswalkId && streetFlow);
   let speedMult = 1.0;
   let targetDodge = 0;
+
+  if (isHubCw) {
+    const sig = streetFlow.getCrosswalkState(agent.crosswalkId);
+    agent.crossState = sig;
+    const atStartCurb = agent.dir > 0 && agent.s <= 0.15;
+    const atEndCurb = agent.dir < 0 && agent.s >= agent.totalLen - 0.15;
+    const onCurb = atStartCurb || atEndCurb;
+
+    if (agent.pauseTimer > 0) {
+      agent.pauseTimer = Math.max(0, agent.pauseTimer - safeDt);
+    }
+
+    if (onCurb) {
+      agent.inRoadway = false;
+      agent.hurrying = false;
+      const canEnter = sig === "walk" && agent.pauseTimer <= 0;
+      if (!canEnter) {
+        agent.waitingAtSignal = true;
+        agent.targetDodge = 0;
+        agent.dodge += (0 - agent.dodge) * Math.min(1, safeDt * 6.5);
+        streetFlow.updatePedestrianOccupancy(agent.id, agent.crosswalkId, false);
+        const curbSample = samplePolyline(agent.pts, agent.cum, agent.s);
+        agent.x = curbSample.x;
+        agent.z = curbSample.z;
+        agent.tx = curbSample.tx * agent.dir;
+        agent.tz = curbSample.tz * agent.dir;
+        agent.heading = Math.atan2(agent.tx, agent.tz);
+        return agent;
+      }
+      agent.waitingAtSignal = false;
+    } else {
+      agent.waitingAtSignal = false;
+      agent.inRoadway = true;
+      agent.hurrying = sig === "blink" || sig === "clear" || sig === "wait";
+      speedMult = agent.hurrying ? 1.48 : 1.05;
+    }
+
+    agent.s += agent.dir * agent.speed * speedMult * safeDt;
+    agent.walkPhase += agent.speed * speedMult * safeDt * 5.2;
+
+    if (agent.s >= agent.totalLen) {
+      agent.s = agent.totalLen;
+      agent.dir = -1;
+      agent.inRoadway = false;
+      agent.hurrying = false;
+      agent.waitingAtSignal = true;
+      agent.pauseTimer = agent.pauseMin + seeded(agent.seed + agent.walkPhase * 0.37) * (agent.pauseMax - agent.pauseMin);
+      streetFlow.updatePedestrianOccupancy(agent.id, agent.crosswalkId, false);
+    } else if (agent.s <= 0) {
+      agent.s = 0;
+      agent.dir = 1;
+      agent.inRoadway = false;
+      agent.hurrying = false;
+      agent.waitingAtSignal = true;
+      agent.pauseTimer = agent.pauseMin + seeded(agent.seed + agent.walkPhase * 0.43 + 9.0) * (agent.pauseMax - agent.pauseMin);
+      streetFlow.updatePedestrianOccupancy(agent.id, agent.crosswalkId, false);
+    } else {
+      agent.inRoadway = true;
+      streetFlow.updatePedestrianOccupancy(agent.id, agent.crosswalkId, true);
+    }
+
+    agent.dodge += (0 - agent.dodge) * Math.min(1, safeDt * 6.5);
+    const sampled = samplePolyline(agent.pts, agent.cum, agent.s);
+    const ftx = sampled.tx * agent.dir;
+    const ftz = sampled.tz * agent.dir;
+    if (Number.isFinite(sampled.x) && Number.isFinite(sampled.z)) {
+      agent.x = sampled.x;
+      agent.z = sampled.z;
+      agent.tx = ftx;
+      agent.tz = ftz;
+      agent.heading = Math.atan2(ftx, ftz);
+    }
+    return agent;
+  }
 
   if (playerPos && Number.isFinite(playerPos.x) && Number.isFinite(playerPos.z) && agent.kind !== "park") {
     const dx = agent.x - playerPos.x;
@@ -484,6 +620,7 @@ export function stepPedestrianAgent(agent, dt, playerPos = null) {
 /**
  * Creates a lightweight Yuka EntityManager + Steering Vehicle crowd controller
  * with FollowPathBehavior, SeparationBehavior, furniture obstacle avoidance & player-car evade.
+ * Signalized hub crosswalk walkers are excluded so they stay anchored to zebra lines and signals.
  */
 export function createYukaCrowdController(agents = [], initialObstacles = []) {
   const manager = new YUKA.EntityManager();
@@ -504,6 +641,7 @@ export function createYukaCrowdController(agents = [], initialObstacles = []) {
   for (let i = 0; i < agents.length; i++) {
     const a = agents[i];
     if (!a || !Array.isArray(a.pts) || a.pts.length < 2) continue;
+    if (a.isHubCrosswalk) continue;
 
     const veh = new YUKA.Vehicle();
     veh.position.set(a.x, 0, a.z);
@@ -528,7 +666,7 @@ export function createYukaCrowdController(agents = [], initialObstacles = []) {
     // Seed initial velocity along heading
     veh.velocity.set(Math.sin(a.heading) * a.speed * 0.5, 0, Math.cos(a.heading) * a.speed * 0.5);
     manager.add(veh);
-    pairs.push({ agent: a, vehicle: veh, path, follow, forward: true });
+    pairs.push({ agent: a, vehicle: veh, path, follow, forward: true, evadeX: 0, evadeZ: 0 });
   }
 
   return {
@@ -541,10 +679,11 @@ export function createYukaCrowdController(agents = [], initialObstacles = []) {
         indexObstacle(o);
       }
     },
-    step(dt, playerPos = null, { activeCenterX = null, activeCenterZ = null, activeRadius = 260 } = {}) {
+    step(dt, playerPos = null, { activeCenterX = null, activeCenterZ = null, activeRadius = 260, nearRadius = 90 } = {}) {
       const safeDt = Math.max(0, Math.min(0.08, Number.isFinite(dt) ? dt : 0));
       if (safeDt <= 0 || !pairs.length) return;
       const rSq = activeRadius * activeRadius;
+      const nearSq = nearRadius * nearRadius;
       const hasCull = Number.isFinite(activeCenterX) && Number.isFinite(activeCenterZ);
 
       manager.update(safeDt);
@@ -556,65 +695,74 @@ export function createYukaCrowdController(agents = [], initialObstacles = []) {
 
         if (a.waveTimer > 0) a.waveTimer = Math.max(0, a.waveTimer - safeDt);
 
+        let dSq = 0;
         if (hasCull) {
           const dx = a.x - activeCenterX;
           const dz = a.z - activeCenterZ;
-          if (dx * dx + dz * dz > rSq) continue;
+          dSq = dx * dx + dz * dz;
+          if (dSq > rSq) continue;
         }
 
-        // Handle open-route ping-pong reversal at ends
-        if (!a.loop) {
-          const lastIdx = p.path._waypoints.length - 1;
-          if (p.forward && p.path._index >= lastIdx) {
+        // Near decisions at 10Hz (0.10s), far decisions at 2Hz (0.50s); motion continues every frame
+        const decisionInterval = (!hasCull || dSq <= nearSq) ? 0.10 : 0.50;
+        a.decisionTimer = (a.decisionTimer ?? 0) - safeDt;
+        const doDecision = a.decisionTimer <= 0;
+        if (doDecision) {
+          a.decisionTimer = decisionInterval;
+
+          // Handle open-route ping-pong reversal at ends
+          if (!a.loop) {
+            const lastIdx = p.path._waypoints.length - 1;
             const endPt = p.path._waypoints[lastIdx];
-            if (Math.hypot(v.position.x - endPt.x, v.position.z - endPt.z) < 2.6) {
+            if (p.path._index >= lastIdx && Math.hypot(v.position.x - endPt.x, v.position.z - endPt.z) < 2.6) {
               p.path._waypoints.reverse();
               p.path._index = 0;
-              p.forward = false;
-            }
-          } else if (!p.forward && p.path._index >= lastIdx) {
-            const endPt = p.path._waypoints[lastIdx];
-            if (Math.hypot(v.position.x - endPt.x, v.position.z - endPt.z) < 2.6) {
-              p.path._waypoints.reverse();
-              p.path._index = 0;
-              p.forward = true;
+              p.forward = !p.forward;
             }
           }
-        }
 
-        // Evade player vehicle cleanly
-        if (playerPos && Number.isFinite(playerPos.x) && Number.isFinite(playerPos.z) && a.kind !== "park") {
-          const dx = v.position.x - playerPos.x;
-          const dz = v.position.z - playerPos.z;
-          const dist = Math.hypot(dx, dz);
-          if (dist < 5.5 && dist > 0.05) {
-            const push = ((5.5 - dist) / 5.5) * 6.0 * safeDt;
-            v.position.x += (dx / dist) * push;
-            v.position.z += (dz / dist) * push;
-            a.pauseTimer = 0;
+          // Recompute cached player-car evade direction on decision tick
+          p.evadeX = 0;
+          p.evadeZ = 0;
+          if (playerPos && Number.isFinite(playerPos.x) && Number.isFinite(playerPos.z) && a.kind !== "park") {
+            const dx = v.position.x - playerPos.x;
+            const dz = v.position.z - playerPos.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist < 5.5 && dist > 0.05) {
+              const strength = ((5.5 - dist) / 5.5) * 6.0;
+              p.evadeX = (dx / dist) * strength;
+              p.evadeZ = (dz / dist) * strength;
+              a.pauseTimer = 0;
+            }
           }
-        }
 
-        // Soft push clear of snapped bus shelters & subway exits
-        const gx0 = Math.floor(v.position.x / obsCell);
-        const gz0 = Math.floor(v.position.z / obsCell);
-        for (let gx = gx0 - 1; gx <= gx0 + 1; gx++) {
-          for (let gz = gz0 - 1; gz <= gz0 + 1; gz++) {
-            const list = obsGrid.get(`${gx},${gz}`);
-            if (!list) continue;
-            for (let oi = 0; oi < list.length; oi++) {
-              const o = list[oi];
-              const ox = v.position.x - o.x;
-              const oz = v.position.z - o.z;
-              const minR = (o.r || 1.4) + 0.55;
-              const d = Math.hypot(ox, oz);
-              if (d < minR && d > 0.01) {
-                const push = minR - d;
-                v.position.x += (ox / d) * push;
-                v.position.z += (oz / d) * push;
+          // Soft push clear of snapped bus shelters & subway exits on decision tick
+          const gx0 = Math.floor(v.position.x / obsCell);
+          const gz0 = Math.floor(v.position.z / obsCell);
+          for (let gx = gx0 - 1; gx <= gx0 + 1; gx++) {
+            for (let gz = gz0 - 1; gz <= gz0 + 1; gz++) {
+              const list = obsGrid.get(`${gx},${gz}`);
+              if (!list) continue;
+              for (let oi = 0; oi < list.length; oi++) {
+                const o = list[oi];
+                const ox = v.position.x - o.x;
+                const oz = v.position.z - o.z;
+                const minR = (o.r || 1.4) + 0.55;
+                const d = Math.hypot(ox, oz);
+                if (d < minR && d > 0.01) {
+                  const push = minR - d;
+                  v.position.x += (ox / d) * push;
+                  v.position.z += (oz / d) * push;
+                }
               }
             }
           }
+        }
+
+        // Apply cached smooth evade velocity every frame
+        if (p.evadeX !== 0 || p.evadeZ !== 0) {
+          v.position.x += p.evadeX * safeDt;
+          v.position.z += p.evadeZ * safeDt;
         }
 
         // Clamp off deep water
@@ -647,21 +795,24 @@ export function createYukaCrowdController(agents = [], initialObstacles = []) {
  * with soft AO ground contact shadow discs. Height ~1.22u matches CAR_SCALE = 0.62 sedans.
  */
 export class SeoulPedestrianEngine {
-  constructor(scene, terrainEngine, { ydpHD = null, buildingColliders = [], furnitureObstacles = [] } = {}) {
+  constructor(scene, terrainEngine, { ydpHD = null, buildingColliders = [], furnitureObstacles = [], streetFlow = null } = {}) {
     this.scene = scene;
     this.terrain = terrainEngine;
+    this.streetFlow = streetFlow;
     this.group = new THREE.Group();
     this.group.name = "Seoul_Pedestrians";
     this.scene.add(this.group);
 
     this.agents = buildPedestrianRoutes(ydpHD, buildingColliders);
     this.yeongdeungpoCount = this.agents.filter((a) => a.district === "yeongdeungpo").length;
+    this.hubCrosswalkAgents = this.agents.filter((a) => a.isHubCrosswalk);
     this._yuka = createYukaCrowdController(this.agents, furnitureObstacles);
     this._visibleCount = 0;
     this._dummy = new THREE.Object3D();
     this._color = new THREE.Color();
     this._meshes = null;
     this._sculptedPartsLoaded = false;
+    this._variantsLoaded = false;
     this._hadUmbrellas = false;
     this._heroActors = [];
     this._heroGltfCache = new Map();
@@ -672,13 +823,17 @@ export class SeoulPedestrianEngine {
     }
   }
 
+  setStreetFlow(flow) {
+    this.streetFlow = flow || null;
+  }
+
   addFurnitureObstacles(list = []) {
     this._yuka?.addObstacles?.(list);
   }
 
   _loadSculptedPartsAndHeroes() {
     const loader = new GLTFLoader();
-    // 1. Hot-swap primitive geometries with sculpted Blender 5.3 pedestrian parts (zero extra draw calls!)
+    // 1. Hot-swap primitive geometries with sculpted Blender 5.3 pedestrian parts (shared instanced material!)
     loader.load(
       "models/characters/pedestrian_parts.glb",
       (gltf) => {
@@ -686,6 +841,7 @@ export class SeoulPedestrianEngine {
         const map = {
           Ped_Head: "head",
           Ped_Hair_Short: "hair",
+          Ped_Hair_Long: "hairLong",
           Ped_Torso: "torso",
           Ped_Arm: ["leftArm", "rightArm"],
           Ped_Leg: ["leftLeg", "rightLeg"],
@@ -707,6 +863,34 @@ export class SeoulPedestrianEngine {
           }
         });
         if (swapped > 0) this._sculptedPartsLoaded = true;
+      },
+      undefined,
+      () => {}
+    );
+
+    // 1b. Load additive Blender 5.3 street outfit & bag variants (trench coat, backpack, tote)
+    loader.load(
+      "models/characters/pedestrian_variants.glb",
+      (gltf) => {
+        if (!this._meshes) return;
+        const map = {
+          Ped_Torso_Coat: "torsoCoat",
+          Ped_Backpack: "backpack",
+          Ped_Tote: "tote",
+        };
+        let swapped = 0;
+        gltf.scene.traverse((obj) => {
+          if (!obj.isMesh || !obj.geometry) return;
+          const baseName = Object.keys(map).find((k) => obj.name === k || obj.name.startsWith(`${k}_`));
+          if (!baseName) return;
+          const inst = this._meshes[map[baseName]];
+          if (inst && inst.geometry !== obj.geometry) {
+            inst.geometry?.dispose?.();
+            inst.geometry = obj.geometry;
+            swapped++;
+          }
+        });
+        if (swapped > 0) this._variantsLoaded = true;
       },
       undefined,
       () => {}
@@ -797,7 +981,11 @@ export class SeoulPedestrianEngine {
 
     const head = mk(new THREE.SphereGeometry(0.115, 10, 8));
     const hair = mk(new THREE.SphereGeometry(0.122, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.62));
+    const hairLong = mk(new THREE.SphereGeometry(0.126, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.78));
     const torso = mk(new THREE.CapsuleGeometry(0.118, 0.21, 6, 10));
+    const torsoCoat = mk(new THREE.CapsuleGeometry(0.128, 0.30, 6, 10));
+    const backpack = mk(new THREE.BoxGeometry(0.19, 0.28, 0.12));
+    const tote = mk(new THREE.BoxGeometry(0.06, 0.22, 0.20));
     const leftLeg = mk(new THREE.CapsuleGeometry(0.048, 0.34, 5, 8));
     const rightLeg = mk(new THREE.CapsuleGeometry(0.048, 0.34, 5, 8));
     const leftArm = mk(new THREE.CapsuleGeometry(0.040, 0.28, 5, 8));
@@ -826,34 +1014,41 @@ export class SeoulPedestrianEngine {
     this._dummy.rotation.set(0, 0, 0);
     this._dummy.updateMatrix();
 
+    const allMeshes = [head, hair, hairLong, torso, torsoCoat, backpack, tote, leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow];
+
     for (let i = 0; i < count; i++) {
       const a = this.agents[i];
       head.setColorAt(i, this._color.setHex(a.skinColor));
       hair.setColorAt(i, this._color.setHex(a.hairColor));
+      hairLong.setColorAt(i, this._color.setHex(a.hairColor));
       torso.setColorAt(i, this._color.setHex(a.torsoColor));
+      torsoCoat.setColorAt(i, this._color.setHex(a.torsoColor));
+      backpack.setColorAt(i, this._color.setHex(a.bagColor));
+      tote.setColorAt(i, this._color.setHex(a.bagColor));
       leftLeg.setColorAt(i, this._color.setHex(a.pantsColor));
       rightLeg.setColorAt(i, this._color.setHex(a.pantsColor));
       leftArm.setColorAt(i, this._color.setHex(a.torsoColor));
       rightArm.setColorAt(i, this._color.setHex(a.torsoColor));
       umbrella.setColorAt(i, this._color.setHex(a.umbrellaColor));
 
-      head.setMatrixAt(i, this._dummy.matrix);
-      hair.setMatrixAt(i, this._dummy.matrix);
-      torso.setMatrixAt(i, this._dummy.matrix);
-      leftLeg.setMatrixAt(i, this._dummy.matrix);
-      rightLeg.setMatrixAt(i, this._dummy.matrix);
-      leftArm.setMatrixAt(i, this._dummy.matrix);
-      rightArm.setMatrixAt(i, this._dummy.matrix);
-      umbrella.setMatrixAt(i, this._dummy.matrix);
-      shadow.setMatrixAt(i, this._dummy.matrix);
+      for (const m of allMeshes) m.setMatrixAt(i, this._dummy.matrix);
     }
 
-    for (const m of [head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow]) {
+    for (const m of allMeshes) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
 
-    this._meshes = { head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow };
+    this._meshes = { head, hair, hairLong, torso, torsoCoat, backpack, tote, leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow };
+  }
+
+  _hidePart(mesh, i) {
+    const d = this._dummy;
+    d.position.set(0, -999, 0);
+    d.rotation.set(0, 0, 0);
+    d.scale.setScalar(0.0001);
+    d.updateMatrix();
+    mesh.setMatrixAt(i, d.matrix);
   }
 
   _hideInstance(i) {
@@ -862,26 +1057,31 @@ export class SeoulPedestrianEngine {
     d.rotation.set(0, 0, 0);
     d.scale.setScalar(0.0001);
     d.updateMatrix();
-    const { head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow } = this._meshes;
-    head.setMatrixAt(i, d.matrix);
-    hair.setMatrixAt(i, d.matrix);
-    torso.setMatrixAt(i, d.matrix);
-    leftLeg.setMatrixAt(i, d.matrix);
-    rightLeg.setMatrixAt(i, d.matrix);
-    leftArm.setMatrixAt(i, d.matrix);
-    rightArm.setMatrixAt(i, d.matrix);
-    umbrella.setMatrixAt(i, d.matrix);
-    shadow.setMatrixAt(i, d.matrix);
+    const m = this._meshes;
+    m.head.setMatrixAt(i, d.matrix);
+    m.hair.setMatrixAt(i, d.matrix);
+    m.hairLong.setMatrixAt(i, d.matrix);
+    m.torso.setMatrixAt(i, d.matrix);
+    m.torsoCoat.setMatrixAt(i, d.matrix);
+    m.backpack.setMatrixAt(i, d.matrix);
+    m.tote.setMatrixAt(i, d.matrix);
+    m.leftLeg.setMatrixAt(i, d.matrix);
+    m.rightLeg.setMatrixAt(i, d.matrix);
+    m.leftArm.setMatrixAt(i, d.matrix);
+    m.rightArm.setMatrixAt(i, d.matrix);
+    m.umbrella.setMatrixAt(i, d.matrix);
+    m.shadow.setMatrixAt(i, d.matrix);
   }
 
-  _writePart(mesh, i, wx, wy, wz, heading, lx, ly, lz, swingX = 0, scale = 1, rollZ = 0) {
+  _writePart(mesh, i, wx, wy, wz, heading, lx, ly, lz, swingX = 0, scaleY = 1, rollZ = 0, scaleXZ = null) {
     const sinH = Math.sin(heading);
     const cosH = Math.cos(heading);
+    const sxz = scaleXZ ?? scaleY;
     const d = this._dummy;
     d.position.set(wx + lx * cosH + lz * sinH, wy + ly, wz - lx * sinH + lz * cosH);
     d.rotation.order = "YXZ";
     d.rotation.set(swingX, heading, rollZ);
-    d.scale.setScalar(scale);
+    d.scale.set(sxz, scaleY, sxz);
     d.updateMatrix();
     mesh.setMatrixAt(i, d.matrix);
   }
@@ -891,18 +1091,26 @@ export class SeoulPedestrianEngine {
     const cullX = cameraPos ? cameraPos.x : (playerPos?.x ?? 0);
     const cullZ = cameraPos ? cameraPos.z : (playerPos?.z ?? 0);
     const cullDistSq = 240 * 240;
-    const { head, hair, torso, leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow } = this._meshes;
+    const {
+      head, hair, hairLong, torso, torsoCoat, backpack, tote,
+      leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow,
+    } = this._meshes;
     let dirty = false;
     let visible = 0;
 
-    // Step Yuka steering AI (FollowPath + Separation + car evade + shelter obstacle push)
+    // Step Yuka steering AI (non-hub walkers; near 10Hz / far 2Hz decision throttling)
     if (this._yuka) {
-      this._yuka.step(dt, playerPos, { activeCenterX: cullX, activeCenterZ: cullZ, activeRadius: 260 });
+      this._yuka.step(dt, playerPos, { activeCenterX: cullX, activeCenterZ: cullZ, activeRadius: 260, nearRadius: 90 });
+    }
+
+    // Step signalized hub crosswalk walkers against shared SeoulStreetFlow SSOT
+    for (let k = 0; k < this.hubCrosswalkAgents.length; k++) {
+      stepPedestrianAgent(this.hubCrosswalkAgents[k], dt, playerPos, this.streetFlow);
     }
 
     for (let i = 0; i < this.agents.length; i++) {
       const a = this.agents[i];
-      if (!this._yuka) stepPedestrianAgent(a, dt, playerPos);
+      if (!this._yuka && !a.isHubCrosswalk) stepPedestrianAgent(a, dt, playerPos, this.streetFlow);
 
       const dSq = (a.x - cullX) * (a.x - cullX) + (a.z - cullZ) * (a.z - cullZ);
       const isVis = dSq <= cullDistSq;
@@ -919,37 +1127,73 @@ export class SeoulPedestrianEngine {
       dirty = true;
       visible++;
 
-      const wy = this._groundY(a.x, a.z);
-      const moving = a.pauseTimer <= 0;
-      const swing = moving ? Math.sin(a.walkPhase) * 0.52 : 0;
-      const bob = moving ? Math.abs(Math.sin(a.walkPhase)) * 0.045 : 0;
+      // Cache ground height while waiting or moving < 0.35m
+      if (!Number.isFinite(a.lastGroundX) || Math.hypot(a.x - a.lastGroundX, a.z - a.lastGroundZ) > 0.35) {
+        a.groundY = this._groundY(a.x, a.z);
+        a.lastGroundX = a.x;
+        a.lastGroundZ = a.z;
+      }
+      const wy = a.groundY;
+      const hs = a.heightScale || 1.0;
+      const ws = a.widthScale || 1.0;
+      const moving = a.isHubCrosswalk ? (!a.waitingAtSignal) : (a.pauseTimer <= 0);
+      const swingAmp = a.hurrying ? 0.68 : 0.52;
+      const phase = a.walkPhase * (a.strideBias || 1.0);
+      const swing = moving ? Math.sin(phase) * swingAmp : 0;
+      const bob = moving ? Math.abs(Math.sin(phase)) * (a.hurrying ? 0.06 : 0.045) * hs : 0;
       const h = a.heading;
       const waving = a.waveTimer > 0;
       const waveAngle = waving ? Math.sin(a.waveTimer * 14.0) * 0.35 : 0;
 
-      // Ground-to-crown ~1.22u (legs 0..0.44, torso 0.44..0.86, head center 1.00, crown 1.12..1.22)
-      this._writePart(leftLeg, i, a.x, wy, a.z, h, -0.075, 0.22, Math.sin(swing) * 0.06, swing);
-      this._writePart(rightLeg, i, a.x, wy, a.z, h, 0.075, 0.22, Math.sin(-swing) * 0.06, -swing);
-      this._writePart(torso, i, a.x, wy, a.z, h, 0, 0.65 + bob, 0);
-      this._writePart(leftArm, i, a.x, wy, a.z, h, -0.185, 0.64 + bob, Math.sin(-swing) * 0.04, -swing * 0.8);
-      if (waving) {
-        this._writePart(rightArm, i, a.x, wy, a.z, h, 0.21, 0.96 + bob, 0.04, -2.55, 1, waveAngle);
+      // Ground-to-crown scaled around ~1.22u (height variety ~1.11u..1.35u with shared instanced materials)
+      this._writePart(leftLeg, i, a.x, wy, a.z, h, -0.075 * ws, 0.22 * hs, Math.sin(swing) * 0.06 * hs, swing, hs, 0, ws);
+      this._writePart(rightLeg, i, a.x, wy, a.z, h, 0.075 * ws, 0.22 * hs, Math.sin(-swing) * 0.06 * hs, -swing, hs, 0, ws);
+
+      const useCoat = a.torsoStyle === "coat";
+      if (useCoat) {
+        this._writePart(torsoCoat, i, a.x, wy, a.z, h, 0, 0.65 * hs + bob, 0, 0, hs, 0, ws);
+        this._hidePart(torso, i);
       } else {
-        this._writePart(rightArm, i, a.x, wy, a.z, h, 0.185, 0.64 + bob, Math.sin(swing) * 0.04, swing * 0.8);
+        this._writePart(torso, i, a.x, wy, a.z, h, 0, 0.65 * hs + bob, 0, 0, hs, 0, ws);
+        this._hidePart(torsoCoat, i);
       }
-      this._writePart(head, i, a.x, wy, a.z, h, 0, 0.99 + bob, 0);
-      this._writePart(hair, i, a.x, wy, a.z, h, 0, 1.02 + bob, 0);
-      this._writePart(shadow, i, a.x, wy, a.z, 0, 0, 0.025, 0, 1);
+
+      if (a.bagStyle === "backpack") {
+        this._writePart(backpack, i, a.x, wy, a.z, h, 0, 0.67 * hs + bob, -0.115 * ws, 0, hs, 0, ws);
+        this._hidePart(tote, i);
+      } else if (a.bagStyle === "tote") {
+        this._writePart(tote, i, a.x, wy, a.z, h, -0.165 * ws, 0.50 * hs + bob, -0.02 * ws, swing * 0.18, hs, 0, ws);
+        this._hidePart(backpack, i);
+      } else {
+        this._hidePart(backpack, i);
+        this._hidePart(tote, i);
+      }
+
+      this._writePart(leftArm, i, a.x, wy, a.z, h, -0.185 * ws, 0.64 * hs + bob, Math.sin(-swing) * 0.04, -swing * 0.8, hs, 0, ws);
+      if (waving) {
+        this._writePart(rightArm, i, a.x, wy, a.z, h, 0.21 * ws, 0.96 * hs + bob, 0.04, -2.55, hs, waveAngle, ws);
+      } else {
+        this._writePart(rightArm, i, a.x, wy, a.z, h, 0.185 * ws, 0.64 * hs + bob, Math.sin(swing) * 0.04, swing * 0.8, hs, 0, ws);
+      }
+      this._writePart(head, i, a.x, wy, a.z, h, 0, 0.99 * hs + bob, 0, 0, 1.0, 0, 1.0);
+      if (a.hairStyle === "long") {
+        this._writePart(hairLong, i, a.x, wy, a.z, h, 0, 1.02 * hs + bob, 0, 0, 1.0, 0, 1.0);
+        this._hidePart(hair, i);
+      } else {
+        this._writePart(hair, i, a.x, wy, a.z, h, 0, 1.02 * hs + bob, 0, 0, 1.0, 0, 1.0);
+        this._hidePart(hairLong, i);
+      }
+      this._writePart(shadow, i, a.x, wy, a.z, 0, 0, 0.025, 0, 0, 1, 0, ws);
       if (isRaining) {
-        this._writePart(umbrella, i, a.x, wy, a.z, h, 0.02, 1.38 + bob, 0, 0, 1);
+        this._writePart(umbrella, i, a.x, wy, a.z, h, 0.02, 1.38 * hs + bob, 0, 0, 1, 0, 1);
       } else if (this._hadUmbrellas) {
-        this._writePart(umbrella, i, 0, -999, 0, 0, 0, 0, 0, 0, 0.0001);
+        this._hidePart(umbrella, i);
       }
     }
 
     if (!isRaining && this._hadUmbrellas) {
       for (let i = 0; i < this.agents.length; i++) {
-        this._writePart(umbrella, i, 0, -999, 0, 0, 0, 0, 0, 0, 0.0001);
+        this._hidePart(umbrella, i);
       }
       umbrella.instanceMatrix.needsUpdate = true;
       this._hadUmbrellas = false;
@@ -961,7 +1205,11 @@ export class SeoulPedestrianEngine {
     if (dirty) {
       head.instanceMatrix.needsUpdate = true;
       hair.instanceMatrix.needsUpdate = true;
+      hairLong.instanceMatrix.needsUpdate = true;
       torso.instanceMatrix.needsUpdate = true;
+      torsoCoat.instanceMatrix.needsUpdate = true;
+      backpack.instanceMatrix.needsUpdate = true;
+      tote.instanceMatrix.needsUpdate = true;
       leftLeg.instanceMatrix.needsUpdate = true;
       rightLeg.instanceMatrix.needsUpdate = true;
       leftArm.instanceMatrix.needsUpdate = true;
@@ -1028,18 +1276,30 @@ export class SeoulPedestrianEngine {
 
   getStats() {
     let finite = true;
+    let waitingAtSignalCount = 0;
+    let crossingCount = 0;
     for (const a of this.agents) {
       if (!Number.isFinite(a.x) || !Number.isFinite(a.z) || !Number.isFinite(a.heading)) {
         finite = false;
-        break;
+      }
+      if (a.isHubCrosswalk) {
+        if (a.waitingAtSignal) waitingAtSignalCount++;
+        if (a.inRoadway) crossingCount++;
       }
     }
     return {
       total: this.agents.length,
       visible: this._visibleCount,
       yeongdeungpoCount: this.yeongdeungpoCount,
+      hubCrosswalkCount: this.hubCrosswalkAgents.length,
+      waitingAtSignalCount,
+      crossingCount,
       sculptedPartsLoaded: Boolean(this._sculptedPartsLoaded),
+      variantsLoaded: Boolean(this._variantsLoaded),
+      streetFlowSynced: Boolean(this.streetFlow),
       heroCharactersLoaded: this._heroActors.length,
+      nearDecisionHz: 10,
+      farDecisionHz: 2,
       finiteCoords: finite,
     };
   }

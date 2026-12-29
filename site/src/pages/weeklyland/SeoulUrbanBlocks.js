@@ -8,6 +8,52 @@ import {
   sampleSeoulRiverCarve,
   isInsideAnyHDDistrict,
 } from "./SeoulMapData.js";
+import { getStreetFlowTopology } from "./SeoulStreetFlow.js";
+
+let _hubSignalRig = null;
+const _sigColorTmp = new THREE.Color();
+const SIG_COL_RED_ON = 0xff2b2b;
+const SIG_COL_YELLOW_ON = 0xffc014;
+const SIG_COL_GREEN_ON = 0x22f572;
+const SIG_COL_PED_WALK = 0x34f5a5;
+const SIG_COL_PED_WAIT = 0xff4040;
+const SIG_COL_OFF = 0x1e293b;
+
+/**
+ * Syncs the 12 hub overhead cantilever signal LEDs (Gangnam, COEX, Yeouido)
+ * directly to the shared SeoulStreetFlow state. Zero allocations; only uploads
+ * GPU instanceColor buffers when phaseVersion or blink half-second changes.
+ */
+export function syncUrbanTrafficSignals(streetFlow) {
+  if (!_hubSignalRig || !streetFlow) return false;
+  const blinkOn = Math.floor((streetFlow.time || 0) * 3.0) % 2 === 0;
+  const version = streetFlow.phaseVersion ?? 0;
+  if (_hubSignalRig.lastVersion === version && _hubSignalRig.lastBlink === blinkOn) {
+    return false;
+  }
+  _hubSignalRig.lastVersion = version;
+  _hubSignalRig.lastBlink = blinkOn;
+
+  const { items, gLedI, yLedI, rLedI, pedWalkI, pedWaitI } = _hubSignalRig;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const sig = streetFlow.getSignalState(it.intersectionId, it.axis);
+    rLedI.setColorAt(i, _sigColorTmp.setHex(sig === "red" ? SIG_COL_RED_ON : SIG_COL_OFF));
+    yLedI.setColorAt(i, _sigColorTmp.setHex(sig === "yellow" ? SIG_COL_YELLOW_ON : SIG_COL_OFF));
+    gLedI.setColorAt(i, _sigColorTmp.setHex(sig === "green" ? SIG_COL_GREEN_ON : SIG_COL_OFF));
+
+    const pedState = streetFlow.getCrosswalkState(it.crosswalkId);
+    const walkLit = pedState === "walk" || (pedState === "blink" && blinkOn);
+    pedWalkI.setColorAt(i, _sigColorTmp.setHex(walkLit ? SIG_COL_PED_WALK : SIG_COL_OFF));
+    pedWaitI.setColorAt(i, _sigColorTmp.setHex(walkLit ? SIG_COL_OFF : SIG_COL_PED_WAIT));
+  }
+  if (rLedI.instanceColor) rLedI.instanceColor.needsUpdate = true;
+  if (yLedI.instanceColor) yLedI.instanceColor.needsUpdate = true;
+  if (gLedI.instanceColor) gLedI.instanceColor.needsUpdate = true;
+  if (pedWalkI.instanceColor) pedWalkI.instanceColor.needsUpdate = true;
+  if (pedWaitI.instanceColor) pedWaitI.instanceColor.needsUpdate = true;
+  return true;
+}
 
 const _propLoader = new GLTFLoader();
 const _glbLoadCache = new Map();
@@ -428,7 +474,18 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
   }
 
   // Raycity-Style Korean White Zebra Crosswalks & Stop Bars at Key Seoul Boulevard Intersections (1 draw call!)
-  const crosswalkSpots = [
+  // Includes the 12 SSOT crosswalks at Gangnam Station, COEX Samseong & Yeouido Station synced with SeoulStreetFlow.
+  const flowTopo = getStreetFlowTopology();
+  const hubCrosswalkSpots = (flowTopo?.crosswalks || []).map((cw) => ({
+    x: cw.x,
+    z: cw.z,
+    ry: cw.ry,
+    w: cw.width,
+    depth: cw.depth + 0.8,
+  }));
+  const isNearHub = (x, z) =>
+    (flowTopo?.intersections || []).some((ix) => Math.hypot(x - ix.x, z - ix.z) < 28);
+  const outerCrosswalkSpots = [
     { x: 520, z: 609, ry: Math.atan2(165, -64), w: 12.2 },   // 테헤란로 1블록
     { x: 652, z: 559, ry: Math.atan2(165, -64), w: 12.2 },   // 역삼역 사거리
     { x: 863, z: 478, ry: Math.atan2(165, -64), w: 12.2 },   // 선릉역 사거리
@@ -441,14 +498,15 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     { x: -1337, z: 28, ry: 0.12, w: 11.6 },                  // 여의도공원 앞
     { x: -1024, z: 256, ry: 0.05, w: 11.0 },                 // 노량진역 앞
     { x: 705, z: -412, ry: 0.25, w: 10.6 },                  // 성수동 카페거리
-  ].filter((c) => isDryLand(c.x, c.z, 7.5) && !skipInHD(c.x, c.z));
+  ].filter((c) => isDryLand(c.x, c.z, 7.5) && !skipInHD(c.x, c.z) && !isNearHub(c.x, c.z));
+  const crosswalkSpots = [...hubCrosswalkSpots, ...outerCrosswalkSpots];
   if (crosswalkSpots.length && typeof document !== "undefined") {
     const cwCanvas = document.createElement("canvas");
     cwCanvas.width = 256; cwCanvas.height = 128;
     const cwCtx = cwCanvas.getContext("2d");
     cwCtx.clearRect(0, 0, 256, 128);
-    // Crisp Korean zebra stripes + white stop bars on both approaches
-    cwCtx.fillStyle = "rgba(248, 250, 252, 0.92)";
+    // Reflective road paint, with asphalt showing through the worn surface.
+    cwCtx.fillStyle = "rgba(215, 220, 222, 0.78)";
     for (let x = 14; x < 242; x += 26) {
       cwCtx.fillRect(x, 22, 15, 84);
     }
@@ -456,31 +514,53 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     cwCtx.fillRect(10, 115, 236, 7);
     const cwTex = new THREE.CanvasTexture(cwCanvas);
     cwTex.colorSpace = THREE.SRGBColorSpace;
-    const cwGeo = new THREE.PlaneGeometry(1, 1);
-    cwGeo.rotateX(-Math.PI / 2);
+    // Drape one batched mesh over the terrain. A flat instanced plane placed at its
+    // center height would float above a sloped approach and clip the opposite edge.
+    const columns = 8, rows = 4;
+    const positions = [], uvs = [], indices = [];
+    const roadDatum = hasRealOSM ? 0.238 : 0.334;
+    for (const crossing of crosswalkSpots) {
+      const base = positions.length / 3;
+      const cos = Math.cos(crossing.ry);
+      const sin = Math.sin(crossing.ry);
+      const depth = crossing.depth || 5.2;
+      for (let row = 0; row <= rows; row++) {
+        for (let col = 0; col <= columns; col++) {
+          const u = col / columns, v = row / rows;
+          const lx = (u - 0.5) * crossing.w, lz = (v - 0.5) * depth;
+          const x = crossing.x + cos * lx + sin * lz;
+          const z = crossing.z - sin * lx + cos * lz;
+          const surface = terrain?.getExactSurfaceHeightAt?.(x, z) ?? groundY(x, z);
+          positions.push(x, Math.max((terrain?.waterLevel ?? 0) + 0.14, surface) + roadDatum, z);
+          uvs.push(u, 1 - v);
+          if (row < rows && col < columns) {
+            const a = base + row * (columns + 1) + col;
+            const b = a + columns + 1;
+            indices.push(a, b, a + 1, a + 1, b, b + 1);
+          }
+        }
+      }
+    }
+    const cwGeo = new THREE.BufferGeometry();
+    cwGeo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    cwGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    cwGeo.setIndex(indices);
+    cwGeo.computeVertexNormals();
     const cwMat = new THREE.MeshStandardMaterial({
       map: cwTex,
       transparent: true,
-      roughness: 0.65,
-      metalness: 0.04,
+      roughness: 0.9,
       depthWrite: false,
       polygonOffset: true,
-      polygonOffsetFactor: -5,
+      // Intersection asphalt already biases depth by -4 to cover stray lane lines.
+      polygonOffsetFactor: -6,
+      polygonOffsetUnits: -2,
     });
-    const cwInst = new THREE.InstancedMesh(cwGeo, cwMat, crosswalkSpots.length);
-    cwInst.receiveShadow = true;
-    cwInst.renderOrder = 3;
-    crosswalkSpots.forEach((c, idx) => {
-      const roadY = terrain?.getWalkableHeightAt?.(c.x, c.z) ?? groundY(c.x, c.z);
-      dummy.position.set(c.x, roadY + 0.342, c.z);
-      dummy.rotation.set(0, c.ry, 0);
-      dummy.scale.set(c.w, 1, 5.2);
-      dummy.updateMatrix();
-      cwInst.setMatrixAt(idx, dummy.matrix);
-    });
-    cwInst.instanceMatrix.needsUpdate = true;
-    group.add(cwInst);
-    registerInstancedCulling([cwInst], crosswalkSpots, { smallDetail: true });
+    const markings = new THREE.Mesh(cwGeo, cwMat);
+    markings.name = "SeoulCrosswalkPaint";
+    markings.receiveShadow = true;
+    markings.renderOrder = 3;
+    group.add(markings);
   }
 
   // =========================================================================
@@ -1250,30 +1330,121 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
       registerInstancedCulling([pInst], signPoles, { smallDetail: true });
     }
 
-    // Authentic Korean Cantilever Overhead Traffic Lights (신호등) at Key Boulevard Crossings!
-    const signalSpots = [
-      { x: 472, z: 620, ry: Math.atan2(165, -64) },
-      { x: 503, z: 626, ry: Math.atan2(165, -64) + Math.PI },
+    // Authentic Korean Cantilever Overhead Traffic Lights (신호등) synced with SeoulStreetFlow!
+    const hubSignalSpots = (flowTopo?.signalAnchors || []).filter((s) => isDryLand(s.x, s.z, 7.5));
+    const outerSignalSpots = [
       { x: 644, z: 552, ry: Math.atan2(165, -64) },
       { x: 855, z: 472, ry: Math.atan2(165, -64) },
-      { x: 1084, z: 382, ry: Math.atan2(165, -64) },
       { x: 1734, z: 282, ry: Math.atan2(253, -29) },
       { x: -417, z: -1012, ry: 0 },
       { x: -399, z: -1008, ry: Math.PI },
-      { x: -1345, z: 104, ry: 0.12 },
-    ].filter((s) => isDryLand(s.x, s.z, 7.5));
-    if (signalSpots.length) {
-      const sigPoleMat = new THREE.MeshStandardMaterial({ color: 0x3b4654, roughness: 0.36, metalness: 0.72 });
-      const sigBoxMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5, metalness: 0.35 });
+    ].filter((s) => isDryLand(s.x, s.z, 7.5) && !isNearHub(s.x, s.z));
+
+    const sigPoleMat = new THREE.MeshStandardMaterial({ color: 0x3b4654, roughness: 0.36, metalness: 0.72 });
+    const sigBoxMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5, metalness: 0.35 });
+
+    // Hub-synchronized signals (3-aspect vehicle head + pedestrian signal box, driven by instanceColor)
+    if (hubSignalSpots.length) {
+      const ledMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+      const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.18, 6.2, 8), sigPoleMat, hubSignalSpots.length);
+      const armI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.10, 0.12, 1.0, 8), sigPoleMat, hubSignalSpots.length);
+      const boxI = new THREE.InstancedMesh(new THREE.BoxGeometry(2.2, 0.54, 0.34), sigBoxMat, hubSignalSpots.length);
+      const pedBoxI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.86, 0.30), sigBoxMat, hubSignalSpots.length);
+      const ledGeo = new THREE.SphereGeometry(0.175, 8, 8);
+      const pedLedGeo = new THREE.SphereGeometry(0.13, 8, 8);
+      const rLedI = new THREE.InstancedMesh(ledGeo, ledMat, hubSignalSpots.length);
+      const yLedI = new THREE.InstancedMesh(ledGeo, ledMat, hubSignalSpots.length);
+      const gLedI = new THREE.InstancedMesh(ledGeo, ledMat, hubSignalSpots.length);
+      const pedWalkI = new THREE.InstancedMesh(pedLedGeo, ledMat, hubSignalSpots.length);
+      const pedWaitI = new THREE.InstancedMesh(pedLedGeo, ledMat, hubSignalSpots.length);
+
+      const tmpCol = new THREE.Color();
+      hubSignalSpots.forEach((s, idx) => {
+        const gy = groundY(s.x, s.z);
+        const armLen = s.armLen || 6.0;
+        const headOffset = Math.max(2.8, armLen * 0.68);
+        const rx = Math.cos(s.ry);
+        const rz = -Math.sin(s.ry);
+        dummy.position.set(s.x, gy + 3.1, s.z);
+        dummy.rotation.set(0, s.ry, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        postI.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(s.x + rx * (armLen * 0.5), gy + 5.85, s.z + rz * (armLen * 0.5));
+        dummy.rotation.set(0, s.ry, Math.PI * 0.5);
+        dummy.scale.set(1, armLen, 1);
+        dummy.updateMatrix();
+        armI.setMatrixAt(idx, dummy.matrix);
+
+        dummy.scale.setScalar(1);
+        dummy.position.set(s.x + rx * headOffset, gy + 5.75, s.z + rz * headOffset);
+        dummy.rotation.set(0, s.ry, 0);
+        dummy.updateMatrix();
+        boxI.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(s.x + rx * (headOffset - 0.64), gy + 5.75, s.z + rz * (headOffset - 0.64));
+        dummy.updateMatrix();
+        rLedI.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(s.x + rx * headOffset, gy + 5.75, s.z + rz * headOffset);
+        dummy.updateMatrix();
+        yLedI.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(s.x + rx * (headOffset + 0.64), gy + 5.75, s.z + rz * (headOffset + 0.64));
+        dummy.updateMatrix();
+        gLedI.setMatrixAt(idx, dummy.matrix);
+
+        // Pedestrian signal box mounted on pole at eye level (~2.7m)
+        dummy.position.set(s.x, gy + 2.75, s.z);
+        dummy.rotation.set(0, s.ry, 0);
+        dummy.updateMatrix();
+        pedBoxI.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(s.x, gy + 2.95, s.z);
+        dummy.updateMatrix();
+        pedWaitI.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(s.x, gy + 2.55, s.z);
+        dummy.updateMatrix();
+        pedWalkI.setMatrixAt(idx, dummy.matrix);
+
+        rLedI.setColorAt(idx, tmpCol.setHex(SIG_COL_OFF));
+        yLedI.setColorAt(idx, tmpCol.setHex(SIG_COL_OFF));
+        gLedI.setColorAt(idx, tmpCol.setHex(SIG_COL_GREEN_ON));
+        pedWalkI.setColorAt(idx, tmpCol.setHex(SIG_COL_OFF));
+        pedWaitI.setColorAt(idx, tmpCol.setHex(SIG_COL_PED_WAIT));
+      });
+      [postI, armI, boxI, pedBoxI, rLedI, yLedI, gLedI, pedWalkI, pedWaitI].forEach((im) => {
+        im.instanceMatrix.needsUpdate = true;
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+        im.userData.isDynamic = true;
+        im.frustumCulled = false;
+        group.add(im);
+      });
+      _hubSignalRig = {
+        items: hubSignalSpots,
+        rLedI,
+        yLedI,
+        gLedI,
+        pedWalkI,
+        pedWaitI,
+        lastVersion: -1,
+        lastBlink: null,
+      };
+    }
+
+    // Legacy static outer boulevard signals (non-hub intersections)
+    if (outerSignalSpots.length) {
       const greenLed = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x10b981, emissiveIntensity: 1.8, roughness: 0.15 });
       const redLed = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 1.5, roughness: 0.15 });
       nightGlowMats.push(greenLed, redLed);
-      const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.18, 6.2, 8), sigPoleMat, signalSpots.length);
-      const armI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.10, 0.12, 6.4, 8), sigPoleMat, signalSpots.length);
-      const boxI = new THREE.InstancedMesh(new THREE.BoxGeometry(2.1, 0.52, 0.32), sigBoxMat, signalSpots.length);
-      const gLedI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 8, 8), greenLed, signalSpots.length);
-      const rLedI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 8, 8), redLed, signalSpots.length);
-      signalSpots.forEach((s, idx) => {
+      const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.18, 6.2, 8), sigPoleMat, outerSignalSpots.length);
+      const armI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.10, 0.12, 6.4, 8), sigPoleMat, outerSignalSpots.length);
+      const boxI = new THREE.InstancedMesh(new THREE.BoxGeometry(2.1, 0.52, 0.32), sigBoxMat, outerSignalSpots.length);
+      const gLedI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 8, 8), greenLed, outerSignalSpots.length);
+      const rLedI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 8, 8), redLed, outerSignalSpots.length);
+      outerSignalSpots.forEach((s, idx) => {
         const gy = groundY(s.x, s.z);
         const rx = Math.cos(s.ry);
         const rz = -Math.sin(s.ry);
@@ -1302,7 +1473,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
         rLedI.setMatrixAt(idx, dummy.matrix);
       });
       [postI, armI, boxI, gLedI, rLedI].forEach((im) => { im.instanceMatrix.needsUpdate = true; group.add(im); });
-      registerInstancedCulling([postI, armI, boxI, gLedI, rLedI], signalSpots, { smallDetail: false });
+      registerInstancedCulling([postI, armI, boxI, gLedI, rLedI], outerSignalSpots, { smallDetail: false });
     }
   }
 

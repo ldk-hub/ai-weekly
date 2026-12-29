@@ -63,14 +63,32 @@ export function getAllHDDistrictStats() {
   return total;
 }
 
+const HD_VIS_HYSTERESIS_M = 130;
+const _lastValidHDCam = { x: NaN, z: NaN };
+
 export function updateAllHDDistrictsCulling(camX, camZ, horizonM = 1450) {
-  if (!Number.isFinite(camX) || !Number.isFinite(camZ)) return;
-  const rSq = horizonM * horizonM;
+  let cx = camX;
+  let cz = camZ;
+  if (Number.isFinite(cx) && Number.isFinite(cz)) {
+    _lastValidHDCam.x = cx;
+    _lastValidHDCam.z = cz;
+  } else if (Number.isFinite(_lastValidHDCam.x)) {
+    cx = _lastValidHDCam.x;
+    cz = _lastValidHDCam.z;
+  } else {
+    return;
+  }
+  const rShow = Math.max(180, Number.isFinite(horizonM) ? horizonM : 1450);
+  const rHide = rShow + HD_VIS_HYSTERESIS_M;
+  const rShowSq = rShow * rShow;
+  const rHideSq = rHide * rHide;
   for (const entry of _activeDistricts.values()) {
     const b = entry.bounds;
-    const dx = camX < b.minX ? b.minX - camX : camX > b.maxX ? camX - b.maxX : 0;
-    const dz = camZ < b.minZ ? b.minZ - camZ : camZ > b.maxZ ? camZ - b.maxZ : 0;
-    const vis = dx * dx + dz * dz <= rSq;
+    const dx = cx < b.minX ? b.minX - cx : cx > b.maxX ? cx - b.maxX : 0;
+    const dz = cz < b.minZ ? b.minZ - cz : cz > b.maxZ ? cz - b.maxZ : 0;
+    const dSq = dx * dx + dz * dz;
+    const wasVis = Boolean(entry.group.visible);
+    const vis = wasVis ? dSq <= rHideSq : dSq <= rShowSq;
     if (entry.group.visible !== vis) entry.group.visible = vis;
   }
 }
@@ -540,12 +558,12 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   const interactiveSpots = [];
   const dummy = new THREE.Object3D();
 
-  // 0. Subtle Urban Concrete District Base (skips river water AND high hills like Namsan/Bugaksan!)
+  // 0. Subtle Urban Concrete District Base (higher mesh res + smooth slope recess avoids road poke-through on hills!)
   const ucx = (bounds.minX + bounds.maxX) * 0.5;
   const ucz = (bounds.minZ + bounds.maxZ) * 0.5;
   const spanW = bounds.maxX - bounds.minX + 8;
   const spanD = bounds.maxZ - bounds.minZ + 8;
-  const urbanBaseGeo = new THREE.PlaneGeometry(spanW, spanD, 28, 28);
+  const urbanBaseGeo = new THREE.PlaneGeometry(spanW, spanD, 64, 64);
   urbanBaseGeo.rotateX(-Math.PI / 2);
   const basePos = urbanBaseGeo.attributes.position;
   for (let i = 0; i < basePos.count; i++) {
@@ -553,8 +571,9 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     const wz = ucz + basePos.getZ(i);
     const rawH = rawGroundH(wx, wz);
     const isWet = sampleSeoulRiverCarve(wx, wz) < -0.05 || rawH < waterLevel + 0.25;
-    const isHill = rawH > 6.5;
-    const wy = isWet ? waterLevel - 1.5 : isHill ? rawH - 0.8 : gy(wx, wz) + 0.03;
+    const slopeT = THREE.MathUtils.clamp((rawH - 0.35) / 2.65, 0, 1);
+    const slopeSink = slopeT * slopeT * (3 - 2 * slopeT) * 1.05;
+    const wy = isWet ? waterLevel - 1.5 : rawH > 3.0 ? rawH - 1.05 : gy(wx, wz) + 0.02 - slopeSink;
     basePos.setY(i, wy);
   }
   basePos.needsUpdate = true;
@@ -871,7 +890,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   // Real Polygonized Intersection Asphalt Pads via clustered convex-hull + earcut (masks crossing centerlines cleanly!)
   if (hdData.intersections?.length) {
     const ixGeo = buildIntersectionPolygonGeo(hdData.intersections, stitchedRoads, exactGy, {
-      yOff: 0.234,
+      yOff: 0.232,
       uvScale: 0.12,
       maxCount: 3000,
       armPad: 0.08,
@@ -879,18 +898,20 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       maxClusterRadius: 8.5,
     });
     if (ixGeo) {
+      const ixTex = createHDRoadTexture("local");
       const interMat = enhanceRoadPBRMaterial(
         registerRainWetMaterial(
           new THREE.MeshStandardMaterial({
-            color: 0x38404c,
+            ...(ixTex ? { map: ixTex } : {}),
+            color: ixTex ? 0xe8ecf2 : 0x3b4350,
             roughness: 0.85,
             metalness: 0.05,
             polygonOffset: true,
-            polygonOffsetFactor: -6,
+            polygonOffsetFactor: -4,
           }),
           { dryRough: 0.85, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.4 }
         ),
-        { puddleThreshold: 0.52, wearStrength: 0.18 }
+        { puddleThreshold: 0.54, wearStrength: 0.14 }
       );
       const ixMesh = new THREE.Mesh(ixGeo, interMat);
       ixMesh.receiveShadow = true;
@@ -995,10 +1016,13 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     }
   }
 
-  // 4. Real OSM Buildings (7 Batched PBR Draw Calls + Rooftop Mechanicals + Colliders)
+  // 4. Real OSM Buildings (7 Batched PBR Draw Calls + Rooftop Mechanicals/Solar + 1F Retail Canopies + Colliders)
   const archBuckets = ARCHETYPE_NAMES.map(() => []);
   const beaconSpots = [];
   const roofUnitSpots = [];
+  const solarSpots = [];
+  const canopySpots = [];
+  const wantCanopies = new Set(["gangnam_yeoksam", "coex_jamsil", "yeouido_noryangjin", "yeongdeungpo", "jongno_gwanghwamun", "seongsu_konkuk"]).has(districtId);
 
   for (const b of hdData.buildings) {
     if (b.isHero === 1) continue;
@@ -1034,7 +1058,51 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
         w: Math.min(3.4, 1.3 + b.h * 0.04),
         h: Math.min(2.2, 0.9 + b.h * 0.03),
       });
+    } else if (b.h >= 5.2 && b.h < 14.0 && solarSpots.length < 95 && ((roofUnitSpots.length + solarSpots.length) % 2 === 0)) {
+      solarSpots.push({
+        x: b.cx,
+        y: baseY + b.h,
+        z: b.cz,
+        w: Math.min(2.8, 1.4 + (b.h % 3) * 0.35),
+      });
     }
+
+    // Add 1F retail entrance canopy along longest street-facing facade edge (zero footprint/collider change!)
+    if (wantCanopies && minH === 0 && b.h >= 6.0 && canopySpots.length < 120 && aIdx !== 5) {
+      let bestLen = 0, mx = 0, mz = 0, ux = 1, uz = 0;
+      for (let ei = 0; ei < pts.length; ei++) {
+        const p0 = pts[ei];
+        const p1 = pts[(ei + 1) % pts.length];
+        const dx = p1[0] - p0[0];
+        const dz = p1[1] - p0[1];
+        const el = Math.hypot(dx, dz);
+        if (el > bestLen) {
+          bestLen = el;
+          mx = (p0[0] + p1[0]) * 0.5;
+          mz = (p0[1] + p1[1]) * 0.5;
+          ux = dx / el;
+          uz = dz / el;
+        }
+      }
+      if (bestLen >= 5.0 && bestLen <= 26.0) {
+        // Outward normal away from building centroid
+        let nx = -uz, nz = ux;
+        if ((mx - b.cx) * nx + (mz - b.cz) * nz < 0) { nx = -nx; nz = -nz; }
+        const cxOut = mx + nx * 0.38;
+        const czOut = mz + nz * 0.38;
+        if (sampleSeoulRiverCarve(cxOut, czOut) >= -0.05) {
+          canopySpots.push({
+            x: cxOut,
+            y: baseY,
+            z: czOut,
+            ry: Math.atan2(ux, uz),
+            len: Math.min(5.8, bestLen * 0.48),
+            tone: canopySpots.length % 3,
+          });
+        }
+      }
+    }
+
     if (b.h >= 16.0) beaconSpots.push({ x: b.cx, y: baseY + b.h + 0.55, z: b.cz });
     colliders.push({ pts, topY: baseY + b.h });
   }
@@ -1082,6 +1150,54 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       im.receiveShadow = true;
       group.add(im);
     }
+  }
+
+  // Rooftop photovoltaic solar arrays (2nd rooftop silhouette variation, 1 draw call!)
+  if (solarSpots.length) {
+    const pvMat = new THREE.MeshStandardMaterial({ color: 0x162b4a, roughness: 0.24, metalness: 0.65, envMapIntensity: 1.35 });
+    const pvInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.12, 0.62), pvMat, solarSpots.length);
+    solarSpots.forEach((s, i) => {
+      dummy.position.set(s.x, s.y + 0.34, s.z);
+      dummy.rotation.set(0.28, (i % 2) * Math.PI * 0.5, 0);
+      dummy.scale.set(s.w, 1, s.w);
+      dummy.updateMatrix();
+      pvInst.setMatrixAt(i, dummy.matrix);
+    });
+    pvInst.instanceMatrix.needsUpdate = true;
+    pvInst.name = `HD_${districtId}_RooftopSolar`;
+    group.add(pvInst);
+  }
+
+  // 1F street-level retail entrance canopies + warm fascia glow (2 InstancedMesh draw calls, zero footprint change!)
+  if (canopySpots.length) {
+    const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.38, metalness: 0.62, envMapIntensity: 1.15 });
+    const stripMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xffd27d, emissiveIntensity: 0.72, roughness: 0.2 });
+    nightGlowMats.push(stripMat);
+    const cInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.95, 0.16, 1), cMat, canopySpots.length);
+    const sInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.10, 0.08, 0.92), stripMat, canopySpots.length);
+    const toneColors = [new THREE.Color(0x1e293b), new THREE.Color(0x2d3748), new THREE.Color(0x3f372e)];
+    canopySpots.forEach((c, i) => {
+      const sy = c.y + 1.55;
+      dummy.position.set(c.x, sy, c.z);
+      dummy.rotation.set(0, c.ry, 0);
+      dummy.scale.set(1, 1, c.len);
+      dummy.updateMatrix();
+      cInst.setMatrixAt(i, dummy.matrix);
+      cInst.setColorAt(i, toneColors[c.tone] || toneColors[0]);
+
+      const outX = Math.cos(c.ry) * 0.42;
+      const outZ = -Math.sin(c.ry) * 0.42;
+      dummy.position.set(c.x + outX, sy - 0.10, c.z + outZ);
+      dummy.scale.set(1, 1, c.len);
+      dummy.updateMatrix();
+      sInst.setMatrixAt(i, dummy.matrix);
+    });
+    cInst.instanceMatrix.needsUpdate = true;
+    if (cInst.instanceColor) cInst.instanceColor.needsUpdate = true;
+    sInst.instanceMatrix.needsUpdate = true;
+    cInst.name = `HD_${districtId}_RetailCanopies`;
+    sInst.name = `HD_${districtId}_RetailCanopyGlow`;
+    group.add(cInst, sInst);
   }
 
   if (beaconSpots.length) {

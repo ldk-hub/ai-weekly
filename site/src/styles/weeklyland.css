@@ -375,6 +375,11 @@ body.wl-park-page #sanctuary-canvas {
   opacity: 0.74;
 }
 
+.wl-map-attribution {
+  color: inherit;
+  white-space: nowrap;
+}
+
 @media (max-width: 768px) {
   .wl-minimap-dock {
     top: 104px;
@@ -2196,6 +2201,10 @@ body.wl-modal-open .wl-mobile-actions,
     padding: 6px;
     gap: 5px;
     z-index: 36;
+  }
+
+  .wl-stage-shell:has(.wl-topbar.is-more-open) .wl-car-hud {
+    visibility: hidden;
   }
 
   .wl-park-title {
@@ -5390,4 +5399,118 @@ body.wl-park-page .header-container {
   background: #5ce1e6;
   border-color: #5ce1e6;
   color: #051118;
+}
+
+/* =========================================================================
+   Instrument Cluster Hierarchy, Light/Dark Contrast, Safe-Area & Reduced Motion
+   ========================================================================= */
+.wl-car-hud {
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.wl-car-gear {
+  font-size: 21px;
+  letter-spacing: 0.02em;
+}
+
+.wl-car-kmh {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.wl-car-limit {
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+/* Light-mode HUD contrast (keep dark smoked glass readable in daylight OR adapt subtly) */
+:root[data-theme="light"] .wl-car-hud {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(14, 165, 233, 0.14), transparent 62%),
+    rgba(248, 250, 252, 0.92);
+  border-color: rgba(15, 23, 42, 0.22);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .wl-car-hud .wl-tach-bg {
+  stroke: rgba(15, 23, 42, 0.16);
+}
+
+:root[data-theme="light"] .wl-car-hud .wl-tach-ticks {
+  stroke: rgba(15, 23, 42, 0.42);
+}
+
+:root[data-theme="light"] .wl-car-hud .wl-car-kmh {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+:root[data-theme="light"] .wl-car-hud .wl-car-unit {
+  color: #0369a1;
+}
+
+:root[data-theme="light"] .wl-car-hud .wl-car-limit {
+  color: #92400e;
+  border-color: rgba(180, 83, 9, 0.38);
+  background: rgba(254, 243, 199, 0.85);
+}
+
+:root[data-theme="light"] .wl-car-hud .wl-car-name-badge {
+  color: #334155;
+}
+
+:root[data-theme="light"] .wl-car-hud .wl-car-nitro-readout {
+  color: #0369a1;
+}
+
+:root[data-theme="light"] .wl-car-hud .wl-car-nitro-readout strong {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .wl-car-hud .wl-car-bar-row {
+  color: #334155;
+}
+
+:root[data-theme="light"] .wl-car-hud .wl-car-track {
+  background: rgba(15, 23, 42, 0.12);
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="light"] .wl-car-hud .wl-car-status-pill {
+  color: #0c4a6e;
+  background: rgba(14, 165, 233, 0.12);
+  border-color: rgba(2, 132, 199, 0.28);
+}
+
+@media (max-width: 768px) {
+  .wl-car-hud {
+    top: max(48px, calc(env(safe-area-inset-top, 0px) + 46px));
+    left: max(8px, env(safe-area-inset-left, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: auto;
+  }
+
+  .wl-car-kmh {
+    font-size: 26px;
+  }
+
+  .wl-car-gear {
+    width: 28px;
+    height: 30px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #wl-car-rpm-arc,
+  #wl-car-nitro-arc,
+  .wl-car-fill,
+  .wl-car-hud,
+  .wl-rally-arrow {
+    transition: none !important;
+    animation: none !important;
+  }
 }

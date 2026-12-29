@@ -73,6 +73,29 @@ assert.ok(evLod.bytes <= 220 * 1024, `lod_seoul-ev.glb too large: ${evLod.kb} KB
 assert.ok(evLod.totalTris <= 4500, `lod_seoul-ev.glb tris too high: ${evLod.totalTris}`);
 assert.ok(evLod.globalMinY >= -0.02, `lod_seoul-ev.glb must be grounded, minY=${evLod.globalMinY}`);
 
+const featuredCars = {};
+for (const id of ["crimson-sedan", "scarlet-coupe"]) {
+  const spec = SEOUL_CARS.find((car) => car.id === id);
+  assert.ok(spec?.glbPath && spec?.lodPath, `${id} must have separate hero and traffic assets`);
+  const hero = parseGlb(`site/public/${spec.glbPath}`);
+  const lod = parseGlb(`site/public/${spec.lodPath}`);
+  assert.ok(hero.bytes <= 1.4 * 1024 * 1024, `${id}: hero size ${hero.kb} KiB`);
+  assert.ok(hero.totalTris >= 10000 && hero.totalTris <= 35000, `${id}: hero tris ${hero.totalTris}`);
+  assert.ok(lod.bytes < 220 * 1024 && lod.totalTris <= 4500, `${id}: traffic LOD over budget`);
+  for (const wheel of ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]) {
+    assert.ok(hero.nodeNames.includes(wheel), `${id}: missing wheel pivot ${wheel}`);
+  }
+  for (const mat of ["CarPaint", "CarGlass", "LEDHeadlight", "LEDTaillight"]) {
+    assert.ok(hero.matNames.includes(mat), `${id}: missing PBR material ${mat}`);
+  }
+  assert.ok(
+    (hero.gltf.images || []).every((img) => !img.uri) && (hero.gltf.buffers || []).every((buffer) => !buffer.uri),
+    `${id} must load from a self-contained GLB`,
+  );
+  featuredCars[id] = { heroKiB: hero.kb, heroTris: hero.totalTris, lodKiB: lod.kb, lodTris: lod.totalTris };
+}
+console.log("[PASS] Featured Seoul garage assets", featuredCars);
+
 // 3. Validate all 7 Blender v3 Characters (strand hair, articulated hands, 8 anims incl. Drive_Steer)
 const expectedChars = [
   "Sera_Street",

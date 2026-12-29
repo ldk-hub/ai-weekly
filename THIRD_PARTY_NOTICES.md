@@ -9,6 +9,9 @@ This project is MIT-licensed.
 ## Weekly Seoul Realistic PBR 3D Assets (`site/public/models/`, `site/public/textures/`)
 Full machine-readable provenance is maintained in `site/public/models/ASSET_PROVENANCE.json`.
 
+The crimson sedan, scarlet coupe, pedestrian outfit parts, Han River cruise ship, and civilian airliner are project-original Blender assets. Their generation scripts are in `scripts/sanctuary/`.
+The Seoul map uses data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the Open Database License (ODbL).
+
 ### Poly Haven (CC0 1.0 Universal — Public Domain)
 - HDRI Skies: `aristea_wreck_puresky`, `belfast_sunset_puresky`, `blaubeuren_night`, `kloofendal_overcast_puresky` (`rain_overcast_1k.hdr`) (`https://polyhaven.com`)
 - Ground/Road/Structural PBR Sets: `asphalt_04`, `leafy_grass`, `patterned_concrete_pavers_03`, `brick_wall_003`, `concrete_wall_008` (`concrete_*`), `blue_metal_plate` (`steel_*`), `gravel_concrete` (`gravel_*`)

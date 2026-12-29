@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { safeDisposeObjectTree } from "./ToonMaterials.js";
 import { createPixelSignTexture } from "./PixelArt3D.js";
@@ -87,16 +88,33 @@ export class SeoulLandmarkEngine {
     this.nightGlowMats = [];
     this.vehicles = [];
     this.boats = [];
+    this.aircraft = [];
+    this.airliner = null;
     this.cableCar = null;
     this.interactiveSpots = [];
     this.pickables = [];
     this._landmarkZones = [];
     this.landmarkColliders = [];
     this.osmBuildings = [];
+    this._bridgePiers = [];
+    this._vesselNavMats = { red: [], green: [], white: [], cabin: [] };
+    this._airNavMats = { red: [], green: [], beacon: [], strobe: [], cabin: [] };
+    this._lastValidCam = null;
     this._time = 0;
     this._lastNight = null;
     this.landmarkCount = 0;
     this.urbanBlockCount = 0;
+
+    this._gltfLoader = new GLTFLoader();
+    if (typeof window !== "undefined") {
+      try {
+        const draco = new DRACOLoader();
+        draco.setDecoderPath("assets/draco/");
+        this._gltfLoader.setDRACOLoader(draco);
+      } catch {
+        // Fallback procedural silhouettes remain visible if Draco decoder is unavailable
+      }
+    }
 
     this._buildAll();
   }
@@ -388,6 +406,7 @@ export class SeoulLandmarkEngine {
 
     this._optimizeStaticDrawCalls();
     this._buildHanRiverCruises();
+    this._buildCivilianAirliner();
     this._buildSeoulRoadGantriesAndBuoys();
   }
 
@@ -1278,6 +1297,14 @@ export class SeoulLandmarkEngine {
         const col = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.08, pH, 10), pierMat);
         col.position.set(sx, pierBot + pH * 0.5, s);
         parent.add(col);
+        // Record exact world-space pier footprint so boat navigation curves avoid every pier
+        const cosY = Math.cos(rb.yaw);
+        const sinY = Math.sin(rb.yaw);
+        this._bridgePiers.push({
+          x: rb.x1 + sx * cosY + s * sinY,
+          z: rb.z1 - sx * sinY + s * cosY,
+          r: 2.2,
+        });
       }
     }
 
@@ -1453,11 +1480,191 @@ export class SeoulLandmarkEngine {
     }
   }
 
+  _getHanRiverWakeTexture() {
+    if (this._wakeTex) return this._wakeTex;
+    if (typeof document === "undefined") return null;
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 256;
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 128, 256);
+    // V-shaped foam arms spreading aft (+Z is bow, so texture bottom fades behind stern)
+    for (const side of [-1, 1]) {
+      const grad = ctx.createLinearGradient(64, 10, 64 + side * 52, 240);
+      grad.addColorStop(0.0, "rgba(240, 249, 255, 0.82)");
+      grad.addColorStop(0.45, "rgba(224, 242, 254, 0.44)");
+      grad.addColorStop(1.0, "rgba(224, 242, 254, 0.0)");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(64 + side * 8, 10);
+      ctx.quadraticCurveTo(64 + side * 28, 120, 64 + side * 56, 246);
+      ctx.stroke();
+    }
+    // Center prop wash
+    const wash = ctx.createLinearGradient(64, 16, 64, 236);
+    wash.addColorStop(0.0, "rgba(255, 255, 255, 0.55)");
+    wash.addColorStop(0.5, "rgba(224, 242, 254, 0.20)");
+    wash.addColorStop(1.0, "rgba(224, 242, 254, 0.0)");
+    ctx.fillStyle = wash;
+    ctx.fillRect(54, 16, 20, 220);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    this._wakeTex = tex;
+    return tex;
+  }
+
+  _buildHanRiverChannelPoints() {
+    const waterY = this.terrain?.waterLevel ?? -0.8;
+    const isDeep = (x, z) => {
+      const h = this.terrain ? this.terrain.getHeightAt(x, z) : sampleSeoulRiverCarve(x, z);
+      return h < waterY - 0.85;
+    };
+    const isPierClear = (x, z, pad = 6.2) => {
+      for (let i = 0; i < this._bridgePiers.length; i++) {
+        const p = this._bridgePiers[i];
+        if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return false;
+      }
+      return true;
+    };
+
+    const samples = [];
+    for (let x = -1880; x <= 1880; x += 80) {
+      const approxZ = getHanRiverCenterZ(x);
+      let bestStart = null;
+      let bestLen = 0;
+      let curStart = null;
+      for (let z = approxZ - 260; z <= approxZ + 260; z += 4) {
+        if (isDeep(x, z)) {
+          if (curStart === null) curStart = z;
+        } else if (curStart !== null) {
+          const len = z - curStart;
+          if (len > bestLen) { bestLen = len; bestStart = curStart; }
+          curStart = null;
+        }
+      }
+      if (curStart !== null) {
+        const len = approxZ + 260 - curStart;
+        if (len > bestLen) { bestLen = len; bestStart = curStart; }
+      }
+      if (bestStart !== null && bestLen >= 40) {
+        const midZ = bestStart + bestLen * 0.5;
+        const safeHalfW = Math.max(10, bestLen * 0.5 - 24);
+        samples.push({ x, midZ, safeHalfW });
+      }
+    }
+
+    if (samples.length < 4) {
+      for (let x = -1800; x <= 1800; x += 200) {
+        samples.push({ x, midZ: getHanRiverCenterZ(x), safeHalfW: 24 });
+      }
+    }
+
+    const resolveLanePoint = (s, desiredOffset) => {
+      const clampedOff = Math.max(-s.safeHalfW, Math.min(s.safeHalfW, desiredOffset));
+      let pz = s.midZ + clampedOff;
+      if (isDeep(s.x, pz) && isPierClear(s.x, pz, 8.0)) return new THREE.Vector3(s.x, waterY + 0.14, pz);
+      for (const delta of [0, 8, -8, 16, -16, 24, -24, 32, -32, 40, -40]) {
+        const candZ = s.midZ + Math.max(-s.safeHalfW, Math.min(s.safeHalfW, clampedOff + delta));
+        if (isDeep(s.x, candZ) && isPierClear(s.x, candZ, 8.0)) {
+          return new THREE.Vector3(s.x, waterY + 0.14, candZ);
+        }
+      }
+      return new THREE.Vector3(s.x, waterY + 0.14, s.midZ);
+    };
+
+    const buildPierSafeCurve = (rawPts, preferSign = 1) => {
+      const base = new THREE.CatmullRomCurve3(rawPts, false, "centripetal", 0.4);
+      const dense = [];
+      const steps = 480;
+      const offs = preferSign >= 0
+        ? [4, 8, 12, 16, 20, 26, 32, -4, -8, -12, -16, -20, -26, -32]
+        : [-4, -8, -12, -16, -20, -26, -32, 4, 8, 12, 16, 20, 26, 32];
+      const pushOut = (px, pz) => {
+        if (isPierClear(px, pz, 7.5)) return pz;
+        for (const off of offs) {
+          const cz = pz + off;
+          if (isDeep(px, cz) && isPierClear(px, cz, 7.5)) return cz;
+        }
+        return pz;
+      };
+      for (let i = 0; i <= steps; i++) {
+        const p = base.getPointAt(i / steps);
+        dense.push(new THREE.Vector3(p.x, waterY + 0.14, pushOut(p.x, p.z)));
+      }
+      // Gentle smoothing that only accepts moves strictly clear of piers AND their segment midpoint
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 1; i < dense.length - 1; i++) {
+          const avgZ = (dense[i - 1].z + dense[i].z * 2 + dense[i + 1].z) * 0.25;
+          const midPrevOk = isPierClear((dense[i - 1].x + dense[i].x) * 0.5, (dense[i - 1].z + avgZ) * 0.5, 6.2);
+          const midNextOk = isPierClear((dense[i + 1].x + dense[i].x) * 0.5, (dense[i + 1].z + avgZ) * 0.5, 6.2);
+          if (isDeep(dense[i].x, avgZ) && isPierClear(dense[i].x, avgZ, 6.5) && midPrevOk && midNextOk) {
+            dense[i].z = avgZ;
+          }
+        }
+      }
+      return new THREE.CatmullRomCurve3(dense, false, "centripetal", 0.2);
+    };
+
+    return { samples, resolveLanePoint, buildPierSafeCurve };
+  }
+
   _buildHanRiverCruises() {
-    for (const [startX, dir] of [[-1420, 1], [-820, -1], [-120, 1], [620, -1], [1380, 1]]) {
-      const boat = this._createHangangCruise();
-      this.group.add(boat);
-      this.boats.push({ mesh: boat, x: startX, dir, minX: -1900, maxX: 1900, speed: 12.0 });
+    const { samples, resolveLanePoint, buildPierSafeCurve } = this._buildHanRiverChannelPoints();
+    const eastPts = samples.map((s) => resolveLanePoint(s, -15));
+    const westPts = samples.map((s) => resolveLanePoint(s, 15));
+    const speedEastPts = samples.map((s, i) => resolveLanePoint(s, -26 + Math.sin(i * 0.55) * 10));
+    const speedWestPts = samples.map((s, i) => resolveLanePoint(s, 26 + Math.cos(i * 0.55) * 10));
+
+    this._riverCurves = {
+      cruiseEast: buildPierSafeCurve(eastPts, -1),
+      cruiseWest: buildPierSafeCurve(westPts, 1),
+      speedEast: buildPierSafeCurve(speedEastPts, -1),
+      speedWest: buildPierSafeCurve(speedWestPts, 1),
+    };
+
+    // Keep exactly 5 vessels: 3 large Hangang cruise ships + 2 nimble speedboats
+    const specs = [
+      { kind: "cruise", curve: this._riverCurves.cruiseEast, t0: 0.14, dir: 1, speed: 10.5, dockTs: [0.22, 0.52, 0.80] },
+      { kind: "cruise", curve: this._riverCurves.cruiseWest, t0: 0.54, dir: -1, speed: 10.0, dockTs: [0.80, 0.52, 0.22] },
+      { kind: "cruise", curve: this._riverCurves.cruiseEast, t0: 0.78, dir: 1, speed: 11.0, dockTs: [0.22, 0.52, 0.80] },
+      { kind: "speedboat", curve: this._riverCurves.speedWest, t0: 0.30, dir: -1, speed: 20.5, dockTs: [] },
+      { kind: "speedboat", curve: this._riverCurves.speedEast, t0: 0.66, dir: 1, speed: 22.0, dockTs: [] },
+    ];
+
+    for (let i = 0; i < specs.length; i++) {
+      const sp = specs[i];
+      const vObj = sp.kind === "cruise" ? this._createHangangCruiseShip() : this._createHanRiverSpeedboat();
+      this.group.add(vObj.root);
+      const pos = sp.curve.getPointAt(sp.t0);
+      vObj.root.position.copy(pos);
+      this.boats.push({
+        mesh: vObj.root,
+        nearGroup: vObj.nearGroup,
+        farGroup: vObj.farGroup,
+        wakeMesh: vObj.wakeMesh,
+        wakeMat: vObj.wakeMat,
+        kind: sp.kind,
+        curve: sp.curve,
+        curveLen: Math.max(100, sp.curve.getLength()),
+        t: sp.t0,
+        dir: sp.dir,
+        speed: sp.speed,
+        currentSpeed: sp.speed,
+        dockTs: sp.dockTs,
+        dockState: "cruising",
+        dockTimer: 0,
+        lastDockIdx: -1,
+        bobPhase: i * 1.37,
+        prevHeading: 0,
+        lodTier: "near",
+        x: pos.x,
+        z: pos.z,
+        minX: -1900,
+        maxX: 1900,
+      });
     }
   }
 
@@ -1588,6 +1795,54 @@ export class SeoulLandmarkEngine {
         badge: "2",
       });
       this.group.add(signG);
+    }
+
+    // 1F Arrival Canopies & Civic Wayfinding Totems at COEX/Teheran-ro, Jamsil, and Yeouido Hangang Park
+    // (collide:false / zero footprint or physics collider mutation)
+    const hubCanopies = [
+      {
+        x: 1054, z: 368, ry: -0.32, w: 12.0, d: 3.4, h: 3.6,
+        frameHex: 0x1e293b, glassHex: 0x67b8e8, title: "테헤란로 · COEX", sub: "TEHERAN-RO · STARFIELD COEX", bg: "#0c4a6e",
+      },
+      {
+        x: 1796, z: 312, ry: -0.18, w: 12.8, d: 3.6, h: 3.8,
+        frameHex: 0x3b2f24, glassHex: 0xd9c2a3, title: "잠실 · 롯데월드타워", sub: "JAMSIL · LOTTE WORLD 555M", bg: "#451a03",
+      },
+      {
+        x: -1188, z: -12, ry: 0.45, w: 11.4, d: 4.2, h: 3.3,
+        frameHex: 0x2c4238, glassHex: 0x99d5c9, title: "여의도 한강공원", sub: "YEOUIDO HANGANG PARK · WATERFRONT", bg: "#064e3b",
+      },
+    ];
+    const canopyStripMat = pbrMat(0xfff3d1, 0.2, 0.1, { emissive: 0xffd27d, emissiveIntensity: 0.92 });
+    this.nightGlowMats.push(canopyStripMat);
+    for (const hc of hubCanopies) {
+      if (sampleSeoulRiverCarve(hc.x, hc.z) < -0.12) continue;
+      const gy = this._groundY(hc.x, hc.z);
+      const cg = new THREE.Group();
+      cg.name = `SeoulHubCanopy_${hc.title}`;
+      cg.position.set(hc.x, gy, hc.z);
+      cg.rotation.y = hc.ry;
+
+      const fMat = pbrMat(hc.frameHex, 0.34, 0.72, { envMapIntensity: 1.25 });
+      const gMat = new THREE.MeshPhysicalMaterial({
+        color: hc.glassHex, roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.42, envMapIntensity: 1.6,
+      });
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(hc.w, 0.22, hc.d), fMat);
+      deck.position.y = hc.h;
+      const roofGlass = new THREE.Mesh(new THREE.BoxGeometry(hc.w - 0.8, 0.08, hc.d - 0.6), gMat);
+      roofGlass.position.y = hc.h + 0.14;
+      const glowBar = new THREE.Mesh(new THREE.BoxGeometry(hc.w - 1.2, 0.08, 0.18), canopyStripMat);
+      glowBar.position.set(0, hc.h - 0.14, hc.d * 0.42);
+      cg.add(deck, roofGlass, glowBar);
+      for (const sx of [-hc.w * 0.42, hc.w * 0.42]) {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, hc.h, 8), fMat);
+        col.position.set(sx, hc.h * 0.5, -hc.d * 0.28);
+        cg.add(col);
+      }
+      this._addSmoothSign(cg, hc.title, hc.sub, 0, hc.h + 0.68, hc.d * 0.48, 6.2, 1.15, 0, {
+        bg: hc.bg, border: "#e2e8f0", fg: "#f8fafc", accent: "#fde68a",
+      });
+      this.group.add(cg);
     }
 
     // Raycity Signature Sage-Emerald Steel Korean Pedestrian Overpasses (보행육교 — clean vertical piers & parallel sidewalk stairs!)
@@ -1787,14 +2042,141 @@ export class SeoulLandmarkEngine {
     return g;
   }
 
-  _createHangangCruise() {
-    const g = new THREE.Group();
-    g.userData.isDynamic = true;
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.9, 7.6), pbrMat(0xf1f5f9, 0.22, 0.2)); hull.position.y = 0.45;
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 5.2), pbrMat(0x0284c7, 0.28, 0.4)); deck.position.set(0, 1.3, -0.1);
-    g.add(hull, deck);
+  _registerNavMaterialByName(mat, targetMap, label = "") {
+    if (!mat) return;
+    const n = `${mat.name || ""} ${label}`.toLowerCase();
+    if (n.includes("port") || (n.includes("red") && !n.includes("beacon"))) {
+      targetMap.red.push(mat);
+    } else if (n.includes("starboard") || n.includes("green")) {
+      targetMap.green.push(mat);
+    } else if (n.includes("beacon") && targetMap.beacon) {
+      targetMap.beacon.push(mat);
+    } else if (n.includes("strobe") && targetMap.strobe) {
+      targetMap.strobe.push(mat);
+    } else if (n.includes("windowglow") || n.includes("cabinwindow")) {
+      targetMap.cabin.push(mat);
+    } else if (n.includes("mast") || n.includes("stern")) {
+      if (targetMap.white) targetMap.white.push(mat);
+    }
+  }
 
-    new GLTFLoader().load(
+  _createWakeMesh(width, length, zOffset) {
+    const tex = this._getHanRiverWakeTexture();
+    const geo = new THREE.PlaneGeometry(width, length);
+    geo.rotateX(-Math.PI * 0.5);
+    // Align wake behind stern (bow is +Z, so wake trails along -Z)
+    geo.translate(0, 0.08, zOffset);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0xe0f2fe,
+      ...(tex ? { map: tex } : {}),
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.renderOrder = 3;
+    return { mesh, mat };
+  }
+
+  _createVesselFallbackSilhouette(isCruise) {
+    const g = new THREE.Group();
+    if (isCruise) {
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.35, 13.6), pbrMat(0xf1f5f9, 0.25, 0.16));
+      hull.position.y = 0.6;
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.45, 12.6), pbrMat(0x0b2a56, 0.3, 0.24));
+      stripe.position.y = 0.15;
+      const cabin1 = new THREE.Mesh(new THREE.BoxGeometry(3.1, 1.15, 8.2), pbrMat(0xf8fafc, 0.24, 0.18));
+      cabin1.position.set(0, 1.75, -0.6);
+      const cabin2 = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.95, 5.2), pbrMat(0x0284c7, 0.28, 0.35));
+      cabin2.position.set(0, 2.75, -1.2);
+      g.add(hull, stripe, cabin1, cabin2);
+    } else {
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.85, 7.6), pbrMat(0xf8fafc, 0.2, 0.22));
+      hull.position.y = 0.42;
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.65, 3.8), pbrMat(0x0284c7, 0.26, 0.45));
+      deck.position.set(0, 1.05, -0.4);
+      g.add(hull, deck);
+    }
+
+    // Separated navigation lights (port = +X red, starboard = -X green, mast = white)
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xff2a22, emissive: 0xff1e1e, emissiveIntensity: 1.4, roughness: 0.2 });
+    const greenMat = new THREE.MeshStandardMaterial({ color: 0x22ff66, emissive: 0x16e65c, emissiveIntensity: 1.4, roughness: 0.2 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xffffff, emissiveIntensity: 1.2, roughness: 0.2 });
+    this._vesselNavMats.red.push(redMat);
+    this._vesselNavMats.green.push(greenMat);
+    this._vesselNavMats.white.push(whiteMat);
+
+    const lx = isCruise ? 1.85 : 1.15;
+    const ly = isCruise ? 3.1 : 1.3;
+    const lz = isCruise ? 1.9 : 0.6;
+    const rDot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 6), redMat);
+    rDot.position.set(lx, ly, lz);
+    const gDot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 6), greenMat);
+    gDot.position.set(-lx, ly, lz);
+    const wDot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 6), whiteMat);
+    wDot.position.set(0, isCruise ? 4.85 : 2.1, isCruise ? 1.6 : -0.6);
+    g.add(rDot, gDot, wDot);
+    return g;
+  }
+
+  _createHangangCruiseShip() {
+    const root = new THREE.Group();
+    root.userData.isDynamic = true;
+    const nearGroup = new THREE.Group();
+    const farGroup = new THREE.Group();
+    nearGroup.add(this._createVesselFallbackSilhouette(true));
+    farGroup.add(this._createVesselFallbackSilhouette(true));
+    farGroup.visible = false;
+    const { mesh: wakeMesh, mat: wakeMat } = this._createWakeMesh(11.5, 28.0, -21.0);
+    root.add(nearGroup, farGroup, wakeMesh);
+
+    const prepareCruiseScene = (scene) => {
+      scene.traverse((ch) => {
+        if (!ch.isMesh) return;
+        ch.castShadow = false;
+        ch.receiveShadow = true;
+        this._registerNavMaterialByName(ch.material, this._vesselNavMats, ch.name);
+      });
+    };
+
+    this._gltfLoader.load(
+      "models/seoul/hangang_cruise.glb",
+      (gltf) => {
+        prepareCruiseScene(gltf.scene);
+        while (nearGroup.children.length > 0) nearGroup.remove(nearGroup.children[0]);
+        nearGroup.add(gltf.scene);
+        recordLoadedPropAsset("seoul");
+      },
+      undefined,
+      () => {}
+    );
+    this._gltfLoader.load(
+      "models/seoul/hangang_cruise_lod.glb",
+      (gltf) => {
+        prepareCruiseScene(gltf.scene);
+        while (farGroup.children.length > 0) farGroup.remove(farGroup.children[0]);
+        farGroup.add(gltf.scene);
+      },
+      undefined,
+      () => {}
+    );
+
+    return { root, nearGroup, farGroup, wakeMesh, wakeMat };
+  }
+
+  _createHanRiverSpeedboat() {
+    const root = new THREE.Group();
+    root.userData.isDynamic = true;
+    const nearGroup = new THREE.Group();
+    const farGroup = new THREE.Group();
+    nearGroup.add(this._createVesselFallbackSilhouette(false));
+    farGroup.add(this._createVesselFallbackSilhouette(false));
+    farGroup.visible = false;
+    const { mesh: wakeMesh, mat: wakeMat } = this._createWakeMesh(6.2, 18.0, -12.6);
+    root.add(nearGroup, farGroup, wakeMesh);
+
+    this._gltfLoader.load(
       "models/opengame/rescue_speedboat.glb",
       (gltf) => {
         const boat = gltf.scene;
@@ -1810,36 +2192,324 @@ export class SeoulLandmarkEngine {
         });
         const box = new THREE.Box3().setFromObject(boat);
         const sz = new THREE.Vector3(); box.getSize(sz);
-        boat.scale.setScalar(8.5 / Math.max(0.5, Math.max(sz.x, sz.z)));
-        boat.rotation.y = -Math.PI * 0.5;
-        while (g.children.length > 0) g.remove(g.children[0]);
-        g.add(boat);
+        boat.scale.setScalar(8.4 / Math.max(0.5, Math.max(sz.x, sz.z)));
+        boat.rotation.y = Math.PI;
+        // Attach separated navigation lights to speedboat (port = +X red, starboard = -X green, stern = white)
+        const redMat = new THREE.MeshStandardMaterial({ color: 0xff2a22, emissive: 0xff1e1e, emissiveIntensity: 1.4, roughness: 0.2 });
+        const greenMat = new THREE.MeshStandardMaterial({ color: 0x22ff66, emissive: 0x16e65c, emissiveIntensity: 1.4, roughness: 0.2 });
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xffffff, emissiveIntensity: 1.2, roughness: 0.2 });
+        this._vesselNavMats.red.push(redMat);
+        this._vesselNavMats.green.push(greenMat);
+        this._vesselNavMats.white.push(whiteMat);
+        const portLight = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), redMat);
+        portLight.position.set(1.22, 1.35, 0.65);
+        const stbdLight = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), greenMat);
+        stbdLight.position.set(-1.22, 1.35, 0.65);
+        const mastLight = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), whiteMat);
+        mastLight.position.set(0, 1.95, -0.75);
+        while (nearGroup.children.length > 0) nearGroup.remove(nearGroup.children[0]);
+        nearGroup.add(boat, portLight, stbdLight, mastLight);
         recordLoadedPropAsset("opengame");
       },
       undefined,
       () => {}
     );
-    return g;
+
+    return { root, nearGroup, farGroup, wakeMesh, wakeMat };
   }
 
-  update(dt, isNight) {
-    const stepDt = Math.min(dt, 0.05);
+  _buildCivilianAirliner() {
+    // High-altitude off-map turnaround loop above the entire 4.6km skyline (max landmark height Lotte Tower = 111u)
+    const flightPts = [
+      new THREE.Vector3(-2900, 212, 460),
+      new THREE.Vector3(-1550, 200, 180),
+      new THREE.Vector3(-520, 194, -40),
+      new THREE.Vector3(620, 202, -160),
+      new THREE.Vector3(1720, 214, -290),
+      new THREE.Vector3(2900, 228, -440),
+      new THREE.Vector3(2950, 240, -1850),
+      new THREE.Vector3(0, 248, -2950),
+      new THREE.Vector3(-2950, 232, -1720),
+    ];
+    const curve = new THREE.CatmullRomCurve3(flightPts, true, "centripetal", 0.35);
+
+    const root = new THREE.Group();
+    root.userData.isDynamic = true;
+    const nearGroup = new THREE.Group();
+    const farGroup = new THREE.Group();
+
+    const makeFallbackPlane = () => {
+      const g = new THREE.Group();
+      const bodyMat = pbrMat(0xf1f5f9, 0.28, 0.2);
+      const fuse = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.25, 22, 10), bodyMat);
+      fuse.rotation.x = Math.PI * 0.5;
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(23, 0.35, 3.6), bodyMat);
+      wing.position.set(0, -0.3, -1.2);
+      const tailH = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.28, 1.9), bodyMat);
+      tailH.position.set(0, 0.45, -10.2);
+      const tailV = new THREE.Mesh(new THREE.BoxGeometry(0.35, 4.4, 3.2), bodyMat);
+      tailV.position.set(0, 2.4, -9.8);
+      const rMat = new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff1e1e, emissiveIntensity: 3.5, roughness: 0.2 });
+      const gMat = new THREE.MeshStandardMaterial({ color: 0x22ff55, emissive: 0x16e65c, emissiveIntensity: 3.5, roughness: 0.2 });
+      const bMat = new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff2211, emissiveIntensity: 4.0, roughness: 0.2 });
+      const sMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 4.0, roughness: 0.2 });
+      this._airNavMats.red.push(rMat);
+      this._airNavMats.green.push(gMat);
+      this._airNavMats.beacon.push(bMat);
+      this._airNavMats.strobe.push(sMat);
+      const pL = new THREE.Mesh(new THREE.SphereGeometry(0.45, 6, 6), rMat); pL.position.set(11.6, 0.2, -2.6);
+      const sL = new THREE.Mesh(new THREE.SphereGeometry(0.45, 6, 6), gMat); sL.position.set(-11.6, 0.2, -2.6);
+      const bL = new THREE.Mesh(new THREE.SphereGeometry(0.4, 6, 6), bMat); bL.position.set(0, 1.5, 2.0);
+      const stL = new THREE.Mesh(new THREE.SphereGeometry(0.38, 6, 6), sMat); stL.position.set(0, 0.6, -12.6);
+      g.add(fuse, wing, tailH, tailV, pL, sL, bL, stL);
+      return g;
+    };
+
+    nearGroup.add(makeFallbackPlane());
+    farGroup.add(makeFallbackPlane());
+    farGroup.visible = false;
+
+    // Subtle twin engine contrails visible from drone & sky view
+    const trailMat = new THREE.MeshBasicMaterial({
+      color: 0xf8fafc,
+      transparent: true,
+      opacity: 0.20,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const trailGeo = new THREE.PlaneGeometry(1.15, 78);
+    trailGeo.rotateX(-Math.PI * 0.5);
+    const trailL = new THREE.Mesh(trailGeo, trailMat);
+    trailL.position.set(4.15, -1.5, -43);
+    const trailR = new THREE.Mesh(trailGeo, trailMat);
+    trailR.position.set(-4.15, -1.5, -43);
+    root.add(nearGroup, farGroup, trailL, trailR);
+
+    const prepareAirlinerScene = (scene) => {
+      scene.traverse((ch) => {
+        if (!ch.isMesh) return;
+        ch.castShadow = false;
+        ch.receiveShadow = false;
+        this._registerNavMaterialByName(ch.material, this._airNavMats, ch.name);
+      });
+    };
+
+    this._gltfLoader.load(
+      "models/seoul/civilian_airliner.glb",
+      (gltf) => {
+        prepareAirlinerScene(gltf.scene);
+        while (nearGroup.children.length > 0) nearGroup.remove(nearGroup.children[0]);
+        nearGroup.add(gltf.scene);
+        recordLoadedPropAsset("seoul");
+      },
+      undefined,
+      () => {}
+    );
+    this._gltfLoader.load(
+      "models/seoul/civilian_airliner_lod.glb",
+      (gltf) => {
+        prepareAirlinerScene(gltf.scene);
+        while (farGroup.children.length > 0) farGroup.remove(farGroup.children[0]);
+        farGroup.add(gltf.scene);
+      },
+      undefined,
+      () => {}
+    );
+
+    const startT = 0.21;
+    const p0 = curve.getPointAt(startT);
+    root.position.copy(p0);
+    this.group.add(root);
+
+    const entry = {
+      mesh: root,
+      nearGroup,
+      farGroup,
+      trailMat,
+      curve,
+      curveLen: Math.max(1000, curve.getLength()),
+      t: startT,
+      speed: 58.0,
+      lodTier: "near",
+      phase: "overflight",
+      x: p0.x,
+      y: p0.y,
+      z: p0.z,
+      altitude: p0.y,
+      heading: 0,
+    };
+    this.aircraft = [entry];
+    this.airliner = entry;
+  }
+
+  _resolveCameraPos(opts) {
+    const c = opts?.cameraPos || opts?.camera?.position || (opts && Number.isFinite(opts.camX) ? { x: opts.camX, y: opts.camY ?? 0, z: opts.camZ } : null);
+    if (c && Number.isFinite(c.x) && Number.isFinite(c.z)) {
+      const y = Number.isFinite(c.y) ? c.y : 0;
+      if (!this._lastValidCam) this._lastValidCam = { x: c.x, y, z: c.z };
+      else { this._lastValidCam.x = c.x; this._lastValidCam.y = y; this._lastValidCam.z = c.z; }
+    }
+    return this._lastValidCam;
+  }
+
+  update(dt, isNight, opts = null) {
+    const stepDt = Math.min(Math.max(0, Number(dt) || 0), 0.05);
     this._time += stepDt;
+    const cam = this._resolveCameraPos(opts);
 
     if (this._lastNight !== isNight) {
       this._lastNight = isNight;
       const inten = isNight ? 1.4 : 0.35;
       for (const m of this.nightGlowMats) m.emissiveIntensity = inten;
+      const navInt = isNight ? 4.2 : 1.1;
+      const whiteInt = isNight ? 3.6 : 0.85;
+      const cabinInt = isNight ? 1.6 : 0.12;
+      for (const m of this._vesselNavMats.red) m.emissiveIntensity = navInt;
+      for (const m of this._vesselNavMats.green) m.emissiveIntensity = navInt;
+      for (const m of this._vesselNavMats.white) m.emissiveIntensity = whiteInt;
+      for (const m of this._vesselNavMats.cabin) m.emissiveIntensity = cabinInt;
+      for (const m of this._airNavMats.red) m.emissiveIntensity = isNight ? 5.0 : 1.4;
+      for (const m of this._airNavMats.green) m.emissiveIntensity = isNight ? 5.0 : 1.4;
+      for (const m of this._airNavMats.cabin) m.emissiveIntensity = isNight ? 1.9 : 0.1;
     }
 
     const waterY = this.terrain?.waterLevel ?? -0.8;
+    const _pt = this._tmpBoatPos || (this._tmpBoatPos = new THREE.Vector3());
+    const _tan = this._tmpBoatTan || (this._tmpBoatTan = new THREE.Vector3());
+
     for (const b of this.boats) {
-      b.x += b.dir * b.speed * stepDt;
-      if (b.x > b.maxX) { b.x = b.maxX; b.dir = -1; }
-      else if (b.x < b.minX) { b.x = b.minX; b.dir = 1; }
-      const rz = getHanRiverCenterZ(b.x) + (b.dir > 0 ? -12 : 12);
-      b.mesh.position.set(b.x, waterY + 0.14 + Math.sin(this._time * 2.0 + b.x * 0.03) * 0.08, rz);
-      b.mesh.rotation.y = b.dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+      if (!b.curve) continue;
+      // Cruise docking slowdown at designated piers (Yeouido / Banpo / Jamsil)
+      if (b.kind === "cruise" && b.dockTs?.length) {
+        if (b.dockState === "docked") {
+          b.dockTimer -= stepDt;
+          b.currentSpeed = 0;
+          if (b.dockTimer <= 0) b.dockState = "departing";
+        } else {
+          let nearDockDist = Infinity;
+          let nearIdx = -1;
+          for (let di = 0; di < b.dockTs.length; di++) {
+            const dist = Math.abs(b.t - b.dockTs[di]) * b.curveLen;
+            if (dist < nearDockDist) { nearDockDist = dist; nearIdx = di; }
+          }
+          if (b.dockState === "departing" && nearDockDist > 90) {
+            b.dockState = "cruising";
+          }
+          if (b.dockState !== "departing" && nearDockDist < 48 && nearIdx !== b.lastDockIdx) {
+            b.dockState = "docking";
+            const k = Math.max(0.08, nearDockDist / 48);
+            b.currentSpeed = b.speed * k;
+            if (nearDockDist < 8) {
+              b.dockState = "docked";
+              b.dockTimer = 5.5;
+              b.lastDockIdx = nearIdx;
+              b.currentSpeed = 0;
+            }
+          } else {
+            b.dockState = b.dockState === "departing" ? "departing" : "cruising";
+            b.currentSpeed += (b.speed - b.currentSpeed) * Math.min(1, stepDt * 1.4);
+          }
+        }
+      } else {
+        // Nimble speedboat gentle surge speed variation
+        b.currentSpeed = b.speed * (0.9 + 0.14 * Math.sin(this._time * 0.6 + b.bobPhase));
+      }
+
+      const dtT = (b.currentSpeed * stepDt) / b.curveLen;
+      b.t += b.dir * dtT;
+      if (b.t >= 0.995) { b.t = 0.995; b.dir = -1; b.lastDockIdx = -1; }
+      else if (b.t <= 0.005) { b.t = 0.005; b.dir = 1; b.lastDockIdx = -1; }
+
+      b.curve.getPointAt(b.t, _pt);
+      b.curve.getTangentAt(b.t, _tan);
+      // Runtime safety clamp: guarantee hull clears every bridge pier even between spline knots
+      const minHullClear = b.kind === "cruise" ? 3.2 : 2.2;
+      for (let pi = 0; pi < this._bridgePiers.length; pi++) {
+        const pr = this._bridgePiers[pi];
+        const dx = _pt.x - pr.x;
+        const dz = _pt.z - pr.z;
+        const dist = Math.hypot(dx, dz);
+        const req = pr.r + minHullClear;
+        if (dist < req) {
+          const push = req - dist;
+          if (dist > 0.05) {
+            _pt.x += (dx / dist) * push;
+            _pt.z += (dz / dist) * push;
+          } else {
+            _pt.z += req;
+          }
+        }
+      }
+      const heading = Math.atan2(_tan.x * b.dir, _tan.z * b.dir);
+      let dYaw = heading - b.prevHeading;
+      while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+      while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+      b.prevHeading = heading;
+
+      const bobAmp = b.kind === "cruise" ? 0.08 : 0.13;
+      const bobFreq = b.kind === "cruise" ? 1.55 : 2.8;
+      const bobY = Math.sin(this._time * bobFreq + b.bobPhase) * bobAmp;
+      const pitch = Math.cos(this._time * bobFreq * 0.85 + b.bobPhase) * (b.kind === "cruise" ? 0.012 : 0.032);
+      const rollWave = Math.sin(this._time * bobFreq * 0.7 + b.bobPhase) * (b.kind === "cruise" ? 0.018 : 0.045);
+      const bank = THREE.MathUtils.clamp(-dYaw * (b.kind === "cruise" ? 1.8 : 4.2), -0.14, 0.14);
+
+      b.mesh.position.set(_pt.x, waterY + 0.16 + bobY, _pt.z);
+      b.mesh.rotation.set(pitch, heading, rollWave + bank);
+      b.x = _pt.x;
+      b.z = _pt.z;
+
+      if (b.wakeMesh && b.wakeMat) {
+        const spRatio = THREE.MathUtils.clamp(b.currentSpeed / Math.max(1, b.speed), 0, 1.15);
+        b.wakeMat.opacity = (isNight ? 0.34 : 0.56) * spRatio;
+        b.wakeMesh.scale.set(0.75 + spRatio * 0.35, 1, 0.35 + spRatio * 0.75);
+      }
+
+      if (cam && b.nearGroup && b.farGroup) {
+        const dist = Math.hypot(cam.x - _pt.x, cam.z - _pt.z);
+        const farThresh = b.kind === "cruise" ? (b.lodTier === "near" ? 390 : 340) : (b.lodTier === "near" ? 330 : 280);
+        const nextTier = dist > farThresh ? "far" : "near";
+        if (nextTier !== b.lodTier) {
+          b.lodTier = nextTier;
+          b.nearGroup.visible = nextTier === "near";
+          b.farGroup.visible = nextTier === "far";
+        }
+      }
+    }
+
+    // Update civilian twin-engine airliner along high-altitude off-map turnaround loop
+    if (this.airliner?.curve) {
+      const a = this.airliner;
+      a.t = (a.t + (a.speed * stepDt) / a.curveLen) % 1;
+      a.curve.getPointAt(a.t, _pt);
+      a.curve.getTangentAt(a.t, _tan);
+      const heading = Math.atan2(_tan.x, _tan.z);
+      const pitch = -Math.asin(THREE.MathUtils.clamp(_tan.y, -0.4, 0.4));
+      a.mesh.position.copy(_pt);
+      a.mesh.rotation.set(pitch, heading, 0.025 * Math.sin(this._time * 0.35));
+      a.x = _pt.x;
+      a.y = _pt.y;
+      a.z = _pt.z;
+      a.altitude = _pt.y;
+      a.heading = heading;
+      a.phase = Math.abs(_pt.x) <= 2300 && Math.abs(_pt.z) <= 2300 ? "overflight" : "turnaround";
+
+      // Anti-collision beacon (~1.2s pulse) & double-flash white wingtip/tail strobe
+      const bPulse = Math.sin(this._time * 5.2) > 0.72 ? (isNight ? 7.5 : 3.2) : 0.12;
+      const stPhase = this._time % 1.45;
+      const sPulse = (stPhase < 0.07 || (stPhase > 0.16 && stPhase < 0.23)) ? (isNight ? 8.5 : 3.5) : 0.08;
+      for (const m of this._airNavMats.beacon) m.emissiveIntensity = bPulse;
+      for (const m of this._airNavMats.strobe) m.emissiveIntensity = sPulse;
+      if (a.trailMat) a.trailMat.opacity = isNight ? 0.06 : 0.18;
+
+      if (cam && a.nearGroup && a.farGroup) {
+        const dist = Math.hypot(cam.x - _pt.x, (cam.y || 0) - _pt.y, cam.z - _pt.z);
+        const nextTier = dist > (a.lodTier === "near" ? 620 : 520) ? "far" : "near";
+        if (nextTier !== a.lodTier) {
+          a.lodTier = nextTier;
+          a.nearGroup.visible = nextTier === "near";
+          a.farGroup.visible = nextTier === "far";
+        }
+      }
     }
 
     if (this.cableCar) {

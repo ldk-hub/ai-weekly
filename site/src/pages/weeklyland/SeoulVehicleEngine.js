@@ -127,6 +127,42 @@ export const SEOUL_CARS = [
     jumpVel: 14.0,
     doubleJumpVel: 11.8,
   },
+  {
+    id: "crimson-sedan",
+    glbPath: "models/cars/crimson-sedan.glb",
+    lodPath: "models/cars/lod_crimson-sedan.glb",
+    name: "크림슨 S-라인 세단",
+    subtitle: "짙은 레드 4도어 스포츠 세단 (최고 132 / 부스트 172 km/h)",
+    bodyColor: 0x6b111c,
+    accentColor: 0xdc2626,
+    rimColor: 0xdbe2ea,
+    style: "sedan",
+    maxSpeed: 34.7,
+    boostSpeed: 45.3,
+    accel: 25,
+    boostAccel: 43,
+    turnRate: 2.38,
+    jumpVel: 13.8,
+    doubleJumpVel: 11.5,
+  },
+  {
+    id: "scarlet-coupe",
+    glbPath: "models/cars/scarlet-coupe.glb",
+    lodPath: "models/cars/lod_scarlet-coupe.glb",
+    name: "스칼렛 RS 쿠페",
+    subtitle: "선명한 레드 2도어 와이드바디 쿠페 (최고 138 / 부스트 178 km/h)",
+    bodyColor: 0xd91a24,
+    accentColor: 0xfacc15,
+    rimColor: 0x334155,
+    style: "coupe",
+    maxSpeed: 36.3,
+    boostSpeed: 46.8,
+    accel: 27,
+    boostAccel: 46,
+    turnRate: 2.58,
+    jumpVel: 14.1,
+    doubleJumpVel: 11.7,
+  },
 ];
 
 // Style-matched LHD cockpit driver seat offsets (keeps head cleanly under glass canopy with 0% roof clipping)
@@ -134,6 +170,7 @@ const DRIVER_SEAT_OFFSETS = {
   hypercar: { x: 0.23, y: 0.20, z: -0.06, scale: 0.34 },
   supercar: { x: 0.22, y: 0.21, z: -0.04, scale: 0.33 },
   coupe: { x: 0.22, y: 0.24, z: -0.05, scale: 0.34 },
+  sedan: { x: 0.23, y: 0.28, z: -0.02, scale: 0.34 },
   hatch: { x: 0.22, y: 0.26, z: -0.03, scale: 0.34 },
   taxi: { x: 0.22, y: 0.26, z: -0.03, scale: 0.34 },
   suv: { x: 0.25, y: 0.42, z: -0.02, scale: 0.36 },
@@ -589,8 +626,14 @@ export class SeoulVehicleEngine {
 
     this._gltfLoader = new GLTFLoader();
     this._glbCache = new Map();
+    this._heroInFlight = new Set();
+    this._heroFailed = new Set();
+    this._heroMaxCache = 4;
+    this._displayedCarId = null;
+    this._fallbackBodyGeometries = new Map();
     this._lodCache = new Map();
     this._glbLoadedCount = 0;
+    this.streetFlow = null;
     this._driverGltf = null;
     this._driverRoot = null;
     this._driverMixer = null;
@@ -724,32 +767,14 @@ export class SeoulVehicleEngine {
       "assets/models/characters/Kai_Driver.glb",
       (gltf) => {
         this._driverGltf = gltf;
-        this._rebuildCarMesh();
+        if (this._displayedCarId === this.spec.id || this.isSelectedHeroReady()) this._rebuildCarMesh();
       },
       undefined,
       () => {}
     );
 
-    // 1. Full high-poly sculpted hero GLBs for player fleet
-    for (const car of SEOUL_CARS) {
-      this._gltfLoader.load(
-        car.glbPath,
-        (gltf) => {
-          const root = gltf.scene;
-          root.traverse((ch) => {
-            if (ch.isMesh) {
-              ch.castShadow = true;
-              ch.receiveShadow = true;
-            }
-          });
-          this._glbCache.set(car.id, root);
-          this._glbLoadedCount++;
-          if (car.id === this.spec.id) this._rebuildCarMesh();
-        },
-        undefined,
-        () => {}
-      );
-    }
+    // 1. Lazy-load ONLY the currently selected Hero GLB (avoids 6.7MiB eager burst; featured cars stay unrequested until selected)
+    this._ensureHeroLoaded(this.spec);
 
     // 2. Clean verified AI Traffic LODs (including repaired lod_seoul-n.glb & Haechi Orange lod_taxi-turbo.glb!)
     const cleanTrafficEntries = [
@@ -818,6 +843,78 @@ export class SeoulVehicleEngine {
         () => {}
       );
     }
+  }
+
+  /** Returns true when the currently selected vehicle's Hero GLB is cached and ready to apply. */
+  isSelectedHeroReady() {
+    return Boolean(this.spec?.id && this._glbCache.has(this.spec.id));
+  }
+
+  _touchHeroCache(id, root) {
+    if (this._glbCache.has(id)) this._glbCache.delete(id);
+    this._glbCache.set(id, root);
+    while (this._glbCache.size > this._heroMaxCache) {
+      let evictedKey = null;
+      for (const k of this._glbCache.keys()) {
+        if (k !== this.spec?.id && k !== this._displayedCarId) {
+          evictedKey = k;
+          break;
+        }
+      }
+      if (!evictedKey) break;
+      const oldRoot = this._glbCache.get(evictedKey);
+      this._glbCache.delete(evictedKey);
+      const geometries = new Set();
+      const materials = new Set();
+      const textures = new Set();
+      oldRoot?.traverse?.((ch) => {
+        if (!ch.isMesh) return;
+        if (ch.geometry) geometries.add(ch.geometry);
+        const mats = Array.isArray(ch.material) ? ch.material : [ch.material];
+        for (const m of mats) {
+          if (!m) continue;
+          materials.add(m);
+          for (const value of Object.values(m)) if (value?.isTexture) textures.add(value);
+        }
+      });
+      for (const geometry of geometries) geometry.dispose();
+      for (const material of materials) material.dispose();
+      for (const texture of textures) texture.dispose();
+    }
+  }
+
+  _ensureHeroLoaded(car) {
+    if (!car?.id || !car.glbPath) return;
+    if (this._glbCache.has(car.id)) {
+      this._touchHeroCache(car.id, this._glbCache.get(car.id));
+      return;
+    }
+    if (this._heroInFlight.has(car.id) || this._heroFailed.has(car.id)) return;
+    this._heroInFlight.add(car.id);
+    this._gltfLoader.load(
+      car.glbPath,
+      (gltf) => {
+        this._heroInFlight.delete(car.id);
+        const root = gltf.scene;
+        root.traverse((ch) => {
+          if (ch.isMesh) {
+            ch.castShadow = true;
+            ch.receiveShadow = true;
+          }
+        });
+        this._touchHeroCache(car.id, root);
+        this._glbLoadedCount++;
+        if (this.spec?.id === car.id) {
+          this._rebuildCarMesh();
+        }
+      },
+      undefined,
+      () => {
+        this._heroInFlight.delete(car.id);
+        this._heroFailed.add(car.id);
+        if (this.spec?.id === car.id) this._rebuildCarMesh();
+      }
+    );
   }
 
   _cloneCarGLB(id, paintHexOverride = null, { useLod = false, scale = CAR_SCALE, isPlayer = false } = {}) {
@@ -1176,12 +1273,22 @@ export class SeoulVehicleEngine {
       playerInfo = this._playerInfo;
     }
 
+    const phaseVersion = this.streetFlow?.phaseVersion ?? 0;
     for (const ag of this._trafficAgents) {
       if (ag.nearMissCooldown > 0) ag.nearMissCooldown = Math.max(0, ag.nearMissCooldown - dt);
 
-      const laneKey = `${ag.roadId}:${ag.dir}:${ag.laneIndex}`;
-      const lanePeers = this._trafficByLane.get(laneKey) || [];
-      const targetSpeed = computeTrafficTargetSpeed(ag, lanePeers, playerInfo);
+      ag.decisionRemaining = (ag.decisionRemaining ?? 0) - dt;
+      if (ag.decisionRemaining <= 0 || ag.lastTrafficPhase !== phaseVersion) {
+        const laneKey = `${ag.roadId}:${ag.dir}:${ag.laneIndex}`;
+        const lanePeers = this._trafficByLane.get(laneKey);
+        const rawTargetSpeed = computeTrafficTargetSpeed(ag, lanePeers, playerInfo);
+        const flowCap = this.streetFlow?.vehicleSpeedCap?.(ag, rawTargetSpeed);
+        ag.targetSpeed = Number.isFinite(flowCap) ? Math.max(0, flowCap) : rawTargetSpeed;
+        ag.lastTrafficPhase = phaseVersion;
+        const nearby = (ag.x - cullX) ** 2 + (ag.z - cullZ) ** 2 <= 125 ** 2;
+        ag.decisionRemaining = nearby ? 0.1 : 0.5;
+      }
+      const targetSpeed = ag.targetSpeed;
       const rate = targetSpeed < ag.curSpeed ? 18.0 : 9.5;
       if (ag.curSpeed < targetSpeed) ag.curSpeed = Math.min(targetSpeed, ag.curSpeed + rate * dt);
       else ag.curSpeed = Math.max(targetSpeed, ag.curSpeed - rate * dt);
@@ -1385,6 +1492,7 @@ export class SeoulVehicleEngine {
 
     const spec = this.spec;
     const isSuv = spec.style === "suv";
+    this._displayedCarId = spec.id;
     const root = new THREE.Group();
     root.name = `SeoulCar_${spec.id}`;
     this._carRoot = root;
@@ -1452,10 +1560,12 @@ export class SeoulVehicleEngine {
     } else {
       const bodyMat = new THREE.MeshPhysicalMaterial({ color: spec.bodyColor, metalness: 0.72, roughness: 0.16, clearcoat: 1.0 });
       this._ownedCarMats.push(bodyMat);
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(1.9 * CAR_SCALE, (isSuv ? 1.2 : 0.85) * CAR_SCALE, 4.6 * CAR_SCALE),
-        bodyMat
-      );
+      if (!this._fallbackBodyGeometries.has(isSuv)) {
+        this._fallbackBodyGeometries.set(
+          isSuv, new THREE.BoxGeometry(1.9 * CAR_SCALE, (isSuv ? 1.2 : 0.85) * CAR_SCALE, 4.6 * CAR_SCALE),
+        );
+      }
+      const body = new THREE.Mesh(this._fallbackBodyGeometries.get(isSuv), bodyMat);
       body.position.y = 0.5;
       chassis.add(body);
     }
@@ -1677,17 +1787,17 @@ export class SeoulVehicleEngine {
   }
 
   cycleCar(delta = 1) {
-    this.carIndex = (this.carIndex + delta + SEOUL_CARS.length) % SEOUL_CARS.length;
-    this.spec = SEOUL_CARS[this.carIndex];
-    this._rebuildCarMesh();
-    return this.spec;
+    return this.selectCar(this.carIndex + delta);
   }
 
   selectCar(index) {
     const len = SEOUL_CARS.length;
-    this.carIndex = ((Number(index) || 0) % len + len) % len;
+    const requestedIndex = Number(index);
+    this.carIndex = Number.isInteger(requestedIndex) ? ((requestedIndex % len) + len) % len : 0;
     this.spec = SEOUL_CARS[this.carIndex];
-    this._rebuildCarMesh();
+    this._heroFailed.delete(this.spec.id);
+    if (this.isSelectedHeroReady() && this._displayedCarId !== this.spec.id) this._rebuildCarMesh();
+    this._ensureHeroLoaded(this.spec);
     return this.spec;
   }
 
@@ -1729,7 +1839,9 @@ export class SeoulVehicleEngine {
       active: this.active,
       carId: this.spec.id,
       carName: this.spec.name,
+      displayedCarId: this._displayedCarId,
       blenderModelsLoaded: this._glbLoadedCount,
+      selectedHeroReady: this.isSelectedHeroReady(),
       driverLoaded: Boolean(this._driverGltf),
       aiTrafficCount: this._trafficAgents.length,
       kmh: this.state.kmh,

@@ -3,6 +3,24 @@
   "workflow": "nexu-io/opengame + PolyHaven CC0 + Meta Open Sound CC0 + Khronos CC-BY-4.0",
   "assets": [
     {
+      "asset": "models/cars/crimson-sedan.glb, lod_crimson-sedan.glb, scarlet-coupe.glb, lod_scarlet-coupe.glb",
+      "source": "Project original — scripts/sanctuary/generate_crimson_scarlet_cars.py",
+      "license": "MIT",
+      "note": "Unbranded red sports cars generated in Blender 5.3. Hero assets include independent wheel pivots and embedded procedural PBR textures."
+    },
+    {
+      "asset": "models/characters/pedestrian_variants.glb",
+      "source": "Project original — scripts/sanctuary/generate_pedestrian_variants.py",
+      "license": "MIT",
+      "note": "Instanced coat, hood and bag geometry generated in Blender 5.3."
+    },
+    {
+      "asset": "models/seoul/hangang_cruise.glb, hangang_cruise_lod.glb, civilian_airliner.glb, civilian_airliner_lod.glb",
+      "source": "Project original — scripts/sanctuary/generate_hanriver_and_airliner.py",
+      "license": "MIT",
+      "note": "Original unbranded Han River cruise boat and passenger airliner in Blender 5.3. Separate navigation lights and two levels of detail."
+    },
+    {
       "asset": "textures/hdri/day_puresky_1k.hdr",
       "source": "https://polyhaven.com/a/aristea_wreck_puresky",
       "license": "CC0 1.0"

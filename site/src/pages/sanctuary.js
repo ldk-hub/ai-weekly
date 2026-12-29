@@ -41,9 +41,10 @@ import { SCENIC_JUMP_PRESETS, searchSeoulStations, getStationMeta } from "./week
 import { SeoulMinimap } from "./weeklyland/SeoulMinimap.js";
 import { SeoulVehicleEngine, SEOUL_CARS } from "./weeklyland/SeoulVehicleEngine.js";
 import { SeoulPedestrianEngine } from "./weeklyland/SeoulPedestrianEngine.js";
+import { SeoulStreetFlow } from "./weeklyland/SeoulStreetFlow.js";
 import { SeoulRallyEngine, RALLY_START_POSE } from "./weeklyland/SeoulRallyEngine.js";
 import { updateCulling as updateOSMCulling } from "./weeklyland/SeoulOSMBuilder.js";
-import { updateCulling as updateUrbanCulling } from "./weeklyland/SeoulUrbanBlocks.js";
+import { syncUrbanTrafficSignals, updateCulling as updateUrbanCulling } from "./weeklyland/SeoulUrbanBlocks.js";
 import {
   updateYeongdeungpoHDCulling,
   getYeongdeungpoHDStats,
@@ -59,6 +60,15 @@ import { initAnalytics } from "../shared/analytics.js";
 initAnalytics("sanctuary");
 
 const THEME_KEY = "aiw-theme";
+const FEATURED_CAR_IDS = new Set(["crimson-sedan", "scarlet-coupe"]);
+
+function setHudText(el, value) {
+  if (el && el.textContent !== value) el.textContent = value;
+}
+
+function setHudAttribute(el, name, value) {
+  if (el && el.getAttribute(name) !== value) el.setAttribute(name, value);
+}
 
 function initThemeToggle() {
   const btn = document.getElementById("theme-toggle");
@@ -107,6 +117,7 @@ class WeeklyLandApp {
     this.clock = new THREE.Clock();
     this._rafId = 0;
     this._minimapElapsed = 0;
+    this._landmarkView = { cameraPos: null };
     this._presenceAccum = 0;
     this._broadcastPatchTimer = null;
     this.nearbySpot = null;
@@ -269,13 +280,17 @@ class WeeklyLandApp {
         this.hud?.updateParkStat?.(1 + (this.chat?.peers?.size || 0), count);
       },
     });
+    this.streetFlow = new SeoulStreetFlow();
+    this.vehicle.streetFlow = this.streetFlow;
     this.pedestrians = new SeoulPedestrianEngine(this.scene, this.terrain, {
       ydpHD,
+      streetFlow: this.streetFlow,
       buildingColliders: [
         ...(this.seoul?.osmBuildings || []),
         ...(this.seoul?.landmarkColliders || []),
       ],
     });
+    syncUrbanTrafficSignals(this.streetFlow);
     this._carHudHold = { boost: false, drift: false, jumpPulse: false };
     this.subway = new SeoulSubwayEngine(this.scene, this.terrain, {
       onStationAnnounce: (lineId, lineNo, stn, record) => {
@@ -820,16 +835,18 @@ class WeeklyLandApp {
       getPedestrianStats() {
         return app.pedestrians?.getStats?.() || { total: 0, visible: 0, yeongdeungpoCount: 0, finiteCoords: true };
       },
+      getStreetFlowStats() {
+        return app.streetFlow.getDebugSnapshot();
+      },
       whenAssetsReady(timeoutMs = 15000) {
         const startedAt = performance.now();
         const isReadyNow = () => {
-          const carModels = app.vehicle?.getTelemetry?.()?.blenderModelsLoaded || 0;
           const showcaseModels = app.rally?.modelsLoaded || 0;
           const ydpStats = getYeongdeungpoHDStats();
           const ydpReady = !ydpStats.active || ydpStats.heroModelsLoaded >= ydpStats.heroModelsTotal;
           const og = getRealisticAssetStats();
           return (
-            carModels >= 5 &&
+            app.vehicle?.isSelectedHeroReady() &&
             showcaseModels >= 3 &&
             ydpReady &&
             (og.hdriLoaded || 0) >= 1 &&
@@ -844,6 +861,7 @@ class WeeklyLandApp {
           return {
             ready,
             carModels: app.vehicle?.getTelemetry?.()?.blenderModelsLoaded || 0,
+            selectedCarReady: Boolean(app.vehicle?.isSelectedHeroReady()),
             showcaseModels: app.rally?.modelsLoaded || 0,
             ogAssets: og,
             elapsedMs: Math.round(performance.now() - startedAt),
@@ -925,7 +943,7 @@ class WeeklyLandApp {
           { name: "urban_blocks_populated", pass: (app.seoul?.urbanBlockCount || 0) >= 8000 },
           { name: "minimap_ready", pass: Boolean(app.minimap?.canvas) },
           { name: "seoul_vehicle_ready", pass: Boolean(carTele.finiteCoords) },
-          { name: "blender_cars_loaded", pass: (carTele.blenderModelsLoaded || 0) >= 5 },
+          { name: "selected_blender_car_loaded", pass: Boolean(app.vehicle?.isSelectedHeroReady()) },
           {
             name: "opengame_realistic_assets_loaded",
             pass:
@@ -1101,12 +1119,14 @@ class WeeklyLandApp {
     const grid = document.getElementById(containerId);
     if (!grid) return;
     const activeIdx = this.vehicle?.carIndex ?? 0;
-    grid.innerHTML = SEOUL_CARS.map((car, idx) => {
+    const cards = SEOUL_CARS.map((car, idx) => ({ car, idx, featured: FEATURED_CAR_IDS.has(car.id) }));
+    cards.sort((a, b) => Number(b.featured) - Number(a.featured));
+    grid.innerHTML = cards.map(({ car, idx, featured }) => {
       const hex = `#${(car.bodyColor >>> 0).toString(16).padStart(6, "0")}`;
-      const shortName = car.name.split(" ")[0];
+      const shortName = featured ? car.name : car.name.split(" ")[0];
       const topKmh = Math.round(car.boostSpeed * 3.8);
       return `
-        <button type="button" class="wl-garage-card ${idx === activeIdx ? "is-active" : ""}" data-garage-idx="${idx}" title="${car.subtitle}">
+        <button type="button" class="wl-garage-card ${idx === activeIdx ? "is-active" : ""}" data-garage-id="${car.id}" data-garage-idx="${idx}" aria-pressed="${idx === activeIdx}" title="${car.subtitle}">
           <span class="wl-garage-swatch" style="background:${hex}" aria-hidden="true"></span>
           <span class="wl-garage-meta">
             <strong>${shortName}</strong>
@@ -1135,7 +1155,9 @@ class WeeklyLandApp {
     if (avLbl) avLbl.textContent = spec.name;
     const activeIdx = this.vehicle?.carIndex ?? 0;
     document.querySelectorAll("[data-garage-idx]").forEach((el) => {
-      el.classList.toggle("is-active", Number(el.dataset.garageIdx) === activeIdx);
+      const active = Number(el.dataset.garageIdx) === activeIdx;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-pressed", String(active));
     });
   }
 
@@ -1181,7 +1203,10 @@ class WeeklyLandApp {
     const menu = document.getElementById("wl-game-menu");
     const setMenuOpen = (open) => {
       if (!menu) return;
-      if (open) this._closeGamePopovers({ keep: "menu" });
+      if (open) {
+        this._closeTopbarMoreDrawer();
+        this._closeGamePopovers({ keep: "menu" });
+      }
       menu.hidden = !open;
       menuBtn?.setAttribute("aria-expanded", String(open));
       menuBtn?.classList.toggle("is-active", open);
@@ -1567,45 +1592,51 @@ class WeeklyLandApp {
 
   _updateCarHud(tele) {
     if (!tele || !tele.active) return;
-    const hud = document.getElementById("wl-car-hud");
+    this._carHud ??= Object.fromEntries(Object.entries({
+      hud: "wl-car-hud",
+      speed: "wl-car-kmh",
+      gear: "wl-car-gear",
+      nitro: "wl-car-nitro-pct",
+      limit: "wl-car-limit",
+      rpmFill: "wl-car-rpm-fill",
+      nitroFill: "wl-car-nitro-fill",
+      rpmArc: "wl-car-rpm-arc",
+      nitroArc: "wl-car-nitro-arc",
+      fx: "wl-speed-fx",
+      status: "wl-car-status",
+    }).map(([key, id]) => [key, document.getElementById(id)]));
+    const { hud, speed, gear, nitro, limit, rpmFill, nitroFill, rpmArc, nitroArc, fx, status } = this._carHud;
     if (hud) {
       hud.classList.toggle("is-boosting", Boolean(tele.boosting));
       hud.classList.toggle("is-drifting", Boolean(tele.drifting && !tele.inWater));
       hud.classList.toggle("is-in-water", Boolean(tele.inWater));
     }
-    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-    setT("wl-car-kmh", String(tele.kmh));
-    setT("wl-car-gear", tele.inWater ? "W" : tele.gear);
-    setT("wl-car-nitro-pct", `${tele.nitro}%`);
-    setT("wl-car-limit", `LIM ${tele.speedLimitKmh}`);
+    setHudText(speed, String(tele.kmh));
+    setHudText(gear, tele.inWater ? "W" : String(tele.gear));
+    setHudText(nitro, `${tele.nitro}%`);
+    setHudText(limit, `LIM ${tele.speedLimitKmh}`);
     const rpmPct = Math.max(0, Math.min(100, Math.round(tele.rpm01 * 100)));
     const nitroPct = Math.max(0, Math.min(100, Number(tele.nitro) || 0));
-    const rpmFill = document.getElementById("wl-car-rpm-fill");
-    if (rpmFill) rpmFill.style.width = `${rpmPct}%`;
-    const nitroFill = document.getElementById("wl-car-nitro-fill");
-    if (nitroFill) nitroFill.style.width = `${nitroPct}%`;
-    const rpmArc = document.getElementById("wl-car-rpm-arc");
-    if (rpmArc) {
-      rpmArc.setAttribute("stroke-dashoffset", String((100 - rpmPct).toFixed(1)));
-      rpmArc.setAttribute("stroke", tele.rpm01 > 0.86 ? "#f43f5e" : tele.rpm01 > 0.62 ? "#facc15" : "#22d3ee");
-    }
-    const nitroArc = document.getElementById("wl-car-nitro-arc");
-    if (nitroArc) {
-      nitroArc.setAttribute("stroke-dashoffset", String((100 - nitroPct).toFixed(1)));
-    }
-    const fx = document.getElementById("wl-speed-fx");
+    const rpmWidth = `${rpmPct}%`;
+    const nitroWidth = `${nitroPct}%`;
+    if (rpmFill && rpmFill.style.width !== rpmWidth) rpmFill.style.width = rpmWidth;
+    if (nitroFill && nitroFill.style.width !== nitroWidth) nitroFill.style.width = nitroWidth;
+    setHudAttribute(rpmArc, "stroke-dashoffset", String(100 - rpmPct));
+    setHudAttribute(rpmArc, "stroke", tele.rpm01 > 0.86 ? "#f43f5e" : tele.rpm01 > 0.62 ? "#facc15" : "#22d3ee");
+    setHudAttribute(nitroArc, "stroke-dashoffset", (100 - nitroPct).toFixed(1));
     if (fx) {
       const highSpeed = tele.kmh > 95 || tele.boosting || tele.drifting || tele.inWater;
       fx.classList.toggle("is-active", highSpeed);
       fx.classList.toggle("is-in-water", Boolean(tele.inWater));
       const boostGlow = tele.boosting ? 1.0 : tele.driftBoostActive ? 0.85 : tele.kmh > 105 ? Math.min(0.45, (tele.kmh - 105) / 60) : 0;
       const driftGlow = tele.drifting && !tele.inWater ? 0.85 : 0;
-      fx.style.setProperty("--fx-boost", boostGlow.toFixed(2));
-      fx.style.setProperty("--fx-drift", driftGlow.toFixed(2));
+      const boostValue = boostGlow.toFixed(2);
+      const driftValue = driftGlow.toFixed(2);
+      if (fx.style.getPropertyValue("--fx-boost") !== boostValue) fx.style.setProperty("--fx-boost", boostValue);
+      if (fx.style.getPropertyValue("--fx-drift") !== driftValue) fx.style.setProperty("--fx-drift", driftValue);
     }
-    const status = document.getElementById("wl-car-status");
     if (status) {
-      status.textContent = tele.inWater
+      const label = tele.inWater
         ? `침수 · 리스폰 ${tele.respawnSec.toFixed(1)}s`
         : tele.driftBoostActive
           ? "DRIFT BOOST"
@@ -1617,7 +1648,8 @@ class WeeklyLandApp {
                 ? `DRIFT ${tele.driftTime.toFixed(1)}s`
                 : tele.drifting
                   ? "SLIP DRIFT"
-                  : `Q 드리프트 · LIM ${tele.speedLimitKmh}`;
+                : `드리프트 Q · 제한 ${tele.speedLimitKmh}`;
+      setHudText(status, label);
     }
   }
 
@@ -2896,7 +2928,10 @@ class WeeklyLandApp {
     }
 
     this.terrain.update(dt, isNight, { timeKey, isRaining });
-    this.seoul?.update(dt, isNight);
+    this._landmarkView.cameraPos = this.cameraRig.camera.position;
+    this.seoul?.update(dt, isNight, this._landmarkView);
+    this.streetFlow.update(dt);
+    syncUrbanTrafficSignals(this.streetFlow);
     const activeRiding = this.crowd.player.riding;
     const preRideSeat = activeRiding
       ? this.subway?.getSeatState(activeRiding.id, 0, activeRiding.carIndex || 0)

@@ -76,8 +76,10 @@ function unpackRoad(raw) {
   return { w: Number(raw?.w) || 4, cls: 2, isBridge: false, p: raw?.p || [] };
 }
 
+let _osmInterTexCache = null;
 function createOSMRoadTexture(kind = "major") {
   if (typeof document === "undefined") return null;
+  if (kind === "intersection" && _osmInterTexCache) return _osmInterTexCache;
   const w = kind === "major" ? 512 : 256;
   const h = 256;
   const canvas = document.createElement("canvas");
@@ -86,14 +88,24 @@ function createOSMRoadTexture(kind = "major") {
   const ctx = canvas.getContext("2d");
 
   // Korean granite-asphalt base with multi-scale mineral grain & worn tire tracks
-  ctx.fillStyle = kind === "major" ? "#2e343e" : kind === "bridge" ? "#3b4351" : "#363c46";
+  ctx.fillStyle = kind === "major" ? "#2e343e" : kind === "intersection" ? "#343b46" : kind === "bridge" ? "#3b4351" : "#363c46";
   ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 2800; i++) {
+  const grainCount = kind === "intersection" ? 3200 : 2800;
+  for (let i = 0; i < grainCount; i++) {
     const gx = (i * 73 + ((i * 19) & 31)) % w;
     const gy = (i * 137 + ((i * 13) & 15)) % h;
-    const shade = 36 + ((i * 19) % 36);
+    const shade = 40 + ((i * 19) % 38);
     ctx.fillStyle = `rgba(${shade},${shade + 3},${shade + 8},0.34)`;
     ctx.fillRect(gx, gy, i % 6 === 0 ? 3 : 2, 2);
+  }
+  if (kind === "intersection") {
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    _osmInterTexCache = tex;
+    return tex;
   }
   for (const tx of kind === "major" || kind === "bridge" ? [0.16, 0.36, 0.64, 0.84] : [0.30, 0.70]) {
     const tg = ctx.createLinearGradient(w * (tx - 0.06), 0, w * (tx + 0.06), 0);
@@ -141,21 +153,93 @@ function createOSMRoadTexture(kind = "major") {
   return tex;
 }
 
-const OSM_GRID_N = 3;
+const OSM_GRID_N = 6;
+const OSM_VIS_HYSTERESIS_M = 140;
+const OSM_SHADOW_HYSTERESIS_M = 90;
+const DETAIL_SHOW_M = 460;
+const DETAIL_HIDE_M = 560;
 let _activeDistrictChunks = [];
+const _lastValidOSMCam = { x: NaN, z: NaN };
+
+// Use the longest footprint edge as the heading of a cheap distant silhouette.
+function buildFarBuilding(points, bottomY, height) {
+  let ux = 1;
+  let uz = 0;
+  let longest = 0;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i], b = points[(i + 1) % points.length];
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const length = dx * dx + dz * dz;
+    if (length > longest) {
+      longest = length;
+      const scale = 1 / Math.sqrt(length);
+      ux = dx * scale;
+      uz = dz * scale;
+    }
+  }
+  let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+  for (const [x, z] of points) {
+    const u = x * ux + z * uz;
+    const v = z * ux - x * uz;
+    minU = Math.min(minU, u);
+    maxU = Math.max(maxU, u);
+    minV = Math.min(minV, v);
+    maxV = Math.max(maxV, v);
+  }
+  const u = (minU + maxU) * 0.5;
+  const v = (minV + maxV) * 0.5;
+  return {
+    x: u * ux - v * uz, y: bottomY + height * 0.5, z: u * uz + v * ux,
+    width: maxU - minU, height, depth: maxV - minV, heading: -Math.atan2(uz, ux),
+  };
+}
 
 function updateChunkListCulling(chunks, camX, camZ, horizonM = 1350) {
   if (!chunks || !chunks.length) return;
-  if (!Number.isFinite(camX) || !Number.isFinite(camZ)) return;
-  const r = Math.max(120, Number.isFinite(horizonM) ? horizonM : 1350);
-  const rSq = r * r;
+  let cx = camX;
+  let cz = camZ;
+  if (Number.isFinite(cx) && Number.isFinite(cz)) {
+    _lastValidOSMCam.x = cx;
+    _lastValidOSMCam.z = cz;
+  } else if (Number.isFinite(_lastValidOSMCam.x)) {
+    cx = _lastValidOSMCam.x;
+    cz = _lastValidOSMCam.z;
+  } else {
+    return;
+  }
+  const rShow = Math.max(120, Number.isFinite(horizonM) ? horizonM : 1350);
+  const rHide = rShow + OSM_VIS_HYSTERESIS_M;
+  const rShowSq = rShow * rShow;
+  const rHideSq = rHide * rHide;
+  const shadowOnR = Math.min(rShow * 0.58, 640);
+  const shadowOffR = shadowOnR + OSM_SHADOW_HYSTERESIS_M;
+  const shadowOnSq = shadowOnR * shadowOnR;
+  const shadowOffSq = shadowOffR * shadowOffR;
+
   for (let i = 0; i < chunks.length; i++) {
     const ch = chunks[i];
-    const dx = camX < ch.minX ? ch.minX - camX : camX > ch.maxX ? camX - ch.maxX : 0;
-    const dz = camZ < ch.minZ ? ch.minZ - camZ : camZ > ch.maxZ ? camZ - ch.maxZ : 0;
-    const vis = dx * dx + dz * dz <= rSq;
+    const dx = cx < ch.minX ? ch.minX - cx : cx > ch.maxX ? cx - ch.maxX : 0;
+    const dz = cz < ch.minZ ? ch.minZ - cz : cz > ch.maxZ ? cz - ch.maxZ : 0;
+    const dSq = dx * dx + dz * dz;
+    const wasVis = Boolean(ch.group.visible);
+    const vis = wasVis ? dSq <= rHideSq : dSq <= rShowSq;
     if (ch.group.visible !== vis) {
       ch.group.visible = vis;
+    }
+    if (vis && ch.far) {
+      const threshold = ch.detail.visible ? DETAIL_HIDE_M : DETAIL_SHOW_M;
+      const detail = dSq <= threshold * threshold;
+      ch.detail.visible = detail;
+      ch.far.visible = !detail;
+    }
+    if (vis && ch.detail.visible && ch.meshes?.length) {
+      const wantShadow = ch.shadowActive ? dSq <= shadowOffSq : dSq <= shadowOnSq;
+      if (ch.shadowActive !== wantShadow) {
+        ch.shadowActive = wantShadow;
+        for (let mi = 0; mi < ch.meshes.length; mi++) {
+          ch.meshes[mi].castShadow = wantShadow;
+        }
+      }
     }
   }
 }
@@ -166,7 +250,7 @@ export function updateCulling(camX, camZ, horizonM = 1350) {
 
 /**
  * Extrudes 13,500+ REAL OpenStreetMap Seoul buildings across the entire 4600m Line 2 circle
- * into coarse 3x3 district clusters (up to 7 batched PBR archetypes per district, zero UV stretching),
+ * into small spatial clusters with batched close façades and instanced distant silhouettes,
  * with fast camera-horizon culling via updateCulling(camX, camZ, horizonM),
  * plus dense 3-tier textured OSM roads (major, local, bridge decks), rooftop AC units & red beacons!
  */
@@ -196,6 +280,7 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
 
   const cellCount = OSM_GRID_N * OSM_GRID_N;
   const cellBuckets = Array.from({ length: cellCount }, () => ARCHETYPE_NAMES.map(() => []));
+  const farBuckets = Array.from({ length: cellCount }, () => []);
   const cellBounds = Array.from({ length: cellCount }, () => ({
     minX: Infinity,
     maxX: -Infinity,
@@ -205,6 +290,7 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
 
   const hvacSpots = [];
   const rooftopModuleSpots = [];
+  const solarSpots = [];
   const beaconSpots = [];
   const renderedBuildings = [];
 
@@ -291,6 +377,10 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     const gz = Math.max(0, Math.min(OSM_GRID_N - 1, Math.floor((cz + worldHalf) / cellSize)));
     const cellIdx = gz * OSM_GRID_N + gx;
     cellBuckets[cellIdx][archIdx].push(normalizeGeo(geo));
+    farBuckets[cellIdx].push({
+      ...buildFarBuilding(pts, gy + baseLift - (baseLift === 0 ? 1.8 : 0), extDepth),
+      archIdx,
+    });
     const cb = cellBounds[cellIdx];
     if (cx < cb.minX) cb.minX = cx;
     if (cx > cb.maxX) cb.maxX = cx;
@@ -299,6 +389,8 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
 
     if (totalH >= 26 && rooftopModuleSpots.length < 85 && renderedBuildings.length % 3 === 0) {
       rooftopModuleSpots.push({ x: cx, y: gy + totalH, z: cz, s: Math.min(2.4, 1.15 + totalH * 0.014) });
+    } else if (totalH >= 16 && totalH < 34 && solarSpots.length < 140 && renderedBuildings.length % 5 === 0) {
+      solarSpots.push({ x: cx, y: gy + totalH, z: cz, s: Math.min(2.2, 0.9 + totalH * 0.03) });
     } else if (totalH >= 14 && hvacSpots.length < 260) {
       hvacSpots.push({ x: cx, y: gy + totalH, z: cz, s: Math.min(2.2, 0.9 + totalH * 0.02) });
     }
@@ -313,6 +405,10 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
   osmClustersRoot.name = "SeoulOSM_DistrictClusters";
   osmClustersRoot.userData.isDynamic = true;
   const districtChunks = [];
+  const farGeo = new THREE.BoxGeometry(1, 1, 1);
+  const farMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const farDummy = new THREE.Object3D();
+  const farColors = ARCHETYPE_NAMES.map(name => getArchitecturalPBRMaterial(name).color.clone().multiplyScalar(0.74));
 
   for (let cellIdx = 0; cellIdx < cellCount; cellIdx++) {
     const gx = cellIdx % OSM_GRID_N;
@@ -320,9 +416,11 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
     const chunkGroup = new THREE.Group();
     chunkGroup.name = `SeoulOSM_District_${gx}_${gz}`;
     chunkGroup.userData.isDynamic = true;
+    const detail = new THREE.Group();
+    chunkGroup.add(detail);
 
     const archBuckets = cellBuckets[cellIdx];
-    let meshCount = 0;
+    const chunkMeshes = [];
     for (let i = 0; i < archBuckets.length; i++) {
       const geos = archBuckets[i];
       if (!geos.length) continue;
@@ -335,17 +433,37 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.name = `SeoulOSM_${ARCHETYPE_NAMES[i]}_${gx}_${gz}`;
-      chunkGroup.add(mesh);
-      meshCount++;
+      detail.add(mesh);
+      chunkMeshes.push(mesh);
     }
 
-    if (meshCount > 0) {
+    if (chunkMeshes.length > 0) {
       const cb = cellBounds[cellIdx];
+      const silhouettes = farBuckets[cellIdx];
+      const far = new THREE.InstancedMesh(farGeo, farMat, silhouettes.length);
+      far.name = `SeoulOSM_Silhouette_${gx}_${gz}`;
+      far.visible = false;
+      silhouettes.forEach(({ x, y, z, width, height, depth, heading, archIdx }, idx) => {
+        farDummy.position.set(x, y, z);
+        farDummy.rotation.y = heading;
+        farDummy.scale.set(width, height, depth);
+        farDummy.updateMatrix();
+        far.setMatrixAt(idx, farDummy.matrix);
+        far.setColorAt(idx, farColors[archIdx]);
+      });
+      far.instanceMatrix.needsUpdate = true;
+      far.instanceColor.needsUpdate = true;
+      far.computeBoundingSphere();
+      chunkGroup.add(far);
       osmClustersRoot.add(chunkGroup);
       districtChunks.push({
         gx,
         gz,
         group: chunkGroup,
+        detail,
+        far,
+        meshes: chunkMeshes,
+        shadowActive: true,
         minX: Number.isFinite(cb.minX) ? cb.minX : -worldHalf + gx * cellSize,
         maxX: Number.isFinite(cb.maxX) ? cb.maxX : -worldHalf + (gx + 1) * cellSize,
         minZ: Number.isFinite(cb.minZ) ? cb.minZ : -worldHalf + gz * cellSize,
@@ -385,6 +503,28 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
         },
       }
     );
+  }
+
+  // Mid-rise rooftop solar array banks (1 InstancedMesh draw call for visual skyline variety)
+  if (solarSpots.length) {
+    const pvMat = new THREE.MeshStandardMaterial({
+      color: 0x162b4a,
+      roughness: 0.24,
+      metalness: 0.62,
+      envMapIntensity: 1.35,
+    });
+    const pvInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.14, 1.55), pvMat, solarSpots.length);
+    const pvDummy = new THREE.Object3D();
+    solarSpots.forEach((u, idx) => {
+      pvDummy.position.set(u.x, u.y + 0.42, u.z);
+      pvDummy.rotation.set(0.28, (idx % 2) * Math.PI * 0.5, 0);
+      pvDummy.scale.set(u.s, 1, u.s);
+      pvDummy.updateMatrix();
+      pvInst.setMatrixAt(idx, pvDummy.matrix);
+    });
+    pvInst.instanceMatrix.needsUpdate = true;
+    pvInst.name = "SeoulOSM_RooftopSolar";
+    group.add(pvInst);
   }
 
   // Skyscraper red aviation warning beacons (1 draw call!)
@@ -644,18 +784,20 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
         maxClusterRadius: 8.0,
       });
       if (ixGeo) {
+        const interTex = createOSMRoadTexture("intersection");
         const interMat = enhanceRoadPBRMaterial(
           registerRainWetMaterial(
             new THREE.MeshStandardMaterial({
-              color: 0x303640,
+              ...(interTex ? { map: interTex } : {}),
+              color: interTex ? 0xffffff : 0x343b46,
               roughness: 0.86,
               metalness: 0.05,
               polygonOffset: true,
-              polygonOffsetFactor: -5,
+              polygonOffsetFactor: -4,
             }),
             { dryRough: 0.86, wetRough: 0.17, dryEnv: 0.95, wetEnv: 2.35 }
           ),
-          { puddleThreshold: 0.53 }
+          { puddleThreshold: 0.54, wearStrength: 0.14 }
         );
         const ixMesh = new THREE.Mesh(ixGeo, interMat);
         ixMesh.receiveShadow = true;
