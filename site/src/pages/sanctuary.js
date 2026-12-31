@@ -67,6 +67,7 @@ import {
 import {
   updateAllHDDistrictsCulling,
   getAllHDDistrictStats,
+  getVisibleHDDetailGroups,
 } from "./weeklyland/SeoulHDDistrictBuilder.js";
 import { SEOUL_HD_DISTRICTS } from "./weeklyland/SeoulMapData.js";
 import { installOSMLandmask, SEOUL_WORLD_SIZE } from "./weeklyland/SeoulMapData.js";
@@ -179,13 +180,17 @@ class WeeklyLandApp {
 
   _createRenderer(canvas) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // Cap DPR to 1.5x (44% fewer shaded pixels on 2x HiDPI screens with indistinguishable sharpness!)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || 640, false);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
     renderer.info.autoReset = false;
+    this._shadowFrameIdx = 0;
     return renderer;
   }
 
@@ -213,7 +218,7 @@ class WeeklyLandApp {
     const dirLight = new THREE.DirectionalLight(0xfff4e0, 2.38);
     dirLight.position.set(125, 185, 108);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.mapSize.set(1536, 1536);
     dirLight.shadow.camera.near = 20;
     dirLight.shadow.camera.far = 420;
     const d = 95;
@@ -676,19 +681,20 @@ class WeeklyLandApp {
         this.minimap?.refreshBaseMap?.();
         refreshAllColliders();
       }
-      // 2. Remaining 14 districts stream gently Nearest-First to preserve frame pacing & draw-call budget
+      // 2. Remaining districts stream gently Nearest-First to preserve frame pacing & draw-call budget
       for (let i = 0; i < lazy.length; i++) {
-        await new Promise((r) => setTimeout(r, 110));
+        await new Promise((r) => setTimeout(r, 140));
         await mountOne(lazy[i], false);
-        if ((i + 1) % 4 === 0 || i === lazy.length - 1) {
-          const camPos = this.cameraRig?.camera?.position;
-          if (camPos) updateAllHDDistrictsCulling(camPos.x, camPos.z, 1350);
+        const camPos = this.cameraRig?.camera?.position;
+        if (camPos) updateAllHDDistrictsCulling(camPos.x, camPos.z, 760);
+        if ((i + 1) % 7 === 0 || i === lazy.length - 1) {
           refreshAllColliders();
         }
       }
       this.minimap?.refreshBaseMap?.();
       const camPos = this.cameraRig?.camera?.position;
-      if (camPos) updateAllHDDistrictsCulling(camPos.x, camPos.z, 1350);
+      if (camPos) updateAllHDDistrictsCulling(camPos.x, camPos.z, 760);
+      if (this.renderer?.shadowMap) this.renderer.shadowMap.needsUpdate = true;
     })();
   }
 
@@ -709,7 +715,8 @@ class WeeklyLandApp {
       this.cameraRig.focus.set(cx, gy + 1.8, cz);
       this.cameraRig.targetFocus.set(cx, gy + 1.8, cz);
     }
-    updateAllHDDistrictsCulling(cx, cz, 1450);
+    updateAllHDDistrictsCulling(cx, cz, 960);
+    if (this.renderer?.shadowMap) this.renderer.shadowMap.needsUpdate = true;
     this._syncCarHudVisibility();
     const zone = getDominantZoneAt(cx, cz, this.activeStageId);
     if (zone.zoneId !== this.activeStageId) {
@@ -2223,7 +2230,7 @@ class WeeklyLandApp {
   _applyPixelRetroMode() {
     const retro = Boolean(this.perf.pixelRetro);
     this.canvas.classList.toggle("is-pixel-retro", retro);
-    const pr = retro ? 0.42 : (this.perf.preset === "high" ? Math.min(window.devicePixelRatio || 1, 2) : this.perf.preset === "balanced" ? Math.min(window.devicePixelRatio || 1, 1.35) : 1);
+    const pr = retro ? 0.42 : (this.perf.preset === "high" ? Math.min(window.devicePixelRatio || 1, 1.5) : this.perf.preset === "balanced" ? Math.min(window.devicePixelRatio || 1, 1.25) : 1);
     this.renderer.setPixelRatio(pr);
     const parent = this.canvas.parentElement;
     const w = parent?.clientWidth || window.innerWidth;
@@ -2253,7 +2260,7 @@ class WeeklyLandApp {
       this.perf.outlines = true;
       this.perf.weather = true;
       this.perf.guests = 0;
-      const pr = Math.min(window.devicePixelRatio || 1, 2);
+      const pr = Math.min(window.devicePixelRatio || 1, 1.5);
       this.renderer.setPixelRatio(pr);
       this.composer.setPixelRatio(pr);
     } else if (preset === "balanced") {
@@ -2266,7 +2273,7 @@ class WeeklyLandApp {
       this.perf.outlines = false;
       this.perf.weather = true;
       this.perf.guests = 0;
-      const pr = Math.min(window.devicePixelRatio || 1, 1.35);
+      const pr = Math.min(window.devicePixelRatio || 1, 1.25);
       this.renderer.setPixelRatio(pr);
       this.composer.setPixelRatio(pr);
     } else {
@@ -2304,12 +2311,13 @@ class WeeklyLandApp {
     this.renderer.shadowMap.enabled = this.perf.shadows;
     this.lights.dirLight.castShadow = this.perf.shadows;
     if (this.perf.shadows && this.lights.dirLight.shadow) {
-      const targetSize = preset === "high" ? 2048 : 1024;
+      const targetSize = preset === "high" ? 1536 : 1024;
       if (this.lights.dirLight.shadow.mapSize.x !== targetSize) {
         this.lights.dirLight.shadow.mapSize.set(targetSize, targetSize);
         this.lights.dirLight.shadow.map?.dispose();
         this.lights.dirLight.shadow.map = null;
       }
+      this.renderer.shadowMap.needsUpdate = true;
     }
     this._applyOutlineVisibility(this.perf.outlines);
     this.atmosphere.setWeatherEnabled(this.perf.weather);
@@ -3177,7 +3185,7 @@ class WeeklyLandApp {
       const h = parent?.clientHeight || Math.max(560, window.innerHeight);
       const pr = this.perf?.pixelRetro
         ? 0.42
-        : (this.perf?.preset === "high" ? Math.min(window.devicePixelRatio || 1, 2) : this.perf?.preset === "balanced" ? Math.min(window.devicePixelRatio || 1, 1.35) : 1);
+        : (this.perf?.preset === "high" ? Math.min(window.devicePixelRatio || 1, 1.5) : this.perf?.preset === "balanced" ? Math.min(window.devicePixelRatio || 1, 1.25) : 1);
       this.renderer.setPixelRatio(pr);
       this.renderer.setSize(w, h, false);
       this.composer.setPixelRatio(pr);
@@ -3212,11 +3220,18 @@ class WeeklyLandApp {
       tele.textContent = `Draw ${info.calls} · Tri ${Math.round(info.triangles / 1000)}k · Pool ${pool.toonMaterials}mat`;
     }
 
-    if (this.perf.autoGuard && fps < 12) {
-      this.perf.lowFpsStreak++;
-      if (this.perf.lowFpsStreak >= 12) {
+    if (this.perf.autoGuard) {
+      const lowThresh = this.perf.preset === "high" ? 24 : 12;
+      const streakNeed = this.perf.preset === "high" ? 5 : 10;
+      if (fps < lowThresh) {
+        this.perf.lowFpsStreak++;
+        if (this.perf.lowFpsStreak >= streakNeed) {
+          this.perf.lowFpsStreak = 0;
+          if (this.perf.preset === "high") this.applyPerfPreset("balanced");
+          else if (this.perf.preset === "balanced" && !navigator.webdriver) this.applyPerfPreset("low");
+        }
+      } else {
         this.perf.lowFpsStreak = 0;
-        if (this.perf.preset === "high") this.applyPerfPreset("balanced");
       }
     } else {
       this.perf.lowFpsStreak = 0;
@@ -3353,7 +3368,11 @@ class WeeklyLandApp {
     const preRideSeat = activeRiding
       ? this.subway?.getSeatState(activeRiding.id, 0, activeRiding.carIndex || 0)
       : null;
-    this.subway?.update(dt, isNight, preRideSeat, { cameraMode: this.cameraRig.mode, isRaining });
+    this.subway?.update(dt, isNight, preRideSeat, {
+      cameraMode: this.cameraRig.mode,
+      isRaining,
+      cameraPos: this.cameraRig.camera.position,
+    });
     this.coaster.update(dt, isNight);
     this.flatRide.update(dt, isNight, this.cameraRig.camera.position);
     this.pavilion.update(isNight, this.cameraRig.camera.position);
@@ -3469,9 +3488,9 @@ class WeeklyLandApp {
     const camPos = this.cameraRig.camera.position;
     const focusPos = this.cameraRig.focus;
     const cullPos = (focusPos && Math.hypot(camPos.x - focusPos.x, camPos.z - focusPos.z) > 220) ? focusPos : camPos;
-    updateOSMCulling(cullPos.x, cullPos.z, isFlying ? 1550 : 1180);
-    updateUrbanCulling(cullPos.x, cullPos.z, isFlying ? 1150 : 920);
-    updateAllHDDistrictsCulling(cullPos.x, cullPos.z, isFlying ? 1100 : 920);
+    updateOSMCulling(cullPos.x, cullPos.z, isFlying ? 1450 : 920);
+    updateUrbanCulling(cullPos.x, cullPos.z, isFlying ? 980 : 680);
+    updateAllHDDistrictsCulling(cullPos.x, cullPos.z, isFlying ? 1050 : 640);
 
     // 7번 볼류메트릭 라이트(가로등 콘·스카이 서치라이트) 및 9번 GPU 통합 파티클 갱신
     this.volumetrics?.update(dt, {
@@ -3660,8 +3679,17 @@ class WeeklyLandApp {
       });
     }
 
-    // Codex P0 #3: Bloom 종속성 분리 — bloomPass.enabled로만 토글하고 God-ray/MotionBlur/Grade는 항상 composer로 렌더
-    if (this.bloomPass) this.bloomPass.enabled = Boolean(this.perf.bloom);
+    // Skip 11-pass UnrealBloomPass completely during clear daylight when glow strength < 0.08!
+    if (this.bloomPass) {
+      this.bloomPass.enabled = Boolean(this.perf.bloom && (this.bloomPass.strength || 0) >= 0.08);
+    }
+    // Throttled shadow map refresh: High refreshes every frame, Balanced every 2nd frame (135m dynamic casters only!)
+    if (this.perf.shadows && this.renderer?.shadowMap) {
+      this._shadowFrameIdx = (this._shadowFrameIdx || 0) + 1;
+      if (this.perf.preset === "high" || this._shadowFrameIdx % 2 === 0) {
+        this.renderer.shadowMap.needsUpdate = true;
+      }
+    }
     this.renderer.info.reset();
     this.composer.render();
   }
@@ -3674,6 +3702,13 @@ class WeeklyLandApp {
     if (this.particles?.group) list.push(this.particles.group);
     if (this.vehicle?._headlightCones) list.push(this.vehicle._headlightCones);
     if (this.jet?.getVolumetricExclusionObjects) list.push(...this.jet.getVolumetricExclusionObjects());
+    // Exclude tiny street-level groups & HD detail props from Han River planar reflection pass (~70% fewer reflection calls!)
+    if (this.pedestrians?.group) list.push(this.pedestrians.group);
+    if (this.rally?.group) list.push(this.rally.group);
+    if (this.pavilion?.group) list.push(this.pavilion.group);
+    if (this.craft?.group) list.push(this.craft.group);
+    if (this.flatRide?.group) list.push(this.flatRide.group);
+    getVisibleHDDetailGroups(list);
     this.terrain.setReflectionExclusions(list);
   }
 

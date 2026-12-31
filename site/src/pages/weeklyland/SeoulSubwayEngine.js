@@ -2139,8 +2139,12 @@ export class SeoulSubwayEngine {
     };
   }
 
-  update(dt, isNight, ridingSeat = null, { cameraMode = "ride_pov", isRaining = false } = {}) {
+  update(dt, isNight, ridingSeat = null, { cameraMode = "ride_pov", isRaining = false, cameraPos = null } = {}) {
     const stepDt = Math.min(dt, 0.05);
+    const camX = cameraPos ? cameraPos.x : NaN;
+    const camZ = cameraPos ? cameraPos.z : NaN;
+    const hasCam = Number.isFinite(camX) && Number.isFinite(camZ);
+    const trainCullSq = 680 * 680;
     if (this._lastNight !== isNight) {
       this._lastNight = isNight;
       const inten = isNight ? 1.25 : 0.04;
@@ -2243,10 +2247,11 @@ export class SeoulSubwayEngine {
           const car = tr.cars[ci];
           const f = this._sampleFrameAtS(inst, tr.s + car.offsetS);
           const isSubmerged = f.pos.y < -1.0;
-          car.mesh.visible = (!isSubmerged || ridingUnderground) && !(insideLeadCab && ci === 0);
-          if (!car.mesh.visible) continue;
           const wx = f.pos.x + f.right.x * tr.trackOffset;
           const wz = f.pos.z + f.right.z * tr.trackOffset;
+          const inRange = !hasCam || isPlayerTrain || ((wx - camX) * (wx - camX) + (wz - camZ) * (wz - camZ) <= trainCullSq);
+          car.mesh.visible = inRange && (!isSubmerged || ridingUnderground) && !(insideLeadCab && ci === 0);
+          if (!car.mesh.visible) continue;
           car.mesh.position.set(wx, f.pos.y + 0.14, wz);
           this._tmpTan.copy(f.tangent);
           if (tr.dir < 0) this._tmpTan.negate();

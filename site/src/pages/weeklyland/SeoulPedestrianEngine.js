@@ -1090,17 +1090,15 @@ export class SeoulPedestrianEngine {
     if (!this._meshes || !this.agents.length) return;
     const cullX = cameraPos ? cameraPos.x : (playerPos?.x ?? 0);
     const cullZ = cameraPos ? cameraPos.z : (playerPos?.z ?? 0);
-    const cullDistSq = 240 * 240;
+    const cullDistSq = 185 * 185;
     const {
       head, hair, hairLong, torso, torsoCoat, backpack, tote,
       leftLeg, rightLeg, leftArm, rightArm, umbrella, shadow,
     } = this._meshes;
-    let dirty = false;
-    let visible = 0;
 
     // Step Yuka steering AI (non-hub walkers; near 10Hz / far 2Hz decision throttling)
     if (this._yuka) {
-      this._yuka.step(dt, playerPos, { activeCenterX: cullX, activeCenterZ: cullZ, activeRadius: 260, nearRadius: 90 });
+      this._yuka.step(dt, playerPos, { activeCenterX: cullX, activeCenterZ: cullZ, activeRadius: 210, nearRadius: 90 });
     }
 
     // Step signalized hub crosswalk walkers against shared SeoulStreetFlow SSOT
@@ -1108,24 +1106,29 @@ export class SeoulPedestrianEngine {
       stepPedestrianAgent(this.hubCrosswalkAgents[k], dt, playerPos, this.streetFlow);
     }
 
+    // Compact ONLY visible walkers into contiguous [0..count-1] slots so GPU renders ~20K tris instead of 430K tris!
+    let cBase = 0;
+    let cHair = 0;
+    let cHairLong = 0;
+    let cTorso = 0;
+    let cCoat = 0;
+    let cPack = 0;
+    let cTote = 0;
+    let cUmb = 0;
+    const col = this._color;
+
     for (let i = 0; i < this.agents.length; i++) {
       const a = this.agents[i];
       if (!this._yuka && !a.isHubCrosswalk) stepPedestrianAgent(a, dt, playerPos, this.streetFlow);
 
       const dSq = (a.x - cullX) * (a.x - cullX) + (a.z - cullZ) * (a.z - cullZ);
-      const isVis = dSq <= cullDistSq;
-      if (!isVis) {
-        if (a.wasVisible) {
-          this._hideInstance(i);
-          a.wasVisible = false;
-          dirty = true;
-        }
+      if (dSq > cullDistSq) {
+        a.wasVisible = false;
         continue;
       }
 
       a.wasVisible = true;
-      dirty = true;
-      visible++;
+      const bi = cBase++;
 
       // Cache ground height while waiting or moving < 0.35m
       if (!Number.isFinite(a.lastGroundX) || Math.hypot(a.x - a.lastGroundX, a.z - a.lastGroundZ) > 0.35) {
@@ -1145,78 +1148,87 @@ export class SeoulPedestrianEngine {
       const waving = a.waveTimer > 0;
       const waveAngle = waving ? Math.sin(a.waveTimer * 14.0) * 0.35 : 0;
 
-      // Ground-to-crown scaled around ~1.22u (height variety ~1.11u..1.35u with shared instanced materials)
-      this._writePart(leftLeg, i, a.x, wy, a.z, h, -0.075 * ws, 0.22 * hs, Math.sin(swing) * 0.06 * hs, swing, hs, 0, ws);
-      this._writePart(rightLeg, i, a.x, wy, a.z, h, 0.075 * ws, 0.22 * hs, Math.sin(-swing) * 0.06 * hs, -swing, hs, 0, ws);
+      // Ground-to-crown scaled around ~1.22u with compacted instance matrices & colors
+      this._writePart(leftLeg, bi, a.x, wy, a.z, h, -0.075 * ws, 0.22 * hs, Math.sin(swing) * 0.06 * hs, swing, hs, 0, ws);
+      this._writePart(rightLeg, bi, a.x, wy, a.z, h, 0.075 * ws, 0.22 * hs, Math.sin(-swing) * 0.06 * hs, -swing, hs, 0, ws);
+      col.setHex(a.pantsColor);
+      leftLeg.setColorAt(bi, col);
+      rightLeg.setColorAt(bi, col);
 
-      const useCoat = a.torsoStyle === "coat";
-      if (useCoat) {
-        this._writePart(torsoCoat, i, a.x, wy, a.z, h, 0, 0.65 * hs + bob, 0, 0, hs, 0, ws);
-        this._hidePart(torso, i);
+      if (a.torsoStyle === "coat") {
+        const ci = cCoat++;
+        this._writePart(torsoCoat, ci, a.x, wy, a.z, h, 0, 0.65 * hs + bob, 0, 0, hs, 0, ws);
+        torsoCoat.setColorAt(ci, col.setHex(a.torsoColor));
       } else {
-        this._writePart(torso, i, a.x, wy, a.z, h, 0, 0.65 * hs + bob, 0, 0, hs, 0, ws);
-        this._hidePart(torsoCoat, i);
+        const ti = cTorso++;
+        this._writePart(torso, ti, a.x, wy, a.z, h, 0, 0.65 * hs + bob, 0, 0, hs, 0, ws);
+        torso.setColorAt(ti, col.setHex(a.torsoColor));
       }
 
       if (a.bagStyle === "backpack") {
-        this._writePart(backpack, i, a.x, wy, a.z, h, 0, 0.67 * hs + bob, -0.115 * ws, 0, hs, 0, ws);
-        this._hidePart(tote, i);
+        const pi = cPack++;
+        this._writePart(backpack, pi, a.x, wy, a.z, h, 0, 0.67 * hs + bob, -0.115 * ws, 0, hs, 0, ws);
+        backpack.setColorAt(pi, col.setHex(a.bagColor));
       } else if (a.bagStyle === "tote") {
-        this._writePart(tote, i, a.x, wy, a.z, h, -0.165 * ws, 0.50 * hs + bob, -0.02 * ws, swing * 0.18, hs, 0, ws);
-        this._hidePart(backpack, i);
-      } else {
-        this._hidePart(backpack, i);
-        this._hidePart(tote, i);
+        const ti = cTote++;
+        this._writePart(tote, ti, a.x, wy, a.z, h, -0.165 * ws, 0.50 * hs + bob, -0.02 * ws, swing * 0.18, hs, 0, ws);
+        tote.setColorAt(ti, col.setHex(a.bagColor));
       }
 
-      this._writePart(leftArm, i, a.x, wy, a.z, h, -0.185 * ws, 0.64 * hs + bob, Math.sin(-swing) * 0.04, -swing * 0.8, hs, 0, ws);
+      this._writePart(leftArm, bi, a.x, wy, a.z, h, -0.185 * ws, 0.64 * hs + bob, Math.sin(-swing) * 0.04, -swing * 0.8, hs, 0, ws);
       if (waving) {
-        this._writePart(rightArm, i, a.x, wy, a.z, h, 0.21 * ws, 0.96 * hs + bob, 0.04, -2.55, hs, waveAngle, ws);
+        this._writePart(rightArm, bi, a.x, wy, a.z, h, 0.21 * ws, 0.96 * hs + bob, 0.04, -2.55, hs, waveAngle, ws);
       } else {
-        this._writePart(rightArm, i, a.x, wy, a.z, h, 0.185 * ws, 0.64 * hs + bob, Math.sin(swing) * 0.04, swing * 0.8, hs, 0, ws);
+        this._writePart(rightArm, bi, a.x, wy, a.z, h, 0.185 * ws, 0.64 * hs + bob, Math.sin(swing) * 0.04, swing * 0.8, hs, 0, ws);
       }
-      this._writePart(head, i, a.x, wy, a.z, h, 0, 0.99 * hs + bob, 0, 0, 1.0, 0, 1.0);
+      col.setHex(a.torsoColor);
+      leftArm.setColorAt(bi, col);
+      rightArm.setColorAt(bi, col);
+
+      this._writePart(head, bi, a.x, wy, a.z, h, 0, 0.99 * hs + bob, 0, 0, 1.0, 0, 1.0);
+      head.setColorAt(bi, col.setHex(a.skinColor));
+
       if (a.hairStyle === "long") {
-        this._writePart(hairLong, i, a.x, wy, a.z, h, 0, 1.02 * hs + bob, 0, 0, 1.0, 0, 1.0);
-        this._hidePart(hair, i);
+        const hi = cHairLong++;
+        this._writePart(hairLong, hi, a.x, wy, a.z, h, 0, 1.02 * hs + bob, 0, 0, 1.0, 0, 1.0);
+        hairLong.setColorAt(hi, col.setHex(a.hairColor));
       } else {
-        this._writePart(hair, i, a.x, wy, a.z, h, 0, 1.02 * hs + bob, 0, 0, 1.0, 0, 1.0);
-        this._hidePart(hairLong, i);
+        const hi = cHair++;
+        this._writePart(hair, hi, a.x, wy, a.z, h, 0, 1.02 * hs + bob, 0, 0, 1.0, 0, 1.0);
+        hair.setColorAt(hi, col.setHex(a.hairColor));
       }
-      this._writePart(shadow, i, a.x, wy, a.z, 0, 0, 0.025, 0, 0, 1, 0, ws);
+
+      this._writePart(shadow, bi, a.x, wy, a.z, 0, 0, 0.025, 0, 0, 1, 0, ws);
       if (isRaining) {
-        this._writePart(umbrella, i, a.x, wy, a.z, h, 0.02, 1.38 * hs + bob, 0, 0, 1, 0, 1);
-      } else if (this._hadUmbrellas) {
-        this._hidePart(umbrella, i);
+        const ui = cUmb++;
+        this._writePart(umbrella, ui, a.x, wy, a.z, h, 0.02, 1.38 * hs + bob, 0, 0, 1, 0, 1);
+        umbrella.setColorAt(ui, col.setHex(a.umbrellaColor));
       }
     }
 
-    if (!isRaining && this._hadUmbrellas) {
-      for (let i = 0; i < this.agents.length; i++) {
-        this._hidePart(umbrella, i);
+    const syncCompacted = (m, n, hasColor = true) => {
+      m.count = n;
+      m.visible = n > 0;
+      if (n > 0) {
+        m.instanceMatrix.needsUpdate = true;
+        if (hasColor && m.instanceColor) m.instanceColor.needsUpdate = true;
       }
-      umbrella.instanceMatrix.needsUpdate = true;
-      this._hadUmbrellas = false;
-    } else if (isRaining) {
-      this._hadUmbrellas = true;
-    }
-
-    this._visibleCount = visible;
-    if (dirty) {
-      head.instanceMatrix.needsUpdate = true;
-      hair.instanceMatrix.needsUpdate = true;
-      hairLong.instanceMatrix.needsUpdate = true;
-      torso.instanceMatrix.needsUpdate = true;
-      torsoCoat.instanceMatrix.needsUpdate = true;
-      backpack.instanceMatrix.needsUpdate = true;
-      tote.instanceMatrix.needsUpdate = true;
-      leftLeg.instanceMatrix.needsUpdate = true;
-      rightLeg.instanceMatrix.needsUpdate = true;
-      leftArm.instanceMatrix.needsUpdate = true;
-      rightArm.instanceMatrix.needsUpdate = true;
-      shadow.instanceMatrix.needsUpdate = true;
-      if (isRaining) umbrella.instanceMatrix.needsUpdate = true;
-    }
+    };
+    syncCompacted(head, cBase, true);
+    syncCompacted(leftLeg, cBase, true);
+    syncCompacted(rightLeg, cBase, true);
+    syncCompacted(leftArm, cBase, true);
+    syncCompacted(rightArm, cBase, true);
+    syncCompacted(shadow, cBase, false);
+    syncCompacted(hair, cHair, true);
+    syncCompacted(hairLong, cHairLong, true);
+    syncCompacted(torso, cTorso, true);
+    syncCompacted(torsoCoat, cCoat, true);
+    syncCompacted(backpack, cPack, true);
+    syncCompacted(tote, cTote, true);
+    syncCompacted(umbrella, cUmb, true);
+    this._hadUmbrellas = isRaining && cUmb > 0;
+    this._visibleCount = cBase;
 
     // Update nearby animated Blender v3 plaza hero characters (distance-culled for 60 FPS)
     const heroCullSq = 110 * 110;

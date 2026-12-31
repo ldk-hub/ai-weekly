@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { sampleSeoulRiverCarve } from "./SeoulMapData.js";
 
 /**
  * 위클리 서울 3D — 한강·석촌호수 실시간 평면 반사(Planar Reflections) 렌더러
@@ -167,11 +168,11 @@ export class PlanarWaterReflector extends THREE.Mesh {
 
   _computeTargetDims(w, h) {
     const isReduced = this._preset === "balanced" || this._preset === "low";
-    const scale = isReduced ? 0.35 : 0.5;
-    const maxW = isReduced ? 640 : 960;
-    const maxH = isReduced ? 360 : 540;
-    const rw = Math.max(320, Math.min(maxW, Math.round(Math.max(1, w) * scale)));
-    const rh = Math.max(180, Math.min(maxH, Math.round(Math.max(1, h) * scale)));
+    const scale = isReduced ? 0.32 : 0.42;
+    const maxW = isReduced ? 512 : 768;
+    const maxH = isReduced ? 288 : 432;
+    const rw = Math.max(256, Math.min(maxW, Math.round(Math.max(1, w) * scale)));
+    const rh = Math.max(144, Math.min(maxH, Math.round(Math.max(1, h) * scale)));
     return { rw, rh };
   }
 
@@ -190,10 +191,35 @@ export class PlanarWaterReflector extends THREE.Mesh {
     return rt;
   }
 
+  _isWaterPotentiallyVisible(camera) {
+    // High-altitude flight / drone views can see Han River from anywhere
+    if (camera.position.y >= 65) return true;
+    const cx = camera.position.x;
+    const cz = camera.position.z;
+    // Near Seokchon Lake (x≈1806, z≈378) or directly near carved Han River / Saetgang
+    if (Math.hypot(cx - 1806, cz - 378) < 420) return true;
+    if (sampleSeoulRiverCarve(cx, cz) < -0.02) return true;
+    // Sample 3 forward-frustum probes (180m, 360m, 540m) along camera look direction
+    _rotMat.extractRotation(camera.matrixWorld);
+    _lookAtPos.set(0, 0, -1).applyMatrix4(_rotMat);
+    const fx = _lookAtPos.x;
+    const fz = _lookAtPos.z;
+    for (let d = 180; d <= 540; d += 180) {
+      const px = cx + fx * d;
+      const pz = cz + fz * d;
+      if (sampleSeoulRiverCarve(px, pz) < -0.02) return true;
+      if (Math.hypot(px - 1806, pz - 378) < 280) return true;
+    }
+    return false;
+  }
+
   _captureReflection(renderer, scene, camera) {
     if (!this._enabled || this._isRenderingReflection) return;
     if (!this._rt || !camera?.isPerspectiveCamera) return;
     if (camera.position.y <= this.waterLevel + 0.08) return;
+
+    // Skip full second-pass reflection render when camera is deep inland (Gangnam/Jongno/Nowon) with no water in view!
+    if (!this._needsRefresh && !this._isWaterPotentiallyVisible(camera)) return;
 
     // 카메라 12m 이상 점프 컷 시 강제 반사 재캡처 (Balanced/Low 포함)
     if (Number.isFinite(this._lastCamPos.x)) {
@@ -203,10 +229,10 @@ export class PlanarWaterReflector extends THREE.Mesh {
     }
     this._lastCamPos.copy(camera.position);
 
-    // Balanced/Low 프리셋은 유효 캡처 완료 이후에만 2프레임당 1회 갱신
+    // 프레임 주기 조절: High 2프레임 / Balanced·Low 3프레임 주기 (유효 캡처 완료 이후)
     this._frameIdx++;
-    const reducedRate = this._preset === "balanced" || this._preset === "low";
-    if (reducedRate && !this._needsRefresh && this._frameIdx % 2 !== 0) return;
+    const step = this._preset === "balanced" || this._preset === "low" ? 3 : 2;
+    if (!this._needsRefresh && this._frameIdx % step !== 0) return;
 
     _reflWorldPos.setFromMatrixPosition(this.matrixWorld);
     _camWorldPos.setFromMatrixPosition(camera.matrixWorld);
@@ -230,7 +256,7 @@ export class PlanarWaterReflector extends THREE.Mesh {
     vc.aspect = camera.aspect;
     vc.zoom = camera.zoom;
     vc.near = camera.near;
-    vc.far = Math.min(camera.far, 1450);
+    vc.far = Math.min(camera.far, this._preset === "high" ? 1150 : 950);
     vc.updateMatrixWorld();
     vc.updateProjectionMatrix();
 

@@ -568,7 +568,7 @@ export class SeoulLandmarkEngine {
       }
     }
     if (newBuildings.length) {
-      mountDistrictNeonSigns(this.group, this.terrain, newBuildings, this.nightGlowMats, { maxSigns: 16, maxBeacons: 0 });
+      mountDistrictNeonSigns(hdRes.detailGroup || this.group, this.terrain, newBuildings, this.nightGlowMats, { maxSigns: 14, maxBeacons: 0 });
     }
     this.urbanBlockCount += hdRes.stats?.buildings || 0;
     return {

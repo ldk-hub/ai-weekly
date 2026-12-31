@@ -318,7 +318,9 @@ function registerInstancedCulling(meshes, placements, { smallDetail = false } = 
 }
 
 function applyEntryCulling(entry, camX, camZ, horizonM) {
-  const effectiveR = horizonM <= 1250 && entry.smallDetail ? Math.min(horizonM, 720) : horizonM;
+  const effectiveR = entry.smallDetail
+    ? Math.min(horizonM, horizonM > 1100 ? 520 : 360)
+    : horizonM;
   const rSq = effectiveR * effectiveR;
   const { count, posXZ, meshRecords } = entry;
 
@@ -406,6 +408,28 @@ export function getUrbanCullingStats() {
  * Loads a Poly Haven / Khronos / OpenGame .glb prop ONCE and renders all placements via GPU InstancedMesh
  * with distance-horizon instance culling!
  */
+// Shared pre-baked GPU geometry + material cache per GLB URL (avoids cloning 21× across HD districts!)
+const _bakedGLBPropParts = new Map();
+
+function getBakedGLBParts(url, gltf, materialTweak = null) {
+  let parts = _bakedGLBPropParts.get(url);
+  if (!parts) {
+    parts = [];
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((ch) => {
+      if (!ch.isMesh || !ch.geometry) return;
+      const geo = ch.geometry.clone();
+      geo.applyMatrix4(ch.matrixWorld);
+      const mat = Array.isArray(ch.material)
+        ? ch.material.map((m) => { const cm = m.clone(); materialTweak?.(cm, ch); return cm; })
+        : (() => { const cm = ch.material.clone(); materialTweak?.(cm, ch); return cm; })();
+      parts.push({ geo, mat });
+    });
+    _bakedGLBPropParts.set(url, parts);
+  }
+  return parts;
+}
+
 export function instanceGLBProp(
   parentGroup,
   url,
@@ -419,14 +443,9 @@ export function instanceGLBProp(
     const dummy = new THREE.Object3D();
     const tmpColor = new THREE.Color();
     const createdMeshes = [];
-    gltf.scene.updateMatrixWorld(true);
-    gltf.scene.traverse((ch) => {
-      if (!ch.isMesh || !ch.geometry) return;
-      const geo = ch.geometry.clone();
-      geo.applyMatrix4(ch.matrixWorld);
-      const mat = Array.isArray(ch.material)
-        ? ch.material.map((m) => { const cm = m.clone(); materialTweak?.(cm, ch); return cm; })
-        : (() => { const cm = ch.material.clone(); materialTweak?.(cm, ch); return cm; })();
+    const bakedParts = getBakedGLBParts(url, gltf, materialTweak);
+    for (let pi = 0; pi < bakedParts.length; pi++) {
+      const { geo, mat } = bakedParts[pi];
       const inst = new THREE.InstancedMesh(geo, mat, placements.length);
       inst.castShadow = castShadow;
       inst.receiveShadow = receiveShadow;
@@ -448,7 +467,7 @@ export function instanceGLBProp(
       if (hasColor && inst.instanceColor) inst.instanceColor.needsUpdate = true;
       parentGroup.add(inst);
       createdMeshes.push(inst);
-    });
+    }
     if (createdMeshes.length > 0) {
       registerInstancedCulling(createdMeshes, placements, { smallDetail: isSmall });
       recordLoadedPropAsset(category);

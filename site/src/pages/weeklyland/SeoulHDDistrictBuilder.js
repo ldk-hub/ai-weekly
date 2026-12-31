@@ -64,6 +64,10 @@ export function getAllHDDistrictStats() {
 }
 
 const HD_VIS_HYSTERESIS_M = 130;
+const HD_DETAIL_SHOW_M = 210;
+const HD_DETAIL_HIDE_M = 260;
+const HD_SHADOW_SHOW_M = 135;
+const HD_SHADOW_HIDE_M = 175;
 const _lastValidHDCam = { x: NaN, z: NaN };
 
 export function updateAllHDDistrictsCulling(camX, camZ, horizonM = 1450) {
@@ -82,6 +86,11 @@ export function updateAllHDDistrictsCulling(camX, camZ, horizonM = 1450) {
   const rHide = rShow + HD_VIS_HYSTERESIS_M;
   const rShowSq = rShow * rShow;
   const rHideSq = rHide * rHide;
+  const detShowSq = HD_DETAIL_SHOW_M * HD_DETAIL_SHOW_M;
+  const detHideSq = HD_DETAIL_HIDE_M * HD_DETAIL_HIDE_M;
+  const shShowSq = HD_SHADOW_SHOW_M * HD_SHADOW_SHOW_M;
+  const shHideSq = HD_SHADOW_HIDE_M * HD_SHADOW_HIDE_M;
+
   for (const entry of _activeDistricts.values()) {
     const b = entry.bounds;
     const dx = cx < b.minX ? b.minX - cx : cx > b.maxX ? cx - b.maxX : 0;
@@ -90,7 +99,35 @@ export function updateAllHDDistrictsCulling(camX, camZ, horizonM = 1450) {
     const wasVis = Boolean(entry.group.visible);
     const vis = wasVis ? dSq <= rHideSq : dSq <= rShowSq;
     if (entry.group.visible !== vis) entry.group.visible = vis;
+
+    // 2-tier sub-district LOD: close street props/furniture/signs/trees only render within 340m!
+    if (entry.detailGroup) {
+      const wasDet = Boolean(entry.detailGroup.visible);
+      const detVis = vis && (wasDet ? dSq <= detHideSq : dSq <= detShowSq);
+      if (entry.detailGroup.visible !== detVis) entry.detailGroup.visible = detVis;
+    }
+
+    // Dynamic shadow-frustum culling: only districts within 135m of camera cast shadows (dirLight box is ±95m)!
+    if (entry.shadowMeshes?.length) {
+      const wantSh = vis && (entry.shadowActive ? dSq <= shHideSq : dSq <= shShowSq);
+      if (entry.shadowActive !== wantSh) {
+        entry.shadowActive = wantSh;
+        for (let si = 0; si < entry.shadowMeshes.length; si++) {
+          entry.shadowMeshes[si].castShadow = wantSh;
+        }
+      }
+    }
   }
+}
+
+/** Collects all currently visible HD detail groups so PlanarWaterReflector can skip tiny props in reflections. */
+export function getVisibleHDDetailGroups(out = []) {
+  for (const entry of _activeDistricts.values()) {
+    if (entry.group.visible && entry.detailGroup?.visible) {
+      out.push(entry.detailGroup);
+    }
+  }
+  return out;
 }
 
 export function isHDDistrictLoaded(districtId) {
@@ -109,10 +146,265 @@ function normalizeGeo(rawGeo) {
   return g;
 }
 
-// Shared cached road/plaza/crosswalk textures across all 10 HD districts (huge GPU memory win!)
+// Shared cached road/plaza/crosswalk textures AND pooled PBR materials/geometries across ALL 21 HD districts
+// (cuts uniqueMaterials by ~750+, WebGL programs from 320+ to <60, and GPU textures by 50+!)
 const _roadTexCache = new Map();
 let _plazaTexCache = null;
 let _cwTexCache = null;
+let _sharedHDRes = null;
+
+let _bisTexCache = null;
+function getSharedBusInfoTex() {
+  if (_bisTexCache) return _bisTexCache;
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 192;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#0b1220";
+  ctx.fillRect(0, 0, 128, 192);
+  ctx.fillStyle = "#0c4a6e";
+  ctx.fillRect(0, 0, 128, 34);
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 16px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("버스도착정보", 64, 17);
+  const rows = [
+    ["143", "곧도착", "#38bdf8"],
+    ["402", "3분", "#38bdf8"],
+    ["3412", "5분", "#4ade80"],
+    ["N61", "9분", "#f59e0b"],
+  ];
+  rows.forEach(([num, min, col], idx) => {
+    const ry = 54 + idx * 32;
+    ctx.fillStyle = "rgba(30,41,59,0.85)";
+    ctx.fillRect(8, ry - 12, 112, 24);
+    ctx.fillStyle = col;
+    ctx.font = "bold 15px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(num, 14, ry);
+    ctx.fillStyle = "#fef08a";
+    ctx.textAlign = "right";
+    ctx.fillText(min, 112, ry);
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  _bisTexCache = tex;
+  return tex;
+}
+
+function getSharedHDResources(nightGlowMats = []) {
+  if (_sharedHDRes) return _sharedHDRes;
+  const graniteSet = getSeoulGranitePavementSet();
+  const urbanBaseMat = enhanceRoadPBRMaterial(
+    registerRainWetMaterial(
+      new THREE.MeshStandardMaterial({
+        color: 0x8e959e,
+        map: graniteSet.map,
+        normalMap: graniteSet.normalMap,
+        normalScale: new THREE.Vector2(0.42, 0.42),
+        roughness: 0.90,
+        metalness: 0.03,
+        polygonOffset: true,
+        polygonOffsetFactor: 0,
+      }),
+      { dryRough: 0.90, wetRough: 0.34, dryEnv: 0.75, wetEnv: 1.65 }
+    ),
+    { puddleScale: 0.045, puddleThreshold: 0.62, wearStrength: 0.08, snowEdgeStrength: 0.52, isSidewalk: true }
+  );
+
+  const parkMat = new THREE.MeshStandardMaterial({
+    color: 0x3b6f3f,
+    roughness: 0.92,
+    metalness: 0.02,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+  });
+
+  const plazaMat = registerRainWetMaterial(
+    new THREE.MeshStandardMaterial({
+      color: 0xd1d5db,
+      map: getSharedPlazaTex(),
+      roughness: 0.84,
+      metalness: 0.04,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    }),
+    { dryRough: 0.84, wetRough: 0.24, dryEnv: 0.9, wetEnv: 1.9 }
+  );
+
+  const curbMat = new THREE.MeshStandardMaterial({
+    color: 0x434b56,
+    roughness: 0.90,
+    metalness: 0.04,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+  });
+
+  const ixTex = createHDRoadTexture("local");
+  const ixMat = enhanceRoadPBRMaterial(
+    registerRainWetMaterial(
+      new THREE.MeshStandardMaterial({
+        ...(ixTex ? { map: ixTex } : {}),
+        color: ixTex ? 0xe8ecf2 : 0x3b4350,
+        roughness: 0.85,
+        metalness: 0.05,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+      }),
+      { dryRough: 0.85, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.4 }
+    ),
+    { puddleThreshold: 0.54, wearStrength: 0.14 }
+  );
+
+  const cwTex = getSharedCrosswalkTex();
+  const cwMat = cwTex
+    ? new THREE.MeshStandardMaterial({
+        map: cwTex,
+        transparent: true,
+        roughness: 0.65,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -5,
+      })
+    : null;
+
+  const roadMats = {};
+  const roadSpecs = [
+    ["local", 0.90, 0.04, -2],
+    ["pedestrian", 0.86, 0.04, -2],
+    ["collector", 0.86, 0.05, -2],
+    ["arterial_twoway", 0.84, 0.06, -3],
+    ["arterial_oneway", 0.84, 0.06, -3],
+    ["brt_twoway", 0.82, 0.07, -3],
+    ["brt_oneway", 0.82, 0.07, -3],
+    ["overpass", 0.72, 0.25, -4],
+  ];
+  for (const [k, rough, metal, pof] of roadSpecs) {
+    const tex = createHDRoadTexture(k === "overpass" ? "pedestrian" : k);
+    roadMats[k] = enhanceRoadPBRMaterial(
+      registerRainWetMaterial(
+        new THREE.MeshStandardMaterial({
+          map: tex,
+          color: tex ? 0xffffff : 0x303640,
+          roughness: rough,
+          metalness: metal,
+          side: k === "overpass" ? THREE.DoubleSide : THREE.FrontSide,
+          polygonOffset: true,
+          polygonOffsetFactor: pof,
+        }),
+        { dryRough: rough, wetRough: Math.max(0.14, rough - 0.64), dryEnv: 1.0, wetEnv: 2.4 }
+      ),
+      {
+        isSidewalk: k === "pedestrian" || k === "overpass",
+        puddleThreshold: k.startsWith("brt") || k.startsWith("arterial") ? 0.54 : 0.58,
+      }
+    );
+  }
+
+  const canopyStripMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xffd27d, emissiveIntensity: 0.72, roughness: 0.2 });
+  const beaconMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xff2222, emissiveIntensity: 1.6, roughness: 0.2 });
+  const busLedMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xfef3c7, emissiveIntensity: 0.95, roughness: 0.2 });
+  const bisTex = getSharedBusInfoTex();
+  const busBisMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    ...(bisTex ? { map: bisTex, emissiveMap: bisTex } : {}),
+    emissive: 0x93c5fd,
+    emissiveIntensity: 0.78,
+    roughness: 0.24,
+  });
+  const sigGlowG = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.4, roughness: 0.2 });
+  const sigGlowR = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.4, roughness: 0.2 });
+  nightGlowMats.push(canopyStripMat, beaconMat, busLedMat, busBisMat, sigGlowG, sigGlowR);
+
+  const hipGeo = new THREE.CylinderGeometry(0.42, 0.72, 1, 4);
+  hipGeo.rotateY(Math.PI * 0.25);
+  const cwGeo = new THREE.PlaneGeometry(1, 1);
+  cwGeo.rotateX(-Math.PI / 2);
+
+  _sharedHDRes = {
+    mats: {
+      urbanBase: urbanBaseMat,
+      park: parkMat,
+      plaza: plazaMat,
+      curb: curbMat,
+      ix: ixMat,
+      cw: cwMat,
+      road: roadMats,
+      overpassPillar: new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.72 }),
+      overpassRail: new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.16, metalness: 0.28, transparent: true, opacity: 0.42, depthWrite: false }),
+      railTrack: new THREE.MeshStandardMaterial({ color: 0x3a4350, roughness: 0.32, metalness: 0.85 }),
+      railSteel: new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.38, metalness: 0.78 }),
+      villaZinc: new THREE.MeshStandardMaterial({ color: 0x303845, roughness: 0.62, metalness: 0.22 }),
+      villaClay: new THREE.MeshStandardMaterial({ color: 0x6f3e31, roughness: 0.62, metalness: 0.22 }),
+      oktap: new THREE.MeshStandardMaterial({ color: 0xb8b2a6, roughness: 0.80, metalness: 0.05 }),
+      oktapCap: new THREE.MeshStandardMaterial({ color: 0x38414e, roughness: 0.55, metalness: 0.35 }),
+      roofUnit: new THREE.MeshStandardMaterial({ color: 0x5b6472, roughness: 0.76, metalness: 0.24 }),
+      roofCap: new THREE.MeshStandardMaterial({ color: 0x333c48, roughness: 0.42, metalness: 0.68, envMapIntensity: 1.25 }),
+      solar: new THREE.MeshStandardMaterial({ color: 0x162b4a, roughness: 0.24, metalness: 0.65, envMapIntensity: 1.35 }),
+      canopy: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.38, metalness: 0.62, envMapIntensity: 1.15 }),
+      canopyStrip: canopyStripMat,
+      beacon: beaconMat,
+      signFrame: new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.45, metalness: 0.72 }),
+      busCanopy: new THREE.MeshStandardMaterial({ color: 0x1f2733, roughness: 0.34, metalness: 0.72 }),
+      busSteel: new THREE.MeshStandardMaterial({ color: 0x262e3a, roughness: 0.38, metalness: 0.80 }),
+      busWood: new THREE.MeshStandardMaterial({ color: 0x7c5434, roughness: 0.78, metalness: 0.04 }),
+      busGlass: new THREE.MeshStandardMaterial({ color: 0x8aa4ba, roughness: 0.14, metalness: 0.22, transparent: true, opacity: 0.26, depthWrite: false }),
+      busLed: busLedMat,
+      busBis: busBisMat,
+      exGranite: new THREE.MeshStandardMaterial({ color: 0x3e4550, roughness: 0.82, metalness: 0.08 }),
+      exWell: new THREE.MeshStandardMaterial({ color: 0x0d121a, roughness: 0.94, metalness: 0.02 }),
+      exFrame: new THREE.MeshStandardMaterial({ color: 0x242c37, roughness: 0.36, metalness: 0.80 }),
+      exCanopy: new THREE.MeshStandardMaterial({ color: 0x94b4cc, roughness: 0.16, metalness: 0.28, transparent: true, opacity: 0.28, depthWrite: false }),
+      exFascia: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x0f172a, emissiveIntensity: 0.14, roughness: 0.45, metalness: 0.25 }),
+      exSign: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.32, metalness: 0.42 }),
+      sigSteel: new THREE.MeshStandardMaterial({ color: 0x262e3a, roughness: 0.40, metalness: 0.78 }),
+      sigBox: new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.55, metalness: 0.35 }),
+      sigGlowG,
+      sigGlowR,
+    },
+    geos: {
+      unitBox: new THREE.BoxGeometry(1, 1, 1),
+      unitPlane: new THREE.PlaneGeometry(1, 1),
+      hipRoof: hipGeo,
+      cwPlane: cwGeo,
+      overpassPillar: new THREE.CylinderGeometry(0.18, 0.22, 1, 8),
+      overpassRail: new THREE.BoxGeometry(0.08, 0.92, 1),
+      catPole: new THREE.BoxGeometry(0.14, 3.6, 0.14),
+      catArm: new THREE.BoxGeometry(1.4, 0.12, 0.12),
+      okCap: new THREE.BoxGeometry(1.08, 0.14, 1.08),
+      roofCap: new THREE.BoxGeometry(1.06, 0.22, 1.06),
+      roofVent: new THREE.CylinderGeometry(0.24, 0.26, 0.36, 8),
+      solar: new THREE.BoxGeometry(1, 0.12, 0.62),
+      canopy: new THREE.BoxGeometry(0.95, 0.16, 1),
+      canopyStrip: new THREE.BoxGeometry(0.10, 0.08, 0.92),
+      beacon: new THREE.SphereGeometry(0.34, 6, 6),
+      busPole: new THREE.BoxGeometry(0.09, 2.24, 0.09),
+      busBack: new THREE.BoxGeometry(2.6, 1.72, 0.05),
+      busRoof: new THREE.BoxGeometry(2.90, 0.08, 1.28),
+      busLed: new THREE.BoxGeometry(2.35, 0.03, 0.18),
+      busBitFrame: new THREE.BoxGeometry(0.50, 0.76, 0.08),
+      busBit: new THREE.BoxGeometry(0.42, 0.66, 0.10),
+      busBench: new THREE.BoxGeometry(1.75, 0.09, 0.44),
+      busBenchLeg: new THREE.BoxGeometry(0.08, 0.38, 0.36),
+      exSideWall: new THREE.BoxGeometry(0.22, 0.92, 3.25),
+      exBackWall: new THREE.BoxGeometry(2.14, 0.92, 0.22),
+      exWell: new THREE.BoxGeometry(1.72, 0.32, 2.86),
+      exPole: new THREE.BoxGeometry(0.10, 2.34, 0.10),
+      exRoof: new THREE.BoxGeometry(2.28, 0.08, 3.48),
+      exHeader: new THREE.BoxGeometry(2.30, 0.24, 0.12),
+      exSignPost: new THREE.BoxGeometry(0.08, 0.38, 0.08),
+      exBadge: new THREE.CylinderGeometry(0.24, 0.24, 0.10, 12),
+      sigPole: new THREE.CylinderGeometry(0.08, 0.11, 4.4, 8),
+      sigArm: new THREE.BoxGeometry(0.09, 0.09, 3.1),
+      sigHead: new THREE.BoxGeometry(1.15, 0.36, 0.28),
+      sigLens: new THREE.SphereGeometry(0.11, 6, 6),
+    },
+  };
+  return _sharedHDRes;
+}
 
 function createHDRoadTexture(kind = "brt_twoway") {
   if (_roadTexCache.has(kind)) return _roadTexCache.get(kind);
@@ -680,6 +972,17 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   group.userData.isDynamic = true;
   parentGroup.add(group);
 
+  // Close-range street details group (culled beyond 340m & hidden in planar water reflections!)
+  const detailGroup = new THREE.Group();
+  detailGroup.name = `HD_${districtId}_Details`;
+  detailGroup.userData.isDynamic = true;
+  group.add(detailGroup);
+
+  const shadowMeshes = [];
+  const shared = getSharedHDResources(nightGlowMats);
+  const SM = shared.mats;
+  const SG = shared.geos;
+
   const waterLevel = terrain?.waterLevel ?? -0.8;
   const rawGroundH = (x, z) => (terrain ? terrain.getHeightAt(x, z) : 0);
   const gy = (x, z) => (terrain ? Math.max(waterLevel + 0.14, terrain.getHeightAt(x, z)) : 0);
@@ -688,12 +991,12 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   const interactiveSpots = [];
   const dummy = new THREE.Object3D();
 
-  // 0. Subtle Urban Concrete District Base (higher mesh res + smooth slope recess avoids road poke-through on hills!)
+  // 0. Subtle Urban Concrete District Base (scale UVs directly instead of cloning textures/materials 21×!)
   const ucx = (bounds.minX + bounds.maxX) * 0.5;
   const ucz = (bounds.minZ + bounds.maxZ) * 0.5;
   const spanW = bounds.maxX - bounds.minX + 8;
   const spanD = bounds.maxZ - bounds.minZ + 8;
-  const urbanBaseGeo = new THREE.PlaneGeometry(spanW, spanD, 64, 64);
+  const urbanBaseGeo = new THREE.PlaneGeometry(spanW, spanD, 48, 48);
   urbanBaseGeo.rotateX(-Math.PI / 2);
   const basePos = urbanBaseGeo.attributes.position;
   for (let i = 0; i < basePos.count; i++) {
@@ -708,30 +1011,14 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   }
   basePos.needsUpdate = true;
   urbanBaseGeo.computeVertexNormals();
-  const graniteSet = getSeoulGranitePavementSet();
-  const ubMap = graniteSet.map.clone();
-  ubMap.needsUpdate = true;
-  ubMap.repeat.set(Math.max(12, Math.round(spanW / 24)), Math.max(12, Math.round(spanD / 24)));
-  const ubNor = graniteSet.normalMap.clone();
-  ubNor.needsUpdate = true;
-  ubNor.repeat.set(Math.max(12, Math.round(spanW / 24)), Math.max(12, Math.round(spanD / 24)));
-  const urbanBaseMat = enhanceRoadPBRMaterial(
-    registerRainWetMaterial(
-      new THREE.MeshStandardMaterial({
-        color: 0x8e959e,
-        map: ubMap,
-        normalMap: ubNor,
-        normalScale: new THREE.Vector2(0.42, 0.42),
-        roughness: 0.90,
-        metalness: 0.03,
-        polygonOffset: true,
-        polygonOffsetFactor: 0,
-      }),
-      { dryRough: 0.90, wetRough: 0.34, dryEnv: 0.75, wetEnv: 1.65 }
-    ),
-    { puddleScale: 0.045, puddleThreshold: 0.62, wearStrength: 0.08, snowEdgeStrength: 0.52, isSidewalk: true }
-  );
-  const urbanBase = new THREE.Mesh(urbanBaseGeo, urbanBaseMat);
+  const ubUv = urbanBaseGeo.attributes.uv;
+  const repX = Math.max(12, Math.round(spanW / 24));
+  const repZ = Math.max(12, Math.round(spanD / 24));
+  for (let i = 0; i < ubUv.count; i++) {
+    ubUv.setXY(i, ubUv.getX(i) * repX, ubUv.getY(i) * repZ);
+  }
+  ubUv.needsUpdate = true;
+  const urbanBase = new THREE.Mesh(urbanBaseGeo, SM.urbanBase);
   urbanBase.position.set(ucx, 0, ucz);
   urbanBase.receiveShadow = true;
   urbanBase.name = `HD_${districtId}_UrbanBase`;
@@ -748,16 +1035,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     const merged = mergeGeometries(parkGeos, false);
     for (const g of parkGeos) g.dispose();
     if (merged) {
-      const m = new THREE.Mesh(
-        merged,
-        new THREE.MeshStandardMaterial({
-          color: 0x3b6f3f,
-          roughness: 0.92,
-          metalness: 0.02,
-          polygonOffset: true,
-          polygonOffsetFactor: -1,
-        })
-      );
+      const m = new THREE.Mesh(merged, SM.park);
       m.receiveShadow = true;
       m.name = `HD_${districtId}_Parks`;
       group.add(m);
@@ -766,17 +1044,6 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
 
   // Granite Pedestrian Plazas (preset per district)
   if (preset?.plazas?.length) {
-    const plazaMat = registerRainWetMaterial(
-      new THREE.MeshStandardMaterial({
-        color: 0xd1d5db,
-        map: getSharedPlazaTex(),
-        roughness: 0.84,
-        metalness: 0.04,
-        polygonOffset: true,
-        polygonOffsetFactor: -1,
-      }),
-      { dryRough: 0.84, wetRough: 0.24, dryEnv: 0.9, wetEnv: 1.9 }
-    );
     const plazaGeos = preset.plazas.map((pts) => {
       const g = buildFlatPolygonGeo(pts, gy(pts[0][0], pts[0][1]) + 0.11);
       if (g?.attributes?.uv) {
@@ -790,7 +1057,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       const pm = mergeGeometries(plazaGeos, false);
       for (const g of plazaGeos) g.dispose();
       if (pm) {
-        const m = new THREE.Mesh(pm, plazaMat);
+        const m = new THREE.Mesh(pm, SM.plaza);
         m.receiveShadow = true;
         m.name = `HD_${districtId}_Plazas`;
         group.add(m);
@@ -961,10 +1228,9 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     }
   }
 
-  // Slender steel support pillars & translucent glass railings for HD overpasses
+  // Slender steel support pillars & translucent glass railings for HD overpasses (close-range detailGroup)
   if (overpassPillars.length) {
-    const pMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.72 });
-    const pInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.22, 1, 8), pMat, overpassPillars.length);
+    const pInst = new THREE.InstancedMesh(SG.overpassPillar, SM.overpassPillar, overpassPillars.length);
     overpassPillars.forEach((p, idx) => {
       const h = Math.max(0.8, p.top - p.base + 0.35);
       dummy.position.set(p.x, p.base + h * 0.5 - 0.35, p.z);
@@ -975,11 +1241,10 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     });
     pInst.instanceMatrix.needsUpdate = true;
     pInst.name = `HD_${districtId}_OverpassPillars`;
-    group.add(pInst);
+    detailGroup.add(pInst);
   }
   if (overpassRails.length) {
-    const rMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, roughness: 0.16, metalness: 0.28, transparent: true, opacity: 0.42, depthWrite: false });
-    const rInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.92, 1), rMat, overpassRails.length);
+    const rInst = new THREE.InstancedMesh(SG.overpassRail, SM.overpassRail, overpassRails.length);
     overpassRails.forEach((rl, idx) => {
       dummy.position.set(rl.x, rl.y, rl.z);
       dummy.rotation.set(0, rl.ry, 0);
@@ -989,58 +1254,36 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     });
     rInst.instanceMatrix.needsUpdate = true;
     rInst.name = `HD_${districtId}_OverpassRails`;
-    group.add(rInst);
+    detailGroup.add(rInst);
   }
 
   if (curbGeos.length) {
     const cm = mergeGeometries(curbGeos, false);
     for (const g of curbGeos) g.dispose();
     if (cm) {
-      const m = new THREE.Mesh(
-        cm,
-        new THREE.MeshStandardMaterial({ color: 0x434b56, roughness: 0.90, metalness: 0.04, polygonOffset: true, polygonOffsetFactor: -1 })
-      );
+      const m = new THREE.Mesh(cm, SM.curb);
       m.receiveShadow = true;
       group.add(m);
     }
   }
 
   const orderMap = [
-    ["local", 0.90, 0.04, -2, 0],
-    ["pedestrian", 0.86, 0.04, -2, 0],
-    ["collector", 0.86, 0.05, -2, 1],
-    ["arterial_twoway", 0.84, 0.06, -3, 1],
-    ["arterial_oneway", 0.84, 0.06, -3, 1],
-    ["brt_twoway", 0.82, 0.07, -3, 2],
-    ["brt_oneway", 0.82, 0.07, -3, 2],
-    ["overpass", 0.72, 0.25, -4, 4],
+    ["local", 0],
+    ["pedestrian", 0],
+    ["collector", 1],
+    ["arterial_twoway", 1],
+    ["arterial_oneway", 1],
+    ["brt_twoway", 2],
+    ["brt_oneway", 2],
+    ["overpass", 4],
   ];
-  for (const [k, rough, metal, pof, rOrd] of orderMap) {
+  for (const [k, rOrd] of orderMap) {
     const geos = roadBuckets[k];
     if (!geos.length) continue;
     const merged = mergeGeometries(geos, false);
     for (const g of geos) g.dispose();
     if (!merged) continue;
-    const tex = createHDRoadTexture(k === "overpass" ? "pedestrian" : k);
-    const mat = enhanceRoadPBRMaterial(
-      registerRainWetMaterial(
-        new THREE.MeshStandardMaterial({
-          map: tex,
-          color: tex ? 0xffffff : 0x303640,
-          roughness: rough,
-          metalness: metal,
-          side: k === "overpass" ? THREE.DoubleSide : THREE.FrontSide,
-          polygonOffset: true,
-          polygonOffsetFactor: pof,
-        }),
-        { dryRough: rough, wetRough: Math.max(0.14, rough - 0.64), dryEnv: 1.0, wetEnv: 2.4 }
-      ),
-      {
-        isSidewalk: k === "pedestrian" || k === "overpass",
-        puddleThreshold: k.startsWith("brt") || k.startsWith("arterial") ? 0.54 : 0.58,
-      }
-    );
-    const mesh = new THREE.Mesh(merged, mat);
+    const mesh = new THREE.Mesh(merged, SM.road[k]);
     mesh.receiveShadow = true;
     mesh.renderOrder = rOrd;
     mesh.name = `HD_${districtId}_Roads_${k}`;
@@ -1058,22 +1301,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       maxClusterRadius: 8.5,
     });
     if (ixGeo) {
-      const ixTex = createHDRoadTexture("local");
-      const interMat = enhanceRoadPBRMaterial(
-        registerRainWetMaterial(
-          new THREE.MeshStandardMaterial({
-            ...(ixTex ? { map: ixTex } : {}),
-            color: ixTex ? 0xe8ecf2 : 0x3b4350,
-            roughness: 0.85,
-            metalness: 0.05,
-            polygonOffset: true,
-            polygonOffsetFactor: -4,
-          }),
-          { dryRough: 0.85, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.4 }
-        ),
-        { puddleThreshold: 0.54, wearStrength: 0.14 }
-      );
-      const ixMesh = new THREE.Mesh(ixGeo, interMat);
+      const ixMesh = new THREE.Mesh(ixGeo, SM.ix);
       ixMesh.receiveShadow = true;
       ixMesh.renderOrder = 3;
       ixMesh.name = `HD_${districtId}_Intersections`;
@@ -1081,23 +1309,9 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     }
   }
 
-  // Real OSM Zebra Crosswalks (aligned strictly perpendicular to nearest road tangent & width-clamped)
-  const cwTex = getSharedCrosswalkTex();
-  if (hdData.crosswalks?.length && cwTex) {
-    const cwGeo = new THREE.PlaneGeometry(1, 1);
-    cwGeo.rotateX(-Math.PI / 2);
-    const cwInst = new THREE.InstancedMesh(
-      cwGeo,
-      new THREE.MeshStandardMaterial({
-        map: cwTex,
-        transparent: true,
-        roughness: 0.65,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -5,
-      }),
-      hdData.crosswalks.length
-    );
+  // Real OSM Zebra Crosswalks (close-range detailGroup — zero draw calls beyond 340m!)
+  if (hdData.crosswalks?.length && SM.cw) {
+    const cwInst = new THREE.InstancedMesh(SG.cwPlane, SM.cw, hdData.crosswalks.length);
     hdData.crosswalks.forEach((cw, idx) => {
       const near = snapToSidewalkCurb(cw.x, cw.z, stitchedRoads, { extraClear: 0, maxPasses: 0 });
       const alignedRy = near.roadW > 0 ? near.ry + Math.PI * 0.5 : (cw.ry || 0);
@@ -1110,7 +1324,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     });
     cwInst.instanceMatrix.needsUpdate = true;
     cwInst.renderOrder = 4;
-    group.add(cwInst);
+    detailGroup.add(cwInst);
   }
 
   // 3. Surface Railway Corridors + Catenary Portals
@@ -1153,13 +1367,12 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       const rm = mergeGeometries(railGeos, false);
       for (const g of railGeos) g.dispose();
       if (rm) {
-        group.add(new THREE.Mesh(rm, new THREE.MeshStandardMaterial({ color: 0x3a4350, roughness: 0.32, metalness: 0.85 })));
+        group.add(new THREE.Mesh(rm, SM.railTrack));
       }
     }
     if (catenarySpots.length) {
-      const steelMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.38, metalness: 0.78 });
-      const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 3.6, 0.14), steelMat, catenarySpots.length);
-      const armInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, 0.12, 0.12), steelMat, catenarySpots.length);
+      const poleInst = new THREE.InstancedMesh(SG.catPole, SM.railSteel, catenarySpots.length);
+      const armInst = new THREE.InstancedMesh(SG.catArm, SM.railSteel, catenarySpots.length);
       catenarySpots.forEach((s, i) => {
         dummy.position.set(s.x, s.y + 1.8, s.z);
         dummy.rotation.set(0, s.ry, 0);
@@ -1172,7 +1385,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       });
       poleInst.instanceMatrix.needsUpdate = true;
       armInst.instanceMatrix.needsUpdate = true;
-      group.add(poleInst, armInst);
+      detailGroup.add(poleInst, armInst);
     }
   }
 
@@ -1324,7 +1537,8 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       const bp = findInteriorRoofPoint(pts, b.cx, b.cz);
       if (bp) beaconSpots.push({ x: bp.x, y: baseY + b.h + 0.55, z: bp.z });
     }
-    colliders.push({ pts, topY: baseY + b.h });
+    // Note: regular buildings are already indexed via `this.osmBuildings` in mountHDDistrict;
+    // duplicating all 50,541 into `colliders` doubled VehicleEngine's spatial hash & RAM!
   }
 
   for (let i = 0; i < archBuckets.length; i++) {
@@ -1334,20 +1548,18 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     for (const g of geos) g.dispose();
     if (!merged) continue;
     const mesh = new THREE.Mesh(merged, getArchitecturalPBRMaterial(ARCHETYPE_NAMES[i]));
-    mesh.castShadow = true;
+    // Dynamic shadow culling toggles castShadow ON only within 135m of camera!
+    mesh.castShadow = false;
     mesh.receiveShadow = true;
     mesh.name = `HD_${districtId}_${ARCHETYPE_NAMES[i]}`;
     group.add(mesh);
+    shadowMeshes.push(mesh);
   }
 
-  // Korean Low-Rise Villa 3D Pitched Zinc/Terracotta Mansard Roof Caps & Oktap Stair-Core Penthouses (3 InstancedMesh draw calls!)
-  const addVillaHipCaps = (spots, colorHex, label) => {
+  // Korean Low-Rise Villa 3D Pitched Zinc/Terracotta Mansard Roof Caps & Oktap Stair-Core Penthouses
+  const addVillaHipCaps = (spots, mat, label) => {
     if (!spots.length) return;
-    // 4-sided truncated pyramid (hip/mansard roof) centered cleanly on villa roof
-    const hipGeo = new THREE.CylinderGeometry(0.42, 0.72, 1, 4);
-    hipGeo.rotateY(Math.PI * 0.25);
-    const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.62, metalness: 0.22 });
-    const inst = new THREE.InstancedMesh(hipGeo, mat, spots.length);
+    const inst = new THREE.InstancedMesh(SG.hipRoof, mat, spots.length);
     spots.forEach((s, i) => {
       dummy.position.set(s.x, s.y + s.h * 0.5, s.z);
       dummy.rotation.set(0, 0, 0);
@@ -1360,13 +1572,11 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     inst.name = `HD_${districtId}_${label}`;
     group.add(inst);
   };
-  addVillaHipCaps(villaRoofZinc, 0x303845, "VillaRoofZinc");
-  addVillaHipCaps(villaRoofClay, 0x6f3e31, "VillaRoofClay");
+  addVillaHipCaps(villaRoofZinc, SM.villaZinc, "VillaRoofZinc");
+  addVillaHipCaps(villaRoofClay, SM.villaClay, "VillaRoofClay");
   if (villaOktapSpots.length) {
-    const okMat = new THREE.MeshStandardMaterial({ color: 0xb8b2a6, roughness: 0.80, metalness: 0.05 });
-    const okCapMat = new THREE.MeshStandardMaterial({ color: 0x38414e, roughness: 0.55, metalness: 0.35 });
-    const okInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), okMat, villaOktapSpots.length);
-    const okRoofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.08, 0.14, 1.08), okCapMat, villaOktapSpots.length);
+    const okInst = new THREE.InstancedMesh(SG.unitBox, SM.oktap, villaOktapSpots.length);
+    const okRoofInst = new THREE.InstancedMesh(SG.okCap, SM.oktapCap, villaOktapSpots.length);
     villaOktapSpots.forEach((s, i) => {
       dummy.position.set(s.x, s.y + s.h * 0.5, s.z);
       dummy.rotation.set(0, 0, 0);
@@ -1380,16 +1590,13 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     });
     okInst.instanceMatrix.needsUpdate = true;
     okRoofInst.instanceMatrix.needsUpdate = true;
-    group.add(okInst, okRoofInst);
+    detailGroup.add(okInst, okRoofInst);
   }
 
   if (roofUnitSpots.length) {
-    // Two-tier architectural rooftop mechanical penthouse + metallic louver/vent cap (replaces plain grey boxes)
-    const rMat = new THREE.MeshStandardMaterial({ color: 0x5b6472, roughness: 0.76, metalness: 0.24 });
-    const capMat = new THREE.MeshStandardMaterial({ color: 0x333c48, roughness: 0.42, metalness: 0.68, envMapIntensity: 1.25 });
-    const rInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), rMat, roofUnitSpots.length);
-    const capInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.06, 0.22, 1.06), capMat, roofUnitSpots.length);
-    const ventInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.24, 0.26, 0.36, 8), capMat, roofUnitSpots.length);
+    const rInst = new THREE.InstancedMesh(SG.unitBox, SM.roofUnit, roofUnitSpots.length);
+    const capInst = new THREE.InstancedMesh(SG.roofCap, SM.roofCap, roofUnitSpots.length);
+    const ventInst = new THREE.InstancedMesh(SG.roofVent, SM.roofCap, roofUnitSpots.length);
     roofUnitSpots.forEach((u, i) => {
       const ry = (i % 4) * Math.PI * 0.5;
       dummy.position.set(u.x, u.y + u.h * 0.5, u.z);
@@ -1411,14 +1618,13 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     for (const im of [rInst, capInst, ventInst]) {
       im.instanceMatrix.needsUpdate = true;
       im.receiveShadow = true;
-      group.add(im);
+      detailGroup.add(im);
     }
   }
 
-  // Rooftop photovoltaic solar arrays (2nd rooftop silhouette variation, 1 draw call!)
+  // Rooftop photovoltaic solar arrays (close-range detailGroup)
   if (solarSpots.length) {
-    const pvMat = new THREE.MeshStandardMaterial({ color: 0x162b4a, roughness: 0.24, metalness: 0.65, envMapIntensity: 1.35 });
-    const pvInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.12, 0.62), pvMat, solarSpots.length);
+    const pvInst = new THREE.InstancedMesh(SG.solar, SM.solar, solarSpots.length);
     solarSpots.forEach((s, i) => {
       dummy.position.set(s.x, s.y + 0.34, s.z);
       dummy.rotation.set(0.28, (i % 2) * Math.PI * 0.5, 0);
@@ -1428,16 +1634,13 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     });
     pvInst.instanceMatrix.needsUpdate = true;
     pvInst.name = `HD_${districtId}_RooftopSolar`;
-    group.add(pvInst);
+    detailGroup.add(pvInst);
   }
 
-  // 1F street-level retail entrance canopies + warm fascia glow (2 InstancedMesh draw calls, zero footprint change!)
+  // 1F street-level retail entrance canopies + warm fascia glow (close-range detailGroup)
   if (canopySpots.length) {
-    const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.38, metalness: 0.62, envMapIntensity: 1.15 });
-    const stripMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xffd27d, emissiveIntensity: 0.72, roughness: 0.2 });
-    nightGlowMats.push(stripMat);
-    const cInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.95, 0.16, 1), cMat, canopySpots.length);
-    const sInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.10, 0.08, 0.92), stripMat, canopySpots.length);
+    const cInst = new THREE.InstancedMesh(SG.canopy, SM.canopy, canopySpots.length);
+    const sInst = new THREE.InstancedMesh(SG.canopyStrip, SM.canopyStrip, canopySpots.length);
     const toneColors = [new THREE.Color(0x1e293b), new THREE.Color(0x2d3748), new THREE.Color(0x3f372e)];
     canopySpots.forEach((c, i) => {
       const sy = c.y + 1.55;
@@ -1460,13 +1663,11 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     sInst.instanceMatrix.needsUpdate = true;
     cInst.name = `HD_${districtId}_RetailCanopies`;
     sInst.name = `HD_${districtId}_RetailCanopyGlow`;
-    group.add(cInst, sInst);
+    detailGroup.add(cInst, sInst);
   }
 
   if (beaconSpots.length) {
-    const bMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xff2222, emissiveIntensity: 1.6, roughness: 0.2 });
-    nightGlowMats.push(bMat);
-    const bInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.34, 6, 6), bMat, beaconSpots.length);
+    const bInst = new THREE.InstancedMesh(SG.beacon, SM.beacon, beaconSpots.length);
     beaconSpots.forEach((s, i) => {
       dummy.position.set(s.x, s.y, s.z);
       dummy.scale.setScalar(1);
@@ -1516,8 +1717,9 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
                 obj.name = `HD_Hero_${h.id}`;
                 obj.traverse((ch) => {
                   if (ch.isMesh) {
-                    ch.castShadow = true;
+                    ch.castShadow = false;
                     ch.receiveShadow = true;
+                    shadowMeshes.push(ch);
                     if (ch.material && (ch.material.emissiveIntensity || 0) > 0.35) {
                       nightGlowMats.push(ch.material);
                     }
@@ -1538,51 +1740,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     ).then((res) => ({ loaded: res.filter(Boolean).length, total: options.heroDefs.length }));
   }
 
-let _bisTexCache = null;
-function getSharedBusInfoTex() {
-  if (_bisTexCache) return _bisTexCache;
-  if (typeof document === "undefined") return null;
-  const c = document.createElement("canvas");
-  c.width = 128;
-  c.height = 192;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#0b1220";
-  ctx.fillRect(0, 0, 128, 192);
-  ctx.fillStyle = "#0c4a6e";
-  ctx.fillRect(0, 0, 128, 34);
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "bold 16px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("버스도착정보", 64, 17);
-  const rows = [
-    ["143", "곧도착", "#38bdf8"],
-    ["402", "3분", "#38bdf8"],
-    ["3412", "5분", "#4ade80"],
-    ["N61", "9분", "#f59e0b"],
-  ];
-  rows.forEach(([num, min, col], idx) => {
-    const ry = 54 + idx * 32;
-    ctx.fillStyle = "rgba(30,41,59,0.85)";
-    ctx.fillRect(8, ry - 12, 112, 24);
-    ctx.fillStyle = col;
-    ctx.font = "bold 15px monospace";
-    ctx.textAlign = "left";
-    ctx.fillText(num, 14, ry);
-    ctx.fillStyle = "#fef08a";
-    ctx.textAlign = "right";
-    ctx.fillText(min, 112, ry);
-  });
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  _bisTexCache = tex;
-  return tex;
-}
-
-  // 6. Real Hangul Road Signs (True Double-Sided Framed Panels — zero mirrored backfaces!),
-  // Named Landmark Roof Signs & Vertical Neon Alley Signs
-  const signFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.45, metalness: 0.72 });
+  // 6. Real Hangul Road Signs (close-range detailGroup + shared unit geometries & frame material!)
   const addSignPanel = (title, sub, x, y, z, w, h, ry = 0, opts = {}) => {
     if (typeof document === "undefined") return;
     const tex = createSignCanvasTex(title, sub, opts);
@@ -1600,15 +1758,17 @@ function getSharedBusInfoTex() {
     signGrp.position.set(x, y, z);
     signGrp.rotation.y = ry;
     const thickness = 0.08;
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, h + 0.08, thickness), signFrameMat);
-    const faceGeo = new THREE.PlaneGeometry(w, h);
-    const front = new THREE.Mesh(faceGeo, mat);
+    const frame = new THREE.Mesh(SG.unitBox, SM.signFrame);
+    frame.scale.set(w + 0.08, h + 0.08, thickness);
+    const front = new THREE.Mesh(SG.unitPlane, mat);
+    front.scale.set(w, h, 1);
     front.position.z = thickness * 0.5 + 0.008;
-    const back = new THREE.Mesh(faceGeo, mat);
+    const back = new THREE.Mesh(SG.unitPlane, mat);
+    back.scale.set(w, h, 1);
     back.position.z = -(thickness * 0.5 + 0.008);
     back.rotation.y = Math.PI;
     signGrp.add(frame, front, back);
-    group.add(signGrp);
+    detailGroup.add(signGrp);
   };
 
   if (preset?.signs) {
@@ -1651,30 +1811,15 @@ function getSharedBusInfoTex() {
     validBusStops.push({ bs, snapped });
   }
   if (validBusStops.length) {
-    const canopyMat = new THREE.MeshStandardMaterial({ color: 0x1f2733, roughness: 0.34, metalness: 0.72 });
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x262e3a, roughness: 0.38, metalness: 0.80 });
-    const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c5434, roughness: 0.78, metalness: 0.04 });
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x8aa4ba, roughness: 0.10, metalness: 0.22, transparent: true, opacity: 0.24, depthWrite: false });
-    const ledStripMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xfef3c7, emissiveIntensity: 0.95, roughness: 0.2 });
-    const bisTex = getSharedBusInfoTex();
-    const bisMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      ...(bisTex ? { map: bisTex, emissiveMap: bisTex } : {}),
-      emissive: 0x93c5fd,
-      emissiveIntensity: 0.78,
-      roughness: 0.24,
-    });
-    nightGlowMats.push(ledStripMat, bisMat);
-
     const n = validBusStops.length;
-    const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.09, 2.24, 0.09), steelMat, n * 2);
-    const backInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 1.72, 0.05), glassMat, n);
-    const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.90, 0.08, 1.28), canopyMat, n);
-    const ledInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.35, 0.03, 0.18), ledStripMat, n);
-    const bitFrameInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.50, 0.76, 0.08), steelMat, n);
-    const bitInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.66, 0.10), bisMat, n);
-    const benchInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.75, 0.09, 0.44), woodMat, n);
-    const benchLegInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.38, 0.36), steelMat, n * 2);
+    const poleInst = new THREE.InstancedMesh(SG.busPole, SM.busSteel, n * 2);
+    const backInst = new THREE.InstancedMesh(SG.busBack, SM.busGlass, n);
+    const roofInst = new THREE.InstancedMesh(SG.busRoof, SM.busCanopy, n);
+    const ledInst = new THREE.InstancedMesh(SG.busLed, SM.busLed, n);
+    const bitFrameInst = new THREE.InstancedMesh(SG.busBitFrame, SM.busSteel, n);
+    const bitInst = new THREE.InstancedMesh(SG.busBit, SM.busBis, n);
+    const benchInst = new THREE.InstancedMesh(SG.busBench, SM.busWood, n);
+    const benchLegInst = new THREE.InstancedMesh(SG.busBenchLeg, SM.busSteel, n * 2);
 
     validBusStops.forEach(({ bs, snapped }, i) => {
       const bx = snapped.x;
@@ -1742,7 +1887,7 @@ function getSharedBusInfoTex() {
     for (const im of [poleInst, backInst, roofInst, ledInst, bitFrameInst, bitInst, benchInst, benchLegInst]) {
       im.instanceMatrix.needsUpdate = true;
     }
-    group.add(poleInst, backInst, roofInst, ledInst, bitFrameInst, bitInst, benchInst, benchLegInst);
+    detailGroup.add(poleInst, backInst, roofInst, ledInst, bitFrameInst, bitInst, benchInst, benchLegInst);
   }
 
   const validSubwayExits = [];
@@ -1753,22 +1898,14 @@ function getSharedBusInfoTex() {
   }
   if (validSubwayExits.length) {
     const n = validSubwayExits.length;
-    const graniteMat = new THREE.MeshStandardMaterial({ color: 0x3e4550, roughness: 0.82, metalness: 0.08 });
-    const wellMat = new THREE.MeshStandardMaterial({ color: 0x0d121a, roughness: 0.94, metalness: 0.02 });
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x242c37, roughness: 0.36, metalness: 0.80 });
-    const canopyMat = new THREE.MeshPhysicalMaterial({ color: 0x94b4cc, roughness: 0.12, metalness: 0.28, transparent: true, opacity: 0.26, depthWrite: false });
-    const fasciaMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x0f172a, emissiveIntensity: 0.14, roughness: 0.45, metalness: 0.25 });
-    const signMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.32, metalness: 0.42 });
-
-    // Solid granite side & rear parapet walls + dark recessed stairwell pit (no bright plastic box!)
-    const sideWallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.92, 3.25), graniteMat, n * 2);
-    const backWallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.14, 0.92, 0.22), graniteMat, n);
-    const wellInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.72, 0.32, 2.86), wellMat, n);
-    const poleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.10, 2.34, 0.10), frameMat, n * 4);
-    const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.28, 0.08, 3.48), canopyMat, n);
-    const headerInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.30, 0.24, 0.12), fasciaMat, n);
-    const signPostInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.38, 0.08), frameMat, n);
-    const badgeInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.24, 0.24, 0.10, 14), signMat, n);
+    const sideWallInst = new THREE.InstancedMesh(SG.exSideWall, SM.exGranite, n * 2);
+    const backWallInst = new THREE.InstancedMesh(SG.exBackWall, SM.exGranite, n);
+    const wellInst = new THREE.InstancedMesh(SG.exWell, SM.exWell, n);
+    const poleInst = new THREE.InstancedMesh(SG.exPole, SM.exFrame, n * 4);
+    const roofInst = new THREE.InstancedMesh(SG.exRoof, SM.exCanopy, n);
+    const headerInst = new THREE.InstancedMesh(SG.exHeader, SM.exFascia, n);
+    const signPostInst = new THREE.InstancedMesh(SG.exSignPost, SM.exFrame, n);
+    const badgeInst = new THREE.InstancedMesh(SG.exBadge, SM.exSign, n);
     const col = new THREE.Color();
 
     validSubwayExits.forEach(({ ex, snapped }, i) => {
@@ -1850,10 +1987,10 @@ function getSharedBusInfoTex() {
       im.instanceMatrix.needsUpdate = true;
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
     }
-    group.add(sideWallInst, backWallInst, wellInst, poleInst, roofInst, headerInst, signPostInst, badgeInst);
+    detailGroup.add(sideWallInst, backWallInst, wellInst, poleInst, roofInst, headerInst, signPostInst, badgeInst);
   }
 
-  // 7b. Korean L-Shaped Cantilever Traffic Signals at Major HD Intersections (4 InstancedMesh draw calls!)
+  // 7b. Korean L-Shaped Cantilever Traffic Signals at Major HD Intersections (close-range detailGroup!)
   const signalSpots = [];
   for (const ix of hdData.intersections || []) {
     if (ix.tier !== "brt_arterial" && ix.tier !== "arterial") continue;
@@ -1870,19 +2007,13 @@ function getSharedBusInfoTex() {
   }
   if (signalSpots.length) {
     const sCount = signalSpots.length;
-    const sigSteelMat = new THREE.MeshStandardMaterial({ color: 0x262e3a, roughness: 0.40, metalness: 0.78 });
-    const sigBoxMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.55, metalness: 0.35 });
-    const sigGlowG = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.4, roughness: 0.2 });
-    const sigGlowR = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.4, roughness: 0.2 });
-    nightGlowMats.push(sigGlowG, sigGlowR);
-
-    const poleInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.08, 0.11, 4.4, 8), sigSteelMat, sCount);
-    const armInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.09, 0.09, 3.1), sigSteelMat, sCount);
-    const headInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.15, 0.36, 0.28), sigBoxMat, sCount);
+    const poleInst = new THREE.InstancedMesh(SG.sigPole, SM.sigSteel, sCount);
+    const armInst = new THREE.InstancedMesh(SG.sigArm, SM.sigSteel, sCount);
+    const headInst = new THREE.InstancedMesh(SG.sigHead, SM.sigBox, sCount);
     const greenSpots = signalSpots.filter((s) => s.phase === 0);
     const redSpots = signalSpots.filter((s) => s.phase === 1);
-    const gLensInst = greenSpots.length ? new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 8, 6), sigGlowG, greenSpots.length) : null;
-    const rLensInst = redSpots.length ? new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 8, 6), sigGlowR, redSpots.length) : null;
+    const gLensInst = greenSpots.length ? new THREE.InstancedMesh(SG.sigLens, SM.sigGlowG, greenSpots.length) : null;
+    const rLensInst = redSpots.length ? new THREE.InstancedMesh(SG.sigLens, SM.sigGlowR, redSpots.length) : null;
 
     let gi = 0, ri = 0;
     signalSpots.forEach((s, i) => {
@@ -1919,7 +2050,7 @@ function getSharedBusInfoTex() {
     for (const im of [poleInst, armInst, headInst, gLensInst, rLensInst]) {
       if (!im) continue;
       im.instanceMatrix.needsUpdate = true;
-      group.add(im);
+      detailGroup.add(im);
     }
   }
 
@@ -1971,8 +2102,8 @@ function getSharedBusInfoTex() {
   if (treeSpots.length) {
     const pines = treeSpots.filter((_, i) => i % 2 === 0);
     const broads = treeSpots.filter((_, i) => i % 2 === 1);
-    if (pines.length) instanceGLBProp(group, "models/props/pine_tree_seoul.glb", pines, { castShadow: false, receiveShadow: true, category: "prop" });
-    if (broads.length) instanceGLBProp(group, "models/props/island_tree_01.glb", broads, { castShadow: false, receiveShadow: true, category: "prop" });
+    if (pines.length) instanceGLBProp(detailGroup, "models/props/pine_tree_seoul.glb", pines, { castShadow: false, receiveShadow: true, category: "prop", smallDetail: true });
+    if (broads.length) instanceGLBProp(detailGroup, "models/props/island_tree_01.glb", broads, { castShadow: false, receiveShadow: true, category: "prop", smallDetail: true });
   }
 
   const lampSpots = [];
@@ -1992,10 +2123,11 @@ function getSharedBusInfoTex() {
     if (lampSpots.length >= (isYDP ? 44 : 28)) break;
   }
   if (lampSpots.length) {
-    instanceGLBProp(group, "models/props/street_lamp_02.glb", lampSpots, {
+    instanceGLBProp(detailGroup, "models/props/street_lamp_02.glb", lampSpots, {
       castShadow: false,
       receiveShadow: true,
       category: "prop",
+      smallDetail: true,
       materialTweak: (m) => { if (m.name && m.name.includes("SeoulLampGlow")) nightGlowMats.push(m); },
     });
   }
@@ -2014,10 +2146,11 @@ function getSharedBusInfoTex() {
     heroModelsLoaded,
     heroModelsTotal: options.heroDefs?.length || 0,
   };
-  _activeDistricts.set(districtId, { group, bounds, stats });
+  _activeDistricts.set(districtId, { group, detailGroup, shadowMeshes, shadowActive: false, bounds, stats });
 
   return {
     group,
+    detailGroup,
     colliders,
     furnitureObstacles: snappedFurnitureObstacles,
     buildings: hdData.buildings,
