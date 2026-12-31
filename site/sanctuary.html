@@ -880,58 +880,67 @@
         <span id="wl-interact-label">상호작용하기</span>
       </button>
 
-      <!-- Cinematic Asymmetric Game Title Screen (Live 3D Seoul shines on the right) -->
+      <!-- Instant Sleek Boot Curtain (cross-fades cleanly on first live 3D frame) -->
+      <div class="wl-boot-curtain" id="wl-boot-curtain" role="status" aria-live="polite">
+        <div class="wl-boot-inner">
+          <div class="wl-boot-wordmark">WEEKLY SEOUL</div>
+          <div class="wl-boot-track"><div class="wl-boot-bar" id="wl-boot-bar"></div></div>
+          <div class="wl-boot-status" id="wl-boot-status">서울 4600m 지형 및 도로망 불러오는 중</div>
+        </div>
+      </div>
+
+      <!-- Cinematic Floating Game Title Screen (Live orbiting 3D Seoul shines across the right 70%) -->
       <div class="wl-welcome-backdrop" id="wl-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="wl-welcome-title">
         <div class="wl-title-panel">
           <div class="wl-title-scroll">
-            <div class="wl-title-lockup">
-              <h2 class="wl-welcome-title" id="wl-welcome-title">WEEKLY SEOUL</h2>
-              <span class="wl-title-ko">위클리 서울 3D</span>
+            <div class="wl-title-head">
+              <div class="wl-title-lockup">
+                <h2 class="wl-welcome-title" id="wl-welcome-title">WEEKLY SEOUL</h2>
+                <span class="wl-title-ko">위클리 서울 3D</span>
+              </div>
+              <div class="wl-title-util-links">
+                <a href="./" class="wl-title-util-link">홈</a>
+                <a href="https://github.com/ldk-hub" target="_blank" rel="noopener noreferrer" class="wl-title-util-link">GitHub ↗</a>
+              </div>
             </div>
 
             <div class="wl-mode-cards" role="group" aria-label="플레이 모드 선택">
-              <button type="button" class="wl-mode-card is-rally wl-welcome-rally-btn" id="btn-wl-enter-rally">
-                <span class="wl-mode-accent" aria-hidden="true"></span>
-                <span class="wl-mode-text">
-                  <strong>서울 그랑프리</strong>
-                  <small>10게이트 타임어택 · 강남→잠실</small>
-                </span>
-                <kbd class="wl-mode-key">G</kbd>
-              </button>
-              <button type="button" class="wl-mode-card is-drive" id="btn-wl-enter-park">
-                <span class="wl-mode-accent" aria-hidden="true"></span>
+              <button type="button" class="wl-mode-card is-drive is-hero-cta" id="btn-wl-enter-park">
                 <span class="wl-mode-text">
                   <strong>자유 드라이브</strong>
-                  <small>서울 오픈월드 주행</small>
+                  <small>4600m 실측 서울 오픈월드 주행</small>
                 </span>
-                <span class="wl-mode-go" aria-hidden="true">PLAY</span>
+                <span class="wl-mode-go-pill">PLAY <kbd>Enter</kbd></span>
               </button>
-              <button type="button" class="wl-mode-card is-subway wl-welcome-subway-btn" id="btn-wl-enter-subway">
-                <span class="wl-mode-accent" aria-hidden="true"></span>
-                <span class="wl-mode-text">
-                  <strong>2호선 운전 시뮬레이터</strong>
-                  <small>43개 역 · 운전실 · 객실</small>
-                </span>
-                <kbd class="wl-mode-key">2</kbd>
-              </button>
-              <button type="button" class="wl-mode-card is-jet wl-welcome-jet-btn" id="btn-wl-enter-jet">
-                <span class="wl-mode-accent" aria-hidden="true"></span>
-                <span class="wl-mode-text">
-                  <strong>KF-21 도심 비행</strong>
-                  <small>초음속 전투기 · 블랙이글스 · 서울 상공</small>
-                </span>
-                <kbd class="wl-mode-key">F</kbd>
-              </button>
+
+              <div class="wl-mode-trio">
+                <button type="button" class="wl-mode-tile is-rally wl-welcome-rally-btn" id="btn-wl-enter-rally">
+                  <span class="wl-mode-tile-top">
+                    <strong>그랑프리</strong>
+                    <kbd class="wl-mode-key">G</kbd>
+                  </span>
+                  <small>10게이트 타임어택</small>
+                </button>
+                <button type="button" class="wl-mode-tile is-subway wl-welcome-subway-btn" id="btn-wl-enter-subway">
+                  <span class="wl-mode-tile-top">
+                    <strong>2호선</strong>
+                    <kbd class="wl-mode-key">2</kbd>
+                  </span>
+                  <small>43개 역 운전</small>
+                </button>
+                <button type="button" class="wl-mode-tile is-jet wl-welcome-jet-btn" id="btn-wl-enter-jet">
+                  <span class="wl-mode-tile-top">
+                    <strong>KF-21</strong>
+                    <kbd class="wl-mode-key">F</kbd>
+                  </span>
+                  <small>서울 상공 비행</small>
+                </button>
+              </div>
             </div>
 
             <div class="wl-title-secondary-row">
               <button type="button" class="wl-hud-btn wl-welcome-night-btn" id="btn-wl-enter-night">야간 프리런</button>
               <button type="button" class="wl-hud-btn" id="btn-wl-enter-drone">드론 조망</button>
-              <a href="./" class="wl-hud-btn">AI위클리 홈</a>
-              <a href="https://github.com/ldk-hub" target="_blank" rel="noopener noreferrer" class="wl-hud-btn wl-gh-btn">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-                <span>GitHub @ldk-hub ↗</span>
-              </a>
             </div>
 
             <div class="wl-welcome-stage-wrap">
@@ -951,8 +960,19 @@
             <span><kbd>Shift</kbd> 니트로</span>
             <span><kbd>Space</kbd> 점프</span>
             <span><kbd>C</kbd> 차량</span>
-            <span><kbd>F</kbd> 제트기</span>
-            <span><kbd>G</kbd> 그랑프리</span>
+          </div>
+        </div>
+
+        <!-- Live Viewport Corner Controls: Real-time Time-of-Day Preview & Active Spotlight -->
+        <div class="wl-title-viewport-bar" aria-label="실시간 3D 배경 프리뷰">
+          <div class="wl-title-live-meta">
+            <strong id="wl-title-live-zone">강남 · 테헤란로</strong>
+            <span id="wl-title-live-car">RAY-GT</span>
+          </div>
+          <div class="wl-title-time-group" role="group" aria-label="시간대 프리뷰">
+            <button type="button" class="wl-title-time-btn is-active" data-title-time="day">낮</button>
+            <button type="button" class="wl-title-time-btn" data-title-time="sunset">노을</button>
+            <button type="button" class="wl-title-time-btn" data-title-time="night">야간</button>
           </div>
         </div>
       </div>

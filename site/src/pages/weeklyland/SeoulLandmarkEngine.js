@@ -2777,53 +2777,53 @@ export class SeoulLandmarkEngine {
     const overpassUnderLed = pbrMat(0xfff6dd, 0.2, 0.1, { emissive: 0xffd78c, emissiveIntensity: 0.85 });
     this.nightGlowMats.push(overpassUnderLed);
 
+    const opSteelGeos = [];
+    const opTrimGeos = [];
+    const opPierGeos = [];
+    const opLedGeos = [];
+    const opMat4 = new THREE.Matrix4();
+    const pushOpPart = (arr, geo, ox, oy, oz, opX, opY, opZ, opRy) => {
+      const g = geo.index ? geo.toNonIndexed() : geo;
+      opMat4.makeRotationY(opRy);
+      opMat4.setPosition(opX, opY, opZ);
+      g.translate(ox, oy, oz);
+      g.applyMatrix4(opMat4);
+      arr.push(g);
+    };
+
     for (const op of overpassSpecs) {
       if (sampleSeoulRiverCarve(op.x, op.z) < -0.1) continue;
       const gy = this._groundY(op.x, op.z);
-      const og = new THREE.Group();
-      og.position.set(op.x, gy, op.z);
-      og.rotation.y = op.ry;
       const hw = op.spanW * 0.5;
       const deckH = 5.6;
 
-      // Clean horizontal steel box girder + concrete deck + stainless top safety handrails
-      const girder = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 2.4, 0.85, 2.8), overpassSteel);
-      girder.position.y = deckH;
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 2.2, 0.18, 2.6), overpassPierMat);
-      floor.position.y = deckH + 0.50;
-      const underLed = new THREE.Mesh(new THREE.BoxGeometry(op.spanW * 0.78, 0.08, 0.42), overpassUnderLed);
-      underLed.position.y = deckH - 0.46;
-      og.add(girder, floor, underLed);
+      // Batch all structural steel/trim/pier/LED parts across all 4 overpasses (172 -> 4 draw calls!)
+      pushOpPart(opSteelGeos, new THREE.BoxGeometry(op.spanW + 2.4, 0.85, 2.8), 0, deckH, 0, op.x, gy, op.z, op.ry);
+      pushOpPart(opPierGeos, new THREE.BoxGeometry(op.spanW + 2.2, 0.18, 2.6), 0, deckH + 0.50, 0, op.x, gy, op.z, op.ry);
+      pushOpPart(opLedGeos, new THREE.BoxGeometry(op.spanW * 0.78, 0.08, 0.42), 0, deckH - 0.46, 0, op.x, gy, op.z, op.ry);
 
       for (const sz of [-1.26, 1.26]) {
-        const topRail = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 2.2, 0.10, 0.10), overpassTrim);
-        topRail.position.set(0, deckH + 1.52, sz);
-        const midRail = new THREE.Mesh(new THREE.BoxGeometry(op.spanW + 2.2, 0.07, 0.08), overpassTrim);
-        midRail.position.set(0, deckH + 1.05, sz);
-        og.add(topRail, midRail);
+        pushOpPart(opTrimGeos, new THREE.BoxGeometry(op.spanW + 2.2, 0.10, 0.10), 0, deckH + 1.52, sz, op.x, gy, op.z, op.ry);
+        pushOpPart(opTrimGeos, new THREE.BoxGeometry(op.spanW + 2.2, 0.07, 0.08), 0, deckH + 1.05, sz, op.x, gy, op.z, op.ry);
         const postCount = 12;
         for (let k = 0; k <= postCount; k++) {
           const px = -hw - 1.0 + (k / postCount) * (op.spanW + 2.0);
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.02, 0.08), overpassTrim);
-          post.position.set(px, deckH + 1.02, sz);
-          og.add(post);
+          pushOpPart(opTrimGeos, new THREE.BoxGeometry(0.08, 1.02, 0.08), px, deckH + 1.02, sz, op.x, gy, op.z, op.ry);
         }
       }
 
-      // Grounded vertical concrete-steel piers outside sidewalk curbs + parallel sidewalk landings!
       for (const sx of [-hw - 0.85, hw + 0.85]) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.95, deckH + 0.5, 2.2), overpassPierMat);
-        col.position.set(sx, (deckH + 0.5) * 0.5, 0);
-        const collar = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.65, 2.45), overpassSteel);
-        collar.position.set(sx, deckH - 0.1, 0);
-        const landing = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.55, 4.2), overpassSteel);
-        landing.position.set(sx + Math.sign(sx) * 0.9, deckH, 1.4);
-        const stairCol = new THREE.Mesh(new THREE.BoxGeometry(0.55, deckH * 0.55, 0.55), overpassPierMat);
-        stairCol.position.set(sx + Math.sign(sx) * 0.9, deckH * 0.28, 3.6);
-        og.add(col, collar, landing, stairCol);
+        pushOpPart(opPierGeos, new THREE.BoxGeometry(0.95, deckH + 0.5, 2.2), sx, (deckH + 0.5) * 0.5, 0, op.x, gy, op.z, op.ry);
+        pushOpPart(opSteelGeos, new THREE.BoxGeometry(1.15, 0.65, 2.45), sx, deckH - 0.1, 0, op.x, gy, op.z, op.ry);
+        pushOpPart(opSteelGeos, new THREE.BoxGeometry(1.4, 0.55, 4.2), sx + Math.sign(sx) * 0.9, deckH, 1.4, op.x, gy, op.z, op.ry);
+        pushOpPart(opPierGeos, new THREE.BoxGeometry(0.55, deckH * 0.55, 0.55), sx + Math.sign(sx) * 0.9, deckH * 0.28, 3.6, op.x, gy, op.z, op.ry);
       }
 
-      // Crisp HD smooth backlit civic Hangul banner (ZERO 8-bit pixelation!)
+      // Crisp HD smooth backlit civic Hangul banners (2 meshes per overpass)
+      const og = new THREE.Group();
+      og.name = "SeoulOverpassBanners";
+      og.position.set(op.x, gy, op.z);
+      og.rotation.y = op.ry;
       this._addSmoothSign(og, op.banner, op.sub, 0, deckH + 0.22, 1.46, op.spanW * 0.72, 1.32, 0, {
         bg: op.bg,
         border: "#e2e8f0",
@@ -2838,6 +2838,21 @@ export class SeoulLandmarkEngine {
       });
       this.group.add(og);
     }
+
+    const addMergedOp = (geos, mat, name) => {
+      if (!geos.length) return;
+      const merged = mergeGeometries(geos, false);
+      for (const g of geos) g.dispose();
+      if (!merged) return;
+      const m = new THREE.Mesh(merged, mat);
+      m.name = name;
+      m.receiveShadow = true;
+      this.group.add(m);
+    };
+    addMergedOp(opSteelGeos, overpassSteel, "SeoulOverpasses_Steel");
+    addMergedOp(opTrimGeos, overpassTrim, "SeoulOverpasses_Trim");
+    addMergedOp(opPierGeos, overpassPierMat, "SeoulOverpasses_Piers");
+    addMergedOp(opLedGeos, overpassUnderLed, "SeoulOverpasses_LED");
   }
 
   _createSkyscraper(w, h, d, variant) {

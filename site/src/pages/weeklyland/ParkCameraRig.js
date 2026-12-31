@@ -286,6 +286,55 @@ export class ParkCameraRig {
       return;
     }
 
+    if (this.mode === "title_showcase" && carState) {
+      if (!Number.isFinite(carState.x) || !Number.isFinite(carState.y) || !Number.isFinite(carState.z)) {
+        return;
+      }
+      // Cinematic boulevard hero framing: stays cleanly on the open road axis (zero building-wall clipping!)
+      // with a gentle low-angle breathing sway around the front-3/4 of the hero vehicle
+      if (!this.isOrbitDragging && !this._reducedMotion) {
+        this._showcaseTime = (this._showcaseTime || 0) + stepDt;
+      }
+      const sway = this._reducedMotion ? 0 : Math.sin((this._showcaseTime || 0) * 0.42) * 0.22;
+      const desiredAz = this.targetAzimuth + sway;
+      this.azimuth += (desiredAz - this.azimuth) * Math.min(1, stepDt * 4.5);
+      const targetP = THREE.MathUtils.clamp(this.targetPitch || 0.20, 0.12, 0.40);
+      this.pitch += (targetP - this.pitch) * Math.min(1, stepDt * 4.5);
+      const targetD = THREE.MathUtils.clamp(this.targetDistance || 6.4, 4.8, 10.5);
+      this.distance += (targetD - this.distance) * Math.min(1, stepDt * 4.5);
+
+      const horiz = Math.cos(this.pitch) * this.distance;
+      const vert = Math.sin(this.pitch) * this.distance;
+      const camX = carState.x + Math.sin(this.azimuth) * horiz;
+      const camY = Math.max(carState.y + 1.25, carState.y + 0.95 + vert);
+      const camZ = carState.z + Math.cos(this.azimuth) * horiz;
+
+      // Subtle screen-right hero placement so the vehicle + boulevard skyline shine beside the floating left dock
+      const rightX = Math.cos(this.azimuth);
+      const rightZ = -Math.sin(this.azimuth);
+      const frameOffset = this.camera.aspect > 1.15 ? 1.15 : 0.0;
+      this.targetFocus.set(
+        carState.x - rightX * frameOffset,
+        carState.y + 1.02,
+        carState.z - rightZ * frameOffset
+      );
+      if (this._snapNextShowcase) {
+        this._snapNextShowcase = false;
+        this.focus.copy(this.targetFocus);
+        this.camera.position.set(camX, camY, camZ);
+      } else {
+        this.focus.lerp(this.targetFocus, 1 - Math.exp(-6.5 * stepDt));
+        this.camera.position.lerp(
+          (this._tmpShowcasePos || (this._tmpShowcasePos = new THREE.Vector3())).set(camX, camY, camZ),
+          1 - Math.exp(-6.5 * stepDt)
+        );
+      }
+      this.camera.up.set(0, 1, 0);
+      this.camera.lookAt(this.focus);
+      this._applyDynamicFovAndTrauma(stepDt);
+      return;
+    }
+
     if (this.mode === "car_chase" && carState) {
       if (!Number.isFinite(carState.x) || !Number.isFinite(carState.y) || !Number.isFinite(carState.z)) {
         return;
