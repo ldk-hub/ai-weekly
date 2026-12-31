@@ -730,7 +730,9 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     let key = "local";
     let yOff = 0.145;
     if (r.tier === "overpass") { key = "overpass"; yOff = 1.85; }
-    else if (r.tier === "pedestrian") { key = "pedestrian"; yOff = 0.13; }
+    else if (r.tier === "pedestrian" || (districtId === "jongno_gwanghwamun" && r.name === "서순라길")) {
+      key = "pedestrian"; yOff = 0.145;
+    }
     else if (r.tier === "brt_arterial") { key = r.oneway ? "brt_oneway" : "brt_twoway"; yOff = r.isBridge ? 1.55 : 0.218; }
     else if (r.tier === "arterial") { key = r.oneway ? "arterial_oneway" : "arterial_twoway"; yOff = r.isBridge ? 1.50 : 0.198; }
     else if (r.tier === "collector") { key = "collector"; yOff = r.isBridge ? 1.45 : 0.175; }
@@ -1030,6 +1032,10 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     if (!Array.isArray(pts) || pts.length < 3) continue;
 
     const baseY = gy(b.cx, b.cz);
+    if (options.detailBuildingIds?.has(b.id)) {
+      colliders.push({ pts, topY: baseY + b.h });
+      continue;
+    }
     const minH = Math.max(0, Math.min(b.h - 0.8, b.minH || 0));
     const extDepth = Math.max(1.2, b.h - minH + (minH === 0 ? 1.0 : 0));
 

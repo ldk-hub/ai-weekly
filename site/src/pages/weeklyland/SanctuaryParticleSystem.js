@@ -344,8 +344,9 @@ export class SanctuaryParticleSystem {
       const dz = (b.z || 0) - cameraPos.z;
       if (dx * dx + dz * dz > 350 * 350) continue;
       const heading = b.prevHeading || 0;
-      const sternX = b.x - Math.sin(heading) * (b.kind === "cruise" ? 8.5 : 3.2);
-      const sternZ = b.z - Math.cos(heading) * (b.kind === "cruise" ? 8.5 : 3.2);
+      const sternOffset = (b.sternOffset ?? 3.2) + 0.22;
+      const sternX = b.x - Math.sin(heading) * sternOffset;
+      const sternZ = b.z - Math.cos(heading) * sternOffset;
       const side = Math.random() > 0.5 ? 1 : -1;
       this._spawn(
         this._smokePool, "_smokeCursor",

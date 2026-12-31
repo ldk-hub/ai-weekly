@@ -380,6 +380,7 @@ class WeeklyLandApp {
 
     this.minimap = new SeoulMinimap({
       canvasId: "wl-minimap-canvas",
+      hangangBus: this.seoul.hangangBus,
       onTeleport: (tx, tz, label) => this.teleportTo(tx, tz, label),
       onBoardSubway: (lineId, stationCode) => this.boardAttraction("subway", lineId, { stationCode }),
       onExpandChange: (isExp) => {
