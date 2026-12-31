@@ -217,6 +217,10 @@
             <span class="wl-line-roundel" style="background:#00A84D" aria-hidden="true">2</span>
             <span>지하철</span>
           </button>
+          <button type="button" class="wl-hud-btn wl-night-toggle-btn" id="btn-wl-night-toggle" title="야간 HDRI·네온·볼류메트릭 프리뷰 즉시 전환" aria-pressed="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span id="wl-night-toggle-label">야간</span>
+          </button>
           <button type="button" class="wl-hud-btn wl-mobile-only wl-more-btn" id="btn-wl-more" aria-expanded="false" aria-label="추가 메뉴 열기">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></svg>
           </button>
@@ -1006,12 +1010,28 @@
           Draw — · Tri — · MatPool —
         </div>
         <div class="wl-catalog-grid" style="margin-bottom:8px;">
-          <button type="button" class="wl-hud-btn is-active" data-perf-preset="high">높음 (풀 카툰)</button>
+          <button type="button" class="wl-hud-btn is-active" data-perf-preset="high">높음 (10FX)</button>
           <button type="button" class="wl-hud-btn" data-perf-preset="balanced">보통 (균형)</button>
           <button type="button" class="wl-hud-btn" data-perf-preset="low">저사양 60fps</button>
           <button type="button" class="wl-hud-btn" id="btn-perf-auto">자동 가드: 켜짐</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>한강 평면 반사 (Planar)</span>
+            <input type="checkbox" id="opt-perf-reflections" checked />
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>볼류메트릭 라이트 · God-ray</span>
+            <input type="checkbox" id="opt-perf-volumetric" checked />
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>모션 블러 (Motion Blur)</span>
+            <input type="checkbox" id="opt-perf-motionblur" checked />
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>GPU 파티클 (연기·물보라·보케)</span>
+            <input type="checkbox" id="opt-perf-particles" checked />
+          </label>
           <label style="display:flex;justify-content:space-between;align-items:center;">
             <span>Bloom 후처리 (야간 발광)</span>
             <input type="checkbox" id="opt-perf-bloom" checked />

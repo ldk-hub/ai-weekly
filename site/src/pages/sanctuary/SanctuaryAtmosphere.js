@@ -317,6 +317,12 @@ export class SanctuaryAtmosphere {
     return this._skyState;
   }
 
+  getMoonWorldPosition(target) {
+    if (!this._moonSprite || !this._moonSprite.visible) return null;
+    this._moonSprite.updateWorldMatrix(true, false);
+    return this._moonSprite.getWorldPosition(target);
+  }
+
   getStatusLabels() {
     const timeKey = this.getTimeKey();
     const seasonKey = this.getCurrentSeason();
@@ -816,7 +822,7 @@ export class SanctuaryAtmosphere {
     }
   }
 
-  update(dt, heroPos, biomeState = null) {
+  update(dt, heroPos, biomeState = null, carVel = null) {
     if (heroPos) this._heroPos.copy(heroPos);
 
     // 0. Smooth Spatial Biome Theme Morphing across the Unified Continent
@@ -966,7 +972,7 @@ export class SanctuaryAtmosphere {
       const fogColorHex = isRain
         ? (isNightNow ? 0x162234 : 0x6c7d92)
         : isNightNow
-          ? 0x0e1a30
+          ? 0x0c1628
           : isSunsetNow
             ? 0xdc9d82
             : isWinterNow
@@ -1139,6 +1145,18 @@ export class SanctuaryAtmosphere {
           y += v.vy * 1.55 * dt;
           z += Math.cos(nowSec * 1.1 + v.phase) * 0.85 * dt;
           if (y < 0.2) y = 25 + Math.random() * 4;
+        }
+
+        // 차량 고속 주행 시 슬립스트림 난류 반응 (빗줄기·눈·벚꽃·낙엽이 차량 뒤로 휘날림)
+        if (carVel) {
+          const dcx = x - cx;
+          const dcz = z - cz;
+          const dSq = dcx * dcx + dcz * dcz;
+          if (dSq < 18 * 18) {
+            const wake = (1.0 - Math.sqrt(dSq) / 18.0) * 0.16;
+            x -= (carVel.x || 0) * wake * dt;
+            z -= (carVel.z || 0) * wake * dt;
+          }
         }
 
         // Wrap XZ around current focus so snow/petals never freeze or vanish when moving across 300m map

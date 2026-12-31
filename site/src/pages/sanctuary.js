@@ -44,7 +44,21 @@ import { SeoulPedestrianEngine } from "./weeklyland/SeoulPedestrianEngine.js";
 import { SeoulStreetFlow } from "./weeklyland/SeoulStreetFlow.js";
 import { SeoulRallyEngine, RALLY_START_POSE } from "./weeklyland/SeoulRallyEngine.js";
 import { updateCulling as updateOSMCulling } from "./weeklyland/SeoulOSMBuilder.js";
-import { syncUrbanTrafficSignals, updateCulling as updateUrbanCulling } from "./weeklyland/SeoulUrbanBlocks.js";
+import {
+  syncUrbanTrafficSignals,
+  updateCulling as updateUrbanCulling,
+  getStreetlampPositions,
+  getUrbanInstancedStats,
+} from "./weeklyland/SeoulUrbanBlocks.js";
+import { VolumetricLightEngine } from "./weeklyland/VolumetricLightEngine.js";
+import { SanctuaryParticleSystem } from "./weeklyland/SanctuaryParticleSystem.js";
+import {
+  createVolumetricGodRayShader,
+  createMotionBlurShader,
+  MotionBlurController,
+} from "./weeklyland/SeoulPostFXPasses.js";
+import { disposeSeoulTextureAtlas } from "./weeklyland/SeoulTextureAtlas.js";
+import { disposeSeoulEmissiveAtlas } from "./weeklyland/SeoulEmissiveAtlas.js";
 import {
   updateYeongdeungpoHDCulling,
   getYeongdeungpoHDStats,
@@ -116,6 +130,8 @@ class WeeklyLandApp {
     this.pointer = new THREE.Vector2();
     this.clock = new THREE.Clock();
     this._rafId = 0;
+    this._disposed = false;
+    this._pausedForBFCache = false;
     this._minimapElapsed = 0;
     this._landmarkView = { cameraPos: null };
     this._presenceAccum = 0;
@@ -131,10 +147,14 @@ class WeeklyLandApp {
     this._lastRallyPhase = "idle";
     this._rallyModelsPromise = null;
 
-    // Real-time Performance Optimizer State
+    // Real-time Performance Optimizer State (10FX 시네마틱 파이프라인 개별 제어)
     this.perf = {
       preset: "high",
       autoGuard: true,
+      reflections: true,
+      volumetric: true,
+      motionBlur: true,
+      particles: true,
       bloom: true,
       shadows: true,
       outlines: true,
@@ -146,6 +166,10 @@ class WeeklyLandApp {
       currentFps: 60,
       lowFpsStreak: 0,
     };
+    this._motionBlurCtrl = new MotionBlurController();
+    this._tmpSunWorld = new THREE.Vector3();
+    this._tmpSunProj = new THREE.Vector3();
+    this._tmpCarVel = { x: 0, z: 0 };
 
     this.boot().catch((err) => console.error("[WeeklyLand] boot failed:", err));
   }
@@ -169,7 +193,13 @@ class WeeklyLandApp {
     composer.addPass(new RenderPass(this.scene, this.cameraRig.camera));
     this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.06, 0.42, 0.92);
     composer.addPass(this.bloomPass);
+    // 5단계 시네마틱 파이프라인: Render -> Bloom -> God-ray -> Hybrid MotionBlur -> Cinema Grade (ACES + sRGB 1회)
+    this.godRayPass = new ShaderPass(createVolumetricGodRayShader());
+    composer.addPass(this.godRayPass);
+    this.motionBlurPass = new ShaderPass(createMotionBlurShader());
+    composer.addPass(this.motionBlurPass);
     this.gradePass = new ShaderPass(createSeoulGradeShader());
+    this.gradePass.material.toneMapped = true;
     composer.addPass(this.gradePass);
     return composer;
   }
@@ -396,6 +426,19 @@ class WeeklyLandApp {
     });
     this.atmosphere.setTimeMode("zone");
     this.atmosphere.setSeasonMode("zone");
+
+    // 7번 볼류메트릭 라이트 + 9번 GPU 통합 파티클 엔진 초기화 및 평면 반사 제외 레이어 연결
+    this.volumetrics = new VolumetricLightEngine(this.scene);
+    this.volumetrics.buildStreetlampCones(getStreetlampPositions());
+    this.volumetrics.buildSkylineSearchlights(this.seoul?.searchlightAnchors || []);
+    this.particles = new SanctuaryParticleSystem(this.scene);
+    this.vehicle?.setExternalParticlesActive?.(true);
+    this.vehicle?.setVolumetricEnabled?.(this.perf.volumetric);
+    this._syncReflectionExclusions();
+    this.terrain?.resizeReflection?.(
+      this.canvas.clientWidth || window.innerWidth,
+      this.canvas.clientHeight || 640
+    );
 
     this.hud = new GuestHudController({
       onBoardRide: (kind, id) => this.boardAttraction(kind, id),
@@ -743,6 +786,7 @@ class WeeklyLandApp {
       "#wl-mobile-pad",
       "#wl-mobile-actions",
       "#wl-zone-banner",
+      "#sanctuary-festival-banner",
       "#wl-interact-prompt",
       "#wl-toast",
     ];
@@ -816,6 +860,23 @@ class WeeklyLandApp {
           audioEnabled: Boolean(app.audio?.enabled),
           audioStats: app.audio?.getAudioStats?.() || null,
           rainWetness: Number((app._rainWetness || 0).toFixed(2)),
+          renderFeatures: {
+            nightHdriActive: Boolean(getRealisticAssetStats().nightHdriActive),
+            planarReflections: Boolean(app.terrain?.getReflectionStats?.()?.active),
+            planarReflectionStats: app.terrain?.getReflectionStats?.() || null,
+            volumetricLight: Boolean(app.volumetrics?.getStats?.()?.enabled),
+            godRays: Boolean(app.perf?.volumetric),
+            godRayPassEnabled: Boolean(app.godRayPass?.enabled),
+            godRayIntensity: Number((app.godRayPass?.uniforms?.uIntensity?.value || 0).toFixed(4)),
+            motionBlur: Boolean(app.perf?.motionBlur),
+            motionBlurPassEnabled: Boolean(app.motionBlurPass?.enabled),
+            motionBlurStrength: Number((app.motionBlurPass?.uniforms?.uStrength?.value || 0).toFixed(4)),
+            gpuParticles: Boolean(app.particles?.getStats?.()?.enabled),
+            instancedBridgeBatches: app.seoul?._bridgeInstancedBatches?.length || 0,
+            instancedLampCones: app.volumetrics?.getStats?.()?.instancedLampCones || 0,
+            instancedNeonSigns: getUrbanInstancedStats().instancedNeonSigns || 0,
+            preset: app.perf?.preset || "high",
+          },
           kinematics: app.crowd?.getKinematicsTelemetry?.() || { finiteCoords: true },
           rally: app.rally?.getState?.() || null,
           showcaseModelsLoaded: app.rally?.modelsLoaded || 0,
@@ -1831,6 +1892,17 @@ class WeeklyLandApp {
       this.audio.playClick(760);
       this.hud.showToast("축하 불꽃 폭죽을 하늘로 쏘아 올렸습니다!");
     });
+    document.getElementById("btn-wl-night-toggle")?.addEventListener("click", () => {
+      this._closeTopbarMoreDrawer();
+      const next = this.atmosphere.getTimeKey() === "night" ? "day" : "night";
+      this.atmosphere.setTimeMode(next);
+      this._syncAtmoLabels();
+      this.hud.showToast(
+        next === "night"
+          ? "야간 시네마틱 프리뷰 — Night HDRI·볼류메트릭·한강 평면 반사 가동!"
+          : "맑은 낮 모드로 복귀했습니다."
+      );
+    });
     this._syncAtmoLabels();
   }
 
@@ -1840,6 +1912,14 @@ class WeeklyLandApp {
     const sEl = document.getElementById("atmo-season-text");
     if (tEl) tEl.textContent = labels.timeLabel;
     if (sEl) sEl.textContent = labels.seasonLabel;
+    const isNight = labels.timeKey === "night";
+    const nBtn = document.getElementById("btn-wl-night-toggle");
+    const nLbl = document.getElementById("wl-night-toggle-label");
+    if (nBtn) {
+      nBtn.classList.toggle("is-active", isNight);
+      nBtn.setAttribute("aria-pressed", isNight ? "true" : "false");
+    }
+    if (nLbl) nLbl.textContent = isNight ? "낮으로" : "야간";
   }
 
   _bindPerfOptimizer() {
@@ -1861,8 +1941,29 @@ class WeeklyLandApp {
       autoBtn.textContent = `자동 가드: ${this.perf.autoGuard ? "켜짐" : "꺼짐"}`;
     });
 
+    document.getElementById("opt-perf-reflections")?.addEventListener("change", (ev) => {
+      this.perf.reflections = Boolean(ev.target.checked);
+      this.terrain?.setPlanarReflectionEnabled?.(this.perf.reflections, this.perf.preset);
+    });
+    document.getElementById("opt-perf-volumetric")?.addEventListener("change", (ev) => {
+      this.perf.volumetric = Boolean(ev.target.checked);
+      this.volumetrics?.setEnabled?.(this.perf.volumetric);
+      this.vehicle?.setVolumetricEnabled?.(this.perf.volumetric);
+      if (this.godRayPass) this.godRayPass.enabled = this.perf.volumetric;
+    });
+    document.getElementById("opt-perf-motionblur")?.addEventListener("change", (ev) => {
+      this.perf.motionBlur = Boolean(ev.target.checked);
+      if (this.motionBlurPass) this.motionBlurPass.enabled = this.perf.motionBlur;
+      if (!this.perf.motionBlur) this._motionBlurCtrl?.reset();
+    });
+    document.getElementById("opt-perf-particles")?.addEventListener("change", (ev) => {
+      this.perf.particles = Boolean(ev.target.checked);
+      this.particles?.setEnabled?.(this.perf.particles);
+      this.vehicle?.setExternalParticlesActive?.(this.perf.particles);
+    });
     document.getElementById("opt-perf-bloom")?.addEventListener("change", (ev) => {
       this.perf.bloom = Boolean(ev.target.checked);
+      if (this.bloomPass) this.bloomPass.enabled = this.perf.bloom;
     });
     document.getElementById("opt-perf-shadows")?.addEventListener("change", (ev) => {
       this.perf.shadows = Boolean(ev.target.checked);
@@ -1892,7 +1993,9 @@ class WeeklyLandApp {
     const w = parent?.clientWidth || window.innerWidth;
     const h = parent?.clientHeight || 640;
     this.renderer.setSize(w, h, false);
+    this.composer.setPixelRatio(pr);
     this.composer.setSize(w, h);
+    this.terrain?.resizeReflection?.(w, h);
     this.hud?.showToast(retro ? "2D 도트 레트로(2x) 픽셀 모드가 활성화되었습니다!" : "HD-2D 선명 픽셀 3D 모드로 전환되었습니다.");
   }
 
@@ -1905,27 +2008,62 @@ class WeeklyLandApp {
   applyPerfPreset(preset) {
     this.perf.preset = preset;
     if (preset === "high") {
+      this.perf.reflections = true;
+      this.perf.volumetric = true;
+      this.perf.motionBlur = true;
+      this.perf.particles = true;
       this.perf.bloom = true;
       this.perf.shadows = true;
       this.perf.outlines = true;
       this.perf.weather = true;
       this.perf.guests = 0;
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const pr = Math.min(window.devicePixelRatio || 1, 2);
+      this.renderer.setPixelRatio(pr);
+      this.composer.setPixelRatio(pr);
     } else if (preset === "balanced") {
+      this.perf.reflections = true;
+      this.perf.volumetric = true;
+      this.perf.motionBlur = true;
+      this.perf.particles = true;
       this.perf.bloom = true;
       this.perf.shadows = true;
       this.perf.outlines = false;
       this.perf.weather = true;
       this.perf.guests = 0;
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+      const pr = Math.min(window.devicePixelRatio || 1, 1.35);
+      this.renderer.setPixelRatio(pr);
+      this.composer.setPixelRatio(pr);
     } else {
+      this.perf.reflections = false;
+      this.perf.volumetric = false;
+      this.perf.motionBlur = false;
+      this.perf.particles = true;
       this.perf.bloom = false;
       this.perf.shadows = false;
       this.perf.outlines = false;
       this.perf.weather = true;
       this.perf.guests = 0;
       this.renderer.setPixelRatio(1);
+      this.composer.setPixelRatio(1);
     }
+
+    const parent = this.canvas.parentElement;
+    const w = parent?.clientWidth || window.innerWidth;
+    const h = parent?.clientHeight || 640;
+    this.renderer.setSize(w, h, false);
+    this.composer.setSize(w, h);
+    if (this.bloomPass) this.bloomPass.enabled = this.perf.bloom;
+    this.terrain?.setPlanarReflectionEnabled?.(this.perf.reflections, preset);
+    this.terrain?.resizeReflection?.(w, h);
+    this.volumetrics?.setQuality?.(preset);
+    this.volumetrics?.setEnabled?.(this.perf.volumetric);
+    this.vehicle?.setVolumetricEnabled?.(this.perf.volumetric);
+    if (this.godRayPass) this.godRayPass.enabled = this.perf.volumetric;
+    if (this.motionBlurPass) this.motionBlurPass.enabled = this.perf.motionBlur;
+    this.particles?.setQuality?.(preset);
+    this.particles?.setEnabled?.(this.perf.particles);
+    this.vehicle?.setExternalParticlesActive?.(this.perf.particles);
+    if (!this.perf.motionBlur) this._motionBlurCtrl?.reset();
 
     this.renderer.shadowMap.enabled = this.perf.shadows;
     this.lights.dirLight.castShadow = this.perf.shadows;
@@ -1943,6 +2081,10 @@ class WeeklyLandApp {
 
     // Sync checkboxes & buttons
     const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v; };
+    setChk("opt-perf-reflections", this.perf.reflections);
+    setChk("opt-perf-volumetric", this.perf.volumetric);
+    setChk("opt-perf-motionblur", this.perf.motionBlur);
+    setChk("opt-perf-particles", this.perf.particles);
     setChk("opt-perf-bloom", this.perf.bloom);
     setChk("opt-perf-shadows", this.perf.shadows);
     setChk("opt-perf-outlines", this.perf.outlines);
@@ -1951,7 +2093,7 @@ class WeeklyLandApp {
       b.classList.toggle("is-active", b.dataset.perfPreset === preset);
     });
     this.hud.updateParkStat(1 + (this.chat?.peers?.size || 0), this.vehicle?.getTelemetry?.()?.aiTrafficCount || 0);
-    this.hud.showToast(`그래픽 품질을 '${preset === "high" ? "높음" : preset === "balanced" ? "보통" : "저사양 60fps"}'으로 최적화했습니다.`);
+    this.hud.showToast(`그래픽 품질을 '${preset === "high" ? "높음 (10FX)" : preset === "balanced" ? "보통 (균형)" : "저사양 60fps"}'으로 최적화했습니다.`);
   }
 
   _bindInteractPrompt() {
@@ -2781,8 +2923,14 @@ class WeeklyLandApp {
       const parent = this.canvas.parentElement;
       const w = parent?.clientWidth || window.innerWidth;
       const h = parent?.clientHeight || Math.max(560, window.innerHeight);
+      const pr = this.perf?.pixelRetro
+        ? 0.42
+        : (this.perf?.preset === "high" ? Math.min(window.devicePixelRatio || 1, 2) : this.perf?.preset === "balanced" ? Math.min(window.devicePixelRatio || 1, 1.35) : 1);
+      this.renderer.setPixelRatio(pr);
       this.renderer.setSize(w, h, false);
+      this.composer.setPixelRatio(pr);
       this.composer.setSize(w, h);
+      this.terrain?.resizeReflection?.(w, h);
       this.cameraRig.setAspect(w, h);
     };
     window.addEventListener("resize", onResize);
@@ -2860,8 +3008,8 @@ class WeeklyLandApp {
   }
 
   _loop() {
-    if (document.hidden) {
-      this._rafId = null;
+    if (this._disposed || this._pausedForBFCache || document.hidden) {
+      this._rafId = 0;
       return;
     }
     this._rafId = requestAnimationFrame(() => this._loop());
@@ -2876,7 +3024,15 @@ class WeeklyLandApp {
     if (this.hasEntered && biomeState.zoneId !== this.activeStageId) {
       this._onEnterRealm(biomeState.zoneId);
     }
-    this.atmosphere.update(dt, atmoCenter, biomeState);
+    const emitStateForAtmo = this.vehicle?.active ? this.vehicle.getParticleEmissionState?.() : null;
+    if (emitStateForAtmo) {
+      this._tmpCarVel.x = emitStateForAtmo.velX;
+      this._tmpCarVel.z = emitStateForAtmo.velZ;
+    } else {
+      this._tmpCarVel.x = 0;
+      this._tmpCarVel.z = 0;
+    }
+    this.atmosphere.update(dt, atmoCenter, biomeState, this._tmpCarVel);
 
     const skyState = this.atmosphere.getSkyState();
     const isNight = Boolean(skyState.isNight);
@@ -2927,8 +3083,16 @@ class WeeklyLandApp {
       this.renderer.toneMappingExposure += (targetExp - this.renderer.toneMappingExposure) * Math.min(1, dt * 3);
     }
 
-    this.terrain.update(dt, isNight, { timeKey, isRaining });
+    this.terrain.update(dt, isNight, {
+      timeKey,
+      isRaining,
+      sunDir: skyState.sunDir,
+      nightFactor,
+      rainWetness: this._rainWetness,
+    });
     this._landmarkView.cameraPos = this.cameraRig.camera.position;
+    this._landmarkView.nightFactor = nightFactor;
+    this._landmarkView.rainWetness = this._rainWetness;
     this.seoul?.update(dt, isNight, this._landmarkView);
     this.streetFlow.update(dt);
     syncUrbanTrafficSignals(this.streetFlow);
@@ -2970,6 +3134,16 @@ class WeeklyLandApp {
       this.vehicle?.update(dt, {}, isNight, this.cameraRig.camera.position);
       this.audio.updateCarEngine({ active: false });
     }
+    // Codex P1 #8: 차량 물리 갱신 직후 최신 방출 상태(충돌/드리프트/부스트/속도) 재취득
+    const latestEmitState = this.vehicle?.active ? this.vehicle.getParticleEmissionState?.() : null;
+    if (latestEmitState) {
+      this._tmpCarVel.x = latestEmitState.velX;
+      this._tmpCarVel.z = latestEmitState.velZ;
+    } else {
+      this._tmpCarVel.x = 0;
+      this._tmpCarVel.z = 0;
+    }
+    this._syncReflectionExclusions();
     this.pedestrians?.update(
       dt,
       this.cameraRig.camera.position,
@@ -3002,6 +3176,28 @@ class WeeklyLandApp {
     updateOSMCulling(camPos.x, camPos.z, 1180);
     updateUrbanCulling(camPos.x, camPos.z, 920);
     updateAllHDDistrictsCulling(camPos.x, camPos.z, 920);
+
+    // 7번 볼류메트릭 라이트(가로등 콘·스카이 서치라이트) 및 9번 GPU 통합 파티클 갱신
+    this.volumetrics?.update(dt, {
+      nightFactor,
+      sunsetFactor,
+      rainWetness: this._rainWetness,
+      elapsed: this.clock.elapsedTime,
+    });
+    if (this.particles && this.perf.particles) {
+      if (isDriving && latestEmitState) {
+        this.particles.emitCarEffects(dt, latestEmitState, { rainWetness: this._rainWetness });
+      }
+      this.particles.emitBoatSpray(dt, this.seoul?.boats || [], camPos);
+      this.particles.update(dt, {
+        cameraPos: camPos,
+        carVelX: this._tmpCarVel.x,
+        carVelZ: this._tmpCarVel.z,
+        nightFactor,
+        sunsetFactor,
+        rainWetness: this._rainWetness,
+      });
+    }
 
     if (this.gradePass?.uniforms) {
       const targetBoost = isDriving && carTele
@@ -3055,6 +3251,52 @@ class WeeklyLandApp {
       carState: this.vehicle?.active && this.cameraRig.mode === "car_chase" ? this.vehicle.state : null,
       panInput: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect" ? this.keys : null,
     });
+    this.cameraRig.camera.updateMatrixWorld();
+
+    // Codex P1 #9: 카메라 갱신 직후 God-ray 투영 및 MotionBlur 속도 계산(1프레임 지연 제거 + 비활성 패스 카피 스킵)
+    const postCamPos = this.cameraRig.camera.position;
+    if (this.godRayPass?.uniforms) {
+      const rayActive = this.perf.volumetric && !isRaining;
+      let rayIntensity = 0.0;
+      if (rayActive && skyState.sunDir) {
+        let hasLight = false;
+        if (isNight) {
+          hasLight = Boolean(this.atmosphere?.getMoonWorldPosition?.(this._tmpSunWorld));
+        } else {
+          this._tmpSunWorld.copy(postCamPos).addScaledVector(skyState.sunDir, 900);
+          hasLight = true;
+        }
+        if (hasLight) {
+          this._tmpSunProj.copy(this._tmpSunWorld).project(this.cameraRig.camera);
+          const inFront = this._tmpSunProj.z < 1.0;
+          const sx = this._tmpSunProj.x * 0.5 + 0.5;
+          const sy = this._tmpSunProj.y * 0.5 + 0.5;
+          const edgeOk = inFront && sx > -0.35 && sx < 1.35 && sy > -0.35 && sy < 1.35;
+          if (edgeOk) {
+            this.godRayPass.uniforms.uLightScreenPos.value.set(sx, sy);
+            this.godRayPass.uniforms.uSamples.value = this.perf.preset === "high" ? 20.0 : 12.0;
+            this.godRayPass.uniforms.uLightColor.value.setHex(
+              isNight ? 0x9ec5ff : timeKey === "sunset" ? 0xffae72 : 0xfff3d4
+            );
+            rayIntensity = isNight ? 0.22 : timeKey === "sunset" ? 0.36 : 0.16;
+          }
+        }
+      }
+      this.godRayPass.uniforms.uIntensity.value = rayIntensity;
+      this.godRayPass.enabled = rayActive && rayIntensity >= 0.002;
+    }
+
+    if (this.motionBlurPass) {
+      const mbActive = this._motionBlurCtrl?.update(this.motionBlurPass, this.cameraRig.camera, dt, {
+        enabled: this.perf.motionBlur,
+        preset: this.perf.preset,
+        mode: this.cameraRig.mode,
+        kmh: isDriving && carTele ? carTele.kmh : 0,
+        boosting: Boolean(isDriving && carTele?.boosting),
+        driftBoost: Boolean(isDriving && carTele?.driftBoostActive),
+      });
+      this.motionBlurPass.enabled = Boolean(this.perf.motionBlur && mbActive);
+    }
 
     this.hud.updateRideTelemetry(rideSeat, craftStats, {
       cameraMode: this.cameraRig.mode,
@@ -3110,20 +3352,69 @@ class WeeklyLandApp {
       });
     }
 
+    // Codex P0 #3: Bloom 종속성 분리 — bloomPass.enabled로만 토글하고 God-ray/MotionBlur/Grade는 항상 composer로 렌더
+    if (this.bloomPass) this.bloomPass.enabled = Boolean(this.perf.bloom);
     this.renderer.info.reset();
-    if (this.perf.bloom) {
-      this.composer.render();
-    } else {
-      this.renderer.render(this.scene, this.cameraRig.camera);
+    this.composer.render();
+  }
+
+  _syncReflectionExclusions() {
+    if (!this.terrain?.setReflectionExclusions) return;
+    const list = this._reflExclusions || (this._reflExclusions = []);
+    list.length = 0;
+    if (this.volumetrics?.group) list.push(this.volumetrics.group);
+    if (this.particles?.group) list.push(this.particles.group);
+    if (this.vehicle?._headlightCones) list.push(this.vehicle._headlightCones);
+    this.terrain.setReflectionExclusions(list);
+  }
+
+  dispose() {
+    if (this._disposed) return;
+    this._disposed = true;
+    if (this._rafId) {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = 0;
     }
+    this.volumetrics?.dispose?.();
+    this.particles?.dispose?.();
+    this.terrain?.dispose?.();
+    this.seoul?.dispose?.();
+    this.atmosphere?.dispose?.();
+    this.skyEnv?.dispose?.();
+    disposeSeoulTextureAtlas();
+    disposeSeoulEmissiveAtlas();
+    this.composer?.renderTarget1?.dispose?.();
+    this.composer?.renderTarget2?.dispose?.();
+    this.renderer?.dispose?.();
   }
 }
 
 initThemeToggle();
 const weeklyLandApp = new WeeklyLandApp();
 window.__weeklyland = weeklyLandApp;
+window.addEventListener("pagehide", (ev) => {
+  if (ev?.persisted) {
+    weeklyLandApp._pausedForBFCache = true;
+    if (weeklyLandApp._rafId) {
+      cancelAnimationFrame(weeklyLandApp._rafId);
+      weeklyLandApp._rafId = 0;
+    }
+    return;
+  }
+  weeklyLandApp.dispose();
+});
+window.addEventListener("pageshow", (ev) => {
+  if (weeklyLandApp._disposed) return;
+  if (ev?.persisted || weeklyLandApp._pausedForBFCache) {
+    weeklyLandApp._pausedForBFCache = false;
+    if (!weeklyLandApp._rafId) {
+      weeklyLandApp.clock.getDelta();
+      weeklyLandApp._loop();
+    }
+  }
+});
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !weeklyLandApp._rafId) {
+  if (!document.hidden && !weeklyLandApp._disposed && !weeklyLandApp._pausedForBFCache && !weeklyLandApp._rafId) {
     weeklyLandApp.clock.getDelta();
     weeklyLandApp._loop();
   }

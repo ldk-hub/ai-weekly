@@ -13,6 +13,21 @@ import {
   recordLoadedPropAsset,
 } from "./RealisticPBRMaterials.js";
 import {
+  getKoreanGranitePBRSet,
+  getGiwaRoofPBRSet,
+  getBrushedMetalPanelPBRSet,
+  getBronzePatinaPBRSet,
+  getDiagridGlassPBRSet,
+} from "./SeoulTextureAtlas.js";
+import {
+  createLotteSpireEmissiveMap,
+  create63CrownEmissiveMap,
+  createNamsanRingEmissiveMap,
+  createBridgeArchEmissiveMap,
+  createKpopAnamorphicMaterial,
+  updateEmissiveAtlas,
+} from "./SeoulEmissiveAtlas.js";
+import {
   SEOUL_BRIDGES,
   SEOUL_WORLD_SIZE,
   SEOUL_HD_DISTRICTS,
@@ -23,7 +38,7 @@ import {
   evalBridgeElevationAtS,
 } from "./SeoulMapData.js";
 import { buildRealOSMSeoulDistricts } from "./SeoulOSMBuilder.js";
-import { buildSeoulUrbanInfill, instanceGLBProp } from "./SeoulUrbanBlocks.js";
+import { buildSeoulUrbanInfill, instanceGLBProp, mountDistrictNeonSigns } from "./SeoulUrbanBlocks.js";
 import { buildYeongdeungpoHDDistrict } from "./YeongdeungpoHDBuilder.js";
 import { buildSeoulHDDistrict } from "./SeoulHDDistrictBuilder.js";
 import { rectToPolygon } from "./CarCollision.js";
@@ -62,7 +77,94 @@ function archMat(variant) {
 }
 
 function giwaRoofMat() {
-  return pbrMat(0x232934, 0.56, 0.28, { envMapIntensity: 1.05 });
+  const key = "giwaRoofPBR";
+  if (_matPool.has(key)) return _matPool.get(key);
+  const set = getGiwaRoofPBRSet();
+  const m = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    map: set.map,
+    normalMap: set.normalMap,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughnessMap: set.roughnessMap,
+    aoMap: set.aoMap,
+    aoMapIntensity: 0.72,
+    roughness: 0.56,
+    metalness: 0.14,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.35,
+    envMapIntensity: 1.08,
+  });
+  m.userData.isSharedPool = true;
+  registerRainWetMaterial(m, { dryRough: 0.56, wetRough: 0.18, dryEnv: 1.08, wetEnv: 1.85 });
+  _matPool.set(key, m);
+  return m;
+}
+
+function granitePbrMat() {
+  const key = "koreanGranitePBR";
+  if (_matPool.has(key)) return _matPool.get(key);
+  const set = getKoreanGranitePBRSet();
+  const m = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: set.map,
+    normalMap: set.normalMap,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    roughnessMap: set.roughnessMap,
+    aoMap: set.aoMap,
+    aoMapIntensity: 0.65,
+    roughness: 0.84,
+    metalness: 0.05,
+  });
+  m.userData.isSharedPool = true;
+  registerRainWetMaterial(m, { dryRough: 0.84, wetRough: 0.32, dryEnv: 0.9, wetEnv: 1.6 });
+  _matPool.set(key, m);
+  return m;
+}
+
+function brushedMetalMat(tintHex = 0xdce6f0, extra = {}) {
+  const key = `brushedMetal:${tintHex}:${extra.emissive ?? ""}`;
+  if (_matPool.has(key)) return _matPool.get(key);
+  const set = getBrushedMetalPanelPBRSet();
+  const m = new THREE.MeshPhysicalMaterial({
+    color: tintHex,
+    map: set.map,
+    normalMap: set.normalMap,
+    normalScale: new THREE.Vector2(0.55, 0.55),
+    roughnessMap: set.roughnessMap,
+    aoMap: set.aoMap,
+    aoMapIntensity: 0.55,
+    roughness: 0.24,
+    metalness: 0.86,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.16,
+    envMapIntensity: 1.48,
+    ...extra,
+  });
+  m.userData.isSharedPool = true;
+  _matPool.set(key, m);
+  return m;
+}
+
+function bronzePatinaMat(tintHex = 0xffffff) {
+  const key = `bronzePatina:${tintHex}`;
+  if (_matPool.has(key)) return _matPool.get(key);
+  const set = getBronzePatinaPBRSet();
+  const m = new THREE.MeshPhysicalMaterial({
+    color: tintHex,
+    map: set.map,
+    normalMap: set.normalMap,
+    normalScale: new THREE.Vector2(0.65, 0.65),
+    roughnessMap: set.roughnessMap,
+    aoMap: set.aoMap,
+    aoMapIntensity: 0.6,
+    roughness: 0.38,
+    metalness: 0.72,
+    clearcoat: 0.15,
+    envMapIntensity: 1.28,
+  });
+  m.userData.isSharedPool = true;
+  _matPool.set(key, m);
+  return m;
 }
 
 /**
@@ -97,6 +199,10 @@ export class SeoulLandmarkEngine {
     this.landmarkColliders = [];
     this.osmBuildings = [];
     this._bridgePiers = [];
+    this._bridgeInstancedBatches = [];
+    this._bridgeLampMats = [];
+    this._bridgeCableMats = [];
+    this.searchlightAnchors = [];
     this._vesselNavMats = { red: [], green: [], white: [], cabin: [] };
     this._airNavMats = { red: [], green: [], beacon: [], strobe: [], cabin: [] };
     this._lastValidCam = null;
@@ -385,11 +491,11 @@ export class SeoulLandmarkEngine {
       if (hdRes.colliders?.length) this.landmarkColliders.push(...hdRes.colliders);
       if (hdRes.interactiveSpots?.length) this.interactiveSpots.push(...hdRes.interactiveSpots);
       if (hdRes.buildings?.length) {
-        this.osmBuildings.push(
-          ...hdRes.buildings
-            .filter((b) => b.isHero !== 1)
-            .map((b) => ({ p: b.pts, h: b.h, a: b.a, cx: b.cx, cz: b.cz }))
-        );
+        const ydpNeonBldgs = hdRes.buildings
+          .filter((b) => b.isHero !== 1)
+          .map((b) => ({ p: b.pts, h: b.h, a: b.a, cx: b.cx, cz: b.cz }));
+        this.osmBuildings.push(...ydpNeonBldgs);
+        mountDistrictNeonSigns(this.group, this.terrain, ydpNeonBldgs, this.nightGlowMats, { maxSigns: 16, maxBeacons: 0 });
       }
       this.urbanBlockCount += hdRes.stats?.buildings || 0;
     }
@@ -398,9 +504,13 @@ export class SeoulLandmarkEngine {
       this.mountHDDistrict(hd);
     }
 
+    const allSignBuildings = Array.isArray(this.osmData?.buildings) && this.osmData.buildings.length
+      ? this.osmData.buildings
+      : this.osmBuildings;
     const infillCount = buildSeoulUrbanInfill(this.group, this.terrain, this._landmarkZones, this.nightGlowMats, {
       hasRealOSM: osmRes.count > 500,
       hasYeongdeungpoHD: Boolean(this.yeongdeungpoHD),
+      osmBuildings: allSignBuildings,
     });
     this.urbanBlockCount += osmRes.count + infillCount;
 
@@ -431,6 +541,9 @@ export class SeoulLandmarkEngine {
         this.osmBuildings.push(entry);
         newBuildings.push(entry);
       }
+    }
+    if (newBuildings.length) {
+      mountDistrictNeonSigns(this.group, this.terrain, newBuildings, this.nightGlowMats, { maxSigns: 16, maxBeacons: 0 });
     }
     this.urbanBlockCount += hdRes.stats?.buildings || 0;
     return {
@@ -514,7 +627,7 @@ export class SeoulLandmarkEngine {
   _buildJongnoDistrict() {
     const roof = giwaRoofMat();
     const dan = archMat("hanok_palace");
-    const granite = pbrMat(0xb6afa4, 0.86, 0.05);
+    const granite = granitePbrMat();
 
     // 경복궁 근정전 (-406, -1190)
     const palace = new THREE.Group();
@@ -532,14 +645,29 @@ export class SeoulLandmarkEngine {
       interactive: { id: "lm-geunjeongjeon", label: "경복궁 근정전", info: "조선 법궁 경복궁 근정전 — 이중 월대와 중층 팔작지붕, 북악산 능선이 어우러진 서울의 상징입니다.", radius: 26 },
     });
 
-    // 광화문 3홍예문 (-408, -1108)
+    // 광화문 3홍예문 (-408, -1108) — 3연 반원형 홍예석 아치 링 + 통로 실형상
     const ghm = new THREE.Group();
     this._addFoundation(ghm, 26, 8, 0x8d877d);
+    const archDarkMat = pbrMat(0x1f242d, 0.85, 0.08);
     for (const px of [-7.5, -2.5, 2.5, 7.5]) {
       const pier = new THREE.Mesh(new THREE.BoxGeometry(2.1, 4.4, 4.8), granite);
       pier.position.set(px, 2.2, 0);
       pier.castShadow = true;
       ghm.add(pier);
+    }
+    for (const ax of [-5.0, 0.0, 5.0]) {
+      const archRing = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.28, 10, 20, Math.PI), granite);
+      archRing.position.set(ax, 2.95, 2.32);
+      const archRingBack = archRing.clone();
+      archRingBack.position.z = -2.32;
+      const archVault = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.42, 1.42, 4.6, 18, 1, true, 0, Math.PI),
+        archDarkMat
+      );
+      archVault.rotation.z = Math.PI * 0.5;
+      archVault.rotation.y = Math.PI * 0.5;
+      archVault.position.set(ax, 2.95, 0);
+      ghm.add(archRing, archRingBack, archVault);
     }
     for (const wx of [-21, 21]) {
       const wall = new THREE.Mesh(new THREE.BoxGeometry(22, 2.8, 1.2), granite); wall.position.set(wx, 1.4, 0);
@@ -556,11 +684,12 @@ export class SeoulLandmarkEngine {
       interactive: { id: "lm-gwanghwamun", label: "광화문 3홍예문", info: "경복궁 정문 광화문! 세종대로 축과 맞닿은 조선의 정문입니다." },
     });
 
-    // 세종대왕 동상 (-408, -1060)
+    // 세종대왕 동상 (-408, -1060) — 청동 PBR 매핑 + 고세그먼트 조형
     const sejong = new THREE.Group();
     const sBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.9, 5.2), granite); sBase.position.y = 0.95;
-    const sBody = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.0, 2.0), pbrMat(0xb47b1e, 0.36, 0.72)); sBody.position.y = 3.4;
-    const sHead = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 10), pbrMat(0xc98b24, 0.34, 0.75)); sHead.position.y = 5.4;
+    const sejongBronze = bronzePatinaMat(0xd4a45a);
+    const sBody = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.38, 3.0, 20), sejongBronze); sBody.position.y = 3.4;
+    const sHead = new THREE.Mesh(new THREE.SphereGeometry(0.72, 24, 18), sejongBronze); sHead.position.y = 5.4;
     sejong.add(sBase, sBody, sHead);
     this._place(sejong, -407.9, -1060, 0, {
       footprint: 8, allowOnRoad: true, collide: false,
@@ -605,7 +734,7 @@ export class SeoulLandmarkEngine {
     ghr.add(pond, ghrBase);
     for (const px of [-4.2, -1.4, 1.4, 4.2]) {
       for (const pz of [-2.8, 2.8]) {
-        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 3.6, 8), granite);
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 3.6, 16), granite);
         col.position.set(px, 3.2, pz);
         ghr.add(col);
       }
@@ -654,13 +783,13 @@ export class SeoulLandmarkEngine {
       interactive: { id: "lm-dongdaemun", label: "흥인지문 (동대문)", info: "반원형 옹성을 갖춘 한양도성 정동문 흥인지문!" },
     });
 
-    // DDP 동대문디자인플라자 (자하 하디드 곡면 알루미늄 쉘!)
+    // DDP 동대문디자인플라자 (자하 하디드 48×24 유기 곡면 브러시드 알루미늄 쉘!)
     const ddp = new THREE.Group();
     this._addFoundation(ddp, 26, 15, 0x64748b);
-    const ddpMat = pbrMat(0xd5dce6, 0.22, 0.88, { envMapIntensity: 1.5 });
-    const d1 = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 9.2, 5.2, 28), ddpMat);
+    const ddpMat = brushedMetalMat(0xdce4ee);
+    const d1 = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 9.2, 5.2, 48, 2), ddpMat);
     d1.scale.set(1.6, 1, 0.82); d1.position.y = 2.6; d1.castShadow = true;
-    const d2 = new THREE.Mesh(new THREE.SphereGeometry(7.4, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.45), ddpMat);
+    const d2 = new THREE.Mesh(new THREE.SphereGeometry(7.4, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.45), ddpMat);
     d2.scale.set(1.55, 0.48, 0.78); d2.position.y = 4.4;
     ddp.add(d1, d2);
     this._place(ddp, 167.7, -899.1, -0.18, {
@@ -693,10 +822,10 @@ export class SeoulLandmarkEngine {
     const stn = new THREE.Group();
     this._addFoundation(stn, 24, 14, 0x6b655e);
     const brick = archMat("brick_urban");
-    const copper = pbrMat(0x2f857b, 0.36, 0.62, { envMapIntensity: 1.2 });
+    const copper = bronzePatinaMat(0xffffff);
     const oldMain = new THREE.Mesh(new THREE.BoxGeometry(14, 6.2, 7.6), brick); oldMain.position.set(-4.5, 3.1, 1.5); oldMain.castShadow = true;
-    const drum = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.7, 2.2, 20), archMat("granite_stone")); drum.position.set(-4.5, 7.2, 1.5);
-    const mainDome = new THREE.Mesh(new THREE.SphereGeometry(2.5, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), copper);
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.7, 2.2, 32), archMat("granite_stone")); drum.position.set(-4.5, 7.2, 1.5);
+    const mainDome = new THREE.Mesh(new THREE.SphereGeometry(2.5, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.52), copper);
     mainDome.position.set(-4.5, 8.2, 1.5);
     const domeLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.4, 10), copper); domeLantern.position.set(-4.5, 11.1, 1.5);
     for (const sx of [-10, 1]) {
@@ -711,25 +840,39 @@ export class SeoulLandmarkEngine {
       interactive: { id: "lm-seoul-station", label: "서울역 · 문화역284", info: "르네상스 양식 구리 돔이 돋보이는 문화역서울284와 KTX 서울역!" },
     });
 
-    // 남산 N서울타워 (슬림 원통 샤프트 + 전망 포드 + 붉은 첨탑, 46u 남산 정상 위 48u = 총 94u!)
+    // 남산 N서울타워 (48-seg 알루미늄 패널 샤프트 + 베벨 다층 전망대 + 전용 Emissive 링 + 24-seg 안테나)
     const nt = new THREE.Group();
-    const deck = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 9.2, 1.8, 20), pbrMat(0xd6d3d1, 0.78, 0.08)); deck.position.y = 0.9;
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.0, 26, 20), pbrMat(0xf1f5f9, 0.34, 0.25)); shaft.position.y = 14.5; shaft.castShadow = true;
-    const podLow = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 2.6, 2.2, 24), pbrMat(0xe2e8f0, 0.28, 0.42)); podLow.position.y = 27.6;
-    const podGlass = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.4, 2.8, 24), archMat("glass_blue")); podGlass.position.y = 29.8;
-    const podTop = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 4.4, 1.8, 24), pbrMat(0xf8fafc, 0.28, 0.35)); podTop.position.y = 32.0;
+    const deck = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 9.4, 1.8, 36), granitePbrMat()); deck.position.y = 0.9;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.05, 26, 48, 2), brushedMetalMat(0xf1f5f9)); shaft.position.y = 14.5; shaft.castShadow = true;
+    const podLow = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 2.6, 2.2, 40), brushedMetalMat(0xe2e8f0)); podLow.position.y = 27.6;
+    const namsanEmit = createNamsanRingEmissiveMap();
+    const podGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xcfe8ff,
+      emissive: 0xffffff,
+      emissiveMap: namsanEmit,
+      emissiveIntensity: 0.95,
+      roughness: 0.14,
+      metalness: 0.65,
+      clearcoat: 0.8,
+    });
+    this.nightGlowMats.push(podGlassMat);
+    const podGlass = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.4, 2.8, 40), podGlassMat); podGlass.position.y = 29.8;
+    const podTop = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 4.4, 1.8, 40), brushedMetalMat(0xf8fafc)); podTop.position.y = 32.0;
     const ledMat = pbrMat(0x38bdf8, 0.2, 0.4, { emissive: 0x0ea5e9, emissiveIntensity: 1.0 });
     this.nightGlowMats.push(ledMat);
-    const ledRing = new THREE.Mesh(new THREE.TorusGeometry(4.55, 0.28, 8, 28), ledMat); ledRing.rotation.x = Math.PI * 0.5; ledRing.position.y = 31.3;
-    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.72, 15.5, 12), pbrMat(0xdc2626, 0.32, 0.65)); spire.position.y = 40.5;
+    const ledRing = new THREE.Mesh(new THREE.TorusGeometry(4.55, 0.28, 12, 48), ledMat); ledRing.rotation.x = Math.PI * 0.5; ledRing.position.y = 31.3;
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.72, 15.5, 24), brushedMetalMat(0xdc2626)); spire.position.y = 40.5;
     const beaconMat = pbrMat(0xfde047, 0.2, 0.2, { emissive: 0xf59e0b, emissiveIntensity: 1.4 });
     this.nightGlowMats.push(beaconMat);
-    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), beaconMat); beacon.position.y = 48.4;
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), beaconMat); beacon.position.y = 48.4;
     nt.add(deck, shaft, podLow, podGlass, podTop, ledRing, spire, beacon);
-    this._place(nt, -208.4, -559.4, 0, {
+    const placedNamsan = this._place(nt, -208.4, -559.4, 0, {
       footprint: 16, allowOnRoad: true,
       interactive: { id: "lm-namsan", label: "남산 N서울타워 · 불꽃 발사", info: "서울 중앙 남산 정상 N서울타워 — 한강과 강남·종로·여의도가 360도 파노라마로 펼쳐집니다.", action: "firework", radius: 30 },
     });
+    placedNamsan.updateMatrixWorld(true);
+    const namsanApex = placedNamsan.localToWorld(new THREE.Vector3(0, 32.5, 0));
+    this.searchlightAnchors.push({ x: namsanApex.x, y: namsanApex.y, z: namsanApex.z, name: "namsan" });
 
     // 남산 케이블카
     const ccStart = new THREE.Vector3(-258, this._groundY(-258, -640) + 4.5, -640);
@@ -835,27 +978,113 @@ export class SeoulLandmarkEngine {
 
     const b63 = new THREE.Group();
     this._addFoundation(b63, 18, 14, 0x78716c);
-    const goldMat = archMat("glass_silver_gold");
-    const steps63 = [
-      [13.5, 14, 9.2, 0, 7],
-      [12.0, 13, 8.2, -0.5, 20.5],
-      [10.2, 11.5, 7.2, -1.0, 32.7],
-      [8.2, 8.5, 6.2, -1.5, 42.7],
-      [6.4, 3.5, 5.2, -1.9, 48.7],
-    ];
-    for (const [w, h, d, ox, cy] of steps63) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), goldMat);
-      m.position.set(ox, cy, 0); m.castShadow = true;
-      b63.add(m);
+    const emit63 = create63CrownEmissiveMap();
+    const diagridGold = getDiagridGlassPBRSet();
+    const goldMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe6b65a,
+      map: diagridGold.map,
+      normalMap: diagridGold.normalMap,
+      normalScale: new THREE.Vector2(0.55, 0.55),
+      roughnessMap: diagridGold.roughnessMap,
+      aoMap: diagridGold.aoMap,
+      aoMapIntensity: 0.45,
+      emissive: 0xd99b26,
+      emissiveMap: emit63,
+      emissiveIntensity: 0.36,
+      metalness: 0.85,
+      roughness: 0.14,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 1.45,
+    });
+    // 유리 본체는 nightGlowMats(1.4 일괄 증폭)에서 분리해 고급 황금 반사 밸런스를 유지한다.
+    // 63스퀘어 — 계단식 박스 대신 8점 챔퍼 팔각 단면의 연속 테이퍼드 프리즘 실형상 + 챔퍼 수직 멀리온 8개 + 발광 크라운
+    const ySegs63 = 8;
+    const rings63 = [];
+    for (let j = 0; j <= ySegs63; j++) {
+      const t = j / ySegs63;
+      const y = t * 50.0;
+      const hw = THREE.MathUtils.lerp(6.3, 3.1, t);
+      const hd = THREE.MathUtils.lerp(4.2, 2.1, t);
+      const cx = -t * 2.1;
+      const cw = hw * 0.18;
+      const cd = hd * 0.18;
+      rings63.push([
+        [cx + hw - cw, y, hd],
+        [cx + hw, y, hd - cd],
+        [cx + hw, y, -hd + cd],
+        [cx + hw - cw, y, -hd],
+        [cx - hw + cw, y, -hd],
+        [cx - hw, y, -hd + cd],
+        [cx - hw, y, hd - cd],
+        [cx - hw + cw, y, hd],
+      ]);
     }
-    const glow63 = pbrMat(0xfde047, 0.25, 0.4, { emissive: 0xf59e0b, emissiveIntensity: 0.7 });
+    const posArr63 = [];
+    const uvArr63 = [];
+    for (let j = 0; j < ySegs63; j++) {
+      const r0 = rings63[j];
+      const r1 = rings63[j + 1];
+      const v0 = j / ySegs63;
+      const v1 = (j + 1) / ySegs63;
+      for (let i = 0; i < 8; i++) {
+        const ni = (i + 1) % 8;
+        const a = r0[i], b = r0[ni], c = r1[ni], d = r1[i];
+        const u0 = i / 8;
+        const u1 = (i + 1) / 8;
+        // CCW outward winding (+X/+Z -> counter-clockwise when viewed from outside)
+        posArr63.push(
+          a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2],
+          a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]
+        );
+        uvArr63.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1);
+      }
+    }
+    // 상단 팔각 캡(+Y 법선)
+    const topRing63 = rings63[ySegs63];
+    for (let i = 1; i < 7; i++) {
+      const a = topRing63[0], b = topRing63[i], c = topRing63[i + 1];
+      posArr63.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      uvArr63.push(0.5, 0.5, 0.5 + b[0] * 0.08, 0.5 + b[2] * 0.08, 0.5 + c[0] * 0.08, 0.5 + c[2] * 0.08);
+    }
+    const b63Geo = new THREE.BufferGeometry();
+    b63Geo.setAttribute("position", new THREE.Float32BufferAttribute(posArr63, 3));
+    b63Geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvArr63, 2));
+    b63Geo.computeVertexNormals();
+    b63Geo.computeBoundingSphere();
+    const b63Body = new THREE.Mesh(b63Geo, goldMat);
+    b63Body.castShadow = true;
+    b63.add(b63Body);
+    const mullionMat = brushedMetalMat(0xf5d694);
+    for (let i = 0; i < 8; i++) {
+      const bp = rings63[0][i];
+      const tp = rings63[ySegs63][i];
+      const p0 = new THREE.Vector3(bp[0], bp[1], bp[2]);
+      const p1 = new THREE.Vector3(tp[0], tp[1], tp[2]);
+      const d = new THREE.Vector3().subVectors(p1, p0);
+      const mullion = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, d.length(), 8), mullionMat);
+      mullion.position.copy(p0).addScaledVector(d, 0.5);
+      mullion.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+      b63.add(mullion);
+    }
+    const glow63 = new THREE.MeshPhysicalMaterial({
+      color: 0xfde047,
+      emissive: 0xf59e0b,
+      emissiveMap: emit63,
+      emissiveIntensity: 0.85,
+      roughness: 0.2,
+      metalness: 0.45,
+    });
     this.nightGlowMats.push(glow63);
-    const crown63 = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.8, 5.5), glow63); crown63.position.set(-1.9, 50.8, 0);
+    const crown63 = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.9, 4.6), glow63); crown63.position.set(-2.1, 50.45, 0);
     b63.add(crown63);
-    this._place(b63, -1054.1, 139.9, -0.25, {
+    const placed63 = this._place(b63, -1054.1, 139.9, -0.25, {
       footprint: 16,
       interactive: { id: "lm-63building", label: "63스퀘어 · 불꽃축제", info: "황금빛 유리 파사드의 여의도 63스퀘어! 클릭 시 한강 불꽃축제가 시작됩니다.", action: "firework", radius: 26 },
     });
+    placed63.updateMatrixWorld(true);
+    const b63Apex = placed63.localToWorld(new THREE.Vector3(-2.1, 51.0, 0));
+    this.searchlightAnchors.push({ x: b63Apex.x, y: b63Apex.y, z: b63Apex.z, name: "b63" });
   }
 
   // =========================================================================
@@ -940,20 +1169,23 @@ export class SeoulLandmarkEngine {
     });
 
     // 삼성 COEX 무역센터 (228m = 45.6u) + 파르나스 + 아셈 + 코엑스 컨벤션 몰 + 봉은사
-    this._place(this._createBeveledTower(12, 45.6, 12, "glass_silver_gold"), 1040, 313, -0.32, {
+    const placedCoex = this._place(this._createBeveledTower(12, 45.6, 12, "glass_silver_gold"), 1040, 313, -0.32, {
       footprint: 12,
       interactive: { id: "lm-coex", label: "삼성 COEX · 무역센터", info: "강남 테헤란로의 심장 COEX 트레이드 타워와 스타필드 코엑스몰!" },
     });
+    placedCoex.updateMatrixWorld(true);
+    const coexApex = placedCoex.localToWorld(new THREE.Vector3(0, 46.5, 0));
+    this.searchlightAnchors.push({ x: coexApex.x, y: coexApex.y, z: coexApex.z, name: "coex" });
     this._place(this._createSkyscraper(11.5, 36.6, 11, "glass_blue"), 1068, 336, -0.32, { footprint: 10 });
     this._place(this._createSkyscraper(11.5, 35.4, 11, "glass_blue"), 1018, 286, -0.32, { footprint: 10 });
     this._place(this._createClassicHall(28, 7.2, 18), 1046, 354, -0.32, { footprint: 20 });
-    // COEX K-POP 스퀘어 곡면 발광 미디어 파사드 (삼성역 앞)
-    const kpopMat = pbrMat(0x38bdf8, 0.14, 0.25, { emissive: 0x0ea5e9, emissiveIntensity: 0.95 });
-    this.nightGlowMats.push(kpopMat);
+    // COEX K-POP 스퀘어 곡면 실시간 아나모픽 LED 미디어 파사드 (GLSL 파동 셰이더!)
+    const kpopMat = createKpopAnamorphicMaterial();
     const kpopBox = new THREE.Group();
     const kBase = new THREE.Mesh(new THREE.BoxGeometry(10.5, 4.6, 7.2), archMat("granite_stone")); kBase.position.y = 2.3;
-    const kScreen = new THREE.Mesh(new THREE.BoxGeometry(10.9, 3.2, 0.45), kpopMat); kScreen.position.set(0, 5.2, 3.7);
-    kpopBox.add(kBase, kScreen);
+    const kScreen = new THREE.Mesh(new THREE.PlaneGeometry(11.2, 3.6, 12, 4), kpopMat); kScreen.position.set(0, 5.2, 3.75);
+    const kFrame = new THREE.Mesh(new THREE.BoxGeometry(11.5, 3.9, 0.35), brushedMetalMat(0x1f2937)); kFrame.position.set(0, 5.2, 3.56);
+    kpopBox.add(kBase, kFrame, kScreen);
     this._place(kpopBox, 1068, 362, -0.32, {
       footprint: 10,
       interactive: { id: "lm-kpop-square", label: "COEX K-POP 스퀘어", info: "국내 최대 아나모픽 LED 미디어 파사드가 빛나는 삼성역 K-POP 스퀘어!" },
@@ -965,48 +1197,80 @@ export class SeoulLandmarkEngine {
   // 6. 잠실 · 롯데월드타워 (555m = 111u!!) · 롯데월드 · 석촌호수 · 잠실종합운동장
   // =========================================================================
   _buildJamsilDistrict() {
-    // 롯데월드타워 (555m = 111u — 테이퍼드 유선형 대나무 실루엣 + 분리형 랜턴 크라운!)
+    // 롯데월드타워 (555m = 111u — 32-seg 플루티드 유리 + 16개 다이어그리드 리브 + 전용 Emissive LED 핀 + 트윈윙 크라운!)
     const lt = new THREE.Group();
     this._addFoundation(lt, 18, 18, 0x334155);
-    const towerGlass = archMat("glass_blue");
-    const diagrid = pbrMat(0xdce6f0, 0.24, 0.78, { envMapIntensity: 1.4 });
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 6.4, 102, 8), towerGlass);
+    const diagridSet = getDiagridGlassPBRSet();
+    const lotteEmit = createLotteSpireEmissiveMap();
+    const towerGlass = new THREE.MeshPhysicalMaterial({
+      color: 0xd0e8ff,
+      map: diagridSet.map,
+      normalMap: diagridSet.normalMap,
+      normalScale: new THREE.Vector2(0.65, 0.65),
+      roughnessMap: diagridSet.roughnessMap,
+      aoMap: diagridSet.aoMap,
+      aoMapIntensity: 0.5,
+      emissive: 0x7ec8f2,
+      emissiveMap: lotteEmit,
+      emissiveIntensity: 0.38,
+      metalness: 0.78,
+      roughness: 0.12,
+      clearcoat: 0.92,
+      clearcoatRoughness: 0.05,
+      envMapIntensity: 1.5,
+    });
+    // 롯데월드타워 본체 유리는 절제된 핀 발광을 유지하고 상단 랜턴 크라운만 nightGlowMats로 강조한다.
+    const diagrid = brushedMetalMat(0xdce6f0);
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 6.4, 102, 32, 6), towerGlass);
     core.position.y = 51; core.rotation.y = Math.PI * 0.125; core.castShadow = true;
     lt.add(core);
-    // Silver exterior vertical ribs framing Lotte Tower silhouette
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 + Math.PI * 0.125;
-      const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, 103, 6), diagrid);
-      rib.position.set(Math.cos(a) * 4.6, 51.5, Math.sin(a) * 4.6);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2 + Math.PI * 0.125;
+      const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.28, 103, 8), diagrid);
+      rib.position.set(Math.cos(a) * 4.7, 51.5, Math.sin(a) * 4.7);
       rib.rotation.z = Math.cos(a) * 0.031;
       rib.rotation.x = -Math.sin(a) * 0.031;
       lt.add(rib);
     }
-    // Iconic split twin-wing lantern crown at summit (102u ~ 111u = 555m!)
+    for (const [ry, rr] of [[95.0, 3.62], [99.5, 3.40]]) {
+      const obsRing = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.26, 12, 36), diagrid);
+      obsRing.rotation.x = Math.PI * 0.5;
+      obsRing.position.y = ry;
+      lt.add(obsRing);
+    }
     for (const sx of [-1.4, 1.4]) {
-      const wing = new THREE.Mesh(new THREE.BoxGeometry(1.1, 9.4, 3.8), diagrid);
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(1.1, 9.4, 3.8, 2, 2, 2), diagrid);
       wing.position.set(sx, 106.2, 0);
       wing.rotation.z = sx > 0 ? 0.08 : -0.08;
       lt.add(wing);
     }
-    const crownGlow = pbrMat(0xe0f2fe, 0.18, 0.3, { emissive: 0x38bdf8, emissiveIntensity: 1.15 });
+    const crownGlow = new THREE.MeshPhysicalMaterial({
+      color: 0xe0f2fe,
+      emissive: 0x38bdf8,
+      emissiveMap: lotteEmit,
+      emissiveIntensity: 1.15,
+      roughness: 0.16,
+      metalness: 0.35,
+    });
     this.nightGlowMats.push(crownGlow);
-    const lantern = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.8, 7.6, 12), crownGlow);
+    const lantern = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.8, 7.6, 24), crownGlow);
     lantern.position.y = 105.8;
-    const summit = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8), pbrMat(0xef4444, 0.2, 0.2, { emissive: 0xff2222, emissiveIntensity: 1.6 }));
+    const summit = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 12), pbrMat(0xef4444, 0.2, 0.2, { emissive: 0xff2222, emissiveIntensity: 1.6 }));
     summit.position.y = 111.0;
     this.nightGlowMats.push(summit.material);
     lt.add(lantern, summit);
 
-    // 저층부 롯데월드몰 에비뉴엘 포디움
     const mall = new THREE.Mesh(new THREE.BoxGeometry(26, 8.2, 16), archMat("luxury_mall"));
     mall.position.set(-14, 4.1, 2); mall.castShadow = true;
     lt.add(mall);
 
-    this._place(lt, 1813.4, 297.5, -0.18, {
+    const placedLotte = this._place(lt, 1813.4, 297.5, -0.18, {
       footprint: 20,
       interactive: { id: "lm-lotte-tower", label: "롯데월드타워 123F (555m)", info: "대한민국 최고층 555m 롯데월드타워! 석촌호수와 한강, 서울 전역이 발아래 펼쳐집니다.", action: "firework", radius: 34 },
     });
+    placedLotte.updateMatrixWorld(true);
+    const lotteApex = placedLotte.localToWorld(new THREE.Vector3(0, 111.0, 0));
+    this.searchlightAnchors.push({ x: lotteApex.x, y: lotteApex.y, z: lotteApex.z, name: "lotte" });
 
     // 롯데월드 어드벤처 돔 & 매직아일랜드 성 (석촌호수 서호 위 5첨탑 동화성!)
     const lw = new THREE.Group();
@@ -1047,21 +1311,35 @@ export class SeoulLandmarkEngine {
       interactive: { id: "lm-peace-gate", label: "올림픽공원 세계평화의 문", info: "1988 서울올림픽의 영광을 기념하는 김중업 건축가의 상징물 세계평화의 문!" },
     });
 
-    // 잠실종합운동장 올림픽주경기장 (시그니처 곡선 콘크리트 리브 타원 스타디움!)
+    // 잠실종합운동장 올림픽주경기장 (48-seg 곡선 리브 타원 스타디움!)
     const st = new THREE.Group();
-    const bowl = new THREE.Mesh(new THREE.TorusGeometry(18.5, 4.2, 10, 32), pbrMat(0xd6d9de, 0.72, 0.14));
+    const bowl = new THREE.Mesh(new THREE.TorusGeometry(18.5, 4.2, 16, 48), granitePbrMat());
     bowl.rotation.x = Math.PI * 0.5;
     bowl.scale.set(1.22, 0.94, 1.35);
     bowl.position.y = 4.4; bowl.castShadow = true;
-    const roofRim = new THREE.Mesh(new THREE.TorusGeometry(18.5, 1.4, 8, 32), pbrMat(0xf1f5f9, 0.38, 0.35));
+    const roofRim = new THREE.Mesh(new THREE.TorusGeometry(18.5, 1.4, 14, 48), brushedMetalMat(0xf1f5f9));
     roofRim.rotation.x = Math.PI * 0.5;
     roofRim.scale.set(1.22, 0.94, 0.9);
     roofRim.position.y = 9.0;
-    const pitch = new THREE.Mesh(new THREE.CircleGeometry(15.2, 24), pbrMat(0x2d6a3e, 0.92, 0.02));
+    const pitch = new THREE.Mesh(new THREE.CircleGeometry(15.2, 36), pbrMat(0x2d6a3e, 0.92, 0.02));
     pitch.rotation.x = -Math.PI * 0.5;
     pitch.scale.set(1.2, 0.92, 1);
     pitch.position.y = 0.4;
-    st.add(bowl, roofRim, pitch);
+    // 시그니처 36개 곡선 콘크리트 외부 리브 (1 draw call InstancedMesh)
+    const ribGeo = new THREE.BoxGeometry(0.62, 9.2, 3.6);
+    const ribMat = granitePbrMat();
+    const ribInst = new THREE.InstancedMesh(ribGeo, ribMat, 36);
+    const rDummy = new THREE.Object3D();
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      rDummy.position.set(Math.cos(a) * 24.4, 4.6, Math.sin(a) * 18.8);
+      rDummy.rotation.set(0, -a + Math.PI * 0.5, 0);
+      rDummy.scale.set(1, 1, 1);
+      rDummy.updateMatrix();
+      ribInst.setMatrixAt(i, rDummy.matrix);
+    }
+    ribInst.instanceMatrix.needsUpdate = true;
+    st.add(bowl, roofRim, pitch, ribInst);
     this._place(st, 1290.7, 239.8, 0.1, {
       footprint: 30,
       interactive: { id: "lm-olympic-stadium", label: "잠실종합운동장 올림픽주경기장", info: "1988 서울올림픽의 주 무대 잠실종합운동장!" },
@@ -1294,10 +1572,9 @@ export class SeoulLandmarkEngine {
       cap.position.set(0, pierTop - 0.36, s);
       parent.add(cap);
       for (const sx of [-rb.width * 0.28, rb.width * 0.28]) {
-        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.08, pH, 10), pierMat);
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.08, pH, 20), pierMat);
         col.position.set(sx, pierBot + pH * 0.5, s);
         parent.add(col);
-        // Record exact world-space pier footprint so boat navigation curves avoid every pier
         const cosY = Math.cos(rb.yaw);
         const sinY = Math.sin(rb.yaw);
         this._bridgePiers.push({
@@ -1308,41 +1585,47 @@ export class SeoulLandmarkEngine {
       }
     }
 
-    // Bridge streetlamp poles & warm luminaires along both sides of the main span
+    // 17개 도로 교량의 반복 가로등 기둥/암/전구를 전역 GPU InstancedMesh 배치로 통합
     const lampStep = Math.max(28, spanLen / 7);
+    const cosY = Math.cos(rb.yaw);
+    const sinY = Math.sin(rb.yaw);
     for (let s = rb.deckStart + 12; s < rb.deckEnd - 10; s += lampStep) {
       const ly = evalY(s);
       for (const side of [-1, 1]) {
         const px = side * (hw + barrierW * 0.5);
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.4, 6), lampPoleMat);
-        pole.position.set(px, ly + 2.2, s);
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.08), lampPoleMat);
-        arm.position.set(px - side * 0.5, ly + 4.35, s);
-        const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.22), lampGlowMat);
-        bulb.position.set(px - side * 0.95, ly + 4.25, s);
-        parent.add(pole, arm, bulb);
+        const wx = rb.x1 + px * cosY + s * sinY;
+        const wz = rb.z1 - px * sinY + s * cosY;
+        this._bridgeLampMats.push({ px: wx, py: ly, pz: wz, yaw: rb.yaw, side });
       }
     }
   }
 
-  /** Helper: 3D cylinder cable between two local points (replaces invisible 1px WebGL GL_LINES on Windows!) */
-  _addCylinderCable(parent, pA, pB, radius, mat) {
+  /** Helper: 월드 좌표 기준 3D 실린더 케이블 트랜스폼 수집 (전역 1-draw-call InstancedMesh 배치화!) */
+  _addCylinderCable(_parent, pA, pB, radius, _mat, bridgeYaw = 0, ox = 0, oz = 0) {
     const dir = new THREE.Vector3().subVectors(pB, pA);
     const len = dir.length();
     if (len < 0.1) return;
-    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 6), mat);
-    cyl.position.copy(pA).addScaledVector(dir, 0.5);
-    cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-    parent.add(cyl);
+    const midLocal = pA.clone().addScaledVector(dir, 0.5);
+    const cosY = Math.cos(bridgeYaw);
+    const sinY = Math.sin(bridgeYaw);
+    const wx = ox + midLocal.x * cosY + midLocal.z * sinY;
+    const wz = oz - midLocal.x * sinY + midLocal.z * cosY;
+    const worldDir = new THREE.Vector3(
+      dir.x * cosY + dir.z * sinY,
+      dir.y,
+      -dir.x * sinY + dir.z * cosY
+    ).normalize();
+    this._bridgeCableMats.push({ x: wx, y: midLocal.y, z: wz, len, radius, dir: worldDir });
   }
 
   // =========================================================================
-  // 8. 한강 교량 14개 (도로교) + 샛강 교량 3개 — 일체형 입체 상판 + 시그니처 상부 구조
+  // 8. 한강 교량 14개 (도로교) + 샛강 교량 3개 — 일체형 입체 상판 + GPU Instanced 가로등·케이블
   // =========================================================================
   _buildHanRiverBridges() {
     const waterY = this.terrain?.waterLevel ?? -0.8;
     const pierMat = getRealisticBridgeConcreteMat(0xc4ccd6, { repeatX: 3, repeatY: 2 });
     const bridgeTex = this._createBridgeDeckTexture();
+    const bridgeArchEmit = createBridgeArchEmissiveMap();
     const roadMat = registerRainWetMaterial(
       new THREE.MeshStandardMaterial({
         color: 0xffffff,
@@ -1352,10 +1635,12 @@ export class SeoulLandmarkEngine {
       }),
       { dryRough: 0.80, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.35 }
     );
-    const lampPoleMat = pbrMat(0x475569, 0.35, 0.78);
+    const lampPoleMat = brushedMetalMat(0x475569);
     const lampGlowMat = pbrMat(0xfff4d6, 0.2, 0.1, { emissive: 0xffd27d, emissiveIntensity: 0.95 });
-    const cableMat = pbrMat(0xe2e8f0, 0.28, 0.72);
+    const cableMat = brushedMetalMat(0xe2e8f0);
     this.nightGlowMats.push(lampGlowMat);
+    this._bridgeLampMats = [];
+    this._bridgeCableMats = [];
 
     const resolvedBridges = this.terrain?.getResolvedBridges?.()
       || resolveSeoulBridgeSpans((x, z) => (this.terrain ? this.terrain.getHeightAt(x, z) : 0), waterY);
@@ -1369,17 +1654,28 @@ export class SeoulLandmarkEngine {
       g.position.set(rb.x1, 0, rb.z1);
       g.rotation.y = rb.yaw;
 
-      const accent = getRealisticSteelTrussMat(rb.color, { repeatX: 3, repeatY: 2 });
+      const baseAccent = getRealisticSteelTrussMat(rb.color, { repeatX: 3, repeatY: 2 });
+      const accent = (rb.style === "arch" || rb.style === "cable")
+        ? new THREE.MeshStandardMaterial({
+            color: rb.color,
+            map: baseAccent.map,
+            normalMap: baseAccent.normalMap,
+            roughnessMap: baseAccent.roughnessMap,
+            roughness: 0.40,
+            metalness: 0.72,
+            emissive: 0xffe4a8,
+            emissiveMap: bridgeArchEmit,
+            emissiveIntensity: 0.55,
+          })
+        : baseAccent;
+      if (accent !== baseAccent) this.nightGlowMats.push(accent);
 
-      // 1. Unified continuous deck + box girder + tapered barriers + grounded abutments + T-piers + streetlamps
       this._buildContinuousBridgeStructure(g, rb, roadMat, pierMat, accent, lampPoleMat, lampGlowMat, waterY);
 
-      // 2. Signature Bridge Superstructures
       if (rb.style === "arch") {
-        // 서강대교 · 양화대교 · 한강대교: 트윈 아치 리브 + 행거 케이블 + 상부 크로스 브레이싱
         const archR = Math.min(34, spanLen * 0.18);
         for (const sx of [-rb.width * 0.49, rb.width * 0.49]) {
-          const arch = new THREE.Mesh(new THREE.TorusGeometry(archR, 0.68, 8, 28, Math.PI), accent);
+          const arch = new THREE.Mesh(new THREE.TorusGeometry(archR, 0.68, 12, 36, Math.PI), accent);
           arch.rotation.y = Math.PI * 0.5;
           arch.position.set(sx, deckTopY + 0.25, spanMid);
           g.add(arch);
@@ -1394,7 +1690,8 @@ export class SeoulLandmarkEngine {
               new THREE.Vector3(sx, deckTopY + 0.5, spanMid + zOff),
               new THREE.Vector3(sx, deckTopY + 0.25 + archY, spanMid + zOff),
               0.12,
-              cableMat
+              cableMat,
+              rb.yaw, rb.x1, rb.z1
             );
           }
           if (Math.abs(k) <= 2) {
@@ -1404,10 +1701,9 @@ export class SeoulLandmarkEngine {
           }
         }
       } else if (rb.style === "cable") {
-        // 올림픽대교 시그니처 4각 성화 주탑 + 3D 실린더 사장교 케이블
-        const pylon = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 2.55, 25, 4), pbrMat(0xe5e7eb, 0.42, 0.38));
+        const pylon = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 2.55, 25, 8), brushedMetalMat(0xe5e7eb));
         pylon.position.set(0, deckTopY + 12.0, spanMid);
-        const torch = new THREE.Mesh(new THREE.ConeGeometry(2.7, 4.4, 8), pbrMat(0xd97706, 0.3, 0.72, { emissive: 0xf59e0b, emissiveIntensity: 0.5 }));
+        const torch = new THREE.Mesh(new THREE.ConeGeometry(2.7, 4.4, 16), pbrMat(0xd97706, 0.3, 0.72, { emissive: 0xf59e0b, emissiveIntensity: 0.5 }));
         torch.position.set(0, deckTopY + 25.5, spanMid);
         this.nightGlowMats.push(torch.material);
         g.add(pylon, torch);
@@ -1420,13 +1716,13 @@ export class SeoulLandmarkEngine {
                 new THREE.Vector3(0, deckTopY + 21.0 - (k - 1) * 0.55, spanMid),
                 new THREE.Vector3(sx, deckTopY + 0.85, spanMid + dir * cz),
                 0.11,
-                cableMat
+                cableMat,
+                rb.yaw, rb.x1, rb.z1
               );
             }
           }
         }
       } else if (rb.style === "truss_road") {
-        // 성수·동호·동작 워런 트러스교 (상부 현재 + 수직재 + 대각 브레이스 + 횡빔)
         const trussH = 5.4;
         const trussLen = spanLen * 0.86;
         const z0 = spanMid - trussLen * 0.5;
@@ -1452,12 +1748,11 @@ export class SeoulLandmarkEngine {
             for (const sx of [-rb.width * 0.49, rb.width * 0.49]) {
               const pLow = new THREE.Vector3(sx, deckTopY + 0.5, i % 2 === 0 ? z : zNext);
               const pHigh = new THREE.Vector3(sx, deckTopY + trussH, i % 2 === 0 ? zNext : z);
-              this._addCylinderCable(g, pLow, pHigh, 0.16, accent);
+              this._addCylinderCable(g, pLow, pHigh, 0.16, accent, rb.yaw, rb.x1, rb.z1);
             }
           }
         }
       } else if (rb.style === "double_rainbow") {
-        // 반포·청담대교 복층 데크(하층 잠수교/전철) + 달빛 무지개 LED 분수 스트립
         const lowerDeck = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.94, 0.48, spanLen * 0.92), pierMat);
         lowerDeck.position.set(0, waterY + 0.95, spanMid);
         g.add(lowerDeck);
@@ -1477,6 +1772,59 @@ export class SeoulLandmarkEngine {
 
       this.group.add(g);
       this.landmarkCount++;
+    }
+
+    const dummy = new THREE.Object3D();
+    const up = new THREE.Vector3(0, 1, 0);
+    if (this._bridgeLampMats.length) {
+      const n = this._bridgeLampMats.length;
+      const poleInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.08, 0.12, 4.4, 10), lampPoleMat, n);
+      const armInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1, 0.08, 0.08), lampPoleMat, n);
+      const bulbInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.32, 0.12, 0.22), lampGlowMat, n);
+      poleInst.name = "BridgeLampPolesInstanced";
+      armInst.name = "BridgeLampArmsInstanced";
+      bulbInst.name = "BridgeLampBulbsInstanced";
+      for (let i = 0; i < n; i++) {
+        const l = this._bridgeLampMats[i];
+        const cosY = Math.cos(l.yaw);
+        const sinY = Math.sin(l.yaw);
+        dummy.position.set(l.px, l.py + 2.2, l.pz);
+        dummy.rotation.set(0, l.yaw, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        poleInst.setMatrixAt(i, dummy.matrix);
+
+        const armOx = -l.side * 0.5;
+        dummy.position.set(l.px + armOx * cosY, l.py + 4.35, l.pz - armOx * sinY);
+        dummy.updateMatrix();
+        armInst.setMatrixAt(i, dummy.matrix);
+
+        const bulbOx = -l.side * 0.95;
+        dummy.position.set(l.px + bulbOx * cosY, l.py + 4.25, l.pz - bulbOx * sinY);
+        dummy.updateMatrix();
+        bulbInst.setMatrixAt(i, dummy.matrix);
+      }
+      [poleInst, armInst, bulbInst].forEach((im) => {
+        im.instanceMatrix.needsUpdate = true;
+        this.group.add(im);
+        this._bridgeInstancedBatches.push(im);
+      });
+    }
+    if (this._bridgeCableMats.length) {
+      const nc = this._bridgeCableMats.length;
+      const cableInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 8), cableMat, nc);
+      cableInst.name = "BridgeCablesInstanced";
+      for (let i = 0; i < nc; i++) {
+        const c = this._bridgeCableMats[i];
+        dummy.position.set(c.x, c.y, c.z);
+        dummy.quaternion.setFromUnitVectors(up, c.dir);
+        dummy.scale.set(c.radius, c.len, c.radius);
+        dummy.updateMatrix();
+        cableInst.setMatrixAt(i, dummy.matrix);
+      }
+      cableInst.instanceMatrix.needsUpdate = true;
+      this.group.add(cableInst);
+      this._bridgeInstancedBatches.push(cableInst);
     }
   }
 
@@ -2356,6 +2704,7 @@ export class SeoulLandmarkEngine {
     const stepDt = Math.min(Math.max(0, Number(dt) || 0), 0.05);
     this._time += stepDt;
     const cam = this._resolveCameraPos(opts);
+    updateEmissiveAtlas(this._time, isNight ? 1.0 : (opts?.nightFactor ?? 0.0), opts?.rainWetness ?? 0.0);
 
     if (this._lastNight !== isNight) {
       this._lastNight = isNight;

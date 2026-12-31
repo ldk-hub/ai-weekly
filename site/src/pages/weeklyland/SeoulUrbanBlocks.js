@@ -9,8 +9,201 @@ import {
   isInsideAnyHDDistrict,
 } from "./SeoulMapData.js";
 import { getStreetFlowTopology } from "./SeoulStreetFlow.js";
+import { createKoreanNeonSignAtlas } from "./SeoulEmissiveAtlas.js";
 
 let _hubSignalRig = null;
+let _latestStreetlampPositions = [];
+let _urbanInstancedStats = { instancedNeonSigns: 0, instancedRoofBeacons: 0 };
+let _sharedNeonAtlas = null;
+let _sharedNeonMat = null;
+let _sharedBeaconMat = null;
+let _sharedBeaconGeo = null;
+
+export function getStreetlampPositions() {
+  return _latestStreetlampPositions;
+}
+
+export function getUrbanInstancedStats() {
+  return { ..._urbanInstancedStats };
+}
+
+export function pointInPolygon2D(px, pz, pts) {
+  if (!Array.isArray(pts) || pts.length < 3) return false;
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], zi = pts[i][1];
+    const xj = pts[j][0], zj = pts[j][1];
+    const intersect = ((zi > pz) !== (zj > pz)) &&
+      (px < ((xj - xi) * (pz - zi)) / ((zj - zi) || 1e-9) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+export function findInteriorRoofPoint(pts, cx, cz) {
+  if (!Array.isArray(pts) || pts.length < 3) return null;
+  if (Number.isFinite(cx) && Number.isFinite(cz) && pointInPolygon2D(cx, cz, pts)) {
+    return { x: cx, z: cz };
+  }
+  const offsets = [1.2, 0.5, 2.2];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % pts.length];
+    const ex = b[0] - a[0];
+    const ez = b[1] - a[1];
+    const len = Math.hypot(ex, ez);
+    if (len < 0.8) continue;
+    const mx = (a[0] + b[0]) * 0.5;
+    const mz = (a[1] + b[1]) * 0.5;
+    const nx = ez / len;
+    const nz = -ex / len;
+    for (const off of offsets) {
+      if (pointInPolygon2D(mx + nx * off, mz + nz * off, pts)) {
+        return { x: mx + nx * off, z: mz + nz * off };
+      }
+      if (pointInPolygon2D(mx - nx * off, mz - nz * off, pts)) {
+        return { x: mx - nx * off, z: mz - nz * off };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * 실제 OSM / HD 지구 건물 배열의 외벽과 옥상에 GPU Instanced 한국어 네온 간판(4×2 아틀라스)과
+ * 옥상 적색 항공장애등을 정확히 부착한다 (임의 공중 좌표 0건, HD 지구 비콘 중복 방지, 폴리곤 내부점 검증).
+ */
+export function mountDistrictNeonSigns(group, terrain, buildings = [], nightGlowMats = [], { maxSigns = 20, maxBeacons = 14, skipHDDistrictBeacons = true } = {}) {
+  if (typeof document === "undefined" || !Array.isArray(buildings) || !buildings.length) return 0;
+  const groundY = (x, z) => (terrain ? Math.max(terrain.waterLevel + 0.12, terrain.getHeightAt(x, z)) : 0);
+  const neonSpots = [];
+  const beaconSpots = [];
+  const stride = Math.max(1, Math.floor(buildings.length / Math.max(1, maxSigns * 3)));
+
+  for (let bi = 0; bi < buildings.length && neonSpots.length < maxSigns; bi += stride) {
+    const b = buildings[bi];
+    if (!b) continue;
+    let pts = null;
+    let bH = 0;
+    let cx = NaN;
+    let cz = NaN;
+    if (Array.isArray(b) && b.length >= 9 && typeof b[0] === "number") {
+      bH = b[0];
+      pts = [];
+      for (let k = 3; k + 1 < b.length; k += 2) pts.push([b[k], b[k + 1]]);
+    } else if (Array.isArray(b.p) && b.p.length >= 3 && Number.isFinite(b.h)) {
+      bH = b.h;
+      pts = b.p;
+      cx = b.cx;
+      cz = b.cz;
+    }
+    if (!pts || pts.length < 3 || !Number.isFinite(bH) || bH < 6) continue;
+    if (!Number.isFinite(cx) || !Number.isFinite(cz)) {
+      cx = 0; cz = 0;
+      for (let k = 0; k < pts.length; k++) { cx += pts[k][0]; cz += pts[k][1]; }
+      cx /= pts.length; cz /= pts.length;
+    }
+    if (!Number.isFinite(cx) || !Number.isFinite(cz)) continue;
+
+    // 가장 긴 외벽 변 선택(간판이 벽면 안에 깔끔하게 들어가도록)
+    let bestLen = 0, p0 = pts[0], p1 = pts[1];
+    for (let k = 0; k < pts.length; k++) {
+      const a = pts[k];
+      const c = pts[(k + 1) % pts.length];
+      const len = Math.hypot(c[0] - a[0], c[1] - a[1]);
+      if (len > bestLen) { bestLen = len; p0 = a; p1 = c; }
+    }
+    if (bestLen < 5.5) continue;
+
+    const ex = p1[0] - p0[0];
+    const ez = p1[1] - p0[1];
+    const mx = (p0[0] + p1[0]) * 0.5;
+    const mz = (p0[1] + p1[1]) * 0.5;
+    let nx = ez / bestLen;
+    let nz = -ex / bestLen;
+    if ((mx - cx) * nx + (mz - cz) * nz < 0) { nx = -nx; nz = -nz; }
+    if (pointInPolygon2D(mx + nx * 0.35, mz + nz * 0.35, pts)) { nx = -nx; nz = -nz; }
+    const baseY = groundY(cx, cz);
+    neonSpots.push({
+      x: mx + nx * 0.28,
+      y: baseY + Math.min(bH * 0.62, 11.0),
+      z: mz + nz * 0.28,
+      ry: Math.atan2(nx, nz),
+      tile: bi % 8,
+    });
+    if (bH >= 18 && beaconSpots.length < maxBeacons && !(skipHDDistrictBeacons && isInsideAnyHDDistrict(cx, cz))) {
+      const roofPt = findInteriorRoofPoint(pts, cx, cz);
+      if (roofPt && (!skipHDDistrictBeacons || !isInsideAnyHDDistrict(roofPt.x, roofPt.z))) {
+        beaconSpots.push({ x: roofPt.x, y: groundY(roofPt.x, roofPt.z) + bH + 0.52, z: roofPt.z });
+      }
+    }
+  }
+
+  const dummy = new THREE.Object3D();
+  if (neonSpots.length) {
+    if (!_sharedNeonAtlas) _sharedNeonAtlas = createKoreanNeonSignAtlas();
+    if (!_sharedNeonMat) {
+      _sharedNeonMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: _sharedNeonAtlas.map,
+        emissive: 0xffffff,
+        emissiveMap: _sharedNeonAtlas.emissiveMap,
+        emissiveIntensity: 1.15,
+        roughness: 0.35,
+        metalness: 0.25,
+        side: THREE.DoubleSide,
+      });
+      _sharedNeonMat.onBeforeCompile = (shader) => {
+        shader.vertexShader = shader.vertexShader
+          .replace("#include <common>", "#include <common>\nattribute float aSignTile;\nvarying vec2 vSignAtlasUv;")
+          .replace("#include <uv_vertex>", "#include <uv_vertex>\nfloat stCol = mod(aSignTile, 4.0);\nfloat stRow = floor(aSignTile / 4.0);\nvSignAtlasUv = vec2((uv.x + stCol) / 4.0, (uv.y + (1.0 - stRow)) / 2.0);");
+        shader.fragmentShader = shader.fragmentShader
+          .replace("#include <common>", "#include <common>\nvarying vec2 vSignAtlasUv;")
+          .replace("#include <map_fragment>", "#ifdef USE_MAP\nvec4 sampledDiffuseColor = texture2D( map, vSignAtlasUv );\ndiffuseColor *= sampledDiffuseColor;\n#endif")
+          .replace("#include <emissivemap_fragment>", "#ifdef USE_EMISSIVEMAP\nvec4 emissiveColor = texture2D( emissiveMap, vSignAtlasUv );\ntotalEmissiveRadiance *= emissiveColor.rgb;\n#endif");
+      };
+      _sharedNeonMat.customProgramCacheKey = () => "seoul_korean_neon_atlas_4x2";
+      nightGlowMats.push(_sharedNeonMat);
+    }
+    const nGeo = new THREE.PlaneGeometry(5.6, 2.8);
+    const tileArr = new Float32Array(neonSpots.length);
+    for (let i = 0; i < neonSpots.length; i++) tileArr[i] = neonSpots[i].tile;
+    nGeo.setAttribute("aSignTile", new THREE.InstancedBufferAttribute(tileArr, 1));
+    const neonInst = new THREE.InstancedMesh(nGeo, _sharedNeonMat, neonSpots.length);
+    neonInst.name = "KoreanNeonSignsInstanced";
+    neonInst.userData.cullAttributes = ["aSignTile"];
+    neonSpots.forEach((s, i) => {
+      dummy.position.set(s.x, s.y, s.z);
+      dummy.rotation.set(0, s.ry, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      neonInst.setMatrixAt(i, dummy.matrix);
+    });
+    neonInst.instanceMatrix.needsUpdate = true;
+    group.add(neonInst);
+    registerInstancedCulling([neonInst], neonSpots, { smallDetail: false });
+    _urbanInstancedStats.instancedNeonSigns += neonSpots.length;
+  }
+
+  if (beaconSpots.length) {
+    if (!_sharedBeaconMat) _sharedBeaconMat = new THREE.MeshBasicMaterial({ color: 0xff2b3a });
+    if (!_sharedBeaconGeo) _sharedBeaconGeo = new THREE.SphereGeometry(0.42, 8, 6);
+    const bInst = new THREE.InstancedMesh(_sharedBeaconGeo, _sharedBeaconMat, beaconSpots.length);
+    bInst.name = "RooftopBeaconsInstanced";
+    beaconSpots.forEach((b, i) => {
+      dummy.position.set(b.x, b.y, b.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      bInst.setMatrixAt(i, dummy.matrix);
+    });
+    bInst.instanceMatrix.needsUpdate = true;
+    group.add(bInst);
+    registerInstancedCulling([bInst], beaconSpots, { smallDetail: false });
+    _urbanInstancedStats.instancedRoofBeacons += beaconSpots.length;
+  }
+  return neonSpots.length;
+}
 const _sigColorTmp = new THREE.Color();
 const SIG_COL_RED_ON = 0xff2b2b;
 const SIG_COL_YELLOW_ON = 0xffc014;
@@ -100,7 +293,17 @@ function registerInstancedCulling(meshes, placements, { smallDetail = false } = 
     inst.userData.isDynamic = true;
     const allMatrices = new Float32Array(inst.instanceMatrix.array);
     const allColors = inst.instanceColor ? new Float32Array(inst.instanceColor.array) : null;
-    return { inst, allMatrices, allColors };
+    // Codex P0 #6: 행렬 압축 컬링 시 아틀라스 인덱스 등 커스텀 InstancedBufferAttribute도 동일 인덱스로 동기화
+    const extraAttrs = (inst.userData.cullAttributes || []).map((name) => {
+      const attr = inst.geometry?.getAttribute?.(name);
+      if (!attr) return null;
+      return {
+        attr,
+        itemSize: attr.itemSize,
+        allData: new attr.array.constructor(attr.array),
+      };
+    }).filter(Boolean);
+    return { inst, allMatrices, allColors, extraAttrs };
   });
   const entry = { count, posXZ, smallDetail, meshRecords };
   if (_cullEntries.length > 96) {
@@ -120,7 +323,7 @@ function applyEntryCulling(entry, camX, camZ, horizonM) {
   const { count, posXZ, meshRecords } = entry;
 
   for (let m = 0; m < meshRecords.length; m++) {
-    const { inst, allMatrices, allColors } = meshRecords[m];
+    const { inst, allMatrices, allColors, extraAttrs } = meshRecords[m];
     const dstMat = inst.instanceMatrix.array;
     const dstCol = inst.instanceColor ? inst.instanceColor.array : null;
     let visCount = 0;
@@ -139,6 +342,12 @@ function applyEntryCulling(entry, camX, camZ, horizonM) {
           dstCol[cDst + 1] = allColors[cSrc + 1];
           dstCol[cDst + 2] = allColors[cSrc + 2];
         }
+        for (let a = 0; a < extraAttrs.length; a++) {
+          const ea = extraAttrs[a];
+          const sA = i * ea.itemSize;
+          const dA = visCount * ea.itemSize;
+          for (let k = 0; k < ea.itemSize; k++) ea.attr.array[dA + k] = ea.allData[sA + k];
+        }
         visCount++;
       }
     }
@@ -151,6 +360,9 @@ function applyEntryCulling(entry, camX, camZ, horizonM) {
       inst.boundingSphere.radius = effectiveR + 140;
       inst.instanceMatrix.needsUpdate = true;
       if (inst.instanceColor && dstCol) inst.instanceColor.needsUpdate = true;
+      for (let a = 0; a < extraAttrs.length; a++) {
+        extraAttrs[a].attr.needsUpdate = true;
+      }
     }
   }
 }
@@ -261,7 +473,7 @@ function mulberry32(seed) {
  * across Gangnam/Teheran-ro, COEX, Jamsil/Seokchon Lake, Seoul Forest/Seongsu, Yeouido,
  * Noryangjin, Jongno/Gwanghwamun, Namsan, Hongdae/Sinchon, Yeongdeungpo & Sindorim!
  */
-export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightGlowMats = [], { hasRealOSM = false, hasYeongdeungpoHD = false } = {}) {
+export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightGlowMats = [], { hasRealOSM = false, hasYeongdeungpoHD = false, osmBuildings = [] } = {}) {
   const halfBound = (terrain?.size || SEOUL_WORLD_SIZE) * 0.5 - 60;
   const skipInHD = (x, z) => hasYeongdeungpoHD && isInsideAnyHDDistrict(x, z, 6);
   const groundY = (x, z) => (terrain ? Math.max(terrain.waterLevel + 0.12, terrain.getHeightAt(x, z)) : 0);
@@ -391,7 +603,7 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38, metalness: 0.78 });
     const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff7dc, emissive: 0xffc864, emissiveIntensity: 0.9, roughness: 0.25 });
     nightGlowMats.push(bulbMat);
-    const poleInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.16, 5.2, 6), poleMat, outerLamps.length);
+    const poleInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.10, 0.16, 5.2, 12), poleMat, outerLamps.length);
     const armInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.12, 1.3), poleMat, outerLamps.length);
     const bulbInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 0.14, 0.42), bulbMat, outerLamps.length);
     outerLamps.forEach((p, i) => {
@@ -434,8 +646,16 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
     category: "prop",
   });
 
-  // Raycity-Style Warm Sodium-Amber Streetlamp Halo Flares (1 draw call across ALL Seoul streetlamps!)
+  // Raycity-Style Warm Sodium-Amber Streetlamp Halo Flares + Volumetric Cone 좌표 노출
   const allLampHalos = [...heroLampV2, ...heroLampV1, ...outerLamps];
+  _latestStreetlampPositions = allLampHalos.map((p, i) => {
+    const reach = i < heroLampV2.length ? 0.36 : 0.95;
+    return {
+      x: p.x + Math.sin(p.ry) * reach,
+      y: p.y + (i < heroLampV2.length ? 4.95 : 5.05),
+      z: p.z + Math.cos(p.ry) * reach,
+    };
+  });
   if (allLampHalos.length && typeof document !== "undefined") {
     const fc = document.createElement("canvas");
     fc.width = 64; fc.height = 64;
@@ -1476,6 +1696,10 @@ export function buildSeoulUrbanInfill(group, terrain, landmarkZones = [], nightG
       registerInstancedCulling([postI, armI, boxI, gLedI, rLedI], outerSignalSpots, { smallDetail: false });
     }
   }
+
+  // GPU Instanced 한국어 네온 간판 (4×2 아틀라스 + aSignTile 속성 동기화 컬링) + 옥상 적색 항공장애등
+  // 실제 OSM 건물 외벽/지붕에 부착 (HD 지구는 mountHDDistrict()에서 개별 추가 부착)
+  mountDistrictNeonSigns(group, terrain, osmBuildings, nightGlowMats, { maxSigns: 64, maxBeacons: 48 });
 
   return builtCount;
 }

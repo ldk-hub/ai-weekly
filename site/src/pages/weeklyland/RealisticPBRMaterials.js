@@ -29,6 +29,7 @@ const _texLoader = new THREE.TextureLoader();
 
 const _assetStats = {
   hdriLoaded: 0,
+  nightHdriActive: false,
   facadeMapsLoaded: 0,
   pbrGroundLoaded: 0,
   propsLoaded: 0,
@@ -231,7 +232,7 @@ export function enhanceRoadPBRMaterial(mat, {
           vec2 fCell = fract(rpUv) - 0.5 - jitterCenter;
           float phase = fract(uTime * 1.65 + rnd.x * 3.7);
           float ringDist = abs(length(fCell) - phase * 0.34);
-          rippleBoost = smoothstep(0.032, 0.006, ringDist) * (1.0 - phase) * (1.0 - phase) * puddleMask * activeCell;
+          rippleBoost = (1.0 - smoothstep(0.006, 0.032, ringDist)) * (1.0 - phase) * (1.0 - phase) * puddleMask * activeCell;
           diffuseColor.rgb += vec3(0.045, 0.058, 0.072) * rippleBoost;
         }
 
@@ -240,7 +241,7 @@ export function enhanceRoadPBRMaterial(mat, {
         float snowMask = smoothstep(0.42, 0.72, snowFbm) * uSnowAmount * (1.0 - uRainWetness) * uRoadParams.w;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.76, 0.81, 0.88), snowMask);
 
-        // Grazing wet-road sky/streetlight reflection sheen (breaks dead black night roads!)
+        // Grazing wet-road sky/streetlight reflection sheen + anisotropic night neon/amber streaks
         vec3 rView = normalize(cameraPosition - vRoadWorldPos);
         float rFres = pow(max(0.001, 1.0 - clamp(rView.y, 0.0, 1.0)), 3.2);
         vec3 wetSheenCol = mix(
@@ -248,7 +249,13 @@ export function enhanceRoadPBRMaterial(mat, {
           mix(vec3(0.10, 0.16, 0.26), vec3(0.42, 0.28, 0.14), smoothstep(0.35, 0.85, nMid)),
           uNightFactor
         );
-        diffuseColor.rgb += wetSheenCol * rFres * (puddleMask * 0.48 + uRainWetness * 0.12);`
+        // 야간 젖은 노면 시선 방향 주황 가로등·시안 네온 반사 스트릭
+        vec2 streakDir = normalize(rView.xz + vec2(0.0001, 0.0001));
+        vec2 streakUv = vec2(dot(rXZ, vec2(-streakDir.y, streakDir.x)) * 0.22, dot(rXZ, streakDir) * 0.032);
+        float streakAmber = smoothstep(0.62, 0.92, roadNoise(streakUv + vec2(3.7, uTime * 0.02))) * puddleMask * uNightFactor;
+        float streakCyan = smoothstep(0.68, 0.95, roadNoise(streakUv * 1.4 + vec2(17.1, -uTime * 0.015))) * puddleMask * uNightFactor;
+        diffuseColor.rgb += wetSheenCol * rFres * (puddleMask * 0.48 + uRainWetness * 0.12);
+        diffuseColor.rgb += (vec3(1.0, 0.62, 0.24) * streakAmber * 0.28 + vec3(0.18, 0.72, 1.0) * streakCyan * 0.18) * (0.25 + 0.75 * rFres);`
       )
       .replace(
         "#include <roughnessmap_fragment>",
@@ -557,20 +564,22 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
           float groundAO = mix(0.62, 1.0, smoothstep(0.0, 3.6, vertCoord));
           float dripStreak = mix(0.92, 1.0, archHash21(vec2(floor(horizCoord * 0.9), floor(bldgSeed * 31.0))));
 
-          // Glass mask derived from calibrated roughness map (glass < 0.28 roughness)
-          float glassMask = smoothstep(0.32, 0.14, texRough);
+          // Glass mask derived from calibrated roughness map (smoothstep a < b 보장!)
+          float glassMask = 1.0 - smoothstep(0.14, 0.32, texRough);
           vec3 vDir = normalize(cameraPosition - vArchWorldPos);
           float ndotv = clamp(abs(dot(archN, vDir)), 0.0, 1.0);
           // Physical Schlick Fresnel (GLSL NaN firewall: pow(max(0.001, ...)))
           float fresnel = pow(max(0.001, 1.0 - ndotv), 3.4);
 
           // Procedural fake interior room parallax & per-room blinds/occupancy variation
-          vec2 roomCell = vec2(floor((horizCoord + bldgSeed * 6.0) / 2.6), floor(vertCoord / 3.4));
+          float roomParallaxH = (horizCoord + bldgSeed * 6.0) + (abs(archN.x) > abs(archN.z) ? vDir.z : vDir.x) * 0.68;
+          vec2 roomCell = vec2(floor(roomParallaxH / 2.6), floor(vertCoord / 3.4));
           float roomSeed = archHash21(roomCell + vec2(bldgSeed * 19.0, 3.7));
           float roomVertLocal = fract(vertCoord / 3.4);
-          // Subtle parallax ceiling/blind gradient shifts slightly with viewing elevation
-          float blindDepth = smoothstep(0.22, 0.82, roomVertLocal + vDir.y * 0.14);
-          vec3 interiorDayTint = mix(vec3(0.11, 0.15, 0.21), vec3(0.24, 0.28, 0.34), roomSeed * blindDepth);
+          // 시선 고도에 반응하는 가짜 실내 바닥/천장 깊이 그라디언트 + 슬래브 접촉 AO
+          float blindDepth = smoothstep(0.18, 0.86, roomVertLocal + vDir.y * 0.24);
+          float roomFloorAO = mix(0.68, 1.0, smoothstep(0.02, 0.32, roomVertLocal));
+          vec3 interiorDayTint = mix(vec3(0.09, 0.13, 0.19), vec3(0.24, 0.29, 0.36), roomSeed * blindDepth) * roomFloorAO;
 
           // Rain wet-stone absorption & vertical wet gloss streaks on non-glass walls
           float wetWallStreak = smoothstep(0.32, 0.78, archHash21(vec2(floor(horizCoord * 1.6), 7.0)) * 0.65 + 0.35) * uRainWetness;
@@ -1111,20 +1120,47 @@ export class RealisticSkyEnvironment {
       loader.load(
         url,
         (hdrTex) => {
-          // HDRI 내 비정상 무한대/초고휘도 청록 핫스팟(night_urban_1k.hdr 등)을 PMREM 베이킹 전에 클램핑해
-          // 야간 한강 수면 및 금속/유리 반사에서 발생하는 청록색 블룸 폭발을 원천 차단한다.
+          // RGBELoader 기본 출력 HalfFloatType(Uint16Array) 및 Float32Array 모두 디코딩해
+          // RGB 공통 비율 소프트-니 압축 후 재인코딩한다 (야간 HDR 최대 64992 핫스팟과 청록 폭발 원천 제어).
           const imgData = hdrTex?.image?.data;
           if (imgData && typeof imgData.length === "number") {
-            const maxVal = slot === "night" ? 2.2 : slot === "sunset" ? 8.0 : 10.0;
-            const stride = 4;
-            const isHalf = hdrTex.type === THREE.HalfFloatType && typeof THREE.DataUtils?.fromHalfFloat === "function";
-            if (!isHalf && (imgData instanceof Float32Array)) {
-              for (let i = 0; i < imgData.length; i += stride) {
-                for (let c = 0; c < 3; c++) {
-                  const v = imgData[i + c];
-                  imgData[i + c] = Number.isFinite(v) ? Math.max(0, Math.min(maxVal, v)) : 0;
+            const isFloat = imgData instanceof Float32Array;
+            const isHalf = imgData instanceof Uint16Array &&
+              typeof THREE.DataUtils?.fromHalfFloat === "function" &&
+              typeof THREE.DataUtils?.toHalfFloat === "function";
+            const knee = slot === "night" ? 1.2 : slot === "sunset" ? 4.0 : 5.0;
+            const ceiling = slot === "night" ? 2.8 : slot === "sunset" ? 8.0 : 10.0;
+            const span = Math.max(0.001, ceiling - knee);
+
+            if (isFloat || isHalf) {
+              for (let i = 0; i < imgData.length; i += 4) {
+                let r = isHalf ? THREE.DataUtils.fromHalfFloat(imgData[i]) : imgData[i];
+                let g = isHalf ? THREE.DataUtils.fromHalfFloat(imgData[i + 1]) : imgData[i + 1];
+                let b = isHalf ? THREE.DataUtils.fromHalfFloat(imgData[i + 2]) : imgData[i + 2];
+                r = Number.isFinite(r) && r > 0 ? r : 0;
+                g = Number.isFinite(g) && g > 0 ? g : 0;
+                b = Number.isFinite(b) && b > 0 ? b : 0;
+
+                const peak = Math.max(r, g, b);
+                if (peak > knee) {
+                  // 색조 왜곡 없이 RGB 공통 비율로 소프트-니 압축
+                  const compressed = knee + span * (1.0 - Math.exp(-(peak - knee) / span));
+                  const scale = compressed / peak;
+                  r *= scale;
+                  g *= scale;
+                  b *= scale;
+                }
+                if (isHalf) {
+                  imgData[i] = THREE.DataUtils.toHalfFloat(r);
+                  imgData[i + 1] = THREE.DataUtils.toHalfFloat(g);
+                  imgData[i + 2] = THREE.DataUtils.toHalfFloat(b);
+                } else {
+                  imgData[i] = r;
+                  imgData[i + 1] = g;
+                  imgData[i + 2] = b;
                 }
               }
+              hdrTex.needsUpdate = true;
             }
           }
           hdrTex.mapping = THREE.EquirectangularReflectionMapping;
@@ -1144,57 +1180,89 @@ export class RealisticSkyEnvironment {
     }
   }
 
+  _getNightFallbackRT() {
+    if (!this._nightSafeRT) {
+      const safeEnvScene = new THREE.Scene();
+      safeEnvScene.background = new THREE.Color(0x162440);
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(50, 24, 16),
+        new THREE.MeshBasicMaterial({ color: 0x385586, side: THREE.BackSide })
+      );
+      const moonCard = new THREE.Mesh(
+        new THREE.SphereGeometry(8.5, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0x9ec0f2 })
+      );
+      moonCard.position.set(-22, 34, 18);
+      const warmBand = new THREE.Mesh(
+        new THREE.TorusGeometry(42, 5.2, 8, 28),
+        new THREE.MeshBasicMaterial({ color: 0x9c724c })
+      );
+      warmBand.rotation.x = Math.PI * 0.5;
+      warmBand.position.y = -3.5;
+      safeEnvScene.add(dome, moonCard, warmBand);
+      this._nightSafeRT = this.pmrem.fromScene(safeEnvScene, 0.04);
+    }
+    return this._nightSafeRT;
+  }
+
+  _getNightSkyBackdropTex() {
+    if (this._nightSkyTex) return this._nightSkyTex;
+    if (typeof document === "undefined") {
+      this._nightSkyTex = new THREE.Color(0x0b1528);
+      return this._nightSkyTex;
+    }
+    const c = document.createElement("canvas");
+    c.width = 16;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0.0, "#050b18");
+    g.addColorStop(0.32, "#0a162c");
+    g.addColorStop(0.49, "#162642");
+    g.addColorStop(0.55, "#23314c"); // 서울 도심 야간 수평선 은은한 스카이글로우
+    g.addColorStop(0.75, "#0d1729");
+    g.addColorStop(1.0, "#060b14");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 16, 512);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.needsUpdate = true;
+    this._nightSkyTex = tex;
+    return tex;
+  }
+
   _applyRealHdri(slot) {
     const rt = this._hdriRTs.get(slot);
     const raw = this._hdriRaw.get(slot);
-    if (!rt || !raw) return false;
+    if (!rt || !raw) {
+      _assetStats.nightHdriActive = false;
+      return false;
+    }
     this.scene.environment = rt.texture;
     if (slot === "night") {
-      // night_urban_1k.hdr 내 청록색 초고휘도 핫스팟이 한강 수면을 폭발시키므로,
-      // 야간 환경반사는 깨끗하고 안전한 딥블루·웜앰버 절차적 하늘 PMREM으로 생성한다.
-      if (!this._nightSafeRT) {
-        const safeEnvScene = new THREE.Scene();
-        safeEnvScene.background = new THREE.Color(0x162440);
-        const dome = new THREE.Mesh(
-          new THREE.SphereGeometry(50, 24, 16),
-          new THREE.MeshBasicMaterial({ color: 0x385586, side: THREE.BackSide })
-        );
-        // Subtle silver moonlight reflection card overhead + warm Seoul urban skyline bounce band
-        const moonCard = new THREE.Mesh(
-          new THREE.SphereGeometry(8.5, 12, 10),
-          new THREE.MeshBasicMaterial({ color: 0x9ec0f2 })
-        );
-        moonCard.position.set(-22, 34, 18);
-        const warmBand = new THREE.Mesh(
-          new THREE.TorusGeometry(42, 5.2, 8, 28),
-          new THREE.MeshBasicMaterial({ color: 0x9c724c })
-        );
-        warmBand.rotation.x = Math.PI * 0.5;
-        warmBand.position.y = -3.5;
-        const coolAccent = new THREE.Mesh(
-          new THREE.TorusGeometry(43, 2.2, 6, 24),
-          new THREE.MeshBasicMaterial({ color: 0x456b9c })
-        );
-        coolAccent.rotation.x = Math.PI * 0.5;
-        coolAccent.position.y = 4.5;
-        safeEnvScene.add(dome, moonCard, warmBand, coolAccent);
-        this._nightSafeRT = this.pmrem.fromScene(safeEnvScene, 0.04);
-      }
-      this.scene.environment = this._nightSafeRT.texture;
-      this.scene.background = new THREE.Color(0x0b1528);
-      this.scene.environmentIntensity = 1.18;
+      // 소프트-니 압축된 실제 360도 야간 도시 HDRI(night_urban_1k.hdr)를 PMREM 환경반사(IBL)에 그대로 적용하고,
+      // 배경 하늘은 지상 가로등/나무 사진 왜곡이 없는 깨끗한 서울 야간 스카이글로우 그라디언트로 분리한다.
+      this.scene.background = this._getNightSkyBackdropTex();
+      this.scene.backgroundIntensity = 1.0;
+      this.scene.backgroundBlurriness = 0.0;
+      this.scene.environmentIntensity = 1.15;
       this.sky.visible = false;
+      _assetStats.nightHdriActive = true;
     } else if (slot === "rain") {
-      // Authentic Poly Haven CC0 overcast pure-sky HDRI for monsoon/rain reflections!
       this.scene.background = raw;
       this.scene.backgroundIntensity = 0.72;
+      this.scene.backgroundBlurriness = 0.0;
       this.scene.environmentIntensity = 0.88;
       this.sky.visible = false;
+      _assetStats.nightHdriActive = false;
     } else {
       this.scene.background = raw;
       this.scene.backgroundIntensity = slot === "sunset" ? 0.92 : 1.0;
+      this.scene.backgroundBlurriness = 0.0;
       this.scene.environmentIntensity = slot === "sunset" ? 0.82 : 0.92;
       this.sky.visible = false;
+      _assetStats.nightHdriActive = false;
     }
     return true;
   }
@@ -1214,14 +1282,25 @@ export class RealisticSkyEnvironment {
     this._activeSlot = slot;
 
     if (this._hdriRTs.has(slot)) {
-      if (slotChanged || this.sky.visible) {
+      if (slotChanged || this.sky.visible || (slot === "night" && !_assetStats.nightHdriActive)) {
         this._applyRealHdri(slot);
       }
       return;
     }
 
+    // 야간 HDRI 로딩 전/오프라인 시에는 안전한 딥블루 야간 폴백 PMREM 사용
+    if (slot === "night") {
+      this.scene.environment = this._getNightFallbackRT().texture;
+      this.scene.background = this._getNightSkyBackdropTex();
+      this.scene.environmentIntensity = 1.1;
+      this.sky.visible = false;
+      _assetStats.nightHdriActive = false;
+      return;
+    }
+
     // Fallback physical Sky until real HDRI finishes streaming
     this.sky.visible = true;
+    _assetStats.nightHdriActive = false;
     const phi = THREE.MathUtils.degToRad(90 - elevationDeg);
     const theta = THREE.MathUtils.degToRad(azimuthDeg);
     this._sunVec.setFromSphericalCoords(1, phi, theta);
@@ -1236,19 +1315,23 @@ export class RealisticSkyEnvironment {
     }
 
     const bucketKey = `${Math.round(elevationDeg / 6)}_${Math.round(nightFactor * 4)}`;
-    if (bucketKey !== this._lastPresetKey) {
+    if (bucketKey !== this._lastPresetKey || !this._envRT) {
       this._lastPresetKey = bucketKey;
       const nextRT = this.pmrem.fromScene(this._envScene, 0.035);
       if (this._envRT) this._envRT.dispose();
       this._envRT = nextRT;
-      this.scene.environment = nextRT.texture;
-      this.scene.environmentIntensity = THREE.MathUtils.lerp(0.68, 0.28, nightFactor);
     }
+    // 캐시 재사용 시에도 야간 폴백 PMREM(_nightSafeRT) 잔류를 방지하도록 환경/배경/강도를 항상 복원한다.
+    this.scene.environment = this._envRT.texture;
+    this.scene.background = null;
+    this.scene.backgroundBlurriness = 0.0;
+    this.scene.environmentIntensity = THREE.MathUtils.lerp(0.68, 0.28, nightFactor);
   }
 
   dispose() {
     if (this._envRT) this._envRT.dispose();
     if (this._nightSafeRT) this._nightSafeRT.dispose();
+    if (this._nightSkyTex?.dispose) this._nightSkyTex.dispose();
     for (const rt of this._hdriRTs.values()) rt.dispose();
     for (const tex of this._hdriRaw.values()) tex.dispose();
     this.pmrem.dispose();
@@ -1334,7 +1417,7 @@ export function createSeoulGradeShader() {
         vec3 avgBlur = (h1 + h2 + h3 + h4) * 0.25;
         float blurPeak = max(avgBlur.r, max(avgBlur.g, avgBlur.b));
         float halMask = smoothstep(0.74, 1.0, blurPeak);
-        col += vec3(1.0, 0.34, 0.12) * (halMask * halWeight * (1.0 - col * 0.55));
+        col += vec3(1.0, 0.34, 0.12) * (halMask * halWeight * clamp(vec3(1.0) - col * 0.55, 0.0, 1.0));
 
         // 3. AgX-inspired highlight desaturation shoulder (creamy filmic highlight rolloff, zero neon clipping)
         float peak = max(col.r, max(col.g, col.b));
@@ -1345,12 +1428,14 @@ export function createSeoulGradeShader() {
         // Soft shadow lift at night so car bodies & asphalt never crush to dead black void
         col = mix(col, col + vec3(0.012, 0.018, 0.028) * (1.0 - smoothstep(0.0, 0.28, lumaPre)), night * 0.85);
 
-        // 4. Filmic S-curve contrast around mid-tones + split-tone weather/time Color Balance
+        // 4. Filmic S-curve contrast around mid-tones + split-tone weather/time Color Balance (선형 HDR 보존 — 선행 0..1 클립 제거!)
         float contrastAmt = clamp(uContrast + boost * 0.03 + rain * 0.025, 0.92, 1.24);
-        vec3 contrasted = (col - 0.5) * contrastAmt + 0.5;
-        contrasted = clamp(contrasted, 0.0, 1.0);
+        vec3 baseClamped = max(col, vec3(0.0));
+        vec3 lowBand = min(baseClamped, vec3(1.0));
+        vec3 highTail = max(baseClamped - vec3(1.0), vec3(0.0));
+        vec3 contrasted = max((lowBand - 0.5) * contrastAmt + 0.5, vec3(0.0));
         float knee = smoothstep(0.76, 1.0, max(contrasted.r, max(contrasted.g, contrasted.b)));
-        col = mix(contrasted, min(col, contrasted), knee * 0.68);
+        col = mix(contrasted, min(lowBand, contrasted), knee * 0.68) + highTail;
 
         float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
         float shadowW = 1.0 - smoothstep(0.05, 0.52, luma);
@@ -1364,12 +1449,12 @@ export function createSeoulGradeShader() {
 
         // Saturation tuning (slight moody desaturation in rain, crisp pop in day/sunset)
         float sat = 1.05 + boost * 0.06 + sunset * 0.05 - rain * 0.10 - snow * 0.06;
-        col = mix(vec3(luma), col, sat);
+        col = max(mix(vec3(luma), col, sat), vec3(0.0));
 
         // Dynamic speed-boost radial intensity pulse
         if (boost > 0.005) {
           vec3 boostTint = mix(vec3(0.18, 0.52, 0.95), vec3(0.95, 0.55, 0.16), smoothstep(0.55, 1.0, radial));
-          col += boostTint * (edgeMask * boost * 0.075) * (1.0 - luma * 0.65);
+          col += boostTint * (edgeMask * boost * 0.075) * max(0.0, 1.0 - luma * 0.65);
         }
 
         // Crisp edge vignette
@@ -1379,10 +1464,12 @@ export function createSeoulGradeShader() {
 
         // 5. Strictly-final organic 35mm micro film grain (breaks overly clean digital CG sheen)
         float gSeed = gradeHash(gl_FragCoord.xy + vec2(fract(uTime * 17.3) * 197.0, fract(uTime * 23.1) * 131.0)) - 0.5;
-        float grainAmt = (0.015 + night * 0.009 + rain * 0.006) * (0.45 + 0.55 * (1.0 - luma));
-        col += vec3(gSeed) * grainAmt;
+        float grainAmt = (0.015 + night * 0.009 + rain * 0.006) * (0.45 + 0.55 * max(0.0, 1.0 - clamp(luma, 0.0, 1.0)));
+        col = max(col + vec3(gSeed) * grainAmt, vec3(0.0));
 
-        gl_FragColor = vec4(clamp(col, 0.0, 1.0), baseTex.a);
+        gl_FragColor = vec4(col, baseTex.a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }
     `,
   };

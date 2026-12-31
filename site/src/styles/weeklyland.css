@@ -1198,7 +1198,7 @@ body.wl-park-page #sanctuary-canvas {
 /* Festival Announcement Banner */
 .sc-festival-banner {
   position: absolute;
-  top: 142px;
+  top: 192px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 30;
@@ -2214,6 +2214,16 @@ body.wl-modal-open .wl-mobile-actions,
   .wl-hud-btn {
     padding: 4px 7px;
     font-size: 11px;
+  }
+
+  /* 모바일(390px) 상단 primary 바에서 야간 프리뷰 버튼 상시 노출 — 아이콘만 컴팩트 배치 */
+  .wl-night-toggle-btn {
+    padding: 4px 6px;
+    min-width: 28px;
+    justify-content: center;
+  }
+  .wl-night-toggle-btn #wl-night-toggle-label {
+    display: none;
   }
 
   .wl-car-hud {
@@ -4281,6 +4291,14 @@ body.wl-park-page .header-container {
   bottom: auto;
   right: 368px;
   z-index: 42;
+  max-height: min(72dvh, 460px);
+  overflow-y: auto;
+}
+
+.wl-night-toggle-btn.is-active {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: rgba(125, 211, 252, 0.72);
+  color: #e0f2fe;
 }
 
 .wl-stage-shell:not(:has(#wl-game-menu:not([hidden]))) .wl-perf-popover {
@@ -5334,8 +5352,26 @@ body.wl-park-page .header-container {
     top: 146px;
   }
 
-  .wl-interact-prompt {
+  .sc-festival-banner {
     top: 226px;
+    max-width: calc(100vw - 24px);
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+
+  .sc-festival-badge {
+    flex-shrink: 0;
+  }
+
+  .sc-festival-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wl-interact-prompt {
+    top: 272px;
     bottom: auto;
   }
 

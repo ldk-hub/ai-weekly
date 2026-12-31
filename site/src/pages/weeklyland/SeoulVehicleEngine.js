@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { SEOUL_PATHS, SEOUL_WORLD_SIZE } from "./SeoulMapData.js";
 import { recordLoadedPropAsset } from "./RealisticPBRMaterials.js";
+import { createHeadlightVolumetricMaterial } from "./VolumetricLightEngine.js";
 import { buildCollisionIndex, resolveCarCollisions, resolveBridgeGuardrails, isWaterAt, computeSubSteps } from "./CarCollision.js";
 
 const CAR_SCALE = 0.62;
@@ -671,6 +672,31 @@ export class SeoulVehicleEngine {
     this._playerInfo = { active: true, x: 0, y: 0, z: 0, speed: 0 };
 
     this._vfxCount = 64;
+    this._trafficMaxCap = 80;
+    this._trafficShadowInst = null;
+    this._trafficHeadPoolInst = null;
+    this._trafficTailPoolInst = null;
+    this._trafficHeadBulbInst = null;
+    this._trafficTailBulbInst = null;
+    this._aiInstDummy = new THREE.Object3D();
+    this._volumetricEnabled = true;
+    this._externalParticlesActive = false;
+    this._collidedThisFrame = false;
+    this._collisionWorldPos = { x: 0, y: 0, z: 0 };
+    this._emitCache = {
+      drifting: false,
+      boosting: false,
+      driftBoostActive: false,
+      inWater: false,
+      kmh: 0,
+      velX: 0,
+      velZ: 0,
+      collidedThisFrame: false,
+      collisionPos: null,
+      rearWheelPositions: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }],
+      exhaustPositions: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }],
+    };
+
     this._vfxPool = [];
     this._vfxCursor = 0;
     this._vfxDummy = new THREE.Object3D();
@@ -1186,58 +1212,83 @@ export class SeoulVehicleEngine {
       }
     }
 
+    // Codex P0 #5: AI 차량 상한 80대에 맞춰 그림자 80 + 양쪽 헤드라이트/테일라이트 2×80=160 공유 InstancedMesh 배치 생성
+    this._ensureTrafficInstancedPools();
+
     this.onTrafficChange?.(this._trafficAgents.length);
   }
 
-  _attachTrafficLightSprites(wrap, isBus = false) {
-    const tailSprites = [];
-    if (typeof document === "undefined") return { tailSprites, lightsGroup: null };
-    if (!this._aiLightSpriteTex) {
-      const c = document.createElement("canvas");
-      c.width = 64; c.height = 64;
-      const ctx = c.getContext("2d");
-      const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
-      g.addColorStop(0.0, "rgba(255,255,255,1.0)");
-      g.addColorStop(0.32, "rgba(255,255,255,0.68)");
-      g.addColorStop(1.0, "rgba(255,255,255,0.0)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
-      this._aiLightSpriteTex = new THREE.CanvasTexture(c);
-      this._aiLightSpriteTex.colorSpace = THREE.SRGBColorSpace;
-      this._aiHeadMat = new THREE.SpriteMaterial({
-        map: this._aiLightSpriteTex,
-        color: 0xfff5d6,
-        transparent: true,
-        opacity: 0.78,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      this._aiTailMat = new THREE.SpriteMaterial({
-        map: this._aiLightSpriteTex,
-        color: 0xff2233,
-        transparent: true,
-        opacity: 0.82,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
+  _ensureTrafficInstancedPools() {
+    if (this._trafficShadowInst || typeof document === "undefined") return;
+    const cap = this._trafficMaxCap;
+    if (!this._softShadowTex) {
+      const sc = document.createElement("canvas");
+      sc.width = 64; sc.height = 64;
+      const sctx = sc.getContext("2d");
+      const grad = sctx.createRadialGradient(32, 32, 6, 32, 32, 30);
+      grad.addColorStop(0.0, "rgba(4,7,14,0.78)");
+      grad.addColorStop(1.0, "rgba(4,7,14,0.0)");
+      sctx.fillStyle = grad; sctx.fillRect(0, 0, 64, 64);
+      this._softShadowTex = new THREE.CanvasTexture(sc);
     }
-    const lg = new THREE.Group();
-    lg.userData.isTrafficLights = true;
-    const zF = isBus ? 2.85 : 1.48;
-    const zR = isBus ? -2.85 : -1.48;
-    const xW = isBus ? 0.62 : 0.44;
-    const yH = isBus ? 0.65 : 0.48;
-    for (const sx of [-xW, xW]) {
-      const hl = new THREE.Sprite(this._aiHeadMat);
-      hl.position.set(sx, yH, zF);
-      hl.scale.set(0.62, 0.42, 1);
-      const tl = new THREE.Sprite(this._aiTailMat);
-      tl.position.set(sx, yH, zR);
-      tl.scale.set(0.56, 0.36, 1);
-      tailSprites.push(tl);
-      lg.add(hl, tl);
+    if (!this._softGlowTex) {
+      const gc = document.createElement("canvas");
+      gc.width = 64; gc.height = 64;
+      const gctx = gc.getContext("2d");
+      const ggrad = gctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+      ggrad.addColorStop(0.0, "rgba(255,255,255,0.92)");
+      ggrad.addColorStop(1.0, "rgba(255,255,255,0.0)");
+      gctx.fillStyle = ggrad; gctx.fillRect(0, 0, 64, 64);
+      this._softGlowTex = new THREE.CanvasTexture(gc);
     }
-    wrap.add(lg);
-    return { tailSprites, lightsGroup: lg };
+    const shGeo = new THREE.PlaneGeometry(2.1, 3.8); shGeo.rotateX(-Math.PI * 0.5);
+    const shMat = new THREE.MeshBasicMaterial({ map: this._softShadowTex, transparent: true, opacity: 0.5, depthWrite: false });
+    this._trafficShadowInst = new THREE.InstancedMesh(shGeo, shMat, cap);
+    this._trafficShadowInst.frustumCulled = false;
+
+    const hlGeo = new THREE.PlaneGeometry(1.1, 5.2); hlGeo.rotateX(-Math.PI * 0.5);
+    const hlMat = new THREE.MeshBasicMaterial({
+      map: this._softGlowTex, color: 0xfff2cc, transparent: true, opacity: 0.28,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    this._trafficHeadPoolInst = new THREE.InstancedMesh(hlGeo, hlMat, cap * 2);
+    this._trafficHeadPoolInst.frustumCulled = false;
+
+    const tlGeo = new THREE.PlaneGeometry(0.9, 2.2); tlGeo.rotateX(-Math.PI * 0.5);
+    const tlMat = new THREE.MeshBasicMaterial({
+      map: this._softGlowTex, color: 0xff2233, transparent: true, opacity: 0.34,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    this._trafficTailPoolInst = new THREE.InstancedMesh(tlGeo, tlMat, cap * 2);
+    this._trafficTailPoolInst.frustumCulled = false;
+
+    // Codex P1 #10: AI 차량당 개별 Sprite 4개 생성을 제거하고 2×80=160 공유 InstancedMesh 렌즈 글로우로 통합!
+    const bulbGeo = new THREE.SphereGeometry(0.18, 6, 4);
+    this._aiHeadMat = new THREE.MeshBasicMaterial({
+      color: 0xfff5d6, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    this._aiTailMat = new THREE.MeshBasicMaterial({
+      color: 0xff2233, transparent: true, opacity: 0.88,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    this._trafficHeadBulbInst = new THREE.InstancedMesh(bulbGeo, this._aiHeadMat, cap * 2);
+    this._trafficHeadBulbInst.frustumCulled = false;
+    this._trafficTailBulbInst = new THREE.InstancedMesh(bulbGeo, this._aiTailMat, cap * 2);
+    this._trafficTailBulbInst.frustumCulled = false;
+
+    this.trafficGroup.add(
+      this._trafficShadowInst,
+      this._trafficHeadPoolInst,
+      this._trafficTailPoolInst,
+      this._trafficHeadBulbInst,
+      this._trafficTailBulbInst
+    );
+  }
+
+  _attachTrafficLightSprites() {
+    // AI 차량 전조등·후미등 글로우는 공유 InstancedMesh 배치(_trafficHeadBulbInst/_trafficTailBulbInst)로 일괄 렌더한다.
+    return { tailSprites: null, lightsGroup: null };
   }
 
   _upgradeTrafficMeshesForId(loadedId) {
@@ -1274,6 +1325,14 @@ export class SeoulVehicleEngine {
     }
 
     const phaseVersion = this.streetFlow?.phaseVersion ?? 0;
+    let shCount = 0;
+    let hlCount = 0;
+    let tlCount = 0;
+    const dummy = this._aiInstDummy;
+    const cap = this._trafficMaxCap;
+    const headMax = cap * 2;
+    const tailMax = cap * 2;
+
     for (const ag of this._trafficAgents) {
       if (ag.nearMissCooldown > 0) ag.nearMissCooldown = Math.max(0, ag.nearMissCooldown - dt);
 
@@ -1328,11 +1387,58 @@ export class SeoulVehicleEngine {
       for (const w of ag.wheels) w.rotation.x += ag.curSpeed * dt * 2.6;
 
       const isBraking = ag.curSpeed < ag.baseSpeed * 0.72;
-      if (isBraking !== ag.brakingVisual && ag.tailSprites?.length) {
-        ag.brakingVisual = isBraking;
-        const sw = isBraking ? 0.78 : 0.56;
-        const sh = isBraking ? 0.50 : 0.36;
-        for (const tl of ag.tailSprites) tl.scale.set(sw, sh, 1);
+      ag.brakingVisual = isBraking;
+
+      // 공유 InstancedMesh에 AI 그림자·전조등/후미등 노면 풀·렌즈 글로우 기록 (Zero-GC)
+      const yaw = ag.mesh.rotation.y;
+      const isBus = ag.modelId === "seoul-bus";
+      if (this._trafficShadowInst && shCount < cap) {
+        dummy.position.set(wx, wy + 0.05, wz);
+        dummy.rotation.set(0, yaw, 0);
+        dummy.scale.set(isBus ? 1.3 : 1.0, 1.0, isBus ? 1.65 : 1.0);
+        dummy.updateMatrix();
+        this._trafficShadowInst.setMatrixAt(shCount++, dummy.matrix);
+      }
+      if (dSq <= lightCullSq && this._trafficHeadBulbInst && this._trafficTailBulbInst) {
+        const zFBulb = isBus ? 2.85 : 1.48;
+        const zRBulb = isBus ? -2.85 : -1.48;
+        const zFPool = isBus ? 5.2 : 3.9;
+        const zRPool = isBus ? -3.8 : -2.5;
+        const xW = isBus ? 0.62 : 0.44;
+        const yH = isBus ? 0.65 : 0.48;
+        for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
+          const sx = sideIdx === 0 ? -xW : xW;
+          if (hlCount < headMax) {
+            dummy.position.set(wx + ag.tx * zFBulb + rx * sx, wy + yH, wz + ag.tz * zFBulb + rz * sx);
+            dummy.rotation.set(0, 0, 0);
+            dummy.scale.set(1.2, 0.9, 1.0);
+            dummy.updateMatrix();
+            this._trafficHeadBulbInst.setMatrixAt(hlCount, dummy.matrix);
+            if (isNight && this._trafficHeadPoolInst) {
+              dummy.position.set(wx + ag.tx * zFPool + rx * sx, wy + 0.08, wz + ag.tz * zFPool + rz * sx);
+              dummy.rotation.set(0, yaw, 0);
+              dummy.scale.setScalar(1);
+              dummy.updateMatrix();
+              this._trafficHeadPoolInst.setMatrixAt(hlCount, dummy.matrix);
+            }
+            hlCount++;
+          }
+          if (tlCount < tailMax) {
+            dummy.position.set(wx + ag.tx * zRBulb + rx * sx, wy + yH, wz + ag.tz * zRBulb + rz * sx);
+            dummy.rotation.set(0, 0, 0);
+            dummy.scale.set(isBraking ? 1.45 : 1.0, isBraking ? 1.15 : 0.85, 1.0);
+            dummy.updateMatrix();
+            this._trafficTailBulbInst.setMatrixAt(tlCount, dummy.matrix);
+            if (isNight && this._trafficTailPoolInst) {
+              dummy.position.set(wx + ag.tx * zRPool + rx * sx, wy + 0.08, wz + ag.tz * zRPool + rz * sx);
+              dummy.rotation.set(0, yaw, 0);
+              dummy.scale.set(isBraking ? 1.35 : 0.9, 1, isBraking ? 1.35 : 0.9);
+              dummy.updateMatrix();
+              this._trafficTailPoolInst.setMatrixAt(tlCount, dummy.matrix);
+            }
+            tlCount++;
+          }
+        }
       }
 
       if (playerActive && Math.abs(pState.y - wy) < 1.6) {
@@ -1347,7 +1453,13 @@ export class SeoulVehicleEngine {
           pState.z += nz * (minDist - dist);
           pState.speed *= 0.78;
           ag.nearMissCooldown = 1.5;
-          this._spawnVfx(pState.x - nx * 0.7, pState.y + 0.55, pState.z - nz * 0.7, 0xfbbf24, 0.35);
+          this._collidedThisFrame = true;
+          this._collisionWorldPos.x = pState.x - nx * 0.7;
+          this._collisionWorldPos.y = pState.y + 0.55;
+          this._collisionWorldPos.z = pState.z - nz * 0.7;
+          if (!this._externalParticlesActive) {
+            this._spawnVfx(pState.x - nx * 0.7, pState.y + 0.55, pState.z - nz * 0.7, 0xfbbf24, 0.35);
+          }
           this.onCollide?.(Math.abs(pState.speed));
         } else if (dist >= minDist && dist < 3.6 && Math.abs(pState.speed) > 12 && (ag.nearMissCooldown || 0) <= 0) {
           ag.nearMissCooldown = 1.5;
@@ -1360,6 +1472,34 @@ export class SeoulVehicleEngine {
           });
         }
       }
+    }
+
+    if (this._trafficShadowInst) {
+      this._trafficShadowInst.count = shCount;
+      this._trafficShadowInst.visible = shCount > 0;
+      if (shCount > 0) this._trafficShadowInst.instanceMatrix.needsUpdate = true;
+    }
+    if (this._trafficHeadPoolInst) {
+      const poolCount = isNight ? hlCount : 0;
+      this._trafficHeadPoolInst.count = poolCount;
+      this._trafficHeadPoolInst.visible = poolCount > 0;
+      if (poolCount > 0) this._trafficHeadPoolInst.instanceMatrix.needsUpdate = true;
+    }
+    if (this._trafficTailPoolInst) {
+      const poolCount = isNight ? tlCount : 0;
+      this._trafficTailPoolInst.count = poolCount;
+      this._trafficTailPoolInst.visible = poolCount > 0;
+      if (poolCount > 0) this._trafficTailPoolInst.instanceMatrix.needsUpdate = true;
+    }
+    if (this._trafficHeadBulbInst) {
+      this._trafficHeadBulbInst.count = hlCount;
+      this._trafficHeadBulbInst.visible = hlCount > 0;
+      if (hlCount > 0) this._trafficHeadBulbInst.instanceMatrix.needsUpdate = true;
+    }
+    if (this._trafficTailBulbInst) {
+      this._trafficTailBulbInst.count = tlCount;
+      this._trafficTailBulbInst.visible = tlCount > 0;
+      if (tlCount > 0) this._trafficTailBulbInst.instanceMatrix.needsUpdate = true;
     }
   }
 
@@ -1621,36 +1761,12 @@ export class SeoulVehicleEngine {
     this._headlightBeam.visible = false;
     chassis.add(this._headlightBeam);
 
-    // Volumetric headlight mist cones with smooth axial-feathered alpha texture (zero hard triangle edges!)
+    // Volumetric headlight mist cones — 기존 콘 위에 중복 추가하지 않고 Fresnel 볼류메트릭 셰이더 머티리얼로 직접 교체!
     if (!this._sharedVolConeGeo) {
-      let coneAlphaTex = null;
-      if (typeof document !== "undefined") {
-        const vc = document.createElement("canvas");
-        vc.width = 64;
-        vc.height = 128;
-        const vctx = vc.getContext("2d");
-        const vg = vctx.createLinearGradient(0, 0, 0, 128);
-        vg.addColorStop(0.0, "rgba(255,250,236,0.0)");
-        vg.addColorStop(0.14, "rgba(255,250,236,0.88)");
-        vg.addColorStop(0.55, "rgba(232,244,255,0.28)");
-        vg.addColorStop(1.0, "rgba(220,238,255,0.0)");
-        vctx.fillStyle = vg;
-        vctx.fillRect(0, 0, 64, 128);
-        coneAlphaTex = new THREE.CanvasTexture(vc);
-        coneAlphaTex.colorSpace = THREE.SRGBColorSpace;
-      }
-      this._sharedVolConeGeo = new THREE.ConeGeometry(0.95, 6.8, 16, 1, true);
+      this._sharedVolConeGeo = new THREE.ConeGeometry(0.95, 6.8, 18, 1, true);
       this._sharedVolConeGeo.translate(0, -3.4, 0);
       this._sharedVolConeGeo.rotateX(-Math.PI * 0.5);
-      this._sharedVolConeMat = new THREE.MeshBasicMaterial({
-        map: coneAlphaTex,
-        color: 0xfff5de,
-        transparent: true,
-        opacity: 0.14,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      });
+      this._sharedVolConeMat = createHeadlightVolumetricMaterial();
     }
     this._headlightCones = new THREE.Group();
     const headConeY = (isSuv ? 0.86 : 0.62) * CAR_SCALE;
@@ -1725,12 +1841,12 @@ export class SeoulVehicleEngine {
     }
 
     if (!this._sharedFlameOuterGeo) {
-      this._sharedFlameOuterGeo = new THREE.ConeGeometry(0.14, 1.4, 8);
+      this._sharedFlameOuterGeo = new THREE.ConeGeometry(0.085, 0.95, 10);
       this._sharedFlameOuterGeo.rotateX(-Math.PI * 0.5);
-      this._sharedFlameInnerGeo = new THREE.ConeGeometry(0.08, 0.85, 8);
+      this._sharedFlameInnerGeo = new THREE.ConeGeometry(0.048, 0.58, 10);
       this._sharedFlameInnerGeo.rotateX(-Math.PI * 0.5);
-      this._sharedFlameOuterMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
-      this._sharedFlameInnerMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+      this._sharedFlameOuterMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.44, blending: THREE.AdditiveBlending, depthWrite: false });
+      this._sharedFlameInnerMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false });
     }
     const exhaustY = (isSuv ? 0.42 : 0.28) * CAR_SCALE;
     for (const sx of [-0.52 * CAR_SCALE, 0.52 * CAR_SCALE]) {
@@ -1834,6 +1950,55 @@ export class SeoulVehicleEngine {
     return target.set(this.state.x, this.state.y, this.state.z);
   }
 
+  setExternalParticlesActive(active) {
+    this._externalParticlesActive = Boolean(active);
+  }
+
+  setVolumetricEnabled(enabled) {
+    this._volumetricEnabled = Boolean(enabled);
+    if (this._headlightCones && !this._volumetricEnabled) {
+      this._headlightCones.visible = false;
+    }
+  }
+
+  getVolumetricExclusionObjects() {
+    return this._headlightCones ? [this._headlightCones] : [];
+  }
+
+  getParticleEmissionState() {
+    const s = this.state;
+    const fx = Math.sin(s.heading + (s.driftAngle || 0));
+    const fz = Math.cos(s.heading + (s.driftAngle || 0));
+    const rx = fz;
+    const rz = -fx;
+    const halfTrack = 0.62 * CAR_SCALE;
+    const ec = this._emitCache;
+    ec.drifting = Boolean(s.drifting && s.grounded);
+    ec.boosting = Boolean(s.boosting);
+    ec.driftBoostActive = (s.driftBoostTimer || 0) > 0;
+    ec.inWater = Boolean(s.inWater);
+    ec.kmh = s.kmh || 0;
+    ec.velX = fx * (s.speed || 0);
+    ec.velZ = fz * (s.speed || 0);
+    ec.collidedThisFrame = this._collidedThisFrame;
+    ec.collisionPos = this._collidedThisFrame ? this._collisionWorldPos : null;
+
+    ec.rearWheelPositions[0].x = s.x - fx * 1.42 * CAR_SCALE - rx * halfTrack;
+    ec.rearWheelPositions[0].y = s.y;
+    ec.rearWheelPositions[0].z = s.z - fz * 1.42 * CAR_SCALE - rz * halfTrack;
+    ec.rearWheelPositions[1].x = s.x - fx * 1.42 * CAR_SCALE + rx * halfTrack;
+    ec.rearWheelPositions[1].y = s.y;
+    ec.rearWheelPositions[1].z = s.z - fz * 1.42 * CAR_SCALE + rz * halfTrack;
+
+    ec.exhaustPositions[0].x = s.x - fx * 2.2 * CAR_SCALE - rx * 0.36;
+    ec.exhaustPositions[0].y = s.y + 0.32 * CAR_SCALE;
+    ec.exhaustPositions[0].z = s.z - fz * 2.2 * CAR_SCALE - rz * 0.36;
+    ec.exhaustPositions[1].x = s.x - fx * 2.2 * CAR_SCALE + rx * 0.36;
+    ec.exhaustPositions[1].y = s.y + 0.32 * CAR_SCALE;
+    ec.exhaustPositions[1].z = s.z - fz * 2.2 * CAR_SCALE + rz * 0.36;
+    return ec;
+  }
+
   getTelemetry() {
     return {
       active: this.active,
@@ -1870,6 +2035,7 @@ export class SeoulVehicleEngine {
 
   update(dt, input = {}, isNight = false, cameraPos = null) {
     this._time += dt;
+    this._collidedThisFrame = false;
     if (this._skidCooldown > 0) this._skidCooldown = Math.max(0, this._skidCooldown - dt);
     this._updateVfx(dt);
     this._updateLivingAITraffic(dt, cameraPos, isNight);
@@ -1921,8 +2087,12 @@ export class SeoulVehicleEngine {
       const col = resolveCarCollisions(this._collisionIndex, this.state, PLAYER_RADIUS);
       if (col.hit) {
         collidedAny = true;
+        this._collidedThisFrame = true;
+        this._collisionWorldPos.x = this.state.x;
+        this._collisionWorldPos.y = this.state.y;
+        this._collisionWorldPos.z = this.state.z;
         if (col.impact > 3.5) {
-          this._spawnVfx(this.state.x, this.state.y + 0.5, this.state.z, 0xfbbf24, 0.36);
+          if (!this._externalParticlesActive) this._spawnVfx(this.state.x, this.state.y + 0.5, this.state.z, 0xfbbf24, 0.36);
           this.onCollide?.(col.impact);
         }
       }
@@ -1959,8 +2129,12 @@ export class SeoulVehicleEngine {
       const railCol = resolveBridgeGuardrails(this.terrain?.getResolvedBridges?.(), this.state, PLAYER_RADIUS);
       if (railCol.hit) {
         collidedAny = true;
+        this._collidedThisFrame = true;
+        this._collisionWorldPos.x = this.state.x;
+        this._collisionWorldPos.y = this.state.y + 0.45;
+        this._collisionWorldPos.z = this.state.z;
         if (railCol.impact > 2.8) {
-          this._spawnVfx(this.state.x, this.state.y + 0.45, this.state.z, 0xfbbf24, 0.3);
+          if (!this._externalParticlesActive) this._spawnVfx(this.state.x, this.state.y + 0.45, this.state.z, 0xfbbf24, 0.3);
           this.onCollide?.(railCol.impact);
         }
       }
@@ -2039,7 +2213,7 @@ export class SeoulVehicleEngine {
     }
 
     if (!s.inWater) {
-      if (s.boosting || (s.driftBoostTimer || 0) > 0) {
+      if (!this._externalParticlesActive && (s.boosting || (s.driftBoostTimer || 0) > 0)) {
         this._spawnVfx(s.x - fx * 1.95, s.y + 0.26, s.z - fz * 1.95, Math.random() < 0.65 ? 0x38bdf8 : 0xf97316, 0.28, -fx * 8.5, 0.35, -fz * 8.5, 0.18);
       }
       if (s.drifting && s.grounded) {
@@ -2047,10 +2221,12 @@ export class SeoulVehicleEngine {
           this._skidCooldown = 0.045;
           this._stampSkidPair(s.x, s.y, s.z, s.heading + s.driftAngle * 0.65);
         }
-        this._spawnVfx(s.x - fx * 1.25, s.y + 0.14, s.z - fz * 1.25, s.handbrakeDrifting ? 0xe2e8f0 : 0xfef08a, s.handbrakeDrifting ? 0.34 : 0.24, 0, 1.0, 0, 0.28);
+        if (!this._externalParticlesActive) {
+          this._spawnVfx(s.x - fx * 1.25, s.y + 0.14, s.z - fz * 1.25, s.handbrakeDrifting ? 0xe2e8f0 : 0xfef08a, s.handbrakeDrifting ? 0.34 : 0.24, 0, 1.0, 0, 0.28);
+        }
       }
-      // Realistic rain rear-wheel water spray mist when driving fast on wet asphalt
-      if (this._rainWetness > 0.25 && s.grounded && Math.abs(s.speed) > 9.5 && Math.random() < 0.68) {
+      // Realistic rain rear-wheel water spray mist (외부 통합 GPU 파티클 비활성 시만 폴백)
+      if (!this._externalParticlesActive && this._rainWetness > 0.25 && s.grounded && Math.abs(s.speed) > 9.5 && Math.random() < 0.68) {
         const rx = fz;
         const rz = -fx;
         const side = Math.random() < 0.5 ? -0.58 * CAR_SCALE : 0.58 * CAR_SCALE;
@@ -2135,8 +2311,12 @@ export class SeoulVehicleEngine {
     const headOn = Boolean(isNight || this._rainWetness > 0.35);
     if (this._headlightBeam) this._headlightBeam.visible = headOn;
     if (this._headlightCones) {
-      this._headlightCones.visible = headOn;
-      if (this._sharedVolConeMat) {
+      this._headlightCones.visible = Boolean(headOn && this._volumetricEnabled);
+      if (this._sharedVolConeMat?.uniforms?.uOpacity) {
+        this._sharedVolConeMat.uniforms.uOpacity.value = isNight
+          ? (0.16 + this._rainWetness * 0.10)
+          : (0.09 * this._rainWetness);
+      } else if (this._sharedVolConeMat) {
         this._sharedVolConeMat.opacity = isNight
           ? (0.12 + this._rainWetness * 0.08)
           : (0.06 * this._rainWetness);

@@ -9,6 +9,7 @@ import {
   enhanceRoadPBRMaterial,
   registerRainWetMaterial,
 } from "./RealisticPBRMaterials.js";
+import { PlanarWaterReflector } from "./PlanarWaterReflector.js";
 import {
   sampleSeoulRiverCarve,
   sampleSeoulLandmask,
@@ -189,6 +190,34 @@ export class TerrainAndPathEngine {
     this.waterMesh.receiveShadow = true;
     this.waterMesh.name = "HanRiverWaterMesh";
     this.group.add(this.waterMesh);
+
+    // 한강·석촌호수 실시간 0.5x RT 평면 반사 수면 (저사양/비활성 시 기존 HanRiverWaterMesh 폴백)
+    this.planarWater = new PlanarWaterReflector(this.size * 0.99, this.waterLevel, this.waterTex, {
+      preset: "high",
+      clipBias: 0.003,
+    });
+    this.group.add(this.planarWater);
+    this.waterMesh.visible = false;
+  }
+
+  setPlanarReflectionEnabled(enabled, preset = "high") {
+    if (!this.planarWater) return;
+    this.planarWater.setQuality(preset);
+    this.planarWater.setEnabled(enabled);
+    const active = this.planarWater.isActive();
+    if (this.waterMesh) this.waterMesh.visible = !active;
+  }
+
+  setReflectionExclusions(objects = []) {
+    this.planarWater?.setReflectionExclusions(objects);
+  }
+
+  resizeReflection(w, h) {
+    this.planarWater?.setSize(w, h);
+  }
+
+  getReflectionStats() {
+    return this.planarWater?.getStats() || { active: false, preset: "low", rtWidth: 0, rtHeight: 0 };
   }
 
   /**
@@ -1068,6 +1097,20 @@ export class TerrainAndPathEngine {
       this.waterMat.clearcoat += (targetCoat - this.waterMat.clearcoat) * k;
       this.waterMat.envMapIntensity += (targetEnv - this.waterMat.envMapIntensity) * k;
     }
+    if (this.planarWater && this.planarWater.isActive()) {
+      const timeKey = opts?.timeKey || (isNight ? "night" : "day");
+      const isRaining = Boolean(opts?.isRaining);
+      this.planarWater.update(dt, {
+        timeKey,
+        isNight,
+        isRaining,
+        sunDir: opts?.sunDir || null,
+        fogColor: this.scene?.fog?.color || null,
+        fogDensity: this.scene?.fog?.density ?? 0.00034,
+        nightFactor: opts?.nightFactor ?? (isNight ? 1 : 0),
+        rainWetness: opts?.rainWetness ?? (isRaining ? 1 : 0),
+      });
+    }
   }
 
   dispose() {
@@ -1075,6 +1118,7 @@ export class TerrainAndPathEngine {
     this.terrainMat?.dispose();
     this.waterMesh?.geometry?.dispose();
     this.waterMat?.dispose();
+    this.planarWater?.dispose();
     while (this.pathGroup.children.length > 0) {
       const ch = this.pathGroup.children.pop();
       safeDisposeObjectTree(ch);

@@ -521,7 +521,7 @@ export default defineConfig({
             {
               name: 'sanctuary-core',
               priority: 18,
-              test: /site[\\/]src[\\/]pages[\\/]weeklyland[\\/](?:SeoulMapData|SeoulSubwaySim|CarCollision|ParkThemeStages|PixelArt3D|ToonMaterials|RealisticPBRMaterials|SeoulRoadGeometry|ParkWorldState|ParkAudioEngine|ParkCameraRig|ParkPublisher|GuestHudController|PavilionDashboard|SeoulMinimap)\.js$/,
+              test: /site[\\/]src[\\/]pages[\\/]weeklyland[\\/](?:SeoulMapData|SeoulSubwaySim|CarCollision|ParkThemeStages|PixelArt3D|ToonMaterials|RealisticPBRMaterials|SeoulTextureAtlas|SeoulEmissiveAtlas|PlanarWaterReflector|VolumetricLightEngine|SanctuaryParticleSystem|SeoulPostFXPasses|SeoulRoadGeometry|ParkWorldState|ParkAudioEngine|ParkCameraRig|ParkPublisher|GuestHudController|PavilionDashboard|SeoulMinimap)\.js$/,
             },
             {
               name: 'sanctuary-seoul-world',

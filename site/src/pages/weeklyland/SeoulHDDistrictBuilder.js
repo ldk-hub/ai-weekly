@@ -10,7 +10,7 @@ import {
   registerRainWetMaterial,
   recordLoadedPropAsset,
 } from "./RealisticPBRMaterials.js";
-import { instanceGLBProp } from "./SeoulUrbanBlocks.js";
+import { instanceGLBProp, findInteriorRoofPoint } from "./SeoulUrbanBlocks.js";
 import {
   YEONGDEUNGPO_HD_BOUNDS,
   SEOUL_HD_DISTRICTS,
@@ -1103,7 +1103,10 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       }
     }
 
-    if (b.h >= 16.0) beaconSpots.push({ x: b.cx, y: baseY + b.h + 0.55, z: b.cz });
+    if (b.h >= 16.0) {
+      const bp = findInteriorRoofPoint(pts, b.cx, b.cz);
+      if (bp) beaconSpots.push({ x: bp.x, y: baseY + b.h + 0.55, z: bp.z });
+    }
     colliders.push({ pts, topY: baseY + b.h });
   }
 
