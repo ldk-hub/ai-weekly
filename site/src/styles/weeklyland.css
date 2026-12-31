@@ -4710,13 +4710,13 @@ body.wl-park-page .header-container {
 
 /* 12. Instant Sleek Boot Curtain + Floating Anti-Slop Game Title Dock */
 .wl-boot-curtain {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 120;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 60% 42%, rgba(14, 30, 54, 0.94), rgba(5, 9, 18, 0.98) 72%);
-  transition: opacity 360ms ease, visibility 360ms ease;
+  background: radial-gradient(circle at 60% 42%, #0e1e36 0%, #050912 72%);
+  transition: opacity 340ms ease, visibility 340ms ease;
 }
 
 .wl-boot-curtain.is-ready {
@@ -4727,6 +4727,13 @@ body.wl-park-page .header-container {
 
 .wl-boot-curtain[hidden] {
   display: none;
+}
+
+/* Keep welcome dock invisible while boot curtain is active so empty grids & double titles NEVER overlap during load */
+.wl-stage-shell:has(#wl-boot-curtain:not(.is-ready)) #wl-welcome-modal {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .wl-boot-inner {
@@ -5378,11 +5385,15 @@ body.wl-park-page .header-container {
     top: 238px;
   }
 
+  .wl-welcome-backdrop {
+    padding: 10px;
+  }
+
   .wl-title-panel {
-    width: 100vw;
-    padding: 24px 18px 18px;
-    background: linear-gradient(180deg, rgba(6, 10, 20, 0.84) 0%, rgba(6, 10, 20, 0.72) 100%);
-    border-right: 0;
+    width: 100%;
+    max-height: calc(100dvh - 20px);
+    padding: 16px 14px 12px;
+    background: rgba(8, 13, 24, 0.88);
   }
 
   .wl-title-car-grid {
@@ -5416,13 +5427,8 @@ body.wl-park-page .header-container {
   pointer-events: none !important;
 }
 
-/* Title Panel: Fit ALL 6 Garage Cars above the fold on 1280x800 / 1440x900 with sleek dark scrollbar */
-.wl-title-panel {
-  padding: 20px 26px 14px;
-}
-
+/* Title Panel: sleek dark scrollbar (sizes & padding controlled in section 12 above) */
 .wl-title-scroll {
-  gap: 11px;
   scrollbar-width: thin;
   scrollbar-color: rgba(56, 189, 248, 0.36) transparent;
 }
@@ -5438,20 +5444,6 @@ body.wl-park-page .header-container {
 .wl-title-scroll::-webkit-scrollbar-thumb {
   background: rgba(56, 189, 248, 0.34);
   border-radius: 999px;
-}
-
-.wl-title-lockup .wl-welcome-title {
-  font-size: clamp(34px, 4.2vw, 46px);
-}
-
-.wl-mode-card {
-  padding: 10px 14px 10px 16px;
-}
-
-.wl-title-keybar {
-  padding-top: 10px;
-  margin-top: 8px;
-  gap: 4px 10px;
 }
 
 .wl-title-keybar span {
@@ -5657,7 +5649,7 @@ body.wl-park-page .header-container {
   #btn-mob-jump { order: 6; height: 38px; font-weight: 800; }
 
   .wl-title-panel {
-    padding: 20px 18px 16px;
+    padding: 14px 14px 12px;
   }
 }
 

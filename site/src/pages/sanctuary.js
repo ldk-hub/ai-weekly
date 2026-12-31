@@ -180,7 +180,10 @@ class WeeklyLandApp {
     this._festivalView = false;
     this._tmpCarVel = { x: 0, z: 0 };
 
-    this.boot().catch((err) => console.error("[WeeklyLand] boot failed:", err));
+    this.boot().catch((err) => {
+      console.error("[WeeklyLand] boot failed:", err);
+      this._dismissBootCurtain();
+    });
   }
 
   _createRenderer(canvas) {
