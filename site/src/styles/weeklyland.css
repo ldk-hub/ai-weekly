@@ -5545,8 +5545,324 @@ body.wl-park-page .header-container {
   #wl-car-nitro-arc,
   .wl-car-fill,
   .wl-car-hud,
+  .wl-jet-hud,
   .wl-rally-arrow {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* =========================================================================
+   Seoul Supersonic Fighter Jet Flight Mode (KF-21 보라매 / T-50B 블랙이글스)
+   ========================================================================= */
+.wl-jet-btn.is-active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.34), rgba(56, 189, 248, 0.24));
+  border-color: rgba(56, 189, 248, 0.85);
+  color: #e0f2fe;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.32);
+}
+
+.wl-mode-card.is-jet .wl-mode-accent {
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+}
+
+.wl-jet-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 140px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wl-jet-reticle[hidden] {
+  display: none;
+}
+
+.wl-jet-horizon {
+  position: absolute;
+  width: 112px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(52, 245, 165, 0.8), transparent 36%, transparent 64%, rgba(52, 245, 165, 0.8));
+  box-shadow: 0 0 6px rgba(52, 245, 165, 0.45);
+}
+
+.wl-jet-crosshair {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid rgba(52, 245, 165, 0.78);
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 0 8px rgba(52, 245, 165, 0.35);
+}
+
+.wl-jet-crosshair::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #34f5a5;
+  transform: translate(-50%, -50%);
+}
+
+.wl-jet-alert {
+  position: absolute;
+  top: -26px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.86);
+  color: #fff;
+  font-family: var(--wl-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.wl-jet-alert[hidden] {
+  display: none;
+}
+
+.wl-jet-hud {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(560px, calc(100vw - 24px));
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(8, 15, 28, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.wl-jet-hud[hidden] {
+  display: none;
+}
+
+.wl-jet-hud.is-mach1 {
+  border-color: rgba(250, 204, 21, 0.75);
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.35);
+}
+
+.wl-jet-hud.is-warning {
+  border-color: rgba(248, 113, 113, 0.88);
+}
+
+.wl-jet-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wl-jet-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  color: #bae6fd;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wl-jet-readout-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-family: var(--wl-font-mono);
+}
+
+.wl-jet-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.wl-jet-stat strong {
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+.wl-jet-stat.is-mach strong {
+  color: #38bdf8;
+}
+
+.wl-jet-stat span {
+  font-size: 9.5px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.wl-jet-ab-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wl-jet-ab-lbl {
+  font-family: var(--wl-font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: #38bdf8;
+  min-width: 18px;
+}
+
+.wl-jet-ab-row .wl-car-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.2);
+}
+
+.wl-jet-ab-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8, #facc15);
+  transition: width 0.08s linear;
+}
+
+.wl-jet-status-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  color: #bae6fd;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wl-jet-key-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+}
+
+.wl-stage-shell.is-jet-mode .wl-toast {
+  top: auto;
+  bottom: 148px;
+}
+
+.wl-stage-shell.is-cinema-hud .wl-jet-hud,
+.wl-stage-shell.is-cinema-hud .wl-jet-reticle,
+.wl-stage-shell:has(#wl-welcome-modal:not([hidden])) .wl-jet-hud,
+.wl-stage-shell:has(#wl-welcome-modal:not([hidden])) .wl-jet-reticle,
+.wl-stage-shell:has(#wl-game-menu:not([hidden])) .wl-jet-hud,
+.wl-stage-shell:has(#wl-game-menu:not([hidden])) .wl-jet-reticle,
+.wl-stage-shell:has(.wl-topbar.is-more-open) .wl-jet-hud {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .wl-stage-shell.is-jet-mode .wl-toast {
+    top: auto;
+    bottom: 112px;
+  }
+
+  .wl-stage-shell.is-jet-mode .wl-minimap-dock,
+  .wl-stage-shell.is-jet-mode .wl-minimap-dock.is-collapsed {
+    top: 142px;
+  }
+
+  .wl-stage-shell.is-jet-mode .wl-zone-banner {
+    top: 176px;
+  }
+
+  .wl-jet-btn {
+    padding: 4px 5px;
+    min-width: 26px;
+    justify-content: center;
+  }
+
+  .wl-jet-btn #wl-jet-btn-label,
+  .wl-jet-btn .wl-keycap {
+    display: none;
+  }
+
+  .wl-night-toggle-btn {
+    padding: 4px 5px;
+    min-width: 26px;
+  }
+
+  .wl-jet-hud {
+    top: max(48px, calc(env(safe-area-inset-top, 0px) + 46px));
+    bottom: auto;
+    left: max(8px, env(safe-area-inset-left, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    transform: none;
+    width: auto;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+
+  .wl-jet-metrics {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .wl-jet-badge {
+    font-size: 9.5px;
+    padding: 2px 6px;
+  }
+
+  .wl-jet-stat strong {
+    font-size: 14px;
+  }
+
+  .wl-jet-readout-row {
+    gap: 8px;
+  }
+
+  .wl-jet-ab-row .wl-car-track {
+    height: 4px;
+  }
+
+  .wl-jet-status-pill {
+    display: none;
+  }
+
+  .wl-jet-key-row {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .wl-jet-key-row .wl-hud-btn {
+    padding: 3px 5px;
+    font-size: 10px;
+    flex: 1 1 0;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .wl-jet-key-row kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .wl-line2-btn span:not(.wl-line-roundel) {
+    display: none;
+  }
+
+  #wl-stage-btn-label {
+    max-width: 58px;
   }
 }

@@ -40,6 +40,7 @@ import { SeoulSubwayEngine } from "./weeklyland/SeoulSubwayEngine.js";
 import { SCENIC_JUMP_PRESETS, searchSeoulStations, getStationMeta } from "./weeklyland/SeoulSubwaySim.js";
 import { SeoulMinimap } from "./weeklyland/SeoulMinimap.js";
 import { SeoulVehicleEngine, SEOUL_CARS } from "./weeklyland/SeoulVehicleEngine.js";
+import { SeoulJetEngine } from "./weeklyland/SeoulJetEngine.js";
 import { SeoulPedestrianEngine } from "./weeklyland/SeoulPedestrianEngine.js";
 import { SeoulStreetFlow } from "./weeklyland/SeoulStreetFlow.js";
 import { SeoulRallyEngine, RALLY_START_POSE } from "./weeklyland/SeoulRallyEngine.js";
@@ -132,6 +133,8 @@ class WeeklyLandApp {
     this._rafId = 0;
     this._disposed = false;
     this._pausedForBFCache = false;
+    this._jetCameraMode = "jet_chase";
+    this._jetHudHold = { afterburner: false, airbrake: false };
     this._minimapElapsed = 0;
     this._landmarkView = { cameraPos: null };
     this._presenceAccum = 0;
@@ -432,6 +435,9 @@ class WeeklyLandApp {
     this.volumetrics.buildStreetlampCones(getStreetlampPositions());
     this.volumetrics.buildSkylineSearchlights(this.seoul?.searchlightAnchors || []);
     this.particles = new SanctuaryParticleSystem(this.scene);
+    this.jet = new SeoulJetEngine(this.scene, this.terrain, {
+      landmarkColliders: this.seoul?.landmarkColliders || [],
+    });
     this.vehicle?.setExternalParticlesActive?.(true);
     this.vehicle?.setVolumetricEnabled?.(this.perf.volumetric);
     this._syncReflectionExclusions();
@@ -503,6 +509,7 @@ class WeeklyLandApp {
     this._bindSubwaySimulatorUi();
     this._bindInteractPrompt();
     this._bindStageSelector();
+    this._bindJetControls();
     this._bindQuestPanel();
     this._bindWelcomeGate();
     this._bindMobileControls();
@@ -774,6 +781,7 @@ class WeeklyLandApp {
       ".wl-topbar-group--primary",
       ".wl-topbar-group--secondary",
       "#wl-car-hud",
+      "#wl-jet-hud",
       "#wl-rally-hud",
       "#wl-sub-next",
       "#wl-sub-route",
@@ -851,6 +859,7 @@ class WeeklyLandApp {
           subwayLineCount: app.subway?.instances?.size || 0,
           line2Stations: app.subway?.instances?.get("subway-line-2")?.def?.stations?.length || 0,
           vehicle: app.vehicle?.getTelemetry?.() || null,
+          jet: app.jet?.getTelemetry?.() || null,
           opengameAssets: getRealisticAssetStats(),
           jumpRampsCount: 0,
           rideCount: app.flatRide?.rides?.size || 0,
@@ -1147,6 +1156,7 @@ class WeeklyLandApp {
     document.getElementById("btn-wl-enter-rally")?.addEventListener("click", () => this._enterPark("rally"));
     document.getElementById("btn-wl-enter-park")?.addEventListener("click", () => this._enterPark("drive"));
     document.getElementById("btn-wl-enter-subway")?.addEventListener("click", () => this._enterPark("subway"));
+    document.getElementById("btn-wl-enter-jet")?.addEventListener("click", () => this._enterPark("jet"));
     document.getElementById("btn-wl-enter-night")?.addEventListener("click", () => this._enterPark("night_drive"));
     document.getElementById("btn-wl-enter-drone")?.addEventListener("click", () => this._enterPark("drone"));
   }
@@ -1366,6 +1376,7 @@ class WeeklyLandApp {
     if (stageModal) stageModal.hidden = true;
     this._syncModalOpenClass();
 
+    if (this.jet?.active) this.toggleJetMode(false, { silent: true });
     if (!this.vehicle?.active || this.cameraRig.mode !== "car_chase") {
       this.toggleDriveMode(true, { silent: true });
     }
@@ -1537,6 +1548,8 @@ class WeeklyLandApp {
       this.startRally();
     } else if (mode === "subway") {
       this.boardAttraction("subway", "subway-line-2", { stationCode: "214", dir: 1 });
+    } else if (mode === "jet") {
+      this.toggleJetMode(true, { silent: false });
     } else {
       if (mode === "night_drive") {
         this.atmosphere.setTimeMode("night");
@@ -1565,8 +1578,21 @@ class WeeklyLandApp {
     const bindHoldBtn = (id, key) => {
       const el = document.getElementById(id);
       if (!el) return;
-      const setOn = (on) => { this._carHudHold[key] = on; };
-      el.addEventListener("pointerdown", (e) => { e.stopPropagation(); setOn(true); });
+      const setOn = (on) => {
+        if (this.jet?.active && key === "boost") {
+          this._jetHudHold.afterburner = on;
+        } else {
+          this._carHudHold[key] = on;
+        }
+      };
+      el.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        if (this.jet?.active && key === "drift") {
+          this._triggerJetBarrelRoll();
+          return;
+        }
+        setOn(true);
+      });
       el.addEventListener("pointerup", () => setOn(false));
       el.addEventListener("pointerleave", () => setOn(false));
       el.addEventListener("pointercancel", () => setOn(false));
@@ -1581,10 +1607,184 @@ class WeeklyLandApp {
     });
   }
 
+  _bindJetControls() {
+    document.getElementById("btn-wl-jet")?.addEventListener("click", () => {
+      this._closeTopbarMoreDrawer();
+      if (!this.hasEntered) this._enterPark("jet");
+      else this.toggleJetMode();
+    });
+    document.getElementById("btn-jet-land")?.addEventListener("click", () => this.toggleJetMode(false));
+    document.getElementById("btn-jet-swap")?.addEventListener("click", () => this.cycleSeoulJet());
+    document.getElementById("btn-jet-cam")?.addEventListener("click", () => this.toggleJetCamera());
+    document.getElementById("btn-jet-roll")?.addEventListener("click", () => this._triggerJetBarrelRoll());
+
+    const bindJetHold = (id, key) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const setOn = (on) => { this._jetHudHold[key] = on; };
+      el.addEventListener("pointerdown", (e) => { e.stopPropagation(); setOn(true); });
+      el.addEventListener("pointerup", () => setOn(false));
+      el.addEventListener("pointerleave", () => setOn(false));
+      el.addEventListener("pointercancel", () => setOn(false));
+    };
+    bindJetHold("btn-jet-ab", "afterburner");
+    bindJetHold("btn-jet-brake", "airbrake");
+  }
+
+  _triggerJetBarrelRoll() {
+    if (!this.jet?.active) return;
+    const res = this.jet.triggerBarrelRollAndSmoke();
+    this.audio?.playClick(860);
+    this.hud?.showToast(
+      res.smokeActive ? "배럴롤 기동! 에어쇼 연막 ON" : "배럴롤 기동! 에어쇼 연막 OFF",
+      1800
+    );
+  }
+
+  cycleSeoulJet() {
+    if (!this.jet) return null;
+    const spec = this.jet.cycleJet(1);
+    this.audio?.playClick(840);
+    if (!this.jet.active && this.hasEntered) this.toggleJetMode(true, { silent: true });
+    this.hud?.showToast(`전투기 교체: ${spec.name} — ${spec.subtitle}`, 2600);
+    return spec;
+  }
+
+  toggleJetCamera() {
+    if (!this.jet?.active) return;
+    this._jetCameraMode = this._jetCameraMode === "jet_chase" ? "jet_cockpit" : "jet_chase";
+    this.cameraRig.setMode(this._jetCameraMode);
+    const btn = document.getElementById("btn-jet-cam");
+    if (btn) btn.innerHTML = this._jetCameraMode === "jet_cockpit" ? "<kbd>V</kbd> 체이스" : "<kbd>V</kbd> 조종석";
+    this.audio?.playClick(740);
+  }
+
+  toggleJetMode(forceFly, { silent = false } = {}) {
+    if (!this.jet) return;
+    const next = typeof forceFly === "boolean" ? forceFly : !this.jet.active;
+    if (next) {
+      if (this.worldState.mode === "architect") {
+        this.worldState.setMode("guest");
+        this.architect.setActive(false);
+      }
+      this.rally?.stop?.();
+      this._updateRallyHud(null);
+      if (this.crowd.player.riding) this.leaveAttraction({ enterDrive: false, silent: true });
+      if (this.vehicle?.active) this.toggleDriveMode(false, { silent: true });
+
+      const p = this.crowd.player.position;
+      const startH = this.vehicle?.state?.heading ?? Math.PI * 0.6;
+      this.jet.enterJet(p.x, p.z, startH, this.terrain?.getHeightAt?.(p.x, p.z) ?? 0);
+      this._jetHudHold.afterburner = false;
+      this._jetHudHold.airbrake = false;
+      this._jetCameraMode = "jet_chase";
+      this.cameraRig.setMode("jet_chase");
+      this._syncJetHudVisibility();
+      this.hud?.syncMode(this.worldState.mode, this.cameraRig.mode);
+      if (!silent) {
+        this.audio?.playClick(820);
+        this.hud?.showToast(
+          `${this.jet.spec.name} 출격! W 상승 · S 하강 · A/D 선회 · Shift 애프터버너 · Q 배럴롤/연막 · C 기체교체 · V 조종석 · F 착륙`,
+          4800
+        );
+      }
+      const mobPad = document.getElementById("wl-mobile-pad");
+      if (mobPad) mobPad.hidden = false;
+      this.canvas?.focus?.();
+    } else {
+      if (this.jet.active) {
+        const land = this.jet.exitJet();
+        this.crowd.setSpawnPosition(land.x, land.z, this.jet.state.heading || Math.PI);
+      }
+      this._jetHudHold.afterburner = false;
+      this._jetHudHold.airbrake = false;
+      this.audio?.updateJetEngine?.({ active: false });
+      this._syncJetHudVisibility();
+      if (!silent) {
+        this.toggleDriveMode(true, { silent: true });
+        this.hud?.showToast("안전 착륙 완료! 차량 드라이브 모드로 복귀했습니다.", 2400);
+      }
+    }
+  }
+
+  _syncJetHudVisibility() {
+    const active = Boolean(this.hasEntered && this.jet?.active && (this.cameraRig.mode === "jet_chase" || this.cameraRig.mode === "jet_cockpit"));
+    document.querySelector(".wl-stage-shell")?.classList.toggle("is-jet-mode", active);
+    const hud = document.getElementById("wl-jet-hud");
+    if (hud) hud.hidden = !active;
+    const reticle = document.getElementById("wl-jet-reticle");
+    if (reticle) reticle.hidden = !active;
+    const topBtn = document.getElementById("btn-wl-jet");
+    if (topBtn) {
+      topBtn.classList.toggle("is-active", active);
+      topBtn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    const mobBoost = document.getElementById("btn-mob-boost");
+    const mobDrift = document.getElementById("btn-mob-drift");
+    const mobJump = document.getElementById("btn-mob-jump");
+    if (active) {
+      if (mobBoost) { mobBoost.hidden = false; mobBoost.textContent = "버너"; }
+      if (mobDrift) { mobDrift.hidden = false; mobDrift.textContent = "배럴롤"; }
+      if (mobJump) mobJump.textContent = "감속";
+    } else {
+      if (mobBoost) mobBoost.textContent = "부스터";
+      if (mobDrift) mobDrift.textContent = "드리프트";
+      if (mobJump) mobJump.textContent = "점프";
+    }
+    const btnCam = document.getElementById("btn-jet-cam");
+    if (btnCam && !active) btnCam.innerHTML = "<kbd>V</kbd> 조종석";
+  }
+
+  _updateJetHud(tele) {
+    if (!tele?.active) return;
+    this._jetHud ??= {
+      hud: document.getElementById("wl-jet-hud"),
+      badge: document.getElementById("wl-jet-name-badge"),
+      kmh: document.getElementById("wl-jet-kmh"),
+      mach: document.getElementById("wl-jet-mach"),
+      alt: document.getElementById("wl-jet-alt"),
+      hdg: document.getElementById("wl-jet-hdg"),
+      abFill: document.getElementById("wl-jet-ab-fill"),
+      status: document.getElementById("wl-jet-status"),
+      horizon: document.getElementById("wl-jet-horizon"),
+      alert: document.getElementById("wl-jet-alert"),
+    };
+    const h = this._jetHud;
+    setHudText(h.badge, tele.name);
+    setHudText(h.kmh, String(tele.kmh));
+    setHudText(h.mach, tele.mach.toFixed(2));
+    setHudText(h.alt, String(tele.altitude));
+    setHudText(h.hdg, `${String(tele.headingDeg).padStart(3, "0")}°`);
+    if (h.abFill) h.abFill.style.width = `${tele.abFuel}%`;
+    if (h.hud) {
+      h.hud.classList.toggle("is-mach1", tele.mach >= 1.0);
+      h.hud.classList.toggle("is-warning", tele.pullUpWarning || tele.perimeterWarning);
+    }
+    if (h.horizon) {
+      h.horizon.style.transform = `rotate(${(-tele.bankDeg * 0.45).toFixed(1)}deg)`;
+    }
+    const alertTxt = tele.pullUpWarning ? "PULL UP" : tele.perimeterWarning ? "TURN BACK" : tele.mach >= 1.0 ? `MACH ${tele.mach.toFixed(2)}` : "";
+    if (h.alert) {
+      h.alert.hidden = !alertTxt;
+      if (alertTxt) setHudText(h.alert, alertTxt);
+    }
+    const statusTxt = tele.pullUpWarning
+      ? "저고도 주의 · W 상승"
+      : tele.perimeterWarning
+        ? "도심 경계 · 자동 복귀 선회"
+        : tele.abActive
+          ? "애프터버너 가동"
+          : tele.smokeActive
+            ? "에어쇼 연막 ON · Q 토글"
+            : "순항 비행 · W 상승 / S 하강";
+    setHudText(h.status, statusTxt);
+  }
+
   toggleDriveMode(forceDrive, { silent = false } = {}) {
     if (!this.vehicle) return;
     const next = typeof forceDrive === "boolean" ? forceDrive : true;
     if (next) {
+      if (this.jet?.active) this.toggleJetMode(false, { silent: true });
       if (this.worldState.mode === "architect") {
         this.worldState.setMode("guest");
         this.architect.setActive(false);
@@ -1759,8 +1959,16 @@ class WeeklyLandApp {
       stick.addEventListener("pointercancel", resetStick);
     }
 
+    document.getElementById("btn-mob-jump")?.addEventListener("pointerdown", (e) => {
+      if (!this.hasEntered || !this.jet?.active) return;
+      e.stopPropagation();
+      this._jetHudHold.airbrake = true;
+    });
+    document.getElementById("btn-mob-jump")?.addEventListener("pointerup", () => { this._jetHudHold.airbrake = false; });
+    document.getElementById("btn-mob-jump")?.addEventListener("pointerleave", () => { this._jetHudHold.airbrake = false; });
     document.getElementById("btn-mob-jump")?.addEventListener("click", () => {
       if (!this.hasEntered) return;
+      if (this.jet?.active) return;
       if (this.vehicle?.active) {
         this._carHudHold.jumpPulse = true;
       } else {
@@ -2553,6 +2761,7 @@ class WeeklyLandApp {
     if (this.worldState.mode === "architect") this.toggleArchitectMode(false);
     this.rally?.stop();
     this._updateRallyHud(null);
+    if (this.jet?.active) this.toggleJetMode(false, { silent: true });
     if (this.vehicle?.active) this.toggleDriveMode(false, { silent: true });
     if (!this.hasEntered) {
       this.hasEntered = true;
@@ -2635,6 +2844,7 @@ class WeeklyLandApp {
       this.toggleDriveMode(true, { silent: true });
       return;
     }
+    if (this.jet?.active) this.toggleJetMode(false, { silent: true });
     if (this.vehicle?.active) {
       this.toggleDriveMode(false, { silent: true });
     }
@@ -2649,6 +2859,7 @@ class WeeklyLandApp {
     const next = typeof forceState === "boolean" ? forceState : this.worldState.mode !== "architect";
     if (next) {
       if (this.crowd.player.riding) this.leaveAttraction({ enterDrive: false, silent: true });
+      if (this.jet?.active) this.toggleJetMode(false, { silent: true });
       if (this.vehicle?.active) this.toggleDriveMode(false, { silent: true });
       this.worldState.setMode("architect");
       this.architect.setActive(true);
@@ -2807,8 +3018,15 @@ class WeeklyLandApp {
           if (down && !ev?.repeat) this._carHudHold.jumpPulse = true;
         }
         this.keys.jump = down;
+      } else if (down && code === "KeyF" && !ev?.repeat && this.worldState.mode === "guest") {
+        this.toggleJetMode();
+      } else if (down && code === "KeyV" && !ev?.repeat && this.jet?.active) {
+        this.toggleJetCamera();
+      } else if (down && code === "KeyQ" && !ev?.repeat && this.jet?.active) {
+        this._triggerJetBarrelRoll();
       } else if (down && code === "KeyC" && this.worldState.mode === "guest") {
-        this.cycleSeoulCar();
+        if (this.jet?.active) this.cycleSeoulJet();
+        else this.cycleSeoulCar();
       } else if (down && code === "KeyG" && !ev?.repeat && this.worldState.mode === "guest") {
         this.startRally();
       } else if (down && code === "KeyH" && !ev?.repeat && this.worldState.mode === "guest") {
@@ -3019,7 +3237,8 @@ class WeeklyLandApp {
     this._updateFpsAndAutoGuard(rawDt);
 
     // Track continuous spatial biome blending & auto-morph theme on realm entry!
-    const atmoCenter = this.cameraRig.mode === "car_chase" ? this.crowd.player.position : this.cameraRig.focus;
+    const isFlyingNow = Boolean(this.hasEntered && this.jet?.active);
+    const atmoCenter = (this.cameraRig.mode === "car_chase" || isFlyingNow) ? this.crowd.player.position : this.cameraRig.focus;
     const biomeState = getDominantZoneAt(atmoCenter.x, atmoCenter.z, this.activeStageId);
     if (this.hasEntered && biomeState.zoneId !== this.activeStageId) {
       this._onEnterRealm(biomeState.zoneId);
@@ -3172,10 +3391,51 @@ class WeeklyLandApp {
     );
     this._updateRallyHud(rallySnap);
 
+    const isFlying = Boolean(this.hasEntered && this.jet?.active);
+    let jetTele = null;
+    if (isFlying) {
+      const jetInput = {
+        forward: this.keys.forward || (this.keys.analogY || 0) > 0.18,
+        backward: this.keys.backward || (this.keys.analogY || 0) < -0.18,
+        left: this.keys.left || (this.keys.analogX || 0) < -0.18,
+        right: this.keys.right || (this.keys.analogX || 0) > 0.18,
+        analogX: this.keys.analogX || 0,
+        analogY: this.keys.analogY || 0,
+        afterburner: this.keys.sprint || this._jetHudHold.afterburner,
+        airbrake: this.keys.jump || this._jetHudHold.airbrake,
+      };
+      this.jet.update(dt, jetInput, { isNight, nightFactor, sunsetFactor, rainWetness: this._rainWetness, cameraPos: this.cameraRig.camera.position });
+      jetTele = this.jet.getTelemetry();
+      this.crowd.player.position.set(jetTele.x, jetTele.y, jetTele.z);
+      this._updateJetHud(jetTele);
+      this.audio.updateJetEngine({
+        active: true,
+        speed01: Math.min(1, jetTele.kmh / 1450),
+        afterburner: jetTele.abActive,
+        mach: jetTele.mach,
+      });
+      if (jetTele.crossedMach1) {
+        this.audio.playSonicBoom?.();
+        this.cameraRig.addTrauma(0.36);
+        this.hud?.showToast(`음속 돌파! MACH ${jetTele.mach.toFixed(2)}`, 2000);
+      }
+      if (this.jet.state.bumpThisFrame) {
+        this.cameraRig.addTrauma(0.24);
+      }
+    } else {
+      this.jet?.update(dt, {}, { isNight, nightFactor, sunsetFactor, rainWetness: this._rainWetness, cameraPos: this.cameraRig.camera.position });
+      this.audio.updateJetEngine({ active: false });
+    }
+    const jetEmitState = isFlying ? this.jet?.getParticleEmissionState?.() : null;
+    if (jetEmitState) {
+      this._tmpCarVel.x = jetEmitState.velX * 0.25;
+      this._tmpCarVel.z = jetEmitState.velZ * 0.25;
+    }
+
     const camPos = this.cameraRig.camera.position;
-    updateOSMCulling(camPos.x, camPos.z, 1180);
-    updateUrbanCulling(camPos.x, camPos.z, 920);
-    updateAllHDDistrictsCulling(camPos.x, camPos.z, 920);
+    updateOSMCulling(camPos.x, camPos.z, isFlying ? 1550 : 1180);
+    updateUrbanCulling(camPos.x, camPos.z, isFlying ? 1150 : 920);
+    updateAllHDDistrictsCulling(camPos.x, camPos.z, isFlying ? 1100 : 920);
 
     // 7번 볼류메트릭 라이트(가로등 콘·스카이 서치라이트) 및 9번 GPU 통합 파티클 갱신
     this.volumetrics?.update(dt, {
@@ -3187,6 +3447,9 @@ class WeeklyLandApp {
     if (this.particles && this.perf.particles) {
       if (isDriving && latestEmitState) {
         this.particles.emitCarEffects(dt, latestEmitState, { rainWetness: this._rainWetness });
+      }
+      if (isFlying && jetEmitState) {
+        this.particles.emitJetEffects(dt, jetEmitState);
       }
       this.particles.emitBoatSpray(dt, this.seoul?.boats || [], camPos);
       this.particles.update(dt, {
@@ -3200,9 +3463,11 @@ class WeeklyLandApp {
     }
 
     if (this.gradePass?.uniforms) {
-      const targetBoost = isDriving && carTele
-        ? (carTele.boosting ? 1.0 : carTele.kmh > 110 ? Math.min(0.45, (carTele.kmh - 110) / 70) : 0)
-        : 0;
+      const targetBoost = isFlying && jetTele
+        ? (jetTele.abActive ? 1.0 : jetTele.mach >= 0.85 ? 0.45 : 0)
+        : isDriving && carTele
+          ? (carTele.boosting ? 1.0 : carTele.kmh > 110 ? Math.min(0.45, (carTele.kmh - 110) / 70) : 0)
+          : 0;
       const curBoost = this.gradePass.uniforms.uSpeedBoost.value || 0;
       this.gradePass.uniforms.uSpeedBoost.value = curBoost + (targetBoost - curBoost) * Math.min(1, dt * 8);
       this.gradePass.uniforms.uNightFactor.value = nightFactor;
@@ -3234,8 +3499,10 @@ class WeeklyLandApp {
       viewportH: h,
     });
     const craftStats = this.craft?.getStats() || preStats;
-    const boostFov01 = isDriving && carTele
-      ? (carTele.boosting ? 1.0 : Math.min(0.45, carTele.kmh / 260))
+    const boostFov01 = isFlying && jetTele
+      ? (jetTele.abActive ? 1.0 : Math.min(0.55, jetTele.kmh / 1350))
+      : isDriving && carTele
+        ? (carTele.boosting ? 1.0 : Math.min(0.45, carTele.kmh / 260))
       : craftStats.boostActive
         ? 1.0
         : riding?.kind === "coaster" && rideSeat
@@ -3249,6 +3516,11 @@ class WeeklyLandApp {
       playerPos: this.crowd.player.position,
       rideSeat,
       carState: this.vehicle?.active && this.cameraRig.mode === "car_chase" ? this.vehicle.state : null,
+      jetState: isFlying && jetTele ? {
+        ...this.jet.state,
+        cockpitEye: jetTele.cockpitEye,
+        rootMatrixWorld: jetTele.rootMatrixWorld,
+      } : null,
       panInput: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect" ? this.keys : null,
     });
     this.cameraRig.camera.updateMatrixWorld();
@@ -3291,8 +3563,8 @@ class WeeklyLandApp {
         enabled: this.perf.motionBlur,
         preset: this.perf.preset,
         mode: this.cameraRig.mode,
-        kmh: isDriving && carTele ? carTele.kmh : 0,
-        boosting: Boolean(isDriving && carTele?.boosting),
+        kmh: isFlying && jetTele ? Math.min(260, jetTele.kmh * 0.22) : isDriving && carTele ? carTele.kmh : 0,
+        boosting: Boolean((isFlying && jetTele?.abActive) || (isDriving && carTele?.boosting)),
         driftBoost: Boolean(isDriving && carTele?.driftBoostActive),
       });
       this.motionBlurPass.enabled = Boolean(this.perf.motionBlur && mbActive);
@@ -3365,6 +3637,7 @@ class WeeklyLandApp {
     if (this.volumetrics?.group) list.push(this.volumetrics.group);
     if (this.particles?.group) list.push(this.particles.group);
     if (this.vehicle?._headlightCones) list.push(this.vehicle._headlightCones);
+    if (this.jet?.getVolumetricExclusionObjects) list.push(...this.jet.getVolumetricExclusionObjects());
     this.terrain.setReflectionExclusions(list);
   }
 
@@ -3377,6 +3650,7 @@ class WeeklyLandApp {
     }
     this.volumetrics?.dispose?.();
     this.particles?.dispose?.();
+    this.jet?.dispose?.();
     this.terrain?.dispose?.();
     this.seoul?.dispose?.();
     this.atmosphere?.dispose?.();

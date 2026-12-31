@@ -86,6 +86,8 @@ export class ParkAudioEngine {
       this.carEngineGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       this.driftSquealGain?.gain.setTargetAtTime(0.0001, now, 0.06);
       this.vvvfGain?.gain.setTargetAtTime(0.0001, now, 0.08);
+      this.jetGain?.gain.setTargetAtTime(0.0001, now, 0.08);
+      this.jetWhineGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       for (const entry of Object.values(this._loopNodes)) {
         entry?.gain?.gain.setTargetAtTime(0.0001, now, 0.08);
       }
@@ -1120,6 +1122,73 @@ export class ParkAudioEngine {
       osc.start(t0);
       osc.stop(t0 + 0.5);
     });
+  }
+
+  /** 절차적 제트 터빈 하울 + 저역 추력 럼블 (WebAudio lazy init) */
+  updateJetEngine({ active = false, speed01 = 0.4, afterburner = false, mach = 0.5 } = {}) {
+    if (!this.enabled || !active) {
+      if (this.ctx) {
+        const now = this.ctx.currentTime;
+        this.jetGain?.gain.setTargetAtTime(0.0001, now, 0.10);
+        this.jetWhineGain?.gain.setTargetAtTime(0.0001, now, 0.08);
+      }
+      return;
+    }
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    if (!this.jetGain) {
+      const len = ctx.sampleRate * 2;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      this.jetFilter = ctx.createBiquadFilter();
+      this.jetFilter.type = "bandpass";
+      this.jetFilter.Q.value = 0.65;
+      this.jetGain = ctx.createGain();
+      this.jetGain.gain.value = 0.0001;
+      src.connect(this.jetFilter);
+      this.jetFilter.connect(this.jetGain);
+      this.jetGain.connect(ctx.destination);
+      src.start();
+
+      this.jetWhineOsc = ctx.createOscillator();
+      this.jetWhineOsc.type = "sine";
+      this.jetWhineGain = ctx.createGain();
+      this.jetWhineGain.gain.value = 0.0001;
+      this.jetWhineOsc.connect(this.jetWhineGain);
+      this.jetWhineGain.connect(ctx.destination);
+      this.jetWhineOsc.start();
+    }
+    const now = ctx.currentTime;
+    const s = Math.max(0.05, Math.min(1.0, speed01));
+    this.jetFilter.frequency.setTargetAtTime(190 + s * 620 + (afterburner ? 380 : 0), now, 0.07);
+    this.jetGain.gain.setTargetAtTime(0.045 + s * 0.075 + (afterburner ? 0.065 : 0), now, 0.08);
+    this.jetWhineOsc.frequency.setTargetAtTime(520 + s * 980 + (mach >= 1 ? 260 : 0), now, 0.07);
+    this.jetWhineGain.gain.setTargetAtTime(0.008 + s * 0.012, now, 0.08);
+  }
+
+  playSonicBoom() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    if (this._lastBoomAt && now - this._lastBoomAt < 1.8) return;
+    this._lastBoomAt = now;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(115, now);
+    osc.frequency.exponentialRampToValueAtTime(28, now + 0.55);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.28, now + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + 0.65);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.7);
   }
 
   dispose() {

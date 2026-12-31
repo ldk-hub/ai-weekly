@@ -217,6 +217,11 @@
             <span class="wl-line-roundel" style="background:#00A84D" aria-hidden="true">2</span>
             <span>지하철</span>
           </button>
+          <button type="button" class="wl-hud-btn wl-jet-btn" id="btn-wl-jet" title="서울 도심 초음속 전투기 KF-21 · T-50B 탑승/착륙 (F)" aria-pressed="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+            <span id="wl-jet-btn-label">제트기</span>
+            <kbd class="wl-keycap">F</kbd>
+          </button>
           <button type="button" class="wl-hud-btn wl-night-toggle-btn" id="btn-wl-night-toggle" title="야간 HDRI·네온·볼류메트릭 프리뷰 즉시 전환" aria-pressed="false">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
             <span id="wl-night-toggle-label">야간</span>
@@ -341,6 +346,7 @@
             <span><kbd>Shift</kbd> 니트로</span>
             <span><kbd>Space</kbd> 점프</span>
             <span><kbd>C</kbd> 차량</span>
+            <span><kbd>F</kbd> 제트기</span>
             <span><kbd>G</kbd> 그랑프리</span>
             <span><kbd>M</kbd> 지도</span>
             <span><kbd>H</kbd> 인사</span>
@@ -823,6 +829,38 @@
         </div>
       </aside>
 
+      <div class="wl-jet-reticle" id="wl-jet-reticle" aria-hidden="true" hidden>
+        <div class="wl-jet-horizon" id="wl-jet-horizon"></div>
+        <div class="wl-jet-crosshair"></div>
+        <div class="wl-jet-alert" id="wl-jet-alert" hidden>PULL UP</div>
+      </div>
+
+      <!-- Supersonic Fighter Jet Avionics HUD (KF-21 / T-50B) -->
+      <aside class="wl-hud-panel wl-jet-hud" id="wl-jet-hud" aria-label="서울 전투기 비행 계기판" hidden>
+        <div class="wl-jet-metrics">
+          <div class="wl-jet-badge" id="wl-jet-name-badge">KF-21 보라매</div>
+          <div class="wl-jet-readout-row">
+            <div class="wl-jet-stat"><strong id="wl-jet-kmh">680</strong><span>KM/H</span></div>
+            <div class="wl-jet-stat is-mach"><strong id="wl-jet-mach">0.56</strong><span>MACH</span></div>
+            <div class="wl-jet-stat"><strong id="wl-jet-alt">52</strong><span>ALT m</span></div>
+            <div class="wl-jet-stat"><strong id="wl-jet-hdg">000°</strong><span>HDG</span></div>
+          </div>
+        </div>
+        <div class="wl-jet-ab-row">
+          <span class="wl-jet-ab-lbl">AB</span>
+          <div class="wl-car-track"><div class="wl-jet-ab-fill" id="wl-jet-ab-fill" style="width:100%"></div></div>
+          <span class="wl-jet-status-pill" id="wl-jet-status">순항 비행 · W 상승 / S 하강</span>
+        </div>
+        <div class="wl-car-key-row wl-jet-key-row">
+          <button type="button" class="wl-hud-btn is-nitro-btn" id="btn-jet-ab" title="애프터버너 초음속 가속 (Shift)"><kbd>Shift</kbd> 버너</button>
+          <button type="button" class="wl-hud-btn" id="btn-jet-brake" title="에어브레이크 감속 (Space)"><kbd>Space</kbd> 감속</button>
+          <button type="button" class="wl-hud-btn" id="btn-jet-roll" title="360° 배럴롤 &amp; 에어쇼 연막 (Q)"><kbd>Q</kbd> 연막</button>
+          <button type="button" class="wl-hud-btn" id="btn-jet-cam" title="체이스 / 조종석 1인칭 시점 (V)"><kbd>V</kbd> 조종석</button>
+          <button type="button" class="wl-hud-btn" id="btn-jet-swap" title="KF-21 / T-50B 블랙이글스 교체 (C)"><kbd>C</kbd> 기체</button>
+          <button type="button" class="wl-hud-btn is-danger" id="btn-jet-land" title="차량 드라이브 모드 착륙 복귀 (F)"><kbd>F</kbd> 착륙</button>
+        </div>
+      </aside>
+
       <!-- Live Toast & Night Fireworks Banner -->
       <div class="wl-cinema-hint" id="wl-cinema-hint" hidden>[BACKSPACE]를 다시 누르면 UI를 다시 표시합니다.</div>
       <div class="wl-hud-panel wl-toast" id="wl-toast" role="status" aria-live="polite" hidden></div>
@@ -876,6 +914,14 @@
                 </span>
                 <kbd class="wl-mode-key">2</kbd>
               </button>
+              <button type="button" class="wl-mode-card is-jet wl-welcome-jet-btn" id="btn-wl-enter-jet">
+                <span class="wl-mode-accent" aria-hidden="true"></span>
+                <span class="wl-mode-text">
+                  <strong>KF-21 도심 비행</strong>
+                  <small>초음속 전투기 · 블랙이글스 · 서울 상공</small>
+                </span>
+                <kbd class="wl-mode-key">F</kbd>
+              </button>
             </div>
 
             <div class="wl-title-secondary-row">
@@ -905,6 +951,7 @@
             <span><kbd>Shift</kbd> 니트로</span>
             <span><kbd>Space</kbd> 점프</span>
             <span><kbd>C</kbd> 차량</span>
+            <span><kbd>F</kbd> 제트기</span>
             <span><kbd>G</kbd> 그랑프리</span>
           </div>
         </div>

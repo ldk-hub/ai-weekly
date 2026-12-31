@@ -276,6 +276,57 @@ export class SanctuaryParticleSystem {
     }
   }
 
+  emitJetEffects(dt, jetState) {
+    if (!this._enabled || !jetState?.active) return;
+    const scale = this._densityScale;
+    const nozzles = jetState.nozzlePositions || [];
+    const vx = jetState.velX || 0;
+    const vy = jetState.velY || 0;
+    const vz = jetState.velZ || 0;
+
+    if (nozzles.length && (jetState.abActive || jetState.smokeActive)) {
+      this._emitAccum.spark += dt * (jetState.abActive ? 90 : 30) * scale;
+      while (this._emitAccum.spark >= 1) {
+        this._emitAccum.spark -= 1;
+        const nz = nozzles[Math.floor(Math.random() * nozzles.length)];
+        const isGold = jetState.smokeColors?.[0] === 0xfef08a;
+        this._spawn(
+          this._sparkPool, "_sparkCursor",
+          nz.x + (Math.random() - 0.5) * 0.25, nz.y + (Math.random() - 0.5) * 0.2, nz.z + (Math.random() - 0.5) * 0.25,
+          -vx * 0.12 + (Math.random() - 0.5) * 3.0, -vy * 0.12 + (Math.random() - 0.5) * 2.5, -vz * 0.12 + (Math.random() - 0.5) * 3.0,
+          isGold ? 1.0 : 0.35, isGold ? 0.72 : 0.88, isGold ? 0.22 : 1.0,
+          0.65, 0.14, 0.85, 0.24 + Math.random() * 0.14, 0.0, 1.8, 0.65
+        );
+      }
+    }
+    if (nozzles.length && jetState.smokeActive) {
+      this._emitAccum.smoke += dt * 45 * scale;
+      while (this._emitAccum.smoke >= 1) {
+        this._emitAccum.smoke -= 1;
+        const nz = nozzles[0];
+        this._spawn(
+          this._smokePool, "_smokeCursor",
+          nz.x + (Math.random() - 0.5) * 0.4, nz.y + (Math.random() - 0.5) * 0.3, nz.z + (Math.random() - 0.5) * 0.4,
+          (Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 2.2,
+          0.95, 0.96, 0.98, 1.1, 4.2, 0.34, 1.1 + Math.random() * 0.45, -0.25, 1.0, 0.95
+        );
+      }
+    }
+    if (jetState.inLowRiverSkim && jetState.jetPos) {
+      this._emitAccum.spray += dt * 60 * scale;
+      while (this._emitAccum.spray >= 1) {
+        this._emitAccum.spray -= 1;
+        const jp = jetState.jetPos;
+        this._spawn(
+          this._smokePool, "_smokeCursor",
+          jp.x + (Math.random() - 0.5) * 6.0, 0.3, jp.z + (Math.random() - 0.5) * 6.0,
+          (Math.random() - 0.5) * 4.0, 3.2 + Math.random() * 3.8, (Math.random() - 0.5) * 4.0,
+          0.86, 0.94, 1.0, 1.2, 5.2, 0.42, 0.72 + Math.random() * 0.3, 4.2, 1.1, 0.95
+        );
+      }
+    }
+  }
+
   emitBoatSpray(dt, boats = [], cameraPos = null) {
     if (!this._enabled || !boats?.length || !cameraPos) return;
     this._emitAccum.boat += dt * 18 * this._densityScale;

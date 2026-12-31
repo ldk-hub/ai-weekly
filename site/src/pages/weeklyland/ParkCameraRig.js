@@ -168,6 +168,16 @@ export class ParkCameraRig {
       this._baseFov = 64;
       this.camera.fov = 64;
       this.camera.updateProjectionMatrix();
+    } else if (nextMode === "jet_chase") {
+      this.targetDistance = 15.2;
+      this.targetPitch = 0.16;
+      this._baseFov = 62;
+      this.camera.fov = 62;
+      this.camera.updateProjectionMatrix();
+    } else if (nextMode === "jet_cockpit") {
+      this._baseFov = 74;
+      this.camera.fov = 74;
+      this.camera.updateProjectionMatrix();
     } else if (nextMode === "car_chase") {
       this.targetDistance = 5.45;
       this.targetPitch = 0.155;
@@ -207,13 +217,13 @@ export class ParkCameraRig {
     if (this.trauma > 0) {
       const shake = this.trauma * this.trauma;
       if (shake > 0.001 && !this._reducedMotion) {
-        const amp = (this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin") ? 0.08 : 0.28;
+        const amp = (this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin" || this.mode === "jet_cockpit") ? 0.06 : 0.28;
         this.camera.position.x += Math.sin(this._shakeTime * 47.0) * amp * shake;
         this.camera.position.y += Math.cos(this._shakeTime * 53.0) * amp * 0.75 * shake;
         this.camera.position.z += Math.sin(this._shakeTime * 41.0) * amp * 0.6 * shake;
       }
     }
-    const extraFov = this.mode === "ride_windshield" ? 10 : this.mode === "ride_pov" ? 6 : this.mode === "ride_cabin" ? 2 : this.mode === "car_chase" ? 18 : this.mode === "ride_chase" ? 10 : this.mode === "guest_third" ? 6 : 0;
+    const extraFov = this.mode === "ride_windshield" ? 10 : this.mode === "ride_pov" ? 6 : this.mode === "ride_cabin" ? 2 : this.mode === "car_chase" ? 18 : this.mode === "jet_chase" ? 18 : this.mode === "jet_cockpit" ? 8 : this.mode === "ride_chase" ? 10 : this.mode === "guest_third" ? 6 : 0;
     const dynamicBoost = this.mode === "car_chase"
       ? Math.min(1.15, Math.max(this.boostFovFactor, this._boostPadPunch * 0.85) + this._speedFovFactor * 0.22)
       : this.boostFovFactor;
@@ -224,9 +234,57 @@ export class ParkCameraRig {
     }
   }
 
-  update(dt, { playerPos, rideSeat, carState, panInput }) {
+  update(dt, { playerPos, rideSeat, carState, jetState, panInput }) {
     const stepDt = Math.min(dt, 0.05);
     const damp = 1 - Math.exp(-10 * stepDt);
+
+    if ((this.mode === "jet_chase" || this.mode === "jet_cockpit") && jetState) {
+      if (!Number.isFinite(jetState.x) || !Number.isFinite(jetState.y) || !Number.isFinite(jetState.z)) {
+        return;
+      }
+      const heading = Number.isFinite(jetState.heading) ? jetState.heading : 0;
+      const pitch = Number.isFinite(jetState.pitch) ? jetState.pitch : 0;
+      const bank = Number.isFinite(jetState.bankRoll) ? jetState.bankRoll : 0;
+      const abBoost = jetState.abActive ? 1.0 : 0.0;
+      const cosP = Math.cos(pitch);
+      const fwdX = Math.sin(heading) * cosP;
+      const fwdY = Math.sin(pitch);
+      const fwdZ = Math.cos(heading) * cosP;
+
+      if (this.mode === "jet_cockpit") {
+        const eyeLocal = jetState.cockpitEye || { x: 0, y: 0.9, z: 2.2 };
+        const eyePos = this._tmpJetEye || (this._tmpJetEye = new THREE.Vector3());
+        eyePos.set(eyeLocal.x, eyeLocal.y, eyeLocal.z);
+        if (jetState.rootMatrixWorld) eyePos.applyMatrix4(jetState.rootMatrixWorld);
+        else eyePos.set(jetState.x, jetState.y + eyeLocal.y, jetState.z);
+        this.camera.position.lerp(eyePos, 1 - Math.exp(-28 * stepDt));
+        this._lookTarget.set(eyePos.x + fwdX * 80, eyePos.y + fwdY * 80, eyePos.z + fwdZ * 80);
+        const upRoll = this._reducedMotion ? 0 : THREE.MathUtils.clamp(bank * 0.45, -0.55, 0.55);
+        this.camera.up.set(-Math.sin(upRoll) * Math.cos(heading), Math.cos(upRoll), Math.sin(upRoll) * Math.sin(heading)).normalize();
+        this.camera.lookAt(this._lookTarget);
+        this._applyDynamicFovAndTrauma(stepDt);
+        return;
+      }
+
+      // 3인칭 전투기 체이스 캠 (프레임률 독립 exponential smoothing + 선회 뱅킹 롤 + 애프터버너 풀백)
+      const behindDist = (this.targetDistance || 15.2) + (abBoost * 3.2) + Math.min(1.8, (jetState.kmh || 600) / 800);
+      const liftY = 4.4 - fwdY * 0.8;
+      const idealPos = this._tmpJetCam || (this._tmpJetCam = new THREE.Vector3());
+      idealPos.set(
+        jetState.x - fwdX * behindDist,
+        Math.max(4.5, jetState.y - fwdY * behindDist + liftY),
+        jetState.z - fwdZ * behindDist
+      );
+      this.camera.position.lerp(idealPos, 1 - Math.exp(-7.5 * stepDt));
+      this.targetFocus.set(jetState.x + fwdX * 32, jetState.y + fwdY * 28 + 1.0, jetState.z + fwdZ * 32);
+      this.focus.lerp(this.targetFocus, 1 - Math.exp(-11.0 * stepDt));
+      const targetBank = this._reducedMotion ? 0 : THREE.MathUtils.clamp(bank * 0.24, -0.26, 0.26);
+      this._bankRoll += (targetBank - this._bankRoll) * Math.min(1, stepDt * 6.0);
+      this.camera.up.set(-Math.sin(this._bankRoll) * Math.cos(heading), Math.cos(this._bankRoll), Math.sin(this._bankRoll) * Math.sin(heading)).normalize();
+      this.camera.lookAt(this.focus);
+      this._applyDynamicFovAndTrauma(stepDt);
+      return;
+    }
 
     if (this.mode === "car_chase" && carState) {
       if (!Number.isFinite(carState.x) || !Number.isFinite(carState.y) || !Number.isFinite(carState.z)) {

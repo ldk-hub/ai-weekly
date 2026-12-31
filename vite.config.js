@@ -531,7 +531,7 @@ export default defineConfig({
             {
               name: 'sanctuary-gameplay',
               priority: 14,
-              test: /site[\\/]src[\\/]pages[\\/]weeklyland[\\/](?:CoasterEngine|ExtendedRidesPack|FlatRideEngine|AIPavilionEngine|CrowdAndAvatarEngine|ArchitectBuilder|OpenGameCraftEngine|SeoulVehicleEngine|SeoulPedestrianEngine|SeoulRallyEngine)\.js$/,
+              test: /site[\\/]src[\\/]pages[\\/]weeklyland[\\/](?:CoasterEngine|ExtendedRidesPack|FlatRideEngine|AIPavilionEngine|CrowdAndAvatarEngine|ArchitectBuilder|OpenGameCraftEngine|SeoulVehicleEngine|SeoulJetEngine|SeoulPedestrianEngine|SeoulRallyEngine)\.js$/,
             },
           ],
         },

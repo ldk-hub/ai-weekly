@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { chromium } from "playwright";
+
+const base = `http://127.0.0.1:${Number(process.env.E2E_PREVIEW_PORT || 4174)}/sanctuary.html`;
+const origin = new URL(base).origin;
+const outDir = process.env.E2E_JET_DIR || ".tmp/sanctuary-jet-e2e";
+
+function attachErrorListeners(page, errors) {
+  page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
+  page.on("console", (msg) => {
+    const txt = msg.text();
+    if (msg.type() === "error" || /WebGLProgram: Shader Error|GL_INVALID|INVALID_OPERATION|Compile Error/i.test(txt)) {
+      errors.push(`console(${msg.type()}): ${txt}`);
+    }
+  });
+  page.on("response", (res) => {
+    if (res.status() >= 400 && !res.url().includes("favicon")) {
+      errors.push(`http ${res.status()}: ${res.url()}`);
+    }
+  });
+}
+
+async function openScene(browser, contextOptions) {
+  const context = await browser.newContext(contextOptions);
+  const page = await context.newPage();
+  const errors = [];
+  attachErrorListeners(page, errors);
+  await page.route("**/*", (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.origin === origin && req.method() === "GET" && !/\.(mp3|wav|ogg|m4a)$/i.test(url.pathname)) {
+      return route.continue();
+    }
+    return route.fulfill({ status: 200, body: "" });
+  });
+  await page.goto(base, { waitUntil: "domcontentloaded", timeout: 45000 });
+  await page.waitForFunction(() => window.__omGame && window.__weeklyland, null, { timeout: 45000 });
+  return { context, page, errors };
+}
+
+async function waitFrames(page, count = 8) {
+  await page.evaluate(
+    (n) =>
+      new Promise((resolve) => {
+        let i = 0;
+        const step = () => {
+          if (++i >= n) resolve();
+          else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }),
+    count
+  );
+}
+
+async function runDesktop(browser) {
+  const { context, page, errors } = await openScene(browser, { viewport: { width: 1280, height: 720 } });
+  try {
+    // 1. 웰컴 화면의 "KF-21 도심 비행" 카드로 출격
+    await page.click("#btn-wl-enter-jet");
+    await page.locator("#wl-jet-hud").waitFor({ state: "visible" });
+    await page.waitForFunction(() => window.__omGame.getStats().jet?.active === true, null, { timeout: 10000 });
+    await waitFrames(page, 10);
+
+    const kf21Hud = await page.evaluate(() => window.__omGame.getHudLayoutMetrics());
+    assert.equal(kf21Hud.overflowX, 0, "desktop jet overflowX must be 0");
+    assert.equal(kf21Hud.clipped.length, 0, `desktop jet clipped: ${JSON.stringify(kf21Hud.clipped)}`);
+    assert.equal(kf21Hud.overlaps.length, 0, `desktop jet overlaps: ${JSON.stringify(kf21Hud.overlaps)}`);
+
+    // 상승 + 우측 뱅킹 + 애프터버너 가동 -> 마하 가속 캡처
+    await page.keyboard.down("KeyW");
+    await page.keyboard.down("KeyD");
+    await page.keyboard.down("ShiftLeft");
+    await waitFrames(page, 14);
+    const kf21Stats = await page.evaluate(() => window.__omGame.getStats().jet);
+    assert.equal(kf21Stats.specId, "kf21-boramae");
+    assert.ok(kf21Stats.kmh > 700, `KF-21 afterburner must accelerate above 700 km/h, got ${kf21Stats.kmh}`);
+    await page.screenshot({ path: path.join(outDir, "01-desktop-kf21-day.png") });
+    await page.keyboard.up("ShiftLeft");
+    await page.keyboard.up("KeyD");
+    await page.keyboard.up("KeyW");
+
+    // 2. 야간 전환 + T-50B 블랙이글스 교체 + 배럴롤/에어쇼 연막 ON
+    await page.click("#btn-wl-night-toggle");
+    await page.waitForFunction(() => window.__weeklyland.atmosphere.getTimeKey() === "night", null, { timeout: 10000 });
+    await page.click("#btn-jet-swap");
+    await page.waitForFunction(() => window.__omGame.getStats().jet?.specId === "t50b-black-eagles", null, { timeout: 10000 });
+    await page.click("#btn-jet-roll");
+    await waitFrames(page, 12);
+    const t50bStats = await page.evaluate(() => window.__omGame.getStats().jet);
+    assert.equal(t50bStats.specId, "t50b-black-eagles");
+    assert.equal(t50bStats.smokeActive, true, "smoke trail must turn ON after barrel roll click");
+    await page.screenshot({ path: path.join(outDir, "02-desktop-t50b-night-smoke.png") });
+
+    // 3. 조종석 1인칭 시점 (V)
+    await page.click("#btn-jet-cam");
+    await waitFrames(page, 8);
+    const camMode = await page.evaluate(() => window.__weeklyland.cameraRig.mode);
+    assert.equal(camMode, "jet_cockpit", "cam toggle must enter jet_cockpit");
+    await page.screenshot({ path: path.join(outDir, "03-desktop-jet-cockpit.png") });
+
+    // 4. 착륙 버튼 / F 키로 차량 드라이브 복귀 검증
+    await page.click("#btn-jet-land");
+    await page.locator("#wl-car-hud").waitFor({ state: "visible" });
+    await waitFrames(page, 6);
+    const landed = await page.evaluate(() => ({
+      jetActive: Boolean(window.__omGame.getStats().jet?.active),
+      carActive: Boolean(window.__weeklyland.vehicle?.active),
+      camMode: window.__weeklyland.cameraRig.mode,
+    }));
+    assert.equal(landed.jetActive, false, "jet must be inactive after landing");
+    assert.equal(landed.carActive, true, "car drive mode must resume after landing");
+    assert.equal(landed.camMode, "car_chase", "camera must return to car_chase");
+    assert.deepEqual(errors, [], `desktop jet errors: ${errors.join("\n")}`);
+
+    return { kf21Stats, t50bStats, camMode, landed };
+  } finally {
+    await context.close();
+  }
+}
+
+async function runMobile(browser) {
+  const { context, page, errors } = await openScene(browser, {
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    await page.click("#btn-wl-enter-park");
+    await page.locator("#wl-car-hud").waitFor({ state: "visible" });
+    await waitFrames(page, 8);
+
+    // 모바일 상단 제트기 아이콘 상시 노출 & 원클릭 출격
+    const jetBtnVis = await page.locator("#btn-wl-jet").isVisible();
+    assert.equal(jetBtnVis, true, "mobile #btn-wl-jet must be visible");
+    await page.click("#btn-wl-jet");
+    await page.locator("#wl-jet-hud").waitFor({ state: "visible" });
+    await waitFrames(page, 10);
+
+    const mobHud = await page.evaluate(() => window.__omGame.getHudLayoutMetrics());
+    assert.equal(mobHud.overflowX, 0, `mobile jet overflowX must be 0, got ${mobHud.overflowX}`);
+    assert.equal(mobHud.clipped.length, 0, `mobile jet clipped: ${JSON.stringify(mobHud.clipped)}`);
+    assert.equal(mobHud.overlaps.length, 0, `mobile jet overlaps: ${JSON.stringify(mobHud.overlaps)}`);
+    await page.screenshot({ path: path.join(outDir, "04-mobile-jet-hud.png") });
+    assert.deepEqual(errors, [], `mobile jet errors: ${errors.join("\n")}`);
+
+    return { mobHud, errors: errors.length };
+  } finally {
+    await context.close();
+  }
+}
+
+await fs.mkdir(outDir, { recursive: true });
+const browser = await chromium.launch({ channel: "chrome", args: ["--enable-webgl"] });
+try {
+  const desktop = await runDesktop(browser);
+  const mobile = await runMobile(browser);
+  const report = { desktop, mobile };
+  await fs.writeFile(path.join(outDir, "report.json"), JSON.stringify(report, null, 2));
+  console.log("[PASS] Sanctuary Jet E2E", JSON.stringify(report, null, 2));
+} finally {
+  await browser.close();
+}
