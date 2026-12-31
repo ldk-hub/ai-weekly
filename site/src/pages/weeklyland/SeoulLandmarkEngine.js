@@ -444,10 +444,14 @@ export class SeoulLandmarkEngine {
   }
 
   findNearestInteractable(worldPos) {
+    if (!worldPos) return null;
     let best = null;
     let bestDist = Infinity;
     for (const s of this.interactiveSpots) {
-      const d = worldPos.distanceTo(s.pos);
+      if (!s) continue;
+      const sp = s.pos || (Number.isFinite(s.x) ? (s.pos = new THREE.Vector3(s.x, s.y || 0, s.z || 0)) : null);
+      if (!sp) continue;
+      const d = worldPos.distanceTo(sp);
       if (d <= s.radius && d < bestDist) {
         bestDist = d;
         best = s;
@@ -1362,6 +1366,7 @@ export class SeoulLandmarkEngine {
       kind: "seoul_landmark",
       label: "노들섬 복합문화공간",
       info: "한강대교 중앙에 떠 있는 음악과 노을의 섬 노들섬! 라이브하우스와 잔디마당이 펼쳐집니다.",
+      pos: new THREE.Vector3(-738.1, waterY + 2.2, 186.5),
       x: -738.1, y: waterY + 2.2, z: 186.5, radius: 28,
     });
 
@@ -1396,6 +1401,7 @@ export class SeoulLandmarkEngine {
       action: "firework",
       label: "여의도 서울달 (SEOULDAL)",
       info: "여의도공원 상공 130m까지 떠오르는 보름달 모양 계류식 가스기구 서울달!",
+      pos: new THREE.Vector3(-1363.1, dalY0 + 4, -4.4),
       x: -1363.1, y: dalY0 + 4, z: -4.4, radius: 26,
     });
 

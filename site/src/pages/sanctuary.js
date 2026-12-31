@@ -1266,7 +1266,7 @@ class WeeklyLandApp {
     ];
     const anyOpen = ids.some((id) => {
       const el = document.getElementById(id);
-      return Boolean(el && !el.hidden);
+      return Boolean(el && !el.hidden && !el.classList.contains("is-exiting"));
     });
     document.body.classList.toggle("wl-modal-open", anyOpen);
   }
@@ -1570,6 +1570,7 @@ class WeeklyLandApp {
     let nearestSpot = null;
     let bestSpotDist = 60;
     for (const sp of [...(this.seoul?.interactiveSpots || []), ...(this.pavilion?.interactiveSpots || [])]) {
+      if (!sp?.pos) continue;
       const d = posVec.distanceTo(sp.pos);
       if (d < bestSpotDist) {
         bestSpotDist = d;
@@ -1685,6 +1686,7 @@ class WeeklyLandApp {
         setTimeout(() => {
           modal.hidden = true;
           modal.classList.remove("is-exiting");
+          this._syncModalOpenClass();
         }, 250);
       }
     }
@@ -3440,7 +3442,7 @@ class WeeklyLandApp {
     const promptBtn = document.getElementById("wl-interact-prompt");
     const labelEl = document.getElementById("wl-interact-label");
     if (!promptBtn || !labelEl) return;
-    if (!this.hasEntered || this.worldState.mode !== "guest" || this.crowd.player.riding || this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect") {
+    if (!this.hasEntered || this.worldState.mode !== "guest" || this.crowd.player.riding || this.jet?.active || this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect") {
       this.nearbySpot = null;
       promptBtn.hidden = true;
       return;
@@ -3450,13 +3452,14 @@ class WeeklyLandApp {
     const candidates = [
       this.subway?.findNearestInteractable(pos),
       this.seoul?.findNearestInteractable(pos),
-      this.pavilion.findNearestInteractable(pos),
-      this.flatRide.findNearestInteractable(pos),
+      this.pavilion?.findNearestInteractable(pos),
+      this.flatRide?.findNearestInteractable(pos),
     ].filter(Boolean);
 
     let chosen = null;
     let bestDist = Infinity;
     for (const c of candidates) {
+      if (!c?.pos) continue;
       const d = pos.distanceTo(c.pos);
       if (d < bestDist) {
         bestDist = d;

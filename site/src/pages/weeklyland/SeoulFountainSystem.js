@@ -319,6 +319,7 @@ export class SeoulFountainSystem {
         fountainId: def.id,
         label: `${def.name} · 분수 쇼`,
         info: def.info,
+        pos: new THREE.Vector3(def.x, y, def.z),
         x: def.x,
         y,
         z: def.z,
