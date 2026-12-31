@@ -638,7 +638,14 @@ class WeeklyLandApp {
   _streamAllHDDistricts() {
     const extras = SEOUL_HD_DISTRICTS.filter((d) => d.id !== "yeongdeungpo");
     const eager = extras.filter((d) => d.eager);
-    const lazy = extras.filter((d) => !d.eager);
+    const focus = this.cameraRig?.focus || this.crowd?.player?.position || { x: 487, z: 623 };
+    const distToDistrict = (d) => {
+      const b = d.bounds;
+      const cx = (b.minX + b.maxX) * 0.5;
+      const cz = (b.minZ + b.maxZ) * 0.5;
+      return Math.hypot(cx - focus.x, cz - focus.z);
+    };
+    const lazy = extras.filter((d) => !d.eager).sort((a, b) => distToDistrict(a) - distToDistrict(b));
 
     const mountOne = async (def, redrawMinimap = true) => {
       try {
@@ -663,21 +670,25 @@ class WeeklyLandApp {
     };
 
     this._hdStreamPromise = (async () => {
-      // 1. Eager districts (Gangnam/Yeoksam & COEX/Jamsil) mount in parallel immediately
+      // 1. Eager districts mount in parallel immediately
       const eagerRes = await Promise.all(eager.map((d) => mountOne(d, false)));
       if (eagerRes.some(Boolean)) {
         this.minimap?.refreshBaseMap?.();
         refreshAllColliders();
       }
-      // 2. Remaining 7 districts stream gently in sequence to preserve frame pacing
+      // 2. Remaining 14 districts stream gently Nearest-First to preserve frame pacing & draw-call budget
       for (let i = 0; i < lazy.length; i++) {
-        await new Promise((r) => setTimeout(r, 120));
-        await mountOne(lazy[i], i === lazy.length - 1);
+        await new Promise((r) => setTimeout(r, 110));
+        await mountOne(lazy[i], false);
+        if ((i + 1) % 4 === 0 || i === lazy.length - 1) {
+          const camPos = this.cameraRig?.camera?.position;
+          if (camPos) updateAllHDDistrictsCulling(camPos.x, camPos.z, 1350);
+          refreshAllColliders();
+        }
       }
       this.minimap?.refreshBaseMap?.();
-      refreshAllColliders();
       const camPos = this.cameraRig?.camera?.position;
-      if (camPos) updateAllHDDistrictsCulling(camPos.x, camPos.z, 1450);
+      if (camPos) updateAllHDDistrictsCulling(camPos.x, camPos.z, 1350);
     })();
   }
 
@@ -698,6 +709,7 @@ class WeeklyLandApp {
       this.cameraRig.focus.set(cx, gy + 1.8, cz);
       this.cameraRig.targetFocus.set(cx, gy + 1.8, cz);
     }
+    updateAllHDDistrictsCulling(cx, cz, 1450);
     this._syncCarHudVisibility();
     const zone = getDominantZoneAt(cx, cz, this.activeStageId);
     if (zone.zoneId !== this.activeStageId) {
@@ -980,6 +992,22 @@ class WeeklyLandApp {
       getSubwayTelemetry() {
         const lid = app.subway?.activeLineId || "subway-line-2";
         return app.subway?.getSeatState(lid, 0, 0) || null;
+      },
+      triggerFountainShow(fountainId = null) {
+        return app.seoul?.triggerFountainShow?.(fountainId) ?? false;
+      },
+      getFountainStats() {
+        return app.seoul?.getFountainStats?.() || { fountainCount: 0, totalDroplets: 0, activeShows: 0 };
+      },
+      getStrategicMapStats() {
+        return {
+          hdDistrictsTotal: SEOUL_HD_DISTRICTS.length,
+          hdDistrictsLoaded: app.seoul?.loadedHDDistrictIds?.size || 0,
+          fountains: app.seoul?.getFountainStats?.() || {},
+          waterways: app.seoul?.waterways?.getStats?.() || {},
+          landmarkCount: app.seoul?.landmarkCount || 0,
+          interactiveCount: app.seoul?.interactiveSpots?.length || 0,
+        };
       },
       runSelfTests() {
         const kin = app.crowd?.getKinematicsTelemetry?.() || { finiteCoords: false };
@@ -2328,6 +2356,12 @@ class WeeklyLandApp {
       if (spot.action === "firework") {
         this.atmosphere.launchManualFirework(pos.x, pos.z, 5);
         this.craft?.recordFireworkShow(pos);
+      } else if (spot.action === "fountain_show") {
+        this.seoul?.triggerFountainShow?.(spot.fountainId || null);
+        this.audio.playClick(660);
+        this.hud.showToast(`⛲ [${spot.label}] 분수 조명 쇼가 18초간 시작되었습니다!`, 3600);
+        this.craft?.recordGuestSocial?.(pos, `⛲ [${spot.label || "서울 분수대"}] 분수 쇼 감상! +80`);
+        return;
       } else if (spot.action === "bell") {
         this.audio.playClick(520);
       }
@@ -3433,9 +3467,11 @@ class WeeklyLandApp {
     }
 
     const camPos = this.cameraRig.camera.position;
-    updateOSMCulling(camPos.x, camPos.z, isFlying ? 1550 : 1180);
-    updateUrbanCulling(camPos.x, camPos.z, isFlying ? 1150 : 920);
-    updateAllHDDistrictsCulling(camPos.x, camPos.z, isFlying ? 1100 : 920);
+    const focusPos = this.cameraRig.focus;
+    const cullPos = (focusPos && Math.hypot(camPos.x - focusPos.x, camPos.z - focusPos.z) > 220) ? focusPos : camPos;
+    updateOSMCulling(cullPos.x, cullPos.z, isFlying ? 1550 : 1180);
+    updateUrbanCulling(cullPos.x, cullPos.z, isFlying ? 1150 : 920);
+    updateAllHDDistrictsCulling(cullPos.x, cullPos.z, isFlying ? 1100 : 920);
 
     // 7번 볼류메트릭 라이트(가로등 콘·스카이 서치라이트) 및 9번 GPU 통합 파티클 갱신
     this.volumetrics?.update(dt, {

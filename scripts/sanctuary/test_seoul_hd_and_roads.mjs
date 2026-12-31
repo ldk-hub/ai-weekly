@@ -35,6 +35,8 @@ import {
   TURBO_PAD_SPOTS,
 } from "../../site/src/pages/weeklyland/SeoulRallyEngine.js";
 import { buildCollisionIndex, resolveCarCollisions } from "../../site/src/pages/weeklyland/CarCollision.js";
+import { SEOUL_FOUNTAINS } from "../../site/src/pages/weeklyland/SeoulFountainSystem.js";
+import { ALL_DISTRICT_HERO_DEFS } from "../../site/src/pages/weeklyland/SeoulDistrictHeroRegistry.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../..");
@@ -222,8 +224,8 @@ installOSMLandmask(osmWorld);
   }
 }
 
-// 2. Validate ALL 10 HD Districts (non-overlapping bounds, rich schema, rally clearance!)
-assert.equal(SEOUL_HD_DISTRICTS.length, 10, "Must register 10 real Seoul HD districts");
+// 2. Validate ALL 17 HD Districts (non-overlapping bounds, rich schema, rally clearance!)
+assert.equal(SEOUL_HD_DISTRICTS.length, 17, "Must register 17 real Seoul HD districts");
 for (let i = 0; i < SEOUL_HD_DISTRICTS.length; i++) {
   for (let j = i + 1; j < SEOUL_HD_DISTRICTS.length; j++) {
     const a = SEOUL_HD_DISTRICTS[i].bounds;
@@ -232,6 +234,18 @@ for (let i = 0; i < SEOUL_HD_DISTRICTS.length; i++) {
     const overlapZ = Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ);
     assert.ok(!(overlapX > 1 && overlapZ > 1), `HD districts overlap: ${SEOUL_HD_DISTRICTS[i].id} vs ${SEOUL_HD_DISTRICTS[j].id}`);
   }
+}
+
+// 2b. Validate all 10 Seoul Fountains & all 14 Blender Hero GLBs exist on disk
+assert.ok(SEOUL_FOUNTAINS.length >= 10, `Expected >= 10 strategic Seoul fountains, got ${SEOUL_FOUNTAINS.length}`);
+for (const f of SEOUL_FOUNTAINS) {
+  assert.ok(Number.isFinite(f.x) && Number.isFinite(f.z), `Fountain ${f.id} must have finite coordinates`);
+}
+assert.ok(ALL_DISTRICT_HERO_DEFS.length >= 14, `Expected >= 14 district hero GLBs, got ${ALL_DISTRICT_HERO_DEFS.length}`);
+for (const h of ALL_DISTRICT_HERO_DEFS) {
+  const glbPath = path.join(rootDir, "site/public", h.url);
+  assert.ok(fs.existsSync(glbPath), `Missing Blender hero GLB: ${glbPath}`);
+  assert.ok(fs.statSync(glbPath).size > 2048, `Corrupt/empty GLB: ${glbPath}`);
 }
 
 const protectedSpots = [
@@ -253,9 +267,10 @@ for (const d of SEOUL_HD_DISTRICTS) {
   assert.ok(fs.existsSync(fullPath), `Missing HD district file: ${fullPath}`);
   const data = JSON.parse(fs.readFileSync(fullPath, "utf8"));
   assert.equal(data.district, d.id, `District ID mismatch for ${d.id}`);
+  const isRiverfrontStrip = d.id === "seongsu_ttukseom_gangbyeon";
   assert.ok(Array.isArray(data.buildings) && data.buildings.length >= 350, `${d.id}: buildings < 350 (${data.buildings?.length})`);
-  assert.ok(Array.isArray(data.roads) && data.roads.length >= 400, `${d.id}: roads < 400 (${data.roads?.length})`);
-  assert.ok(Array.isArray(data.intersections) && data.intersections.length >= 150, `${d.id}: intersections < 150`);
+  assert.ok(Array.isArray(data.roads) && data.roads.length >= (isRiverfrontStrip ? 250 : 400), `${d.id}: roads too low (${data.roads?.length})`);
+  assert.ok(Array.isArray(data.intersections) && data.intersections.length >= (isRiverfrontStrip ? 50 : 150), `${d.id}: intersections too low (${data.intersections?.length})`);
   assert.ok(Array.isArray(data.parks) && data.parks.length >= 10, `${d.id}: parks < 10`);
 
   const nonHero = data.buildings.filter((b) => b.isHero !== 1);
@@ -362,7 +377,7 @@ for (const rb of rbs) {
   assert.ok(Number.isFinite(evalBridgeElevationAtS(rb, rb.rampEnd)), `${rb.id}: rampEnd elevation must be finite`);
 }
 
-console.log("[PASS] All 10 Seoul HD Districts + RoadGeometry + 17 Bridges Verified:", {
+console.log("[PASS] All 17 Seoul HD Districts + 10 Fountains + 14 Hero GLBs + RoadGeometry + 17 Bridges Verified:", {
   districts: summary.length,
   grandBuildings,
   grandRoads,

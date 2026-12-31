@@ -143,6 +143,36 @@ const HERO_ZONES = [
   { x: 1691.5, z: -219.8, r: 13 },  // 강변 테크노마트
   { x: -1963.4, z: 388.5, r: 16 },  // 신도림 디큐브시티
   { x: -1940.0, z: 396.0, r: 13 },
+  // New 24-Landmark Strategic Hero Clearances (Fountains / Jongno / Gangnam / Seongsu / Banpo)
+  { x: -445.0, z: -1345.3, r: 26 }, // 청와대 본관
+  { x: -158.9, z: -1185.5, r: 22 }, // 창덕궁 인정전
+  { x: -104.2, z: -1067.8, r: 24 }, // 종묘 정전
+  { x: -442.0, z: -883.6, r: 18 },  // 덕수궁 석조전
+  { x: -390.2, z: -879.1, r: 16 },  // 서울광장 분수
+  { x: -224.2, z: -828.1, r: 18 },  // 명동성당
+  { x: -268.4, z: -1072.3, r: 14 }, // 인사동 쌈지길
+  { x: -183.6, z: -1072.3, r: 16 }, // 익선동 한옥거리
+  { x: -98.9, z: -939.1, r: 16 },   // 을지로 세운상가
+  { x: -347.8, z: 32.0, r: 28 },    // 국립중앙박물관
+  { x: -347.8, z: 66.0, r: 18 },    // 국립중앙박물관 거울못
+  { x: -88.3, z: 317.5, r: 24 },    // 반포 세빛섬
+  { x: -738.1, z: 186.5, r: 20 },   // 노들섬
+  { x: 424.0, z: 486.0, r: 15 },    // 신논현 교보타워
+  { x: 709.8, z: -40.0, r: 18 },    // 압구정 갤러리아
+  { x: 863.4, z: 379.6, r: 28 },    // 선정릉 왕릉 숲
+  { x: 948.2, z: 832.5, r: 18 },    // 도곡 타워팰리스
+  { x: 208.4, z: 1054.5, r: 26 },   // 예술의전당
+  { x: 1269.5, z: 306.4, r: 28 },   // 잠실야구장
+  { x: 1809.8, z: 322.0, r: 14 },   // 롯데 아레나광장 분수
+  { x: 1483.2, z: 192.0, r: 14 },   // 잠실한강공원 사각분수
+  { x: 962.3, z: -397.4, r: 16 },   // 성수 디올·대림창고
+  { x: 660.4, z: -408.5, r: 24 },   // 서울숲 거울연못 분수
+  { x: 780.4, z: -397.4, r: 14 },   // 서울숲 언더스탠드에비뉴
+  { x: 1177.7, z: -106.6, r: 22 },  // 뚝섬 자벌레
+  { x: 1227.1, z: -73.3, r: 14 },   // 뚝섬 음악분수
+  { x: 526.2, z: -492.8, r: 14 },   // 응봉산 팔각정
+  { x: -1363.1, z: -4.4, r: 16 },   // 여의도 서울달
+  { x: -1183.0, z: -53.3, r: 14 },  // 여의도 물빛광장 분수
 ];
 
 // Protected Rally & Spawn points (ZERO buildings allowed inside!)
@@ -848,24 +878,24 @@ async function bakeDistrict(district, maxBuildings = 1400) {
     bounds,
     roads,
     intersections,
-    crosswalks: crosswalks.slice(0, 180),
-    busStops: busStops.slice(0, 120),
-    subwayExits: subwayExits.slice(0, 80),
-    railways: railways.slice(0, 60),
-    parks: parks.slice(0, 50),
+    crosswalks: crosswalks.slice(0, 240),
+    busStops: busStops.slice(0, 140),
+    subwayExits: subwayExits.slice(0, 96),
+    railways: railways.slice(0, 72),
+    parks: parks.slice(0, 85),
     buildings: kept,
-    namedLandmarks: namedLandmarks.slice(0, 90),
+    namedLandmarks: namedLandmarks.slice(0, 120),
     stats: {
       roads: roads.length,
       intersections: intersections.length,
-      crosswalks: Math.min(180, crosswalks.length),
-      busStops: Math.min(120, busStops.length),
-      subwayExits: Math.min(80, subwayExits.length),
-      railways: Math.min(60, railways.length),
-      parks: Math.min(50, parks.length),
+      crosswalks: Math.min(240, crosswalks.length),
+      busStops: Math.min(140, busStops.length),
+      subwayExits: Math.min(96, subwayExits.length),
+      railways: Math.min(72, railways.length),
+      parks: Math.min(85, parks.length),
       buildings: kept.filter((b) => b.isHero !== 1).length,
       heroMaskedBuildings: kept.filter((b) => b.isHero === 1).length,
-      namedLandmarks: Math.min(90, namedLandmarks.length),
+      namedLandmarks: Math.min(120, namedLandmarks.length),
       skippedMajorBridgeDupes,
       droppedSlivers,
       droppedRoadEncroach,
@@ -893,7 +923,7 @@ async function main() {
   const summary = [];
   for (const d of targets) {
     const area = (d.bounds.maxX - d.bounds.minX) * (d.bounds.maxZ - d.bounds.minZ);
-    const budget = Math.min(3800, Math.max(1800, Math.round(area / 115)));
+    const budget = Math.min(4600, Math.max(1800, Math.round(area / 105)));
     const res = await bakeDistrict(d, budget);
     summary.push(res);
   }

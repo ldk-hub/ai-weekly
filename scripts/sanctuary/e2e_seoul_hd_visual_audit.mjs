@@ -50,16 +50,14 @@ async function waitForServer(url, timeoutMs = 15000) {
 }
 
 const VIEWS = [
-  { id: "01_gangnam", x: 487, z: 623, yaw: -1.18, camH: 18, camDist: 52, label: "강남역 테헤란로" },
-  { id: "02_coex_jamsil", x: 1096, z: 387, yaw: -1.2, camH: 26, camDist: 75, label: "삼성 COEX" },
-  { id: "03_jamsil_lotte", x: 1746, z: 290, yaw: 0.4, camH: 40, camDist: 110, label: "잠실 롯데월드타워" },
-  { id: "04_yeouido", x: -1337, z: 96, yaw: 0.25, camH: 34, camDist: 95, label: "여의도 금융지구" },
-  { id: "05_gwanghwamun", x: -408, z: -1030, yaw: 0, camH: 28, camDist: 80, label: "광화문 · 경복궁" },
-  { id: "06_seongsu", x: 1009, z: -405, yaw: 0.5, camH: 24, camDist: 65, label: "성수 · 건대" },
-  { id: "07_hongdae", x: -1350, z: -680, yaw: 0.2, camH: 24, camDist: 65, label: "홍대입구" },
-  { id: "08_yeongdeungpo", x: -1624, z: 203, yaw: -1.18, camH: 22, camDist: 62, label: "영등포 HD" },
-  { id: "09_bridge_banpo", x: -72, z: 240, yaw: 0, camH: 20, camDist: 88, label: "반포대교" },
-  { id: "10_bridge_mapo", x: -1083, z: -148, yaw: 0.4, camH: 24, camDist: 95, label: "마포대교" },
+  { id: "01_namsan_tower", x: -208, z: -559, yaw: 0.45, camH: 36, camDist: 72, label: "남산 N서울타워 · 사랑의 자물쇠 · 복선 케이블카" },
+  { id: "02_jamsil_fountain", x: 1826, z: 378, yaw: -0.6, camH: 26, camDist: 64, label: "잠실 석촌호수 음악분수 · 롯데타워" },
+  { id: "03_banpo_sebit", x: -102, z: 298, yaw: 0.3, camH: 24, camDist: 82, label: "반포 달빛무지개분수 · 세빛섬" },
+  { id: "04_jongno_gwanghwamun", x: -408, z: -1080, yaw: 0, camH: 34, camDist: 88, label: "종로 광화문 월대 · 경복궁 · 청와대" },
+  { id: "05_gangnam_apgujeong", x: 710, z: 18, yaw: -0.2, camH: 26, camDist: 70, label: "강남 압구정 갤러리아 · 청담" },
+  { id: "06_seongsu_yeonmujang", x: 962, z: -397, yaw: 0.4, camH: 26, camDist: 68, label: "성수 연무장길 · 디올 · 대림창고" },
+  { id: "07_ttukseom_jbug", x: 1185, z: -102, yaw: 0.3, camH: 26, camDist: 72, label: "뚝섬한강공원 자벌레 · 음악분수" },
+  { id: "08_sac_opera", x: 208, z: 1055, yaw: 0.1, camH: 26, camDist: 68, label: "예술의전당 오페라하우스 · 세계음악분수" },
 ];
 
 async function main() {
@@ -91,14 +89,19 @@ async function main() {
     await page.waitForFunction(() => Boolean(window.__omGame && window.__weeklyland), { timeout: 25000 });
     await page.click("#btn-wl-enter-drive").catch(() => page.click("#btn-wl-enter-rally"));
 
-    // Wait for all 10 HD districts to stream in
+    // Wait for all 17 HD districts to stream in
     await page.waitForFunction(
-      () => (window.__omGame?.getAllHDDistrictStats?.()?.districtsLoaded || 0) >= 10,
-      { timeout: 35000 }
+      () => (window.__omGame?.getAllHDDistrictStats?.()?.districtsLoaded || 0) >= 17,
+      { timeout: 60000 }
     );
     await page.evaluate(() => window.__omGame.whenAssetsReady(15000));
     const hdStats = await page.evaluate(() => window.__omGame.getAllHDDistrictStats());
-    console.log("[AUDIT] All HD Districts Loaded:", {
+    const stratStats = await page.evaluate(() => {
+      window.__omGame.triggerFountainShow("fountain-seokchon-music");
+      window.__omGame.triggerFountainShow("fountain-banpo-rainbow");
+      return window.__omGame.getStrategicMapStats();
+    });
+    console.log("[AUDIT] All 17 HD Districts Loaded:", {
       districtsLoaded: hdStats.districtsLoaded,
       buildings: hdStats.buildings,
       roads: hdStats.roads,
@@ -106,9 +109,14 @@ async function main() {
       crosswalks: hdStats.crosswalks,
       busStops: hdStats.busStops,
       subwayExits: hdStats.subwayExits,
+      stratStats,
     });
-    assert.equal(hdStats.districtsLoaded, 10, "All 10 HD districts must load");
-    assert.ok(hdStats.buildings >= 11000, `Expected >= 11000 HD buildings, got ${hdStats.buildings}`);
+    assert.equal(hdStats.districtsLoaded, 17, "All 17 HD districts must load");
+    assert.ok(hdStats.buildings >= 35000, `Expected >= 35000 HD buildings, got ${hdStats.buildings}`);
+    assert.equal(stratStats.fountains.fountainCount, 10, "All 10 Seoul fountains must be active");
+    assert.ok(stratStats.fountains.activeShows >= 2, "Triggered fountain shows must be active");
+    assert.equal(stratStats.waterways.cheonggyeBridges, 6, "6 Cheonggyecheon bridges must be active");
+    assert.equal(stratStats.waterways.swanBoats, 4, "4 Seokchon Lake swan boats must be active");
 
     // Sample bridge continuity directly on live TerrainAndPathEngine
     const bridgeAudit = await page.evaluate(() => {
@@ -137,9 +145,10 @@ async function main() {
         const app = window.__weeklyland;
         app.teleportTo(view.x, view.z, view.label);
         if (app.cameraRig) {
+          const gy = Math.max(0, app.terrain?.getHeightAt?.(view.x, view.z) ?? 0);
           app.cameraRig.setMode("drone");
-          app.cameraRig.focus.set(view.x, 4, view.z);
-          app.cameraRig.targetFocus.set(view.x, 4, view.z);
+          app.cameraRig.focus.set(view.x, gy + 8, view.z);
+          app.cameraRig.targetFocus.set(view.x, gy + 8, view.z);
           app.cameraRig.azimuth = view.yaw;
           app.cameraRig.targetAzimuth = view.yaw;
           app.cameraRig.distance = view.camDist;
@@ -155,7 +164,7 @@ async function main() {
 
     assert.equal(badRes.length, 0, `HTTP >=400 errors: ${JSON.stringify(badRes)}`);
     assert.equal(errors.length, 0, `Runtime console/page errors: ${JSON.stringify(errors)}`);
-    console.log("[PASS] Seoul 10-District HD & Bridge Visual E2E Audit Passed!");
+    console.log("[PASS] Seoul 17-District HD, 10 Fountains, 14 Hero GLBs & Bridge Visual E2E Audit Passed!");
   } finally {
     await browser?.close();
     srv?.kill();

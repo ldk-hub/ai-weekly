@@ -359,6 +359,90 @@
       "source": "Clean-room procedural Blender 5.3.0 script (scripts/sanctuary/generate_yeongdeungpo_landmarks.py)",
       "license": "Project Original",
       "note": "Yeongdeungpo Park circular granite fountain plaza and OB Beer heritage copper brewing kettle monument (936 tris, 58.1 KB)"
+    },
+    {
+      "asset": "models/landmarks/cheongwadae_main.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Cheongwadae Main Building with blue-tiled Paljak roof, granite terrace, colonnade, and left/right wings (516 tris, 38.2 KB)"
+    },
+    {
+      "asset": "models/landmarks/ddp_complex.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Dongdaemun Design Plaza 3-lobe organic aluminum shell, sunken plaza ramp, and night LED rose garden (2340 tris, 159.7 KB)"
+    },
+    {
+      "asset": "models/landmarks/myeongdong_cathedral.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Myeongdong Cathedral Gothic red-brick cruciform nave, 45m bell spire, and illuminated rose window (244 tris, 20.7 KB)"
+    },
+    {
+      "asset": "models/landmarks/deoksugung_seokjojeon.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Deoksugung Seokjojeon Neoclassical granite palace with 8 Ionic columns, pediment, and front garden fountain (620 tris, 42.1 KB)"
+    },
+    {
+      "asset": "models/landmarks/namsan_plaza_complex.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Namsan Summit Plaza 12-segment deck, colorful love-lock fences, heart photo arch, 5-hearth beacon mound, and upper cable-car terminal (1196 tris, 86.5 KB)"
+    },
+    {
+      "asset": "models/landmarks/national_museum_kr.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "National Museum of Korea twin sandstone wings spanning central Open Plaza framing Namsan Tower (276 tris, 21.9 KB)"
+    },
+    {
+      "asset": "models/landmarks/sebit_island.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Banpo Sebitseom 3 lotus-petal glass dome floating islands (Gavit, Chavit, Solvit), footbridges, and Yevit outdoor media screen (1320 tris, 95.3 KB)"
+    },
+    {
+      "asset": "models/landmarks/gangnam_kyobo_tower.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Sinnonhyeon Kyobo Tower striped red-brick twin towers connected by glass atrium and skybridge (120 tris, 13.1 KB)"
+    },
+    {
+      "asset": "models/landmarks/apgujeong_galleria.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Apgujeong Galleria Luxury Hall with 3D iridescent circular glass-disc facade (2904 tris, 172.7 KB)"
+    },
+    {
+      "asset": "models/landmarks/sac_opera_house.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Seoul Arts Center Opera House featuring Korea's traditional Gat hat roof and colonnade rotunda (1112 tris, 69.3 KB)"
+    },
+    {
+      "asset": "models/landmarks/jamsil_baseball_stadium.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Jamsil Baseball Stadium with infield dirt diamond, curved grandstands, LED scoreboard, and 6 floodlight towers (924 tris, 66.4 KB)"
+    },
+    {
+      "asset": "models/landmarks/magic_island_castle.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Lotte World Magic Island Castle with 7 royal-blue conical spires, arched gate, and Gyro Drop tower on Seokchon West Lake (1524 tris, 103.7 KB)"
+    },
+    {
+      "asset": "models/landmarks/seongsu_dior_daelim.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Seongsu Yeonmujang-gil Dior glass-louver pavilion with garden courtyard alongside Daelim red-brick sawtooth-roof warehouse (216 tris, 19.4 KB)"
+    },
+    {
+      "asset": "models/landmarks/ttukseom_jbug.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
+      "license": "Project Original",
+      "note": "Ttukseom Hangang Park J-Bug (Seoul Thinking Maru) undulating silver-aluminum riverfront cultural observation tube (2324 tris, 170.2 KB)"
     }
   ]
 }

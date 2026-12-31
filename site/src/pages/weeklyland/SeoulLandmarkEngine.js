@@ -25,8 +25,12 @@ import {
   createNamsanRingEmissiveMap,
   createBridgeArchEmissiveMap,
   createKpopAnamorphicMaterial,
+  createGalleriaDiscMaterial,
   updateEmissiveAtlas,
 } from "./SeoulEmissiveAtlas.js";
+import { SeoulFountainSystem } from "./SeoulFountainSystem.js";
+import { SeoulWaterwayRibbon } from "./SeoulWaterwayRibbon.js";
+import { getHeroDefsForDistrict } from "./SeoulDistrictHeroRegistry.js";
 import {
   SEOUL_BRIDGES,
   SEOUL_WORLD_SIZE,
@@ -193,6 +197,11 @@ export class SeoulLandmarkEngine {
     this.aircraft = [];
     this.airliner = null;
     this.cableCar = null;
+    this.cableCars = [];
+    this.fountains = null;
+    this.waterways = null;
+    this._namsanLedMat = null;
+    this._seoulDal = null;
     this.interactiveSpots = [];
     this.pickables = [];
     this._landmarkZones = [];
@@ -453,7 +462,13 @@ export class SeoulLandmarkEngine {
     this._buildGangnamCOEXDistrict();
     this._buildJamsilDistrict();
     this._buildSeongsuKonkukGangbyeon();
+    this._buildStrategicLandmarksExpansion();
     this._buildHanRiverBridges();
+
+    // 10대 핵심 수경·분수 통합 GPU 엔진 & 도심 복원 수로(청계천·석촌호수 둘레길·거울연못) 초기화
+    this.fountains = new SeoulFountainSystem(this.scene, this.terrain, this.nightGlowMats);
+    this.waterways = new SeoulWaterwayRibbon(this.scene, this.terrain, this.nightGlowMats);
+    this.interactiveSpots.push(...this.fountains.getInteractiveSpots());
 
     // Reserve AI Weekly 4 Pavilions & major open plazas before pouring 13,500+ spaced OSM buildings
     this._landmarkZones.push(
@@ -470,6 +485,15 @@ export class SeoulLandmarkEngine {
       { x: 660, z: -408, r: 44 },   // 서울숲 녹지 보존
       { x: -1290, z: 58, r: 20 },   // 여의도공원 중심
       { x: -1525, z: -550, r: 24 }, // 합정 메세나폴리스
+      { x: -445, z: -1345, r: 28 }, // 청와대 본관
+      { x: -159, z: -1186, r: 24 }, // 창덕궁
+      { x: -104, z: -1068, r: 26 }, // 종묘
+      { x: -348, z: 46, r: 32 },    // 국립중앙박물관 & 거울못
+      { x: 863, z: 380, r: 30 },    // 선정릉 왕릉 숲
+      { x: 208, z: 1055, r: 28 },   // 예술의전당
+      { x: 1270, z: 306, r: 30 },   // 잠실야구장
+      { x: -88, z: 318, r: 26 },    // 반포 세빛섬
+      { x: -738, z: 187, r: 22 },   // 노들섬
     );
 
     // Exclude ALL 10 real HD district footprints from sparse SeoulOSMBuilder
@@ -530,6 +554,7 @@ export class SeoulLandmarkEngine {
     this.loadedHDDistrictIds.add(hdData.district);
     const hdRes = buildSeoulHDDistrict(this.group, this.terrain, hdData, this.nightGlowMats, {
       districtId: hdData.district,
+      heroDefs: getHeroDefsForDistrict(hdData.district),
     });
     const newBuildings = [];
     if (hdRes.colliders?.length) this.landmarkColliders.push(...hdRes.colliders);
@@ -859,6 +884,7 @@ export class SeoulLandmarkEngine {
     const podGlass = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.4, 2.8, 40), podGlassMat); podGlass.position.y = 29.8;
     const podTop = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 4.4, 1.8, 40), brushedMetalMat(0xf8fafc)); podTop.position.y = 32.0;
     const ledMat = pbrMat(0x38bdf8, 0.2, 0.4, { emissive: 0x0ea5e9, emissiveIntensity: 1.0 });
+    this._namsanLedMat = ledMat;
     this.nightGlowMats.push(ledMat);
     const ledRing = new THREE.Mesh(new THREE.TorusGeometry(4.55, 0.28, 12, 48), ledMat); ledRing.rotation.x = Math.PI * 0.5; ledRing.position.y = 31.3;
     const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.72, 15.5, 24), brushedMetalMat(0xdc2626)); spire.position.y = 40.5;
@@ -868,21 +894,56 @@ export class SeoulLandmarkEngine {
     nt.add(deck, shaft, podLow, podGlass, podTop, ledRing, spire, beacon);
     const placedNamsan = this._place(nt, -208.4, -559.4, 0, {
       footprint: 16, allowOnRoad: true,
-      interactive: { id: "lm-namsan", label: "남산 N서울타워 · 불꽃 발사", info: "서울 중앙 남산 정상 N서울타워 — 한강과 강남·종로·여의도가 360도 파노라마로 펼쳐집니다.", action: "firework", radius: 30 },
+      interactive: { id: "lm-namsan", label: "남산 N서울타워 · 불꽃 발사", info: "서울 중앙 남산 정상 N서울타워 — 사랑의 자물쇠·봉수대·복선 케이블카와 360도 서울 파노라마!", action: "firework", radius: 32 },
     });
     placedNamsan.updateMatrixWorld(true);
     const namsanApex = placedNamsan.localToWorld(new THREE.Vector3(0, 32.5, 0));
     this.searchlightAnchors.push({ x: namsanApex.x, y: namsanApex.y, z: namsanApex.z, name: "namsan" });
 
-    // 남산 케이블카
-    const ccStart = new THREE.Vector3(-258, this._groundY(-258, -640) + 4.5, -640);
-    const ccEnd = new THREE.Vector3(-214, this._groundY(-208.4, -559.4) + 3.8, -568);
-    this.group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([ccStart, ccEnd]), new THREE.LineBasicMaterial({ color: 0x334155 })));
-    const cabin = new THREE.Group();
-    cabin.userData.isDynamic = true;
-    cabin.add(new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.5, 2.4), pbrMat(0xea580c, 0.32, 0.45)));
-    this.group.add(cabin);
-    this.cableCar = { mesh: cabin, start: ccStart, end: ccEnd };
+    // 남산 복선 케이블카 (하부승강장 + 철탑 2기 + 복선 와이어 2가닥 + 유리창·조명 교행 캐빈 2대!)
+    const lowerStn = new THREE.Group();
+    const lStnBody = new THREE.Mesh(new THREE.BoxGeometry(8.2, 4.4, 6.2), granitePbrMat()); lStnBody.position.y = 2.2;
+    const lStnRoof = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.55, 6.8), brushedMetalMat(0x334155)); lStnRoof.position.y = 4.6;
+    lowerStn.add(lStnBody, lStnRoof);
+    this._place(lowerStn, -282.5, -681.5, 0.52, {
+      footprint: 10, allowOnRoad: true,
+      interactive: { id: "lm-namsan-cablecar-stn", label: "남산 케이블카 하부승강장", info: "명동 남산 자락에서 N서울타워 정상까지 복선으로 오가는 남산 케이블카 승강장!" },
+    });
+    const ccStartBase = new THREE.Vector3(-282.5, this._groundY(-282.5, -681.5) + 5.2, -681.5);
+    const ccEndBase = new THREE.Vector3(-220.0, this._groundY(-208.4, -559.4) + 5.0, -570.0);
+    const ccDir = new THREE.Vector3().subVectors(ccEndBase, ccStartBase).normalize();
+    const ccRight = new THREE.Vector3(-ccDir.z, 0, ccDir.x).normalize();
+    const pylonMat = brushedMetalMat(0x475569);
+    for (const frac of [0.35, 0.72]) {
+      const pPos = new THREE.Vector3().lerpVectors(ccStartBase, ccEndBase, frac);
+      const gyP = this._groundY(pPos.x, pPos.z);
+      const ph = Math.max(4.5, pPos.y - gyP + 1.2);
+      const pylon = new THREE.Mesh(new THREE.BoxGeometry(1.1, ph, 1.1), pylonMat);
+      pylon.position.set(pPos.x, gyP + ph * 0.5, pPos.z);
+      const crossArm = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.38, 0.65), pylonMat);
+      crossArm.position.set(pPos.x, pPos.y + 0.5, pPos.z);
+      crossArm.rotation.y = Math.atan2(ccDir.x, ccDir.z);
+      this.group.add(pylon, crossArm);
+    }
+    const cabinGlow = pbrMat(0xfef08a, 0.2, 0.2, { emissive: 0xfde047, emissiveIntensity: 0.9 });
+    this.nightGlowMats.push(cabinGlow);
+    for (let ci = 0; ci < 2; ci++) {
+      const side = ci === 0 ? -1.4 : 1.4;
+      const sPt = ccStartBase.clone().addScaledVector(ccRight, side);
+      const ePt = ccEndBase.clone().addScaledVector(ccRight, side);
+      this.group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([sPt, ePt]), new THREE.LineBasicMaterial({ color: 0x334155 })));
+      const cabin = new THREE.Group();
+      cabin.userData.isDynamic = true;
+      const hanger = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.2, 6), pylonMat); hanger.position.y = 1.15;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.65, 2.8), pbrMat(ci === 0 ? 0xea580c : 0x0284c7, 0.28, 0.45));
+      const winBand = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.72, 2.4), cabinGlow); winBand.position.y = 0.22;
+      cabin.add(hanger, body, winBand);
+      cabin.rotation.y = Math.atan2(ccDir.x, ccDir.z);
+      this.group.add(cabin);
+      const entry = { mesh: cabin, start: sPt, end: ePt, phase: ci === 0 ? 0 : Math.PI };
+      this.cableCars.push(entry);
+      if (ci === 0) this.cableCar = entry;
+    }
 
     // 용산역 아이파크몰 + 아모레퍼시픽(중정 큐브) + 남산 팔각정 + 합정 메세나폴리스 + 홍대 버스킹 아치
     this._place(this._createSkyscraper(20, 20, 14, "glass_blue", "용산역", "YONGSAN", "#38bdf8"), -621.5, -86.6, 0, { footprint: 18 });
@@ -1369,6 +1430,322 @@ export class SeoulLandmarkEngine {
       interactive: { id: "lm-common-ground", label: "건대 커먼그라운드", info: "국내 최대 팝업 컨테이너 복합 쇼핑몰 커먼그라운드!" },
     });
     this._place(this._createSkyscraper(13, 37.8, 10, "glass_silver_gold"), 1691.5, -219.8, 0.05, { footprint: 12 });
+  }
+
+  // =========================================================================
+  // 7b. 핵심 요충지 24선 확장 (종로·남산·노들섬·서울달·강남·잠실·성수)
+  // =========================================================================
+  _buildStrategicLandmarksExpansion() {
+    const granite = granitePbrMat();
+    const roof = giwaRoofMat();
+    const dan = archMat("hanok_palace");
+    const bronze = bronzePatinaMat(0xd4a45a);
+    const dummy = new THREE.Object3D();
+
+    // 1) 남산 한양도성 성곽길 (등고선 접지 InstancedMesh)
+    const wallSegs = 28;
+    const wallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(4.4, 2.1, 1.15), granite, wallSegs);
+    for (let i = 0; i < wallSegs; i++) {
+      const ang = -Math.PI * 0.85 + (i / wallSegs) * Math.PI * 1.4;
+      const wx = -208.4 + Math.cos(ang) * 32.0;
+      const wz = -559.4 + Math.sin(ang) * 26.0;
+      const wy = this._groundY(wx, wz);
+      dummy.position.set(wx, wy + 0.85, wz);
+      dummy.rotation.set(0, -ang + Math.PI * 0.5, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      wallInst.setMatrixAt(i, dummy.matrix);
+    }
+    wallInst.instanceMatrix.needsUpdate = true;
+    this.group.add(wallInst);
+
+    // 2) 광화문 복원 월대 & 해치 석상 2기 (-407.9, -1094)
+    const woldae = new THREE.Group();
+    const wSlab = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.55, 18.0), granite); wSlab.position.y = 0.275;
+    woldae.add(wSlab);
+    for (const sx of [-5.8, 5.8]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.85, 18.0), granite); rail.position.set(sx, 0.65, 0);
+      const haechiBase = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.1, 2.0), granite); haechiBase.position.set(sx, 0.55, 9.6);
+      const haechiBody = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.1, 1.65), pbrMat(0xd6d3d1, 0.68, 0.1)); haechiBody.position.set(sx, 1.55, 9.6);
+      woldae.add(rail, haechiBase, haechiBody);
+    }
+    this._place(woldae, -407.9, -1094.0, 0, {
+      footprint: 12, allowOnRoad: true, collide: false,
+      interactive: { id: "lm-gwanghwamun-woldae", label: "광화문 월대 · 해치 석상", info: "2023년 100년 만에 복원된 경복궁 정문 어도 월대와 수호신 해치 석상!" },
+    });
+
+    // 3) 창덕궁 인정전 (-158.9, -1185.5)
+    const cdg = new THREE.Group();
+    this._addFoundation(cdg, 22, 16, 0x78716c);
+    const cdBase = new THREE.Mesh(new THREE.BoxGeometry(18, 1.4, 13), granite); cdBase.position.y = 0.7;
+    const cdH1 = new THREE.Mesh(new THREE.BoxGeometry(13, 3.2, 8.8), dan); cdH1.position.y = 3.0; cdH1.castShadow = true;
+    const cdR1 = new THREE.Mesh(new THREE.BoxGeometry(16.5, 1.1, 11.4), roof); cdR1.position.y = 5.1;
+    const cdH2 = new THREE.Mesh(new THREE.BoxGeometry(9.6, 2.2, 6.2), dan); cdH2.position.y = 6.6;
+    const cdR2 = new THREE.Mesh(new THREE.BoxGeometry(12.8, 1.2, 8.4), roof); cdR2.position.y = 8.2;
+    cdg.add(cdBase, cdH1, cdR1, cdH2, cdR2);
+    this._place(cdg, -158.9, -1185.5, 0, {
+      footprint: 18,
+      interactive: { id: "lm-changdeokgung", label: "창덕궁 인정전 (유네스코)", info: "자연 지형을 그대로 살린 조선 궁궐 건축의 백미, 유네스코 세계문화유산 창덕궁!" },
+    });
+
+    // 4) 종묘 정전 (-104.2, -1067.8) — 특유의 19칸 초장축 수평 열주!
+    const jm = new THREE.Group();
+    this._addFoundation(jm, 34, 12, 0x78716c);
+    const jmCourt = new THREE.Mesh(new THREE.BoxGeometry(32, 0.9, 10), granite); jmCourt.position.y = 0.45;
+    const jmHall = new THREE.Mesh(new THREE.BoxGeometry(29.5, 3.0, 5.4), dan); jmHall.position.set(0, 2.4, -1.6);
+    const jmRoof = new THREE.Mesh(new THREE.BoxGeometry(32.5, 1.4, 7.8), roof); jmRoof.position.set(0, 4.5, -1.6);
+    jm.add(jmCourt, jmHall, jmRoof);
+    const colMat = pbrMat(0x7c2d12, 0.65, 0.08);
+    for (let i = -9; i <= 9; i++) {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 3.1, 8), colMat);
+      c.position.set(i * 1.52, 2.45, 1.35);
+      jm.add(c);
+    }
+    this._place(jm, -104.2, -1067.8, 0, {
+      footprint: 22,
+      interactive: { id: "lm-jongmyo", label: "종묘 정전 (유네스코)", info: "세계에서 가장 긴 단일 목조건축물 중 하나인 19칸 초장축 수평 열주, 조선 왕실 사당 종묘!" },
+    });
+
+    // 5) 인사동 쌈지길 (-268.4, -1072.3) & 익선동 한옥카페거리 (-183.6, -1072.3)
+    const ssg = new THREE.Group();
+    this._addFoundation(ssg, 13, 13, 0x64748b);
+    const ssgWall = archMat("brick_urban");
+    for (let f = 0; f < 4; f++) {
+      const y = 1.4 + f * 2.1;
+      for (const [sx, sz, w, d] of [[0, -4.6, 11, 2.2], [0, 4.6, 11, 2.2], [-4.6, 0, 2.2, 7.0], [4.6, 0, 2.2, 7.0]]) {
+        const seg = new THREE.Mesh(new THREE.BoxGeometry(w, 1.85, d), ssgWall);
+        seg.position.set(sx, y, sz);
+        ssg.add(seg);
+      }
+    }
+    this._place(ssg, -268.4, -1072.3, 0, {
+      footprint: 12,
+      interactive: { id: "lm-ssamziegil", label: "인사동 쌈지길", info: "중앙 중정을 따라 4층까지 나선형으로 이어지는 인사동 전통 공예 문화거리 쌈지길!" },
+    });
+    for (const [ix, iz] of [[-192, -1080], [-178, -1078], [-192, -1064], [-176, -1062], [-184, -1052]]) {
+      this._place(this._createHanok(5.8, 4.2), ix, iz, 0, { footprint: 6 });
+    }
+
+    // 6) 을지로 세운상가 공중보행데크 (-98.9, -939.1)
+    const sw = new THREE.Group();
+    const swMat = pbrMat(0x94a3b8, 0.72, 0.16);
+    const swDeck = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.85, 36.0), swMat); swDeck.position.y = 4.2;
+    const swCore = new THREE.Mesh(new THREE.BoxGeometry(5.6, 7.4, 24.0), archMat("granite_stone")); swCore.position.y = 3.7;
+    const swLed = pbrMat(0xfbbf24, 0.25, 0.3, { emissive: 0xf59e0b, emissiveIntensity: 0.85 });
+    this.nightGlowMats.push(swLed);
+    const swStrip = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.25, 35.6), swLed); swStrip.position.y = 4.65;
+    sw.add(swCore, swDeck, swStrip);
+    this._place(sw, -98.9, -939.1, 0, {
+      footprint: 16,
+      interactive: { id: "lm-sewoon", label: "을지로 세운상가 · 다시세운 보행교", info: "종묘에서 퇴계로까지 이어지는 힙지로의 중심 세운상가 공중보행데크!" },
+    });
+
+    // 7) 노들섬 복합문화공간 (-738.1, 186.5 — 한강대교 중앙 인공섬!)
+    const nodeul = new THREE.Group();
+    const ndIsland = new THREE.Mesh(new THREE.CylinderGeometry(18.5, 20.5, 2.8, 24), pbrMat(0x4b6e42, 0.9, 0.02));
+    ndIsland.scale.set(1.35, 1, 0.78); ndIsland.position.y = 0.8;
+    const ndHall = new THREE.Mesh(new THREE.BoxGeometry(14.5, 4.6, 7.6), pbrMat(0x9c6b43, 0.74, 0.08)); ndHall.position.set(-4.5, 4.2, -1.5);
+    const ndGlass = new THREE.Mesh(new THREE.BoxGeometry(9.2, 3.8, 6.4), archMat("glass_blue")); ndGlass.position.set(8.2, 3.8, 1.2);
+    const ndGlow = pbrMat(0xfef08a, 0.2, 0.2, { emissive: 0xfbbf24, emissiveIntensity: 0.9 });
+    this.nightGlowMats.push(ndGlow);
+    const ndStage = new THREE.Mesh(new THREE.BoxGeometry(12.0, 0.25, 0.25), ndGlow); ndStage.position.set(-4.5, 6.6, 2.5);
+    nodeul.add(ndIsland, ndHall, ndGlass, ndStage);
+    const waterY = this.terrain?.waterLevel ?? -0.8;
+    nodeul.position.set(-738.1, waterY + 0.1, 186.5);
+    this.group.add(nodeul);
+    this.landmarkCount++;
+    this.interactiveSpots.push({
+      id: "lm-nodeul-island",
+      kind: "seoul_landmark",
+      label: "노들섬 복합문화공간",
+      info: "한강대교 중앙에 떠 있는 음악과 노을의 섬 노들섬! 라이브하우스와 잔디마당이 펼쳐집니다.",
+      x: -738.1, y: waterY + 2.2, z: 186.5, radius: 28,
+    });
+
+    // 8) 여의도 서울달 (SEOULDAL) 계류식 가스기구 (-1363.1, -4.4)
+    const dalGroup = new THREE.Group();
+    dalGroup.userData.isDynamic = true;
+    const dalY0 = this._groundY(-1363.1, -4.4);
+    const dalBase = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.8, 0.8, 20), granite);
+    dalBase.position.set(-1363.1, dalY0 + 0.4, -4.4);
+    this.group.add(dalBase);
+    const dalOrbMat = new THREE.MeshStandardMaterial({
+      color: 0xfef9c3,
+      emissive: 0xfde047,
+      emissiveIntensity: 0.95,
+      roughness: 0.35,
+      metalness: 0.05,
+    });
+    this.nightGlowMats.push(dalOrbMat);
+    const dalOrb = new THREE.Mesh(new THREE.SphereGeometry(4.2, 24, 18), dalOrbMat);
+    const dalBasket = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.32, 8, 18), brushedMetalMat(0x334155));
+    dalBasket.rotation.x = Math.PI * 0.5;
+    dalBasket.position.y = -5.6;
+    const dalTether = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 26, 6), brushedMetalMat(0x64748b));
+    dalTether.position.y = -18.0;
+    dalGroup.add(dalOrb, dalBasket, dalTether);
+    dalGroup.position.set(-1363.1, dalY0 + 22.0, -4.4);
+    this.group.add(dalGroup);
+    this._seoulDal = { mesh: dalGroup, x: -1363.1, z: -4.4, baseY: dalY0 };
+    this.interactiveSpots.push({
+      id: "lm-seouldal",
+      kind: "seoul_landmark",
+      action: "firework",
+      label: "여의도 서울달 (SEOULDAL)",
+      info: "여의도공원 상공 130m까지 떠오르는 보름달 모양 계류식 가스기구 서울달!",
+      x: -1363.1, y: dalY0 + 4, z: -4.4, radius: 26,
+    });
+
+    // 9) COEX 강남스타일 황금 손 조형물 + 봉은사 23m 미륵대불 + 압구정 갤러리아 동적 GLSL 미디어 패널
+    const gsHand = new THREE.Group();
+    const gsPed = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.2, 3.4), granite); gsPed.position.y = 0.6;
+    const gsPalmL = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.9, 0.7), bronze); gsPalmL.position.set(-0.65, 2.2, 0.25); gsPalmL.rotation.z = -0.35;
+    const gsPalmR = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.9, 0.7), bronze); gsPalmR.position.set(0.65, 2.2, -0.25); gsPalmR.rotation.z = 0.35;
+    gsHand.add(gsPed, gsPalmL, gsPalmR);
+    this._place(gsHand, 1080.0, 350.0, -0.32, {
+      footprint: 6, allowOnRoad: true,
+      interactive: { id: "lm-gangnam-style", label: "COEX 강남스타일 황금 손", info: "강남 삼성동 코엑스 동측 광장의 시그니처 포토존 강남스타일 조형물!" },
+    });
+    const mireuk = new THREE.Group();
+    const mPed = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 2.0, 14), granite); mPed.position.y = 1.0;
+    const mBody = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.55, 6.4, 14), pbrMat(0xd6d3d1, 0.74, 0.08)); mBody.position.y = 5.2;
+    const mHead = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 10), pbrMat(0xd6d3d1, 0.74, 0.08)); mHead.position.y = 9.0;
+    const mCrown = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 0.9, 0.75, 12), granite); mCrown.position.y = 10.0;
+    mireuk.add(mPed, mBody, mHead, mCrown);
+    this._place(mireuk, 1068.0, 244.0, 0, {
+      footprint: 8,
+      interactive: { id: "lm-bongeunsa-buddha", label: "봉은사 미륵대불 (23m)", info: "초고층 강남 빌딩숲을 굽어보는 천년고찰 봉은사 23m 미륵대불!" },
+    });
+
+    // 압구정 갤러리아 동적 GLSL 디스크 미디어 파사드 패널 (709.8, 25.4)
+    const galMat = createGalleriaDiscMaterial();
+    const galScreen = new THREE.Mesh(new THREE.PlaneGeometry(21.4, 8.6), galMat);
+    const galY = this._groundY(709.8, 18.0);
+    galScreen.position.set(709.8, galY + 5.0, 25.4);
+    galScreen.rotation.y = -0.18;
+    galScreen.userData.isDynamic = true;
+    this.group.add(galScreen);
+
+    // 10) 강남대로 미디어폴 12기 + 신사 가로수길 황금 은행나무 터널 + 선정릉 + 타워팰리스 3동 + 고속터미널
+    const poleMat = brushedMetalMat(0x1e293b);
+    const mediaGlow = pbrMat(0x38bdf8, 0.2, 0.3, { emissive: 0x0ea5e9, emissiveIntensity: 1.05 });
+    this.nightGlowMats.push(mediaGlow);
+    const mpPoleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.45, 5.4, 0.45), poleMat, 12);
+    const mpLedInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 2.2, 0.5), mediaGlow, 12);
+    for (let i = 0; i < 12; i++) {
+      const side = i % 2 === 0 ? -7.2 : 7.2;
+      const frac = Math.floor(i / 2) / 5;
+      const mx = 445 + frac * 42 + side;
+      const mz = 490 + frac * 130;
+      const my = this._groundY(mx, mz);
+      dummy.position.set(mx, my + 2.7, mz);
+      dummy.rotation.set(0, -0.22, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      mpPoleInst.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(mx, my + 4.0, mz);
+      dummy.updateMatrix();
+      mpLedInst.setMatrixAt(i, dummy.matrix);
+    }
+    mpPoleInst.instanceMatrix.needsUpdate = true;
+    mpLedInst.instanceMatrix.needsUpdate = true;
+    this.group.add(mpPoleInst, mpLedInst);
+
+    // 신사 가로수길 황금 은행나무 24그루 (400.8, 119.9 축선)
+    const gTrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.26, 2.6, 7), pbrMat(0x4b3629, 0.9, 0.02), 24);
+    const gLeaf = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.85, 1), pbrMat(0xfacc15, 0.72, 0.02), 24);
+    for (let i = 0; i < 24; i++) {
+      const side = i % 2 === 0 ? -4.8 : 4.8;
+      const step = (Math.floor(i / 2) - 5.5) * 7.2;
+      const gx = 400.8 + step * 0.28 + side;
+      const gz = 119.9 + step * 0.95;
+      const gy = this._groundY(gx, gz);
+      dummy.position.set(gx, gy + 1.3, gz);
+      dummy.rotation.set(0, i * 0.7, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      gTrunk.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(gx, gy + 3.2, gz);
+      dummy.scale.set(1.15, 0.95, 1.15);
+      dummy.updateMatrix();
+      gLeaf.setMatrixAt(i, dummy.matrix);
+    }
+    gTrunk.instanceMatrix.needsUpdate = true;
+    gLeaf.instanceMatrix.needsUpdate = true;
+    this.group.add(gTrunk, gLeaf);
+
+    // 선정릉 (863.4, 379.6) — 테헤란로 중앙 유네스코 왕릉 봉분 3기 + 홍살문 + 소나무 숲
+    const sjn = new THREE.Group();
+    const grassMat = pbrMat(0x2f6b3a, 0.92, 0.02);
+    for (const [mx, mz, mr, mh] of [[0, 0, 8.5, 4.2], [-14, -8, 6.8, 3.4], [14, -6, 6.5, 3.2]]) {
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(mr, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), grassMat);
+      mound.scale.set(1, mh / mr, 1);
+      mound.position.set(mx, 0, mz);
+      sjn.add(mound);
+    }
+    // 홍살문 (Red spiked sacred gate)
+    const redWood = pbrMat(0xb91c1c, 0.62, 0.08);
+    for (const hx of [-2.2, 2.2]) {
+      const hp = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 4.8, 8), redWood);
+      hp.position.set(hx, 2.4, 15.0);
+      sjn.add(hp);
+    }
+    const hBeam = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.35, 0.35), redWood); hBeam.position.set(0, 4.5, 15.0);
+    sjn.add(hBeam);
+    this._place(sjn, 863.4, 379.6, 0, {
+      footprint: 24,
+      interactive: { id: "lm-seonjeongneung", label: "선정릉 (유네스코 왕릉 숲)", info: "테헤란로 초고층 빌딩숲 한가운데 보존된 조선 성종·중종 왕릉 선정릉!" },
+    });
+
+    // 도곡 타워팰리스 3동 (948.2, 832.5) + 고속터미널 센트럴시티 (86.5, 470.6)
+    this._place(this._createBeveledTower(11.5, 52.8, 11.5, "glass_blue"), 948.2, 832.5, -0.15, {
+      footprint: 11,
+      interactive: { id: "lm-tower-palace", label: "도곡 타워팰리스 (69F)", info: "강남 도곡동 스카이라인을 대표하는 초고층 주상복합 3동 클러스터!" },
+    });
+    this._place(this._createBeveledTower(10.5, 46.0, 10.5, "glass_silver_gold"), 972.0, 842.0, -0.15, { footprint: 10 });
+    this._place(this._createBeveledTower(10.5, 44.0, 10.5, "glass_blue"), 926.0, 846.0, -0.15, { footprint: 10 });
+    this._place(this._createSkyscraper(24, 14, 18, "luxury_mall", "고속터미널", "CENTRAL CITY", "#f59e0b"), 86.5, 470.6, 0.08, {
+      footprint: 20,
+      interactive: { id: "lm-express-terminal", label: "고속터미널 · 센트럴시티", info: "3·7·9호선 환승과 신세계백화점 강남점이 결합된 서울 남부 최대 교통 허브!" },
+    });
+
+    // 11) 잠실종합운동장 올림픽 성화대 (1264, 212)
+    const cauldron = new THREE.Group();
+    const cStem = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.8, 7.6, 16), brushedMetalMat(0xdce4ee)); cStem.position.y = 3.8;
+    const cBowl = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 1.2, 2.2, 20), brushedMetalMat(0xf5d694)); cBowl.position.y = 8.4;
+    const cFlameMat = pbrMat(0xf97316, 0.2, 0.1, { emissive: 0xff5500, emissiveIntensity: 2.0 });
+    this.nightGlowMats.push(cFlameMat);
+    const cFlame = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.8, 12), cFlameMat); cFlame.position.y = 11.2;
+    cauldron.add(cStem, cBowl, cFlame);
+    this._place(cauldron, 1264.0, 212.0, 0, {
+      footprint: 6, allowOnRoad: true,
+      interactive: { id: "lm-olympic-cauldron", label: "88 서울올림픽 성화대", info: "1988 서울올림픽의 불꽃이 타올랐던 잠실종합운동장 올림픽 성화대!", action: "firework" },
+    });
+
+    // 12) 성수 서울숲 언더스탠드에비뉴 컬러 컨테이너 (780.4, -397.4) + 서울숲 한강 보행육교 + 응봉산 팔각정 (526.2, -492.8)
+    const usa = new THREE.Group();
+    const cColors = [0xea580c, 0x0284c7, 0x16a34a, 0xd97706, 0xdb2777];
+    for (let i = 0; i < 5; i++) {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.4, 5.8), pbrMat(cColors[i], 0.42, 0.45));
+      box.position.set((i - 2) * 3.5, 1.2, 0);
+      usa.add(box);
+    }
+    this._place(usa, 780.4, -397.4, 0.22, {
+      footprint: 12,
+      interactive: { id: "lm-understand-avenue", label: "서울숲 언더스탠드에비뉴", info: "116개 컬러 컨테이너로 조성된 서울숲 입구 소셜·크리에이티브 스트리트!" },
+    });
+    // 서울숲→한강 보행육교 (강변북로 상공 횡단)
+    const sfBridge = new THREE.Group();
+    const sfDeck = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.45, 28.0), brushedMetalMat(0xcbd5e1)); sfDeck.position.y = 5.2;
+    const sfArch = new THREE.Mesh(new THREE.TorusGeometry(11.0, 0.35, 8, 24, Math.PI), brushedMetalMat(0x22c55e));
+    sfArch.rotation.y = Math.PI * 0.5; sfArch.position.y = 5.2;
+    sfBridge.add(sfDeck, sfArch);
+    this._place(sfBridge, 695.0, -342.0, 0.15, { footprint: 10, allowOnRoad: true, collide: false });
+    // 응봉산 팔각정 (526.2, -492.8)
+    this._place(this._createHanokPavilion(6.8, 6.8, false), 526.2, -492.8, 0, {
+      footprint: 10, allowOnRoad: true,
+      interactive: { id: "lm-eungbong-pavilion", label: "응봉산 팔각정 (야경 명소)", info: "성수대교·한강·서울숲 야경과 봄 개나리 군락으로 유명한 응봉산 정상 팔각정!" },
+    });
   }
 
   _createBridgeDeckTexture() {
@@ -2861,13 +3238,47 @@ export class SeoulLandmarkEngine {
       }
     }
 
-    if (this.cableCar) {
+    if (this.cableCars?.length) {
+      for (const cc of this.cableCars) {
+        const t = 0.5 + 0.5 * Math.sin(this._time * 0.24 + cc.phase);
+        cc.mesh.position.lerpVectors(cc.start, cc.end, t);
+      }
+    } else if (this.cableCar) {
       const t = 0.5 + 0.5 * Math.sin(this._time * 0.28);
       this.cableCar.mesh.position.lerpVectors(this.cableCar.start, this.cableCar.end, t);
     }
+
+    // 남산 N서울타워 대기질/야간 무지개 LED 링 순환
+    if (this._namsanLedMat) {
+      if (isNight) {
+        this._namsanLedMat.emissive.setHSL((this._time * 0.06) % 1, 0.88, 0.55);
+      } else {
+        this._namsanLedMat.emissive.setHex(0x0ea5e9);
+      }
+    }
+
+    // 여의도 서울달(SEOULDAL) 계류식 가스기구 부드러운 상하 비행
+    if (this._seoulDal) {
+      const lift = 15.0 + 13.5 * (0.5 + 0.5 * Math.sin(this._time * 0.18));
+      this._seoulDal.mesh.position.y = this._seoulDal.baseY + lift;
+      this._seoulDal.mesh.rotation.y = this._time * 0.08;
+    }
+
+    this.fountains?.update(stepDt, isNight, cam);
+    this.waterways?.update(stepDt, isNight);
+  }
+
+  triggerFountainShow(fountainId = null) {
+    return this.fountains?.triggerShow(fountainId) ?? false;
+  }
+
+  getFountainStats() {
+    return this.fountains?.getStats?.() || { fountainCount: 0, totalDroplets: 0, activeShows: 0 };
   }
 
   dispose() {
+    this.fountains?.dispose?.();
+    this.waterways?.dispose?.();
     safeDisposeObjectTree(this.group);
     this.scene.remove(this.group);
   }

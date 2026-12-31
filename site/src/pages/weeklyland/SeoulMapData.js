@@ -20,18 +20,26 @@ export const YEONGDEUNGPO_HD_BOUNDS = {
 };
 
 /**
- * 서울 전역 10개 비중첩 1:1 실측 OSM HD 디스트릭트 레지스트리 (SSOT).
- * - eager: true 권역은 초기 부팅 시 병렬 로드, 나머지 7개는 백그라운드 순차 스트리밍.
+ * 서울 전역 17개 비중첩 1:1 실측 OSM HD 디스트릭트 레지스트리 (SSOT).
+ * - 기존 10개 권역(종로·강남·성수 경계 정밀 보정) + 종로·강남·성수 사각지대 완전 충전 신규 7개 권역
+ * - eager: true 권역은 초기 부팅 시 병렬 로드, 나머지 14개는 카메라 최근접 우선순위(Nearest-First)로 백그라운드 스트리밍.
  */
 export const SEOUL_HD_DISTRICTS = [
   { id: "yeongdeungpo", name: "영등포 · 문래 · 신길", dataUrl: "data/yeongdeungpo_hd.json", bounds: YEONGDEUNGPO_HD_BOUNDS, eager: true },
-  { id: "gangnam_yeoksam", name: "강남 · 역삼 · 서초", dataUrl: "data/hd/gangnam_yeoksam.json", bounds: { minX: 230, maxX: 812, minZ: 388, maxZ: 788 }, eager: true },
+  { id: "gangnam_yeoksam", name: "강남 · 역삼 · 서초 · 선릉", dataUrl: "data/hd/gangnam_yeoksam.json", bounds: { minX: 230, maxX: 900, minZ: 388, maxZ: 788 }, eager: true },
   { id: "coex_jamsil", name: "삼성 COEX · 잠실 · 석촌호수", dataUrl: "data/hd/coex_jamsil.json", bounds: { minX: 901, maxX: 2031, minZ: 111, maxZ: 477 }, eager: true },
   { id: "yeouido_noryangjin", name: "여의도 · 노량진", dataUrl: "data/hd/yeouido_noryangjin.json", bounds: { minX: -1455, maxX: -848, minZ: -189, maxZ: 366 }, eager: false },
-  { id: "jongno_gwanghwamun", name: "종로 · 광화문 · 경복궁 · 서울역 · DDP", dataUrl: "data/hd/jongno_gwanghwamun.json", bounds: { minX: -565, maxX: 282, minZ: -1243, maxZ: -566 }, eager: false },
-  { id: "seongsu_konkuk", name: "성수 · 서울숲 · 건대입구", dataUrl: "data/hd/seongsu_konkuk.json", bounds: { minX: 583, maxX: 1377, minZ: -566, maxZ: -211 }, eager: false },
+  { id: "jongno_gwanghwamun", name: "종로 · 광화문 · 경복궁 · 서촌 · 명동 · DDP", dataUrl: "data/hd/jongno_gwanghwamun.json", bounds: { minX: -680, maxX: 282, minZ: -1243, maxZ: -566 }, eager: false },
+  { id: "jongno_bukchon_cheongwadae", name: "청와대 · 북촌 · 삼청동 · 창덕궁 후원 · 혜화", dataUrl: "data/hd/jongno_bukchon_cheongwadae.json", bounds: { minX: -680, maxX: 282, minZ: -1520, maxZ: -1244 }, eager: false },
+  { id: "jongno_dongdaemun_wangsimni", name: "대학로 · 동대문 · 신당 · 왕십리 · 한양대", dataUrl: "data/hd/jongno_dongdaemun_wangsimni.json", bounds: { minX: 283, maxX: 850, minZ: -1243, maxZ: -567 }, eager: false },
+  { id: "gangnam_apgujeong_cheongdam", name: "신사 가로수길 · 압구정 · 도산 · 청담 · 선정릉", dataUrl: "data/hd/gangnam_apgujeong_cheongdam.json", bounds: { minX: 230, maxX: 900, minZ: -120, maxZ: 387 }, eager: false },
+  { id: "banpo_seocho_express", name: "반포 · 세빛섬 · 고속터미널 · 서초", dataUrl: "data/hd/banpo_seocho_express.json", bounds: { minX: -210, maxX: 229, minZ: 110, maxZ: 732 }, eager: false },
+  { id: "yangjae_dogok_arts", name: "양재 · 도곡 타워팰리스 · 대치 · 예술의전당", dataUrl: "data/hd/yangjae_dogok_arts.json", bounds: { minX: 150, maxX: 1120, minZ: 789, maxZ: 1154 }, eager: false },
+  { id: "seongsu_konkuk", name: "성수 · 서울숲 · 응봉산 · 건대입구", dataUrl: "data/hd/seongsu_konkuk.json", bounds: { minX: 480, maxX: 1377, minZ: -566, maxZ: -121 }, eager: false },
+  { id: "seongsu_ttukseom_gangbyeon", name: "뚝섬한강공원 · 자벌레 · 청담·잠실대교 북단", dataUrl: "data/hd/seongsu_ttukseom_gangbyeon.json", bounds: { minX: 901, maxX: 1820, minZ: -120, maxZ: 110 }, eager: false },
+  { id: "guui_gangbyeon_childrenpark", name: "구의 · 강변 테크노마트 · 어린이대공원", dataUrl: "data/hd/guui_gangbyeon_childrenpark.json", bounds: { minX: 1378, maxX: 1820, minZ: -566, maxZ: -121 }, eager: false },
   { id: "hongdae_sinchon", name: "홍대입구 · 합정 · 신촌", dataUrl: "data/hd/hongdae_sinchon.json", bounds: { minX: -1589, maxX: -918, minZ: -810, maxZ: -466 }, eager: false },
-  { id: "yongsan_namsan", name: "용산 · 이태원 · 남산", dataUrl: "data/hd/yongsan_namsan.json", bounds: { minX: -742, maxX: -35, minZ: -564, maxZ: 0 }, eager: false },
+  { id: "yongsan_namsan", name: "용산 · 이태원 · 남산 · 국립중앙박물관", dataUrl: "data/hd/yongsan_namsan.json", bounds: { minX: -742, maxX: -35, minZ: -564, maxZ: 0 }, eager: false },
   { id: "sindorim_sadang", name: "사당 · 서울대입구 · 신림", dataUrl: "data/hd/sindorim_sadang.json", bounds: { minX: -1324, maxX: -212, minZ: 733, maxZ: 1154 }, eager: false },
   { id: "sindorim_guro", name: "신도림 · 대림 · 구로디지털", dataUrl: "data/hd/sindorim_guro.json", bounds: { minX: -2066, maxX: -1660, minZ: 346, maxZ: 733 }, eager: false },
 ];
@@ -670,6 +678,86 @@ export const SEOUL_PATHS = [
     style: "sandstone",
     points: [[-1649, 211], [-1656, 195], [-1666, 169], [-1679, 134], [-1678, 82], [-1671, 50], [-1667, -24]],
   },
+  // 20. 율곡로 (경복궁 동십자각 -> 창덕궁 -> 종묘 -> 대학로 · 종로 북측 간선)
+  {
+    id: "road-yulgokro",
+    name: "율곡로",
+    width: 10.0,
+    style: "sandstone",
+    points: [[-360, -1108], [-250, -1135], [-159, -1140], [-70, -1130], [49, -1148], [168, -1080]],
+  },
+  // 21. 퇴계로 (서울역 -> 숭례문 -> 명동 -> 충무로 -> DDP)
+  {
+    id: "road-toegyero",
+    name: "퇴계로",
+    width: 9.8,
+    style: "sandstone",
+    points: [[-517, -637], [-436, -753], [-310, -792], [-224, -812], [-100, -824], [40, -856], [144, -885]],
+  },
+  // 22. 창경궁로 (을지로4가 -> 종로4가 -> 창경궁 -> 대학로 혜화)
+  {
+    id: "road-changgyeonggung",
+    name: "창경궁로",
+    width: 9.6,
+    style: "sandstone",
+    points: [[-35, -901], [-35, -999], [-35, -1130], [49, -1208]],
+  },
+  // 23. 도산대로 (신사역 -> 가로수길 -> 도산공원 -> 청담 -> 영동대교 남단)
+  {
+    id: "road-dosandaero",
+    name: "도산대로",
+    width: 10.8,
+    style: "sandstone",
+    points: [[320, 128], [401, 120], [618, 36], [835, 33], [1056, 53]],
+  },
+  // 24. 압구정로 (신사 -> 압구정 갤러리아 -> 청담 명품거리)
+  {
+    id: "road-apgujeongro",
+    name: "압구정로",
+    width: 10.2,
+    style: "sandstone",
+    points: [[420, -25], [560, -48], [710, -40], [880, 12], [1056, 53]],
+  },
+  // 25. 학동로 · 봉은사로 (논현 -> 선정릉 -> 봉은사 COEX)
+  {
+    id: "road-hakdongro",
+    name: "봉은사로",
+    width: 10.2,
+    style: "sandstone",
+    points: [[380, 310], [610, 345], [863, 355], [1063, 260]],
+  },
+  // 26. 언주로 (압구정 -> 역삼 -> 도곡 타워팰리스)
+  {
+    id: "road-eonjuro",
+    name: "언주로",
+    width: 10.0,
+    style: "sandstone",
+    points: [[585, -35], [608, 195], [652, 559], [760, 790], [948, 833]],
+  },
+  // 27. 뚝섬로 (성수대교 북단 -> 서울숲 -> 성수 -> 자양 -> 건대)
+  {
+    id: "road-ttukseomro",
+    name: "뚝섬로",
+    width: 9.8,
+    style: "sandstone",
+    points: [[586, -420], [660, -409], [855, -385], [994, -353], [1160, -260], [1280, -245]],
+  },
+  // 28. 연무장길 · 성수이로 (성수역 -> 디올 성수 -> 대림창고 -> 에스팩토리 -> 영동대교 북단)
+  {
+    id: "road-yeonmujang",
+    name: "연무장길 · 성수이로",
+    width: 9.6,
+    style: "sandstone",
+    points: [[1009, -405], [962, -397], [994, -353], [1047, -366], [962, -225]],
+  },
+  // 29. 능동로 (영동대교 북단 -> 건대입구 -> 어린이대공원)
+  {
+    id: "road-neungdongro",
+    name: "능동로",
+    width: 9.8,
+    style: "sandstone",
+    points: [[962, -225], [1241, -312], [1395, -455], [1480, -560]],
+  },
 ];
 
 // Fast road & bridge corridor clearance helpers for building placement & collision verification
@@ -985,4 +1073,31 @@ export const SEOUL_POIS = [
   { id: "poi-sinchon", name: "신촌 · 연세로 · 이대", shortName: "신촌", x: -1114.0, z: -646.7, zoneId: "tropical-lagoon", kind: "station", color: "#00A84D" },
   { id: "poi-olympicpark", name: "올림픽공원 · 평화의 문", shortName: "올림픽공원", x: 1985.0, z: 264.0, zoneId: "gangnam-jamsil", kind: "landmark", color: "#34d399" },
   { id: "poi-guro", name: "구로디지털단지 · 대림", shortName: "구디", x: -1752.6, z: 896.6, zoneId: "spooky-halloween", kind: "station", color: "#00A84D" },
+
+  // 신규 24선 핵심 요충지 · 분수 · 종로/강남/성수 확장 POI
+  { id: "poi-seokchon-fountain", name: "잠실 석촌호수 음악분수", shortName: "석촌분수", x: 1862.8, z: 355.2, zoneId: "gangnam-jamsil", kind: "fountain", color: "#38bdf8" },
+  { id: "poi-lotte-arena-fountain", name: "롯데 아레나광장 분수대", shortName: "아레나분수", x: 1809.8, z: 322.0, zoneId: "gangnam-jamsil", kind: "fountain", color: "#38bdf8" },
+  { id: "poi-jamsil-baseball", name: "잠실야구장", shortName: "잠실야구장", x: 1269.5, z: 306.4, zoneId: "gangnam-jamsil", kind: "landmark", color: "#22d3ee" },
+  { id: "poi-banpo-rainbow", name: "반포 달빛무지개분수 · 세빛섬", shortName: "반포·세빛섬", x: -88.3, z: 317.5, zoneId: "tropical-lagoon", kind: "fountain", color: "#38bdf8" },
+  { id: "poi-express-bus", name: "고속터미널 · 센트럴시티", shortName: "고속터미널", x: 86.5, z: 470.6, zoneId: "gangnam-jamsil", kind: "station", color: "#BDB092" },
+  { id: "poi-nodeul", name: "노들섬 복합문화공간", shortName: "노들섬", x: -738.1, z: 186.5, zoneId: "sunlit-meadow", kind: "landmark", color: "#34d399" },
+  { id: "poi-national-museum", name: "국립중앙박물관 · 거울못", shortName: "국립박물관", x: -347.8, z: 46.6, zoneId: "tropical-lagoon", kind: "landmark", color: "#fbbf24" },
+  { id: "poi-cheongwadae", name: "청와대 본관 · 녹지원", shortName: "청와대", x: -445.0, z: -1345.3, zoneId: "alpine-winter", kind: "landmark", color: "#0ea5e9" },
+  { id: "poi-changdeokgung", name: "창덕궁 · 종묘", shortName: "창덕궁·종묘", x: -158.9, z: -1185.5, zoneId: "alpine-winter", kind: "landmark", color: "#f59e0b" },
+  { id: "poi-deoksugung", name: "덕수궁 대한문 · 석조전", shortName: "덕수궁", x: -439.7, z: -883.6, zoneId: "alpine-winter", kind: "landmark", color: "#fbbf24" },
+  { id: "poi-myeongdong", name: "명동성당 · 명동거리", shortName: "명동성당", x: -224.2, z: -828.1, zoneId: "alpine-winter", kind: "landmark", color: "#f43f5e" },
+  { id: "poi-insadong-ikseon", name: "인사동 쌈지길 · 익선동", shortName: "인사·익선", x: -220.0, z: -1072.3, zoneId: "alpine-winter", kind: "landmark", color: "#fb923c" },
+  { id: "poi-sewoon", name: "을지로 세운상가 · 힙지로", shortName: "세운상가", x: -98.9, z: -939.1, zoneId: "alpine-winter", kind: "landmark", color: "#f59e0b" },
+  { id: "poi-daehakro", name: "대학로 · 낙산공원", shortName: "대학로", x: 49.4, z: -1207.7, zoneId: "alpine-winter", kind: "landmark", color: "#a78bfa" },
+  { id: "poi-kyobo-gangnam", name: "신논현 교보타워", shortName: "교보타워", x: 432.6, z: 479.5, zoneId: "gangnam-jamsil", kind: "landmark", color: "#ef4444" },
+  { id: "poi-garosugil", name: "신사 가로수길", shortName: "가로수길", x: 400.8, z: 119.9, zoneId: "gangnam-jamsil", kind: "landmark", color: "#facc15" },
+  { id: "poi-apgujeong-galleria", name: "압구정 갤러리아 · 로데오", shortName: "압구정·청담", x: 709.8, z: -40.0, zoneId: "gangnam-jamsil", kind: "landmark", color: "#ec4899" },
+  { id: "poi-seonjeongneung", name: "선정릉 (도심 왕릉 숲)", shortName: "선정릉", x: 863.4, z: 379.6, zoneId: "gangnam-jamsil", kind: "landmark", color: "#22c55e" },
+  { id: "poi-towerpalace", name: "도곡 타워팰리스", shortName: "타워팰리스", x: 948.2, z: 832.5, zoneId: "gangnam-jamsil", kind: "landmark", color: "#60a5fa" },
+  { id: "poi-sac", name: "예술의전당 · 세계음악분수", shortName: "예술의전당", x: 208.4, z: 1054.5, zoneId: "gangnam-jamsil", kind: "fountain", color: "#38bdf8" },
+  { id: "poi-yeonmujang", name: "성수 연무장길 · 디올 · 대림창고", shortName: "성수연무장", x: 962.3, z: -397.4, zoneId: "tropical-lagoon", kind: "landmark", color: "#f97316" },
+  { id: "poi-seoulforest-mirror", name: "서울숲 거울연못 분수", shortName: "거울연못", x: 660.4, z: -408.5, zoneId: "tropical-lagoon", kind: "fountain", color: "#38bdf8" },
+  { id: "poi-ttukseom-jbug", name: "뚝섬한강공원 자벌레 · 음악분수", shortName: "뚝섬·자벌레", x: 1177.7, z: -106.6, zoneId: "tropical-lagoon", kind: "fountain", color: "#38bdf8" },
+  { id: "poi-eungbong", name: "응봉산 팔각정", shortName: "응봉산", x: 526.2, z: -492.8, zoneId: "tropical-lagoon", kind: "landmark", color: "#facc15" },
+  { id: "poi-seouldal", name: "여의도 서울달 · 물빛광장", shortName: "서울달", x: -1363.1, z: -4.4, zoneId: "sunlit-meadow", kind: "fountain", color: "#fde047" },
 ];

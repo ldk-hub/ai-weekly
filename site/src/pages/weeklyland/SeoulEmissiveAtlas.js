@@ -226,6 +226,49 @@ export function createKpopAnamorphicMaterial() {
   return mat;
 }
 
+/** 압구정 갤러리아 명품관 4,330개 유리 디스크 동적 LED 미디어 파사드 셰이더. */
+export function createGalleriaDiscMaterial() {
+  const mat = new THREE.ShaderMaterial({
+    name: "Apgujeong_GalleriaDiscShader",
+    uniforms: {
+      uTime: _emissiveUniforms.uTime,
+      uNightFactor: _emissiveUniforms.uNightFactor,
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      precision highp float;
+      uniform float uTime;
+      uniform float uNightFactor;
+      varying vec2 vUv;
+
+      void main() {
+        vec2 grid = vUv * vec2(36.0, 14.0);
+        vec2 cell = floor(grid);
+        vec2 f = fract(grid) - 0.5;
+        float disc = 1.0 - smoothstep(0.32, 0.44, length(f));
+        float phase = cell.x * 0.18 + cell.y * 0.28 - uTime * 1.35;
+        vec3 irid = 0.55 + 0.45 * cos(phase + vec3(0.0, 2.094, 4.188));
+        vec3 pearlDay = mix(vec3(0.82, 0.84, 0.88), irid * 0.92 + 0.18, 0.35);
+        vec3 nightLed = irid * 1.45;
+        vec3 col = mix(pearlDay, nightLed, uNightFactor);
+        col = mix(vec3(0.14, 0.16, 0.20), col, disc);
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+    toneMapped: true,
+  });
+  _cachedAssets.push(mat);
+  return mat;
+}
+
 /**
  * 강남·홍대·여의도·종로 건물 벽면/옥상용 한국어 네온 간판 4×2 텍스처 아틀라스.
  * - map(프레임 포함 알베도) + emissiveMap(글자와 네온 테두리만 정밀 발광)

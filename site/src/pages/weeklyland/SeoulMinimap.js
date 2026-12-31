@@ -312,6 +312,13 @@ export class SeoulMinimap {
       ["여의도", -1337, 96, "#7dd3fc"],
       ["노량진", -1024, 305, "#93c5fd"],
       ["영등포", -1644, 240, "#f9a8d4"],
+      ["청와대", -445, -1365, "#7dd3fc"],
+      ["압구정", 710, -55, "#f472b6"],
+      ["가로수길", 401, 138, "#fde047"],
+      ["반포·세빛", -88, 336, "#38bdf8"],
+      ["예술전당", 208, 1080, "#c084fc"],
+      ["뚝섬·자벌레", 1178, -86, "#38bdf8"],
+      ["노들섬", -738, 206, "#4ade80"],
     ];
     for (const [txt, wx, wz, col] of labels) {
       const [mx, my] = this._worldToBg(wx, wz);
@@ -319,6 +326,20 @@ export class SeoulMinimap {
       ctx.fillText(txt, mx + 1, my + 1);
       ctx.fillStyle = col;
       ctx.fillText(txt, mx, my);
+    }
+
+    // 7. Strategic Fountain & Landmark POI markers on minimap
+    for (const poi of SEOUL_POIS) {
+      if (poi.kind !== "fountain") continue;
+      const [px, py] = this._worldToBg(poi.x, poi.z);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.beginPath();
+      ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     this._bgCanvas = bg;
@@ -391,14 +412,32 @@ export class SeoulMinimap {
           resultsBox.innerHTML = "";
           return;
         }
-        const hits = searchSeoulStations(trimmed, allStations()).slice(0, 8);
-        if (!hits.length) {
+        const hits = searchSeoulStations(trimmed, allStations()).slice(0, 6);
+        const qLow = trimmed.toLowerCase();
+        const poiHits = SEOUL_POIS.filter((p) => {
+          const hay = `${p.name} ${p.shortName}`.toLowerCase();
+          return hay.includes(qLow);
+        }).slice(0, 5);
+        if (!hits.length && !poiHits.length) {
           resultsBox.hidden = false;
-          resultsBox.innerHTML = `<div class="wl-mm-search-row" style="opacity:.7;cursor:default;">일치하는 역이 없습니다 (예: ㄱㄴ · 잠실 · 214)</div>`;
+          resultsBox.innerHTML = `<div class="wl-mm-search-row" style="opacity:.7;cursor:default;">일치하는 역·요충지가 없습니다 (예: ㄱㄴ · 남산 · 석촌분수 · 성수)</div>`;
           return;
         }
         resultsBox.hidden = false;
-        resultsBox.innerHTML = hits
+        const poiHtml = poiHits
+          .map((p) => {
+            const badge = p.kind === "fountain" ? "분수" : "명소";
+            return `
+            <div class="wl-mm-search-row" data-mm-stn-x="${p.x}" data-mm-stn-z="${p.z}" data-mm-stn-name="${p.name}">
+              <span class="wl-mm-search-main">
+                <span class="wl-mm-search-code" style="background:${p.color || "#38bdf8"}">${badge}</span>
+                <span class="wl-mm-search-name">${p.shortName}</span>
+                <span style="opacity:.65;font-size:9.5px;">${p.name}</span>
+              </span>
+            </div>`;
+          })
+          .join("");
+        const stnHtml = hits
           .map((s) => {
             const meta = getStationMeta(s);
             return `
@@ -412,6 +451,7 @@ export class SeoulMinimap {
             </div>`;
           })
           .join("");
+        resultsBox.innerHTML = poiHtml + stnHtml;
       };
       searchInput.addEventListener("input", () => renderResults(searchInput.value));
       searchInput.addEventListener("keydown", (ev) => {
