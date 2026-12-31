@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { buildJetVisual } from "./SeoulJetVisuals.js";
+import { HanRiverFestivalFlight } from "./HanRiverFestivalFlight.js";
 import { sampleSeoulRiverCarve } from "./SeoulMapData.js";
 
 /**
@@ -419,6 +420,7 @@ export class SeoulJetEngine {
     this.terrain = terrain;
     this.landmarkColliders = options.landmarkColliders || [];
     this.active = false;
+    this.festivalFlight = null;
     this.specIndex = 0;
     this.spec = SEOUL_JET_SPECS[0];
 
@@ -516,6 +518,7 @@ export class SeoulJetEngine {
 
   enterJet(x, z, heading = 0, groundY = null) {
     this.active = true;
+    this.festivalFlight = null;
     const gy = Number.isFinite(groundY) ? groundY : this._groundY(x, z);
     const startY = Math.max(this.terrain?.waterLevel ?? -1, gy) + 52;
     Object.assign(this.state, {
@@ -548,6 +551,7 @@ export class SeoulJetEngine {
 
   exitJet() {
     this.active = false;
+    this.festivalFlight = null;
     this.state.abActive = false;
     this.state.airbrake = false;
     this.state.crossedMach1 = false;
@@ -561,6 +565,47 @@ export class SeoulJetEngine {
       lz = 622.7;
     }
     return { x: lx, y: Math.max(0.2, this._groundY(lx, lz)), z: lz };
+  }
+
+  startFestivalFlight() {
+    if (!this.active || this.festivalFlight) return;
+    this.festivalFlight = new HanRiverFestivalFlight();
+    this._followFestivalFlight(0);
+    this._trailL.reset();
+    this._trailR.reset();
+    this._trailC.reset();
+    this._syncVisualTransform();
+    this._syncEmitState();
+  }
+
+  endFestivalFlight() {
+    this.festivalFlight = null;
+  }
+
+  _followFestivalFlight(dt) {
+    const flight = this.festivalFlight;
+    flight.update(dt);
+    const { position, forward, speed } = flight;
+    const waterLevel = this.terrain?.waterLevel ?? -1;
+    const s = this.state;
+    s.x = position.x;
+    s.z = position.z;
+    s.y = Math.max(position.y, this._groundY(s.x, s.z) + 29, waterLevel + 29);
+    s.vx = forward.x * speed;
+    s.vy = forward.y * speed;
+    s.vz = forward.z * speed;
+    s.speed = speed;
+    s.kmh = speed / KMH_TO_UNIT_S;
+    s.mach = s.kmh / MACH_1_KMH;
+    s.heading = Math.atan2(forward.x, forward.z);
+    s.pitch = Math.asin(forward.y);
+    s.bankRoll = flight.bank;
+    s.altitude = s.y - waterLevel;
+    s.abFuel = Math.min(100, s.abFuel + dt * 22);
+    s.abActive = s.airbrake = s.crossedMach1 = s.bumpThisFrame = false;
+    s.pullUpWarning = s.perimeterWarning = s.inLowRiverSkim = false;
+    s.smokeActive = false;
+    s.barrelRollTimer = s.barrelRollOffset = s.vaporTimer = 0;
   }
 
   cycleJet(dir = 1) {
@@ -611,7 +656,9 @@ export class SeoulJetEngine {
     const stepDt = Math.max(0.001, Math.min(dt, 0.05));
     this._time += stepDt;
 
-    if (this.active) {
+    if (this.festivalFlight) {
+      this._followFestivalFlight(env.festivalDt ?? stepDt);
+    } else if (this.active) {
       const gy = this._groundY(this.state.x, this.state.z);
       stepJetKinematics(this.state, input, stepDt, this.spec, {
         groundY: gy,
@@ -658,7 +705,7 @@ export class SeoulJetEngine {
     v.strobeMat.color.setHex(0xdaebff).multiplyScalar(strobeOn ? 2.5 : 0.46);
     const beaconOn = !this._reducedMotion && this._time % 1.4 < 0.18;
     v.beaconMat.color.setHex(0xd74133).multiplyScalar(beaconOn ? 2.3 : 0.43);
-    v.lightGroup.visible = Boolean(this.active && env.volumetric && !env.cockpit && (isNight || wetness > 0.4) && this.state.altitude < 115);
+    v.lightGroup.visible = Boolean(this.active && !this.festivalFlight && env.volumetric && !env.cockpit && (isNight || wetness > 0.4) && this.state.altitude < 115);
     v.landingBeamMat.uniforms.uOpacity.value = (0.06 + wetness * 0.17) * (1 - THREE.MathUtils.smoothstep(this.state.altitude, 65, 115));
 
     const showVapor = !this._reducedMotion && this.state.vaporTimer > 0.01;

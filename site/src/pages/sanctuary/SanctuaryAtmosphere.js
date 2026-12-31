@@ -490,9 +490,10 @@ export class SanctuaryAtmosphere {
     this.fireworkShow.launchManual(x, z, salvoCount);
   }
 
-  requestHanRiverFestival() {
+  requestHanRiverFestival({ restart = false } = {}) {
     this.setTimeMode("night");
-    if (this.festivalPhase === "show" || this.festivalPhase === "announcing") return;
+    if (restart) this.fireworkShow.cancel();
+    else if (this.festivalPhase === "show" || this.festivalPhase === "announcing") return;
     this.festivalPhase = "idle";
     this.nightWaitTimer = 0;
   }

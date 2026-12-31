@@ -1359,6 +1359,7 @@ class WeeklyLandApp {
     // Close drone/architect menu automatically after mode jump
     document.getElementById("btn-wl-drone")?.addEventListener("click", () => setMenuOpen(false));
     document.getElementById("btn-wl-firework")?.addEventListener("click", () => setMenuOpen(false));
+    document.getElementById("btn-wl-firework-flight")?.addEventListener("click", () => setMenuOpen(false));
     document.getElementById("btn-wl-architect")?.addEventListener("click", () => setMenuOpen(false));
 
     // Clicking outside floating popovers dismisses them cleanly
@@ -1655,6 +1656,10 @@ class WeeklyLandApp {
     document.getElementById("btn-jet-swap")?.addEventListener("click", () => this.cycleSeoulJet());
     document.getElementById("btn-jet-cam")?.addEventListener("click", () => this.toggleJetCamera());
     document.getElementById("btn-jet-roll")?.addEventListener("click", () => this._triggerJetBarrelRoll());
+    document.getElementById("btn-jet-festival-flight")?.addEventListener("click", () => {
+      if (this.jet?.festivalFlight) this._endFestivalFlight("직접 조종으로 전환했습니다.");
+      else this._watchHanRiverFlight();
+    });
 
     const bindJetHold = (id, key) => {
       const el = document.getElementById(id);
@@ -1671,6 +1676,7 @@ class WeeklyLandApp {
 
   _triggerJetBarrelRoll() {
     if (!this.jet?.active) return;
+    this._endFestivalFlight();
     const res = this.jet.triggerBarrelRollAndSmoke();
     this.audio?.playClick(860);
     this.hud?.showToast(
@@ -1700,6 +1706,7 @@ class WeeklyLandApp {
   toggleJetMode(forceFly, { silent = false } = {}) {
     if (!this.jet) return;
     const next = typeof forceFly === "boolean" ? forceFly : !this.jet.active;
+    this._endFestivalFlight();
     if (next) {
       if (this.worldState.mode === "architect") {
         this.worldState.setMode("guest");
@@ -1783,6 +1790,7 @@ class WeeklyLandApp {
       alt: document.getElementById("wl-jet-alt"),
       hdg: document.getElementById("wl-jet-hdg"),
       abFill: document.getElementById("wl-jet-ab-fill"),
+      abLabel: document.getElementById("wl-jet-ab-label"),
       status: document.getElementById("wl-jet-status"),
       horizon: document.getElementById("wl-jet-horizon"),
       alert: document.getElementById("wl-jet-alert"),
@@ -1793,7 +1801,9 @@ class WeeklyLandApp {
     setHudText(h.mach, tele.mach.toFixed(2));
     setHudText(h.alt, String(tele.altitude));
     setHudText(h.hdg, `${String(tele.headingDeg).padStart(3, "0")}°`);
-    if (h.abFill) h.abFill.style.width = `${tele.abFuel}%`;
+    const course = this.jet.festivalFlight;
+    if (h.abFill) h.abFill.style.width = `${course ? Math.round(course.progress * 100) : tele.abFuel}%`;
+    setHudText(h.abLabel, course ? "코스" : "AB");
     if (h.hud) {
       h.hud.classList.toggle("is-mach1", tele.mach >= 1.0);
       h.hud.classList.toggle("is-warning", tele.pullUpWarning || tele.perimeterWarning);
@@ -1806,7 +1816,7 @@ class WeeklyLandApp {
       h.alert.hidden = !alertTxt;
       if (alertTxt) setHudText(h.alert, alertTxt);
     }
-    const statusTxt = tele.pullUpWarning
+    const statusTxt = course ? "한강 축제 관람 비행" : tele.pullUpWarning
       ? "저고도 주의 · W 상승"
       : tele.perimeterWarning
         ? "도심 경계 · 자동 복귀 선회"
@@ -2138,6 +2148,7 @@ class WeeklyLandApp {
       }
     });
     document.getElementById("btn-wl-firework")?.addEventListener("click", () => this._watchHanRiverFestival());
+    document.getElementById("btn-wl-firework-flight")?.addEventListener("click", () => this._watchHanRiverFlight());
     document.getElementById("btn-wl-night-toggle")?.addEventListener("click", () => {
       this._closeTopbarMoreDrawer();
       const next = this.atmosphere.getTimeKey() === "night" ? "day" : "night";
@@ -2150,6 +2161,35 @@ class WeeklyLandApp {
       );
     });
     this._syncAtmoLabels();
+  }
+
+  _watchHanRiverFlight() {
+    if (!this.hasEntered) this._enterPark("jet");
+    else if (!this.jet.active) this.toggleJetMode(true, { silent: true });
+    if (this.jet.festivalFlight) return;
+    if (this._jetCameraMode === "jet_cockpit") this.toggleJetCamera();
+
+    this.jet.startFestivalFlight();
+    this.atmosphere.requestHanRiverFestival({ restart: true });
+    this._motionBlurCtrl.reset();
+    this._syncFestivalFlightUi();
+    this._syncAtmoLabels();
+    this.canvas.focus();
+  }
+
+  _syncFestivalFlightUi() {
+    const guided = Boolean(this.jet.festivalFlight);
+    document.querySelector(".wl-stage-shell")?.classList.toggle("is-festival-flight", guided);
+    const button = document.getElementById("btn-jet-festival-flight");
+    setHudAttribute(button, "aria-pressed", String(guided));
+    setHudText(button, guided ? "직접 조종" : "축제 코스");
+  }
+
+  _endFestivalFlight(message) {
+    if (!this.jet?.festivalFlight) return;
+    this.jet.endFestivalFlight();
+    this._syncFestivalFlightUi();
+    if (message) this.hud.showToast(message, 2400);
   }
 
   _watchHanRiverFestival() {
@@ -3313,7 +3353,8 @@ class WeeklyLandApp {
       this._tmpCarVel.x = 0;
       this._tmpCarVel.z = 0;
     }
-    this.atmosphere.update(dt, atmoCenter, biomeState, this._tmpCarVel, Math.min(rawDt, 0.2));
+    const festivalDt = Math.min(rawDt, 0.2);
+    this.atmosphere.update(dt, atmoCenter, biomeState, this._tmpCarVel, festivalDt);
 
     const skyState = this.atmosphere.getSkyState();
     const isNight = Boolean(skyState.isNight);
@@ -3447,7 +3488,7 @@ class WeeklyLandApp {
 
     const isFlying = isFlyingNow;
     const jetWeather = { isNight, rainWetness: this._rainWetness, cameraPos: this.cameraRig.camera.position,
-      volumetric: this.perf.volumetric, cockpit: this.cameraRig.mode === "jet_cockpit" };
+      volumetric: this.perf.volumetric, cockpit: this.cameraRig.mode === "jet_cockpit", festivalDt };
     let jetTele = null;
     if (isFlying) {
       const jetInput = {
@@ -3460,7 +3501,17 @@ class WeeklyLandApp {
         afterburner: this.keys.sprint || this._jetHudHold.afterburner,
         airbrake: this.keys.jump || this._jetHudHold.airbrake,
       };
+      if (this.jet.festivalFlight) {
+        const steering = jetInput.forward || jetInput.backward || jetInput.left || jetInput.right ||
+          Math.abs(jetInput.analogX) > 0.18 || Math.abs(jetInput.analogY) > 0.18;
+        if (steering || jetInput.afterburner || jetInput.airbrake || timeKey !== "night") {
+          this._endFestivalFlight("직접 조종으로 전환했습니다.");
+        }
+      }
       this.jet.update(dt, jetInput, jetWeather);
+      if (this.jet.festivalFlight?.progress >= 1) {
+        this._endFestivalFlight("한강 관람 코스 완료 · 직접 조종으로 전환했습니다.");
+      }
       jetTele = this.jet.getTelemetry();
       this.crowd.player.position.set(jetTele.x, jetTele.y, jetTele.z);
       this._updateJetHud(jetTele);
@@ -3580,6 +3631,7 @@ class WeeklyLandApp {
         cockpitEye: jetTele.cockpitEye,
         rootMatrixWorld: jetTele.rootMatrixWorld,
       } : null,
+      festivalTarget: this.jet?.festivalFlight ? this.atmosphere.fireworkShow.aim : null,
       panInput: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect" ? this.keys : null,
     });
     this.cameraRig.camera.updateMatrixWorld();

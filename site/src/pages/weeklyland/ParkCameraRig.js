@@ -234,7 +234,7 @@ export class ParkCameraRig {
     }
   }
 
-  update(dt, { playerPos, rideSeat, carState, jetState, panInput }) {
+  update(dt, { playerPos, rideSeat, carState, jetState, festivalTarget, panInput }) {
     const stepDt = Math.min(dt, 0.05);
     const damp = 1 - Math.exp(-10 * stepDt);
 
@@ -263,6 +263,11 @@ export class ParkCameraRig {
         this.camera.up.set(-Math.sin(upRoll) * Math.cos(heading), Math.cos(upRoll), Math.sin(upRoll) * Math.sin(heading)).normalize();
         this.camera.lookAt(this._lookTarget);
         this._applyDynamicFovAndTrauma(stepDt);
+        return;
+      }
+
+      if (festivalTarget) {
+        this._frameFestivalFlight(jetState, festivalTarget, fwdX, fwdZ, stepDt);
         return;
       }
 
@@ -469,6 +474,27 @@ export class ParkCameraRig {
     );
     this.camera.lookAt(this.focus);
     this._applyDynamicFovAndTrauma(stepDt);
+  }
+
+  _frameFestivalFlight(jet, target, fwdX, fwdZ, dt) {
+    const outward = this._festivalOutward ??= new THREE.Vector3();
+    const desired = this._festivalCamera ??= new THREE.Vector3();
+    const toJet = this._festivalJetSight ??= new THREE.Vector3();
+    outward.set(jet.x - target.x, 0, jet.z - target.z).normalize();
+    const portrait = this.camera.aspect < 0.85;
+    const trailing = portrait ? 3.5 : 5;
+    desired.set(jet.x - fwdX * trailing, jet.y + 4.6, jet.z - fwdZ * trailing);
+    desired.addScaledVector(outward, portrait ? 32 : 22);
+    // Skip interpolation on entry from a different district, then follow the moving pair.
+    if (this.camera.position.distanceToSquared(desired) > 42 * 42) this.camera.position.copy(desired);
+    else this.camera.position.lerp(desired, 1 - Math.exp(-9 * dt));
+    toJet.set(jet.x, jet.y + 1.6, jet.z).sub(this.camera.position).normalize();
+    this._lookTarget.copy(target).sub(this.camera.position).normalize().lerp(toJet, portrait ? 0.61 : 0.43).normalize();
+    this.targetFocus.copy(this.camera.position).addScaledVector(this._lookTarget, 80);
+    this.focus.copy(this.targetFocus);
+    this.camera.up.set(0, 1, 0);
+    this.camera.lookAt(this.focus);
+    this._applyDynamicFovAndTrauma(dt);
   }
 
   _bindEvents() {
