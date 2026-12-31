@@ -1215,6 +1215,14 @@ body.wl-park-page #sanctuary-canvas {
   -webkit-backdrop-filter: blur(10px);
 }
 
+.wl-stage-shell.is-festival-view .sc-festival-banner {
+  top: 58px;
+}
+
+.wl-stage-shell.is-festival-view .wl-mobile-pad {
+  display: none;
+}
+
 .sc-festival-banner[hidden] {
   display: none;
 }
@@ -2643,6 +2651,8 @@ body.wl-modal-open .wl-mobile-actions,
 .wl-stage-shell.is-cinema-hud .wl-rally-hud,
 .wl-stage-shell.is-cinema-hud .wl-subway-hud,
 .wl-stage-shell.is-cinema-hud .wl-interact-prompt,
+.wl-stage-shell.is-cinema-hud .wl-zone-banner,
+.wl-stage-shell.is-cinema-hud .sc-festival-banner,
 .wl-stage-shell.is-cinema-hud .wl-toast {
   opacity: 0 !important;
   visibility: hidden;

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { buildLotteWorldTower, build63Square, build63Annex, buildNamsanTower, buildJamsilStadium } from "./SeoulTowerLandmarks.js";
 import { safeDisposeObjectTree } from "./ToonMaterials.js";
 import { createPixelSignTexture } from "./PixelArt3D.js";
 import {
@@ -17,12 +18,8 @@ import {
   getGiwaRoofPBRSet,
   getBrushedMetalPanelPBRSet,
   getBronzePatinaPBRSet,
-  getDiagridGlassPBRSet,
 } from "./SeoulTextureAtlas.js";
 import {
-  createLotteSpireEmissiveMap,
-  create63CrownEmissiveMap,
-  createNamsanRingEmissiveMap,
   createBridgeArchEmissiveMap,
   createKpopAnamorphicMaterial,
   updateEmissiveAtlas,
@@ -188,6 +185,7 @@ export class SeoulLandmarkEngine {
     this.scene.add(this.group);
 
     this.nightGlowMats = [];
+    this.landmarkLights = [];
     this.vehicles = [];
     this.boats = [];
     this.aircraft = [];
@@ -300,7 +298,7 @@ export class SeoulLandmarkEngine {
         px + lx * cosR + lz * sinR,
         pz - lx * sinR + lz * cosR,
       ]);
-      this.landmarkColliders.push({ pts: corners, topY: gy + ch });
+      this.landmarkColliders.push({ pts: corners, topY: gy + ch, x: px, z: pz, radius: Math.hypot(cw, cd) });
     }
 
     if (interactive) {
@@ -840,38 +838,12 @@ export class SeoulLandmarkEngine {
       interactive: { id: "lm-seoul-station", label: "서울역 · 문화역284", info: "르네상스 양식 구리 돔이 돋보이는 문화역서울284와 KTX 서울역!" },
     });
 
-    // 남산 N서울타워 (48-seg 알루미늄 패널 샤프트 + 베벨 다층 전망대 + 전용 Emissive 링 + 24-seg 안테나)
-    const nt = new THREE.Group();
-    const deck = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 9.4, 1.8, 36), granitePbrMat()); deck.position.y = 0.9;
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.05, 26, 48, 2), brushedMetalMat(0xf1f5f9)); shaft.position.y = 14.5; shaft.castShadow = true;
-    const podLow = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 2.6, 2.2, 40), brushedMetalMat(0xe2e8f0)); podLow.position.y = 27.6;
-    const namsanEmit = createNamsanRingEmissiveMap();
-    const podGlassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xcfe8ff,
-      emissive: 0xffffff,
-      emissiveMap: namsanEmit,
-      emissiveIntensity: 0.95,
-      roughness: 0.14,
-      metalness: 0.65,
-      clearcoat: 0.8,
-    });
-    this.nightGlowMats.push(podGlassMat);
-    const podGlass = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.4, 2.8, 40), podGlassMat); podGlass.position.y = 29.8;
-    const podTop = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 4.4, 1.8, 40), brushedMetalMat(0xf8fafc)); podTop.position.y = 32.0;
-    const ledMat = pbrMat(0x38bdf8, 0.2, 0.4, { emissive: 0x0ea5e9, emissiveIntensity: 1.0 });
-    this.nightGlowMats.push(ledMat);
-    const ledRing = new THREE.Mesh(new THREE.TorusGeometry(4.55, 0.28, 12, 48), ledMat); ledRing.rotation.x = Math.PI * 0.5; ledRing.position.y = 31.3;
-    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.72, 15.5, 24), brushedMetalMat(0xdc2626)); spire.position.y = 40.5;
-    const beaconMat = pbrMat(0xfde047, 0.2, 0.2, { emissive: 0xf59e0b, emissiveIntensity: 1.4 });
-    this.nightGlowMats.push(beaconMat);
-    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), beaconMat); beacon.position.y = 48.4;
-    nt.add(deck, shaft, podLow, podGlass, podTop, ledRing, spire, beacon);
-    const placedNamsan = this._place(nt, -208.4, -559.4, 0, {
-      footprint: 16, allowOnRoad: true,
+    const namsan = buildNamsanTower(this.landmarkLights);
+    const placedNamsan = this._place(namsan.root, -208.0, -559.3, 0, {
+      footprint: 12, allowOnRoad: true, colliderW: 11.4, colliderD: 11.4, colliderH: namsan.height,
       interactive: { id: "lm-namsan", label: "남산 N서울타워 · 불꽃 발사", info: "서울 중앙 남산 정상 N서울타워 — 한강과 강남·종로·여의도가 360도 파노라마로 펼쳐집니다.", action: "firework", radius: 30 },
     });
-    placedNamsan.updateMatrixWorld(true);
-    const namsanApex = placedNamsan.localToWorld(new THREE.Vector3(0, 32.5, 0));
+    const namsanApex = placedNamsan.localToWorld(new THREE.Vector3(0, namsan.lightY, 0));
     this.searchlightAnchors.push({ x: namsanApex.x, y: namsanApex.y, z: namsanApex.z, name: "namsan" });
 
     // 남산 케이블카
@@ -976,114 +948,15 @@ export class SeoulLandmarkEngine {
     this._place(this._createBeveledTower(10, 32, 10, "glass_silver_gold"), -1244, -51.1, 0, { footprint: 9 });
     this._place(this._createBeveledTower(10, 32, 10, "glass_silver_gold"), -1222, -51.1, 0, { footprint: 9 });
 
-    const b63 = new THREE.Group();
-    this._addFoundation(b63, 18, 14, 0x78716c);
-    const emit63 = create63CrownEmissiveMap();
-    const diagridGold = getDiagridGlassPBRSet();
-    const goldMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe6b65a,
-      map: diagridGold.map,
-      normalMap: diagridGold.normalMap,
-      normalScale: new THREE.Vector2(0.55, 0.55),
-      roughnessMap: diagridGold.roughnessMap,
-      aoMap: diagridGold.aoMap,
-      aoMapIntensity: 0.45,
-      emissive: 0xd99b26,
-      emissiveMap: emit63,
-      emissiveIntensity: 0.36,
-      metalness: 0.85,
-      roughness: 0.14,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.08,
-      envMapIntensity: 1.45,
+    const b63 = build63Square(this.landmarkLights);
+    const placed63 = this._place(b63.root, -1055.0, 136.5, 0.66, {
+      footprint: 10, allowOnRoad: true, colliderW: 14.1, colliderD: 9.0, colliderH: b63.height,
+      interactive: { id: "lm-63building", label: "63스퀘어 · 불꽃축제", info: "63빌딩 앞 한강에서 서울 불꽃축제를 감상할 수 있습니다.", action: "firework", radius: 26 },
     });
-    // 유리 본체는 nightGlowMats(1.4 일괄 증폭)에서 분리해 고급 황금 반사 밸런스를 유지한다.
-    // 63스퀘어 — 계단식 박스 대신 8점 챔퍼 팔각 단면의 연속 테이퍼드 프리즘 실형상 + 챔퍼 수직 멀리온 8개 + 발광 크라운
-    const ySegs63 = 8;
-    const rings63 = [];
-    for (let j = 0; j <= ySegs63; j++) {
-      const t = j / ySegs63;
-      const y = t * 50.0;
-      const hw = THREE.MathUtils.lerp(6.3, 3.1, t);
-      const hd = THREE.MathUtils.lerp(4.2, 2.1, t);
-      const cx = -t * 2.1;
-      const cw = hw * 0.18;
-      const cd = hd * 0.18;
-      rings63.push([
-        [cx + hw - cw, y, hd],
-        [cx + hw, y, hd - cd],
-        [cx + hw, y, -hd + cd],
-        [cx + hw - cw, y, -hd],
-        [cx - hw + cw, y, -hd],
-        [cx - hw, y, -hd + cd],
-        [cx - hw, y, hd - cd],
-        [cx - hw + cw, y, hd],
-      ]);
-    }
-    const posArr63 = [];
-    const uvArr63 = [];
-    for (let j = 0; j < ySegs63; j++) {
-      const r0 = rings63[j];
-      const r1 = rings63[j + 1];
-      const v0 = j / ySegs63;
-      const v1 = (j + 1) / ySegs63;
-      for (let i = 0; i < 8; i++) {
-        const ni = (i + 1) % 8;
-        const a = r0[i], b = r0[ni], c = r1[ni], d = r1[i];
-        const u0 = i / 8;
-        const u1 = (i + 1) / 8;
-        // CCW outward winding (+X/+Z -> counter-clockwise when viewed from outside)
-        posArr63.push(
-          a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2],
-          a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]
-        );
-        uvArr63.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1);
-      }
-    }
-    // 상단 팔각 캡(+Y 법선)
-    const topRing63 = rings63[ySegs63];
-    for (let i = 1; i < 7; i++) {
-      const a = topRing63[0], b = topRing63[i], c = topRing63[i + 1];
-      posArr63.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-      uvArr63.push(0.5, 0.5, 0.5 + b[0] * 0.08, 0.5 + b[2] * 0.08, 0.5 + c[0] * 0.08, 0.5 + c[2] * 0.08);
-    }
-    const b63Geo = new THREE.BufferGeometry();
-    b63Geo.setAttribute("position", new THREE.Float32BufferAttribute(posArr63, 3));
-    b63Geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvArr63, 2));
-    b63Geo.computeVertexNormals();
-    b63Geo.computeBoundingSphere();
-    const b63Body = new THREE.Mesh(b63Geo, goldMat);
-    b63Body.castShadow = true;
-    b63.add(b63Body);
-    const mullionMat = brushedMetalMat(0xf5d694);
-    for (let i = 0; i < 8; i++) {
-      const bp = rings63[0][i];
-      const tp = rings63[ySegs63][i];
-      const p0 = new THREE.Vector3(bp[0], bp[1], bp[2]);
-      const p1 = new THREE.Vector3(tp[0], tp[1], tp[2]);
-      const d = new THREE.Vector3().subVectors(p1, p0);
-      const mullion = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, d.length(), 8), mullionMat);
-      mullion.position.copy(p0).addScaledVector(d, 0.5);
-      mullion.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-      b63.add(mullion);
-    }
-    const glow63 = new THREE.MeshPhysicalMaterial({
-      color: 0xfde047,
-      emissive: 0xf59e0b,
-      emissiveMap: emit63,
-      emissiveIntensity: 0.85,
-      roughness: 0.2,
-      metalness: 0.45,
+    this._place(build63Annex(this.landmarkLights), -1064.1, 142.3, -0.90, {
+      footprint: 10, allowOnRoad: true, colliderW: 27.6, colliderD: 5.7, colliderH: 4.1,
     });
-    this.nightGlowMats.push(glow63);
-    const crown63 = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.9, 4.6), glow63); crown63.position.set(-2.1, 50.45, 0);
-    b63.add(crown63);
-    const placed63 = this._place(b63, -1054.1, 139.9, -0.25, {
-      footprint: 16,
-      interactive: { id: "lm-63building", label: "63스퀘어 · 불꽃축제", info: "황금빛 유리 파사드의 여의도 63스퀘어! 클릭 시 한강 불꽃축제가 시작됩니다.", action: "firework", radius: 26 },
-    });
-    placed63.updateMatrixWorld(true);
-    const b63Apex = placed63.localToWorld(new THREE.Vector3(-2.1, 51.0, 0));
+    const b63Apex = placed63.localToWorld(new THREE.Vector3(0, b63.lightY, 0));
     this.searchlightAnchors.push({ x: b63Apex.x, y: b63Apex.y, z: b63Apex.z, name: "b63" });
   }
 
@@ -1197,79 +1070,12 @@ export class SeoulLandmarkEngine {
   // 6. 잠실 · 롯데월드타워 (555m = 111u!!) · 롯데월드 · 석촌호수 · 잠실종합운동장
   // =========================================================================
   _buildJamsilDistrict() {
-    // 롯데월드타워 (555m = 111u — 32-seg 플루티드 유리 + 16개 다이어그리드 리브 + 전용 Emissive LED 핀 + 트윈윙 크라운!)
-    const lt = new THREE.Group();
-    this._addFoundation(lt, 18, 18, 0x334155);
-    const diagridSet = getDiagridGlassPBRSet();
-    const lotteEmit = createLotteSpireEmissiveMap();
-    const towerGlass = new THREE.MeshPhysicalMaterial({
-      color: 0xd0e8ff,
-      map: diagridSet.map,
-      normalMap: diagridSet.normalMap,
-      normalScale: new THREE.Vector2(0.65, 0.65),
-      roughnessMap: diagridSet.roughnessMap,
-      aoMap: diagridSet.aoMap,
-      aoMapIntensity: 0.5,
-      emissive: 0x7ec8f2,
-      emissiveMap: lotteEmit,
-      emissiveIntensity: 0.38,
-      metalness: 0.78,
-      roughness: 0.12,
-      clearcoat: 0.92,
-      clearcoatRoughness: 0.05,
-      envMapIntensity: 1.5,
-    });
-    // 롯데월드타워 본체 유리는 절제된 핀 발광을 유지하고 상단 랜턴 크라운만 nightGlowMats로 강조한다.
-    const diagrid = brushedMetalMat(0xdce6f0);
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 6.4, 102, 32, 6), towerGlass);
-    core.position.y = 51; core.rotation.y = Math.PI * 0.125; core.castShadow = true;
-    lt.add(core);
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2 + Math.PI * 0.125;
-      const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.28, 103, 8), diagrid);
-      rib.position.set(Math.cos(a) * 4.7, 51.5, Math.sin(a) * 4.7);
-      rib.rotation.z = Math.cos(a) * 0.031;
-      rib.rotation.x = -Math.sin(a) * 0.031;
-      lt.add(rib);
-    }
-    for (const [ry, rr] of [[95.0, 3.62], [99.5, 3.40]]) {
-      const obsRing = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.26, 12, 36), diagrid);
-      obsRing.rotation.x = Math.PI * 0.5;
-      obsRing.position.y = ry;
-      lt.add(obsRing);
-    }
-    for (const sx of [-1.4, 1.4]) {
-      const wing = new THREE.Mesh(new THREE.BoxGeometry(1.1, 9.4, 3.8, 2, 2, 2), diagrid);
-      wing.position.set(sx, 106.2, 0);
-      wing.rotation.z = sx > 0 ? 0.08 : -0.08;
-      lt.add(wing);
-    }
-    const crownGlow = new THREE.MeshPhysicalMaterial({
-      color: 0xe0f2fe,
-      emissive: 0x38bdf8,
-      emissiveMap: lotteEmit,
-      emissiveIntensity: 1.15,
-      roughness: 0.16,
-      metalness: 0.35,
-    });
-    this.nightGlowMats.push(crownGlow);
-    const lantern = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.8, 7.6, 24), crownGlow);
-    lantern.position.y = 105.8;
-    const summit = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 12), pbrMat(0xef4444, 0.2, 0.2, { emissive: 0xff2222, emissiveIntensity: 1.6 }));
-    summit.position.y = 111.0;
-    this.nightGlowMats.push(summit.material);
-    lt.add(lantern, summit);
-
-    const mall = new THREE.Mesh(new THREE.BoxGeometry(26, 8.2, 16), archMat("luxury_mall"));
-    mall.position.set(-14, 4.1, 2); mall.castShadow = true;
-    lt.add(mall);
-
-    const placedLotte = this._place(lt, 1813.4, 297.5, -0.18, {
-      footprint: 20,
+    const lotte = buildLotteWorldTower(this.landmarkLights);
+    const placedLotte = this._place(lotte.root, 1812.5, 298.7, -0.94, {
+      footprint: 15, allowOnRoad: true, colliderW: 19.7, colliderD: 18.8, colliderH: lotte.height,
       interactive: { id: "lm-lotte-tower", label: "롯데월드타워 123F (555m)", info: "대한민국 최고층 555m 롯데월드타워! 석촌호수와 한강, 서울 전역이 발아래 펼쳐집니다.", action: "firework", radius: 34 },
     });
-    placedLotte.updateMatrixWorld(true);
-    const lotteApex = placedLotte.localToWorld(new THREE.Vector3(0, 111.0, 0));
+    const lotteApex = placedLotte.localToWorld(new THREE.Vector3(0, lotte.lightY, 0));
     this.searchlightAnchors.push({ x: lotteApex.x, y: lotteApex.y, z: lotteApex.z, name: "lotte" });
 
     // 롯데월드 어드벤처 돔 & 매직아일랜드 성 (석촌호수 서호 위 5첨탑 동화성!)
@@ -1311,37 +1117,8 @@ export class SeoulLandmarkEngine {
       interactive: { id: "lm-peace-gate", label: "올림픽공원 세계평화의 문", info: "1988 서울올림픽의 영광을 기념하는 김중업 건축가의 상징물 세계평화의 문!" },
     });
 
-    // 잠실종합운동장 올림픽주경기장 (48-seg 곡선 리브 타원 스타디움!)
-    const st = new THREE.Group();
-    const bowl = new THREE.Mesh(new THREE.TorusGeometry(18.5, 4.2, 16, 48), granitePbrMat());
-    bowl.rotation.x = Math.PI * 0.5;
-    bowl.scale.set(1.22, 0.94, 1.35);
-    bowl.position.y = 4.4; bowl.castShadow = true;
-    const roofRim = new THREE.Mesh(new THREE.TorusGeometry(18.5, 1.4, 14, 48), brushedMetalMat(0xf1f5f9));
-    roofRim.rotation.x = Math.PI * 0.5;
-    roofRim.scale.set(1.22, 0.94, 0.9);
-    roofRim.position.y = 9.0;
-    const pitch = new THREE.Mesh(new THREE.CircleGeometry(15.2, 36), pbrMat(0x2d6a3e, 0.92, 0.02));
-    pitch.rotation.x = -Math.PI * 0.5;
-    pitch.scale.set(1.2, 0.92, 1);
-    pitch.position.y = 0.4;
-    // 시그니처 36개 곡선 콘크리트 외부 리브 (1 draw call InstancedMesh)
-    const ribGeo = new THREE.BoxGeometry(0.62, 9.2, 3.6);
-    const ribMat = granitePbrMat();
-    const ribInst = new THREE.InstancedMesh(ribGeo, ribMat, 36);
-    const rDummy = new THREE.Object3D();
-    for (let i = 0; i < 36; i++) {
-      const a = (i / 36) * Math.PI * 2;
-      rDummy.position.set(Math.cos(a) * 24.4, 4.6, Math.sin(a) * 18.8);
-      rDummy.rotation.set(0, -a + Math.PI * 0.5, 0);
-      rDummy.scale.set(1, 1, 1);
-      rDummy.updateMatrix();
-      ribInst.setMatrixAt(i, rDummy.matrix);
-    }
-    ribInst.instanceMatrix.needsUpdate = true;
-    st.add(bowl, roofRim, pitch, ribInst);
-    this._place(st, 1290.7, 239.8, 0.1, {
-      footprint: 30,
+    this._place(buildJamsilStadium(), 1285.9, 227.2, 0.10, {
+      footprint: 28, allowOnRoad: true,
       interactive: { id: "lm-olympic-stadium", label: "잠실종합운동장 올림픽주경기장", info: "1988 서울올림픽의 주 무대 잠실종합운동장!" },
     });
   }
@@ -2704,7 +2481,12 @@ export class SeoulLandmarkEngine {
     const stepDt = Math.min(Math.max(0, Number(dt) || 0), 0.05);
     this._time += stepDt;
     const cam = this._resolveCameraPos(opts);
-    updateEmissiveAtlas(this._time, isNight ? 1.0 : (opts?.nightFactor ?? 0.0), opts?.rainWetness ?? 0.0);
+    const nightAmount = isNight ? 1 : (opts?.nightFactor ?? 0);
+    updateEmissiveAtlas(this._time, nightAmount, opts?.rainWetness ?? 0.0);
+    const windowLight = THREE.MathUtils.smoothstep(nightAmount, 0.25, 0.92);
+    for (const light of this.landmarkLights) {
+      light.material.emissiveIntensity = THREE.MathUtils.lerp(light.day, light.night, windowLight);
+    }
 
     if (this._lastNight !== isNight) {
       this._lastNight = isNight;

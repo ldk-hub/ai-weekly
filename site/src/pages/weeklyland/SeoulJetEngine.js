@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { getBrushedMetalPanelPBRSet } from "./SeoulTextureAtlas.js";
+import { buildJetVisual } from "./SeoulJetVisuals.js";
 import { sampleSeoulRiverCarve } from "./SeoulMapData.js";
 
 /**
@@ -37,7 +37,7 @@ export const SEOUL_JET_SPECS = [
       { x: -0.44, y: 0.04, z: -5.45 },
       { x: 0.44, y: 0.04, z: -5.45 },
     ],
-    cockpitEye: { x: 0, y: 1.24, z: 2.75 },
+    cockpitEye: { x: 0, y: 0.93, z: 2.38 },
     accentHex: "#38bdf8",
     smokeColors: [0xf8fafc, 0x38bdf8, 0xf8fafc],
   },
@@ -55,54 +55,84 @@ export const SEOUL_JET_SPECS = [
     wingtipX: 3.5,
     wingtipZ: -1.65,
     nozzleOffsets: [{ x: 0, y: 0.04, z: -4.6 }],
-    cockpitEye: { x: 0, y: 1.20, z: 2.25 },
+    cockpitEye: { x: 0, y: 0.90, z: 2.05 },
     accentHex: "#facc15",
     smokeColors: [0xfef08a, 0xffffff, 0x38bdf8],
   },
 ];
+
+const NOISE_GLSL = /* glsl */ `
+  float noiseJet(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 blend = fract(p);
+    blend = blend * blend * (3.0 - 2.0 * blend);
+    vec4 keys = vec4(dot(cell, vec2(71.0, 127.0))) + vec4(0.0, 71.0, 127.0, 198.0);
+    vec4 values = fract(sin(keys) * 4375.984);
+    return mix(mix(values.x, values.y, blend.x), mix(values.z, values.w, blend.x), blend.y);
+  }
+`;
 
 const AFTERBURNER_SHADER = {
   vertexShader: /* glsl */ `
     uniform float uTime;
     uniform float uThrottle;
     varying vec2 vUv;
-    varying float vAlong;
-
     void main() {
       vUv = uv;
+      float tail = 1.0 - uv.y;
       vec3 p = position;
-      // ConeGeometry(tip=-Y 또는 회전 후 -Z 배기 방향): uAlong 0=노즐, 1=꼬리 끝
-      float along = clamp(1.0 - uv.y, 0.0, 1.0);
-      vAlong = along;
-      float stretch = 0.65 + uThrottle * 1.15;
-      p.y *= stretch;
-      float flutter = sin(along * 14.0 - uTime * 38.0) * 0.04 * along * uThrottle;
-      p.x += flutter;
-      p.z += cos(along * 12.0 - uTime * 31.0) * 0.04 * along * uThrottle;
+      p.z *= mix(0.30, 1.45, uThrottle);
+      p.x += sin(tail * 12.0 - uTime * 25.0) * 0.10 * tail * uThrottle;
+      p.y += cos(tail * 10.0 - uTime * 29.0) * 0.08 * tail * uThrottle;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
     }
   `,
   fragmentShader: /* glsl */ `
-    precision highp float;
     uniform float uTime;
     uniform float uThrottle;
     uniform vec3 uInnerColor;
     uniform vec3 uOuterColor;
     varying vec2 vUv;
-    varying float vAlong;
+    ${NOISE_GLSL}
 
     void main() {
-      // 마하 쇼크 다이아몬드 파동 (Mach Shock Diamonds)
-      float diamonds = 0.5 + 0.5 * sin(vAlong * 26.0 - uTime * 46.0);
-      float diamondMask = smoothstep(0.35, 0.95, diamonds) * (1.0 - vAlong * 0.72);
-      float fadeTail = pow(max(0.0, 1.0 - vAlong), 1.35);
-      float core = pow(max(0.0, 1.0 - vAlong), 0.75) * (0.65 + 0.55 * diamondMask);
+      float tail = 1.0 - vUv.y;
+      float ripple = noiseJet(vec2(tail * 8.0 - uTime * 13.0, sin(vUv.x * 6.283) * 3.0));
+      float diamonds = 0.5 + 0.5 * cos(tail * 45.0 + ripple * 0.78 - uTime * 4.5);
+      float core = smoothstep(0.42, 0.98, diamonds) * (1.0 - tail);
+      float fade = pow(1.0 - tail, 1.4) * (0.45 + ripple * 0.55);
+      float alpha = fade * (0.18 + uThrottle * 0.62) * (0.58 + core * 0.43);
+      vec3 col = mix(uOuterColor, uInnerColor, core * 0.84);
+      gl_FragColor = vec4(col * (1.4 + 2.3 * core * uThrottle), alpha);
+    }
+  `,
+};
 
-      vec3 col = mix(uOuterColor, uInnerColor, clamp(core * 0.9, 0.0, 1.0));
-      float intensity = (0.38 + 0.85 * uThrottle) * (0.75 + 0.4 * diamondMask);
-      float alpha = clamp(fadeTail * intensity * (0.35 + 0.65 * uThrottle), 0.0, 0.92);
-      if (alpha < 0.02) discard;
-      gl_FragColor = vec4(col * intensity, alpha);
+const VAPOR_SHADER = {
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    varying vec3 vView;
+    void main() {
+      vUv = uv;
+      vec4 view = modelViewMatrix * vec4(position, 1.0);
+      vView = -view.xyz;
+      vNormal = normalMatrix * normal;
+      gl_Position = projectionMatrix * view;
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform float uOpacity;
+    uniform float uTime;
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    varying vec3 vView;
+    ${NOISE_GLSL}
+    void main() {
+      float n = noiseJet(vec2(sin(vUv.x * 6.283) * 8.0, vUv.y * 7.0 + uTime * 3.5));
+      float edge = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 0.85);
+      float envelope = smoothstep(0.0, 0.34, vUv.y) * (1.0 - smoothstep(0.64, 1.0, vUv.y));
+      gl_FragColor = vec4(mix(vec3(0.60, 0.76, 0.86), vec3(0.97), n), n * edge * envelope * uOpacity);
     }
   `,
 };
@@ -111,511 +141,30 @@ const CONTRAIL_SHADER = {
   vertexShader: /* glsl */ `
     attribute float aAlpha;
     varying float vAlpha;
+    varying vec2 vUv;
     void main() {
       vAlpha = aAlpha;
+      vUv = uv;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
   `,
   fragmentShader: /* glsl */ `
-    precision highp float;
     uniform vec3 uColor;
     uniform float uOpacity;
+    uniform float uTime;
     varying float vAlpha;
+    varying vec2 vUv;
+    ${NOISE_GLSL}
     void main() {
-      float a = clamp(vAlpha * uOpacity, 0.0, 0.85);
-      if (a < 0.01) discard;
-      gl_FragColor = vec4(uColor, a);
+      float cloud = noiseJet(vec2(vUv.x * 5.0, vUv.y * 38.0 - uTime * 3.2));
+      float fluff = noiseJet(vec2(vUv.x * 13.0, vUv.y * 99.0 - uTime * 4.6));
+      float width = 0.71 + cloud * 0.27;
+      float edge = 1.0 - smoothstep(0.20, width, abs(vUv.x * 2.0 - 1.0));
+      float density = edge * (0.47 + cloud * 0.38 + fluff * 0.15);
+      gl_FragColor = vec4(uColor * (0.77 + cloud * 0.28), vAlpha * uOpacity * density);
     }
   `,
 };
-
-function createJetLiveryTexture(specId) {
-  if (typeof document === "undefined") return null;
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 512;
-  const ctx = c.getContext("2d");
-
-  if (specId === "kf21-boramae") {
-    // 스텔스 로우비지 투톤 그레이 패널 + ROKAF 태극 라운델 + 001 넘버링
-    ctx.fillStyle = "#6c7886";
-    ctx.fillRect(0, 0, 512, 512);
-    ctx.fillStyle = "#525e6c";
-    ctx.fillRect(0, 0, 512, 120);
-    ctx.fillRect(0, 392, 512, 120);
-    ctx.strokeStyle = "rgba(38,46,56,0.45)";
-    ctx.lineWidth = 3;
-    for (let y = 64; y < 512; y += 64) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
-    }
-    for (let x = 64; x < 512; x += 64) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
-    }
-    // 톱니 RAM 스텔스 접합 테이프
-    ctx.strokeStyle = "rgba(180,192,205,0.4)";
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    for (let x = 0; x <= 512; x += 32) ctx.lineTo(x, 256 + ((x / 32) % 2 === 0 ? -8 : 8));
-    ctx.stroke();
-    // 태극 라운델 + 001 표식
-    drawTaegeukRoundel(ctx, 180, 190, 42);
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "bold 54px sans-serif";
-    ctx.fillText("KF-21", 250, 200);
-    ctx.font = "bold 46px monospace";
-    ctx.fillText("001", 285, 256);
-  } else {
-    // T-50B 블랙이글스 유광 블랙/골드/화이트 에어쇼 도장
-    ctx.fillStyle = "#0e1218";
-    ctx.fillRect(0, 0, 512, 512);
-    ctx.fillStyle = "#facc15";
-    ctx.beginPath();
-    ctx.moveTo(0, 280); ctx.lineTo(512, 120); ctx.lineTo(512, 235); ctx.lineTo(0, 395); ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.moveTo(0, 255); ctx.lineTo(512, 95); ctx.lineTo(512, 122); ctx.lineTo(0, 282); ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(0, 395); ctx.lineTo(512, 235); ctx.lineTo(512, 256); ctx.lineTo(0, 416); ctx.closePath();
-    ctx.fill();
-    drawTaegeukRoundel(ctx, 120, 125, 36);
-    ctx.fillStyle = "#facc15";
-    ctx.font = "bold 48px sans-serif";
-    ctx.fillText("BLACK", 240, 385);
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillText("EAGLES", 230, 442);
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function drawTaegeukRoundel(ctx, cx, cy, r) {
-  ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = "#f8fafc"; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx, cy, r * 0.86, Math.PI, 0); ctx.fillStyle = "#e11d48"; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx, cy, r * 0.86, 0, Math.PI); ctx.fillStyle = "#1d4ed8"; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx - r * 0.43, cy, r * 0.43, 0, Math.PI * 2); ctx.fillStyle = "#e11d48"; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx + r * 0.43, cy, r * 0.43, 0, Math.PI * 2); ctx.fillStyle = "#1d4ed8"; ctx.fill();
-  ctx.restore();
-}
-
-/**
- * 차인(Chined) 스텔스 단면을 로프트해 실기 비례에 가까운 전투기 동체 BufferGeometry를 생성한다.
- * 로컬 전방축: +Z (기수) / 후방 배기: -Z / 상단: +Y
- */
-function buildChinedFuselageGeo(lengthU, widthScale = 1.0, heightScale = 1.0) {
-  const halfL = lengthU * 0.5;
-  // [zNorm (-1 tail..+1 nose), halfWidth, topHeight, bottomHeight, chineSharpness]
-  const stations = [
-    [-0.94, 0.72, 0.42, 0.34, 0.35],
-    [-0.78, 0.86, 0.50, 0.38, 0.50],
-    [-0.45, 1.02, 0.58, 0.44, 0.72],
-    [-0.08, 1.12, 0.60, 0.46, 0.85],
-    [0.24, 0.96, 0.56, 0.44, 0.92],
-    [0.52, 0.76, 0.48, 0.38, 0.95],
-    [0.74, 0.48, 0.34, 0.28, 0.82],
-    [0.90, 0.22, 0.16, 0.15, 0.55],
-    [1.00, 0.03, 0.03, 0.03, 0.20],
-  ];
-  const segs = 12;
-  const positions = [];
-  const uvs = [];
-  const indices = [];
-
-  for (let s = 0; s < stations.length; s++) {
-    const [zN, hwRaw, topRaw, botRaw, chine] = stations[s];
-    const z = zN * halfL;
-    const hw = hwRaw * widthScale;
-    const top = topRaw * heightScale;
-    const bot = botRaw * heightScale;
-    const v = s / (stations.length - 1);
-    for (let i = 0; i <= segs; i++) {
-      const u = i / segs;
-      const ang = u * Math.PI * 2;
-      let cx = Math.cos(ang);
-      let cy = Math.sin(ang);
-      // 좌우 수평부(chine)를 각지게 깎아 스텔스 전투기 특유의 날카로운 허리라인 형성
-      const chineBoost = 1.0 + chine * 0.24 * Math.pow(Math.abs(cx), 3);
-      const x = cx * hw * chineBoost;
-      const y = cy >= 0 ? cy * top * (1.0 - chine * 0.12 * Math.abs(cx)) : cy * bot;
-      positions.push(x, y, z);
-      uvs.push(u, v);
-    }
-  }
-
-  const row = segs + 1;
-  for (let s = 0; s < stations.length - 1; s++) {
-    for (let i = 0; i < segs; i++) {
-      const a = s * row + i;
-      const b = a + 1;
-      const c = (s + 1) * row + i;
-      const d = c + 1;
-      indices.push(a, c, b, b, c, d);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  geo.computeBoundingSphere();
-  return geo;
-}
-
-function buildExtrudedWing(points2D, thickness, bevel = 0.03) {
-  const shape = new THREE.Shape();
-  shape.moveTo(points2D[0][0], points2D[0][1]);
-  for (let i = 1; i < points2D.length; i++) shape.lineTo(points2D[i][0], points2D[i][1]);
-  shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: thickness,
-    bevelEnabled: true,
-    bevelThickness: bevel,
-    bevelSize: bevel,
-    bevelSegments: 2,
-    steps: 1,
-  });
-  geo.rotateX(-Math.PI * 0.5);
-  geo.translate(0, -thickness * 0.5, 0);
-  geo.computeVertexNormals();
-  return geo;
-}
-
-function buildJetVisual(spec) {
-  const root = new THREE.Group();
-  root.name = `SeoulJet_${spec.id}`;
-  const isKF21 = spec.id === "kf21-boramae";
-  const brushed = getBrushedMetalPanelPBRSet();
-  const livery = createJetLiveryTexture(spec.id);
-
-  const hullMat = new THREE.MeshPhysicalMaterial({
-    color: isKF21 ? 0x7b8896 : 0x141820,
-    map: livery || brushed.map,
-    normalMap: brushed.normalMap,
-    normalScale: new THREE.Vector2(isKF21 ? 0.35 : 0.16, isKF21 ? 0.35 : 0.16),
-    roughnessMap: brushed.roughnessMap,
-    metalness: isKF21 ? 0.55 : 0.42,
-    roughness: isKF21 ? 0.36 : 0.18,
-    clearcoat: isKF21 ? 0.45 : 0.96,
-    clearcoatRoughness: isKF21 ? 0.22 : 0.08,
-    envMapIntensity: 1.35,
-  });
-  const darkRamMat = new THREE.MeshPhysicalMaterial({
-    color: isKF21 ? 0x3f4956 : 0x1c212b,
-    metalness: 0.52,
-    roughness: 0.44,
-    clearcoat: 0.35,
-  });
-  const goldTrimMat = new THREE.MeshPhysicalMaterial({
-    color: 0xfacc15,
-    metalness: 0.48,
-    roughness: 0.22,
-    clearcoat: 0.92,
-  });
-  const wingMat = isKF21 ? hullMat : hullMat;
-
-  // 1. 차인 스텔스 동체
-  const fuseGeo = buildChinedFuselageGeo(spec.lengthU, isKF21 ? 1.05 : 0.88, isKF21 ? 1.02 : 0.96);
-  const fuse = new THREE.Mesh(fuseGeo, hullMat);
-  fuse.castShadow = true;
-  fuse.receiveShadow = true;
-  root.add(fuse);
-
-  // 기수 피토관 + 레이돔 팁
-  const noseCone = new THREE.Mesh(
-    new THREE.ConeGeometry(isKF21 ? 0.24 : 0.20, isKF21 ? 1.15 : 0.95, 10),
-    darkRamMat
-  );
-  noseCone.rotation.x = Math.PI * 0.5;
-  noseCone.position.set(0, 0.02, spec.lengthU * 0.5 + 0.38);
-  root.add(noseCone);
-
-  const pitot = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.015, 0.028, 0.72, 6),
-    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 })
-  );
-  pitot.rotation.x = Math.PI * 0.5;
-  pitot.position.set(0, 0.02, spec.lengthU * 0.5 + 1.02);
-  root.add(pitot);
-
-  // 2. 골드 틴트 버블 캐노피 + 조종석 내부/HUD 글라스
-  const canopyLen = isKF21 ? 2.45 : 2.95;
-  const canopyGeo = new THREE.SphereGeometry(0.46, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.58);
-  canopyGeo.scale(isKF21 ? 1.02 : 0.92, isKF21 ? 1.02 : 1.06, canopyLen * 0.95);
-  const canopyMat = new THREE.MeshPhysicalMaterial({
-    color: isKF21 ? 0xd9a84e : 0x1e293b,
-    emissive: isKF21 ? 0x1e293b : 0x0b1525,
-    emissiveIntensity: 0.2,
-    metalness: 0.35,
-    roughness: 0.08,
-    transmission: 0.35,
-    transparent: true,
-    opacity: 0.84,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.04,
-    envMapIntensity: 1.8,
-  });
-  const canopy = new THREE.Mesh(canopyGeo, canopyMat);
-  canopy.position.set(0, 0.36, isKF21 ? 2.15 : 1.65);
-  root.add(canopy);
-
-  // 조종석 내부 에젝션 시트 & 에메랄드 HUD 글라스
-  const seatMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.78 });
-  const seat1 = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.44, 0.32), seatMat);
-  seat1.position.set(0, 0.46, isKF21 ? 1.95 : 1.85);
-  root.add(seat1);
-  if (!isKF21) {
-    // T-50B 복좌 2번 좌석
-    const seat2 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.48, 0.3), seatMat);
-    seat2.position.set(0, 0.52, 1.05);
-    root.add(seat2);
-  }
-  const hudGlass = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.24, 0.16),
-    new THREE.MeshBasicMaterial({ color: 0x34f5a5, transparent: true, opacity: 0.58, side: THREE.DoubleSide })
-  );
-  hudGlass.position.set(0, 0.68, isKF21 ? 2.75 : 2.38);
-  hudGlass.rotation.x = -0.35;
-  root.add(hudGlass);
-
-  // 3. 양측 흡입구 (KF-21 캐럿 쌍흡입구 / T-50B 중앙 하부 흡입구)
-  if (isKF21) {
-    for (const side of [-1, 1]) {
-      const intake = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.56, 3.65), hullMat);
-      intake.position.set(side * 1.12, 0.04, 0.85);
-      intake.rotation.y = side * -0.05;
-      root.add(intake);
-      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.48, 0.22), new THREE.MeshStandardMaterial({ color: 0x0b0f16, roughness: 0.9 }));
-      lip.position.set(side * 1.12, 0.04, 2.66);
-      lip.rotation.y = side * -0.22;
-      root.add(lip);
-    }
-  } else {
-    for (const side of [-1, 1]) {
-      const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 2.6), hullMat);
-      cheek.position.set(side * 0.72, -0.18, 0.78);
-      root.add(cheek);
-      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.36, 0.18), new THREE.MeshStandardMaterial({ color: 0x090d14, roughness: 0.9 }));
-      lip.position.set(side * 0.72, -0.18, 2.08);
-      root.add(lip);
-    }
-  }
-
-  // 4. LERX + 사다리꼴 후퇴 주익 (ExtrudeGeometry 베벨)
-  const wSpan = spec.spanU * 0.5;
-  const rootLead = isKF21 ? 1.8 : 1.45;
-  const rootTrail = isKF21 ? -2.65 : -2.15;
-  const tipLead = isKF21 ? -1.42 : -1.1;
-  const tipTrail = isKF21 ? -2.55 : -2.05;
-  const leftWingGeo = buildExtrudedWing(
-    [
-      [-0.75, -rootLead],
-      [-1.58, -(rootLead - 0.65)],
-      [-wSpan, -tipLead],
-      [-wSpan, -tipTrail],
-      [-0.8, -rootTrail],
-    ],
-    0.13,
-    0.03
-  );
-  const rightWingGeo = buildExtrudedWing(
-    [
-      [0.75, -rootLead],
-      [1.58, -(rootLead - 0.65)],
-      [wSpan, -tipLead],
-      [wSpan, -tipTrail],
-      [0.8, -rootTrail],
-    ],
-    0.13,
-    0.03
-  );
-  const wingL = new THREE.Mesh(leftWingGeo, wingMat);
-  const wingR = new THREE.Mesh(rightWingGeo, wingMat);
-  wingL.position.y = -0.02;
-  wingR.position.y = -0.02;
-  wingL.castShadow = true;
-  wingR.castShadow = true;
-  root.add(wingL, wingR);
-
-  // T-50B 골드 스트라이프 포인트(윙팁 스모크 캐니스터 + 주익 데칼)
-  if (!isKF21) {
-    for (const side of [-1, 1]) {
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.04, 0.28), goldTrimMat);
-      stripe.position.set(side * 2.15, 0.08, -1.1);
-      stripe.rotation.y = side * 0.42;
-      root.add(stripe);
-      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 1.55, 8), goldTrimMat);
-      pod.rotation.x = Math.PI * 0.5;
-      pod.position.set(side * wSpan, -0.01, -1.55);
-      root.add(pod);
-    }
-  } else {
-    // KF-21 윙팁 레일
-    for (const side of [-1, 1]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 1.75), darkRamMat);
-      rail.position.set(side * wSpan, -0.01, -1.98);
-      root.add(rail);
-    }
-  }
-
-  // 5. 가동 에일러론 / 전동식 수평미익 (Stabilators)
-  const aileronL = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.07, 0.34), darkRamMat);
-  aileronL.position.set(-wSpan * 0.72, -0.02, isKF21 ? -2.42 : -1.96);
-  const aileronR = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.07, 0.34), darkRamMat);
-  aileronR.position.set(wSpan * 0.72, -0.02, isKF21 ? -2.42 : -1.96);
-  root.add(aileronL, aileronR);
-
-  const stabLGeo = buildExtrudedWing(
-    [
-      [-0.68, 3.65],
-      [-2.12, 4.75],
-      [-2.12, 5.25],
-      [-0.68, 4.92],
-    ],
-    0.09,
-    0.02
-  );
-  const stabRGeo = buildExtrudedWing(
-    [
-      [0.68, 3.65],
-      [2.12, 4.75],
-      [2.12, 5.25],
-      [0.68, 4.92],
-    ],
-    0.09,
-    0.02
-  );
-  const stabScale = isKF21 ? 1.0 : 0.84;
-  const stabL = new THREE.Mesh(stabLGeo, darkRamMat);
-  const stabR = new THREE.Mesh(stabRGeo, darkRamMat);
-  stabL.scale.setScalar(stabScale);
-  stabR.scale.setScalar(stabScale);
-  stabL.position.y = -0.04;
-  stabR.position.y = -0.04;
-  root.add(stabL, stabR);
-
-  // 6. 수직미익 (KF-21 외경사 쌍수직미익 22° / T-50B 단일 후퇴 수직미익)
-  const finShape = [
-    [0, 0],
-    [1.95, 0],
-    [1.05, isKF21 ? 1.65 : 1.98],
-    [0.12, isKF21 ? 1.65 : 1.98],
-  ];
-  const finShapeObj = new THREE.Shape();
-  finShapeObj.moveTo(finShape[0][0], finShape[0][1]);
-  for (let i = 1; i < finShape.length; i++) finShapeObj.lineTo(finShape[i][0], finShape[i][1]);
-  finShapeObj.closePath();
-  const finGeo = new THREE.ExtrudeGeometry(finShapeObj, { depth: 0.11, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 });
-  finGeo.rotateY(Math.PI * 0.5);
-  finGeo.translate(-0.055, 0, 0.9);
-
-  if (isKF21) {
-    for (const side of [-1, 1]) {
-      const fin = new THREE.Mesh(finGeo, hullMat);
-      fin.position.set(side * 0.64, 0.30, -3.55);
-      fin.rotation.z = side * -0.38; // 바깥쪽으로 ~22° 기울어진 쌍수직미익
-      fin.castShadow = true;
-      root.add(fin);
-    }
-  } else {
-    const fin = new THREE.Mesh(finGeo, hullMat);
-    fin.position.set(0, 0.32, -2.95);
-    fin.castShadow = true;
-    root.add(fin);
-    const finTip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.95), goldTrimMat);
-    finTip.position.set(0, 2.25, -3.45);
-    root.add(finTip);
-  }
-
-  // 7. 티타늄 톱니 노즐 + GLSL 쇼크 다이아몬드 애프터버너 플룸
-  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x3a404c, metalness: 0.9, roughness: 0.32 });
-  const abMaterials = [];
-  for (const nz of spec.nozzleOffsets) {
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.37, 0.72, 12), nozzleMat);
-    collar.rotation.x = Math.PI * 0.5;
-    collar.position.set(nz.x, nz.y, nz.z + 0.12);
-    root.add(collar);
-
-    const innerBurn = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.24, 0.08, 12),
-      new THREE.MeshBasicMaterial({ color: isKF21 ? 0x67e8f9 : 0xfb923c })
-    );
-    innerBurn.rotation.x = Math.PI * 0.5;
-    innerBurn.position.set(nz.x, nz.y, nz.z - 0.18);
-    root.add(innerBurn);
-
-    const abMat = new THREE.ShaderMaterial({
-      name: `JetAfterburner_${spec.id}`,
-      uniforms: {
-        uTime: { value: 0 },
-        uThrottle: { value: 0.35 },
-        uInnerColor: { value: new THREE.Color(isKF21 ? 0xcffafe : 0xfef08a) },
-        uOuterColor: { value: new THREE.Color(isKF21 ? 0x0ea5e9 : 0xf97316) },
-      },
-      vertexShader: AFTERBURNER_SHADER.vertexShader,
-      fragmentShader: AFTERBURNER_SHADER.fragmentShader,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    const plumeGeo = new THREE.ConeGeometry(0.30, 3.6, 14, 6, true);
-    plumeGeo.translate(0, -1.8, 0); // 노즐(0)에서 -Y로 뻗음
-    const plume = new THREE.Mesh(plumeGeo, abMat);
-    plume.rotation.x = -Math.PI * 0.5; // -Y -> -Z (기체 뒤쪽)
-    plume.position.set(nz.x, nz.y, nz.z - 0.22);
-    root.add(plume);
-    abMaterials.push(abMat);
-  }
-
-  // 8. 항공 등화 (좌현 적색 · 우현 녹색 · 꼬리 백색 스트로브 · 하부 적색 비콘)
-  const navRed = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2b2b }));
-  navRed.position.set(-wSpan, 0.04, spec.wingtipZ);
-  const navGreen = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ color: 0x22f572 }));
-  navGreen.position.set(wSpan, 0.04, spec.wingtipZ);
-  const strobeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const strobe = new THREE.Mesh(new THREE.SphereGeometry(0.10, 8, 6), strobeMat);
-  strobe.position.set(0, isKF21 ? 1.8 : 2.15, isKF21 ? -3.95 : -3.8);
-  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff2b2b });
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), beaconMat);
-  beacon.position.set(0, -0.45, 0.35);
-  root.add(navRed, navGreen, strobe, beacon);
-
-  // 9. Prandtl-Glauert 마하 1.0 음속 돌파 충격파(Vapor Cone)
-  const vaporMat = new THREE.MeshBasicMaterial({
-    color: 0xe2f2ff,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
-  const vaporGeo = new THREE.ConeGeometry(2.85, 3.8, 22, 1, true);
-  vaporGeo.rotateX(Math.PI * 0.5);
-  const vaporCone = new THREE.Mesh(vaporGeo, vaporMat);
-  vaporCone.position.set(0, 0.05, -0.6);
-  vaporCone.visible = false;
-  root.add(vaporCone);
-
-  return {
-    root,
-    abMaterials,
-    aileronL,
-    aileronR,
-    stabL,
-    stabR,
-    strobeMat,
-    beaconMat,
-    vaporCone,
-    vaporMat,
-    livery,
-  };
-}
 
 class JetContrailRibbon {
   constructor(parent, colorHex = 0xe8f4ff, maxPts = 56, width = 0.24) {
@@ -628,19 +177,25 @@ class JetContrailRibbon {
 
     const pos = new Float32Array(maxPts * 2 * 3);
     const alpha = new Float32Array(maxPts * 2);
+    const uv = new Float32Array(maxPts * 4);
+    for (let i = 0; i < maxPts; i++) {
+      uv.set([0, i / (maxPts - 1), 1, i / (maxPts - 1)], i * 4);
+    }
     const indices = [];
     for (let i = 0; i < maxPts - 1; i++) {
       const a = i * 2;
       indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
     }
     this.geo = new THREE.BufferGeometry();
-    this.geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    this.geo.setAttribute("aAlpha", new THREE.BufferAttribute(alpha, 1));
+    this.geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setAttribute("aAlpha", new THREE.BufferAttribute(alpha, 1).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     this.geo.setIndex(indices);
     this.mat = new THREE.ShaderMaterial({
       uniforms: {
         uColor: { value: new THREE.Color(colorHex) },
         uOpacity: { value: 0.0 },
+        uTime: { value: 0.0 },
       },
       vertexShader: CONTRAIL_SHADER.vertexShader,
       fragmentShader: CONTRAIL_SHADER.fragmentShader,
@@ -653,21 +208,24 @@ class JetContrailRibbon {
     this.mesh.renderOrder = 3;
     parent.add(this.mesh);
     this._sampleAccum = 0;
-    this._tmpRight = new THREE.Vector3(1, 0, 0);
+    this._edge = new THREE.Vector3();
+    this._tangent = new THREE.Vector3();
   }
 
   reset() {
     this.count = 0;
     this.head = 0;
+    this._sampleAccum = 0;
     this.mat.uniforms.uOpacity.value = 0.0;
     this.geo.setDrawRange(0, 0);
   }
 
-  push(worldPos, rightVec, dt, opacityTarget, colorHex) {
+  push(worldPos, rightVec, dt, opacityTarget, colorHex, cameraPos) {
+    this.mat.uniforms.uTime.value = (this.mat.uniforms.uTime.value + dt) % 120;
     this.mat.uniforms.uOpacity.value += (opacityTarget - this.mat.uniforms.uOpacity.value) * Math.min(1, dt * 7);
     if (colorHex !== undefined) this.mat.uniforms.uColor.value.setHex(colorHex);
     if (opacityTarget <= 0.01 && this.mat.uniforms.uOpacity.value <= 0.015) {
-      this.geo.setDrawRange(0, 0);
+      this.reset();
       return;
     }
 
@@ -685,16 +243,24 @@ class JetContrailRibbon {
     if (this.count < 2) return;
     const posArr = this.geo.attributes.position.array;
     const aArr = this.geo.attributes.aAlpha.array;
-    const rx = rightVec.x;
-    const ry = rightVec.y;
-    const rz = rightVec.z;
+    const edge = this._edge;
 
     for (let i = 0; i < this.count; i++) {
       // 가장 최신 점(i = 0) -> 오래된 점(i = count-1)
       const idx = (this.head - 1 - i + this.maxPts * 2) % this.maxPts;
       const pt = this.points[idx];
       const t = i / Math.max(1, this.count - 1);
-      const halfW = this.width * (0.45 + t * 2.1);
+      const halfW = this.width * (0.38 + t * 2.5);
+      edge.copy(rightVec);
+      if (cameraPos) {
+        const newer = this.points[(idx + (i > 0 ? 1 : 0)) % this.maxPts];
+        const older = this.points[(idx - (i < this.count - 1 ? 1 : 0) + this.maxPts) % this.maxPts];
+        this._tangent.subVectors(newer, older);
+        edge.subVectors(cameraPos, pt).cross(this._tangent);
+        if (edge.lengthSq() < 0.001) edge.copy(rightVec);
+        else edge.normalize();
+      }
+      const rx = edge.x, ry = edge.y, rz = edge.z;
       const pIdx = i * 6;
       posArr[pIdx] = pt.x - rx * halfW;
       posArr[pIdx + 1] = pt.y - ry * halfW;
@@ -829,11 +395,12 @@ export function stepJetKinematics(state, input, dt, spec, env = {}) {
       const dz = state.z - col.z;
       const minR = col.radius + 7.0;
       const d2 = dx * dx + dz * dz;
-      if (d2 < minR * minR && d2 > 1e-4) {
+      if (d2 < minR * minR) {
         const d = Math.sqrt(d2);
-        const push = minR - d;
-        state.x += (dx / d) * push;
-        state.z += (dz / d) * push;
+        const dirX = d > 0.0001 ? dx / d : -Math.sin(state.heading);
+        const dirZ = d > 0.0001 ? dz / d : -Math.cos(state.heading);
+        state.x = col.x + dirX * minR;
+        state.z = col.z + dirZ * minR;
         state.bumpThisFrame = true;
       }
     }
@@ -901,7 +468,7 @@ export class SeoulJetEngine {
     this._time = 0;
 
     this._visuals = SEOUL_JET_SPECS.map((sp) => {
-      const v = buildJetVisual(sp);
+      const v = buildJetVisual(sp, AFTERBURNER_SHADER, VAPOR_SHADER);
       v.root.visible = false;
       this.group.add(v.root);
       return v;
@@ -923,6 +490,7 @@ export class SeoulJetEngine {
     this._tmpPatrolTan = new THREE.Vector3();
     this._euler = new THREE.Euler(0, 0, 0, "YXZ");
     this._nozzleWorldPool = [new THREE.Vector3(), new THREE.Vector3()];
+    this._reflExcluded = [this._trailL.mesh, this._trailR.mesh, this._trailC.mesh, ...this._visuals.map((v) => v.lightGroup)];
     this._emitState = {
       active: false,
       abActive: false,
@@ -930,6 +498,9 @@ export class SeoulJetEngine {
       inLowRiverSkim: false,
       nozzlePositions: [],
       jetPos: { x: 0, y: 0, z: 0 },
+      wingPositions: [this._tmpPosL, this._tmpPosR],
+      condensation: 0,
+      waterLevel: this.terrain?.waterLevel ?? -1,
       velX: 0,
       velY: 0,
       velZ: 0,
@@ -1028,10 +599,12 @@ export class SeoulJetEngine {
     v.root.updateMatrixWorld(true);
 
     // 가동 조종면(에일러론 / 수평미익)
-    v.aileronL.rotation.x = THREE.MathUtils.clamp(-s.bankRoll * 0.45, -0.4, 0.4);
-    v.aileronR.rotation.x = THREE.MathUtils.clamp(s.bankRoll * 0.45, -0.4, 0.4);
-    v.stabL.rotation.x = THREE.MathUtils.clamp(-s.pitch * 0.35, -0.35, 0.35);
-    v.stabR.rotation.x = THREE.MathUtils.clamp(-s.pitch * 0.35, -0.35, 0.35);
+    const roll = THREE.MathUtils.clamp(s.bankRoll * 0.43, -0.34, 0.34);
+    const pitch = THREE.MathUtils.clamp(-s.pitch * 0.36, -0.33, 0.33);
+    v.ailerons[0].rotation.x = s.airbrake ? 0.27 - roll : -roll;
+    v.ailerons[1].rotation.x = s.airbrake ? 0.27 + roll : roll;
+    v.stabilizers[0].rotation.x = pitch - roll * 0.15;
+    v.stabilizers[1].rotation.x = pitch + roll * 0.15;
   }
 
   update(dt, input = {}, env = {}) {
@@ -1073,23 +646,27 @@ export class SeoulJetEngine {
 
     // 애프터버너 플룸 + 항공 등화 스트로브 + 마하 1.0 베이퍼 콘 업데이트
     const v = this._activeVisual;
-    const throttle = this.state.abActive
-      ? 1.0
-      : THREE.MathUtils.clamp(this.state.kmh / this.spec.maxKmh, 0.2, 0.72);
-    for (let i = 0; i < v.abMaterials.length; i++) {
-      v.abMaterials[i].uniforms.uTime.value = this._time;
-      v.abMaterials[i].uniforms.uThrottle.value = throttle;
+    const isNight = Boolean(env.isNight);
+    const wetness = env.rainWetness || 0;
+    const throttle = this.state.abActive ? 1 : 0.08;
+    for (const mat of v.abMaterials) {
+      mat.uniforms.uTime.value = this._time % 120;
+      mat.uniforms.uThrottle.value += (throttle - mat.uniforms.uThrottle.value) * Math.min(1, stepDt * 9);
     }
-    const strobeOn = Math.floor(this._time * 2.5) % 4 === 0;
-    v.strobeMat.color.setHex(strobeOn ? 0xffffff : 0x334155);
-    const beaconOn = Math.sin(this._time * 4.5) > 0.35;
-    v.beaconMat.color.setHex(beaconOn ? 0xff2b2b : 0x3b0d0d);
+    v.glow.color.setHex(this.state.abActive ? 0xffaf66 : 0x6b493a).multiplyScalar(this.state.abActive ? 3.2 : 0.44);
+    const strobeOn = !this._reducedMotion && this._time % 1.7 < 0.13;
+    v.strobeMat.color.setHex(0xdaebff).multiplyScalar(strobeOn ? 2.5 : 0.46);
+    const beaconOn = !this._reducedMotion && this._time % 1.4 < 0.18;
+    v.beaconMat.color.setHex(0xd74133).multiplyScalar(beaconOn ? 2.3 : 0.43);
+    v.lightGroup.visible = Boolean(this.active && env.volumetric && !env.cockpit && (isNight || wetness > 0.4) && this.state.altitude < 115);
+    v.landingBeamMat.uniforms.uOpacity.value = (0.06 + wetness * 0.17) * (1 - THREE.MathUtils.smoothstep(this.state.altitude, 65, 115));
 
     const showVapor = !this._reducedMotion && this.state.vaporTimer > 0.01;
     v.vaporCone.visible = showVapor;
     if (showVapor) {
       const vt = this.state.vaporTimer / 0.72;
-      v.vaporMat.opacity = Math.sin(vt * Math.PI) * 0.42;
+      v.vaporMat.uniforms.uOpacity.value = Math.sin(vt * Math.PI) * (0.64 + wetness * 0.28);
+      v.vaporMat.uniforms.uTime.value = this._time % 120;
       const sc = 0.85 + (1.0 - vt) * 0.55;
       v.vaporCone.scale.set(sc, sc, 1.0 + (1.0 - vt) * 0.25);
     }
@@ -1100,21 +677,16 @@ export class SeoulJetEngine {
     this._tmpPosR.set(this.spec.wingtipX, 0.0, this.spec.wingtipZ).applyMatrix4(v.root.matrixWorld);
     this._tmpPosC.set(0, 0.04, this.spec.nozzleOffsets[0].z - 0.55).applyMatrix4(v.root.matrixWorld);
 
-    const tipOpacity = this.active
-      ? (this.state.smokeActive ? 0.72 : Math.abs(this.state.bankRoll) > 0.32 || this.state.abActive ? 0.46 : 0.18)
-      : 0.22;
-    const isNight = Boolean(env.isNight);
-    const tipColorL = this.state.smokeActive ? this.spec.smokeColors[0] : (isNight ? 0x93c5fd : 0xf8fafc);
-    const tipColorR = this.state.smokeActive ? this.spec.smokeColors[2] : (isNight ? 0x93c5fd : 0xf8fafc);
-    this._trailL.push(this._tmpPosL, this._tmpRight, stepDt, tipOpacity, tipColorL);
-    this._trailR.push(this._tmpPosR, this._tmpRight, stepDt, tipOpacity, tipColorR);
-    this._trailC.push(
-      this._tmpPosC,
-      this._tmpRight,
-      stepDt,
-      this.active && this.state.smokeActive ? 0.65 : 0.0,
-      this.spec.smokeColors[1]
-    );
+    const condensation = Math.max(wetness * 0.75, THREE.MathUtils.smoothstep(Math.abs(this.state.bankRoll), 0.19, 0.68) * 0.61) *
+      THREE.MathUtils.smoothstep(this.state.mach, 0.39, 0.78);
+    this._emitState.condensation = condensation;
+    const tipOpacity = this.active ? (this.state.smokeActive ? 0.87 : condensation * 0.67) : 0.065;
+    const tipColorL = this.state.smokeActive ? this.spec.smokeColors[0] : isNight ? 0xa0b3cb : 0xf4f8fc;
+    const tipColorR = this.state.smokeActive ? this.spec.smokeColors[2] : tipColorL;
+    this._trailL.push(this._tmpPosL, this._tmpRight, stepDt, tipOpacity, tipColorL, env.cameraPos);
+    this._trailR.push(this._tmpPosR, this._tmpRight, stepDt, tipOpacity, tipColorR, env.cameraPos);
+    this._trailC.push(this._tmpPosC, this._tmpRight, stepDt,
+      this.active && this.state.smokeActive ? 0.74 : 0.0, this.spec.smokeColors[1], env.cameraPos);
 
     // Zero-GC 파티클 방출 상태 갱신
     this._syncEmitState();
@@ -1179,7 +751,7 @@ export class SeoulJetEngine {
   }
 
   getVolumetricExclusionObjects() {
-    return [this._trailL.mesh, this._trailR.mesh, this._trailC.mesh];
+    return this._reflExcluded;
   }
 
   dispose() {
@@ -1187,14 +759,17 @@ export class SeoulJetEngine {
     this._trailR.dispose();
     this._trailC.dispose();
     for (const v of this._visuals) {
-      v.livery?.dispose?.();
+      v.textures.forEach((texture) => texture.dispose());
+      const geometries = new Set();
+      const materials = new Set();
       v.root.traverse((obj) => {
-        if (obj.isMesh) {
-          obj.geometry?.dispose?.();
-          if (Array.isArray(obj.material)) obj.material.forEach((m) => m?.dispose?.());
-          else obj.material?.dispose?.();
+        if (obj.isMesh || obj.isLine) {
+          geometries.add(obj.geometry);
+          materials.add(obj.material);
         }
       });
+      geometries.forEach((geometry) => geometry.dispose());
+      materials.forEach((material) => material.dispose());
     }
     this.scene.remove(this.group);
   }

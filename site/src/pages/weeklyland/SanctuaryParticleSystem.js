@@ -19,11 +19,13 @@ const DYNAMIC_SHADER = {
     varying float vAlpha;
     varying vec3 vColor;
     varying float vSoftness;
+    varying float vSeed;
 
     void main() {
       vAlpha = aAlpha;
       vColor = aColor;
       vSoftness = aSoftness;
+      vSeed = position.x * 0.31 + position.z * 0.23;
       vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
       float dist = max(1.0, -mvPosition.z);
       gl_PointSize = clamp(aSize * (340.0 / dist), 1.0, 96.0);
@@ -35,16 +37,17 @@ const DYNAMIC_SHADER = {
     varying float vAlpha;
     varying vec3 vColor;
     varying float vSoftness;
+    varying float vSeed;
 
     void main() {
       vec2 c = gl_PointCoord - vec2(0.5);
-      float d = length(c) * 2.0;
-      if (d > 1.0) discard;
+      float density = 0.84 + 0.18 * sin(c.x * 13.1 + c.y * 9.3 + vSeed) + 0.11 * cos(c.x * 18.2 - c.y * 17.0);
+      float d = length(c) * 2.0 / mix(1.0, clamp(density, 0.66, 1.0), vSoftness * 0.72);
       float edge = mix(0.25, 0.92, clamp(vSoftness, 0.0, 1.0));
       float falloff = 1.0 - smoothstep(1.0 - edge, 1.0, d);
       float core = 1.0 - smoothstep(0.0, 0.55, d);
       float alpha = clamp(vAlpha * (falloff * 0.78 + core * 0.22), 0.0, 1.0);
-      gl_FragColor = vec4(vColor, alpha);
+      gl_FragColor = vec4(vColor * mix(1.0, density, vSoftness * 0.52), alpha);
     }
   `,
 };
@@ -75,7 +78,7 @@ export class SanctuaryParticleSystem {
     this._bokehSeeds = new Float32Array(this._bokehMax * 4);
     this._bokehPool = this._createBokehPool(this._bokehMax);
 
-    this._emitAccum = { smoke: 0, spark: 0, spray: 0, boat: 0 };
+    this._emitAccum = { smoke: 0, spark: 0, spray: 0, boat: 0, jetMist: 0, jetPlasma: 0, jetRiver: 0 };
     this._time = 0;
   }
 
@@ -284,42 +287,42 @@ export class SanctuaryParticleSystem {
     const vy = jetState.velY || 0;
     const vz = jetState.velZ || 0;
 
-    if (nozzles.length && (jetState.abActive || jetState.smokeActive)) {
-      this._emitAccum.spark += dt * (jetState.abActive ? 90 : 30) * scale;
-      while (this._emitAccum.spark >= 1) {
-        this._emitAccum.spark -= 1;
+    if (nozzles.length && jetState.abActive) {
+      this._emitAccum.jetPlasma += dt * 37 * scale;
+      while (this._emitAccum.jetPlasma >= 1) {
+        this._emitAccum.jetPlasma -= 1;
         const nz = nozzles[Math.floor(Math.random() * nozzles.length)];
-        const isGold = jetState.smokeColors?.[0] === 0xfef08a;
         this._spawn(
           this._sparkPool, "_sparkCursor",
-          nz.x + (Math.random() - 0.5) * 0.25, nz.y + (Math.random() - 0.5) * 0.2, nz.z + (Math.random() - 0.5) * 0.25,
-          -vx * 0.12 + (Math.random() - 0.5) * 3.0, -vy * 0.12 + (Math.random() - 0.5) * 2.5, -vz * 0.12 + (Math.random() - 0.5) * 3.0,
-          isGold ? 1.0 : 0.35, isGold ? 0.72 : 0.88, isGold ? 0.22 : 1.0,
-          0.65, 0.14, 0.85, 0.24 + Math.random() * 0.14, 0.0, 1.8, 0.65
+          nz.x + (Math.random() - 0.5) * 0.21, nz.y + (Math.random() - 0.5) * 0.17, nz.z + (Math.random() - 0.5) * 0.21,
+          vx * 0.37 + (Math.random() - 0.5) * 2.1, vy * 0.37 + (Math.random() - 0.5) * 1.6, vz * 0.37 + (Math.random() - 0.5) * 2.1,
+          2.3, 0.73, 0.24, 0.23, 0.51, 0.58, 0.12 + Math.random() * 0.14, 0.0, 2.3, 0.68
         );
       }
     }
-    if (nozzles.length && jetState.smokeActive) {
-      this._emitAccum.smoke += dt * 45 * scale;
-      while (this._emitAccum.smoke >= 1) {
-        this._emitAccum.smoke -= 1;
-        const nz = nozzles[0];
+    const wings = jetState.wingPositions;
+    const vapor = jetState.smokeActive ? 1 : jetState.condensation ?? 0;
+    if (wings?.length && vapor > 0.13) {
+      this._emitAccum.jetMist += dt * (27 + (jetState.smokeActive ? 37 : 17)) * vapor * scale;
+      while (this._emitAccum.jetMist >= 1) {
+        this._emitAccum.jetMist -= 1;
+        const w = wings[Math.floor(Math.random() * wings.length)];
         this._spawn(
           this._smokePool, "_smokeCursor",
-          nz.x + (Math.random() - 0.5) * 0.4, nz.y + (Math.random() - 0.5) * 0.3, nz.z + (Math.random() - 0.5) * 0.4,
-          (Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 2.2,
-          0.95, 0.96, 0.98, 1.1, 4.2, 0.34, 1.1 + Math.random() * 0.45, -0.25, 1.0, 0.95
+          w.x + (Math.random() - 0.5) * 0.46, w.y + (Math.random() - 0.5) * 0.33, w.z + (Math.random() - 0.5) * 0.46,
+          (Math.random() - 0.5) * 3.2, (Math.random() - 0.5) * 2.4, (Math.random() - 0.5) * 3.2,
+          0.84, 0.88, 0.94, 0.72, 3.8, 0.40 * vapor, 0.7 + Math.random() * 0.7, -0.26, 0.97, 0.96
         );
       }
     }
     if (jetState.inLowRiverSkim && jetState.jetPos) {
-      this._emitAccum.spray += dt * 60 * scale;
-      while (this._emitAccum.spray >= 1) {
-        this._emitAccum.spray -= 1;
+      this._emitAccum.jetRiver += dt * 60 * scale;
+      while (this._emitAccum.jetRiver >= 1) {
+        this._emitAccum.jetRiver -= 1;
         const jp = jetState.jetPos;
         this._spawn(
           this._smokePool, "_smokeCursor",
-          jp.x + (Math.random() - 0.5) * 6.0, 0.3, jp.z + (Math.random() - 0.5) * 6.0,
+          jp.x + (Math.random() - 0.5) * 6.0, jetState.waterLevel + 0.18, jp.z + (Math.random() - 0.5) * 6.0,
           (Math.random() - 0.5) * 4.0, 3.2 + Math.random() * 3.8, (Math.random() - 0.5) * 4.0,
           0.86, 0.94, 1.0, 1.2, 5.2, 0.42, 0.72 + Math.random() * 0.3, 4.2, 1.1, 0.95
         );
@@ -393,7 +396,7 @@ export class SanctuaryParticleSystem {
     }
   }
 
-  update(dt, { cameraPos = null, carVelX = 0, carVelZ = 0, nightFactor = 0, sunsetFactor = 0, rainWetness = 0 } = {}) {
+  update(dt, { cameraPos = null, carVelX = 0, carVelZ = 0, nightFactor = 0, sunsetFactor = 0, rainWetness = 0, flight = false } = {}) {
     if (!this._enabled) {
       this.group.visible = false;
       return;
@@ -407,7 +410,7 @@ export class SanctuaryParticleSystem {
 
     // 야간/노을 부유 보케 & 빛먼지 모트 갱신 (카메라 반경 55m 추적)
     const bokehVis = Math.max(nightFactor, sunsetFactor * 0.65);
-    const showBokeh = bokehVis > 0.16 && cameraPos;
+    const showBokeh = !flight && bokehVis > 0.16 && cameraPos;
     this._bokehPool.points.visible = Boolean(showBokeh);
     if (showBokeh) {
       const bp = this._bokehPool;
