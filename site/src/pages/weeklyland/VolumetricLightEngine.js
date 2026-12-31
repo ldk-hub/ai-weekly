@@ -60,7 +60,8 @@ function createVolumetricConeMaterial({ colorHex = 0xffca6b, baseOpacity = 0.22,
         // 광원 직하→원거리 부드러운 축방향 감쇠 (smoothstep a < b 보장)
         float axialFade = smoothstep(0.0, 0.16, vAxial) * (1.0 - smoothstep(0.38, 1.0, vAxial));
         float distFade = 1.0 - smoothstep(uFadeNear, uFadeFar, camDist);
-        float dustShimmer = 0.90 + 0.10 * sin(vWorldPos.y * 0.25 + vWorldPos.x * 0.11 + uTime * 1.4);
+        float haze = sin(vWorldPos.y * 0.19 + vWorldPos.x * 0.093 + uTime * 0.74) * sin(vWorldPos.z * 0.21 - vWorldPos.y * 0.13 - uTime * 0.31);
+        float dustShimmer = 0.94 + 0.11 * haze;
 
         // AdditiveBlending은 SRC_ALPHA를 자동 곱하므로 alpha 제곱(uColor * alpha)을 제거해 이중 감쇠를 방지한다.
         float alpha = clamp(edgeFade * axialFade * distFade * uIntensity * dustShimmer, 0.0, 0.55);
@@ -110,7 +111,9 @@ export function createHeadlightVolumetricMaterial() {
         vec3 V = normalize(cameraPosition - vWorldPos);
         float edge = pow(max(0.001, abs(dot(N, V))), 1.55);
         float axial = smoothstep(0.0, 0.12, vAxial) * (1.0 - smoothstep(0.32, 1.0, vAxial));
-        float alpha = clamp(edge * axial * uOpacity, 0.0, 0.42);
+        float distance = length(cameraPosition - vWorldPos);
+        float air = exp(-distance * 0.012);
+        float alpha = clamp(edge * axial * uOpacity * air, 0.0, 0.42);
         gl_FragColor = vec4(uColor, alpha);
       }
     `,
@@ -253,7 +256,7 @@ export class VolumetricLightEngine {
     this.group.visible = this._enabled;
   }
 
-  update(dt, { nightFactor = 0, sunsetFactor = 0, rainWetness = 0, elapsed = 0 } = {}) {
+  update(dt, { nightFactor = 0, sunsetFactor = 0, rainWetness = 0, elapsed = 0, festival = 0 } = {}) {
     if (!this._enabled) {
       this.group.visible = false;
       return;
@@ -273,10 +276,10 @@ export class VolumetricLightEngine {
     }
 
     if (this._searchlightMat && this._searchlights.length) {
-      const showSky = nightFactor > 0.35 || sunsetFactor > 0.5;
+      const showSky = nightFactor > 0.5 && festival > 0.01;
       this._searchlightMat.uniforms.uTime.value = elapsed % 1000.0;
       this._searchlightMat.uniforms.uIntensity.value = showSky
-        ? Math.min(0.22, (0.03 + nightFactor * 0.11) * (1.0 + rainWetness * 0.30) * presetScale)
+        ? (0.018 + rainWetness * 0.026) * festival * presetScale
         : 0.0;
       for (let i = 0; i < this._searchlights.length; i++) {
         const sl = this._searchlights[i];

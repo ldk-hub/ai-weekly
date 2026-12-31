@@ -100,6 +100,29 @@ async function checkGarage(browser, profile) {
     await page.waitForFunction(() => window.__omGame.getStats().rainWetness >= 0.85, null, { timeout: 12000 });
     await assertHudFits(page);
     await page.screenshot({ path: path.join(output, `${label}-drive-rain.png`) });
+
+    if (profile.isMobile) await page.click("#btn-minimap-toggle");
+    await page.click("#btn-minimap-expand");
+    const map = page.locator("#wl-minimap-dock");
+    const rect = await map.boundingBox();
+    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= profile.viewport.width + 1 &&
+      rect.y >= 0 && rect.y + rect.height <= profile.viewport.height + 1, "expanded radar fits viewport");
+    for (const id of ["cheongwadae", "samcheong", "seosulla"]) {
+      assert.ok(await map.locator(`[data-mm-poi="poi-${id}"]`).isVisible());
+    }
+    await page.locator("#wl-mm-search").fill("한강버스");
+    const ferryResults = map.locator("[data-mm-search-dock]");
+    assert.equal(await ferryResults.count(), 7, "all in-map ferry terminals are searchable");
+    await page.locator("#wl-mm-search").fill("여의도 선착장");
+    assert.equal(await ferryResults.count(), 1);
+    await ferryResults.filter({ hasText: "여의도" }).click();
+    const arrived = await page.evaluate(() => {
+      const { seoul, crowd } = window.__weeklyland;
+      const dock = seoul.hangangBus.stops.find(target => target.stop.id === "yeouido");
+      const pos = crowd.player.position;
+      return Math.hypot(pos.x - dock.land.x, pos.z - dock.land.z);
+    });
+    assert.ok(arrived < 1, "ferry search jumps to the shore end of the gangway");
     assert.deepEqual(faults, []);
     return { viewport: label, cars: heroRequests, conditions: ["day", "night", "rain"], faults: faults.length };
   } finally {
@@ -117,15 +140,36 @@ async function checkWorld(browser) {
       const { seoul, pedestrians } = window.__weeklyland;
       const hasModel = (asset, node) => asset?.nearGroup.getObjectByName(node) && asset.farGroup.getObjectByName(node);
       const cruises = seoul.boats.filter(boat => boat.kind === "cruise");
+      const yachts = seoul.boats.filter(boat => boat.kind === "yacht");
+      const speedboats = seoul.boats.filter(boat => boat.kind === "speedboat");
+      const ferries = seoul.boats.filter(boat => boat.kind === "hangang-bus");
       return cruises.length === 3 && cruises.every(boat => hasModel(boat, "Cruise_Hull")) &&
-        hasModel(seoul.airliner, "Airliner_Fuselage") && pedestrians.getStats().variantsLoaded;
-    }, null, { timeout: 25000 });
+        yachts.length === 1 && hasModel(yachts[0], "Yacht_Hull") &&
+        speedboats.length === 2 && speedboats.every(boat => hasModel(boat, "Speedboat_Hull")) &&
+        ferries.length === 2 && ferries.every(boat => hasModel(boat, "Bus_CatamaranHull")) &&
+        hasModel(seoul.airliner, "Airliner_Fuselage") &&
+        seoul.airliner.nearGroup.getObjectByName("Airliner_FanBlades_Port") &&
+        seoul.airliner.nearGroup.getObjectByName("Airliner_CabinWindowPanes") &&
+        seoul.group.getObjectByName("JongmyoWestWall") && pedestrians.getStats().variantsLoaded;
+    }, null, { timeout: 45000 });
     const harbor = await page.evaluate(async () => {
       const app = window.__weeklyland;
       const pedestrians = window.__omGame.getPedestrianStats();
       const first = app.seoul.boats[0]?.mesh.position.clone();
       const planeStart = app.seoul.aircraft[0]?.mesh.position.clone();
       await new Promise(resolve => setTimeout(resolve, 1200));
+      const { seoul, terrain } = app;
+      const { airliner, hangangBus } = seoul;
+      const inYeongdeungpo = p => p.x >= -1899 && p.x <= -1456 && p.z >= -34 && p.z <= 345;
+      const planeSamples = airliner.curve.getSpacedPoints(320);
+      const airlinerPasses = planeSamples.filter((p, i) => i > 0 && inYeongdeungpo(p) && !inYeongdeungpo(planeSamples[i - 1])).length;
+      const ferryLegs = hangangBus.services.flatMap(service => service.legs);
+      const ferryClear = ferryLegs.every(({ curve, length }) =>
+        curve.getPoints(Math.ceil(length / 2)).every(p => terrain.getHeightAt(p.x, p.z) < terrain.waterLevel - 0.6 &&
+          seoul._bridgePiers.every(pier => Math.hypot(p.x - pier.x, p.z - pier.z) >= pier.r + 3.5)));
+      const main = seoul.group.getObjectByName("CheongWaDaeMainHall");
+      const palaceWallBlocks = seoul.group.getObjectByName("GyeongbokgungEastWall")?.count ?? 0;
+      const jongmyoWallBlocks = seoul.group.getObjectByName("JongmyoWestWall")?.count ?? 0;
       return {
         stage: app.activeStageId,
         boatCount: app.seoul.boats.length,
@@ -133,6 +177,12 @@ async function checkWorld(browser) {
         planeCount: app.seoul.aircraft.length,
         aircraftMoved: planeStart?.distanceTo(app.seoul.aircraft[0].mesh.position) > 5,
         aircraftAltitude: app.seoul.aircraft[0]?.mesh.position.y,
+        airlinerPasses,
+        airlinerLoopSeconds: airliner.curveLen / airliner.speed,
+        ferryStops: hangangBus.stops.map(dock => dock.stop.name),
+        ferryLegs: ferryLegs.length,
+        ferryClear,
+        heritage: { main: main?.position.toArray(), palaceWallBlocks, jongmyoWallBlocks },
         signals: window.__omGame.getStreetFlowStats(),
         pedestrians: pedestrians.total,
         crosswalkPedestrians: pedestrians.hubCrosswalkCount,
@@ -141,8 +191,15 @@ async function checkWorld(browser) {
       };
     });
     assert.equal(harbor.stage, "sunlit-meadow");
-    assert.ok(harbor.boatCount === 5 && harbor.firstBoatMoved, "Han River traffic is active");
+    assert.ok(harbor.boatCount === 8 && harbor.firstBoatMoved, "Han River traffic is active");
     assert.ok(harbor.planeCount === 1 && harbor.aircraftMoved && harbor.aircraftAltitude >= 100, "airliner crosses the skyline");
+    assert.equal(harbor.airlinerPasses, 1);
+    assert.ok(harbor.airlinerLoopSeconds >= 35 && harbor.airlinerLoopSeconds <= 55);
+    assert.deepEqual(harbor.ferryStops, ["망원", "여의도", "압구정", "옥수", "서울숲", "뚝섬", "잠실"]);
+    assert.equal(harbor.ferryLegs, 14);
+    assert.equal(harbor.ferryClear, true);
+    assert.deepEqual([harbor.heritage.main[0], harbor.heritage.main[2]], [-444.3, -1345.8]);
+    assert.ok(harbor.heritage.palaceWallBlocks > 400 && harbor.heritage.jongmyoWallBlocks > 650);
     assert.equal(harbor.signals.intersections.length, 3);
     assert.equal(harbor.signals.crosswalkCount, 12);
     assert.equal(harbor.pedestrians, 160);

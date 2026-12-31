@@ -173,6 +173,11 @@ class WeeklyLandApp {
     this._motionBlurCtrl = new MotionBlurController();
     this._tmpSunWorld = new THREE.Vector3();
     this._tmpSunProj = new THREE.Vector3();
+    this._shadowAnchor = new THREE.Vector3();
+    this._shadowRight = new THREE.Vector3();
+    this._shadowUp = new THREE.Vector3();
+    this._lastFireworkAudio = -Infinity;
+    this._festivalView = false;
     this._tmpCarVel = { x: 0, z: 0 };
 
     this.boot().catch((err) => console.error("[WeeklyLand] boot failed:", err));
@@ -184,7 +189,7 @@ class WeeklyLandApp {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || 640, false);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -199,7 +204,7 @@ class WeeklyLandApp {
     const h = this.canvas.clientHeight || 640;
     const composer = new EffectComposer(this.renderer);
     composer.addPass(new RenderPass(this.scene, this.cameraRig.camera));
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.06, 0.42, 0.92);
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.11, 0.37, 1.06);
     composer.addPass(this.bloomPass);
     // 5단계 시네마틱 파이프라인: Render -> Bloom -> God-ray -> Hybrid MotionBlur -> Cinema Grade (ACES + sRGB 1회)
     this.godRayPass = new ShaderPass(createVolumetricGodRayShader());
@@ -219,15 +224,16 @@ class WeeklyLandApp {
     dirLight.position.set(125, 185, 108);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(1536, 1536);
-    dirLight.shadow.camera.near = 20;
-    dirLight.shadow.camera.far = 420;
+    dirLight.shadow.camera.near = 18;
+    dirLight.shadow.camera.far = 610;
     const d = 95;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
     dirLight.shadow.camera.bottom = -d;
-    dirLight.shadow.bias = -0.0004;
-    dirLight.shadow.normalBias = 0.035;
+    dirLight.shadow.bias = -0.00013;
+    dirLight.shadow.normalBias = 0.041;
+    dirLight.shadow.radius = 1.7;
 
     this.scene.add(ambientLight, hemiLight, dirLight, dirLight.target);
     return { ambientLight, hemiLight, dirLight };
@@ -250,6 +256,32 @@ class WeeklyLandApp {
     setTimeout(() => {
       curtain.hidden = true;
     }, 380);
+  }
+
+  _syncSunLighting(sunDirection, center, { flight, rain, night }) {
+    const light = this.lights.dirLight;
+    const shadow = light.shadow;
+    const camera = shadow.camera;
+    const extent = flight ? 128 : 95;
+    if (camera.right !== extent) {
+      camera.left = camera.bottom = -extent;
+      camera.right = camera.top = extent;
+      camera.updateProjectionMatrix();
+    }
+    const ground = this.terrain.getHeightAt(center.x, center.z);
+    const anchor = this._shadowAnchor.set(center.x, flight ? ground + (center.y - ground) * 0.64 : ground + 8, center.z);
+    const right = this._shadowRight.set(sunDirection.z, 0, -sunDirection.x).normalize();
+    const up = this._shadowUp.crossVectors(sunDirection, right).normalize();
+    const texel = 2 * extent / shadow.mapSize.x;
+    const x = right.dot(anchor);
+    const y = up.dot(anchor);
+    anchor.addScaledVector(right, Math.round(x / texel) * texel - x);
+    anchor.addScaledVector(up, Math.round(y / texel) * texel - y);
+    light.target.position.copy(anchor);
+    light.position.copy(anchor).addScaledVector(sunDirection, flight ? 280 : 210);
+    light.target.updateMatrixWorld();
+    shadow.radius = rain ? 2.7 : night ? 2.4 : this.perf.preset === "high" ? 1.7 : 1.32;
+    shadow.intensity = rain ? 0.62 : night ? 0.72 : 0.91;
   }
 
   async boot() {
@@ -375,6 +407,7 @@ class WeeklyLandApp {
 
     this.minimap = new SeoulMinimap({
       canvasId: "wl-minimap-canvas",
+      hangangBus: this.seoul.hangangBus,
       onTeleport: (tx, tz, label) => this.teleportTo(tx, tz, label),
       onBoardSubway: (lineId, stationCode) => this.boardAttraction("subway", lineId, { stationCode }),
       onExpandChange: (isExp) => {
@@ -458,6 +491,7 @@ class WeeklyLandApp {
 
     this.atmosphere = new SanctuaryAtmosphere(this.scene, this.lights, {}, {
       onFestivalEvent: (ev) => this._handleFestivalEvent(ev),
+      fireworks: { waterLevel: this.terrain.waterLevel, groundHeight: (x, z) => this.terrain.getHeightAt(x, z) },
     });
     this.atmosphere.setTimeMode("zone");
     this.atmosphere.setSeasonMode("zone");
@@ -940,6 +974,9 @@ class WeeklyLandApp {
           rainWetness: Number((app._rainWetness || 0).toFixed(2)),
           renderFeatures: {
             nightHdriActive: Boolean(getRealisticAssetStats().nightHdriActive),
+            sky: app.skyEnv?.getState(),
+            bloom: Boolean(app.bloomPass?.enabled),
+            softShadowRadius: app.renderer?.shadowMap.enabled ? app.lights.dirLight.shadow.radius : 0,
             planarReflections: Boolean(app.terrain?.getReflectionStats?.()?.active),
             planarReflectionStats: app.terrain?.getReflectionStats?.() || null,
             volumetricLight: Boolean(app.volumetrics?.getStats?.()?.enabled),
@@ -956,6 +993,7 @@ class WeeklyLandApp {
             preset: app.perf?.preset || "high",
           },
           kinematics: app.crowd?.getKinematicsTelemetry?.() || { finiteCoords: true },
+          festival: { phase: app.atmosphere.festivalPhase, movement: app.atmosphere.festivalMovement },
           rally: app.rally?.getState?.() || null,
           showcaseModelsLoaded: app.rally?.modelsLoaded || 0,
           hudOverlaps: layout.overlaps,
@@ -1425,6 +1463,8 @@ class WeeklyLandApp {
 
     // Close drone/architect menu automatically after mode jump
     document.getElementById("btn-wl-drone")?.addEventListener("click", () => setMenuOpen(false));
+    document.getElementById("btn-wl-firework")?.addEventListener("click", () => setMenuOpen(false));
+    document.getElementById("btn-wl-firework-flight")?.addEventListener("click", () => setMenuOpen(false));
     document.getElementById("btn-wl-architect")?.addEventListener("click", () => setMenuOpen(false));
 
     // Clicking outside floating popovers dismisses them cleanly
@@ -1736,6 +1776,10 @@ class WeeklyLandApp {
     document.getElementById("btn-jet-swap")?.addEventListener("click", () => this.cycleSeoulJet());
     document.getElementById("btn-jet-cam")?.addEventListener("click", () => this.toggleJetCamera());
     document.getElementById("btn-jet-roll")?.addEventListener("click", () => this._triggerJetBarrelRoll());
+    document.getElementById("btn-jet-festival-flight")?.addEventListener("click", () => {
+      if (this.jet?.festivalFlight) this._endFestivalFlight("직접 조종으로 전환했습니다.");
+      else this._watchHanRiverFlight();
+    });
 
     const bindJetHold = (id, key) => {
       const el = document.getElementById(id);
@@ -1752,6 +1796,7 @@ class WeeklyLandApp {
 
   _triggerJetBarrelRoll() {
     if (!this.jet?.active) return;
+    this._endFestivalFlight();
     const res = this.jet.triggerBarrelRollAndSmoke();
     this.audio?.playClick(860);
     this.hud?.showToast(
@@ -1781,6 +1826,7 @@ class WeeklyLandApp {
   toggleJetMode(forceFly, { silent = false } = {}) {
     if (!this.jet) return;
     const next = typeof forceFly === "boolean" ? forceFly : !this.jet.active;
+    this._endFestivalFlight();
     if (next) {
       if (this.worldState.mode === "architect") {
         this.worldState.setMode("guest");
@@ -1864,6 +1910,7 @@ class WeeklyLandApp {
       alt: document.getElementById("wl-jet-alt"),
       hdg: document.getElementById("wl-jet-hdg"),
       abFill: document.getElementById("wl-jet-ab-fill"),
+      abLabel: document.getElementById("wl-jet-ab-label"),
       status: document.getElementById("wl-jet-status"),
       horizon: document.getElementById("wl-jet-horizon"),
       alert: document.getElementById("wl-jet-alert"),
@@ -1874,7 +1921,9 @@ class WeeklyLandApp {
     setHudText(h.mach, tele.mach.toFixed(2));
     setHudText(h.alt, String(tele.altitude));
     setHudText(h.hdg, `${String(tele.headingDeg).padStart(3, "0")}°`);
-    if (h.abFill) h.abFill.style.width = `${tele.abFuel}%`;
+    const course = this.jet.festivalFlight;
+    if (h.abFill) h.abFill.style.width = `${course ? Math.round(course.progress * 100) : tele.abFuel}%`;
+    setHudText(h.abLabel, course ? "코스" : "AB");
     if (h.hud) {
       h.hud.classList.toggle("is-mach1", tele.mach >= 1.0);
       h.hud.classList.toggle("is-warning", tele.pullUpWarning || tele.perimeterWarning);
@@ -1887,7 +1936,7 @@ class WeeklyLandApp {
       h.alert.hidden = !alertTxt;
       if (alertTxt) setHudText(h.alert, alertTxt);
     }
-    const statusTxt = tele.pullUpWarning
+    const statusTxt = course ? "한강 축제 관람 비행" : tele.pullUpWarning
       ? "저고도 주의 · W 상승"
       : tele.perimeterWarning
         ? "도심 경계 · 자동 복귀 선회"
@@ -2168,13 +2217,18 @@ class WeeklyLandApp {
     const phase = ev.phase || ev.type;
     if (phase === "announcing" || phase === "countdown") {
       banner.hidden = false;
-      text.textContent = `잠시 후 여의도 한강 밤하늘에 서울 불꽃축제가 시작됩니다! (${ev.countdown}초 전)`;
-    } else if (phase === "show" || phase === "start") {
+      text.textContent = `여의도 한강 불꽃축제 · ${ev.countdown}초 뒤 시작`;
+    } else if (phase === "show" || phase === "movement") {
       banner.hidden = false;
-      text.textContent = "여의도 한강 야간 불꽃축제가 시작되었습니다!";
-      this.audio.playFireworkBoom();
+      text.textContent = ev.title;
     } else if (phase === "burst") {
-      this.audio.playFireworkBoom();
+      const cameraPosition = this.cameraRig.camera.position;
+      const closeEnough = !ev.festival || Math.hypot(ev.x - cameraPosition.x, ev.y - cameraPosition.y, ev.z - cameraPosition.z) < 850;
+      const now = this.clock.elapsedTime;
+      if (closeEnough && now - this._lastFireworkAudio > 0.29) {
+        this._lastFireworkAudio = now;
+        this.audio.playFireworkBoom();
+      }
     } else if (phase === "ended" || phase === "end") {
       banner.hidden = true;
     }
@@ -2213,12 +2267,8 @@ class WeeklyLandApp {
         this.hud.showToast("하늘에 짙은 먹구름이 몰려오고 소나기가 내립니다! 모든 캐릭터가 우산을 펼칩니다.");
       }
     });
-    document.getElementById("btn-wl-firework")?.addEventListener("click", () => {
-      const f = this.cameraRig.focus;
-      this.atmosphere.launchManualFirework(f.x, f.z - 16, 4);
-      this.audio.playClick(760);
-      this.hud.showToast("축하 불꽃 폭죽을 하늘로 쏘아 올렸습니다!");
-    });
+    document.getElementById("btn-wl-firework")?.addEventListener("click", () => this._watchHanRiverFestival());
+    document.getElementById("btn-wl-firework-flight")?.addEventListener("click", () => this._watchHanRiverFlight());
     document.getElementById("btn-wl-night-toggle")?.addEventListener("click", () => {
       this._closeTopbarMoreDrawer();
       const next = this.atmosphere.getTimeKey() === "night" ? "day" : "night";
@@ -2231,6 +2281,57 @@ class WeeklyLandApp {
       );
     });
     this._syncAtmoLabels();
+  }
+
+  _watchHanRiverFlight() {
+    if (!this.hasEntered) this._enterPark("jet");
+    else if (!this.jet.active) this.toggleJetMode(true, { silent: true });
+    if (this.jet.festivalFlight) return;
+    if (this._jetCameraMode === "jet_cockpit") this.toggleJetCamera();
+
+    this.jet.startFestivalFlight();
+    this.atmosphere.requestHanRiverFestival({ restart: true });
+    this._motionBlurCtrl.reset();
+    this._syncFestivalFlightUi();
+    this._syncAtmoLabels();
+    this.canvas.focus();
+  }
+
+  _syncFestivalFlightUi() {
+    const guided = Boolean(this.jet.festivalFlight);
+    document.querySelector(".wl-stage-shell")?.classList.toggle("is-festival-flight", guided);
+    const button = document.getElementById("btn-jet-festival-flight");
+    setHudAttribute(button, "aria-pressed", String(guided));
+    setHudText(button, guided ? "직접 조종" : "축제 코스");
+  }
+
+  _endFestivalFlight(message) {
+    if (!this.jet?.festivalFlight) return;
+    this.jet.endFestivalFlight();
+    this._syncFestivalFlightUi();
+    if (message) this.hud.showToast(message, 2400);
+  }
+
+  _watchHanRiverFestival() {
+    if (!this.hasEntered) this._enterPark("drone");
+    if (this.worldState.mode === "architect") {
+      this.worldState.setMode("guest");
+      this.architect.setActive(false);
+    }
+    if (this.cameraRig.mode !== "drone") this.toggleDroneCamera();
+    const rig = this.cameraRig;
+    this._festivalView = true;
+    document.querySelector(".wl-stage-shell")?.classList.add("is-festival-view");
+    rig.focus.copy(this.atmosphere.fireworkShow.aim);
+    rig.targetFocus.copy(rig.focus);
+    const portrait = rig.camera.aspect < 0.85;
+    rig.distance = rig.targetDistance = portrait ? 405 : 247;
+    rig.azimuth = rig.targetAzimuth = Math.PI - (portrait ? 0.02 : 0.13);
+    rig.pitch = rig.targetPitch = portrait ? 0.04 : 0.10;
+    this._motionBlurCtrl.reset();
+    this.atmosphere.requestHanRiverFestival();
+    this._syncAtmoLabels();
+    this.canvas.focus();
   }
 
   _syncAtmoLabels() {
@@ -2388,6 +2489,7 @@ class WeeklyLandApp {
     if (this.godRayPass) this.godRayPass.enabled = this.perf.volumetric;
     if (this.motionBlurPass) this.motionBlurPass.enabled = this.perf.motionBlur;
     this.particles?.setQuality?.(preset);
+    this.atmosphere.fireworkShow.setQuality(preset);
     this.particles?.setEnabled?.(this.perf.particles);
     this.vehicle?.setExternalParticlesActive?.(this.perf.particles);
     if (!this.perf.motionBlur) this._motionBlurCtrl?.reset();
@@ -2446,7 +2548,8 @@ class WeeklyLandApp {
       const pos = spot.pos || this.crowd.player.position;
       this.crowd.celebratePlayer();
       if (spot.action === "firework") {
-        this.atmosphere.launchManualFirework(pos.x, pos.z, 5);
+        if (spot.id === "lm-63building") this._watchHanRiverFestival();
+        else this.atmosphere.launchManualFirework(pos.x, pos.z, 5);
         this.craft?.recordFireworkShow(pos);
       } else if (spot.action === "fountain_show") {
         this.seoul?.triggerFountainShow?.(spot.fountainId || null);
@@ -2471,7 +2574,7 @@ class WeeklyLandApp {
       this.atmosphere.launchManualFirework(pos.x, pos.z, 4);
       this.crowd.celebratePlayer();
       this.craft?.recordFireworkShow(pos);
-      this.hud.showToast("불꽃 발사대에서 화려한 카툰 폭죽 4발이 터졌습니다!");
+      this.hud.showToast("불꽃 네 발이 밤하늘을 향해 올라갑니다.");
     } else if (spot.action === "castle") {
       this.atmosphere.launchManualFirework(pos.x, pos.z, 5);
       this.crowd.celebratePlayer();
@@ -3392,16 +3495,28 @@ class WeeklyLandApp {
       this._tmpCarVel.x = 0;
       this._tmpCarVel.z = 0;
     }
-    this.atmosphere.update(dt, atmoCenter, biomeState, this._tmpCarVel);
+    const festivalDt = Math.min(rawDt, 0.2);
+    this.atmosphere.update(dt, atmoCenter, biomeState, this._tmpCarVel, festivalDt);
 
     const skyState = this.atmosphere.getSkyState();
     const isNight = Boolean(skyState.isNight);
+    if (this._festivalView && (!isNight || this.cameraRig.mode !== "drone")) {
+      this._festivalView = false;
+      document.querySelector(".wl-stage-shell")?.classList.remove("is-festival-view");
+    }
     const isRaining = Boolean(this.atmosphere.isRaining());
     const timeKey = this.atmosphere.getTimeKey();
     const nightFactor = timeKey === "night" ? 1.0 : timeKey === "sunset" ? 0.55 : timeKey === "dawn" ? 0.35 : 0.0;
     const sunsetFactor = Math.max(skyState.sunsetFactor || 0, (skyState.dawnFactor || 0) * 0.85, timeKey === "sunset" ? 0.85 : 0);
     const snowAmount = skyState.snowAmount || 0;
     const targetWet = isRaining ? 1.0 : 0.0;
+    const elev = timeKey === "night" ? -4 : timeKey === "sunset" ? 5 : timeKey === "dawn" ? 8 : 34;
+    const turb = timeKey === "sunset" ? 6.5 : timeKey === "dawn" ? 4.8 : 2.8;
+    this.skyEnv.updateAtmosphere({
+      elevationDeg: elev, azimuthDeg: 145, turbidity: turb, rayleigh: timeKey === "night" ? 0.45 : 1.45,
+      nightFactor, isRaining, sunDirection: skyState.sunDir,
+    });
+    const festival = this.atmosphere.getFestivalGlow(this.cameraRig.camera.position);
     this._rainWetness += (targetWet - this._rainWetness) * Math.min(1, realDt * 1.8);
     setRealisticWeatherState({
       nightFactor,
@@ -3412,29 +3527,10 @@ class WeeklyLandApp {
       elapsedSec: this.clock.elapsedTime,
     });
     this.vehicle?.setRainWetness?.(this._rainWetness);
-    if (this.skyEnv) {
-      const elev = timeKey === "night" ? -4 : timeKey === "sunset" ? 5 : timeKey === "dawn" ? 8 : 34;
-      const turb = timeKey === "sunset" ? 6.5 : timeKey === "dawn" ? 4.8 : 2.8;
-      const rayleigh = timeKey === "night" ? 0.45 : timeKey === "sunset" ? 2.6 : 1.45;
-      this.skyEnv.updateAtmosphere({ elevationDeg: elev, azimuthDeg: 145, turbidity: turb, rayleigh, nightFactor, isRaining });
-    }
-    if (this.lights?.dirLight && skyState.sunDir) {
-      const snapX = Math.round(atmoCenter.x / 2) * 2;
-      const snapZ = Math.round(atmoCenter.z / 2) * 2;
-      const sunH = timeKey === "sunset" || timeKey === "dawn" ? 72 : 165;
-      const sunDist = timeKey === "sunset" || timeKey === "dawn" ? 195 : 155;
-      this.lights.dirLight.target.position.set(snapX, 0, snapZ);
-      this.lights.dirLight.position.set(
-        snapX + skyState.sunDir.x * sunDist,
-        Math.max(46, skyState.sunDir.y * sunH + 34),
-        snapZ + skyState.sunDir.z * sunDist
-      );
-      this.lights.dirLight.target.updateMatrixWorld();
-    }
     if (this.bloomPass) {
-      // 낮 과노출/한강 네온 폭발 방지, 노을·야간에만 절제된 글로우 허용
-      const targetStrength = (timeKey === "night" ? 0.22 : timeKey === "sunset" ? 0.11 : isRaining ? 0.09 : 0.05) + (skyState.bloomBoost || 0) * 0.16;
-      const targetThresh = timeKey === "night" ? 0.84 : timeKey === "sunset" ? 0.88 : 0.92;
+      // The HDR threshold favors window interiors, jet exhaust and fireworks over painted surfaces.
+      const targetStrength = (isNight ? 0.21 : 0.115) + festival * 0.13 + (skyState.bloomBoost || 0) * 0.09;
+      const targetThresh = (isNight ? 0.96 : 1.15) - festival * 0.14;
       this.bloomPass.strength += (targetStrength - this.bloomPass.strength) * Math.min(1, dt * 4);
       this.bloomPass.threshold += (targetThresh - this.bloomPass.threshold) * Math.min(1, dt * 4);
     }
@@ -3538,7 +3634,9 @@ class WeeklyLandApp {
       this._updateRallyHud(rallySnap);
     }
 
-    const isFlying = Boolean(this.hasEntered && this.jet?.active);
+    const isFlying = isFlyingNow;
+    const jetWeather = { isNight, rainWetness: this._rainWetness, cameraPos: this.cameraRig.camera.position,
+      volumetric: this.perf.volumetric, cockpit: this.cameraRig.mode === "jet_cockpit", festivalDt };
     let jetTele = null;
     if (isFlying) {
       const jetInput = {
@@ -3551,7 +3649,17 @@ class WeeklyLandApp {
         afterburner: this.keys.sprint || this._jetHudHold.afterburner,
         airbrake: this.keys.jump || this._jetHudHold.airbrake,
       };
-      this.jet.update(dt, jetInput, { isNight, nightFactor, sunsetFactor, rainWetness: this._rainWetness, cameraPos: this.cameraRig.camera.position });
+      if (this.jet.festivalFlight) {
+        const steering = jetInput.forward || jetInput.backward || jetInput.left || jetInput.right ||
+          Math.abs(jetInput.analogX) > 0.18 || Math.abs(jetInput.analogY) > 0.18;
+        if (steering || jetInput.afterburner || jetInput.airbrake || timeKey !== "night") {
+          this._endFestivalFlight("직접 조종으로 전환했습니다.");
+        }
+      }
+      this.jet.update(dt, jetInput, jetWeather);
+      if (this.jet.festivalFlight?.progress >= 1) {
+        this._endFestivalFlight("한강 관람 코스 완료 · 직접 조종으로 전환했습니다.");
+      }
       jetTele = this.jet.getTelemetry();
       this.crowd.player.position.set(jetTele.x, jetTele.y, jetTele.z);
       this._updateJetHud(jetTele);
@@ -3570,7 +3678,7 @@ class WeeklyLandApp {
         this.cameraRig.addTrauma(0.24);
       }
     } else {
-      this.jet?.update(dt, {}, { isNight, nightFactor, sunsetFactor, rainWetness: this._rainWetness, cameraPos: this.cameraRig.camera.position });
+      this.jet?.update(dt, {}, jetWeather);
       this.audio.updateJetEngine({ active: false });
     }
     const jetEmitState = isFlying ? this.jet?.getParticleEmissionState?.() : null;
@@ -3592,6 +3700,7 @@ class WeeklyLandApp {
       sunsetFactor,
       rainWetness: this._rainWetness,
       elapsed: this.clock.elapsedTime,
+      festival,
     });
     if (this.particles && this.perf.particles) {
       if (isDriving && latestEmitState) {
@@ -3603,6 +3712,7 @@ class WeeklyLandApp {
       this.particles.emitBoatSpray(dt, this.seoul?.boats || [], camPos);
       this.particles.update(dt, {
         cameraPos: camPos,
+        flight: isFlying,
         carVelX: this._tmpCarVel.x,
         carVelZ: this._tmpCarVel.z,
         nightFactor,
@@ -3620,10 +3730,11 @@ class WeeklyLandApp {
       const curBoost = this.gradePass.uniforms.uSpeedBoost.value || 0;
       this.gradePass.uniforms.uSpeedBoost.value = curBoost + (targetBoost - curBoost) * Math.min(1, dt * 8);
       this.gradePass.uniforms.uNightFactor.value = nightFactor;
+      this.gradePass.uniforms.uFlight.value = isFlying ? 1 : 0;
+      this.gradePass.uniforms.uFestival.value = festival;
       if (this.gradePass.uniforms.uRainWetness) this.gradePass.uniforms.uRainWetness.value = this._rainWetness;
       if (this.gradePass.uniforms.uSunsetFactor) this.gradePass.uniforms.uSunsetFactor.value = sunsetFactor;
       if (this.gradePass.uniforms.uSnowAmount) this.gradePass.uniforms.uSnowAmount.value = snowAmount;
-      if (this.gradePass.uniforms.uTime) this.gradePass.uniforms.uTime.value = this.clock.elapsedTime;
     }
 
     const riding = this.crowd.player.riding;
@@ -3673,9 +3784,11 @@ class WeeklyLandApp {
         cockpitEye: jetTele.cockpitEye,
         rootMatrixWorld: jetTele.rootMatrixWorld,
       } : null,
+      festivalTarget: this.jet?.festivalFlight ? this.atmosphere.fireworkShow.aim : null,
       panInput: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect" ? this.keys : null,
     });
     this.cameraRig.camera.updateMatrixWorld();
+    this._syncSunLighting(skyState.sunDir, atmoCenter, { flight: isFlying, rain: isRaining, night: isNight });
 
     // Codex P1 #9: 카메라 갱신 직후 God-ray 투영 및 MotionBlur 속도 계산(1프레임 지연 제거 + 비활성 패스 카피 스킵)
     const postCamPos = this.cameraRig.camera.position;

@@ -328,6 +328,13 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
               <span>드론 시점</span>
             </button>
+            <button type="button" class="wl-hud-btn" id="btn-wl-firework" title="여의도 한강의 불꽃축제 관람 시점으로 이동">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M5 5l4 4m6 6 4 4m0-14-4 4m-6 6-4 4"/></svg>
+              <span>한강 불꽃축제</span>
+            </button>
+            <button type="button" class="wl-hud-btn" id="btn-wl-firework-flight" title="제트기를 타고 한강 불꽃축제를 따라 자동 비행">
+              <span>불꽃축제 비행</span>
+            </button>
             <button type="button" class="wl-hud-btn is-architect" id="btn-wl-architect" title="월드 빌더 모드 전환">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
               <span>세계 건설</span>
@@ -419,6 +426,7 @@
             <span><i style="background:#0052A4"></i>1호선</span>
             <span><i style="background:#996CAC"></i>5호선</span>
             <span><i style="background:#BDB092"></i>9호선</span>
+            <span><i style="background:#67e8f9"></i>한강버스</span>
           </div>
           <div class="wl-minimap-chips" role="group" aria-label="서울 주요 거점 빠른 이동">
             <button type="button" class="wl-mm-chip" data-mm-poi="poi-gangnam">강남</button>
@@ -433,6 +441,10 @@
             <button type="button" class="wl-mm-chip" data-mm-poi="poi-ydp">영등포</button>
             <button type="button" class="wl-mm-chip" data-mm-poi="poi-sindorim">신도림</button>
             <button type="button" class="wl-mm-chip" data-mm-poi="poi-sadang">사당</button>
+            <button type="button" class="wl-mm-chip" data-mm-poi="poi-cheongwadae">청와대</button>
+            <button type="button" class="wl-mm-chip" data-mm-poi="poi-samcheong">삼청동</button>
+            <button type="button" class="wl-mm-chip" data-mm-poi="poi-seosulla">서순라길</button>
+            <button type="button" class="wl-mm-chip" data-mm-dock="yeouido">한강버스</button>
           </div>
           <div class="wl-minimap-foot">
             <span class="wl-stat-mono" id="wl-minimap-coords">X 487 · Z 623</span>
@@ -847,7 +859,7 @@
           </div>
         </div>
         <div class="wl-jet-ab-row">
-          <span class="wl-jet-ab-lbl">AB</span>
+          <span class="wl-jet-ab-lbl" id="wl-jet-ab-label">AB</span>
           <div class="wl-car-track"><div class="wl-jet-ab-fill" id="wl-jet-ab-fill" style="width:100%"></div></div>
           <span class="wl-jet-status-pill" id="wl-jet-status">순항 비행 · W 상승 / S 하강</span>
         </div>
@@ -857,6 +869,7 @@
           <button type="button" class="wl-hud-btn" id="btn-jet-roll" title="360° 배럴롤 &amp; 에어쇼 연막 (Q)"><kbd>Q</kbd> 연막</button>
           <button type="button" class="wl-hud-btn" id="btn-jet-cam" title="체이스 / 조종석 1인칭 시점 (V)"><kbd>V</kbd> 조종석</button>
           <button type="button" class="wl-hud-btn" id="btn-jet-swap" title="KF-21 / T-50B 블랙이글스 교체 (C)"><kbd>C</kbd> 기체</button>
+          <button type="button" class="wl-hud-btn" id="btn-jet-festival-flight" aria-pressed="false" title="한강 관람 코스 시작 또는 직접 조종 전환">축제 코스</button>
           <button type="button" class="wl-hud-btn is-danger" id="btn-jet-land" title="차량 드라이브 모드 착륙 복귀 (F)"><kbd>F</kbd> 착륙</button>
         </div>
       </aside>
@@ -866,7 +879,7 @@
       <div class="wl-hud-panel wl-toast" id="wl-toast" role="status" aria-live="polite" hidden></div>
       <div class="sc-festival-banner" id="sanctuary-festival-banner" role="status" aria-live="polite" hidden>
         <span class="sc-festival-badge" id="festival-banner-badge">야간 축제</span>
-        <span class="sc-festival-text" id="festival-banner-text">잠시 후 위클리랜드 밤하늘에 화려한 불꽃축제가 시작됩니다!</span>
+        <span class="sc-festival-text" id="festival-banner-text">여의도 한강 불꽃축제</span>
       </div>
 
       <!-- Architect Mode Right Inspector -->

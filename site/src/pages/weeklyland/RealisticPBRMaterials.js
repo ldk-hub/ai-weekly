@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
+import { surfaceNoise } from "./SeoulSurfaceMaps.js";
 
 /**
  * Weekly Seoul — OpenGame Photorealistic PBR Architectural, Ground, Road & HDRI Pipeline
@@ -1142,15 +1143,19 @@ export function getRealisticWaterNormalMap() {
     const ty = (y / size) * Math.PI * 2;
     for (let x = 0; x < size; x++) {
       const tx = (x / size) * Math.PI * 2;
-      const w =
-        Math.sin(tx * 3 + ty * 2) * 0.32 +
-        Math.cos(tx * 5 - ty * 4) * 0.24 +
-        Math.sin(tx * 9 + ty * 7) * 0.16 +
-        Math.cos(tx * 14 - ty * 11) * 0.10;
-      hBuf[y * size + x] = 0.5 + w * 0.35;
+      const u = x / size;
+      const v = y / size;
+      const swell = surfaceNoise(u, v, 6, 13, 17);
+      const crossWave = surfaceNoise(u, v, 13, 18, 3);
+      const ripples = Math.sin(tx * 2 + ty * 5 + swell * 4.7);
+      hBuf[y * size + x] = swell * 0.22 + crossWave * 0.16 + ripples * 0.11;
     }
   }
-  const normalMap = buildProceduralNormalFromHeight(hBuf, size, 2.2);
+  const normalMap = buildProceduralNormalFromHeight(hBuf, size, 2.25);
+  normalMap.minFilter = THREE.LinearMipmapLinearFilter;
+  normalMap.magFilter = THREE.LinearFilter;
+  normalMap.generateMipmaps = true;
+  normalMap.anisotropy = 4;
   normalMap.repeat.set(64, 64);
   _pbrTexCache.set("waterNormal", normalMap);
   return normalMap;
@@ -1184,6 +1189,8 @@ export class RealisticSkyEnvironment {
     this._activeSlot = "day";
     this._hdriRTs = new Map();
     this._hdriRaw = new Map();
+    this._nightBackdrops = new Map();
+    this._disposed = false;
 
     this.updateAtmosphere({ elevationDeg: 34, azimuthDeg: 145, turbidity: 3.2, rayleigh: 1.5, nightFactor: 0 });
     this._preloadRealHDRIs();
@@ -1201,6 +1208,7 @@ export class RealisticSkyEnvironment {
       loader.load(
         url,
         (hdrTex) => {
+          if (this._disposed) { hdrTex.dispose(); return; }
           // RGBELoader 기본 출력 HalfFloatType(Uint16Array) 및 Float32Array 모두 디코딩해
           // RGB 공통 비율 소프트-니 압축 후 재인코딩한다 (야간 HDR 최대 64992 핫스팟과 청록 폭발 원천 제어).
           const imgData = hdrTex?.image?.data;
@@ -1249,8 +1257,8 @@ export class RealisticSkyEnvironment {
           this._hdriRTs.set(slot, rt);
           this._hdriRaw.set(slot, hdrTex);
           _assetStats.hdriLoaded = this._hdriRTs.size;
-          if (slot === this._activeSlot) {
-            this._applyRealHdri(slot);
+          if (slot === this._activeSlot || (slot === "rain" && this._activeSlot === "night" && this._nightOvercast)) {
+            this._applyRealHdri(this._activeSlot);
           }
         },
         undefined,
@@ -1313,6 +1321,57 @@ export class RealisticSkyEnvironment {
     return tex;
   }
 
+  _getNightHdrBackdrop() {
+    const rainy = this._nightOvercast && this._hdriRaw.has("rain");
+    const key = rainy ? "clouds" : "clear";
+    if (this._nightBackdrops.has(key)) return this._nightBackdrops.get(key);
+    const night = this._hdriRaw.get("night")?.image;
+    if (!night) return this._getNightSkyBackdropTex();
+    const clouds = rainy ? this._hdriRaw.get("rain").image : night;
+    const width = 512;
+    const height = 256;
+    const data = new Uint16Array(width * height * 4);
+    const horizon = new THREE.Color(rainy ? 0x233147 : 0x1c2d49);
+    const zenith = new THREE.Color(rainy ? 0x101822 : 0x070f21);
+    const radiance = new THREE.Color();
+    const low = new THREE.Color(0x080e19);
+    const get = (raw, u, v, channel) => {
+      const x = Math.min(raw.width - 1, Math.floor(u * raw.width));
+      const y = Math.min(raw.height - 1, Math.floor((1 - v) * raw.height));
+      const value = raw.data[(y * raw.width + x) * 4 + channel];
+      return raw.data instanceof Uint16Array ? THREE.DataUtils.fromHalfFloat(value) : value;
+    };
+    for (let j = 0; j < height; j++) {
+      const v = (j + 0.5) / height;
+      const groundFade = THREE.MathUtils.smoothstep(v, 0.33, 0.51);
+      const skyFade = THREE.MathUtils.smoothstep(v, 0.50, 0.96);
+      const skyImageWeight = THREE.MathUtils.smoothstep(v, 0.61, 0.79);
+      for (let i = 0; i < width; i++) {
+        const u = (i + 0.5) / width;
+        // Suppress the photographed horizon and street fixtures, preserve sky texture and angular variation.
+        const luminance = 0.2126 * get(clouds, u, v, 0) + 0.7152 * get(clouds, u, v, 1) + 0.0722 * get(clouds, u, v, 2);
+        const cloudLift = Math.min(rainy ? 0.032 : 0.015, luminance * (rainy ? 0.012 : 0.42)) * skyImageWeight;
+        radiance.copy(horizon).lerp(zenith, skyFade).lerp(low, 1 - groundFade);
+        const index = (j * width + i) * 4;
+        data[index] = THREE.DataUtils.toHalfFloat(radiance.r + cloudLift * 0.67);
+        data[index + 1] = THREE.DataUtils.toHalfFloat(radiance.g + cloudLift * 0.90);
+        data[index + 2] = THREE.DataUtils.toHalfFloat(radiance.b + cloudLift);
+        data[index + 3] = THREE.DataUtils.toHalfFloat(1);
+      }
+    }
+    const tex = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.HalfFloatType);
+    tex.name = rainy ? "Night HDRI with overcast detail" : "Night HDRI sky";
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.minFilter = tex.magFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+    this._nightBackdrops.set(key, tex);
+    return tex;
+  }
+
+  getState() {
+    return { slot: this._activeSlot, hdri: this._hdriRTs.has(this._activeSlot), visibleSky: this.scene.background?.name || "" };
+  }
+
   _applyRealHdri(slot) {
     const rt = this._hdriRTs.get(slot);
     const raw = this._hdriRaw.get(slot);
@@ -1322,15 +1381,14 @@ export class RealisticSkyEnvironment {
     }
     this.scene.environment = rt.texture;
     if (slot === "night") {
-      // 소프트-니 압축된 실제 360도 야간 도시 HDRI(night_urban_1k.hdr)를 PMREM 환경반사(IBL)에 그대로 적용하고,
-      // 배경 하늘은 지상 가로등/나무 사진 왜곡이 없는 깨끗한 서울 야간 스카이글로우 그라디언트로 분리한다.
-      this.scene.background = this._getNightSkyBackdropTex();
+      this.scene.background = this._getNightHdrBackdrop();
       this.scene.backgroundIntensity = 1.0;
       this.scene.backgroundBlurriness = 0.0;
-      this.scene.environmentIntensity = 1.15;
+      this.scene.environmentIntensity = this._nightOvercast ? 0.75 : 0.96;
       this.sky.visible = false;
       _assetStats.nightHdriActive = true;
     } else if (slot === "rain") {
+      raw.name = "Overcast HDRI";
       this.scene.background = raw;
       this.scene.backgroundIntensity = 0.72;
       this.scene.backgroundBlurriness = 0.0;
@@ -1338,8 +1396,9 @@ export class RealisticSkyEnvironment {
       this.sky.visible = false;
       _assetStats.nightHdriActive = false;
     } else {
+      raw.name = slot === "sunset" ? "Twilight HDRI" : "Day HDRI";
       this.scene.background = raw;
-      this.scene.backgroundIntensity = slot === "sunset" ? 0.92 : 1.0;
+      this.scene.backgroundIntensity = slot === "sunset" ? 0.88 : 0.96;
       this.scene.backgroundBlurriness = 0.0;
       this.scene.environmentIntensity = slot === "sunset" ? 0.82 : 0.92;
       this.sky.visible = false;
@@ -1357,13 +1416,30 @@ export class RealisticSkyEnvironment {
     mieDirectionalG = 0.82,
     nightFactor = 0,
     isRaining = false,
+    sunDirection = null,
   } = {}) {
     const slot = nightFactor >= 0.78 ? "night" : isRaining ? "rain" : nightFactor >= 0.25 ? "sunset" : "day";
     const slotChanged = slot !== this._activeSlot;
     this._activeSlot = slot;
+    const nightWeatherChanged = this._nightOvercast !== isRaining;
+    this._nightOvercast = isRaining;
+    const hasHdr = this._hdriRTs.has(slot);
+    const hasSun = slot === "day" || slot === "sunset";
+    let skyYaw = 0;
+    if (hasHdr && hasSun && sunDirection) {
+      // The solar disc in the shipped maps is at u=.625 (day) and u=.6045 (twilight).
+      // Rotate both the panorama and the PMREM to match the same key light and water glint.
+      const azimuth = Math.atan2(sunDirection.z, sunDirection.x);
+      const sourceAzimuth = (slot === "day" ? 0.125 : 0.1045) * Math.PI * 2;
+      const altitude = THREE.MathUtils.degToRad(slot === "day" ? 47.4 : 2.1);
+      skyYaw = sourceAzimuth - azimuth;
+      sunDirection.set(Math.cos(azimuth) * Math.cos(altitude), Math.sin(altitude), Math.sin(azimuth) * Math.cos(altitude));
+    }
+    this.scene.backgroundRotation.y = skyYaw;
+    this.scene.environmentRotation.y = skyYaw;
 
-    if (this._hdriRTs.has(slot)) {
-      if (slotChanged || this.sky.visible || (slot === "night" && !_assetStats.nightHdriActive)) {
+    if (hasHdr) {
+      if (slotChanged || this.sky.visible || (slot === "night" && (!_assetStats.nightHdriActive || nightWeatherChanged))) {
         this._applyRealHdri(slot);
       }
       return;
@@ -1373,6 +1449,7 @@ export class RealisticSkyEnvironment {
     if (slot === "night") {
       this.scene.environment = this._getNightFallbackRT().texture;
       this.scene.background = this._getNightSkyBackdropTex();
+      this.scene.backgroundIntensity = 1.0;
       this.scene.environmentIntensity = 1.1;
       this.sky.visible = false;
       _assetStats.nightHdriActive = false;
@@ -1384,7 +1461,8 @@ export class RealisticSkyEnvironment {
     _assetStats.nightHdriActive = false;
     const phi = THREE.MathUtils.degToRad(90 - elevationDeg);
     const theta = THREE.MathUtils.degToRad(azimuthDeg);
-    this._sunVec.setFromSphericalCoords(1, phi, theta);
+    if (sunDirection) this._sunVec.copy(sunDirection);
+    else this._sunVec.setFromSphericalCoords(1, phi, theta);
 
     for (const s of [this.sky, this._envSky]) {
       const u = s.material.uniforms;
@@ -1395,7 +1473,7 @@ export class RealisticSkyEnvironment {
       u.sunPosition.value.copy(this._sunVec);
     }
 
-    const bucketKey = `${Math.round(elevationDeg / 6)}_${Math.round(nightFactor * 4)}`;
+    const bucketKey = slot;
     if (bucketKey !== this._lastPresetKey || !this._envRT) {
       this._lastPresetKey = bucketKey;
       const nextRT = this.pmrem.fromScene(this._envScene, 0.035);
@@ -1410,6 +1488,13 @@ export class RealisticSkyEnvironment {
   }
 
   dispose() {
+    this._disposed = true;
+    this.scene.remove(this.sky);
+    this.sky.geometry.dispose();
+    this.sky.material.dispose();
+    this._envSky.geometry.dispose();
+    this._envSky.material.dispose();
+    for (const tex of this._nightBackdrops.values()) tex.dispose();
     if (this._envRT) this._envRT.dispose();
     if (this._nightSafeRT) this._nightSafeRT.dispose();
     if (this._nightSkyTex?.dispose) this._nightSkyTex.dispose();
@@ -1434,12 +1519,13 @@ export function createSeoulGradeShader() {
       tDiffuse: { value: null },
       uSpeedBoost: { value: 0 },
       uNightFactor: { value: 0 },
+      uFlight: { value: 0 },
+      uFestival: { value: 0 },
       uRainWetness: { value: 0 },
       uSunsetFactor: { value: 0 },
       uSnowAmount: { value: 0 },
-      uTime: { value: 0 },
       uVignette: { value: 0.16 },
-      uContrast: { value: 1.05 },
+      uContrast: { value: 1.027 },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -1452,10 +1538,11 @@ export function createSeoulGradeShader() {
       uniform sampler2D tDiffuse;
       uniform float uSpeedBoost;
       uniform float uNightFactor;
+      uniform float uFlight;
+      uniform float uFestival;
       uniform float uRainWetness;
       uniform float uSunsetFactor;
       uniform float uSnowAmount;
-      uniform float uTime;
       uniform float uVignette;
       uniform float uContrast;
       varying vec2 vUv;
@@ -1481,15 +1568,15 @@ export function createSeoulGradeShader() {
 
         // 1. Subtle physical corner lens dispersion (0.0007 resting, ramping cleanly with speed boost)
         vec2 dir = radial > 0.0001 ? centered / radial : vec2(0.0);
-        float shift = (0.0007 + boost * 0.0036) * edgeMask;
-        float caMix = clamp(0.24 + boost * 0.56, 0.0, 0.80);
+        float shift = (0.00045 + boost * 0.0022) * edgeMask;
+        float caMix = (0.17 + boost * 0.38) * (1.0 - uFlight * 0.70);
         float rSample = texture2D(tDiffuse, clamp(vUv + dir * shift, 0.0, 1.0)).r;
         float bSample = texture2D(tDiffuse, clamp(vUv - dir * shift, 0.0, 1.0)).b;
         col.r = mix(col.r, rSample, caMix);
         col.b = mix(col.b, bSample, caMix);
 
         // 2. Optical film Halation (warm crimson-amber emulsion halo around bright highlights, strongest at night/sunset)
-        float halWeight = 0.055 + night * 0.13 + sunset * 0.08 + rain * 0.04;
+        float halWeight = 0.025 + night * 0.045 + sunset * 0.037 + uFestival * 0.07;
         vec2 hOff = vec2(0.0032, 0.0056);
         vec3 h1 = texture2D(tDiffuse, clamp(vUv + vec2( hOff.x,  0.0), 0.0, 1.0)).rgb;
         vec3 h2 = texture2D(tDiffuse, clamp(vUv + vec2(-hOff.x,  0.0), 0.0, 1.0)).rgb;
@@ -1497,17 +1584,17 @@ export function createSeoulGradeShader() {
         vec3 h4 = texture2D(tDiffuse, clamp(vUv + vec2( 0.0, -hOff.y), 0.0, 1.0)).rgb;
         vec3 avgBlur = (h1 + h2 + h3 + h4) * 0.25;
         float blurPeak = max(avgBlur.r, max(avgBlur.g, avgBlur.b));
-        float halMask = smoothstep(0.74, 1.0, blurPeak);
+        float halMask = smoothstep(1.03, 2.3, blurPeak);
         col += vec3(1.0, 0.34, 0.12) * (halMask * halWeight * clamp(vec3(1.0) - col * 0.55, 0.0, 1.0));
 
         // 3. AgX-inspired highlight desaturation shoulder (creamy filmic highlight rolloff, zero neon clipping)
         float peak = max(col.r, max(col.g, col.b));
-        float agxKnee = smoothstep(0.68, 1.0, peak);
+        float agxKnee = smoothstep(0.92, 3.8, peak);
         float lumaPre = dot(col, vec3(0.2126, 0.7152, 0.0722));
         col = mix(col, vec3(lumaPre) * vec3(1.01, 1.00, 0.985), agxKnee * 0.34);
 
         // Soft shadow lift at night so car bodies & asphalt never crush to dead black void
-        col = mix(col, col + vec3(0.012, 0.018, 0.028) * (1.0 - smoothstep(0.0, 0.28, lumaPre)), night * 0.85);
+        col += vec3(0.0045, 0.0065, 0.0095) * (1.0 - smoothstep(0.0, 0.25, lumaPre)) * night;
 
         // 4. Filmic S-curve contrast around mid-tones + split-tone weather/time Color Balance (선형 HDR 보존 — 선행 0..1 클립 제거!)
         float contrastAmt = clamp(uContrast + boost * 0.03 + rain * 0.025, 0.92, 1.24);
@@ -1529,13 +1616,13 @@ export function createSeoulGradeShader() {
         col *= mix(vec3(1.0), highTint, highW * 0.55);
 
         // Saturation tuning (slight moody desaturation in rain, crisp pop in day/sunset)
-        float sat = 1.05 + boost * 0.06 + sunset * 0.05 - rain * 0.10 - snow * 0.06;
+        float sat = 1.026 + sunset * 0.046 + uFestival * 0.065 - rain * 0.11 - snow * 0.07 - uFlight * 0.04;
         col = max(mix(vec3(luma), col, sat), vec3(0.0));
 
         // Dynamic speed-boost radial intensity pulse
         if (boost > 0.005) {
           vec3 boostTint = mix(vec3(0.18, 0.52, 0.95), vec3(0.95, 0.55, 0.16), smoothstep(0.55, 1.0, radial));
-          col += boostTint * (edgeMask * boost * 0.075) * max(0.0, 1.0 - luma * 0.65);
+          col += boostTint * (edgeMask * boost * mix(0.034, 0.009, uFlight)) * max(0.0, 1.0 - luma * 0.65);
         }
 
         // Crisp edge vignette
@@ -1543,14 +1630,13 @@ export function createSeoulGradeShader() {
         float vig = 1.0 - smoothstep(0.45, 1.20, radial) * vigStrength;
         col *= vig;
 
-        // 5. Strictly-final organic 35mm micro film grain (breaks overly clean digital CG sheen)
-        float gSeed = gradeHash(gl_FragCoord.xy + vec2(fract(uTime * 17.3) * 197.0, fract(uTime * 23.1) * 131.0)) - 0.5;
-        float grainAmt = (0.015 + night * 0.009 + rain * 0.006) * (0.45 + 0.55 * max(0.0, 1.0 - clamp(luma, 0.0, 1.0)));
-        col = max(col + vec3(gSeed) * grainAmt, vec3(0.0));
-
+        // Display-space dither keeps fine dark surfaces clean and does not amplify HDR bloom.
         gl_FragColor = vec4(col, baseTex.a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        float gSeed = gradeHash(gl_FragCoord.xy) - 0.5;
+        float grainAmt = mix(0.005, 0.0028, uFlight) * (0.36 + 0.64 * smoothstep(0.06, 0.42, luma));
+        gl_FragColor.rgb = clamp(gl_FragColor.rgb + gSeed * grainAmt, 0.0, 1.0);
       }
     `,
   };

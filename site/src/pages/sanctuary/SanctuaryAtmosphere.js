@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { STAGE_PALETTES, STAGE_IDS } from "../weeklyland/ParkThemeStages.js";
+import { SeoulFireworks, FESTIVAL_MOVEMENTS } from "./SeoulFireworks.js";
 
 const SEASONS = ["spring", "rain", "summer", "autumn", "winter"];
 const SEASON_LABELS = {
@@ -17,7 +18,7 @@ const TIME_PRESETS = {
   night: 0.94,
 };
 
-// Module-level texture cache: prevents GPU CanvasTexture leaks across thousands of firework bursts
+// Shared weather particle textures.
 const PARTICLE_TEX_CACHE = new Map();
 
 function getSoftParticleTexture(shape = "circle") {
@@ -111,36 +112,6 @@ const SEASON_TARGETS = {
   winter: { hi: new THREE.Color(0xffffff), mid: new THREE.Color(0xe2e8f0), dark: new THREE.Color(0x64748b), ground: new THREE.Color(0xdbeafe), ave: new THREE.Color(0xf1f5f9) },
 };
 
-const FIREWORK_PALETTES = [
-  [0xfbbf24, 0xfef08a, 0xf97316], // Royal Gold & Amber
-  [0x38bdf8, 0xe0f2fe, 0x818cf8], // Starlight Cyan & Indigo
-  [0xf43f5e, 0xfbcfe8, 0xfbbf24], // Rose Crimson & Gold
-  [0x34d399, 0xa7f3d0, 0x38bdf8], // Aurora Emerald & Sky
-  [0xc084fc, 0xf5d0fe, 0x60a5fa], // Violet Nebula
-];
-
-const SHOW_SCRIPT = [
-  { t: 0.0, pattern: "chrysanthemum", ox: -22, oz: -18, targetY: 28 },
-  { t: 0.55, pattern: "chrysanthemum", ox: 22, oz: -18, targetY: 31 },
-  { t: 1.2, pattern: "willow", ox: 0, oz: -26, targetY: 36 },
-  { t: 2.0, pattern: "ring", ox: -30, oz: -10, targetY: 27 },
-  { t: 2.6, pattern: "ring", ox: 30, oz: -10, targetY: 29 },
-  { t: 3.4, pattern: "chrysanthemum", ox: -14, oz: -24, targetY: 34 },
-  { t: 3.9, pattern: "willow", ox: 16, oz: -22, targetY: 33 },
-  { t: 4.8, pattern: "ring", ox: 0, oz: -16, targetY: 31 },
-  { t: 5.6, pattern: "chrysanthemum", ox: -32, oz: -16, targetY: 30 },
-  { t: 6.1, pattern: "chrysanthemum", ox: 32, oz: -16, targetY: 30 },
-  { t: 7.0, pattern: "willow", ox: -18, oz: -20, targetY: 37 },
-  { t: 7.4, pattern: "willow", ox: 18, oz: -20, targetY: 37 },
-  // Grand Finale Salvo!
-  { t: 8.2, pattern: "chrysanthemum", ox: -28, oz: -16, targetY: 30 },
-  { t: 8.45, pattern: "ring", ox: 0, oz: -24, targetY: 40 },
-  { t: 8.7, pattern: "chrysanthemum", ox: 28, oz: -16, targetY: 30 },
-  { t: 9.15, pattern: "willow", ox: -15, oz: -18, targetY: 35 },
-  { t: 9.4, pattern: "willow", ox: 15, oz: -18, targetY: 35 },
-  { t: 9.8, pattern: "chrysanthemum", ox: 0, oz: -14, targetY: 42 },
-];
-
 /**
  * Manages Day/Night cycles, 4-Season foliage & weather particles, starry night sky,
  * and a Night-Only Announced Grand Fireworks Festival with zero per-frame allocations.
@@ -177,16 +148,14 @@ export class SanctuaryAtmosphere {
     this._biomeBloomBoost = 0;
     this._biomeTintStrength = 0.12;
 
-    this.fireworks = [];
     this._heroPos = new THREE.Vector3();
 
     // Night-only Festival State Machine: "idle" -> "announcing" -> "show" -> "cooldown"
     this.festivalPhase = "idle";
     this.festivalTimer = 0;
     this.nightWaitTimer = 2.0;
-    this.festivalScriptIdx = 0;
+    this.festivalMovement = 0;
     this.lastAnnouncedSec = -1;
-    this._festivalCenter = new THREE.Vector3(0, 0, 0);
 
     // Pre-allocated Emotional Atmospheric Sky Palettes (Zero GC pressure in 60fps loop!)
     this._palDay = {
@@ -275,12 +244,10 @@ export class SanctuaryAtmosphere {
       sunColor: this._tmpSun,
     };
 
-    // Shared firework rocket geometry + single pre-allocated flash PointLight (no shader recompiles!)
-    this._rocketGeo = new THREE.SphereGeometry(0.18, 6, 6);
-    this.fireworkLight = new THREE.PointLight(0xfbbf24, 0, 34);
-    this.fireworkLight.position.set(0, 10, 0);
-    this.scene.add(this.fireworkLight);
-    this._flashIntensity = 0;
+    this.fireworkShow = new SeoulFireworks(scene, {
+      ...callbacks.fireworks,
+      onBurst: (event) => this.onFestivalEvent?.(event),
+    });
 
     this._buildSkyStars();
     this._buildWeatherParticles();
@@ -426,7 +393,7 @@ export class SanctuaryAtmosphere {
       fog: false,
     });
     this._moonSprite = new THREE.Sprite(this._moonMat);
-    this._moonSprite.scale.set(92, 92, 1);
+    this._moonSprite.scale.set(56, 56, 1);
     this._moonSprite.frustumCulled = false;
     this.scene.add(this._moonSprite);
   }
@@ -520,18 +487,21 @@ export class SanctuaryAtmosphere {
   }
 
   launchManualFirework(x, z, salvoCount = 3) {
-    const patterns = ["chrysanthemum", "ring", "willow"];
-    for (let i = 0; i < salvoCount; i++) {
-      setTimeout(() => {
-        this._festivalCenter.set(x, 0, z);
-        this._spawnFestivalRocket({
-          ox: (Math.random() - 0.5) * 14,
-          oz: (Math.random() - 0.5) * 14,
-          targetY: 26 + Math.random() * 14,
-          pattern: patterns[i % patterns.length],
-        });
-      }, i * 240);
-    }
+    this.fireworkShow.launchManual(x, z, salvoCount);
+  }
+
+  requestHanRiverFestival({ restart = false } = {}) {
+    this.setTimeMode("night");
+    if (restart) this.fireworkShow.cancel();
+    else if (this.festivalPhase === "show" || this.festivalPhase === "announcing") return;
+    this.festivalPhase = "idle";
+    this.nightWaitTimer = 0;
+  }
+
+  getFestivalGlow(cameraPosition) {
+    if (this.festivalPhase !== "show" || !cameraPosition) return 0;
+    const dist = cameraPosition.distanceTo(this.fireworkShow.aim);
+    return 1 - THREE.MathUtils.smoothstep(dist, 360, 950);
   }
 
   _reseedWeatherColors(season) {
@@ -561,195 +531,14 @@ export class SanctuaryAtmosphere {
     }
   }
 
-  /**
-   * Internal Night-Festival firework launcher supporting chrysanthemum, willow, and ring patterns.
-   */
-  _spawnFestivalRocket({ ox = 0, oz = -10, targetY = 8.5, pattern = "chrysanthemum" } = {}) {
-    const x = this._festivalCenter.x + ox + (Math.random() - 0.5) * 2.2;
-    const z = this._festivalCenter.z + oz + (Math.random() - 0.5) * 2.2;
-    const pal = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
-
-    const rocketMat = new THREE.MeshBasicMaterial({ color: pal[0] });
-    const rocketMesh = new THREE.Mesh(this._rocketGeo, rocketMat);
-    rocketMesh.position.set(x, 1.4, z);
-    this.scene.add(rocketMesh);
-
-    this.fireworks.push({
-      phase: "rising",
-      pattern,
-      rocketMesh,
-      rocketMat,
-      x,
-      y: 2.0,
-      z,
-      vy: 24.0 + Math.random() * 6.0,
-      targetY,
-      pal,
-      burstPoints: null,
-      burstMat: null,
-      sparks: [],
-      age: 0,
-      life: pattern === "willow" ? 2.8 : 2.3,
-    });
-  }
-
-  _explodeFirework(fw) {
-    if (fw.rocketMesh) {
-      this.scene.remove(fw.rocketMesh);
-      fw.rocketMat.dispose();
-      fw.rocketMesh = null;
-      fw.rocketMat = null;
-    }
-
-    const pattern = fw.pattern || "chrysanthemum";
-    const count = pattern === "chrysanthemum" ? 104 : pattern === "willow" ? 88 : 84;
-    const pos = new Float32Array(count * 3);
-    const col = new Float32Array(count * 3);
-    const sparks = [];
-    const cList = fw.pal.map((hex) => new THREE.Color(hex));
-    const coreGold = new THREE.Color(0xfffbeb);
-
-    const tiltX = (Math.random() - 0.5) * 0.7;
-    const tiltZ = (Math.random() - 0.5) * 0.7;
-
-    for (let i = 0; i < count; i++) {
-      pos[i * 3] = fw.x;
-      pos[i * 3 + 1] = fw.y;
-      pos[i * 3 + 2] = fw.z;
-
-      let vx = 0, vy = 0, vz = 0;
-      let c = cList[i % cList.length];
-
-      if (pattern === "ring") {
-        if (i < 60) {
-          // Crisp tilted glowing ring
-          const ang = (i / 60) * Math.PI * 2;
-          const spd = 6.2 + (Math.random() - 0.5) * 0.45;
-          const rx = Math.cos(ang) * spd;
-          const rz = Math.sin(ang) * spd;
-          vx = rx;
-          vy = rx * tiltX + rz * tiltZ + 1.0;
-          vz = rz;
-        } else {
-          // Sparkling inner core
-          const theta = Math.random() * Math.PI * 2;
-          const phi = Math.acos(2 * Math.random() - 1);
-          const spd = 1.6 + Math.random() * 1.8;
-          vx = Math.sin(phi) * Math.cos(theta) * spd;
-          vy = Math.cos(phi) * spd + 1.0;
-          vz = Math.sin(phi) * Math.sin(theta) * spd;
-          c = coreGold;
-        }
-      } else if (pattern === "willow") {
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        const spd = 2.8 + Math.random() * 4.2;
-        vx = Math.sin(phi) * Math.cos(theta) * spd;
-        vy = Math.cos(phi) * spd + 2.2;
-        vz = Math.sin(phi) * Math.sin(theta) * spd;
-        c = i % 3 === 0 ? coreGold : cList[0];
-      } else {
-        // Chrysanthemum: dual concentric shells
-        const isInner = i < 36;
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        const spd = isInner ? (2.2 + Math.random() * 1.4) : (5.0 + Math.random() * 2.2);
-        vx = Math.sin(phi) * Math.cos(theta) * spd;
-        vy = Math.cos(phi) * spd + 1.3;
-        vz = Math.sin(phi) * Math.sin(theta) * spd;
-        c = isInner ? coreGold : cList[i % cList.length];
-      }
-
-      col[i * 3] = c.r;
-      col[i * 3 + 1] = c.g;
-      col[i * 3 + 2] = c.b;
-      sparks.push({ vx, vy, vz, gravity: pattern === "willow" ? 5.2 : 3.9, drag: pattern === "willow" ? 0.92 : 1.32 });
-    }
-
-    const geom = new THREE.BufferGeometry();
-    geom.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    geom.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    const mat = new THREE.PointsMaterial({
-      map: getSoftParticleTexture(pattern === "willow" ? "circle" : "star"),
-      size: pattern === "willow" ? 2.4 : 2.9,
-      vertexColors: true,
-      transparent: true,
-      opacity: 1,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const pts = new THREE.Points(geom, mat);
-    pts.frustumCulled = false;
-    this.scene.add(pts);
-
-    // 야간 한강 수면에서 폭죽 플래시 포인트 라이트가 과반사되지 않도록 강도를 절제한다.
-    this.fireworkLight.position.set(fw.x, fw.y, fw.z);
-    this.fireworkLight.color.setHex(fw.pal[0]);
-    this._flashIntensity = 2.6;
-    this.fireworkLight.intensity = this._flashIntensity;
-
-    fw.phase = "burst";
-    fw.burstPoints = pts;
-    fw.burstMat = mat;
-    fw.sparks = sparks;
-    fw.age = 0;
-
-    this.onFestivalEvent?.({ phase: "burst", pattern });
-  }
-
-  _updateFireworks(dt) {
-    if (this._flashIntensity > 0.01) {
-      this._flashIntensity = Math.max(0, this._flashIntensity - dt * 13.5);
-      this.fireworkLight.intensity = this._flashIntensity;
-    }
-
-    for (let i = this.fireworks.length - 1; i >= 0; i--) {
-      const fw = this.fireworks[i];
-      if (fw.phase === "rising") {
-        fw.y += fw.vy * dt;
-        fw.rocketMesh.position.y = fw.y;
-        if (fw.y >= fw.targetY) {
-          this._explodeFirework(fw);
-        }
-      } else {
-        fw.age += dt;
-        const p = fw.age / fw.life;
-        if (p >= 1) {
-          this.scene.remove(fw.burstPoints);
-          fw.burstPoints.geometry.dispose();
-          fw.burstMat.dispose();
-          this.fireworks.splice(i, 1);
-          continue;
-        }
-        const posAttr = fw.burstPoints.geometry.attributes.position;
-        for (let k = 0; k < fw.sparks.length; k++) {
-          const sp = fw.sparks[k];
-          const drag = Math.exp(-sp.drag * dt);
-          sp.vx *= drag;
-          sp.vz *= drag;
-          sp.vy = sp.vy * drag - sp.gravity * dt;
-          posAttr.setXYZ(
-            k,
-            posAttr.getX(k) + sp.vx * dt,
-            posAttr.getY(k) + sp.vy * dt,
-            posAttr.getZ(k) + sp.vz * dt
-          );
-        }
-        posAttr.needsUpdate = true;
-        // Twinkle near end of burst
-        const twinkle = p > 0.55 ? (0.78 + 0.22 * Math.sin(fw.age * 28 + i * 3)) : 1.0;
-        fw.burstMat.opacity = Math.max(0, (1 - p * p) * twinkle);
-      }
-    }
-  }
-
   _updateNightFestival(dt, isNight) {
     if (!isNight) {
       if (this.festivalPhase !== "idle") {
         this.festivalPhase = "idle";
         this.festivalTimer = 0;
+        this.nightWaitTimer = 2;
         this.lastAnnouncedSec = -1;
-        this.nightWaitTimer = 2.0;
+        this.fireworkShow.cancel();
         this.onFestivalEvent?.({ phase: "ended", reason: "daylight" });
       }
       return;
@@ -759,52 +548,42 @@ export class SanctuaryAtmosphere {
       this.nightWaitTimer -= dt;
       if (this.nightWaitTimer <= 0) {
         this.festivalPhase = "announcing";
-        this.festivalTimer = 4.0;
+        this.festivalTimer = 4;
         this.lastAnnouncedSec = 4;
-        this._festivalCenter.copy(this._heroPos);
-        this.onFestivalEvent?.({
-          phase: "announcing",
-          countdown: 4,
-          isStart: true,
-        });
+        this.onFestivalEvent?.({ phase: "announcing", countdown: 4, isStart: true });
       }
     } else if (this.festivalPhase === "announcing") {
       this.festivalTimer -= dt;
-      const ceilSec = Math.max(0, Math.ceil(this.festivalTimer));
-      if (ceilSec !== this.lastAnnouncedSec && ceilSec > 0) {
-        this.lastAnnouncedSec = ceilSec;
-        this.onFestivalEvent?.({
-          phase: "announcing",
-          countdown: ceilSec,
-          isStart: false,
-        });
+      const seconds = Math.ceil(this.festivalTimer);
+      if (seconds > 0 && seconds !== this.lastAnnouncedSec) {
+        this.lastAnnouncedSec = seconds;
+        this.onFestivalEvent?.({ phase: "announcing", countdown: seconds });
       }
       if (this.festivalTimer <= 0) {
         this.festivalPhase = "show";
         this.festivalTimer = 0;
-        this.festivalScriptIdx = 0;
-        this._festivalCenter.copy(this._heroPos);
-        this.onFestivalEvent?.({ phase: "show" });
+        this.festivalMovement = 0;
+        this.fireworkShow.start();
+        this.onFestivalEvent?.({ phase: "show", title: FESTIVAL_MOVEMENTS[0].label });
       }
     } else if (this.festivalPhase === "show") {
       this.festivalTimer += dt;
-      while (
-        this.festivalScriptIdx < SHOW_SCRIPT.length &&
-        this.festivalTimer >= SHOW_SCRIPT[this.festivalScriptIdx].t
-      ) {
-        this._spawnFestivalRocket(SHOW_SCRIPT[this.festivalScriptIdx]);
-        this.festivalScriptIdx += 1;
+      this.fireworkShow.showAt(this.festivalTimer);
+      const next = FESTIVAL_MOVEMENTS[this.festivalMovement + 1];
+      if (next && this.festivalTimer >= next.at) {
+        this.festivalMovement++;
+        this.onFestivalEvent?.({ phase: "movement", title: next.label });
       }
-      if (this.festivalScriptIdx >= SHOW_SCRIPT.length && this.festivalTimer > 13.5 && this.fireworks.length === 0) {
+      if (this.fireworkShow.done) {
         this.festivalPhase = "cooldown";
-        this.festivalTimer = 36.0;
+        this.festivalTimer = 36;
         this.onFestivalEvent?.({ phase: "ended", reason: "complete" });
       }
     } else if (this.festivalPhase === "cooldown") {
       this.festivalTimer -= dt;
       if (this.festivalTimer <= 0) {
         this.festivalPhase = "idle";
-        this.nightWaitTimer = 1.0;
+        this.nightWaitTimer = 1;
       }
     }
   }
@@ -822,7 +601,7 @@ export class SanctuaryAtmosphere {
     }
   }
 
-  update(dt, heroPos, biomeState = null, carVel = null) {
+  update(dt, heroPos, biomeState = null, carVel = null, festivalDt = dt) {
     if (heroPos) this._heroPos.copy(heroPos);
 
     // 0. Smooth Spatial Biome Theme Morphing across the Unified Continent
@@ -1074,7 +853,7 @@ export class SanctuaryAtmosphere {
       const moonVis = Math.max(0, (nightFactor - 0.30) / 0.70) * (isRain ? 0.22 : 0.96);
       this._moonMat.opacity = moonVis;
       this._moonSprite.visible = moonVis > 0.02;
-      this._moonSprite.position.set(this._heroPos.x - 420, 178, this._heroPos.z + 185);
+      this._moonSprite.position.set(this._heroPos.x - 420, Math.max(178, this._heroPos.y + 143), this._heroPos.z + 185);
     }
 
     // 2. Advance Season & Foliage Tint
@@ -1199,24 +978,12 @@ export class SanctuaryAtmosphere {
 
     // 4. Night-Only Announced Grand Fireworks Festival
     const isNight = this.getTimeKey() === "night" && nightFactor > 0.55;
-    this._updateNightFestival(dt, isNight);
-    this._updateFireworks(dt);
+    this._updateNightFestival(festivalDt, isNight);
+    this.fireworkShow.update(festivalDt);
   }
 
   dispose() {
-    for (const fw of this.fireworks) {
-      if (fw.rocketMesh) {
-        this.scene.remove(fw.rocketMesh);
-        fw.rocketMat?.dispose();
-      }
-      if (fw.burstPoints) {
-        this.scene.remove(fw.burstPoints);
-        fw.burstPoints.geometry.dispose();
-        fw.burstMat?.dispose();
-      }
-    }
-    this.fireworks.length = 0;
-    this._rocketGeo?.dispose();
+    this.fireworkShow.dispose();
     if (this.stars) {
       this.scene.remove(this.stars);
       this.stars.geometry.dispose();
@@ -1236,9 +1003,6 @@ export class SanctuaryAtmosphere {
       this.scene.remove(this._splashPoints);
       this._splashGeom?.dispose();
       this._splashMat?.dispose();
-    }
-    if (this.fireworkLight) {
-      this.scene.remove(this.fireworkLight);
     }
   }
 }

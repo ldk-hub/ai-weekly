@@ -1060,6 +1060,23 @@ export const SEOUL_SUBWAY_LINES = [
 // =========================================================================
 // Major Seoul POIs across ALL Districts (Minimap Click-Warp + Quick Chips)
 // =========================================================================
+// 서울시 미래한강본부 시설지도 (WATER / HG_BUS)의 공개 선착장 핀.
+// nx/nz는 선착장에서 수심이 깊어지는 쪽이며 지도 좌표는 별도로 보존한다.
+export const SEOUL_HANGANG_BUS_STOPS = [
+  ["magok", "마곡", 37.5750775381, 126.844000573, -0.52, 0.85, true],
+  ["mangwon", "망원", 37.5546067356, 126.8947273394, -0.48, 0.88, false],
+  ["yeouido", "여의도", 37.5289028719, 126.9343600966, 0.59, -0.81, false],
+  ["apgujeong", "압구정", 37.5267215261, 127.0164264684, 0.02, -1, false],
+  ["oksu", "옥수", 37.5388487971, 127.0178321669, 0.05, 1, true],
+  ["seoulforest", "서울숲", 37.537905945, 127.0411175617, -0.34, 0.94, true],
+  ["ttukseom", "뚝섬", 37.5289204364, 127.0664544782, -0.30, 0.95, false],
+  ["jamsil", "잠실", 37.5187994811, 127.0847479877, 0.14, -0.99, false],
+].map(([id, name, lat, lon, nx, nz, low]) => {
+  const [x, z] = projectLatLon(lat, lon);
+  const outsideMap = Math.abs(x) >= SEOUL_WORLD_SIZE / 2 || Math.abs(z) >= SEOUL_WORLD_SIZE / 2;
+  return { id, name, lat, lon, x, z, nx, nz, low, outsideMap };
+});
+
 export const SEOUL_POIS = [
   // 강남 · 서초 · 삼성
   { id: "poi-gangnam", name: "강남역 · 강남대로", shortName: "강남", x: 487.3, z: 622.7, zoneId: "gangnam-jamsil", kind: "station", color: "#00A84D" },
@@ -1082,6 +1099,9 @@ export const SEOUL_POIS = [
 
   // 종로 · 광화문 · 시청 · 남산 · 용산
   { id: "poi-gyeongbokgung", name: "경복궁 근정전 · 경회루", shortName: "경복궁", x: -406.1, z: -1189.9, zoneId: "alpine-winter", kind: "landmark", color: "#f59e0b" },
+  { id: "poi-cheongwadae", name: "청와대 본관 · 대정원", shortName: "청와대", x: -444.3, z: -1345.8, arrivalX: -441.5, arrivalZ: -1321, zoneId: "alpine-winter", kind: "landmark", color: "#659df7" },
+  { id: "poi-samcheong", name: "삼청동 · 삼청로 돌담길", shortName: "삼청동", x: -359.2, z: -1187.2, arrivalZ: -1187.2, zoneId: "alpine-winter", kind: "landmark", color: "#f6c995" },
+  { id: "poi-seosulla", name: "서순라길 · 종묘 서쪽 돌담", shortName: "서순라길", x: -138.6, z: -1073.3, arrivalZ: -1073.3, zoneId: "alpine-winter", kind: "landmark", color: "#f6c995" },
   { id: "poi-gwanghwamun", name: "광화문 · 세종대로", shortName: "광화문", x: -407.9, z: -1030.1, zoneId: "alpine-winter", kind: "landmark", color: "#fbbf24" },
   { id: "poi-jonggak", name: "종각 · 보신각 · 종로타워", shortName: "종각", x: -296.6, z: -981.2, zoneId: "alpine-winter", kind: "station", color: "#0052A4" },
   { id: "poi-ddp", name: "DDP · 흥인지문 (동대문)", shortName: "DDP·동대문", x: 167.7, z: -899.1, zoneId: "alpine-winter", kind: "landmark", color: "#94a3b8" },

@@ -169,10 +169,10 @@ export class ParkCameraRig {
       this.camera.fov = 64;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "jet_chase") {
-      this.targetDistance = 15.2;
+      this.targetDistance = 13.4;
       this.targetPitch = 0.16;
-      this._baseFov = 62;
-      this.camera.fov = 62;
+      this._baseFov = 60;
+      this.camera.fov = 60;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "jet_cockpit") {
       this._baseFov = 74;
@@ -234,7 +234,7 @@ export class ParkCameraRig {
     }
   }
 
-  update(dt, { playerPos, rideSeat, carState, jetState, panInput }) {
+  update(dt, { playerPos, rideSeat, carState, jetState, festivalTarget, panInput }) {
     const stepDt = Math.min(dt, 0.05);
     const damp = 1 - Math.exp(-10 * stepDt);
 
@@ -257,7 +257,7 @@ export class ParkCameraRig {
         eyePos.set(eyeLocal.x, eyeLocal.y, eyeLocal.z);
         if (jetState.rootMatrixWorld) eyePos.applyMatrix4(jetState.rootMatrixWorld);
         else eyePos.set(jetState.x, jetState.y + eyeLocal.y, jetState.z);
-        this.camera.position.lerp(eyePos, 1 - Math.exp(-28 * stepDt));
+        this.camera.position.copy(eyePos);
         this._lookTarget.set(eyePos.x + fwdX * 80, eyePos.y + fwdY * 80, eyePos.z + fwdZ * 80);
         const upRoll = this._reducedMotion ? 0 : THREE.MathUtils.clamp(bank * 0.45, -0.55, 0.55);
         this.camera.up.set(-Math.sin(upRoll) * Math.cos(heading), Math.cos(upRoll), Math.sin(upRoll) * Math.sin(heading)).normalize();
@@ -266,17 +266,23 @@ export class ParkCameraRig {
         return;
       }
 
+      if (festivalTarget) {
+        this._frameFestivalFlight(jetState, festivalTarget, fwdX, fwdZ, stepDt);
+        return;
+      }
+
       // 3인칭 전투기 체이스 캠 (프레임률 독립 exponential smoothing + 선회 뱅킹 롤 + 애프터버너 풀백)
-      const behindDist = (this.targetDistance || 15.2) + (abBoost * 3.2) + Math.min(1.8, (jetState.kmh || 600) / 800);
-      const liftY = 4.4 - fwdY * 0.8;
+      const behindDist = (this.targetDistance || 13.4) + abBoost * 1.8 + Math.min(1.2, (jetState.kmh || 600) / 1050);
+      const liftY = 5.0 - fwdY * 0.7;
+      const sideOffset = 2.3 + bank * 0.75;
       const idealPos = this._tmpJetCam || (this._tmpJetCam = new THREE.Vector3());
       idealPos.set(
-        jetState.x - fwdX * behindDist,
+        jetState.x - fwdX * behindDist + Math.cos(heading) * sideOffset,
         Math.max(4.5, jetState.y - fwdY * behindDist + liftY),
-        jetState.z - fwdZ * behindDist
+        jetState.z - fwdZ * behindDist - Math.sin(heading) * sideOffset
       );
       this.camera.position.lerp(idealPos, 1 - Math.exp(-7.5 * stepDt));
-      this.targetFocus.set(jetState.x + fwdX * 32, jetState.y + fwdY * 28 + 1.0, jetState.z + fwdZ * 32);
+      this.targetFocus.set(jetState.x + fwdX * 6.5, jetState.y + fwdY * 5.5 - 0.20, jetState.z + fwdZ * 6.5);
       this.focus.lerp(this.targetFocus, 1 - Math.exp(-11.0 * stepDt));
       const targetBank = this._reducedMotion ? 0 : THREE.MathUtils.clamp(bank * 0.24, -0.26, 0.26);
       this._bankRoll += (targetBank - this._bankRoll) * Math.min(1, stepDt * 6.0);
@@ -517,6 +523,27 @@ export class ParkCameraRig {
     );
     this.camera.lookAt(this.focus);
     this._applyDynamicFovAndTrauma(stepDt);
+  }
+
+  _frameFestivalFlight(jet, target, fwdX, fwdZ, dt) {
+    const outward = this._festivalOutward ??= new THREE.Vector3();
+    const desired = this._festivalCamera ??= new THREE.Vector3();
+    const toJet = this._festivalJetSight ??= new THREE.Vector3();
+    outward.set(jet.x - target.x, 0, jet.z - target.z).normalize();
+    const portrait = this.camera.aspect < 0.85;
+    const trailing = portrait ? 3.5 : 5;
+    desired.set(jet.x - fwdX * trailing, jet.y + 4.6, jet.z - fwdZ * trailing);
+    desired.addScaledVector(outward, portrait ? 32 : 22);
+    // Skip interpolation on entry from a different district, then follow the moving pair.
+    if (this.camera.position.distanceToSquared(desired) > 42 * 42) this.camera.position.copy(desired);
+    else this.camera.position.lerp(desired, 1 - Math.exp(-9 * dt));
+    toJet.set(jet.x, jet.y + 1.6, jet.z).sub(this.camera.position).normalize();
+    this._lookTarget.copy(target).sub(this.camera.position).normalize().lerp(toJet, portrait ? 0.61 : 0.43).normalize();
+    this.targetFocus.copy(this.camera.position).addScaledVector(this._lookTarget, 80);
+    this.focus.copy(this.targetFocus);
+    this.camera.up.set(0, 1, 0);
+    this.camera.lookAt(this.focus);
+    this._applyDynamicFovAndTrauma(dt);
   }
 
   _bindEvents() {

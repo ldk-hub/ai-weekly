@@ -27,6 +27,8 @@ const WATER_REFLECTION_SHADER = {
     tNormalMap: { value: null },
     uTextureMatrix: { value: new THREE.Matrix4() },
     uTime: { value: 0.0 },
+    uReflectionTexel: { value: new THREE.Vector2(1 / 640, 1 / 360) },
+    uCaptureReady: { value: 0 },
     uWaterColor: { value: new THREE.Color(0x164460) },
     uSunDir: { value: new THREE.Vector3(0.45, 0.72, 0.52).normalize() },
     uSunColor: { value: new THREE.Color(0xfff4d8) },
@@ -55,6 +57,8 @@ const WATER_REFLECTION_SHADER = {
     uniform sampler2D tReflection;
     uniform sampler2D tNormalMap;
     uniform float uTime;
+    uniform vec2 uReflectionTexel;
+    uniform float uCaptureReady;
     uniform vec3 uWaterColor;
     uniform vec3 uSunDir;
     uniform vec3 uSunColor;
@@ -74,8 +78,9 @@ const WATER_REFLECTION_SHADER = {
       vec3 V = toCam / max(camDist, 0.0001);
 
       // 2옥타브 반대 방향 물결 노멀 샘플링 (이음새 없는 실시간 수면 파문)
-      vec2 uv1 = vWorldPos.xz * 0.038 + vec2(uTime * 0.028, uTime * 0.011);
-      vec2 uv2 = vWorldPos.xz * 0.082 + vec2(-uTime * 0.021, uTime * 0.026);
+      vec2 flow = vec2(vWorldPos.x + vWorldPos.z * 0.44, vWorldPos.z - vWorldPos.x * 0.18);
+      vec2 uv1 = flow * vec2(0.018, 0.054) + vec2(uTime * 0.014, uTime * 0.017);
+      vec2 uv2 = flow * vec2(0.056, 0.126) + vec2(-uTime * 0.026, uTime * 0.023);
       vec3 n1 = texture2D(tNormalMap, uv1).rgb * 2.0 - 1.0;
       vec3 n2 = texture2D(tNormalMap, uv2).rgb * 2.0 - 1.0;
       float waveAmp = mix(0.28, 0.46, uRainWetness);
@@ -87,15 +92,23 @@ const WATER_REFLECTION_SHADER = {
       vec2 baseUv = vReflUv.xy / max(vReflUv.w, 0.0001);
       vec2 projUv = clamp(baseUv + N.xz * distort, vec2(0.002), vec2(0.998));
 
-      vec3 refl = texture2D(tReflection, projUv).rgb;
+      // Filter along the ripple, limit distortion at the edge of the mirror frustum.
+      vec2 footprint = uReflectionTexel * (0.48 + uRainWetness * 1.4 + (1.0 - distFade) * 0.68);
+      vec2 spread = footprint * vec2(0.74 + abs(N.x), 0.52 + abs(N.z) * 2.1);
+      vec3 refl = texture2D(tReflection, projUv).rgb * 0.58;
+      refl += texture2D(tReflection, projUv + spread).rgb * 0.21;
+      refl += texture2D(tReflection, projUv - spread).rgb * 0.21;
+      vec2 inset = min(baseUv, vec2(1.0) - baseUv);
+      float coverage = smoothstep(0.0, 0.038, min(inset.x, inset.y)) * uCaptureReady;
       // NaN 및 초고휘도 야간 블룸 폭발 차단
       refl = max(refl, vec3(0.0));
-      refl = min(refl, vec3(2.8));
+      float peak = max(refl.r, max(refl.g, refl.b));
+      refl *= min(1.0, (2.15 + 0.85 * (1.0 - exp(-peak * 0.45))) / max(0.001, peak));
 
       // 물리 Schlick Fresnel (F0 = 0.025)
       float ndotv = clamp(dot(N, V), 0.0, 1.0);
       float fresnel = 0.025 + 0.975 * pow(max(0.001, 1.0 - ndotv), 4.2);
-      float reflWeight = clamp(fresnel * uReflectStrength + mix(0.08, 0.22, uNightFactor), 0.08, 0.94);
+      float reflWeight = clamp(fresnel * uReflectStrength + mix(0.065, 0.16, uNightFactor), 0.0, 0.90) * coverage;
 
       vec3 deepCol = uWaterColor * mix(0.92, 1.18, clamp(ndotv, 0.0, 1.0));
       vec3 waterCol = mix(deepCol, refl, reflWeight);
@@ -104,7 +117,7 @@ const WATER_REFLECTION_SHADER = {
       vec3 L = normalize(uSunDir);
       vec3 H = normalize(L + V);
       float specPow = mix(96.0, 44.0, uRainWetness);
-      float spec = pow(max(0.001, dot(N, H)), specPow) * mix(1.15, 0.42, uNightFactor) * (1.0 - uRainWetness * 0.45);
+      float spec = pow(max(0.001, dot(N, H)), specPow) * mix(0.68, 0.115, uNightFactor) * (1.0 - uRainWetness * 0.45);
       waterCol += uSunColor * spec * (0.35 + 0.65 * fresnel);
 
       // scene.fog(FogExp2) 지수 안개 일관 적용
@@ -143,6 +156,10 @@ export class PlanarWaterReflector extends THREE.Mesh {
     this._frameIdx = 0;
     this._needsRefresh = true;
     this._lastCamPos = new THREE.Vector3(NaN, NaN, NaN);
+    this._lastCamRotation = new THREE.Quaternion();
+    this._lastCaptureFov = 0;
+    this._captures = 0;
+    this._lookKey = "";
     this._isRenderingReflection = false;
     this._excludeObjects = [];
     this._savedVis = [];
@@ -221,18 +238,15 @@ export class PlanarWaterReflector extends THREE.Mesh {
     // Skip full second-pass reflection render when camera is deep inland (Gangnam/Jongno/Nowon) with no water in view!
     if (!this._needsRefresh && !this._isWaterPotentiallyVisible(camera)) return;
 
-    // 카메라 12m 이상 점프 컷 시 강제 반사 재캡처 (Balanced/Low 포함)
-    if (Number.isFinite(this._lastCamPos.x)) {
-      if (camera.position.distanceToSquared(this._lastCamPos) > 144.0) this._needsRefresh = true;
-    } else {
+    const moved = !Number.isFinite(this._lastCamPos.x) || camera.position.distanceToSquared(this._lastCamPos) > 36;
+    const turned = 1 - Math.abs(camera.quaternion.dot(this._lastCamRotation)) > 0.00034;
+    const fovChanged = Math.abs(camera.fov - this._lastCaptureFov) > 1.7;
+    if (moved && Number.isFinite(this._lastCamPos.x) && camera.position.distanceToSquared(this._lastCamPos) > 144.0) {
       this._needsRefresh = true;
     }
-    this._lastCamPos.copy(camera.position);
-
-    // 프레임 주기 조절: High 2프레임 / Balanced·Low 3프레임 주기 (유효 캡처 완료 이후)
     this._frameIdx++;
     const step = this._preset === "balanced" || this._preset === "low" ? 3 : 2;
-    if (!this._needsRefresh && this._frameIdx % step !== 0) return;
+    if (!this._needsRefresh && !moved && !turned && !fovChanged && this._frameIdx % step !== 0) return;
 
     _reflWorldPos.setFromMatrixPosition(this.matrixWorld);
     _camWorldPos.setFromMatrixPosition(camera.matrixWorld);
@@ -313,6 +327,11 @@ export class PlanarWaterReflector extends THREE.Mesh {
       renderer.state.buffers.depth.setMask(true);
       renderer.clear(true, true, false);
       renderer.render(scene, vc);
+      this._lastCamPos.copy(camera.position);
+      this._lastCamRotation.copy(camera.quaternion);
+      this._lastCaptureFov = camera.fov;
+      this._captures++;
+      this.material.uniforms.uCaptureReady.value = 1;
       this._needsRefresh = false;
     } finally {
       for (let i = 0; i < this._excludeObjects.length; i++) {
@@ -335,7 +354,10 @@ export class PlanarWaterReflector extends THREE.Mesh {
 
   setEnabled(enabled) {
     const next = Boolean(enabled);
-    if (next && !this._enabled) this._needsRefresh = true;
+    if (next && !this._enabled) {
+      this._needsRefresh = true;
+      this.material.uniforms.uCaptureReady.value = 0;
+    }
     this._enabled = next;
     this.visible = this._enabled;
   }
@@ -358,6 +380,8 @@ export class PlanarWaterReflector extends THREE.Mesh {
     const { rw, rh } = this._computeTargetDims(this._viewportW, this._viewportH);
     if (this._rt.width !== rw || this._rt.height !== rh) {
       this._rt.setSize(rw, rh);
+      this.material.uniforms.uReflectionTexel.value.set(1 / rw, 1 / rh);
+      this.material.uniforms.uCaptureReady.value = 0;
       this._needsRefresh = true;
     }
   }
@@ -373,6 +397,11 @@ export class PlanarWaterReflector extends THREE.Mesh {
     rainWetness = 0,
   } = {}) {
     const u = this.material.uniforms;
+    const lookKey = timeKey + (isRaining ? "-rain" : "");
+    if (this._lookKey !== lookKey) {
+      this._lookKey = lookKey;
+      this._needsRefresh = true;
+    }
     u.uTime.value = (u.uTime.value + Math.min(dt, 0.05)) % 1000.0;
     this.position.y = this.waterLevel + Math.sin(u.uTime.value * 1.15) * 0.025;
 
@@ -405,6 +434,7 @@ export class PlanarWaterReflector extends THREE.Mesh {
     return {
       active: this.isActive(),
       preset: this._preset,
+      captures: this._captures,
       rtWidth: this._rt?.width || 0,
       rtHeight: this._rt?.height || 0,
     };

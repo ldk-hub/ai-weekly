@@ -23,12 +23,13 @@ const ZOOM_STEPS = [
  * - 3-step zoom toggle: 전체 1x -> 권역 3x -> 동네 7x
  */
 export class SeoulMinimap {
-  constructor({ canvasId = "wl-minimap-canvas", onTeleport = null, onBoardSubway = null, onExpandChange = null } = {}) {
+  constructor({ canvasId = "wl-minimap-canvas", hangangBus = null, onTeleport = null, onBoardSubway = null, onExpandChange = null } = {}) {
     this.canvas = document.getElementById(canvasId);
     this.ctx = this.canvas ? this.canvas.getContext("2d") : null;
     this.onTeleport = onTeleport;
     this.onBoardSubway = onBoardSubway;
     this.onExpandChange = onExpandChange;
+    this.hangangBus = hangangBus;
     this.collapsed = false;
     this.expanded = false;
     this._zoomIdx = 1;
@@ -334,7 +335,7 @@ export class SeoulMinimap {
       ctx.fillText(txt, mx, my);
     }
 
-    // 7. Strategic Fountain & Landmark POI markers on minimap
+    // 7. Strategic Fountain markers + Han River Bus route dashes on minimap
     for (const poi of SEOUL_POIS) {
       if (poi.kind !== "fountain") continue;
       const [px, py] = this._worldToBg(poi.x, poi.z);
@@ -348,7 +349,33 @@ export class SeoulMinimap {
       ctx.fill();
     }
 
+    ctx.save();
+    ctx.strokeStyle = "rgba(103, 232, 249, 0.56)";
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([3, 2.5]);
+    for (const service of this.hangangBus?.services ?? []) {
+      for (const leg of service.legs.slice(0, service.legs.length / 2)) {
+        ctx.beginPath();
+        const points = leg.curve.getPoints(Math.max(8, Math.ceil(leg.length / 18)));
+        for (let i = 0; i < points.length; i++) {
+          const [x, y] = this._worldToBg(points[i].x, points[i].z);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
     this._bgCanvas = bg;
+  }
+
+  _goToPoi(poi) {
+    this.onTeleport?.(poi.arrivalX ?? poi.x, poi.arrivalZ ?? poi.z + 18, poi.name);
+  }
+
+  _goToDock(dock) {
+    if (dock) this.onTeleport?.(dock.land.x, dock.land.z, "한강버스 " + dock.stop.name + " 선착장");
   }
 
   _bindEvents() {
@@ -357,24 +384,35 @@ export class SeoulMinimap {
       const nx = (ev.clientX - rect.left) / Math.max(1, rect.width);
       const ny = (ev.clientY - rect.top) / Math.max(1, rect.height);
       const target = this._screenNormToWorld(nx, ny);
-
-      let label = `서울 (${Math.round(target.x)}, ${Math.round(target.z)})`;
-      for (const poi of SEOUL_POIS) {
-        if (Math.hypot(poi.x - target.x, poi.z - target.z) < 95) {
-          target.x = poi.x;
-          target.z = poi.z + 18;
-          label = poi.name;
-          break;
-        }
+      const worldPerPixel = SEOUL_WORLD_SIZE / (ZOOM_STEPS[this._zoomIdx].scale * rect.width);
+      const dockRadius = Math.min(86, worldPerPixel * 10);
+      let dockHit = null;
+      let dockDist = dockRadius;
+      for (const dock of this.hangangBus?.stops ?? []) {
+        const distance = Math.hypot(dock.stop.x - target.x, dock.stop.z - target.z);
+        if (distance < dockDist) { dockHit = dock; dockDist = distance; }
       }
-      this.onTeleport?.(target.x, target.z, label);
+      if (dockHit) return this._goToDock(dockHit);
+      let poiHit = null;
+      let poiDist = 95;
+      for (const poi of SEOUL_POIS) {
+        const distance = Math.hypot(poi.x - target.x, poi.z - target.z);
+        if (distance < poiDist) { poiHit = poi; poiDist = distance; }
+      }
+      if (poiHit) return this._goToPoi(poiHit);
+      this.onTeleport?.(target.x, target.z, `서울 (${Math.round(target.x)}, ${Math.round(target.z)})`);
     });
 
     document.querySelectorAll("[data-mm-poi]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const poi = SEOUL_POIS.find((p) => p.id === btn.dataset.mmPoi);
-        if (poi) this.onTeleport?.(poi.x, poi.z + 18, poi.name);
+        if (poi) this._goToPoi(poi);
       });
+    });
+    document.querySelectorAll("[data-mm-dock]").forEach((btn) => {
+      btn.addEventListener("click", () => this._goToDock(
+        this.hangangBus?.stops.find(dock => dock.stop.id === btn.dataset.mmDock)
+      ));
     });
 
     document.getElementById("btn-minimap-zoom")?.addEventListener("click", () => {
@@ -402,8 +440,11 @@ export class SeoulMinimap {
     const searchInput = document.getElementById("wl-mm-search");
     const resultsBox = document.getElementById("wl-mm-search-results");
     if (searchInput && resultsBox) {
-      const allStations = () => {
-        const list = [];
+      const searchPlaces = () => {
+        const list = SEOUL_POIS.map(poi => ({ name: poi.name, poi }));
+        for (const dock of this.hangangBus?.stops ?? []) {
+          list.push({ name: dock.stop.name + "선착장 · 한강버스", dock });
+        }
         for (const line of SEOUL_SUBWAY_LINES) {
           for (const stn of line.stations || []) {
             list.push({ ...stn, lineId: line.id, lineNo: line.lineNo, lineColor: line.color });
@@ -418,33 +459,21 @@ export class SeoulMinimap {
           resultsBox.innerHTML = "";
           return;
         }
-        const hits = searchSeoulStations(trimmed, allStations()).slice(0, 6);
-        const qLow = trimmed.toLowerCase();
-        const poiHits = SEOUL_POIS.filter((p) => {
-          const hay = `${p.name} ${p.shortName}`.toLowerCase();
-          return hay.includes(qLow);
-        }).slice(0, 5);
-        if (!hits.length && !poiHits.length) {
+        const hits = searchSeoulStations(trimmed, searchPlaces()).slice(0, 8);
+        if (!hits.length) {
           resultsBox.hidden = false;
-          resultsBox.innerHTML = `<div class="wl-mm-search-row" style="opacity:.7;cursor:default;">일치하는 역·요충지가 없습니다 (예: ㄱㄴ · 남산 · 석촌분수 · 성수)</div>`;
+          resultsBox.innerHTML = `<div class="wl-mm-search-row" style="opacity:.7;cursor:default;">일치하는 역·요충지·선착장이 없습니다 (예: ㄱㄴ · 남산 · 석촌분수 · 한강버스)</div>`;
           return;
         }
         resultsBox.hidden = false;
-        const poiHtml = poiHits
-          .map((p) => {
-            const badge = p.kind === "fountain" ? "분수" : "명소";
-            return `
-            <div class="wl-mm-search-row" data-mm-stn-x="${p.x}" data-mm-stn-z="${p.z}" data-mm-stn-name="${p.name}">
-              <span class="wl-mm-search-main">
-                <span class="wl-mm-search-code" style="background:${p.color || "#38bdf8"}">${badge}</span>
-                <span class="wl-mm-search-name">${p.shortName}</span>
-                <span style="opacity:.65;font-size:9.5px;">${p.name}</span>
-              </span>
-            </div>`;
-          })
-          .join("");
         const stnHtml = hits
           .map((s) => {
+            if (s.dock || s.poi) {
+              const target = s.dock ? `data-mm-search-dock="${s.dock.stop.id}"` : `data-mm-search-poi="${s.poi.id}"`;
+              const badge = s.dock ? "버스" : s.poi.kind === "fountain" ? "분수" : "명소";
+              const bgCol = s.dock ? "#0284c7" : (s.poi.color || "#38bdf8");
+              return `<button type="button" class="wl-mm-search-row" ${target}><span class="wl-mm-search-main"><span class="wl-mm-search-code" style="background:${bgCol}">${badge}</span><span class="wl-mm-search-name">${s.name}</span></span></button>`;
+            }
             const meta = getStationMeta(s);
             return `
             <div class="wl-mm-search-row" data-mm-stn-x="${s.x}" data-mm-stn-z="${s.z}" data-mm-stn-name="${s.lineNo} ${s.name}">
@@ -457,7 +486,7 @@ export class SeoulMinimap {
             </div>`;
           })
           .join("");
-        resultsBox.innerHTML = poiHtml + stnHtml;
+        resultsBox.innerHTML = stnHtml;
       };
       searchInput.addEventListener("input", () => renderResults(searchInput.value));
       searchInput.addEventListener("keydown", (ev) => {
@@ -467,11 +496,22 @@ export class SeoulMinimap {
           resultsBox.hidden = true;
           searchInput.blur();
         } else if (ev.key === "Enter") {
-          const firstRow = resultsBox.querySelector(".wl-mm-search-row[data-mm-stn-x]");
+          const firstRow = resultsBox.querySelector("[data-mm-stn-x], [data-mm-search-dock], [data-mm-search-poi]");
           if (firstRow) firstRow.click();
         }
       });
       resultsBox.addEventListener("click", (ev) => {
+        const place = ev.target.closest("[data-mm-search-dock], [data-mm-search-poi]");
+        if (place) {
+          if (place.dataset.mmSearchDock) this._goToDock(this.hangangBus?.stops.find(dock => dock.stop.id === place.dataset.mmSearchDock));
+          else {
+            const poi = SEOUL_POIS.find(p => p.id === place.dataset.mmSearchPoi);
+            if (poi) this._goToPoi(poi);
+          }
+          searchInput.value = "";
+          resultsBox.hidden = true;
+          return;
+        }
         const boardBtn = ev.target.closest("[data-mm-board-line]");
         if (boardBtn) {
           ev.stopPropagation();
@@ -513,6 +553,40 @@ export class SeoulMinimap {
       const [bx, by] = this._worldToBg(wx, wz);
       return [((bx - sx) / sw) * outW, ((by - sy) / sh) * outH];
     };
+
+    ctx.font = "700 9px sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 1.3;
+    for (const { stop } of this.hangangBus?.stops ?? []) {
+      const [x, y] = toOut(stop.x, stop.z);
+      ctx.fillStyle = "#08334c";
+      ctx.strokeStyle = "#83e8ff";
+      ctx.fillRect(x - 2.65, y - 2.65, 5.3, 5.3);
+      ctx.strokeRect(x - 2.65, y - 2.65, 5.3, 5.3);
+      if (this._zoomIdx > 0) {
+        ctx.strokeStyle = "#061924";
+        ctx.lineWidth = 2.8;
+        ctx.strokeText(stop.name, x, y - 6);
+        ctx.fillStyle = "#c5f5ff";
+        ctx.fillText(stop.name, x, y - 6);
+        ctx.lineWidth = 1.3;
+      }
+    }
+    if (this.hangangBus?.edge) {
+      const [x, y] = toOut(this.hangangBus.edge.x, this.hangangBus.edge.z);
+      ctx.fillStyle = "#a5eeff";
+      ctx.textAlign = "left";
+      ctx.fillText("← 마곡 (맵 밖)", Math.max(4, x + 3), y - 5);
+    }
+    for (const boat of this.hangangBus?.boats ?? []) {
+      const [x, y] = toOut(boat.x, boat.z);
+      ctx.fillStyle = boat.dockState === "docked" ? "#fde68a" : "#67e8f9";
+      ctx.strokeStyle = "#0d293e";
+      ctx.beginPath();
+      ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     for (const tr of liveTrains) {
       const [tx, ty] = toOut(tr.x, tr.z);

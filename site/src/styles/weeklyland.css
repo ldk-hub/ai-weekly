@@ -1215,6 +1215,14 @@ body.wl-park-page #sanctuary-canvas {
   -webkit-backdrop-filter: blur(10px);
 }
 
+.wl-stage-shell.is-festival-view .sc-festival-banner {
+  top: 58px;
+}
+
+.wl-stage-shell.is-festival-view .wl-mobile-pad {
+  display: none;
+}
+
 .sc-festival-banner[hidden] {
   display: none;
 }
@@ -2643,6 +2651,8 @@ body.wl-modal-open .wl-mobile-actions,
 .wl-stage-shell.is-cinema-hud .wl-rally-hud,
 .wl-stage-shell.is-cinema-hud .wl-subway-hud,
 .wl-stage-shell.is-cinema-hud .wl-interact-prompt,
+.wl-stage-shell.is-cinema-hud .wl-zone-banner,
+.wl-stage-shell.is-cinema-hud .sc-festival-banner,
 .wl-stage-shell.is-cinema-hud .wl-toast {
   opacity: 0 !important;
   visibility: hidden;
@@ -5996,6 +6006,25 @@ body.wl-park-page .header-container {
   justify-content: center;
 }
 
+.wl-stage-shell.is-festival-flight .wl-jet-reticle,
+.wl-stage-shell.is-festival-flight .wl-zone-banner {
+  display: none;
+}
+
+.wl-stage-shell.is-festival-flight .sc-festival-banner {
+  top: 58px;
+}
+
+.wl-stage-shell.is-festival-flight .wl-jet-ab-fill {
+  background: linear-gradient(90deg, #b87339, #f5ce78);
+}
+
+#btn-jet-festival-flight[aria-pressed="true"] {
+  color: #ffe3a1;
+  border-color: #c69249;
+  background: rgba(158, 103, 36, 0.27);
+}
+
 .wl-stage-shell.is-jet-mode .wl-toast {
   top: auto;
   bottom: 148px;
@@ -6024,6 +6053,10 @@ body.wl-park-page .header-container {
 
   .wl-stage-shell.is-jet-mode .wl-zone-banner {
     top: 176px;
+  }
+
+  .wl-stage-shell.is-festival-flight .sc-festival-banner {
+    top: 180px;
   }
 
   .wl-jet-btn {
