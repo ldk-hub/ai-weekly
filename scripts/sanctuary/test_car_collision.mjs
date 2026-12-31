@@ -247,7 +247,8 @@ assert.equal(computeSubSteps(500, 0.05), 8);
       }
       prevY = y;
     }
-    assert.ok(maxY >= targetDeckY - 0.01, `${rb.id}: must reach deck height ${targetDeckY}, got ${maxY}`);
+    const expectedDeckY = rb.style === "saetgang_girder" ? (waterLevel + 2.4) : targetDeckY;
+    assert.ok(maxY >= expectedDeckY - 0.01, `${rb.id}: must reach deck height ${expectedDeckY}, got ${maxY}`);
     assert.ok(maxStep <= 0.35, `${rb.id}: ramp must be smooth (maxStep=${maxStep.toFixed(2)}m per 2m)`);
   }
 

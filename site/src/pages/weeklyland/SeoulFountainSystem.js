@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { safeDisposeObjectTree } from "./ToonMaterials.js";
+import { SEOUL_BRIDGE_DECK_OFFSET } from "./SeoulMapData.js";
 
 /**
  * 위클리 서울 3D — 10대 핵심 수경·분수 통합 GPU 엔진 (Zero-GC)
@@ -410,14 +411,14 @@ export class SeoulFountainSystem {
     const def = SEOUL_FOUNTAINS.find((f) => f.kind === "bridge_rainbow");
     if (!def) return;
     const waterY = this.terrain?.waterLevel ?? -0.8;
-    const deckY = waterY + 2.8 + 0.05;
+    const deckY = waterY + SEOUL_BRIDGE_DECK_OFFSET + 0.05;
     const dx = def.x2 - def.x1;
     const dz = def.z2 - def.z1;
     const totalLen = Math.hypot(dx, dz);
     const yaw = Math.atan2(dx, dz);
     const spanLen = totalLen * 0.78;
     const hw = def.width * 0.5 + 0.45;
-    const outReach = 6.2; // horizontal parabolic reach into river
+    const outReach = 7.4; // wider parabolic water reach from realistic elevated Banpo deck!
     const segsX = 48;
     const segsY = 10;
 

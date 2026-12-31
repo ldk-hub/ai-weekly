@@ -1622,8 +1622,14 @@ export class SeoulSubwayEngine {
     for (let i = 0; i <= bays; i++) {
       const z = -len * 0.5 + i * bayLen;
       steelMembers.push({ x: 0, y: trussH, z, rx: 0, sx: trussW + 0.4, sy: 0.45, sz: 0.45 });
-      if (i > 0 && i < bays && i % 2 === 0) {
-        pierMembers.push({ x: 0, y: -(deckY + 4.5) * 0.5, z, rx: 0, sx: trussW * 1.15, sy: deckY + 4.5, sz: 2.8 });
+      // End abutments (i===0, i===bays) + uniform intermediate river piers with wide footing caissons!
+      if (i === 0 || i === bays || i % 2 === 0) {
+        const pierH = deckY + 6.5;
+        const isEnd = i === 0 || i === bays;
+        pierMembers.push({ x: 0, y: -pierH * 0.5, z, rx: 0, sx: trussW * (isEnd ? 1.28 : 1.05), sy: pierH, sz: isEnd ? 4.2 : 2.8 });
+        // Hammerhead coping cap right under truss deck + riverbed footing caisson
+        pierMembers.push({ x: 0, y: -0.65, z, rx: 0, sx: trussW * 1.32, sy: 1.15, sz: isEnd ? 4.8 : 3.5 });
+        pierMembers.push({ x: 0, y: -(deckY + 0.6), z, rx: 0, sx: trussW * 1.38, sy: 2.2, sz: isEnd ? 5.4 : 4.2 });
       }
     }
     const unitBox = new THREE.BoxGeometry(1, 1, 1);

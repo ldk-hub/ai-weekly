@@ -331,19 +331,19 @@ const ARCHETYPE_SPECS = {
   // 3: 광화문·종로 화강석 석재 오피스·관공서
   granite_stone: {
     prefix: "textures/facades/facade_granite_office",
-    tileW: 10.0,
-    tileH: 9.2,
+    tileW: 6.8,
+    tileH: 6.2,
     fallbackColor: [0.62, 0.59, 0.54],
     wallMetalness: 0.06,
     glassMetalness: 0.62,
     envIntensity: 0.92,
     norStrength: 0.72,
   },
-  // 4: 을지로·인사동·문래 적벽돌 근린상가·스튜디오
+  // 4: 을지로·인사동·문래·성수 적벽돌 근린상가·스튜디오
   brick_urban: {
     prefix: "textures/facades/facade_brick_urban",
-    tileW: 9.2,
-    tileH: 8.8,
+    tileW: 5.6,
+    tileH: 5.2,
     fallbackColor: [0.56, 0.31, 0.25],
     wallMetalness: 0.04,
     glassMetalness: 0.48,
@@ -353,8 +353,8 @@ const ARCHETYPE_SPECS = {
   // 5: 경복궁·광화문·보신각·북촌 전통 한옥 목조·단청·화강석 기단
   hanok_palace: {
     prefix: "textures/facades/facade_hanok_palace",
-    tileW: 10.5,
-    tileH: 8.5,
+    tileW: 7.5,
+    tileH: 6.0,
     fallbackColor: [0.52, 0.22, 0.18],
     wallMetalness: 0.05,
     glassMetalness: 0.22,
@@ -364,13 +364,25 @@ const ARCHETYPE_SPECS = {
   // 6: 더현대 서울·타임스퀘어·여의도 럭셔리 백화점 샴페인 테라코타·아트리움 글래스
   luxury_mall: {
     prefix: "textures/facades/facade_luxury_mall",
-    tileW: 12.0,
-    tileH: 10.8,
+    tileW: 9.5,
+    tileH: 8.4,
     fallbackColor: [0.76, 0.70, 0.62],
     wallMetalness: 0.28,
     glassMetalness: 0.78,
     envIntensity: 1.32,
     norStrength: 0.62,
+  },
+  // 7: 서울 저층 다세대·연립·빌라 (라임스톤·청고벽돌·적벽돌·1층 필로티 석재 기단 + 정밀 샷시 창호)
+  korean_villa: {
+    prefix: "textures/facades/facade_granite_office",
+    tileW: 4.2,
+    tileH: 3.4,
+    fallbackColor: [0.76, 0.72, 0.66],
+    wallMetalness: 0.04,
+    glassMetalness: 0.56,
+    envIntensity: 0.88,
+    norStrength: 0.55,
+    isVilla: true,
   },
 };
 
@@ -382,6 +394,7 @@ export const ARCHETYPE_NAMES = [
   "brick_urban",
   "hanok_palace",
   "luxury_mall",
+  "korean_villa",
 ];
 
 function createSolidFallbackTexture(r, g, b, isSRGB = false) {
@@ -460,6 +473,7 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
     shader.uniforms.uTileMeters = { value: new THREE.Vector2(spec.tileW, spec.tileH) };
     shader.uniforms.uMetalRange = { value: new THREE.Vector2(spec.wallMetalness, spec.glassMetalness) };
     shader.uniforms.uNorStrength = { value: spec.norStrength };
+    shader.uniforms.uIsVilla = { value: spec.isVilla ? 1.0 : 0.0 };
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -501,6 +515,7 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
         uniform vec2 uTileMeters;
         uniform vec2 uMetalRange;
         uniform float uNorStrength;
+        uniform float uIsVilla;
 
         float archHash21(vec2 p) {
           p = fract(p * vec2(123.34, 456.21));
@@ -518,24 +533,90 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
         vec3 archEmitColor = vec3(0.0);
 
         if (isRoof > 0.5) {
-          // 서울 실사 콘크리트/자갈 옥상(선형 알베도 과노출 방지) + 저중층 일부 한국형 우레탄 방수(세이지 슬레이트)
+          // 서울 실사 콘크리트/자갈 옥상 + 절제된 방수 슬레이트(과도한 초록 플라스틱 느낌 제거!)
           float n1 = archHash21(floor(vArchWorldPos.xz * 0.65));
           float n2 = archHash21(floor(vArchWorldPos.xz * 2.2));
-          float roofSeed = archHash21(floor(vArchWorldPos.xz * 0.08));
-          vec3 concreteRoof = mix(vec3(0.082, 0.089, 0.098), vec3(0.142, 0.149, 0.158), n1 * 0.65 + n2 * 0.35);
-          vec3 urethaneRoof = mix(vec3(0.072, 0.118, 0.095), vec3(0.102, 0.146, 0.118), n2);
-          float useUrethane = step(0.74, roofSeed) * (1.0 - step(22.0, vArchWorldPos.y));
+          float roofSeed = archHash21(floor(vArchWorldPos.xz * 0.075));
+          vec3 concreteRoof = mix(vec3(0.115, 0.120, 0.128), vec3(0.175, 0.178, 0.184), n1 * 0.65 + n2 * 0.35);
+          vec3 urethaneRoof = mix(vec3(0.088, 0.114, 0.104), vec3(0.112, 0.136, 0.124), n2);
+          float useUrethane = step(0.84, roofSeed) * (1.0 - step(16.0, vArchWorldPos.y));
           // 옥상 방수 패널 줄눈 음영 + 빗물 고임(우천) + 적설(겨울)
-          vec2 cellF = abs(fract(vArchWorldPos.xz * 0.25) - 0.5);
-          float jointAO = mix(0.86, 1.0, smoothstep(0.42, 0.49, max(cellF.x, cellF.y)));
+          vec2 cellF = abs(fract(vArchWorldPos.xz * 0.32) - 0.5);
+          float jointAO = mix(0.88, 1.0, smoothstep(0.42, 0.49, max(cellF.x, cellF.y)));
           vec3 roofBase = mix(concreteRoof, urethaneRoof, useUrethane) * jointAO;
           float roofPuddle = smoothstep(0.45, 0.75, n1) * uRainWetness;
           roofBase *= mix(1.0, 0.64, uRainWetness * (0.45 + 0.55 * roofPuddle));
           float roofSnow = smoothstep(0.18, 0.68, n1 * 0.55 + n2 * 0.45 + 0.25) * uSnowAmount * (1.0 - uRainWetness);
           roofBase = mix(roofBase, vec3(0.74, 0.79, 0.86), roofSnow * 0.85);
-          diffuseColor.rgb = roofBase * mix(1.0, 0.34, uNightFactor);
+          diffuseColor.rgb = roofBase * mix(1.0, 0.36, uNightFactor);
           archRoughOut = mix(mix(0.90, 0.10, roofPuddle * 0.85), 0.78, roofSnow);
           archMetalOut = 0.03;
+        } else if (uIsVilla > 0.5) {
+          // 서울 실측 다세대·연립·빌라 전용 정밀 파사드 (1u = 5m 실측 층고 0.68u=3.4m, 베이 0.96u=4.8m!)
+          float horizCoord = abs(archN.x) > abs(archN.z) ? vArchWorldPos.z : vArchWorldPos.x;
+          float vertCoord = max(0.0, vArchWorldPos.y);
+          float bldgSeed = archHash21(floor(vArchWorldPos.xz * 0.055));
+
+          // 한국 빌라 5대 외장재 팔레트 (크림 라임스톤 / 베이지 스타코 / 적벽돌 / 청고벽돌 / 웜 그레이 석재)
+          vec3 vWall = bldgSeed < 0.24
+            ? vec3(0.56, 0.52, 0.46)
+            : bldgSeed < 0.48
+              ? vec3(0.48, 0.45, 0.41)
+              : bldgSeed < 0.70
+                ? vec3(0.38, 0.21, 0.16)
+                : bldgSeed < 0.86
+                  ? vec3(0.24, 0.26, 0.30)
+                  : vec3(0.42, 0.43, 0.45);
+          // 미세 석재/벽돌 줄눈 텍스처
+          float courseY = fract(vertCoord * 8.5);
+          float courseX = fract(horizCoord * 4.2 + floor(vertCoord * 8.5) * 0.5);
+          float mortar = smoothstep(0.04, 0.12, courseY) * smoothstep(0.04, 0.12, courseX);
+          vWall *= mix(0.86, 1.03, mortar);
+
+          // 1층 필로티 / 화강석 석재 기단 (vertCoord < 0.74u = 3.7m)
+          float isPiloti = 1.0 - smoothstep(0.68, 0.78, vertCoord);
+          float floorIdx = floor(vertCoord / 0.68);
+          float fU = fract((horizCoord + bldgSeed * 5.0) / 0.96);
+          float fV = fract(vertCoord / 0.68);
+          float bayIdx = floor((horizCoord + bldgSeed * 5.0) / 0.96);
+
+          // 층간 슬래브 몰딩(띠장) & 창문 개구부 (실측 비율 샷시 창호 + 알루미늄 프레임 + 난간)
+          float slabBand = smoothstep(0.0, 0.10, fV) * (1.0 - smoothstep(0.90, 1.0, fV));
+          float winOuter = step(0.18, fU) * step(fU, 0.82) * step(0.22, fV) * step(fV, 0.78) * (1.0 - isPiloti);
+          float winInner = step(0.22, fU) * step(fU, 0.78) * step(0.26, fV) * step(fV, 0.74) * (1.0 - isPiloti);
+          float mullionMid = 1.0 - step(0.47, fU) * step(fU, 0.53);
+          float railBar = step(0.28, fV) * step(fV, 0.34) * winOuter;
+          float glassPane = winInner * mullionMid;
+
+          // 1층 필로티 주차장·현관 개구부
+          float pilotiOpen = isPiloti * step(0.16, fU) * step(fU, 0.84) * step(0.06, vertCoord) * (1.0 - step(0.60, vertCoord));
+          vec3 pilotiStone = vec3(0.24, 0.25, 0.27) * mix(0.9, 1.04, mortar);
+          vec3 wallFinal = mix(vWall * mix(0.88, 1.02, slabBand), pilotiStone, isPiloti);
+          wallFinal = mix(wallFinal, vec3(0.07, 0.08, 0.10), pilotiOpen * 0.78);
+
+          // 프레임 + 반사 유리 + 야간 따뜻한 가정집 2700K/4000K 조명
+          vec3 vDir = normalize(cameraPosition - vArchWorldPos);
+          float ndotv = clamp(abs(dot(archN, vDir)), 0.0, 1.0);
+          float fresnel = pow(max(0.001, 1.0 - ndotv), 3.0);
+          vec3 dayGlass = mix(vec3(0.10, 0.15, 0.22), vec3(0.44, 0.62, 0.80), clamp(0.22 + fresnel * 0.55, 0.0, 0.72));
+          float roomSeed = archHash21(vec2(bayIdx + bldgSeed * 23.0, floorIdx + 7.1));
+          float roomLit = step(0.42, roomSeed);
+          vec3 warmHome = roomSeed < 0.72 ? vec3(1.05, 0.78, 0.44) : vec3(0.92, 0.96, 1.04);
+
+          vec3 colOut = mix(wallFinal, vec3(0.12, 0.14, 0.17), winOuter * (1.0 - glassPane));
+          colOut = mix(colOut, dayGlass, glassPane);
+          colOut = mix(colOut, vec3(0.20, 0.23, 0.28), railBar * 0.7);
+
+          float groundAO = mix(0.74, 1.0, smoothstep(0.0, 0.85, vertCoord));
+          colOut *= groundAO * mix(1.0, 0.74, uRainWetness * (1.0 - glassPane * 0.6));
+          diffuseColor.rgb = colOut * mix(1.0, 0.46, uNightFactor);
+
+          archRoughOut = mix(0.84, 0.10, glassPane);
+          archMetalOut = mix(0.04, 0.58, glassPane);
+          float duskEmit = max(uNightFactor, uSunsetFactor * 0.45);
+          archEmitColor = warmHome * glassPane * roomLit * duskEmit * 1.15;
+          // 1층 현관 따뜻한 센서등 힌트
+          archEmitColor += vec3(0.96, 0.72, 0.36) * pilotiOpen * step(0.55, archHash21(vec2(bayIdx, bldgSeed * 41.0))) * duskEmit * 0.42;
         } else {
           // Seamless world-space metric facade coordinates (0 stretching on arbitrary OSM polygons!)
           float horizCoord = abs(archN.x) > abs(archN.z) ? vArchWorldPos.z : vArchWorldPos.x;
@@ -548,9 +629,9 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
           float texRough = clamp(texture2D(uFacadeRough, facUv).r, 0.08, 0.96);
           vec3 texEmit = texture2D(uFacadeEmit, facUv).rgb;
 
-          // Subtle per-building architectural hue/value variation + floor slab subtle banding
+          // Subtle per-building architectural hue/value variation + floor slab subtle banding (1 floor = 0.72u = 3.6m!)
           vec3 toneVar = mix(vec3(0.89, 0.91, 0.94), vec3(1.09, 1.06, 1.02), bldgSeed);
-          float floorPhase = fract(vertCoord / 3.4);
+          float floorPhase = fract(vertCoord / 0.72);
           float slabShade = mix(0.91, 1.03, smoothstep(0.0, 0.16, floorPhase) * (1.0 - smoothstep(0.86, 1.0, floorPhase)));
 
           // Sun-synced micro-relief shading from toroidal Sobel Normal Map (dynamic with time of day!)
@@ -560,8 +641,8 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
           vec3 worldMicroN = normalize(archN + (tanU * texNor.x + tanV * texNor.y) * uNorStrength);
           float microLit = mix(0.80, 1.18, clamp(dot(worldMicroN, lightDirRef) * 0.5 + 0.5, 0.0, 1.0));
 
-          // Ground-floor street contact AO + vertical facade rainwater drip streaks
-          float groundAO = mix(0.62, 1.0, smoothstep(0.0, 3.6, vertCoord));
+          // Ground-floor street contact AO (real 1F scale 0.95u = 4.75m, NOT 18m!) + rainwater drip streaks
+          float groundAO = mix(0.70, 1.0, smoothstep(0.0, 0.95, vertCoord));
           float dripStreak = mix(0.92, 1.0, archHash21(vec2(floor(horizCoord * 0.9), floor(bldgSeed * 31.0))));
 
           // Glass mask derived from calibrated roughness map (smoothstep a < b 보장!)
@@ -571,11 +652,11 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
           // Physical Schlick Fresnel (GLSL NaN firewall: pow(max(0.001, ...)))
           float fresnel = pow(max(0.001, 1.0 - ndotv), 3.4);
 
-          // Procedural fake interior room parallax & per-room blinds/occupancy variation
-          float roomParallaxH = (horizCoord + bldgSeed * 6.0) + (abs(archN.x) > abs(archN.z) ? vDir.z : vDir.x) * 0.68;
-          vec2 roomCell = vec2(floor(roomParallaxH / 2.6), floor(vertCoord / 3.4));
+          // Procedural fake interior room parallax & per-room blinds/occupancy variation (real floor scale 0.72u!)
+          float roomParallaxH = (horizCoord + bldgSeed * 6.0) + (abs(archN.x) > abs(archN.z) ? vDir.z : vDir.x) * 0.35;
+          vec2 roomCell = vec2(floor(roomParallaxH / 1.15), floor(vertCoord / 0.72));
           float roomSeed = archHash21(roomCell + vec2(bldgSeed * 19.0, 3.7));
-          float roomVertLocal = fract(vertCoord / 3.4);
+          float roomVertLocal = fract(vertCoord / 0.72);
           // 시선 고도에 반응하는 가짜 실내 바닥/천장 깊이 그라디언트 + 슬래브 접촉 AO
           float blindDepth = smoothstep(0.18, 0.86, roomVertLocal + vDir.y * 0.24);
           float roomFloorAO = mix(0.68, 1.0, smoothstep(0.02, 0.32, roomVertLocal));
@@ -601,16 +682,16 @@ export function getArchitecturalPBRMaterial(archetypeKey = "glass_blue") {
           archRoughOut = mix(archRoughOut, 0.08, glassMask * 0.82);
           archMetalOut = mix(uMetalRange.x, uMetalRange.y, glassMask);
 
-          // Ground-floor dark slate storefront frame + warm amber recessed show-windows (NEVER clipped pure white!)
-          float plinthBand = 1.0 - smoothstep(2.9, 3.5, vertCoord);
-          float shopBay = floor((horizCoord + bldgSeed * 9.0) / 4.4);
-          float shopCellU = fract((horizCoord + bldgSeed * 9.0) / 4.4);
+          // Ground-floor dark slate storefront frame (TRUE 1F scale: 0.78u..0.96u = ~4.2m, NOT 17.5m!)
+          float plinthBand = 1.0 - smoothstep(0.76, 0.96, vertCoord);
+          float shopBay = floor((horizCoord + bldgSeed * 9.0) / 1.55);
+          float shopCellU = fract((horizCoord + bldgSeed * 9.0) / 1.55);
           float shopSeed = archHash21(vec2(shopBay, floor(bldgSeed * 83.0)));
           float mullion = step(0.12, shopCellU) * step(shopCellU, 0.88) * step(0.08, fract(shopCellU * 3.0));
-          float winVert = smoothstep(0.45, 0.65, vertCoord) * (1.0 - smoothstep(2.55, 2.75, vertCoord));
-          float interiorDepth = mix(0.62, 1.0, smoothstep(0.5, 2.4, vertCoord));
+          float winVert = smoothstep(0.12, 0.20, vertCoord) * (1.0 - smoothstep(0.68, 0.76, vertCoord));
+          float interiorDepth = mix(0.62, 1.0, smoothstep(0.14, 0.68, vertCoord));
           float retailGlass = mullion * winVert * step(0.24, shopSeed);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.095, 0.115), plinthBand * (1.0 - retailGlass * 0.72));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.095, 0.105, 0.125), plinthBand * (1.0 - retailGlass * 0.72));
           diffuseColor.rgb *= mix(1.0, 0.58, uNightFactor);
 
           // Realistic Kelvin color-temperature variety per office/apartment window at night

@@ -71,10 +71,10 @@ export function isInsideYeongdeungpoHD(x, z, pad = 0) {
     z <= YEONGDEUNGPO_HD_BOUNDS.maxZ - pad
   );
 }
-/** 교량 주행 상판 높이 오프셋 및 진입 경사로 길이(SSOT: 물리·랜드마크·도로 리본 공용) */
-export const SEOUL_BRIDGE_DECK_OFFSET = 2.8;
+/** 교량 주행 상판 높이 오프셋 및 진입 경사로 길이(SSOT: 물리·랜드마크·도로 리본·분수 공용) */
+export const SEOUL_BRIDGE_DECK_OFFSET = 4.2;
 export const SEOUL_BRIDGE_DECK_Y = SEOUL_WATER_LEVEL + SEOUL_BRIDGE_DECK_OFFSET;
-export const SEOUL_BRIDGE_RAMP_LEN = 36;
+export const SEOUL_BRIDGE_RAMP_LEN = 40;
 
 // Single uniform distortion-free affine projection shared with scripts/sanctuary/fetch_seoul_osm.mjs
 export const SEOUL_PROJECTION = {
@@ -245,28 +245,28 @@ export const SEOUL_HILLS = [
 ];
 
 // =========================================================================
-// 17 Real Han River + 3 Saetgang Bridges (exact WGS84 projected endpoints!)
+// 15 Real Han River + 3 Saetgang Bridges (exact WGS84 projected endpoints & real Seoul bridge styles!)
 // =========================================================================
 export const SEOUL_BRIDGES = [
-  { id: "bridge-yanghwa", name: "양화대교", x1: -1626.9, z1: -465.7, x2: -1755.1, z2: -230.9, width: 10.6, color: 0x0ea5e9, style: "arch" },
-  { id: "bridge-seogang", name: "서강대교", x1: -1229.5, z1: -396.9, x2: -1333.1, z2: -117.7, width: 10.4, color: 0xdc2626, style: "arch" },
-  { id: "bridge-mapo", name: "마포대교", x1: -1014.8, z1: -279.7, x2: -1151.9, z2: -17.4, width: 11.4, color: 0x3b82f6, style: "girder" },
-  { id: "bridge-wonhyo", name: "원효대교", x1: -870.9, z1: -138.0, x2: -1014.6, z2: 135.7, width: 10.2, color: 0xf97316, style: "girder" },
+  { id: "bridge-yanghwa", name: "양화대교", x1: -1626.9, z1: -465.7, x2: -1755.1, z2: -230.9, width: 10.6, color: 0x0ea5e9, style: "yanghwa_twin_arch" },
+  { id: "bridge-seogang", name: "서강대교", x1: -1229.5, z1: -396.9, x2: -1333.1, z2: -117.7, width: 10.4, color: 0xdc2626, style: "seogang_nielsen" },
+  { id: "bridge-mapo", name: "마포대교", x1: -1014.8, z1: -279.7, x2: -1151.9, z2: -17.4, width: 11.4, color: 0x475569, style: "haunched_girder" },
+  { id: "bridge-wonhyo", name: "원효대교", x1: -870.9, z1: -138.0, x2: -1014.6, z2: 135.7, width: 10.4, color: 0xd97706, style: "wonhyo_cantilever" },
   { id: "bridge-hangang-rail", name: "한강철교 (1호선)", x1: -759.2, z1: 44.4, x2: -865.2, z2: 233.1, width: 8.6, color: 0x1d4ed8, style: "truss" },
-  { id: "bridge-hangang", name: "한강대교", x1: -696.1, z1: 85.5, x2: -755.7, z2: 299.7, width: 11.2, color: 0x64748b, style: "arch" },
-  { id: "bridge-dongjak", name: "동작대교", x1: -314.3, z1: 226.4, x2: -347.8, z2: 506.2, width: 10.8, color: 0x334155, style: "truss_road" },
-  { id: "bridge-banpo", name: "반포대교 · 잠수교", x1: -62.7, z1: 110.1, x2: -81.5, z2: 372.0, width: 11.2, color: 0x38bdf8, style: "double_rainbow" },
-  { id: "bridge-hannam", name: "한남대교", x1: 194.2, z1: -128.8, x2: 282.5, z2: 93.2, width: 11.6, color: 0x64748b, style: "girder" },
-  { id: "bridge-dongho", name: "동호대교", x1: 345.3, z1: -357.5, x2: 432.6, z2: -66.6, width: 10.6, color: 0xf59e0b, style: "truss_road" },
-  { id: "bridge-seongsu", name: "성수대교", x1: 550.2, z1: -467.4, x2: 656.8, z2: -122.1, width: 10.4, color: 0x14b8a6, style: "truss_road" },
-  { id: "bridge-yeongdong", name: "영동대교", x1: 952.9, z1: -212.9, x2: 1064.6, z2: 75.7, width: 10.8, color: 0x64748b, style: "girder" },
-  { id: "bridge-cheongdam", name: "청담대교", x1: 1133.7, z1: -121.3, x2: 1220.5, z2: 237.0, width: 10.6, color: 0x475569, style: "double_rainbow" },
-  { id: "bridge-jamsil", name: "잠실대교", x1: 1591.8, z1: -97.5, x2: 1656.2, z2: 177.6, width: 11.4, color: 0x64748b, style: "girder" },
-  { id: "bridge-olympic", name: "올림픽대교", x1: 1782.8, z1: -304.3, x2: 1885.7, z2: -22.2, width: 11.0, color: 0xd97706, style: "cable" },
+  { id: "bridge-hangang", name: "한강대교", x1: -696.1, z1: 85.5, x2: -755.7, z2: 299.7, width: 11.2, color: 0x64748b, style: "hangang_twin_arch" },
+  { id: "bridge-dongjak", name: "동작대교", x1: -314.3, z1: 226.4, x2: -347.8, z2: 506.2, width: 10.8, color: 0x3b82f6, style: "dongjak_6arch" },
+  { id: "bridge-banpo", name: "반포대교 · 잠수교", x1: -62.7, z1: 110.1, x2: -81.5, z2: 372.0, width: 11.4, color: 0x38bdf8, style: "banpo_double_rainbow" },
+  { id: "bridge-hannam", name: "한남대교", x1: 194.2, z1: -128.8, x2: 282.5, z2: 93.2, width: 11.8, color: 0x64748b, style: "haunched_girder" },
+  { id: "bridge-dongho", name: "동호대교", x1: 345.3, z1: -357.5, x2: 432.6, z2: -66.6, width: 10.8, color: 0xd97706, style: "dongho_warren" },
+  { id: "bridge-seongsu", name: "성수대교", x1: 550.2, z1: -467.4, x2: 656.8, z2: -122.1, width: 10.8, color: 0x0d9488, style: "seongsu_gerber" },
+  { id: "bridge-yeongdong", name: "영동대교", x1: 952.9, z1: -212.9, x2: 1064.6, z2: 75.7, width: 10.8, color: 0x64748b, style: "haunched_girder" },
+  { id: "bridge-cheongdam", name: "청담대교", x1: 1133.7, z1: -121.3, x2: 1220.5, z2: 237.0, width: 10.8, color: 0x475569, style: "cheongdam_double_rail" },
+  { id: "bridge-jamsil", name: "잠실대교", x1: 1591.8, z1: -97.5, x2: 1656.2, z2: 177.6, width: 11.4, color: 0x64748b, style: "jamsil_weir" },
+  { id: "bridge-olympic", name: "올림픽대교", x1: 1782.8, z1: -304.3, x2: 1885.7, z2: -22.2, width: 11.0, color: 0xd97706, style: "olympic_4leg_cable" },
   // 샛강 교량 (Yeouido <-> Yeongdeungpo / Noryangjin)
-  { id: "bridge-seoulgyo", name: "서울교", x1: -1510.0, z1: 136.0, x2: -1450.0, z2: 94.0, width: 10.6, color: 0x64748b, style: "girder" },
-  { id: "bridge-yeouigyo", name: "여의교", x1: -1355.0, z1: 155.0, x2: -1330.0, z2: 265.0, width: 9.4, color: 0x64748b, style: "girder" },
-  { id: "bridge-daebanggyo", name: "대방교", x1: -1180.0, z1: 170.0, x2: -1135.0, z2: 255.0, width: 9.2, color: 0x64748b, style: "girder" },
+  { id: "bridge-seoulgyo", name: "서울교", x1: -1510.0, z1: 136.0, x2: -1450.0, z2: 94.0, width: 10.6, color: 0x64748b, style: "saetgang_girder" },
+  { id: "bridge-yeouigyo", name: "여의교", x1: -1355.0, z1: 155.0, x2: -1330.0, z2: 265.0, width: 9.4, color: 0x64748b, style: "saetgang_girder" },
+  { id: "bridge-daebanggyo", name: "대방교", x1: -1180.0, z1: 170.0, x2: -1135.0, z2: 255.0, width: 9.2, color: 0x64748b, style: "saetgang_girder" },
 ];
 
 let _activeResolvedBridges = null;
@@ -313,13 +313,15 @@ export function resolveSeoulBridgeSpans(getHeightAt, waterLevel = SEOUL_WATER_LE
     let deckStart;
     let deckEnd;
     let rampLen;
+    const isSaetgang = br.style === "saetgang_girder";
+    const thisDeckY = isSaetgang ? waterLevel + 2.4 : deckY;
     if (innerStart !== null) {
-      deckStart = innerStart - 4;
-      deckEnd = innerEnd + 4;
-      rampLen = SEOUL_BRIDGE_RAMP_LEN;
+      deckStart = innerStart - 6;
+      deckEnd = innerEnd + 6;
+      rampLen = isSaetgang ? Math.min(28, len * 0.30) : SEOUL_BRIDGE_RAMP_LEN;
     } else {
       // 샛강 등 지형 해상도상 평탄한 교량도 양단 경사로를 갖춘 완만한 고가 교량으로 연결
-      rampLen = Math.min(SEOUL_BRIDGE_RAMP_LEN, len * 0.28);
+      rampLen = Math.min(28, len * 0.28);
       deckStart = Math.max(rampLen, len * 0.25);
       deckEnd = Math.min(len - rampLen, len * 0.75);
     }
@@ -345,7 +347,7 @@ export function resolveSeoulBridgeSpans(getHeightAt, waterLevel = SEOUL_WATER_LE
       ux,
       uz,
       yaw,
-      deckY,
+      deckY: thisDeckY,
       deckStart,
       deckEnd,
       rampStart,

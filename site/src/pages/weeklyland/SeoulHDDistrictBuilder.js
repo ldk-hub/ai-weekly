@@ -834,16 +834,46 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
         r.pts = dryPts;
       }
     }
+    // Skip OSM elevated pedestrian/bike overpasses (`tier === "overpass"`) that are actually
+    // Han River bridge sidewalks, bridge approach walkways, or Seokchon Lake spans — our 18 primary
+    // bridges already include sidewalks & guardrails, so leaving OSM `footway+bridge` overpasses
+    // creates floating white glass-railed ribbons hovering over the river!
+    if (r.tier === "overpass") {
+      const touchesRiverWater = r.pts.some(([px, pz]) => sampleSeoulRiverCarve(px, pz) < -0.45);
+      const nearSeokchon = r.pts.some(([px, pz]) => Math.hypot((px - 1806) * 0.72, pz - 378) < 58);
+      if (
+        touchesRiverWater ||
+        nearSeokchon ||
+        isSegmentCoveredByMajorBridge(r.pts, resolvedBridges, 24.0, 14.0) ||
+        isWaterBridgeRedundantWithMajor(r.pts, resolvedBridges, sampleSeoulRiverCarve, { lateralPad: 90, endPad: 42 }) ||
+        isStrayDeepRiverBridge(r.pts, sampleSeoulRiverCarve)
+      ) {
+        continue;
+      }
+    }
     // Skip OSM bridge segments overlapping, parallel to any of the 17 primary bridges,
-    // or floating as stray viaducts across deep carved Han River water (Mapo-Seogang strips).
-    if (
-      r.bridge &&
-      r.tier !== "overpass" &&
-      (isSegmentCoveredByMajorBridge(r.pts, resolvedBridges, 9.0, 6.0) ||
-        isWaterBridgeRedundantWithMajor(r.pts, resolvedBridges, sampleSeoulRiverCarve, { lateralPad: 36, endPad: 20 }) ||
-        isStrayDeepRiverBridge(r.pts, sampleSeoulRiverCarve))
-    ) {
-      continue;
+    // floating as stray viaducts across deep carved Han River water, or truncated short stubs!
+    if (r.bridge && r.tier !== "overpass") {
+      let bridgeLen = 0;
+      let deepRiverPts = 0;
+      for (let pi = 0; pi < r.pts.length; pi++) {
+        if (pi < r.pts.length - 1) {
+          bridgeLen += Math.hypot(r.pts[pi + 1][0] - r.pts[pi][0], r.pts[pi + 1][1] - r.pts[pi][1]);
+        }
+        if (sampleSeoulRiverCarve(r.pts[pi][0], r.pts[pi][1]) < -0.55) deepRiverPts++;
+      }
+      const nearSeokchon = r.pts.some(([px, pz]) => Math.hypot((px - 1806) * 0.72, pz - 378) < 58);
+      const crossesDeepHanRiver = deepRiverPts >= Math.max(2, Math.ceil(r.pts.length * 0.22));
+      if (
+        bridgeLen < 14.0 ||
+        nearSeokchon ||
+        crossesDeepHanRiver ||
+        isSegmentCoveredByMajorBridge(r.pts, resolvedBridges, 14.0, 12.0) ||
+        isWaterBridgeRedundantWithMajor(r.pts, resolvedBridges, sampleSeoulRiverCarve, { lateralPad: 90, endPad: 42 }) ||
+        isStrayDeepRiverBridge(r.pts, sampleSeoulRiverCarve)
+      ) {
+        continue;
+      }
     }
     filteredRawRoads.push({ ...r, isBridge: Boolean(r.bridge) });
   }
@@ -861,9 +891,9 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     let yOff = 0.145;
     if (r.tier === "overpass") { key = "overpass"; yOff = 1.85; }
     else if (r.tier === "pedestrian") { key = "pedestrian"; yOff = 0.13; }
-    else if (r.tier === "brt_arterial") { key = r.oneway ? "brt_oneway" : "brt_twoway"; yOff = r.isBridge ? 1.55 : 0.218; }
-    else if (r.tier === "arterial") { key = r.oneway ? "arterial_oneway" : "arterial_twoway"; yOff = r.isBridge ? 1.50 : 0.198; }
-    else if (r.tier === "collector") { key = "collector"; yOff = r.isBridge ? 1.45 : 0.175; }
+    else if (r.tier === "brt_arterial") { key = r.oneway ? "brt_oneway" : "brt_twoway"; yOff = 0.218; }
+    else if (r.tier === "arterial") { key = r.oneway ? "arterial_oneway" : "arterial_twoway"; yOff = 0.198; }
+    else if (r.tier === "collector") { key = "collector"; yOff = 0.175; }
 
     const pts = subdividePolylineForTerrain(r.pts, 3.5, (ax, az, bx, bz) => {
       const ha = rawGroundH(ax, az);
@@ -1146,18 +1176,41 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     }
   }
 
-  // 4. Real OSM Buildings (7 Batched PBR Draw Calls + Rooftop Mechanicals/Solar + 1F Retail Canopies + Colliders)
+  // 4. Real OSM Buildings (8 Batched PBR Draw Calls + Korean Villa Pitched Roofs/Oktap + Rooftop Mechanicals + Colliders)
   const archBuckets = ARCHETYPE_NAMES.map(() => []);
+  const villaIdx = ARCHETYPE_NAMES.indexOf("korean_villa");
   const beaconSpots = [];
   const roofUnitSpots = [];
+  const villaRoofZinc = [];
+  const villaRoofClay = [];
+  const villaOktapSpots = [];
   const solarSpots = [];
   const canopySpots = [];
   const wantCanopies = new Set(["gangnam_yeoksam", "coex_jamsil", "yeouido_noryangjin", "yeongdeungpo", "jongno_gwanghwamun", "seongsu_konkuk"]).has(districtId);
+
+  const intrudesMajorBridge = (pts, cx, cz) => {
+    if (!resolvedBridges?.length) return false;
+    for (const rb of resolvedBridges) {
+      const padW = (rb.width || 10.8) * 0.5 + 4.8;
+      if (cx < rb.minX - 18 || cx > rb.maxX + 18 || cz < rb.minZ - 18 || cz > rb.maxZ + 18) continue;
+      const testPts = [[cx, cz], ...pts];
+      for (const [px, pz] of testPts) {
+        const rx = px - rb.x1;
+        const rz = pz - rb.z1;
+        const s = rx * rb.ux + rz * rb.uz;
+        if (s < rb.rampStart - 8 || s > rb.rampEnd + 8) continue;
+        const perp = Math.abs(rx * -rb.uz + rz * rb.ux);
+        if (perp < padW) return true;
+      }
+    }
+    return false;
+  };
 
   for (const b of hdData.buildings) {
     if (b.isHero === 1) continue;
     const pts = b.pts;
     if (!Array.isArray(pts) || pts.length < 3) continue;
+    if (intrudesMajorBridge(pts, b.cx, b.cz)) continue;
 
     const baseY = gy(b.cx, b.cz);
     const minH = Math.max(0, Math.min(b.h - 0.8, b.minH || 0));
@@ -1177,8 +1230,42 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     geo.rotateX(-Math.PI / 2);
     geo.translate(0, baseY + minH - (minH === 0 ? 1.0 : 0), 0);
 
-    const aIdx = Math.max(0, Math.min(ARCHETYPE_NAMES.length - 1, b.a || 0));
+    let aIdx = Math.max(0, Math.min(ARCHETYPE_NAMES.length - 1, b.a || 0));
+    const bHash = Math.abs(Math.sin(b.cx * 12.9898 + b.cz * 78.233) * 43758.5453) % 1;
+    const isLowVilla = minH === 0 && b.h >= 1.5 && b.h < 5.6 && aIdx !== 5;
+    if (isLowVilla && villaIdx >= 0 && bHash < 0.72) {
+      aIdx = villaIdx;
+    }
     archBuckets[aIdx].push(normalizeGeo(geo));
+
+    // Low-rise Korean Villa 3D architectural roofline (pitched zinc/clay mansard cap OR oktap stair-core!)
+    if (isLowVilla && pts.length <= 10) {
+      let minPx = Infinity, maxPx = -Infinity, minPz = Infinity, maxPz = -Infinity;
+      for (const [px, pz] of pts) {
+        if (px < minPx) minPx = px;
+        if (px > maxPx) maxPx = px;
+        if (pz < minPz) minPz = pz;
+        if (pz > maxPz) maxPz = pz;
+      }
+      const bw = maxPx - minPx;
+      const bd = maxPz - minPz;
+      if (bw >= 1.6 && bd >= 1.6 && bw <= 9.5 && bd <= 9.5 && Math.max(bw, bd) / Math.min(bw, bd) < 2.2) {
+        if (bHash < 0.44 && (villaRoofZinc.length + villaRoofClay.length) < 340) {
+          const cap = { x: (minPx + maxPx) * 0.5, y: baseY + b.h, z: (minPz + maxPz) * 0.5, w: bw * 0.92, d: bd * 0.92, h: Math.min(1.15, Math.min(bw, bd) * 0.24) };
+          if (bHash < 0.28) villaRoofZinc.push(cap);
+          else villaRoofClay.push(cap);
+        } else if (b.h >= 2.2 && villaOktapSpots.length < 240) {
+          villaOktapSpots.push({
+            x: b.cx,
+            y: baseY + b.h,
+            z: b.cz,
+            w: Math.min(2.2, bw * 0.44),
+            d: Math.min(2.0, bd * 0.42),
+            h: 0.72 + (bHash * 0.28),
+          });
+        }
+      }
+    }
 
     if (b.h >= 7.5 && roofUnitSpots.length < 180) {
       roofUnitSpots.push({
@@ -1251,6 +1338,49 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     mesh.receiveShadow = true;
     mesh.name = `HD_${districtId}_${ARCHETYPE_NAMES[i]}`;
     group.add(mesh);
+  }
+
+  // Korean Low-Rise Villa 3D Pitched Zinc/Terracotta Mansard Roof Caps & Oktap Stair-Core Penthouses (3 InstancedMesh draw calls!)
+  const addVillaHipCaps = (spots, colorHex, label) => {
+    if (!spots.length) return;
+    // 4-sided truncated pyramid (hip/mansard roof) centered cleanly on villa roof
+    const hipGeo = new THREE.CylinderGeometry(0.42, 0.72, 1, 4);
+    hipGeo.rotateY(Math.PI * 0.25);
+    const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.62, metalness: 0.22 });
+    const inst = new THREE.InstancedMesh(hipGeo, mat, spots.length);
+    spots.forEach((s, i) => {
+      dummy.position.set(s.x, s.y + s.h * 0.5, s.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(s.w, s.h, s.d);
+      dummy.updateMatrix();
+      inst.setMatrixAt(i, dummy.matrix);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+    inst.receiveShadow = true;
+    inst.name = `HD_${districtId}_${label}`;
+    group.add(inst);
+  };
+  addVillaHipCaps(villaRoofZinc, 0x303845, "VillaRoofZinc");
+  addVillaHipCaps(villaRoofClay, 0x6f3e31, "VillaRoofClay");
+  if (villaOktapSpots.length) {
+    const okMat = new THREE.MeshStandardMaterial({ color: 0xb8b2a6, roughness: 0.80, metalness: 0.05 });
+    const okCapMat = new THREE.MeshStandardMaterial({ color: 0x38414e, roughness: 0.55, metalness: 0.35 });
+    const okInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), okMat, villaOktapSpots.length);
+    const okRoofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.08, 0.14, 1.08), okCapMat, villaOktapSpots.length);
+    villaOktapSpots.forEach((s, i) => {
+      dummy.position.set(s.x, s.y + s.h * 0.5, s.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(s.w, s.h, s.d);
+      dummy.updateMatrix();
+      okInst.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(s.x, s.y + s.h + 0.06, s.z);
+      dummy.scale.set(s.w, 1, s.d);
+      dummy.updateMatrix();
+      okRoofInst.setMatrixAt(i, dummy.matrix);
+    });
+    okInst.instanceMatrix.needsUpdate = true;
+    okRoofInst.instanceMatrix.needsUpdate = true;
+    group.add(okInst, okRoofInst);
   }
 
   if (roofUnitSpots.length) {

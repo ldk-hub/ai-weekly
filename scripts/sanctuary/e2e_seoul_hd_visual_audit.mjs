@@ -16,7 +16,11 @@ import { chromium } from "playwright";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../..");
 const IS_NIGHT = process.argv.includes("--night");
-const outDir = path.join(rootDir, IS_NIGHT ? ".tmp/seoul_hd_audit_night" : ".tmp/seoul_hd_audit");
+const IS_DETAIL = process.argv.includes("--detail");
+const outDir = path.join(
+  rootDir,
+  IS_DETAIL ? ".tmp/seoul_detail_audit" : IS_NIGHT ? ".tmp/seoul_hd_audit_night" : ".tmp/seoul_hd_audit"
+);
 fs.mkdirSync(outDir, { recursive: true });
 
 const chromeCandidates = [
@@ -62,6 +66,17 @@ const VIEWS = [
   { id: "09_nowon_peacehall", x: 927, z: -1554, yaw: 0.1, camH: 28, camDist: 68, label: "노원·청량리 경희대 평화의전당" },
   { id: "10_gangdong_kspo", x: 2210, z: 151, yaw: -0.3, camH: 28, camDist: 72, firework: true, label: "강동·올림픽공원 KSPO 돔" },
 ];
+const DETAIL_VIEWS = [
+  { id: "d01_villa_apgujeong", x: 685, z: 68, yaw: 0.4, camH: 18, camDist: 42, label: "압구정·청담 저층 빌라 디테일 클로즈업" },
+  { id: "d02_villa_seongsu", x: 985, z: -368, yaw: 0.5, camH: 18, camDist: 44, label: "성수 연무장 저층 빌라·옥탑·지붕 디테일" },
+  { id: "d03_bridge_seongsu", x: 603, z: -294, yaw: 1.0, camH: 20, camDist: 86, label: "성수대교 M자형 거버 트러스 + 유수분리 교각" },
+  { id: "d04_bridge_olympic", x: 1834, z: -163, yaw: 0.85, camH: 26, camDist: 92, label: "올림픽대교 4각 경사 성화 주탑 + 사장교 케이블" },
+  { id: "d05_bridge_dongjak", x: -331, z: 366, yaw: 0.95, camH: 20, camDist: 88, label: "동작대교 6연 아치 + 구름/노을 전망카페" },
+  { id: "d06_bridge_cheongdam", x: 1177, z: 58, yaw: 0.9, camH: 18, camDist: 84, label: "청담대교 상층 도로 + 하층 7호선 철도 트러스" },
+  { id: "d07_bridge_banpo", x: -72, z: 241, yaw: 0.85, camH: 16, camDist: 78, label: "반포대교(+4.2u)·잠수교 2층 포탈 교각 + 분수" },
+  { id: "d08_bridge_seogang", x: -1281, z: -257, yaw: 0.95, camH: 22, camDist: 86, label: "서강대교 레드 닐슨 X-행거 아치" },
+];
+const ACTIVE_VIEWS = IS_DETAIL ? DETAIL_VIEWS : VIEWS;
 
 async function main() {
   const srv = startPreview(PORT);
@@ -162,7 +177,7 @@ async function main() {
     console.log("[AUDIT] Live 17-bridge continuity OK:", bridgeAudit);
 
     // Switch to drone mode for clean high-angle visual inspection of each district & bridge
-    for (const v of VIEWS) {
+    for (const v of ACTIVE_VIEWS) {
       await page.evaluate(({ view, isNight }) => {
         const app = window.__weeklyland;
         app.teleportTo(view.x, view.z, view.label);

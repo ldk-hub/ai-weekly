@@ -602,12 +602,23 @@ export function buildRealOSMSeoulDistricts(group, terrain, osmData, heroZones = 
       if (pts.length < 2) continue;
 
       // Suppress duplicate OSM bridge/road slivers directly overlapping, running parallel to the 17 primary bridges,
-      // or floating as stray viaduct segments inside deep Han River water (e.g., Mapo-Seogang Olympicdaero strips).
+      // floating as stray viaduct segments inside deep Han River water, or truncated short stubs!
+      let segTotalLen = 0;
+      let deepRiverPts = 0;
+      for (let pi = 0; pi < pts.length; pi++) {
+        if (pi < pts.length - 1) {
+          segTotalLen += Math.hypot(pts[pi + 1][0] - pts[pi][0], pts[pi + 1][1] - pts[pi][1]);
+        }
+        if (sampleSeoulRiverCarve(pts[pi][0], pts[pi][1]) < -0.55) deepRiverPts++;
+      }
+      const nearSeokchon = pts.some(([px, pz]) => Math.hypot((px - 1806) * 0.72, pz - 378) < 58);
+      const crossesDeepHanRiver = deepRiverPts >= Math.max(2, Math.ceil(pts.length * 0.22));
       if (
-        resolvedBridges.length &&
-        (isSegmentCoveredByMajorBridge(pts, resolvedBridges, 9.0, 5.0) ||
-          (road.isBridge && isWaterBridgeRedundantWithMajor(pts, resolvedBridges, sampleSeoulRiverCarve, { lateralPad: 36, endPad: 20 })) ||
-          (road.isBridge && isStrayDeepRiverBridge(pts, sampleSeoulRiverCarve)))
+        (road.isBridge && (segTotalLen < 14.0 || nearSeokchon || crossesDeepHanRiver)) ||
+        (resolvedBridges.length &&
+          (isSegmentCoveredByMajorBridge(pts, resolvedBridges, 14.0, 12.0) ||
+            (road.isBridge && isWaterBridgeRedundantWithMajor(pts, resolvedBridges, sampleSeoulRiverCarve, { lateralPad: 90, endPad: 42 })) ||
+            (road.isBridge && isStrayDeepRiverBridge(pts, sampleSeoulRiverCarve))))
       ) {
         continue;
       }

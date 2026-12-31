@@ -1922,34 +1922,66 @@ export class SeoulLandmarkEngine {
     parent.add(mkMesh(bodyPos, bodyNor, bodyUv, pierMat, true));
     parent.add(mkMesh(railPos, railNor, railUv, accentMat, true));
 
-    // Grounded concrete abutments ONLY at the actual land-touching ends (leaves riverfront roads open under elevated ramps!)
-    for (const sEndPt of [rb.rampStart + 2.5, rb.rampEnd - 2.5]) {
+    // Grounded concrete wing-wall abutments anchored cleanly into both riverbanks (zero floating ends!)
+    for (const sEndPt of [rb.rampStart + 3.0, rb.rampEnd - 3.0]) {
       const ey = evalY(sEndPt);
-      const ab = new THREE.Mesh(new THREE.BoxGeometry(rb.width + 1.2, 2.6, 5.2), pierMat);
-      ab.position.set(0, ey - 1.5, sEndPt);
+      const ab = new THREE.Mesh(new THREE.BoxGeometry(rb.width + 1.8, 3.4, 6.4), pierMat);
+      ab.position.set(0, ey - 1.85, sEndPt);
       parent.add(ab);
+      for (const side of [-1, 1]) {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.65, 2.2, 8.2), pierMat);
+        wing.position.set(side * (rb.width * 0.5 + 0.6), ey - 1.0, sEndPt);
+        parent.add(wing);
+      }
     }
 
-    // Twin-column T-cap river piers across span + tall approach viaduct piers where clearance >= 1.8m
+    // Real Han River Flared Cutwater Piers (확대기초 푸팅 + 8각 유수분리형 이중 교각 + 해머헤드 코핑 캡!)
     const spanLen = Math.max(8, rb.deckEnd - rb.deckStart);
-    const pierStep = Math.max(26, Math.min(40, spanLen / 6));
-    for (let s = rb.rampStart + 14; s < rb.rampEnd - 12; s += pierStep) {
+    const pierCount = rb.style === "saetgang_girder" ? 3 : Math.max(5, Math.min(9, Math.round(spanLen / 34)));
+    const pierStep = spanLen / pierCount;
+    const isWonhyo = rb.style === "wonhyo_cantilever";
+    const pierPositionsS = [];
+    // Uniform water-span piers (deckStart..deckEnd) + tall elevated approach viaduct piers (leaving bank roads open!)
+    for (let i = 0; i <= pierCount; i++) {
+      pierPositionsS.push(rb.deckStart + i * pierStep);
+    }
+    if (rb.rampLen >= 34) {
+      pierPositionsS.push(rb.rampStart + rb.rampLen * 0.55, rb.rampEnd - rb.rampLen * 0.55);
+    }
+
+    const footingMat = pbrMat(0x7c8591, 0.88, 0.06);
+    for (const s of pierPositionsS) {
       const wx = rb.x1 + rb.ux * s;
       const wz = rb.z1 + rb.uz * s;
       const gh = this.terrain ? this.terrain.getHeightAt(wx, wz) : 0;
       const ey = evalY(s);
       const clear = ey - deckThick - girderH - gh;
-      if (s < rb.deckStart || s > rb.deckEnd) {
-        if (clear < 0.8) continue; // Low touchdown ramp rests on abutment instead of cutting through bank road
+      if (s < rb.deckStart - 2 || s > rb.deckEnd + 2) {
+        if (clear < 1.35) continue; // Keep bank expressways unobstructed under touchdown slopes
       }
-      const pierBot = Math.min(gh - 0.8, waterY - 4.2);
-      const pierTop = ey - deckThick - girderH + 0.1;
-      const pH = Math.max(1.8, pierTop - pierBot);
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.92, 0.72, 2.1), pierMat);
-      cap.position.set(0, pierTop - 0.36, s);
+      const inWater = gh < waterY + 0.35;
+      const pierBot = Math.min(gh - 1.2, waterY - 5.2);
+      const pierTop = ey - deckThick - girderH + 0.12;
+      const pH = Math.max(2.0, pierTop - pierBot);
+
+      // Chamfered Hammerhead Pier Coping Cap
+      const capH = isWonhyo ? 1.45 : 0.95;
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.96, capH, isWonhyo ? 3.2 : 2.35), pierMat);
+      cap.position.set(0, pierTop - capH * 0.5, s);
       parent.add(cap);
-      for (const sx of [-rb.width * 0.28, rb.width * 0.28]) {
-        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.08, pH, 20), pierMat);
+
+      // Wonhyo-style haunched cantilever arch brackets flanking each pier cap
+      if (isWonhyo && inWater) {
+        const haunch = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.82, 1.35, 9.6), accentMat);
+        haunch.position.set(0, pierTop - 0.55, s);
+        parent.add(haunch);
+      }
+
+      // Twin tapered octagonal cutwater columns + wide submerged footing caisson
+      const colSpan = rb.width * 0.30;
+      for (const sx of [-colSpan, colSpan]) {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 1.22, pH, 8), pierMat);
+        col.rotation.y = Math.PI * 0.125;
         col.position.set(sx, pierBot + pH * 0.5, s);
         parent.add(col);
         const cosY = Math.cos(rb.yaw);
@@ -1957,8 +1989,20 @@ export class SeoulLandmarkEngine {
         this._bridgePiers.push({
           x: rb.x1 + sx * cosY + s * sinY,
           z: rb.z1 - sx * sinY + s * cosY,
-          r: 2.2,
+          r: 2.3,
         });
+      }
+      // Cross strut tie beam between twin columns (adds real civil-engineering silhouette above water!)
+      if (pH > 4.2) {
+        const strut = new THREE.Mesh(new THREE.BoxGeometry(colSpan * 2.0, 0.72, 1.35), pierMat);
+        strut.position.set(0, waterY + 1.15, s);
+        parent.add(strut);
+      }
+      if (inWater) {
+        // Wide cutwater footing pedestal at waterline
+        const footing = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.94, 2.4, 3.8), footingMat);
+        footing.position.set(0, waterY - 0.45, s);
+        parent.add(footing);
       }
     }
 
@@ -2032,92 +2076,191 @@ export class SeoulLandmarkEngine {
       g.rotation.y = rb.yaw;
 
       const baseAccent = getRealisticSteelTrussMat(rb.color, { repeatX: 3, repeatY: 2 });
-      const accent = (rb.style === "arch" || rb.style === "cable")
+      const glowStyle = new Set([
+        "yanghwa_twin_arch", "seogang_nielsen", "hangang_twin_arch", "dongjak_6arch", "olympic_4leg_cable", "seongsu_gerber",
+      ]).has(rb.style);
+      // Painted Seoul steel bridges (Seogang red, Seongsu mint, Olympic light-gray, Dongjak slate-blue):
+      // keep normalMap/roughnessMap micro-detail without multiplying by dark-blue plate albedo so true bridge paint pops!
+      const accent = glowStyle
         ? new THREE.MeshStandardMaterial({
             color: rb.color,
-            map: baseAccent.map,
             normalMap: baseAccent.normalMap,
             roughnessMap: baseAccent.roughnessMap,
-            roughness: 0.40,
-            metalness: 0.72,
+            roughness: 0.42,
+            metalness: 0.36,
             emissive: 0xffe4a8,
             emissiveMap: bridgeArchEmit,
-            emissiveIntensity: 0.55,
+            emissiveIntensity: 0.48,
           })
         : baseAccent;
       if (accent !== baseAccent) this.nightGlowMats.push(accent);
 
       this._buildContinuousBridgeStructure(g, rb, roadMat, pierMat, accent, lampPoleMat, lampGlowMat, waterY);
 
-      if (rb.style === "arch") {
-        const archR = Math.min(34, spanLen * 0.18);
+      // Helper: single bowstring tied arch with hangers & overhead wind bracing
+      const addTiedArch = (centerS, archR, nielsenX = false) => {
         for (const sx of [-rb.width * 0.49, rb.width * 0.49]) {
-          const arch = new THREE.Mesh(new THREE.TorusGeometry(archR, 0.68, 12, 36, Math.PI), accent);
+          const arch = new THREE.Mesh(new THREE.TorusGeometry(archR, 0.62, 12, 32, Math.PI), accent);
           arch.rotation.y = Math.PI * 0.5;
-          arch.position.set(sx, deckTopY + 0.25, spanMid);
+          arch.position.set(sx, deckTopY + 0.2, centerS);
           g.add(arch);
         }
         for (let k = -4; k <= 4; k++) {
           const theta = Math.PI * 0.5 + (k / 5) * (Math.PI * 0.42);
           const zOff = Math.cos(theta) * archR;
           const archY = Math.sin(theta) * archR;
+          const zShift = nielsenX ? (k % 2 === 0 ? 2.4 : -2.4) : 0;
           for (const sx of [-rb.width * 0.49, rb.width * 0.49]) {
             this._addCylinderCable(
               g,
-              new THREE.Vector3(sx, deckTopY + 0.5, spanMid + zOff),
-              new THREE.Vector3(sx, deckTopY + 0.25 + archY, spanMid + zOff),
+              new THREE.Vector3(sx, deckTopY + 0.45, centerS + zOff + zShift),
+              new THREE.Vector3(sx, deckTopY + 0.2 + archY, centerS + zOff),
               0.12,
               cableMat,
               rb.yaw, rb.x1, rb.z1
             );
+            if (nielsenX) {
+              this._addCylinderCable(
+                g,
+                new THREE.Vector3(sx, deckTopY + 0.45, centerS + zOff - zShift),
+                new THREE.Vector3(sx, deckTopY + 0.2 + archY, centerS + zOff),
+                0.10,
+                cableMat,
+                rb.yaw, rb.x1, rb.z1
+              );
+            }
           }
           if (Math.abs(k) <= 2) {
-            const brace = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.98, 0.42, 0.42), accent);
-            brace.position.set(0, deckTopY + 0.25 + archY, spanMid + zOff);
+            const brace = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.98, 0.40, 0.42), accent);
+            brace.position.set(0, deckTopY + 0.2 + archY, centerS + zOff);
             g.add(brace);
           }
         }
-      } else if (rb.style === "cable") {
-        const pylon = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 2.55, 25, 8), brushedMetalMat(0xe5e7eb));
-        pylon.position.set(0, deckTopY + 12.0, spanMid);
-        const torch = new THREE.Mesh(new THREE.ConeGeometry(2.7, 4.4, 16), pbrMat(0xd97706, 0.3, 0.72, { emissive: 0xf59e0b, emissiveIntensity: 0.5 }));
-        torch.position.set(0, deckTopY + 25.5, spanMid);
+      };
+
+      if (rb.style === "yanghwa_twin_arch" || rb.style === "hangang_twin_arch") {
+        // 양화대교(선유도 남북 2연 청록 아치) / 한강대교(노들섬 남북 2연 스틸 아치!)
+        const archR = Math.min(26, spanLen * 0.16);
+        const offset = Math.min(spanLen * 0.24, archR * 1.45);
+        addTiedArch(spanMid - offset, archR, false);
+        addTiedArch(spanMid + offset, archR, false);
+      } else if (rb.style === "seogang_nielsen") {
+        // 서강대교 시그니처 붉은색 닐슨 아치 (X-교차 케이블 행거!)
+        const archR = Math.min(34, spanLen * 0.20);
+        addTiedArch(spanMid, archR, true);
+      } else if (rb.style === "dongjak_6arch") {
+        // 동작대교 6연속 반원 스틸 아치 + 남단 구름/노을 전망카페 2동!
+        const nArches = 6;
+        const stepA = (spanLen * 0.88) / nArches;
+        const archR = Math.min(14.5, stepA * 0.46);
+        const zStart = spanMid - spanLen * 0.44 + stepA * 0.5;
+        for (let ai = 0; ai < nArches; ai++) {
+          addTiedArch(zStart + ai * stepA, archR, false);
+        }
+        // 남단 양측 구름·노을 전망카페 (둥근 유리 파빌리온 2동)
+        const cafeGlass = pbrMat(0x7dd3fc, 0.14, 0.55, { emissive: 0xfde047, emissiveIntensity: 0.45 });
+        this.nightGlowMats.push(cafeGlass);
+        for (const sx of [-rb.width * 0.72, rb.width * 0.72]) {
+          const cafe = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 4.2, 16), cafeGlass);
+          cafe.position.set(sx, deckTopY + 1.8, rb.deckEnd - 8);
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.5, 16), pierMat);
+          cap.position.set(sx, deckTopY + 4.1, rb.deckEnd - 8);
+          g.add(cafe, cap);
+        }
+      } else if (rb.style === "olympic_4leg_cable") {
+        // 올림픽대교 88m 4각 대각선 경사 성화 주탑 + 황금 성화 + 24가닥 방사형 사장교 케이블!
+        const pylonH = 26.0;
+        const baseSpread = rb.width * 0.46;
+        const topSpread = 1.65;
+        const pylonMat = brushedMetalMat(0xe5e7eb);
+        for (const [bx, bz] of [[-baseSpread, -4.8], [baseSpread, -4.8], [-baseSpread, 4.8], [baseSpread, 4.8]]) {
+          const p0 = new THREE.Vector3(bx, deckTopY - 1.2, spanMid + bz);
+          const p1 = new THREE.Vector3(Math.sign(bx) * topSpread, deckTopY + pylonH, spanMid + Math.sign(bz) * 1.4);
+          const d = new THREE.Vector3().subVectors(p1, p0);
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(1.15, d.length(), 1.15), pylonMat);
+          leg.position.copy(p0).addScaledVector(d, 0.5);
+          leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+          g.add(leg);
+        }
+        const crownCollar = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.8, 3.8), pylonMat);
+        crownCollar.position.set(0, deckTopY + pylonH, spanMid);
+        const torch = new THREE.Mesh(new THREE.ConeGeometry(2.6, 5.2, 16), pbrMat(0xd97706, 0.28, 0.78, { emissive: 0xf59e0b, emissiveIntensity: 0.75 }));
+        torch.position.set(0, deckTopY + pylonH + 3.2, spanMid);
         this.nightGlowMats.push(torch.material);
-        g.add(pylon, torch);
+        g.add(crownCollar, torch);
         for (let k = 1; k <= 6; k++) {
           const cz = k * (spanLen * 0.072);
           for (const dir of [-1, 1]) {
             for (const sx of [-rb.width * 0.46, rb.width * 0.46]) {
               this._addCylinderCable(
                 g,
-                new THREE.Vector3(0, deckTopY + 21.0 - (k - 1) * 0.55, spanMid),
+                new THREE.Vector3(Math.sign(sx) * topSpread, deckTopY + pylonH - 2.0 - (k - 1) * 0.55, spanMid + dir * 1.1),
                 new THREE.Vector3(sx, deckTopY + 0.85, spanMid + dir * cz),
-                0.11,
+                0.12,
                 cableMat,
                 rb.yaw, rb.x1, rb.z1
               );
             }
           }
         }
-      } else if (rb.style === "truss_road") {
-        const trussH = 5.4;
+      } else if (rb.style === "seongsu_gerber") {
+        // 성수대교 시그니처 민트틸 M자형 변단면 거버 캔틸레버 트러스!
+        const trussLen = spanLen * 0.88;
+        const bays = 16;
+        const bayLen = trussLen / bays;
+        const z0 = spanMid - trussLen * 0.5;
+        const gerberH = (u) => {
+          // 2 main tower peaks at u=0.28 and u=0.72 (authentic M-profile!)
+          const p1 = Math.exp(-Math.pow((u - 0.28) / 0.14, 2));
+          const p2 = Math.exp(-Math.pow((u - 0.72) / 0.14, 2));
+          return 2.6 + 6.4 * Math.max(p1, p2);
+        };
+        for (let i = 0; i < bays; i++) {
+          const u0 = i / bays;
+          const u1 = (i + 1) / bays;
+          const zb0 = z0 + i * bayLen;
+          const zb1 = z0 + (i + 1) * bayLen;
+          const h0 = gerberH(u0);
+          const h1 = gerberH(u1);
+          for (const sx of [-rb.width * 0.49, rb.width * 0.49]) {
+            // Sloped upper chord segment + vertical post + diagonal Warren web
+            this._addCylinderCable(g, new THREE.Vector3(sx, deckTopY + h0, zb0), new THREE.Vector3(sx, deckTopY + h1, zb1), 0.26, accent, rb.yaw, rb.x1, rb.z1);
+            this._addCylinderCable(g, new THREE.Vector3(sx, deckTopY + 0.4, zb0), new THREE.Vector3(sx, deckTopY + h0, zb0), 0.20, accent, rb.yaw, rb.x1, rb.z1);
+            this._addCylinderCable(
+              g,
+              new THREE.Vector3(sx, deckTopY + (i % 2 === 0 ? 0.4 : h0), zb0),
+              new THREE.Vector3(sx, deckTopY + (i % 2 === 0 ? h1 : 0.4), zb1),
+              0.16,
+              accent,
+              rb.yaw, rb.x1, rb.z1
+            );
+          }
+          if (h0 > 5.0) {
+            const xBeam = new THREE.Mesh(new THREE.BoxGeometry(rb.width, 0.38, 0.38), accent);
+            xBeam.position.set(0, deckTopY + h0, zb0);
+            g.add(xBeam);
+          }
+        }
+      } else if (rb.style === "dongho_warren") {
+        // 동호대교 오렌지/골드 워렌 트러스 (중앙 3호선 + 양측 도로!)
+        const trussH = 5.8;
         const trussLen = spanLen * 0.86;
         const z0 = spanMid - trussLen * 0.5;
         for (const sx of [-rb.width * 0.49, rb.width * 0.49]) {
-          const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.48, trussLen), accent);
+          const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.50, trussLen), accent);
           topBar.position.set(sx, deckTopY + trussH, spanMid);
           g.add(topBar);
         }
-        const bays = Math.max(6, Math.floor(trussLen / 18));
+        const bays = Math.max(8, Math.floor(trussLen / 16));
         const bayLen = trussLen / bays;
         for (let i = 0; i <= bays; i++) {
           const z = z0 + i * bayLen;
           for (const sx of [-rb.width * 0.49, rb.width * 0.49]) {
-            const post = new THREE.Mesh(new THREE.BoxGeometry(0.36, trussH, 0.36), accent);
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.38, trussH, 0.38), accent);
             post.position.set(sx, deckTopY + trussH * 0.5, z);
             g.add(post);
           }
-          const xBeam = new THREE.Mesh(new THREE.BoxGeometry(rb.width, 0.36, 0.36), accent);
+          const xBeam = new THREE.Mesh(new THREE.BoxGeometry(rb.width, 0.38, 0.38), accent);
           xBeam.position.set(0, deckTopY + trussH, z);
           g.add(xBeam);
           if (i < bays) {
@@ -2125,26 +2268,67 @@ export class SeoulLandmarkEngine {
             for (const sx of [-rb.width * 0.49, rb.width * 0.49]) {
               const pLow = new THREE.Vector3(sx, deckTopY + 0.5, i % 2 === 0 ? z : zNext);
               const pHigh = new THREE.Vector3(sx, deckTopY + trussH, i % 2 === 0 ? zNext : z);
-              this._addCylinderCable(g, pLow, pHigh, 0.16, accent, rb.yaw, rb.x1, rb.z1);
+              this._addCylinderCable(g, pLow, pHigh, 0.17, accent, rb.yaw, rb.x1, rb.z1);
             }
           }
         }
-      } else if (rb.style === "double_rainbow") {
-        const lowerDeck = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.94, 0.48, spanLen * 0.92), pierMat);
-        lowerDeck.position.set(0, waterY + 0.95, spanMid);
+      } else if (rb.style === "banpo_double_rainbow") {
+        // 반포대교 상층(+4.6u) + 잠수교 하층(+1.55u) + 이중 포탈 기둥 + 7색 달빛무지개 LED 스트립!
+        const jamsuY = waterY + 1.55;
+        const lowerDeck = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.92, 0.56, spanLen * 0.96), pierMat);
+        lowerDeck.position.set(0, jamsuY, spanMid);
         g.add(lowerDeck);
-        const rainbowColors = [0x38bdf8, 0xa855f7, 0xf472b6, 0xfacc15];
-        for (const sx of [-rb.width * 0.56, rb.width * 0.56]) {
-          for (let seg = 0; seg < 4; seg++) {
-            const rMat = pbrMat(rainbowColors[seg], 0.2, 0.2, { emissive: rainbowColors[seg], emissiveIntensity: 1.05 });
+        // Upper-to-lower portal tie columns
+        const nCols = 8;
+        const cStep = (spanLen * 0.88) / nCols;
+        const cH = Math.max(1.2, deckTopY - 1.5 - jamsuY);
+        for (let ci = 0; ci <= nCols; ci++) {
+          const cz = spanMid - spanLen * 0.44 + ci * cStep;
+          for (const sx of [-rb.width * 0.38, rb.width * 0.38]) {
+            const col = new THREE.Mesh(new THREE.BoxGeometry(0.72, cH, 0.95), pierMat);
+            col.position.set(sx, jamsuY + cH * 0.5, cz);
+            g.add(col);
+          }
+        }
+        const rainbowColors = [0x38bdf8, 0x818cf8, 0xa855f7, 0xf472b6, 0xfacc15, 0x34d399];
+        for (const sx of [-rb.width * 0.55, rb.width * 0.55]) {
+          for (let seg = 0; seg < rainbowColors.length; seg++) {
+            const rMat = pbrMat(rainbowColors[seg], 0.2, 0.2, { emissive: rainbowColors[seg], emissiveIntensity: 1.15 });
             this.nightGlowMats.push(rMat);
-            const stripLen = (spanLen * 0.86) / 4;
-            const stripZ = spanMid - spanLen * 0.43 + (seg + 0.5) * stripLen;
-            const strip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, stripLen), rMat);
+            const stripLen = (spanLen * 0.88) / rainbowColors.length;
+            const stripZ = spanMid - spanLen * 0.44 + (seg + 0.5) * stripLen;
+            const strip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, stripLen), rMat);
             strip.position.set(sx, deckTopY - 0.52, stripZ);
             g.add(strip);
           }
         }
+      } else if (rb.style === "cheongdam_double_rail") {
+        // 청담대교: 상층 6차선 도로 + 하층 7호선 복선 철도 트러스 (잘못된 무지개 LED 제거!)
+        const railDeckY = deckTopY - 2.35;
+        const lowerRail = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.72, 0.65, spanLen * 0.94), accent);
+        lowerRail.position.set(0, railDeckY, spanMid);
+        const line7Mat = pbrMat(0x747f00, 0.32, 0.35, { emissive: 0x84cc16, emissiveIntensity: 0.55 });
+        this.nightGlowMats.push(line7Mat);
+        for (const sx of [-rb.width * 0.37, rb.width * 0.37]) {
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, spanLen * 0.90), line7Mat);
+          strip.position.set(sx, railDeckY + 0.25, spanMid);
+          g.add(strip);
+        }
+        const bays = 12;
+        const bStep = (spanLen * 0.90) / bays;
+        for (let i = 0; i < bays; i++) {
+          const z0 = spanMid - spanLen * 0.45 + i * bStep;
+          const z1 = z0 + bStep;
+          for (const sx of [-rb.width * 0.36, rb.width * 0.36]) {
+            this._addCylinderCable(g, new THREE.Vector3(sx, railDeckY + 0.3, z0), new THREE.Vector3(sx, deckTopY - 1.1, z1), 0.16, accent, rb.yaw, rb.x1, rb.z1);
+          }
+        }
+        g.add(lowerRail);
+      } else if (rb.style === "jamsil_weir") {
+        // 잠실대교 + 바로 옆 잠실수중보(물보라 석축 라인)
+        const weir = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.0, spanLen * 0.92), pbrMat(0xcbd5e1, 0.5, 0.1));
+        weir.position.set(rb.width * 0.95, waterY + 0.12, spanMid);
+        g.add(weir);
       }
 
       this.group.add(g);
