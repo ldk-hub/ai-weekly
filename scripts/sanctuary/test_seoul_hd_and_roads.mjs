@@ -224,8 +224,8 @@ installOSMLandmask(osmWorld);
   }
 }
 
-// 2. Validate ALL 17 HD Districts (non-overlapping bounds, rich schema, rally clearance!)
-assert.equal(SEOUL_HD_DISTRICTS.length, 17, "Must register 17 real Seoul HD districts");
+// 2. Validate ALL 21 HD Districts (non-overlapping bounds, rich schema, rally clearance!)
+assert.equal(SEOUL_HD_DISTRICTS.length, 21, "Must register 21 real Seoul HD districts");
 for (let i = 0; i < SEOUL_HD_DISTRICTS.length; i++) {
   for (let j = i + 1; j < SEOUL_HD_DISTRICTS.length; j++) {
     const a = SEOUL_HD_DISTRICTS[i].bounds;
@@ -236,12 +236,12 @@ for (let i = 0; i < SEOUL_HD_DISTRICTS.length; i++) {
   }
 }
 
-// 2b. Validate all 10 Seoul Fountains & all 14 Blender Hero GLBs exist on disk
+// 2b. Validate all 10 Seoul Fountains & all 20 District Hero GLB entries exist on disk
 assert.ok(SEOUL_FOUNTAINS.length >= 10, `Expected >= 10 strategic Seoul fountains, got ${SEOUL_FOUNTAINS.length}`);
 for (const f of SEOUL_FOUNTAINS) {
   assert.ok(Number.isFinite(f.x) && Number.isFinite(f.z), `Fountain ${f.id} must have finite coordinates`);
 }
-assert.ok(ALL_DISTRICT_HERO_DEFS.length >= 14, `Expected >= 14 district hero GLBs, got ${ALL_DISTRICT_HERO_DEFS.length}`);
+assert.ok(ALL_DISTRICT_HERO_DEFS.length >= 20, `Expected >= 20 district hero GLBs, got ${ALL_DISTRICT_HERO_DEFS.length}`);
 for (const h of ALL_DISTRICT_HERO_DEFS) {
   const glbPath = path.join(rootDir, "site/public", h.url);
   assert.ok(fs.existsSync(glbPath), `Missing Blender hero GLB: ${glbPath}`);
@@ -377,7 +377,7 @@ for (const rb of rbs) {
   assert.ok(Number.isFinite(evalBridgeElevationAtS(rb, rb.rampEnd)), `${rb.id}: rampEnd elevation must be finite`);
 }
 
-console.log("[PASS] All 17 Seoul HD Districts + 10 Fountains + 14 Hero GLBs + RoadGeometry + 17 Bridges Verified:", {
+console.log("[PASS] All 21 Seoul HD Districts + 10 Fountains + 20 Hero GLBs + RoadGeometry + 17 Bridges Verified:", {
   districts: summary.length,
   grandBuildings,
   grandRoads,

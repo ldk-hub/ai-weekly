@@ -15,7 +15,8 @@ import { chromium } from "playwright";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../..");
-const outDir = path.join(rootDir, ".tmp/seoul_hd_audit");
+const IS_NIGHT = process.argv.includes("--night");
+const outDir = path.join(rootDir, IS_NIGHT ? ".tmp/seoul_hd_audit_night" : ".tmp/seoul_hd_audit");
 fs.mkdirSync(outDir, { recursive: true });
 
 const chromeCandidates = [
@@ -50,14 +51,16 @@ async function waitForServer(url, timeoutMs = 15000) {
 }
 
 const VIEWS = [
-  { id: "01_namsan_tower", x: -208, z: -559, yaw: 0.45, camH: 36, camDist: 72, label: "남산 N서울타워 · 사랑의 자물쇠 · 복선 케이블카" },
-  { id: "02_jamsil_fountain", x: 1826, z: 378, yaw: -0.6, camH: 26, camDist: 64, label: "잠실 석촌호수 음악분수 · 롯데타워" },
-  { id: "03_banpo_sebit", x: -102, z: 298, yaw: 0.3, camH: 24, camDist: 82, label: "반포 달빛무지개분수 · 세빛섬" },
+  { id: "01_namsan_tower", x: -208, z: -559, yaw: 0.45, camH: 36, camDist: 72, firework: true, label: "남산 N서울타워 · 사랑의 자물쇠 · 복선 케이블카" },
+  { id: "02_jamsil_fountain", x: 1826, z: 378, yaw: -0.6, camH: 26, camDist: 64, firework: true, label: "잠실 석촌호수 음악분수 · 롯데타워" },
+  { id: "03_banpo_sebit", x: -102, z: 298, yaw: 0.3, camH: 24, camDist: 82, firework: true, label: "반포 달빛무지개분수 · 세빛섬" },
   { id: "04_jongno_gwanghwamun", x: -408, z: -1080, yaw: 0, camH: 34, camDist: 88, label: "종로 광화문 월대 · 경복궁 · 청와대" },
   { id: "05_gangnam_apgujeong", x: 710, z: 18, yaw: -0.2, camH: 26, camDist: 70, label: "강남 압구정 갤러리아 · 청담" },
   { id: "06_seongsu_yeonmujang", x: 962, z: -397, yaw: 0.4, camH: 26, camDist: 68, label: "성수 연무장길 · 디올 · 대림창고" },
-  { id: "07_ttukseom_jbug", x: 1185, z: -102, yaw: 0.3, camH: 26, camDist: 72, label: "뚝섬한강공원 자벌레 · 음악분수" },
-  { id: "08_sac_opera", x: 208, z: 1055, yaw: 0.1, camH: 26, camDist: 68, label: "예술의전당 오페라하우스 · 세계음악분수" },
+  { id: "07_sangam_worldcup", x: -1813, z: -939, yaw: 0.35, camH: 34, camDist: 82, firework: true, label: "상암 서울월드컵경기장 · DMC" },
+  { id: "08_gangseo_magok", x: -2160, z: -420, yaw: 0.2, camH: 28, camDist: 68, label: "강서 마곡 서울식물원 돔 · 목동" },
+  { id: "09_nowon_peacehall", x: 927, z: -1554, yaw: 0.1, camH: 28, camDist: 68, label: "노원·청량리 경희대 평화의전당" },
+  { id: "10_gangdong_kspo", x: 2210, z: 151, yaw: -0.3, camH: 28, camDist: 72, firework: true, label: "강동·올림픽공원 KSPO 돔" },
 ];
 
 async function main() {
@@ -89,19 +92,38 @@ async function main() {
     await page.waitForFunction(() => Boolean(window.__omGame && window.__weeklyland), { timeout: 25000 });
     await page.click("#btn-wl-enter-drive").catch(() => page.click("#btn-wl-enter-rally"));
 
-    // Wait for all 17 HD districts to stream in
+    // Wait for all 21 HD districts to stream in
     await page.waitForFunction(
-      () => (window.__omGame?.getAllHDDistrictStats?.()?.districtsLoaded || 0) >= 17,
-      { timeout: 60000 }
+      () => (window.__omGame?.getAllHDDistrictStats?.()?.districtsLoaded || 0) >= 21,
+      { timeout: 75000 }
     );
     await page.evaluate(() => window.__omGame.whenAssetsReady(15000));
+    if (IS_NIGHT) {
+      await page.evaluate(() => {
+        const app = window.__weeklyland;
+        app?.atmosphere?.setTimeMode?.("night");
+        const focus = app?.cameraRig?.focus || { x: 0, y: 0, z: 0 };
+        for (let k = 0; k < 30; k++) {
+          app?.atmosphere?.update?.(0.05, focus, app?.activeStageId || "gangnam-jamsil");
+        }
+        app?.seoul?.update?.(0.05, true, { cameraPos: app?.cameraRig?.camera?.position, nightFactor: 1.0 });
+        window.__omGame.triggerFountainShow(null);
+      });
+      await page.waitForTimeout(400);
+      const nightCheck = await page.evaluate(() => ({
+        timeKey: window.__weeklyland?.atmosphere?.getTimeKey?.(),
+        isNight: Boolean(window.__weeklyland?.atmosphere?._skyState?.isNight),
+      }));
+      assert.equal(nightCheck.timeKey, "night", "Night audit mode must set timeKey=night");
+      assert.equal(nightCheck.isNight, true, "Night audit mode must activate atmosphere night sky");
+    }
     const hdStats = await page.evaluate(() => window.__omGame.getAllHDDistrictStats());
     const stratStats = await page.evaluate(() => {
       window.__omGame.triggerFountainShow("fountain-seokchon-music");
       window.__omGame.triggerFountainShow("fountain-banpo-rainbow");
       return window.__omGame.getStrategicMapStats();
     });
-    console.log("[AUDIT] All 17 HD Districts Loaded:", {
+    console.log(`[AUDIT${IS_NIGHT ? " NIGHT" : ""}] All 21 HD Districts Loaded:`, {
       districtsLoaded: hdStats.districtsLoaded,
       buildings: hdStats.buildings,
       roads: hdStats.roads,
@@ -111,8 +133,8 @@ async function main() {
       subwayExits: hdStats.subwayExits,
       stratStats,
     });
-    assert.equal(hdStats.districtsLoaded, 17, "All 17 HD districts must load");
-    assert.ok(hdStats.buildings >= 35000, `Expected >= 35000 HD buildings, got ${hdStats.buildings}`);
+    assert.equal(hdStats.districtsLoaded, 21, "All 21 HD districts must load");
+    assert.ok(hdStats.buildings >= 45000, `Expected >= 45000 HD buildings, got ${hdStats.buildings}`);
     assert.equal(stratStats.fountains.fountainCount, 10, "All 10 Seoul fountains must be active");
     assert.ok(stratStats.fountains.activeShows >= 2, "Triggered fountain shows must be active");
     assert.equal(stratStats.waterways.cheonggyeBridges, 6, "6 Cheonggyecheon bridges must be active");
@@ -141,9 +163,12 @@ async function main() {
 
     // Switch to drone mode for clean high-angle visual inspection of each district & bridge
     for (const v of VIEWS) {
-      await page.evaluate((view) => {
+      await page.evaluate(({ view, isNight }) => {
         const app = window.__weeklyland;
         app.teleportTo(view.x, view.z, view.label);
+        if (isNight && view.firework) {
+          app.atmosphere?.launchManualFirework?.(view.x, view.z, 5);
+        }
         if (app.cameraRig) {
           const gy = Math.max(0, app.terrain?.getHeightAt?.(view.x, view.z) ?? 0);
           app.cameraRig.setMode("drone");
@@ -156,15 +181,15 @@ async function main() {
           app.cameraRig.pitch = Math.atan2(view.camH, view.camDist);
           app.cameraRig.targetPitch = Math.atan2(view.camH, view.camDist);
         }
-      }, v);
-      await page.waitForTimeout(700);
+      }, { view: v, isNight: IS_NIGHT });
+      await page.waitForTimeout(IS_NIGHT ? 950 : 700);
       await page.screenshot({ path: path.join(outDir, `${v.id}.png`) });
       console.log(`  [SHOT] ${v.id}.png (${v.label})`);
     }
 
     assert.equal(badRes.length, 0, `HTTP >=400 errors: ${JSON.stringify(badRes)}`);
     assert.equal(errors.length, 0, `Runtime console/page errors: ${JSON.stringify(errors)}`);
-    console.log("[PASS] Seoul 17-District HD, 10 Fountains, 14 Hero GLBs & Bridge Visual E2E Audit Passed!");
+    console.log(`[PASS] Seoul 21-District HD (${IS_NIGHT ? "NIGHT+FIREWORKS" : "DAY"}), 10 Fountains, 20 Hero GLBs & Bridge Visual E2E Audit Passed!`);
   } finally {
     await browser?.close();
     srv?.kill();

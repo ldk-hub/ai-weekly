@@ -20,14 +20,15 @@ export const YEONGDEUNGPO_HD_BOUNDS = {
 };
 
 /**
- * 서울 전역 17개 비중첩 1:1 실측 OSM HD 디스트릭트 레지스트리 (SSOT).
- * - 기존 10개 권역(종로·강남·성수 경계 정밀 보정) + 종로·강남·성수 사각지대 완전 충전 신규 7개 권역
- * - eager: true 권역은 초기 부팅 시 병렬 로드, 나머지 14개는 카메라 최근접 우선순위(Nearest-First)로 백그라운드 스트리밍.
+ * 서울 전역 21개 비중첩 1:1 실측 OSM HD 디스트릭트 레지스트리 (SSOT).
+ * - 도심·핵심 17권역(종로·강남·성수·잠실·여의도·영등포·용산·홍대·사당·구로)
+ * + 외곽 4대 거점(강서·목동, 상암 DMC·월드컵, 노원·중랑·청량리, 강동·천호·올림픽공원)
+ * - eager: true 권역은 초기 부팅 시 병렬 로드, 나머지는 카메라 최근접 우선순위(Nearest-First)로 백그라운드 스트리밍.
  */
 export const SEOUL_HD_DISTRICTS = [
   { id: "yeongdeungpo", name: "영등포 · 문래 · 신길", dataUrl: "data/yeongdeungpo_hd.json", bounds: YEONGDEUNGPO_HD_BOUNDS, eager: true },
   { id: "gangnam_yeoksam", name: "강남 · 역삼 · 서초 · 선릉", dataUrl: "data/hd/gangnam_yeoksam.json", bounds: { minX: 230, maxX: 900, minZ: 388, maxZ: 788 }, eager: true },
-  { id: "coex_jamsil", name: "삼성 COEX · 잠실 · 석촌호수", dataUrl: "data/hd/coex_jamsil.json", bounds: { minX: 901, maxX: 2031, minZ: 111, maxZ: 477 }, eager: true },
+  { id: "coex_jamsil", name: "삼성 COEX · 잠실 · 석촌호수 · 올림픽공원", dataUrl: "data/hd/coex_jamsil.json", bounds: { minX: 901, maxX: 2280, minZ: 111, maxZ: 477 }, eager: true },
   { id: "yeouido_noryangjin", name: "여의도 · 노량진", dataUrl: "data/hd/yeouido_noryangjin.json", bounds: { minX: -1455, maxX: -848, minZ: -189, maxZ: 366 }, eager: false },
   { id: "jongno_gwanghwamun", name: "종로 · 광화문 · 경복궁 · 서촌 · 명동 · DDP", dataUrl: "data/hd/jongno_gwanghwamun.json", bounds: { minX: -680, maxX: 282, minZ: -1243, maxZ: -566 }, eager: false },
   { id: "jongno_bukchon_cheongwadae", name: "청와대 · 북촌 · 삼청동 · 창덕궁 후원 · 혜화", dataUrl: "data/hd/jongno_bukchon_cheongwadae.json", bounds: { minX: -680, maxX: 282, minZ: -1520, maxZ: -1244 }, eager: false },
@@ -42,6 +43,10 @@ export const SEOUL_HD_DISTRICTS = [
   { id: "yongsan_namsan", name: "용산 · 이태원 · 남산 · 국립중앙박물관", dataUrl: "data/hd/yongsan_namsan.json", bounds: { minX: -742, maxX: -35, minZ: -564, maxZ: 0 }, eager: false },
   { id: "sindorim_sadang", name: "사당 · 서울대입구 · 신림", dataUrl: "data/hd/sindorim_sadang.json", bounds: { minX: -1324, maxX: -212, minZ: 733, maxZ: 1154 }, eager: false },
   { id: "sindorim_guro", name: "신도림 · 대림 · 구로디지털", dataUrl: "data/hd/sindorim_guro.json", bounds: { minX: -2066, maxX: -1660, minZ: 346, maxZ: 733 }, eager: false },
+  { id: "gangseo_mokdong_west", name: "강서 · 목동 하이페리온 · 염창 · 마곡 관문", dataUrl: "data/hd/gangseo_mokdong_west.json", bounds: { minX: -2280, maxX: -1900, minZ: -520, maxZ: 345 }, eager: false },
+  { id: "sangam_dmc_worldcup", name: "상암 DMC · 서울월드컵경기장 · 망원", dataUrl: "data/hd/sangam_dmc_worldcup.json", bounds: { minX: -2260, maxX: -1590, minZ: -1280, maxZ: -521 }, eager: false },
+  { id: "nowon_jungnang_cheongnyangni", name: "노원 공릉·태릉 · 중랑 상봉 · 청량리·경희대", dataUrl: "data/hd/nowon_jungnang_cheongnyangni.json", bounds: { minX: 851, maxX: 1680, minZ: -2140, maxZ: -1244 }, eager: false },
+  { id: "gangdong_cheonho_olympic", name: "강동 천호 · 암사 · 풍납 · 광나루", dataUrl: "data/hd/gangdong_cheonho_olympic.json", bounds: { minX: 1821, maxX: 2280, minZ: -640, maxZ: 110 }, eager: false },
 ];
 
 export function findHDDistrictAt(x, z, pad = 0) {
@@ -758,6 +763,38 @@ export const SEOUL_PATHS = [
     style: "sandstone",
     points: [[962, -225], [1241, -312], [1395, -455], [1480, -560]],
   },
+  // 30. 공항대로 · 오목로 (영등포 -> 목동 하이페리온 -> 염창 · 강서 마곡 관문)
+  {
+    id: "road-gonghangdaero",
+    name: "공항대로 · 목동로",
+    width: 10.2,
+    style: "sandstone",
+    points: [[-1826, 15], [-2010, -10], [-2190, -22], [-2220, -220], [-2250, -450]],
+  },
+  // 31. 월드컵로 · 증산로 (합정 -> 망원 -> 상암 서울월드컵경기장 -> 상암 DMC)
+  {
+    id: "road-worldcupro",
+    name: "월드컵로 · 상암 DMC",
+    width: 10.0,
+    style: "sandstone",
+    points: [[-1506, -534], [-1680, -680], [-1813, -939], [-1939, -1188]],
+  },
+  // 32. 망우로 · 화랑로 (청량리·경희대 -> 상봉 -> 노원 공릉·태릉·화랑대)
+  {
+    id: "road-hwarangro",
+    name: "화랑로 · 망우로",
+    width: 10.0,
+    style: "sandstone",
+    points: [[656, -1240], [927, -1554], [1220, -1720], [1511, -1561], [1324, -2065]],
+  },
+  // 33. 천호대로 · 올림픽로 동단 (강변 -> 광나루 -> 천호역 -> 암사 / 올림픽공원 KSPO돔)
+  {
+    id: "road-cheonhodaero",
+    name: "천호대로 · 강동",
+    width: 10.4,
+    style: "sandstone",
+    points: [[1663, -221], [1920, -260], [2186, -278], [2253, -559]],
+  },
 ];
 
 // Fast road & bridge corridor clearance helpers for building placement & collision verification
@@ -1100,4 +1137,13 @@ export const SEOUL_POIS = [
   { id: "poi-ttukseom-jbug", name: "뚝섬한강공원 자벌레 · 음악분수", shortName: "뚝섬·자벌레", x: 1177.7, z: -106.6, zoneId: "tropical-lagoon", kind: "fountain", color: "#38bdf8" },
   { id: "poi-eungbong", name: "응봉산 팔각정", shortName: "응봉산", x: 526.2, z: -492.8, zoneId: "tropical-lagoon", kind: "landmark", color: "#facc15" },
   { id: "poi-seouldal", name: "여의도 서울달 · 물빛광장", shortName: "서울달", x: -1363.1, z: -4.4, zoneId: "sunlit-meadow", kind: "fountain", color: "#fde047" },
+
+  // 외곽 4대 거점 2차 확장 POI (강서·목동·마곡 관문 / 상암 DMC·월드컵 / 노원·중랑·청량리 / 강동·천호·KSPO돔)
+  { id: "poi-mokdong-gangseo", name: "강서·목동 하이페리온 · SBS · 마곡 관문", shortName: "강서·목동", x: -2190.0, z: -22.0, zoneId: "spooky-halloween", kind: "landmark", color: "#38bdf8" },
+  { id: "poi-magok-gateway", name: "강서 염창 · 마곡 서울식물원 관문", shortName: "강서·마곡", x: -2160.0, z: -420.0, zoneId: "sunlit-meadow", kind: "landmark", color: "#22c55e" },
+  { id: "poi-sangam-worldcup", name: "상암 서울월드컵경기장 · DMC", shortName: "상암월드컵", x: -1813.4, z: -939.1, zoneId: "tropical-lagoon", kind: "landmark", color: "#f97316" },
+  { id: "poi-nowon-taereung", name: "노원 공릉·태릉 · 화랑대 철도공원", shortName: "노원·태릉", x: 1324.3, z: -2064.6, zoneId: "alpine-winter", kind: "landmark", color: "#34d399" },
+  { id: "poi-cheongnyangni", name: "청량리 · 경희대 평화의전당 · 중랑", shortName: "청량리·중랑", x: 927.0, z: -1554.0, zoneId: "alpine-winter", kind: "landmark", color: "#a78bfa" },
+  { id: "poi-gangdong-cheonho", name: "강동 천호역 · 광진교 · 암사", shortName: "강동·천호", x: 2185.9, z: -277.5, zoneId: "gangnam-jamsil", kind: "landmark", color: "#f472b6" },
+  { id: "poi-olympic-kspo", name: "올림픽공원 KSPO돔 · 몽촌토성", shortName: "KSPO돔", x: 2210.0, z: 151.0, zoneId: "gangnam-jamsil", kind: "landmark", color: "#22d3ee" },
 ];

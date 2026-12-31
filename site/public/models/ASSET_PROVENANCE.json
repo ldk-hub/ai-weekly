@@ -443,6 +443,36 @@
       "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_hero_landmarks.py)",
       "license": "Project Original",
       "note": "Ttukseom Hangang Park J-Bug (Seoul Thinking Maru) undulating silver-aluminum riverfront cultural observation tube (2324 tris, 170.2 KB)"
+    },
+    {
+      "asset": "models/landmarks/sangam_worldcup_stadium.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_outer_landmarks.py)",
+      "license": "Project Original",
+      "note": "Sangam Seoul World Cup Stadium with Korean shield-kite roof canopy, 16 steel masts, and night accent beacons"
+    },
+    {
+      "asset": "models/landmarks/magok_botanic_dome.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_outer_landmarks.py)",
+      "license": "Project Original",
+      "note": "Gangseo Magok Seoul Botanic Park glass conservatory pavilion with petal skylight ribs and interior greenery"
+    },
+    {
+      "asset": "models/landmarks/mokdong_hyperion_sbs.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_outer_landmarks.py)",
+      "license": "Project Original",
+      "note": "Mokdong Hyperion 3 residential towers and SBS Broadcast Center west Seoul skyline cluster"
+    },
+    {
+      "asset": "models/landmarks/nowon_kyunghee_peacehall.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_outer_landmarks.py)",
+      "license": "Project Original",
+      "note": "Kyunghee Grand Peace Hall Gothic twin-spire stone landmark serving Nowon/Cheongnyangni NE gateway"
+    },
+    {
+      "asset": "models/landmarks/gangdong_kspo_dome.glb",
+      "source": "Clean-room procedural Blender 5.3.1 script (scripts/sanctuary/generate_seoul_outer_landmarks.py)",
+      "license": "Project Original",
+      "note": "Olympic Park KSPO Dome cable-suspended circular arena with cyan LED perimeter band"
     }
   ]
 }
