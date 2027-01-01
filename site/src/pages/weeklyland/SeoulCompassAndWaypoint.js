@@ -28,8 +28,9 @@ export function bearingDegFromDelta(dx, dz) {
  */
 export function computeCompassProjections(playerPos, headingDeg, markers = [], {
   halfFovDeg = 75,
-  maxMarkers = 4,
+  maxMarkers = 3,
   maxDist = 1400,
+  minAngularGapDeg = 28,
 } = {}) {
   if (!playerPos || !Number.isFinite(playerPos.x) || !Number.isFinite(playerPos.z)) return [];
   const baseHeading = normalizeDeg360(headingDeg);
@@ -53,6 +54,7 @@ export function computeCompassProjections(playerPos, headingDeg, markers = [], {
       color: m.color || "#38bdf8",
       pinned: Boolean(m.pinned),
       dist: Math.round(dist),
+      delta: clampedDelta,
       normX: Number(normX.toFixed(1)),
       outOfView: Math.abs(delta) > halfFovDeg,
     });
@@ -62,7 +64,17 @@ export function computeCompassProjections(playerPos, headingDeg, markers = [], {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
     return a.dist - b.dist;
   });
-  return scored.slice(0, maxMarkers);
+
+  // De-overlap compass pills so adjacent labels never collide horizontally
+  const picked = [];
+  for (const item of scored) {
+    if (picked.length >= maxMarkers) break;
+    if (!item.pinned && picked.some((p) => Math.abs(p.delta - item.delta) < minAngularGapDeg)) {
+      continue;
+    }
+    picked.push(item);
+  }
+  return picked;
 }
 
 export function checkWaypointArrival(playerPos, waypoint, arrivalRadius = 24) {
@@ -199,8 +211,9 @@ export class SeoulCompassAndWaypoint {
       : [...this.pois, ...extraMarkers];
     const projected = computeCompassProjections(playerPos, hdg, allMarkers, {
       halfFovDeg: 75,
-      maxMarkers: 4,
+      maxMarkers: 3,
       maxDist: 1450,
+      minAngularGapDeg: 32,
     });
 
     // Quantized dirty-key avoids unnecessary innerHTML churn when heading/distances haven't meaningfully changed
@@ -229,8 +242,9 @@ export class SeoulCompassAndWaypoint {
       for (const m of projected) {
         const distTxt = m.dist >= 1000 ? `${(m.dist / 1000).toFixed(1)}km` : `${m.dist}m`;
         const cls = `wl-compass-pin ${m.pinned ? "is-waypoint" : ""} ${m.outOfView ? "is-edge" : ""}`;
-        const shortLbl = m.label.length > 7 ? `${m.label.slice(0, 7)}…` : m.label;
-        mHtml += `<span class="${cls}" style="left:${m.normX}%;--pin-col:${m.color}"><i class="wl-compass-dot"></i><b>${shortLbl}</b><em>${distTxt}</em></span>`;
+        const shortLbl = m.label.split(/[·(]/)[0].trim().slice(0, 6);
+        const safeLeft = Math.max(14, Math.min(86, m.normX)).toFixed(1);
+        mHtml += `<span class="${cls}" style="left:${safeLeft}%;--pin-col:${m.color}"><i class="wl-compass-dot"></i><b>${shortLbl}</b><em>${distTxt}</em></span>`;
       }
       this.markersEl.innerHTML = mHtml;
     }

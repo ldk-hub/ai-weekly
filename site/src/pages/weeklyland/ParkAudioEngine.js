@@ -1373,50 +1373,13 @@ export class ParkAudioEngine {
     });
   }
 
-  /** 절차적 제트 터빈 하울 + 저역 추력 럼블 (WebAudio lazy init) */
-  updateJetEngine({ active = false, speed01 = 0.4, afterburner = false, mach = 0.5 } = {}) {
-    if (!this.enabled || !active) {
-      if (this.ctx) {
-        const now = this.ctx.currentTime;
-        this.jetGain?.gain.setTargetAtTime(0.0001, now, 0.10);
-        this.jetWhineGain?.gain.setTargetAtTime(0.0001, now, 0.08);
-      }
-      return;
+  /** 전투기 지속 엔진음 비활성화 (Lyria 3.5 BGM 및 원샷 스우시/소닉붐만 재생) */
+  updateJetEngine() {
+    if (this.ctx) {
+      const now = this.ctx.currentTime;
+      this.jetGain?.gain.setTargetAtTime(0.0001, now, 0.06);
+      this.jetWhineGain?.gain.setTargetAtTime(0.0001, now, 0.06);
     }
-    const ctx = this._ensureContext();
-    if (!ctx) return;
-    if (!this.jetGain) {
-      const len = ctx.sampleRate * 2;
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.loop = true;
-      this.jetFilter = ctx.createBiquadFilter();
-      this.jetFilter.type = "bandpass";
-      this.jetFilter.Q.value = 0.65;
-      this.jetGain = ctx.createGain();
-      this.jetGain.gain.value = 0.0001;
-      src.connect(this.jetFilter);
-      this.jetFilter.connect(this.jetGain);
-      this.jetGain.connect(this._bus("engine"));
-      src.start();
-
-      this.jetWhineOsc = ctx.createOscillator();
-      this.jetWhineOsc.type = "sine";
-      this.jetWhineGain = ctx.createGain();
-      this.jetWhineGain.gain.value = 0.0001;
-      this.jetWhineOsc.connect(this.jetWhineGain);
-      this.jetWhineGain.connect(this._bus("engine"));
-      this.jetWhineOsc.start();
-    }
-    const now = ctx.currentTime;
-    const s = Math.max(0.05, Math.min(1.0, speed01));
-    this.jetFilter.frequency.setTargetAtTime(190 + s * 620 + (afterburner ? 380 : 0), now, 0.07);
-    this.jetGain.gain.setTargetAtTime(0.045 + s * 0.075 + (afterburner ? 0.065 : 0), now, 0.08);
-    this.jetWhineOsc.frequency.setTargetAtTime(520 + s * 980 + (mach >= 1 ? 260 : 0), now, 0.07);
-    this.jetWhineGain.gain.setTargetAtTime(0.008 + s * 0.012, now, 0.08);
   }
 
   playNearMissWhoosh(combo = 1) {
