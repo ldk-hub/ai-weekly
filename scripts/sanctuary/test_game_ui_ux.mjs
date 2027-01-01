@@ -9,7 +9,7 @@ import {
   checkWaypointArrival,
 } from "../../site/src/pages/weeklyland/SeoulCompassAndWaypoint.js";
 import { applyStickDeadzone } from "../../site/src/pages/weeklyland/GamepadController.js";
-import { clampVolume, ParkAudioEngine } from "../../site/src/pages/weeklyland/ParkAudioEngine.js";
+import { clampVolume, sliderToGain, selectAdaptiveBgmId, ParkAudioEngine } from "../../site/src/pages/weeklyland/ParkAudioEngine.js";
 
 // 1. UiScreenStack deterministic LIFO stack behavior
 {
@@ -102,11 +102,19 @@ import { clampVolume, ParkAudioEngine } from "../../site/src/pages/weeklyland/Pa
   assert.ok(applyStickDeadzone(0.57) > 0.45 && applyStickDeadzone(0.57) < 0.55);
 }
 
-// 5. ParkAudioEngine volume clamping & saved-mute respect
+// 5. ParkAudioEngine volume clamping, exponential slider curve, adaptive BGM selection & saved-mute respect
 {
   assert.equal(clampVolume(1.5), 1);
   assert.equal(clampVolume(-0.2), 0);
   assert.equal(clampVolume(NaN, 0.75), 0.75);
+  assert.equal(sliderToGain(0), 0.0001);
+  assert.equal(sliderToGain(1), 1);
+  assert.ok(Math.abs(sliderToGain(0.5) - 0.25) < 0.001, "Exponential slider^2 curve expected");
+
+  assert.equal(selectAdaptiveBgmId({ isNight: false, isRacing: false, isFlying: false }), "bgm_seoul_day");
+  assert.equal(selectAdaptiveBgmId({ isNight: true, isRacing: false, isFlying: false }), "bgm_seoul_night");
+  assert.equal(selectAdaptiveBgmId({ isNight: false, isRacing: true, isFlying: false }), "bgm_seoul_race");
+  assert.equal(selectAdaptiveBgmId({ isNight: true, isRacing: false, isFlying: true }), "bgm_seoul_race");
 
   const audio = new ParkAudioEngine();
   audio._prefs.muted = true;
@@ -116,6 +124,7 @@ import { clampVolume, ParkAudioEngine } from "../../site/src/pages/weeklyland/Pa
   audio._prefs.muted = false;
   assert.equal(audio.unlockFromUserGesture({ respectSavedMute: true }), true);
   assert.equal(audio.enabled, true);
+  assert.equal(audio.setChannelVolume("music", 0.6), 0.6);
 }
 
 console.log("[PASS] Game UI/UX & Game Feel unit tests passed (ScreenStack, StyleChain, Compass/Waypoint, Gamepad, AudioPrefs)");

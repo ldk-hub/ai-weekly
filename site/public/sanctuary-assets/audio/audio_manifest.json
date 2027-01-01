@@ -1,9 +1,9 @@
 {
-  "version": 2,
-  "generatedAt": "2026-12-22",
-  "license": "CC0-1.0",
-  "note": "Verified CC0 1.0 studio audio tracks (Meta Open Sound / Oculus Audio Pack + OpenGameArt CC0) with graceful WebAudio procedural fallback.",
-  "totalBytes": 216396,
+  "version": 3,
+  "generatedAt": "2027-01-01",
+  "license": "CC0-1.0 + Gemini Lyria 3.5 Original Instrumental",
+  "note": "Verified CC0 1.0 studio audio tracks + Lyria 3.5 seamless-looping adaptive Seoul BGMs (-18.5 LUFS) + synthesized arcade SFX with graceful WebAudio fallback.",
+  "totalBytes": 3138470,
   "tracks": [
     {
       "id": "car_engine_idle",
@@ -169,6 +169,102 @@
       "source": "Meta Open Sound / Oculus Audio Pack (CC0-1.0: DSGNImpt_ImpactCreepyReverb_OS_01.ogg)",
       "sourceUrl": "https://github.com/facebookincubator/Meta-open-sound",
       "bytes": 10257
+    },
+    {
+      "id": "bgm_seoul_day",
+      "category": "bgm",
+      "label": "Blue Skyline Drive (낮 서울 시티팝 · 114 BPM)",
+      "loop": true,
+      "lazy": true,
+      "bpm": 114,
+      "url": "sanctuary-assets/audio/bgm_seoul_day.mp3",
+      "license": "Gemini Lyria 3.5 Original",
+      "source": "Google Gemini Lyria 3.5 Instrumental · 32-bar equal-power seamless loop (-18.4 LUFS)",
+      "bytes": 943953
+    },
+    {
+      "id": "bgm_seoul_night",
+      "category": "bgm",
+      "label": "Windows Down at Two (야간 한강 시티팝 · 106 BPM)",
+      "loop": true,
+      "lazy": true,
+      "bpm": 106,
+      "url": "sanctuary-assets/audio/bgm_seoul_night.mp3",
+      "license": "Gemini Lyria 3.5 Original",
+      "source": "Google Gemini Lyria 3.5 Instrumental · 32-bar equal-power seamless loop (-18.7 LUFS)",
+      "bytes": 1015267
+    },
+    {
+      "id": "bgm_seoul_race",
+      "category": "bgm",
+      "label": "Seoul Skyline Sprint (그랑프리·제트기 · 132 BPM)",
+      "loop": true,
+      "lazy": true,
+      "bpm": 132,
+      "url": "sanctuary-assets/audio/bgm_seoul_race.mp3",
+      "license": "Gemini Lyria 3.5 Original",
+      "source": "Google Gemini Lyria 3.5 Instrumental · 36-bar equal-power seamless loop (-19.3 LUFS)",
+      "bytes": 917255
+    },
+    {
+      "id": "sfx_nearmiss",
+      "category": "sfx",
+      "label": "고속 근접 추월 도플러 스우시",
+      "loop": false,
+      "url": "sanctuary-assets/audio/sfx_nearmiss.mp3",
+      "license": "Procedural Studio Synth",
+      "source": "Weekly Seoul DSP Synthesis (-16.1 LUFS)",
+      "bytes": 7881
+    },
+    {
+      "id": "sfx_style_bank",
+      "category": "sfx",
+      "label": "스타일 체인 정산 코드 차임",
+      "loop": false,
+      "url": "sanctuary-assets/audio/sfx_style_bank.mp3",
+      "license": "Procedural Studio Synth",
+      "source": "Weekly Seoul DSP Synthesis (-16.4 LUFS)",
+      "bytes": 12270
+    },
+    {
+      "id": "sfx_style_break",
+      "category": "sfx",
+      "label": "스타일 체인 충돌 종료음",
+      "loop": false,
+      "url": "sanctuary-assets/audio/sfx_style_break.mp3",
+      "license": "Procedural Studio Synth",
+      "source": "Weekly Seoul DSP Synthesis (-16.9 LUFS)",
+      "bytes": 6000
+    },
+    {
+      "id": "sfx_waypoint",
+      "category": "sfx",
+      "label": "웨이포인트 핀 설정 핑",
+      "loop": false,
+      "url": "sanctuary-assets/audio/sfx_waypoint.mp3",
+      "license": "Procedural Studio Synth",
+      "source": "Weekly Seoul DSP Synthesis (-17.4 LUFS)",
+      "bytes": 7568
+    },
+    {
+      "id": "sfx_cam_snap",
+      "category": "sfx",
+      "label": "카메라 시점 전환 클릭",
+      "loop": false,
+      "url": "sanctuary-assets/audio/sfx_cam_snap.mp3",
+      "license": "Procedural Studio Synth",
+      "source": "Weekly Seoul DSP Synthesis",
+      "bytes": 2552
+    },
+    {
+      "id": "sfx_jet_whoosh",
+      "category": "sfx",
+      "label": "전투기 배럴롤·저공 스우시",
+      "loop": false,
+      "url": "sanctuary-assets/audio/sfx_jet_whoosh.mp3",
+      "license": "Procedural Studio Synth",
+      "source": "Weekly Seoul DSP Synthesis (-16.2 LUFS)",
+      "bytes": 11016
     }
   ]
 }

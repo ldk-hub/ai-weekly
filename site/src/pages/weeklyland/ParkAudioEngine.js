@@ -18,6 +18,23 @@ const BIOME_BGM_SCALES = {
 
 export const AUDIO_PREFS_KEY = "wl-audio-prefs-v1";
 
+export const ADAPTIVE_BGM_TRACKS = {
+  bgm_seoul_day: { id: "bgm_seoul_day", title: "Blue Skyline Drive", subtitle: "낮 서울 시티팝 · 114 BPM", url: "sanctuary-assets/audio/bgm_seoul_day.mp3" },
+  bgm_seoul_night: { id: "bgm_seoul_night", title: "Windows Down at Two", subtitle: "야간 한강 시티팝 · 106 BPM", url: "sanctuary-assets/audio/bgm_seoul_night.mp3" },
+  bgm_seoul_race: { id: "bgm_seoul_race", title: "Seoul Skyline Sprint", subtitle: "그랑프리·제트기 · 132 BPM", url: "sanctuary-assets/audio/bgm_seoul_race.mp3" },
+};
+
+export function selectAdaptiveBgmId({ isNight = false, isRacing = false, isFlying = false } = {}) {
+  if (isRacing || isFlying) return "bgm_seoul_race";
+  if (isNight) return "bgm_seoul_night";
+  return "bgm_seoul_day";
+}
+
+export function sliderToGain(slider01) {
+  const s = clampVolume(slider01, 0.85);
+  return s <= 0.001 ? 0.0001 : Math.max(0.0001, s * s);
+}
+
 export function clampVolume(value, fallback = 0.85) {
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
@@ -25,7 +42,7 @@ export function clampVolume(value, fallback = 0.85) {
 }
 
 export function readAudioPrefs() {
-  const def = { muted: false, master: 0.85, engine: 1.0, sfx: 1.0, ambience: 0.85 };
+  const def = { muted: false, master: 0.85, music: 0.72, engine: 1.0, sfx: 1.0, ambience: 0.85 };
   try {
     if (typeof localStorage === "undefined") return def;
     const raw = localStorage.getItem(AUDIO_PREFS_KEY);
@@ -34,6 +51,7 @@ export function readAudioPrefs() {
     return {
       muted: Boolean(parsed?.muted),
       master: clampVolume(parsed?.master, def.master),
+      music: clampVolume(parsed?.music, def.music),
       engine: clampVolume(parsed?.engine, def.engine),
       sfx: clampVolume(parsed?.sfx, def.sfx),
       ambience: clampVolume(parsed?.ambience, def.ambience),
@@ -56,9 +74,16 @@ export class ParkAudioEngine {
     this.enabled = false;
     this._prefs = readAudioPrefs();
     this.masterGain = null;
+    this.musicBus = null;
+    this.musicDuckBus = null;
     this.engineBus = null;
     this.sfxBus = null;
     this.ambienceBus = null;
+    this._bgmNodes = {};
+    this._bgmLoading = new Set();
+    this._activeBgmId = null;
+    this._desiredBgmId = "bgm_seoul_day";
+    this._onBgmChange = null;
     this.windGain = null;
     this.windFilter = null;
     this.rainGain = null;
@@ -115,10 +140,16 @@ export class ParkAudioEngine {
   }
 
   getPreferences() {
-    return { ...this._prefs, enabled: Boolean(this.enabled) };
+    const activeTrack = this._activeBgmId ? ADAPTIVE_BGM_TRACKS[this._activeBgmId] : ADAPTIVE_BGM_TRACKS[this._desiredBgmId];
+    return { ...this._prefs, enabled: Boolean(this.enabled), activeBgm: activeTrack || null };
+  }
+
+  setOnBgmChange(fn) {
+    this._onBgmChange = typeof fn === "function" ? fn : null;
   }
 
   _bus(kind = "sfx") {
+    if (kind === "music" && this.musicDuckBus) return this.musicDuckBus;
     if (kind === "engine" && this.engineBus) return this.engineBus;
     if (kind === "ambience" && this.ambienceBus) return this.ambienceBus;
     if (this.sfxBus) return this.sfxBus;
@@ -129,11 +160,19 @@ export class ParkAudioEngine {
   _applyBusVolumes() {
     if (!this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
-    const master = this.enabled ? clampVolume(this._prefs.master, 0.85) : 0.0001;
-    this.masterGain.gain.setTargetAtTime(Math.max(0.0001, master), now, 0.04);
-    this.engineBus?.gain.setTargetAtTime(clampVolume(this._prefs.engine, 1.0), now, 0.04);
-    this.sfxBus?.gain.setTargetAtTime(clampVolume(this._prefs.sfx, 1.0), now, 0.04);
-    this.ambienceBus?.gain.setTargetAtTime(clampVolume(this._prefs.ambience, 0.85), now, 0.04);
+    const master = this.enabled ? sliderToGain(this._prefs.master) : 0.0001;
+    this.masterGain.gain.setTargetAtTime(master, now, 0.04);
+    this.musicBus?.gain.setTargetAtTime(sliderToGain(this._prefs.music ?? 0.72), now, 0.05);
+    this.engineBus?.gain.setTargetAtTime(sliderToGain(this._prefs.engine ?? 1.0), now, 0.04);
+    this.sfxBus?.gain.setTargetAtTime(sliderToGain(this._prefs.sfx ?? 1.0), now, 0.04);
+    this.ambienceBus?.gain.setTargetAtTime(sliderToGain(this._prefs.ambience ?? 0.85), now, 0.04);
+  }
+
+  duckMusic(durationSec = 1.4, depth = 0.38) {
+    this._duckTimer = Math.max(this._duckTimer || 0, Math.max(0.2, Number(durationSec) || 1.2));
+    if (!this.ctx || !this.musicDuckBus) return;
+    const now = this.ctx.currentTime;
+    this.musicDuckBus.gain.setTargetAtTime(Math.max(0.12, Math.min(0.9, depth)), now, 0.08);
   }
 
   setMasterVolume(vol01) {
@@ -144,7 +183,7 @@ export class ParkAudioEngine {
   }
 
   setChannelVolume(channel, vol01) {
-    if (!["engine", "sfx", "ambience"].includes(channel)) return 1.0;
+    if (!["music", "engine", "sfx", "ambience"].includes(channel)) return 1.0;
     this._prefs[channel] = clampVolume(vol01, 1.0);
     writeAudioPrefs(this._prefs);
     this._applyBusVolumes();
@@ -164,6 +203,8 @@ export class ParkAudioEngine {
     writeAudioPrefs(this._prefs);
     this._ensureContext();
     this._applyBusVolumes();
+    this._ensureBgmLoaded(this._desiredBgmId || "bgm_seoul_day");
+    this._syncAdaptiveBgmMix();
     return true;
   }
 
@@ -174,6 +215,8 @@ export class ParkAudioEngine {
     if (this.enabled) {
       this._ensureContext();
       this._applyBusVolumes();
+      this._ensureBgmLoaded(this._desiredBgmId || "bgm_seoul_day");
+      this._syncAdaptiveBgmMix();
     } else if (this.ctx) {
       const now = this.ctx.currentTime;
       this.masterGain?.gain.setTargetAtTime(0.0001, now, 0.05);
@@ -187,6 +230,9 @@ export class ParkAudioEngine {
       for (const entry of Object.values(this._loopNodes)) {
         entry?.gain?.gain.setTargetAtTime(0.0001, now, 0.08);
       }
+      for (const entry of Object.values(this._bgmNodes || {})) {
+        entry?.gain?.gain.setTargetAtTime(0.0001, now, 0.08);
+      }
       try { window.speechSynthesis?.cancel?.(); } catch {}
     }
     return this.enabled;
@@ -198,23 +244,33 @@ export class ParkAudioEngine {
       if (!AC) return null;
       this.ctx = new AC();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.enabled ? clampVolume(this._prefs.master, 0.85) : 0.0001;
+      this.masterGain.gain.value = this.enabled ? sliderToGain(this._prefs.master) : 0.0001;
       this.masterGain.connect(this.ctx.destination);
 
+      // Dedicated MusicDuck -> Music -> Master chain so ducking never overwrites player's music slider
+      this.musicBus = this.ctx.createGain();
+      this.musicBus.gain.value = sliderToGain(this._prefs.music ?? 0.72);
+      this.musicBus.connect(this.masterGain);
+
+      this.musicDuckBus = this.ctx.createGain();
+      this.musicDuckBus.gain.value = 1.0;
+      this.musicDuckBus.connect(this.musicBus);
+
       this.engineBus = this.ctx.createGain();
-      this.engineBus.gain.value = clampVolume(this._prefs.engine, 1.0);
+      this.engineBus.gain.value = sliderToGain(this._prefs.engine ?? 1.0);
       this.engineBus.connect(this.masterGain);
 
       this.sfxBus = this.ctx.createGain();
-      this.sfxBus.gain.value = clampVolume(this._prefs.sfx, 1.0);
+      this.sfxBus.gain.value = sliderToGain(this._prefs.sfx ?? 1.0);
       this.sfxBus.connect(this.masterGain);
 
       this.ambienceBus = this.ctx.createGain();
-      this.ambienceBus.gain.value = clampVolume(this._prefs.ambience, 0.85);
+      this.ambienceBus.gain.value = sliderToGain(this._prefs.ambience ?? 0.85);
       this.ambienceBus.connect(this.masterGain);
 
       this._initNoiseLoops();
       this._loadCC0Manifest();
+      this._ensureBgmLoaded(this._desiredBgmId || "bgm_seoul_day");
     }
     if (this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
@@ -234,7 +290,7 @@ export class ParkAudioEngine {
     this._buffersDecoded = true;
     await Promise.all(
       this._manifestTracks.map(async (tr) => {
-        if (!tr?.id || !tr?.url || !this.ctx || this._buffers.has(tr.id)) return;
+        if (!tr?.id || !tr?.url || tr.lazy || !this.ctx || this._buffers.has(tr.id)) return;
         try {
           const r = await fetch(tr.url, { cache: "force-cache" });
           if (!r.ok) return;
@@ -248,6 +304,71 @@ export class ParkAudioEngine {
         }
       })
     );
+  }
+
+  async _ensureBgmLoaded(trackId) {
+    const spec = ADAPTIVE_BGM_TRACKS[trackId];
+    if (!spec || !this.ctx || this._bgmNodes[trackId] || this._bgmLoading.has(trackId)) return;
+    this._bgmLoading.add(trackId);
+    try {
+      const r = await fetch(spec.url, { cache: "force-cache" });
+      if (!r.ok || !this.ctx) return;
+      const ab = await r.arrayBuffer();
+      if (!this.ctx) return;
+      const decoded = await this.ctx.decodeAudioData(ab);
+      if (!this.ctx || this._bgmNodes[trackId]) return;
+      this._buffers.set(trackId, decoded);
+      const src = this.ctx.createBufferSource();
+      src.buffer = decoded;
+      src.loop = true;
+      // Trim MP3 encoder padding (~28ms head / ~32ms tail) for 0.00ms seamless loop wrap!
+      if (decoded.duration > 4) {
+        src.loopStart = 0.028;
+        src.loopEnd = Math.max(2.0, decoded.duration - 0.032);
+      }
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0.0001;
+      src.connect(gain);
+      gain.connect(this._bus("music"));
+      src.start(0, src.loopStart || 0);
+      this._bgmNodes[trackId] = { src, gain, spec };
+      this._syncAdaptiveBgmMix();
+    } catch {
+      // Offline / decode error falls back cleanly to procedural sequencer
+    } finally {
+      this._bgmLoading.delete(trackId);
+    }
+  }
+
+  updateAdaptiveBgm({ isNight = false, isRacing = false, isFlying = false, isSubway = false } = {}) {
+    const nextId = selectAdaptiveBgmId({ isNight, isRacing, isFlying });
+    const changed = nextId !== this._desiredBgmId;
+    this._desiredBgmId = nextId;
+    this._isSubwayBgmContext = Boolean(isSubway);
+    if (!this.enabled || !this.ctx) return;
+    if (!this._bgmNodes[nextId]) {
+      this._ensureBgmLoaded(nextId);
+    }
+    if (changed || this._activeBgmId !== nextId) {
+      this._syncAdaptiveBgmMix();
+    }
+  }
+
+  _syncAdaptiveBgmMix() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const targetId = this._desiredBgmId;
+    const hasTarget = Boolean(this._bgmNodes[targetId]);
+    const targetLevel = this._isSubwayBgmContext ? 0.24 : 0.36;
+
+    for (const [id, node] of Object.entries(this._bgmNodes)) {
+      const shouldPlay = this.enabled && id === targetId;
+      node.gain.gain.setTargetAtTime(shouldPlay ? targetLevel : 0.0001, now, 0.55);
+    }
+    if (hasTarget && this._activeBgmId !== targetId) {
+      this._activeBgmId = targetId;
+      this._onBgmChange?.(ADAPTIVE_BGM_TRACKS[targetId]);
+    }
   }
 
   _attachLoopBuffer(trackId, buffer) {
@@ -268,12 +389,14 @@ export class ParkAudioEngine {
     this._loopNodes[trackId] = { src, gain };
   }
 
-  _playBuffer(trackId, { volume = 0.2, playbackRate = 1.0 } = {}) {
+  _playBuffer(trackId, { volume = 0.2, playbackRate = 1.0, jitterPitch = 0.0, jitterVol = 0.0 } = {}) {
     if (!this.enabled || !this.ctx) return false;
     const buf = this._buffers.get(trackId);
     if (!buf) return false;
-    const safeVol = Number.isFinite(volume) ? Math.max(0.001, Math.min(0.6, volume)) : 0.18;
-    const safeRate = Number.isFinite(playbackRate) ? Math.max(0.5, Math.min(2.2, playbackRate)) : 1.0;
+    const pitchMod = jitterPitch > 0 ? (1 + (Math.random() * 2 - 1) * jitterPitch) : 1;
+    const volMod = jitterVol > 0 ? (1 + (Math.random() * 2 - 1) * jitterVol) : 1;
+    const safeVol = Number.isFinite(volume) ? Math.max(0.001, Math.min(0.65, volume * volMod)) : 0.18;
+    const safeRate = Number.isFinite(playbackRate) ? Math.max(0.5, Math.min(2.2, playbackRate * pitchMod)) : 1.0;
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     src.playbackRate.value = safeRate;
@@ -756,8 +879,8 @@ export class ParkAudioEngine {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
-    this._duckTimer = 1.8;
-    if (this._playBuffer("sfx_award", { volume: 0.26, playbackRate: 1.0 })) return;
+    this.duckMusic(1.8, 0.35);
+    if (this._playBuffer("sfx_award", { volume: 0.28, playbackRate: 1.0 })) return;
     const now = ctx.currentTime;
     [523.25, 659.25, 783.99, 1046.5].forEach((hz, idx) => {
       const osc = ctx.createOscillator();
@@ -902,14 +1025,23 @@ export class ParkAudioEngine {
     if (!this.enabled || !this.ctx || !this.windGain || !this.windFilter) return;
     const now = this.ctx.currentTime;
 
-    // 0. Adaptive Biome Looping BGM Sequencer (auto-ducks during critical SFX or POV speed)
-    const bgm = BIOME_BGM_SCALES[zoneId] || BIOME_BGM_SCALES["sunlit-meadow"];
-    this._bgmTimer += stepDt;
-    if (this._bgmTimer >= bgm.stepSec) {
-      this._bgmTimer = 0;
-      const duckScale = this._duckTimer > 0 ? 0.5 : rideSeat ? 0.65 : 1.0;
-      this._playOrganNote(bgm.notes[this._bgmStep % bgm.notes.length], bgm.vol * duckScale);
-      this._bgmStep++;
+    // Smoothly release MusicDuck bus back to 1.0 after duck timer expires
+    if (this.musicDuckBus) {
+      const targetDuck = this._duckTimer > 0 ? 0.38 : 1.0;
+      this.musicDuckBus.gain.setTargetAtTime(targetDuck, now, this._duckTimer > 0 ? 0.08 : 0.35);
+    }
+
+    // 0. Adaptive Lyria 3.5 BGM active? Skip legacy sine arpeggio; keep synth only as offline fallback
+    const hasStudioBgm = Boolean(this._activeBgmId && this._bgmNodes[this._activeBgmId]);
+    if (!hasStudioBgm) {
+      const bgm = BIOME_BGM_SCALES[zoneId] || BIOME_BGM_SCALES["sunlit-meadow"];
+      this._bgmTimer += stepDt;
+      if (this._bgmTimer >= bgm.stepSec) {
+        this._bgmTimer = 0;
+        const duckScale = this._duckTimer > 0 ? 0.5 : rideSeat ? 0.65 : 1.0;
+        this._playOrganNote(bgm.notes[this._bgmStep % bgm.notes.length], bgm.vol * duckScale);
+        this._bgmStep++;
+      }
     }
 
     // 1. Real CC0 City Rain Loop & Urban Seoul Ambience Loop (with synth fallback!)
@@ -1287,6 +1419,57 @@ export class ParkAudioEngine {
     this.jetWhineGain.gain.setTargetAtTime(0.008 + s * 0.012, now, 0.08);
   }
 
+  playNearMissWhoosh(combo = 1) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const rate = Math.min(1.28, 0.96 + Math.min(6, combo) * 0.045);
+    if (this._playBuffer("sfx_nearmiss", { volume: 0.32, playbackRate: rate, jitterPitch: 0.04, jitterVol: 0.1 })) return;
+    this.playCoinCombo(combo);
+  }
+
+  playStyleBank(multiplier = 1) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    this.duckMusic(1.1, 0.52);
+    const rate = Math.min(1.18, 0.98 + Math.max(0, multiplier - 1) * 0.04);
+    if (this._playBuffer("sfx_style_bank", { volume: 0.30, playbackRate: rate, jitterPitch: 0.02 })) return;
+    this.playCoinCombo(multiplier + 1);
+  }
+
+  playStyleBreak() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    if (this._playBuffer("sfx_style_break", { volume: 0.28, playbackRate: 1.0, jitterPitch: 0.04 })) return;
+    this.playClick(260);
+  }
+
+  playWaypointSet() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    if (this._playBuffer("sfx_waypoint", { volume: 0.26, playbackRate: 1.0, jitterPitch: 0.03 })) return;
+    this.playClick(760);
+  }
+
+  playCameraSnap() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    if (this._playBuffer("sfx_cam_snap", { volume: 0.24, playbackRate: 1.0, jitterPitch: 0.05 })) return;
+    this.playClick(740);
+  }
+
+  playJetWhoosh() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    if (this._playBuffer("sfx_jet_whoosh", { volume: 0.34, playbackRate: 1.0, jitterPitch: 0.05, jitterVol: 0.08 })) return;
+    this.playTurboBoost();
+  }
+
   playSonicBoom() {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
@@ -1294,6 +1477,7 @@ export class ParkAudioEngine {
     const now = ctx.currentTime;
     if (this._lastBoomAt && now - this._lastBoomAt < 1.8) return;
     this._lastBoomAt = now;
+    this.duckMusic(1.5, 0.32);
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = "sine";
@@ -1312,7 +1496,11 @@ export class ParkAudioEngine {
     for (const entry of Object.values(this._loopNodes)) {
       try { entry?.src?.stop(); } catch {}
     }
+    for (const entry of Object.values(this._bgmNodes || {})) {
+      try { entry?.src?.stop(); } catch {}
+    }
     this._loopNodes = {};
+    this._bgmNodes = {};
     this._buffers.clear();
     if (this.ctx) {
       this.ctx.close().catch(() => {});

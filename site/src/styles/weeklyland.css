@@ -6511,6 +6511,19 @@ body[data-hud-scale="large"] {
   font-size: 11px;
 }
 
+.wl-ux-bgm-now {
+  font-family: var(--wl-font-mono);
+  font-size: 10.5px;
+  color: #7dd3fc;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(14, 165, 233, 0.10);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Reduce Flashing Accessibility Mode */
 body.wl-reduce-flashing .wl-speed-fx,
 body.wl-reduce-flashing .wl-style-chain.is-pop {

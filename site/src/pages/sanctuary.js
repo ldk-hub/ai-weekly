@@ -357,7 +357,7 @@ class WeeklyLandApp {
         this.hud?.showToast("드리프트 탈출 미니부스트 (+12% 니트로)", 1800);
       },
       onNearMiss: (ev) => {
-        this.audio.playCoinCombo?.(2);
+        this.audio.playNearMissWhoosh?.(this.styleChain?.engine?.multiplier || 1);
         this.styleChain?.addTrick("NEAR MISS", 150, { tone: "cyan" });
         this.rally?.recordNearMiss(ev?.position, this.craft, (msg) => this.hud?.showToast(msg, 2000));
       },
@@ -367,7 +367,9 @@ class WeeklyLandApp {
           if (heavy) this.cameraRig.triggerHitStop?.(0.065, 0.15);
           this.cameraRig.addTrauma(Math.min(heavy ? 0.56 : 0.30, impact * 0.022));
           this.audio.playCarCollide(Math.min(1, impact / 22));
-          if (impact > 11.5) this.styleChain?.breakChain("CRASH · 체인 종료");
+          if (impact > 11.5 && this.styleChain?.breakChain("CRASH · 체인 종료")) {
+            this.audio.playStyleBreak?.();
+          }
         }
       },
       onWaterSplash: (pos) => {
@@ -423,7 +425,7 @@ class WeeklyLandApp {
       onTeleport: (tx, tz, label) => this.teleportTo(tx, tz, label),
       onSetWaypoint: (wx, wz, label) => {
         this.compass?.setWaypoint(wx, wz, label);
-        this.audio.playClick(760);
+        this.audio.playWaypointSet?.();
         this.hud?.showToast(`웨이포인트 설정: ${label}`, 2200);
       },
       onBoardSubway: (lineId, stationCode) => this.boardAttraction("subway", lineId, { stationCode }),
@@ -437,14 +439,18 @@ class WeeklyLandApp {
       onChange: () => this._syncModalOpenClass(),
     });
     this.styleChain = new StyleChainHud({
-      onBank: (total) => {
-        if (this.craft?.state && total > 0) {
-          this.craft.state.score += total;
-          this.craft._saveState?.();
-          this._updateQuestUi();
+      onBank: (total, summary) => {
+        if (total > 0) {
+          this.audio.playStyleBank?.(summary?.multiplier || 1);
+          if (this.craft?.state) {
+            this.craft.state.score += total;
+            this.craft._saveState?.();
+            this._updateQuestUi();
+          }
         }
       },
     });
+    this.audio.setOnBgmChange?.(() => this._syncAudioUi());
     this.compass = new SeoulCompassAndWaypoint(this.scene, this.terrain, {
       onArrive: (wp) => {
         this.audio.playMissionFanfare?.();
@@ -1938,12 +1944,12 @@ class WeeklyLandApp {
     this.cameraRig.setMode(this._carCameraMode);
     const lbl = document.getElementById("wl-car-cam-label");
     if (lbl) lbl.textContent = labels[this._carCameraMode] || "시점";
-    this.audio?.playClick(740);
+    this.audio?.playCameraSnap?.();
     this.hud?.showToast(`카메라 시점: ${labels[this._carCameraMode]}`, 1500);
   }
 
   _syncAudioUi() {
-    const prefs = this.audio?.getPreferences?.() || { enabled: false, master: 0.85, engine: 1, sfx: 1, ambience: 0.85 };
+    const prefs = this.audio?.getPreferences?.() || { enabled: false, master: 0.85, music: 0.72, engine: 1, sfx: 1, ambience: 0.85 };
     const on = Boolean(prefs.enabled);
     const lbl = document.getElementById("wl-audio-label");
     if (lbl) lbl.textContent = on ? "소리" : "음소거";
@@ -1954,6 +1960,11 @@ class WeeklyLandApp {
     const pct = Math.round((prefs.master ?? 0.85) * 100);
     if (volSlider) volSlider.value = String(pct);
     if (volVal) volVal.textContent = `${pct}%`;
+
+    const bgmNow = document.getElementById("wl-ux-bgm-now");
+    if (bgmNow && prefs.activeBgm) {
+      bgmNow.textContent = `BGM: ${prefs.activeBgm.title} (${prefs.activeBgm.subtitle})`;
+    }
 
     document.querySelectorAll("[data-audio-bus]").forEach((btn) => {
       const ch = btn.dataset.audioBus;
@@ -2004,7 +2015,8 @@ class WeeklyLandApp {
       btn.addEventListener("click", () => {
         const ch = btn.dataset.audioBus;
         const cur = this.audio?.getPreferences?.()?.[ch] ?? 1;
-        this.audio?.setChannelVolume?.(ch, cur > 0.05 ? 0 : (ch === "ambience" ? 0.85 : 1.0));
+        const restoreVal = ch === "music" ? 0.72 : ch === "ambience" ? 0.85 : 1.0;
+        this.audio?.setChannelVolume?.(ch, cur > 0.05 ? 0 : restoreVal);
         this._syncAudioUi();
       });
     });
@@ -2067,7 +2079,7 @@ class WeeklyLandApp {
     if (!this.jet?.active) return;
     this._endFestivalFlight();
     const res = this.jet.triggerBarrelRollAndSmoke();
-    this.audio?.playClick(860);
+    this.audio?.playJetWhoosh?.();
     this.styleChain?.addTrick("BARREL ROLL", 200, { tone: "cyan" });
     this.hud?.showToast(
       res.smokeActive ? "배럴롤 기동! 에어쇼 연막 ON" : "배럴롤 기동! 에어쇼 연막 OFF",
@@ -2090,7 +2102,7 @@ class WeeklyLandApp {
     this.cameraRig.setMode(this._jetCameraMode);
     const btn = document.getElementById("btn-jet-cam");
     if (btn) btn.innerHTML = this._jetCameraMode === "jet_cockpit" ? "<kbd>V</kbd> 체이스" : "<kbd>V</kbd> 조종석";
-    this.audio?.playClick(740);
+    this.audio?.playCameraSnap?.();
   }
 
   toggleJetMode(forceFly, { silent = false } = {}) {
@@ -4130,6 +4142,13 @@ class WeeklyLandApp {
       zoneId: this.activeStageId,
     });
     if (this.hasEntered) {
+      const rallyRunning = this.rally?.phase === "countdown" || this.rally?.phase === "racing";
+      this.audio.updateAdaptiveBgm?.({
+        isNight: isNight || timeKey === "sunset",
+        isRacing: rallyRunning,
+        isFlying,
+        isSubway: Boolean(this.crowd.player.riding),
+      });
       this._updateProximityPrompt();
       this.styleChain?.update(realDt);
       const compassPos = this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect"
@@ -4138,7 +4157,6 @@ class WeeklyLandApp {
       const compassHdgDeg = isFlying && jetTele
         ? jetTele.headingDeg
         : (((-this.cameraRig.azimuth * 180) / Math.PI) % 360 + 360) % 360;
-      const rallyRunning = this.rally?.phase === "countdown" || this.rally?.phase === "racing";
       const showCompass = Boolean(
         this.hasEntered &&
         !this.crowd.player.riding &&

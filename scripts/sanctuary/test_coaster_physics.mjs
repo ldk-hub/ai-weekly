@@ -67,18 +67,23 @@ for (const lodFile of ["lod_seoul-n.glb", "lod_taxi-turbo.glb"]) {
   }
 }
 
-// 1.1b Verify CC0 Studio Audio Manifest, Rain HDRI & Structural Bridge PBR textures exist on disk!
+// 1.1b Verify Studio Audio Manifest (CC0 + Lyria 3.5 BGM + Studio Synth SFX), Rain HDRI & Bridge PBR textures!
 const audioManifestPath = path.join(rootDir, "site/public/sanctuary-assets/audio/audio_manifest.json");
 const audioManifest = JSON.parse(fs.readFileSync(audioManifestPath, "utf8"));
-assert.ok(Array.isArray(audioManifest.tracks) && audioManifest.tracks.length >= 14, "audio_manifest.json must bundle 14+ CC0 tracks");
-let audioBytes = 0;
+assert.ok(Array.isArray(audioManifest.tracks) && audioManifest.tracks.length >= 14, "audio_manifest.json must bundle 14+ studio tracks");
+const ALLOWED_AUDIO_LICENSES = new Set(["CC0-1.0", "Gemini Lyria 3.5 Original", "Procedural Studio Synth"]);
+let eagerAudioBytes = 0;
+let lazyBgmBytes = 0;
 for (const tr of audioManifest.tracks) {
-  assert.equal(tr.license, "CC0-1.0", `Audio track ${tr.id} must be verified CC0-1.0`);
+  assert.ok(ALLOWED_AUDIO_LICENSES.has(tr.license), `Audio track ${tr.id} has unexpected license: ${tr.license}`);
   const ap = path.join(rootDir, "site/public", tr.url);
   assert.ok(fs.existsSync(ap), `Missing audio asset ${tr.url}`);
-  audioBytes += fs.statSync(ap).size;
+  const sz = fs.statSync(ap).size;
+  if (tr.lazy) lazyBgmBytes += sz;
+  else eagerAudioBytes += sz;
 }
-assert.ok(audioBytes < 500 * 1024, `Total CC0 audio bundle must be < 500 KB, got ${audioBytes}`);
+assert.ok(eagerAudioBytes < 500 * 1024, `Eager boot audio bundle must be < 500 KB, got ${eagerAudioBytes}`);
+assert.ok(lazyBgmBytes < 3.5 * 1024 * 1024, `Lazy Lyria BGM bundle must be < 3.5 MB, got ${lazyBgmBytes}`);
 assert.ok(fs.existsSync(path.join(rootDir, "site/public/textures/hdri/rain_overcast_1k.hdr")), "Rain overcast HDRI must exist");
 for (const pbr of ["concrete_diff.jpg", "steel_diff.jpg", "gravel_diff.jpg"]) {
   assert.ok(fs.existsSync(path.join(rootDir, "site/public/textures/pbr", pbr)), `Missing bridge PBR map ${pbr}`);

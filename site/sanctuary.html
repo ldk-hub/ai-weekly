@@ -377,10 +377,12 @@
               <input type="range" id="opt-ux-master-vol" min="0" max="100" step="5" value="85" />
             </label>
             <div class="wl-ux-chip-row" role="group" aria-label="사운드 채널 온오프">
+              <button type="button" class="wl-hud-btn is-active" data-audio-bus="music" aria-pressed="true">배경음악</button>
               <button type="button" class="wl-hud-btn is-active" data-audio-bus="engine" aria-pressed="true">엔진음</button>
               <button type="button" class="wl-hud-btn is-active" data-audio-bus="sfx" aria-pressed="true">효과음</button>
-              <button type="button" class="wl-hud-btn is-active" data-audio-bus="ambience" aria-pressed="true">도시 환경음</button>
+              <button type="button" class="wl-hud-btn is-active" data-audio-bus="ambience" aria-pressed="true">환경음</button>
             </div>
+            <div class="wl-ux-bgm-now" id="wl-ux-bgm-now">BGM: Blue Skyline Drive · 114 BPM</div>
             <div class="wl-ux-seg-row">
               <span>화면 흔들림</span>
               <div class="wl-ux-seg-group" role="group" aria-label="화면 흔들림 강도">
