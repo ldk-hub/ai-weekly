@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 
-const base = `http://127.0.0.1:${Number(process.env.E2E_PREVIEW_PORT || 4174)}/sanctuary.html`;
+const base = process.env.E2E_SANCTUARY_URL || `http://127.0.0.1:${Number(process.env.E2E_PREVIEW_PORT || 4174)}/sanctuary.html`;
 const origin = new URL(base).origin;
 const outDir = process.env.E2E_JET_DIR || ".tmp/sanctuary-jet-e2e";
 
@@ -31,7 +31,8 @@ async function openScene(browser, contextOptions) {
   await page.route("**/*", (route) => {
     const req = route.request();
     const url = new URL(req.url());
-    if (url.origin === origin && req.method() === "GET" && !/\.(mp3|wav|ogg|m4a)$/i.test(url.pathname)) {
+    if (url.origin === origin && req.method() === "GET" && req.resourceType() !== "media" &&
+        !/\.(aac|flac|m4a|mp3|mp4|oga|ogg|ogv|opus|wav|webm)$/i.test(url.pathname)) {
       return route.continue();
     }
     return route.fulfill({ status: 200, body: "" });
@@ -122,32 +123,59 @@ async function runDesktop(browser) {
   }
 }
 
-async function runMobile(browser) {
+async function runMobile(browser, orientation, viewport) {
   const { context, page, errors } = await openScene(browser, {
-    viewport: { width: 390, height: 844 },
+    viewport,
     isMobile: true,
     hasTouch: true,
   });
   try {
-    await page.click("#btn-wl-enter-park");
+    await page.tap("#btn-wl-enter-park");
     await page.locator("#wl-car-hud").waitFor({ state: "visible" });
     await waitFrames(page, 8);
+    await page.locator("#wl-touch-stick").waitFor({ state: "visible" });
+    await page.tap("#btn-minimap-toggle");
+    await page.tap("#btn-minimap-expand");
+    await page.locator("#wl-mm-search").waitFor({ state: "visible" });
+    await page.tap("#btn-minimap-expand");
+    await page.tap("#btn-minimap-toggle");
 
     // 모바일 상단 제트기 아이콘 상시 노출 & 원클릭 출격
     const jetBtnVis = await page.locator("#btn-wl-jet").isVisible();
     assert.equal(jetBtnVis, true, "mobile #btn-wl-jet must be visible");
-    await page.click("#btn-wl-jet");
+    await page.tap("#btn-wl-jet");
     await page.locator("#wl-jet-hud").waitFor({ state: "visible" });
     await waitFrames(page, 10);
 
     const mobHud = await page.evaluate(() => window.__omGame.getHudLayoutMetrics());
+    await page.screenshot({ path: path.join(outDir, `${orientation}-jet-hud.png`) });
     assert.equal(mobHud.overflowX, 0, `mobile jet overflowX must be 0, got ${mobHud.overflowX}`);
     assert.equal(mobHud.clipped.length, 0, `mobile jet clipped: ${JSON.stringify(mobHud.clipped)}`);
     assert.equal(mobHud.overlaps.length, 0, `mobile jet overlaps: ${JSON.stringify(mobHud.overlaps)}`);
-    await page.screenshot({ path: path.join(outDir, "04-mobile-jet-hud.png") });
+    await page.tap("#btn-minimap-toggle");
+    await page.tap("#btn-minimap-expand");
+    await page.locator("#wl-mm-search").waitFor({ state: "visible" });
+    await page.tap("#btn-minimap-expand");
+    await page.tap("#btn-minimap-toggle");
+
+    await page.tap("#btn-jet-land");
+    await page.locator("#wl-car-hud").waitFor({ state: "visible" });
+    await page.tap("#btn-minimap-toggle");
+    await page.tap("#btn-minimap-expand");
+    await page.locator("#wl-mm-search").fill("여의도 선착장");
+    const dock = page.locator('[data-mm-search-dock="yeouido"]');
+    await dock.waitFor({ state: "visible" });
+    await page.screenshot({ path: path.join(outDir, `${orientation}-map-after-landing.png`) });
+    await dock.tap();
+    const dockDistance = await page.evaluate(() => {
+      const { crowd, seoul } = window.__weeklyland;
+      const terminal = seoul.hangangBus.stops.find(({ stop }) => stop.id === "yeouido");
+      return Math.hypot(crowd.player.position.x - terminal.land.x, crowd.player.position.z - terminal.land.z);
+    });
+    assert.ok(dockDistance < 1, `map selection must reach the dock, distance: ${dockDistance}`);
     assert.deepEqual(errors, [], `mobile jet errors: ${errors.join("\n")}`);
 
-    return { mobHud, errors: errors.length };
+    return { mobHud, dockDistance, errors: errors.length };
   } finally {
     await context.close();
   }
@@ -157,8 +185,9 @@ await fs.mkdir(outDir, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", args: ["--enable-webgl"] });
 try {
   const desktop = await runDesktop(browser);
-  const mobile = await runMobile(browser);
-  const report = { desktop, mobile };
+  const mobile = await runMobile(browser, "portrait", { width: 390, height: 844 });
+  const landscape = await runMobile(browser, "landscape", { width: 844, height: 390 });
+  const report = { desktop, mobile, landscape };
   await fs.writeFile(path.join(outDir, "report.json"), JSON.stringify(report, null, 2));
   console.log("[PASS] Sanctuary Jet E2E", JSON.stringify(report, null, 2));
 } finally {

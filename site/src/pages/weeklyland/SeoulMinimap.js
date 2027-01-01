@@ -51,9 +51,10 @@ export class SeoulMinimap {
         zoomBtn.textContent = ZOOM_STEPS[this._zoomIdx].label;
         zoomBtn.classList.toggle("is-active", this._zoomIdx > 0);
       }
-      if (typeof window !== "undefined") {
+      if (typeof window !== "undefined" && window.matchMedia) {
+        const compactLayout = window.matchMedia("(max-width: 768px), (pointer: coarse) and (max-height: 500px)");
         const autoCollapseMobile = () => {
-          if (window.innerWidth <= 768 && !this.collapsed) {
+          if (compactLayout.matches && !this.collapsed) {
             this.collapsed = true;
             if (this.expanded) this.toggleExpand(false);
             this._dockEl?.classList.add("is-collapsed");
@@ -62,7 +63,7 @@ export class SeoulMinimap {
           }
         };
         autoCollapseMobile();
-        window.addEventListener("resize", autoCollapseMobile);
+        compactLayout.addEventListener("change", autoCollapseMobile);
       }
     }
   }
