@@ -392,9 +392,9 @@ export class SeoulSubwayEngine {
     if (!inst) return new THREE.Vector3(487.3, 1, 622.7);
     const t0 = inst.trains[0];
     const stn = this._getNearestStation(inst, t0?.s || 0);
-    const sx = stn?.x ?? 487.3;
-    const sz = stn?.z ?? 622.7;
-    return new THREE.Vector3(sx + 8, this._groundY(sx + 8, sz + 8), sz + 8);
+    const sx = stn?.exitX ?? (stn?.x ?? 487.3) + 8;
+    const sz = stn?.exitZ ?? (stn?.z ?? 622.7) + 8;
+    return new THREE.Vector3(sx, this._groundY(sx, sz), sz);
   }
 
   findNearestInteractable(worldPos) {
@@ -1203,6 +1203,8 @@ export class SeoulSubwayEngine {
       const nextStn = sampled.closed ? sampled.stationStops[(si + 1) % nStn] : sampled.stationStops[si + 1] || null;
       if (stn.elevated) {
         this._buildElevatedStationPlatform(root, lineDef, stn, prevStn, nextStn);
+      } else if (stn.surface) {
+        this._buildSurfaceStationPlatform(root, lineDef, stn);
       } else {
         this._buildUndergroundEntranceCanopy(root, lineDef, stn);
       }
@@ -1774,25 +1776,31 @@ export class SeoulSubwayEngine {
     sign.position.set(offsetX + 0.2, platY + 4.95, 0);
     g.add(sign);
 
-    this._registerStationPicking(g, lineDef, stn, gy, { w: 12, h: platY + 6, d: len, y: (platY + 4) * 0.5 });
+    this._registerStationPicking(g, lineDef, stn, { w: 12, h: platY + 6, d: len, y: (platY + 4) * 0.5 });
     root.add(g);
+  }
+
+  _buildSurfaceStationPlatform(root, lineDef, stn) {
+    const g = new THREE.Group();
+    g.position.set(stn.x, stn.trackY, stn.z);
+    g.rotation.y = stn.yaw;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.66, 22), pbrMat(0xa3aab0, 0.85, 0.06));
+    deck.position.set(2.45, 0.07, 0);
+    deck.receiveShadow = true;
+    const tactile = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.028, 21.5), pbrMat(0xe9b940, 0.77, 0.03));
+    tactile.position.set(1.43, 0.414, 0);
+    g.add(deck, tactile);
+    root.add(g);
+    this._addStationSpot(lineDef, stn);
   }
 
   /**
    * Authentic Street-Level Seoul Metro Underground Entrance Canopy (curved glass roof + glowing line badge)!
    */
   _buildUndergroundEntranceCanopy(root, lineDef, stn) {
-    const gy = this._groundY(stn.x, stn.z);
     // Inside HD districts where real OSM subway exits already exist, register the boarding prompt without placing a duplicate synthetic canopy on roads
     if (isInsideAnyHDDistrict(stn.x, stn.z, 2)) {
-      this.interactiveSpots.push({
-        kind: "subway",
-        id: lineDef.id,
-        stationId: stn.id,
-        label: `${lineDef.lineNo} ${stn.name} 전철 탑승`,
-        pos: new THREE.Vector3(stn.x, gy, stn.z),
-        radius: 18,
-      });
+      this._addStationSpot(lineDef, stn);
       return;
     }
 
@@ -1811,14 +1819,7 @@ export class SeoulSubwayEngine {
       break;
     }
     if (sideX === null || sideZ === null) {
-      this.interactiveSpots.push({
-        kind: "subway",
-        id: lineDef.id,
-        stationId: stn.id,
-        label: `${lineDef.lineNo} ${stn.name} 전철 탑승`,
-        pos: new THREE.Vector3(stn.x, gy, stn.z),
-        radius: 18,
-      });
+      this._addStationSpot(lineDef, stn);
       return;
     }
 
@@ -1858,23 +1859,30 @@ export class SeoulSubwayEngine {
     sign.position.set(0, 3.85, 2.68);
     g.add(base, stairHole, canopy, lineHeader, sign);
 
-    this._registerStationPicking(g, lineDef, stn, gy, { w: 4.4, h: 4.8, d: 6.4, y: 2.2 });
+    this._registerStationPicking(g, lineDef, stn, { w: 4.4, h: 4.8, d: 6.4, y: 2.2 });
     root.add(g);
   }
 
-  _registerStationPicking(g, lineDef, stn, gy, box = { w: 6, h: 6, d: 8, y: 3 }) {
+  _registerStationPicking(g, lineDef, stn, box) {
     // Use a single zero-draw-call hitbox so _mergeStaticSubwayMeshes merges all static station parts across Seoul.
     const hitBox = new THREE.Mesh(new THREE.BoxGeometry(box.w, box.h, box.d), this._pickHitboxMat);
     hitBox.position.set(0, box.y, 0);
     hitBox.userData = { pickKind: "subway", id: lineDef.id, stationId: stn.id, name: `${lineDef.lineNo} ${stn.name}` };
     g.add(hitBox);
     this.pickables.push(hitBox);
+    this._addStationSpot(lineDef, stn);
+  }
+
+  _addStationSpot(lineDef, stn) {
+    const x = stn.exitX ?? stn.x;
+    const z = stn.exitZ ?? stn.z;
     this.interactiveSpots.push({
       kind: "subway",
       id: lineDef.id,
       stationId: stn.id,
+      stationCode: stn.exitX !== undefined ? stn.code : null,
       label: `${lineDef.lineNo} ${stn.name} 전철 탑승`,
-      pos: new THREE.Vector3(stn.x, gy, stn.z),
+      pos: new THREE.Vector3(x, this._groundY(x, z), z),
       radius: 18,
     });
   }

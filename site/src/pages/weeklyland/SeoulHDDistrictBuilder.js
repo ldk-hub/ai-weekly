@@ -30,6 +30,7 @@ import {
   isStrayDeepRiverBridge,
 } from "./SeoulRoadGeometry.js";
 import { buildStreetIndex, collectStreetDeck, isStreetLink, resolveStreetGrade, roadHalfWidth } from "./SeoulStreetLayout.js";
+import { getStationRoutes, mountStationRoutes, refineStationStreet } from "./SeoulStationRoutes.js";
 
 const _gltfLoader = new GLTFLoader();
 const _activeDistricts = new Map(); // districtId -> { group, bounds, stats }
@@ -1050,9 +1051,15 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   const roadDecks = [];
   const overpassPillars = [];
   const overpassRails = [];
+  const stationRoutes = getStationRoutes(hdData);
+  const stationWayIds = new Set(stationRoutes.flatMap((route) => route.ways));
+  const plazaId = { jongno_gwanghwamun: 782906487, yongsan_namsan: 926264165 }[districtId];
+  const stationSquare = plazaId ? hdData.roads.find((road) => Number(road.id) === plazaId) : null;
 
   const filteredRawRoads = [];
-  for (const r of hdData.roads) {
+  for (const original of hdData.roads) {
+    if (original === stationSquare || stationWayIds.has(Number(original.id))) continue;
+    const r = refineStationStreet(original, districtId);
     if (
       isYDP &&
       (r.cls === "service" || r.tier === "local") &&
@@ -1116,6 +1123,23 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     const base = typeof terrain.getExactSurfaceHeightAt === "function" ? terrain.getExactSurfaceHeightAt(x, z) : terrain.getHeightAt(x, z);
     return Math.max(waterLevel + 0.14, base);
   };
+  if (stationSquare) {
+    const square = buildFlatPolygonGeo(stationSquare.pts, 0);
+    if (square) {
+      const position = square.attributes.position;
+      const uv = square.attributes.uv;
+      for (let i = 0; i < position.count; i++) {
+        const x = position.getX(i), z = position.getZ(i);
+        position.setY(i, exactGy(x, z) + 0.105);
+        uv.setXY(i, x * 0.32, z * 0.32);
+      }
+      square.computeVertexNormals();
+      const mesh = new THREE.Mesh(square, SM.plaza);
+      mesh.name = plazaId === 782906487 ? "SeoulStationSquare" : "YongsanStationSquare";
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    }
+  }
 
   for (let rIdx = 0; rIdx < stitchedRoads.length; rIdx++) {
     const r = stitchedRoads[rIdx];
@@ -1193,6 +1217,10 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       const walkPts = subdividePolylineForTerrain(pts, 3.8, () => true);
       curbGeos.push(...buildRoadsideWalkways(r, walkPts, halfW, r.tier === "collector" || r.cls === "residential" ? 0.44 : 0.62, exactGy, streetIndex));
     }
+  }
+  if (stationRoutes.length) {
+    const railIndex = buildStreetIndex((hdData.railways || []).map(({ pts }) => ({ pts, w: 1.6 })));
+    roadDecks.push(...mountStationRoutes(group, stationRoutes, exactGy, streetIndex, railIndex, SM));
   }
   terrain?.registerExternalDeckSegments?.(roadDecks, districtId);
 
@@ -1390,7 +1418,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   };
 
   for (const b of hdData.buildings) {
-    if (b.isHero === 1) continue;
+    if (b.isHero === 1 || options.replacedBuildingIds?.has(b.id)) continue;
     const pts = b.pts;
     if (!Array.isArray(pts) || pts.length < 3) continue;
     if (intrudesMajorBridge(pts, b.cx, b.cz)) continue;

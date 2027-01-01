@@ -113,7 +113,7 @@ export const SEOUL_STATION_META = {
   "138": { en: "Singil", transfers: _tf("5"), doorSide: "right", platformType: "상대식", level: "지상 1F", exits: 3 },
   "137": { en: "Daebang", transfers: _tf("신림"), doorSide: "right", platformType: "상대식", level: "지상 1F", exits: 7 },
   "136": { en: "Noryangjin", transfers: _tf("9"), doorSide: "left", platformType: "섬식", level: "지상 1F", exits: 9 },
-  "135": { en: "Yongsan", transfers: _tf("경의중앙", "KTX"), doorSide: "left", platformType: "섬식", level: "고가 2F", exits: 3 },
+  "135": { en: "Yongsan", transfers: _tf("경의중앙", "KTX"), doorSide: "left", platformType: "섬식", level: "지상 1F", exits: 3 },
   "133": { en: "Seoul Station", transfers: _tf("4", "공항", "GTX-A", "KTX"), doorSide: "left", platformType: "섬식", level: "지하 B2", exits: 15 },
   "132": { en: "City Hall", transfers: _tf("2"), doorSide: "right", platformType: "상대식", level: "지하 B2", exits: 12 },
   "131": { en: "Jonggak", transfers: [], doorSide: "right", platformType: "상대식", level: "지하 B2", exits: 6 },

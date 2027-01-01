@@ -10,6 +10,7 @@ import {
   registerRainWetMaterial,
 } from "./RealisticPBRMaterials.js";
 import { PlanarWaterReflector } from "./PlanarWaterReflector.js";
+import { SeoulFlightTerrain } from "./SeoulFlightTerrain.js";
 import {
   sampleSeoulRiverCarve,
   sampleSeoulLandmask,
@@ -168,7 +169,7 @@ export class TerrainAndPathEngine {
   }
 
   _buildWaterMesh() {
-    const waterGeo = new THREE.PlaneGeometry(this.size * 0.99, this.size * 0.99, 64, 64);
+    const waterGeo = new THREE.PlaneGeometry(this.size, this.size, 64, 64);
     waterGeo.rotateX(-Math.PI / 2);
 
     this.waterTex = getRealisticWaterNormalMap();
@@ -192,7 +193,7 @@ export class TerrainAndPathEngine {
     this.group.add(this.waterMesh);
 
     // 한강·석촌호수 실시간 0.5x RT 평면 반사 수면 (저사양/비활성 시 기존 HanRiverWaterMesh 폴백)
-    this.planarWater = new PlanarWaterReflector(this.size * 0.99, this.waterLevel, this.waterTex, {
+    this.planarWater = new PlanarWaterReflector(this.size, this.waterLevel, this.waterTex, {
       preset: "high",
       clipBias: 0.003,
     });
@@ -428,6 +429,15 @@ export class TerrainAndPathEngine {
     return hx0 + (hx1 - hx0) * tz;
   }
 
+  updateFlightArea(x, z, active, nightFactor) {
+    if (active) this.flightTerrain ??= new SeoulFlightTerrain(this);
+    this.flightTerrain?.update(x, z, active, nightFactor);
+  }
+
+  getFlightHeightAt(x, z) {
+    return this.flightTerrain?.heightAt(x, z) ?? this.getHeightAt(x, z);
+  }
+
   _refreshResolvedBridges() {
     this._resolvedBridges = resolveSeoulBridgeSpans(
       (x, z) => this.getExactSurfaceHeightAt(x, z),
@@ -581,6 +591,7 @@ export class TerrainAndPathEngine {
     this._initHeights(terrainConfig);
     this._syncGeometryFromHeights();
     this._refreshResolvedBridges();
+    this.flightTerrain?.refresh();
     this.rebuildPaths(pathsConfig || []);
   }
 
@@ -1108,6 +1119,7 @@ export class TerrainAndPathEngine {
   }
 
   dispose() {
+    this.flightTerrain?.dispose();
     this.terrainGeo?.dispose();
     this.terrainMat?.dispose();
     this.waterMesh?.geometry?.dispose();

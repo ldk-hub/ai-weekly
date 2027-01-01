@@ -75,7 +75,7 @@ import {
   getVisibleHDDetailGroups,
 } from "./weeklyland/SeoulHDDistrictBuilder.js";
 import { SEOUL_HD_DISTRICTS } from "./weeklyland/SeoulMapData.js";
-import { installOSMLandmask, SEOUL_WORLD_SIZE } from "./weeklyland/SeoulMapData.js";
+import { getDistanceBeyondSeoulMap, installOSMLandmask, SEOUL_WORLD_SIZE } from "./weeklyland/SeoulMapData.js";
 import { initAnalytics } from "../shared/analytics.js";
 
 initAnalytics("sanctuary");
@@ -276,7 +276,7 @@ class WeeklyLandApp {
       camera.right = camera.top = extent;
       camera.updateProjectionMatrix();
     }
-    const ground = this.terrain.getHeightAt(center.x, center.z);
+    const ground = flight ? this.terrain.getFlightHeightAt(center.x, center.z) : this.terrain.getHeightAt(center.x, center.z);
     const anchor = this._shadowAnchor.set(center.x, flight ? ground + (center.y - ground) * 0.64 : ground + 8, center.z);
     const right = this._shadowRight.set(sunDirection.z, 0, -sunDirection.x).normalize();
     const up = this._shadowUp.crossVectors(sunDirection, right).normalize();
@@ -2149,17 +2149,15 @@ class WeeklyLandApp {
       if (mobPad) mobPad.hidden = false;
       this.canvas?.focus?.();
     } else {
-      if (this.jet.active) {
-        const land = this.jet.exitJet();
-        this.crowd.setSpawnPosition(land.x, land.z, this.jet.state.heading || Math.PI);
-      }
+      const land = this.jet.active ? this.jet.exitJet() : null;
+      if (land) this.crowd.setSpawnPosition(land.x, land.z, land.heading);
       this._jetHudHold.afterburner = false;
       this._jetHudHold.airbrake = false;
       this.audio?.updateJetEngine?.({ active: false });
       this._syncJetHudVisibility();
       if (!silent) {
         this.toggleDriveMode(true, { silent: true });
-        this.hud?.showToast("안전 착륙 완료! 차량 드라이브 모드로 복귀했습니다.", 2400);
+        this.hud?.showToast(land?.returning ? "서울 시내 착륙 · 차량 모드로 복귀했습니다." : "안전 착륙 · 차량 모드로 복귀했습니다.", 2400);
       }
     }
   }
@@ -2239,7 +2237,8 @@ class WeeklyLandApp {
     setHudText(h.abLabel, course ? "코스" : "AB");
     if (h.hud) {
       h.hud.classList.toggle("is-mach1", tele.mach >= 1.0);
-      h.hud.classList.toggle("is-warning", tele.pullUpWarning || tele.perimeterWarning);
+      h.hud.classList.toggle("is-warning", tele.pullUpWarning);
+      h.hud.classList.toggle("is-outside", tele.outsideMap);
     }
     if (h.horizon) {
       const pitchShift = Math.max(-22, Math.min(22, ((this.jet?.state?.pitch || 0) * 180 / Math.PI) * 0.7));
@@ -2254,18 +2253,22 @@ class WeeklyLandApp {
       if (h.fx.style.getPropertyValue("--fx-boost") !== glowStr) h.fx.style.setProperty("--fx-boost", glowStr);
       if (h.fx.style.getPropertyValue("--fx-drift") !== "0") h.fx.style.setProperty("--fx-drift", "0");
     }
-    const flightWarning = tele.pullUpWarning ? "PULL UP" : tele.perimeterWarning ? "TURN BACK" : "";
+    const flightWarning = tele.pullUpWarning ? "PULL UP" : "";
+    const returnBearing = String(tele.homeHeadingDeg).padStart(3, "0");
     const alertTxt = flightWarning || (sonicImpact ? "음속 돌파" : approachingMach ? "마하 1 접근"
-      : tele.mach >= 1.0 ? `MACH ${tele.mach.toFixed(2)}` : "");
+      : tele.outsideMap ? `외곽 비행 · 서울 ${returnBearing}°` : tele.mach >= 1.0 ? `MACH ${tele.mach.toFixed(2)}` : "");
     if (h.alert) {
       h.alert.hidden = !alertTxt;
       h.alert.classList.toggle("is-sonic", !flightWarning && (approachingMach || sonicImpact));
+      h.alert.classList.toggle("is-outside", !flightWarning && !approachingMach && !sonicImpact && tele.outsideMap);
       if (alertTxt) setHudText(h.alert, alertTxt);
     }
+    const outsideDistance = tele.outsideMapKm < 0.1
+      ? `${Math.max(1, Math.round(tele.outsideMapKm * 1000))} m` : `${tele.outsideMapKm.toFixed(1)} km`;
     const statusTxt = course ? "한강 축제 관람 비행" : tele.pullUpWarning
       ? "저고도 주의 · W 상승"
-      : tele.perimeterWarning
-        ? "도심 경계 · 자동 복귀 선회"
+      : tele.outsideMap
+        ? `외곽 ${outsideDistance} · 서울 ${returnBearing}°`
         : approachingMach
           ? "마하 1 접근 · 버너 유지"
           : tele.abActive
@@ -2911,7 +2914,14 @@ class WeeklyLandApp {
       return;
     }
     if (spot.kind === "subway") {
-      this.boardAttraction("subway", spot.id);
+      this.boardAttraction("subway", spot.id, { stationCode: spot.stationCode });
+      return;
+    }
+    if (spot.kind === "station_passage") {
+      if (this.cameraRig.mode !== "guest_third") return;
+      const to = spot.destination;
+      this.teleportTo(to.exitX, to.exitZ);
+      this.hud.showToast(spot.id === "noryangjin-market-passage" ? "노량진수산시장 입구" : "노량진역 입구", 1900);
       return;
     }
     if (spot.kind === "seoul_landmark") {
@@ -3280,7 +3290,7 @@ class WeeklyLandApp {
               </div>
               <div class="wl-sub-stn-actions">
                 <button type="button" class="wl-sub-btn is-mint" data-sub-launch-line="${s.lineId}" data-sub-launch-code="${s.code}">출발</button>
-                <button type="button" class="wl-sub-btn" data-sub-warp-x="${s.x}" data-sub-warp-z="${s.z}" data-sub-warp-name="${s.lineNo} ${s.name}">이동</button>
+                <button type="button" class="wl-sub-btn" data-sub-warp-x="${s.exitX ?? s.x}" data-sub-warp-z="${s.exitZ ?? s.z + 18}" data-sub-warp-name="${s.lineNo} ${s.name}">이동</button>
               </div>
             </div>`;
           })
@@ -3300,7 +3310,7 @@ class WeeklyLandApp {
       const warpBtn = ev.target.closest("[data-sub-warp-x]");
       if (warpBtn) {
         this._closeSubwayModal();
-        this.teleportTo(Number(warpBtn.dataset.subWarpX), Number(warpBtn.dataset.subWarpZ) + 18, warpBtn.dataset.subWarpName);
+        this.teleportTo(Number(warpBtn.dataset.subWarpX), Number(warpBtn.dataset.subWarpZ), warpBtn.dataset.subWarpName);
       }
     };
   }
@@ -3790,7 +3800,7 @@ class WeeklyLandApp {
     const pos = this.crowd.player.position;
     const candidates = [
       this.subway?.findNearestInteractable(pos),
-      this.seoul?.findNearestInteractable(pos),
+      this.seoul?.findNearestInteractable(pos, { allowPassages: this.cameraRig.mode === "guest_third" }),
       this.pavilion?.findNearestInteractable(pos),
       this.flatRide?.findNearestInteractable(pos),
     ].filter(Boolean);
@@ -3832,7 +3842,8 @@ class WeeklyLandApp {
     const isFlyingNow = Boolean(this.hasEntered && this.jet?.active);
     const atmoCenter = (this._isCarCameraMode() || isFlyingNow) ? this.crowd.player.position : this.cameraRig.focus;
     const biomeState = getDominantZoneAt(atmoCenter.x, atmoCenter.z, this.activeStageId);
-    if (this.hasEntered && biomeState.zoneId !== this.activeStageId) {
+    const outsideInFlight = isFlyingNow && getDistanceBeyondSeoulMap(atmoCenter.x, atmoCenter.z, this.terrain.size) > 0;
+    if (this.hasEntered && !outsideInFlight && biomeState.zoneId !== this.activeStageId) {
       this._onEnterRealm(biomeState.zoneId);
     }
     const emitStateForAtmo = this.vehicle?.active ? this.vehicle.getParticleEmissionState?.() : null;
@@ -3996,7 +4007,7 @@ class WeeklyLandApp {
     }
 
     const isFlying = isFlyingNow;
-    const jetWeather = { isNight, rainWetness: this._rainWetness, cameraPos: this.cameraRig.camera.position,
+    const jetWeather = { isNight, nightFactor, rainWetness: this._rainWetness, cameraPos: this.cameraRig.camera.position,
       volumetric: this.perf.volumetric, cockpit: this.cameraRig.mode === "jet_cockpit",
       reduceFlashing: this._reduceFlashing, festivalDt, presentationDt: rawDt };
     let jetTele = null;
@@ -4265,8 +4276,8 @@ class WeeklyLandApp {
           playerPos: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect"
             ? this.cameraRig.focus
             : this.crowd.player.position,
-          cameraAzimuth: this.cameraRig.azimuth,
-          zoneName: STAGE_PALETTES[this.activeStageId]?.name || "강남 · 삼성 COEX · 잠실 롯데타워",
+          cameraAzimuth: isFlying && jetTele ? this.jet.state.heading + Math.PI : this.cameraRig.azimuth,
+          zoneName: jetTele?.outsideMap ? "서울 외곽 비행" : STAGE_PALETTES[this.activeStageId]?.name || "강남 · 삼성 COEX · 잠실 롯데타워",
           liveTrains: this.subway?.getLiveTrainPositions(),
         });
       }

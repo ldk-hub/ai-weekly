@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import * as THREE from "three";
 import { SeoulJetEngine, SEOUL_JET_SPECS, stepJetKinematics } from "../../site/src/pages/weeklyland/SeoulJetEngine.js";
+import { SeoulFlightTerrain } from "../../site/src/pages/weeklyland/SeoulFlightTerrain.js";
+import { SEOUL_WORLD_SIZE, getDistanceBeyondSeoulMap } from "../../site/src/pages/weeklyland/SeoulMapData.js";
 
 // 1. 실측 레퍼런스 비례 및 스펙 무결성 검증
 assert.equal(SEOUL_JET_SPECS.length, 2, "must include KF-21 and T-50B");
@@ -78,14 +80,15 @@ const speedBeforeBrake = jet.getTelemetry().kmh;
 for (let i = 0; i < 90; i++) {
   jet.update(1 / 30, { airbrake: true }, { isNight: false });
 }
-assert.ok(jet.getTelemetry().kmh < speedBeforeBrake - 300, "airbrake must substantially decelerate jet");
+const brakedKmh = jet.getTelemetry().kmh;
+assert.ok(brakedKmh < speedBeforeBrake - 300, "airbrake must substantially decelerate jet");
 
 // 5. GPWS 저고도 안전 보호 검증
 const lowState = {
   x: 0, y: 11, z: 0, vx: 0, vy: 0, vz: 0, speed: 50, kmh: 650, mach: 0.53,
   heading: 0, pitch: -0.7, bankRoll: 0, barrelRollTimer: 0, barrelRollOffset: 0,
   abFuel: 100, abActive: false, airbrake: false, smokeActive: false,
-  pullUpWarning: false, perimeterWarning: false, crossedMach1: false, vaporTimer: 0,
+  pullUpWarning: false, crossedMach1: false, vaporTimer: 0,
   bumpThisFrame: false, altitude: 12,
 };
 stepJetKinematics(lowState, { backward: true }, 0.05, kf21, { groundY: 5, waterLevel: -1 });
@@ -98,10 +101,37 @@ assert.equal(nearMachState.crossedMach1, false, "speed jitter around Mach 1 must
 for (let i = 0; i < 20; i++) stepJetKinematics(nearMachState, { airbrake: true }, 0.02, kf21);
 assert.equal(nearMachState.sonicArmed, true, "falling below the rearm threshold permits another boom");
 
-// 6. 도심 경계 자동 복귀 + 고층 빌딩 반발 + 한강 착륙 안전 복귀 검증
-const edgeState = { ...lowState, x: 2250, y: 120, z: 0, heading: Math.PI * 0.5, pitch: 0 };
-stepJetKinematics(edgeState, {}, 0.05, kf21, { groundY: 0, waterLevel: -1 });
-assert.equal(edgeState.perimeterWarning, true, "perimeterWarning must trigger beyond city soft radius");
+// 6. 직진 경계 통과, 외곽 지형, 출격 지점 착륙 및 건물 회피.
+const edge = SEOUL_WORLD_SIZE / 2;
+const departure = { x: edge - 50, z: -400, heading: Math.PI * 0.5 };
+jet.enterJet(departure.x, departure.z, departure.heading);
+for (let i = 0; i < 132; i++) jet.update(1 / 30, {}, {});
+const outside = jet.getTelemetry();
+assert.equal(outside.outsideMap, true);
+assert.ok(outside.outsideMapKm > 0.3);
+assert.equal(outside.headingDeg, 90, "straight flight must preserve heading at the map edge");
+assert.ok(Math.abs(outside.homeHeadingDeg - 270) < 1);
+assert.deepEqual(jet.exitJet(), { ...departure, y: 2.5, returning: true });
+assert.equal(getDistanceBeyondSeoulMap(edge + 3, edge + 4), 5);
+
+jet.enterJet(300, -edge + 48, Math.PI);
+for (let i = 0; i < 90; i++) jet.update(1 / 30, {}, {});
+const northernFlight = jet.getTelemetry();
+assert.equal(northernFlight.outsideMap, true);
+assert.equal(northernFlight.headingDeg, 0, "the northward flight bearing must match map north");
+assert.equal(northernFlight.homeHeadingDeg, 180);
+jet.exitJet();
+
+const outskirts = new SeoulFlightTerrain({ ...mockTerrain, res: 256, size: SEOUL_WORLD_SIZE, group: new THREE.Group() });
+assert.equal(outskirts.heightAt(edge, 0), mockTerrain.getHeightAt());
+assert.ok(Math.abs(outskirts.heightAt(edge + 1, 0) - mockTerrain.getHeightAt()) < 0.02);
+for (let i = 0; i < 15; i++) outskirts.update(edge + 160, 0, true);
+assert.ok(outskirts.tiles.has("8:4"));
+assert.ok(outskirts.tiles.size <= 81);
+outskirts.update(edge + 6000, 0, true);
+assert.equal(outskirts.tiles.has("8:4"), false);
+outskirts.dispose();
+assert.equal(outskirts.terrain.group.children.length, 0);
 
 const towerState = { ...lowState, x: 102, y: 50, z: 100 };
 stepJetKinematics(towerState, {}, 0.016, kf21, {
@@ -111,7 +141,6 @@ assert.equal(towerState.bumpThisFrame, true, "landmark tower deflection must tri
 assert.ok(Math.hypot(towerState.x - 100, towerState.z - 100) >= 20, "must push outside tower clearance");
 
 // 7. dispose 메모리 정리 검증
-jet.exitJet();
 assert.equal(jet.active, false);
 jet.dispose();
 assert.equal(scene.children.length, 0, "dispose must remove jet group from scene");
@@ -120,6 +149,6 @@ console.log("[PASS] SeoulJetEngine KF-21 & T-50B unit tests passed", {
   kf21Ratio: Number((kf21.lengthU / kf21.spanU).toFixed(3)),
   t50bRatio: Number((t50b.lengthU / t50b.spanU).toFixed(3)),
   boomCount,
-  brakedKmh: jet.getTelemetry().kmh,
+  brakedKmh,
   gpwsFloorY: Number(lowState.y.toFixed(2)),
 });

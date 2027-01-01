@@ -33,6 +33,7 @@ import {
   isSegmentCoveredByMajorBridge,
 } from "../../site/src/pages/weeklyland/SeoulRoadGeometry.js";
 import { buildStreetIndex, collectStreetDeck, resolveBridgeAccess, unpackOSMRoad } from "../../site/src/pages/weeklyland/SeoulStreetLayout.js";
+import { getStationRoutes, gradeStationRoute } from "../../site/src/pages/weeklyland/SeoulStationRoutes.js";
 import { TerrainAndPathEngine } from "../../site/src/pages/weeklyland/TerrainAndPathEngine.js";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
@@ -275,12 +276,24 @@ let grandCW = 0;
 let grandBus = 0;
 let grandSub = 0;
 const summary = [];
+const expectedStationRoutes = { yeouido_noryangjin: 1, jongno_gwanghwamun: 3, yongsan_namsan: 2 };
 
 for (const d of SEOUL_HD_DISTRICTS) {
   const fullPath = path.join(rootDir, "site/public", d.dataUrl);
   assert.ok(fs.existsSync(fullPath), `Missing HD district file: ${fullPath}`);
   const data = JSON.parse(fs.readFileSync(fullPath, "utf8"));
   assert.equal(data.district, d.id, `District ID mismatch for ${d.id}`);
+  const stationRoutes = getStationRoutes(data);
+  assert.equal(stationRoutes.length, expectedStationRoutes[d.id] ?? 0);
+  for (const route of stationRoutes) {
+    const { points, heights } = gradeStationRoute(route, () => 0);
+    assert.deepEqual(points[0], route.points[0]);
+    assert.deepEqual(points.at(-1), route.points.at(-1));
+    if (route.ramp[0]) assert.equal(heights[0], 0.16);
+    if (route.ramp[1]) assert.equal(heights.at(-1), 0.16);
+    assert.ok(Math.max(...heights) > route.rise * 0.7);
+    assert.ok(heights.every((y, i) => !i || Math.abs(y - heights[i - 1]) < 0.55), `${route.id} has an abrupt step`);
+  }
   const isRiverfrontStrip = d.id === "seongsu_ttukseom_gangbyeon";
   assert.ok(Array.isArray(data.buildings) && data.buildings.length >= 350, `${d.id}: buildings < 350 (${data.buildings?.length})`);
   assert.ok(Array.isArray(data.roads) && data.roads.length >= (isRiverfrontStrip ? 250 : 400), `${d.id}: roads too low (${data.roads?.length})`);

@@ -4,9 +4,11 @@ import {
   SEOUL_PATHS,
   SEOUL_SUBWAY_LINES,
   SEOUL_POIS,
+  getDistanceBeyondSeoulMap,
   sampleSeoulLandmask,
 } from "./SeoulMapData.js";
 import { searchSeoulStations, getStationMeta } from "./SeoulSubwaySim.js";
+import { getStationRoutes } from "./SeoulStationRoutes.js";
 
 const ZOOM_STEPS = [
   { scale: 1.0, label: "전체" },
@@ -148,6 +150,7 @@ export class SeoulMinimap {
   }
 
   _renderStaticBaseMap() {
+    this._stationRoutes = (this._hdDistricts ?? []).flatMap(getStationRoutes);
     const s = this._bgSize;
     const bg = document.createElement("canvas");
     bg.width = s;
@@ -501,7 +504,7 @@ export class SeoulMinimap {
             }
             const meta = getStationMeta(s);
             return `
-            <div class="wl-mm-search-row" data-mm-stn-x="${s.x}" data-mm-stn-z="${s.z}" data-mm-stn-name="${s.lineNo} ${s.name}">
+            <div class="wl-mm-search-row" data-mm-stn-x="${s.exitX ?? s.x}" data-mm-stn-z="${s.exitZ ?? s.z + 18}" data-mm-stn-name="${s.lineNo} ${s.name}">
               <span class="wl-mm-search-main">
                 <span class="wl-mm-search-code" style="background:${s.lineColor}">${s.code}</span>
                 <span class="wl-mm-search-name">${s.name}</span>
@@ -547,7 +550,7 @@ export class SeoulMinimap {
         }
         const row = ev.target.closest(".wl-mm-search-row[data-mm-stn-x]");
         if (row) {
-          this.onTeleport?.(Number(row.dataset.mmStnX), Number(row.dataset.mmStnZ) + 18, row.dataset.mmStnName);
+          this.onTeleport?.(Number(row.dataset.mmStnX), Number(row.dataset.mmStnZ), row.dataset.mmStnName);
           searchInput.value = "";
           resultsBox.hidden = true;
         }
@@ -578,6 +581,29 @@ export class SeoulMinimap {
       const [bx, by] = this._worldToBg(wx, wz);
       return [((bx - sx) / sw) * outW, ((by - sy) / sh) * outH];
     };
+
+    if (this._zoomIdx > 0) {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const route of this._stationRoutes) {
+        ctx.beginPath();
+        for (let i = 0; i < route.points.length; i++) {
+          const [x, y] = toOut(...route.points[i]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.lineWidth = 3.8;
+        ctx.strokeStyle = "#153441";
+        ctx.setLineDash([]);
+        ctx.stroke();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = route.walking ? "#8df3d7" : "#f6ca91";
+        if (route.walking) ctx.setLineDash([3, 3]);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     ctx.font = "700 9px sans-serif";
     ctx.textAlign = "center";
@@ -688,7 +714,10 @@ export class SeoulMinimap {
     }
 
     if (playerPos) {
-      const [px, py] = toOut(playerPos.x, playerPos.z);
+      const outsideKm = getDistanceBeyondSeoulMap(playerPos.x, playerPos.z) / 200;
+      const [mapX, mapY] = toOut(playerPos.x, playerPos.z);
+      const px = outsideKm ? Math.max(13, Math.min(outW - 13, mapX)) : mapX;
+      const py = outsideKm ? Math.max(13, Math.min(outH - 13, mapY)) : mapY;
       const dirAngle = Math.atan2(-Math.cos(cameraAzimuth), -Math.sin(cameraAzimuth));
 
       ctx.save();
@@ -726,7 +755,8 @@ export class SeoulMinimap {
       ctx.restore();
 
       if (this._coordEl) {
-        this._coordEl.textContent = `X ${Math.round(playerPos.x)} · Z ${Math.round(playerPos.z)}`;
+        const distance = outsideKm < 0.1 ? `${Math.max(1, Math.round(outsideKm * 1000))} m` : `${outsideKm.toFixed(1)} km`;
+        this._coordEl.textContent = outsideKm ? `지도 경계 밖 ${distance}` : `X ${Math.round(playerPos.x)} · Z ${Math.round(playerPos.z)}`;
       }
     }
     if (this._zoneEl) this._zoneEl.textContent = zoneName;

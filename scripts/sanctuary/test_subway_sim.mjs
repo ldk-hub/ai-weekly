@@ -32,6 +32,15 @@ assert.equal(installOSMLandmask(osmWorld), true, "OSM landmask must install clea
 
 const line2 = SEOUL_SUBWAY_LINES.find((l) => l.id === "subway-line-2");
 assert.equal(line2.stations.length, 43, "Line 2 must have 43 stations");
+const line1 = SEOUL_SUBWAY_LINES.find((line) => line.id === "subway-line-1");
+const line1Track = buildSubwayTrackSamples(line1);
+for (const code of ["135", "136"]) {
+  const stop = line1Track.stationStops.find((station) => station.code === code);
+  assert.equal(stop.surface, true);
+  assert.ok(stop.trackY > 0 && stop.trackY < 1.2, `${stop.name} must remain at surface grade`);
+}
+assert.ok(line1Track.stationStops.find((station) => station.code === "133").trackY <= -6, "Line 1 must enter Seoul Station underground");
+assert.ok(line1Track.frames.some((frame) => frame.isBridge && frame.pos.y > 7), "Line 1 must retain its Han River crossing");
 
 // 1. Verify ALL 43 Line 2 stations have authentic metadata (en, transfers, doorSide, level, exits)
 for (const stn of line2.stations) {

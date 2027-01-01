@@ -49,6 +49,17 @@ import {
 } from "./SeoulMapData.js";
 import { buildCleanRoadRibbonGeo } from "./SeoulRoadGeometry.js";
 import { buildStreetIndex, collectStreetDeck, resolveBridgeAccess, unpackOSMRoad } from "./SeoulStreetLayout.js";
+import {
+  buildCultureStationSeoul,
+  buildNoryangjinFishMarket,
+  buildNoryangjinStationEntrance,
+  buildSeoulRailTerminal,
+  buildStationPassageEntrance,
+  buildYongsanRailTerminal,
+  createStationPalette,
+  NORYANGJIN_PASSAGE_ENTRANCES,
+  STATION_REPLACED_FOOTPRINTS,
+} from "./SeoulStationArchitecture.js";
 import { buildRealOSMSeoulDistricts } from "./SeoulOSMBuilder.js";
 import { buildSeoulUrbanInfill, instanceGLBProp, mountDistrictNeonSigns } from "./SeoulUrbanBlocks.js";
 import { buildYeongdeungpoHDDistrict } from "./YeongdeungpoHDBuilder.js";
@@ -456,12 +467,12 @@ export class SeoulLandmarkEngine {
     return panel;
   }
 
-  findNearestInteractable(worldPos) {
+  findNearestInteractable(worldPos, { allowPassages = false } = {}) {
     if (!worldPos) return null;
     let best = null;
     let bestDist = Infinity;
     for (const s of this.interactiveSpots) {
-      if (!s) continue;
+      if (!s || (s.kind === "station_passage" && !allowPassages)) continue;
       const sp = s.pos || (Number.isFinite(s.x) ? (s.pos = new THREE.Vector3(s.x, s.y || 0, s.z || 0)) : null);
       if (!sp) continue;
       const d = worldPos.distanceTo(sp);
@@ -474,10 +485,11 @@ export class SeoulLandmarkEngine {
   }
 
   _buildAll() {
+    const stationMats = createStationPalette(granitePbrMat(), brushedMetalMat(0xc4ced2), bronzePatinaMat(0x9dc2ae));
     this._buildJongnoDistrict();
-    this._buildCentralNamsanYongsan();
+    this._buildCentralNamsanYongsan(stationMats);
     this._buildYeouidoDistrict();
-    this._buildNoryangjinYeongdeungpoSindorim();
+    this._buildNoryangjinYeongdeungpoSindorim(stationMats);
     this._buildGangnamCOEXDistrict();
     this._buildJamsilDistrict();
     this._buildSeongsuKonkukGangbyeon();
@@ -578,6 +590,7 @@ export class SeoulLandmarkEngine {
       districtId: hdData.district,
       heroDefs,
       detailBuildingIds: isJongno ? JONGNO_HERITAGE_BUILDINGS : null,
+      replacedBuildingIds: STATION_REPLACED_FOOTPRINTS,
     });
     if (isJongno) {
       const streets = buildJongnoHeritage(hdData, this.terrain, this.nightGlowMats);
@@ -870,7 +883,7 @@ export class SeoulLandmarkEngine {
   // =========================================================================
   // 2. 중부 (시청·덕수궁·숭례문·서울역 실사 돔·남산 N서울타워·용산)
   // =========================================================================
-  _buildCentralNamsanYongsan() {
+  _buildCentralNamsanYongsan(stationMats) {
     // 서울시청 신관 & 서울도서관
     const ch = new THREE.Group();
     this._addFoundation(ch, 18, 12, 0x64748b);
@@ -887,26 +900,18 @@ export class SeoulLandmarkEngine {
       interactive: { id: "lm-sungnyemun", label: "숭례문 (남대문)", info: "대한민국 국보 제1호 숭례문!" },
     });
 
-    // 서울역 (문화역284 실제 구리 반구 돔! 큐브 제거!)
-    const stn = new THREE.Group();
-    this._addFoundation(stn, 24, 14, 0x6b655e);
-    const brick = archMat("brick_urban");
-    const copper = bronzePatinaMat(0xffffff);
-    const oldMain = new THREE.Mesh(new THREE.BoxGeometry(14, 6.2, 7.6), brick); oldMain.position.set(-4.5, 3.1, 1.5); oldMain.castShadow = true;
-    const drum = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.7, 2.2, 32), archMat("granite_stone")); drum.position.set(-4.5, 7.2, 1.5);
-    const mainDome = new THREE.Mesh(new THREE.SphereGeometry(2.5, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.52), copper);
-    mainDome.position.set(-4.5, 8.2, 1.5);
-    const domeLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.4, 10), copper); domeLantern.position.set(-4.5, 11.1, 1.5);
-    for (const sx of [-10, 1]) {
-      const mini = new THREE.Mesh(new THREE.SphereGeometry(1.1, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), copper);
-      mini.position.set(sx, 6.4, 1.5);
-      stn.add(mini);
-    }
-    const newHall = new THREE.Mesh(new THREE.BoxGeometry(13, 8.5, 10), archMat("glass_blue")); newHall.position.set(7.5, 4.25, -1.5);
-    stn.add(oldMain, drum, mainDome, domeLantern, newHall);
-    this._place(stn, -517.3, -637.1, 0, {
-      footprint: 18,
-      interactive: { id: "lm-seoul-station", label: "서울역 · 문화역284", info: "르네상스 양식 구리 돔이 돋보이는 문화역서울284와 KTX 서울역!" },
+    const seoulStation = buildSeoulRailTerminal(stationMats);
+    this._addSmoothSign(seoulStation, "서울역", "SEOUL STATION · KTX", 0, 5.28, 6.21, 9.2, 1.18);
+    this._place(seoulStation, -522.5, -634.0, Math.PI * 0.5, {
+      footprint: 17, allowOnRoad: true, colliderW: 22.7, colliderD: 12,
+      interactive: { id: "lm-seoul-station", label: "서울역 · KTX", info: "동쪽 서울역광장에서 한강대로와 버스환승센터, 북쪽에서 서울로 7017로 연결됩니다.", pickName: "concourse-shell", radius: 16 },
+    });
+    const cultureStation = buildCultureStationSeoul(stationMats);
+    this._addSmoothSign(cultureStation, "문화역서울284", "CULTURE STATION SEOUL", 0, 4.04, 5.08, 4.8, 0.67,
+      0, { bg: "#412f37", fg: "#fff7ed", accent: "#f0cca1" });
+    this._place(cultureStation, -505.1, -664.6, Math.PI * 0.5, {
+      footprint: 10, allowOnRoad: true, colliderW: 17.9, colliderD: 8.4,
+      interactive: { id: "lm-culture-station", label: "문화역서울284", info: "붉은 벽돌과 구리 돔이 남아 있는 옛 서울역 역사입니다.", pickName: "historic-front", radius: 11 },
     });
 
     const namsan = buildNamsanTower(this.landmarkLights);
@@ -963,7 +968,12 @@ export class SeoulLandmarkEngine {
     }
 
     // 용산역 아이파크몰 + 아모레퍼시픽(중정 큐브) + 남산 팔각정 + 합정 메세나폴리스 + 홍대 버스킹 아치
-    this._place(this._createSkyscraper(20, 20, 14, "glass_blue", "용산역", "YONGSAN", "#38bdf8"), -621.5, -86.6, 0, { footprint: 18 });
+    const yongsan = buildYongsanRailTerminal(stationMats);
+    this._addSmoothSign(yongsan, "용산역", "YONGSAN · KTX · 아이파크몰", 0, 4.38, 5.49, 7.5, 0.83);
+    this._place(yongsan, -618.7, -84.3, 0.81, {
+      footprint: 15, allowOnRoad: true, colliderW: 23.5, colliderD: 11.1,
+      interactive: { id: "lm-yongsan-station", label: "용산역 · 아이파크몰", info: "광장에서 한강대로23길과 신용산 방면으로, 후면 보행교에서 전자상가로 이어집니다.", pickName: "atrium", radius: 14 },
+    });
     const amore = new THREE.Group();
     this._addFoundation(amore, 16, 16, 0x94a3b8);
     const aMat = pbrMat(0xe5e7eb, 0.32, 0.55);
@@ -1069,30 +1079,29 @@ export class SeoulLandmarkEngine {
   // =========================================================================
   // 4. 노량진 (실사 은빛 물결 수산시장 · 사육신공원) · 영등포 · 신도림 디큐브
   // =========================================================================
-  _buildNoryangjinYeongdeungpoSindorim() {
-    // 노량진 수산시장 — 실제 물결치는 은빛 알루미늄 곡면 지붕!
-    const mkt = new THREE.Group();
-    this._addFoundation(mkt, 38, 18, 0x64748b);
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(36, 4.2, 14), archMat("granite_stone")); wall.position.y = 2.1; wall.castShadow = true;
-    const waveMat = pbrMat(0xdbe3ec, 0.26, 0.82, { envMapIntensity: 1.45 });
-    for (let i = -2; i <= 2; i++) {
-      const bay = new THREE.Mesh(
-        new THREE.CylinderGeometry(4.2, 4.2, 16.5, 16, 1, false, -Math.PI * 0.45, Math.PI * 0.9),
-        waveMat
-      );
-      bay.rotation.x = Math.PI * 0.5;
-      bay.scale.set(1.0, 1.0, 0.36);
-      bay.position.set(i * 6.8, 4.6, 0);
-      bay.castShadow = true;
-      mkt.add(bay);
-    }
-    mkt.add(wall);
-    this._addSign(mkt, "노량진 수산시장", "NORYANGJIN FISH MARKET", 0, 7.6, 7.6, 12, 2.2, 0, {
-      bg: "#0c4a6e", border: "#38bdf8", fg: "#ffffff", subFg: "#bae6fd",
+  _buildNoryangjinYeongdeungpoSindorim(stationMats) {
+    const market = buildNoryangjinFishMarket(stationMats);
+    this._addSmoothSign(market, "노량진 수산시장", "NORYANGJIN FISH MARKET", 10, 4.44, 5.62, 12.4, 1.1);
+    this._addSmoothSign(market, "수산시장", "차량 진입 · 노들로", 26.26, 3.45, 0, 6.0, 0.96, Math.PI * 0.5);
+    this._place(market, -1100.5, 250.1, 0.19, {
+      footprint: 29, allowOnRoad: true, colliderW: 50.9, colliderD: 10.5,
+      interactive: { id: "lm-noryangjin-market", label: "노량진 수산시장", info: "시장 동쪽에 노량진역 지하통로 입구가 있고, 북쪽 노들로에 차량 진입로가 있습니다.", pickName: "market-shell", radius: 18 },
     });
-    this._place(mkt, -1100, 248.6, 0.14, {
-      footprint: 22,
-      interactive: { id: "lm-noryangjin-market", label: "노량진 수산시장", info: "서울 대표 수산물 시장 노량진 수산시장! 물결치는 은빛 지붕과 한강철교 전망이 일품입니다." },
+    const noryangjin = buildNoryangjinStationEntrance(stationMats);
+    this._addSmoothSign(noryangjin, "노량진역", "1호선 · 9호선 환승", 0, 2.76, 2.84, 7.0, 0.86);
+    this._place(noryangjin, -1023.7, 265.0, 0.07, {
+      footprint: 6, allowOnRoad: true, colliderW: 9.7, colliderD: 4.9,
+    });
+    NORYANGJIN_PASSAGE_ENTRANCES.forEach((entry, i) => {
+      const portal = buildStationPassageEntrance(stationMats);
+      portal.name = entry.id;
+      this._addSmoothSign(portal, i === 0 ? "수산시장" : "노량진역", "지하 연결통로", 0, 1.77, -0.81, 1.91, 0.64);
+      this._place(portal, entry.x, entry.z, entry.yaw, { footprint: 1.6, allowOnRoad: true, collide: false });
+      this.interactiveSpots.push({
+        kind: "station_passage", id: entry.id, label: entry.label, radius: 3,
+        pos: new THREE.Vector3(entry.x, this._groundY(entry.x, entry.z), entry.z),
+        destination: NORYANGJIN_PASSAGE_ENTRANCES[1 - i],
+      });
     });
 
     // 사육신공원 정자 (-895, 300)

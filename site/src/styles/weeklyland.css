@@ -5875,6 +5875,13 @@ body.wl-park-page .header-container {
   color: #e6f8ff;
 }
 
+.wl-jet-alert.is-outside {
+  background: #102e36;
+  border: 1px solid #85ded4;
+  color: #e1faf6;
+  white-space: nowrap;
+}
+
 #btn-jet-ab,
 #btn-jet-brake,
 #btn-mob-jet-ab,
@@ -6110,6 +6117,17 @@ body.wl-park-page .header-container {
   }
 
   .wl-jet-status-pill {
+    display: none;
+  }
+
+  .wl-jet-hud.is-outside .wl-jet-status-pill {
+    display: block;
+    font-size: 9px;
+    line-height: 1.15;
+    padding: 1px 5px;
+  }
+
+  .wl-jet-alert.is-outside {
     display: none;
   }
 

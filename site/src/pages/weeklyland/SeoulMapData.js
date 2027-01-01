@@ -11,6 +11,11 @@ export const SEOUL_WORLD_SIZE = 4600;
 export const SEOUL_WORLD_RES = 256;
 export const SEOUL_WATER_LEVEL = -0.8;
 
+export function getDistanceBeyondSeoulMap(x, z, size = SEOUL_WORLD_SIZE) {
+  const half = size * 0.5;
+  return Math.hypot(Math.max(0, Math.abs(x) - half), Math.max(0, Math.abs(z) - half));
+}
+
 /** 1:1 실측 OSM 영등포 HD 디스트릭트 경계 (2.21km x 1.89km, 향후 타 권역 확장 SSOT 패턴) */
 export const YEONGDEUNGPO_HD_BOUNDS = {
   minX: -1899,
@@ -1005,9 +1010,9 @@ export const SEOUL_SUBWAY_LINES = [
       { id: "stn-l1-ydp", name: "영등포", code: "139", x: -1631.5, z: 230.9, y: 0.48, elevated: false },
       { id: "stn-l1-singil", name: "신길", code: "138", x: -1462.0, z: 197.6, y: 0.48, elevated: false },
       { id: "stn-l1-daebang", name: "대방", code: "137", x: -1297.8, z: 281.9, y: 0.48, elevated: false },
-      { id: "stn-l1-noryangjin", name: "노량진", code: "136", x: -1024.1, z: 262.0, y: 0.48, elevated: false },
-      { id: "stn-l1-yongsan", name: "용산", code: "135", x: -621.5, z: -86.6, y: 5.4, elevated: true },
-      { id: "stn-l1-seoul", name: "서울역", code: "133", x: -517.3, z: -637.1, y: 4.8, elevated: true },
+      { id: "stn-l1-noryangjin", name: "노량진", code: "136", x: -1024.1, z: 262.0, y: 0.48, elevated: false, surface: true, exitX: -1023.7, exitZ: 269.6 },
+      { id: "stn-l1-yongsan", name: "용산", code: "135", x: -621.5, z: -86.6, y: 0.64, elevated: false, surface: true, exitX: -605.4, exitZ: -71 },
+      { id: "stn-l1-seoul", name: "서울역", code: "133", x: -517.3, z: -637.1, y: -6.8, elevated: false, exitX: -494, exitZ: -638 },
       { id: "stn-l1-cityhall", name: "시청", code: "132", x: -418.8, z: -841.0, y: -6.8, elevated: false },
       { id: "stn-l1-jonggak", name: "종각", code: "131", x: -296.6, z: -981.2, y: -6.8, elevated: false },
       { id: "stn-l1-jongno3", name: "종로3가", code: "130", x: -141.3, z: -999.0, y: -6.8, elevated: false },
@@ -1023,11 +1028,18 @@ export const SEOUL_SUBWAY_LINES = [
       { x: -1462.0, z: 197.6, y: 0.48, elev: 0.5 }, // 신길역 지상
       { x: -1297.8, z: 281.9, y: 0.48, elev: 0.5 },
       { x: -1024.1, z: 262.0, y: 0.48, elev: 0.5 },
+      { x: -962.4, z: 265.1, y: 0.48, elev: 0.5 },
       { x: -865.2, z: 233.1, y: 7.8, elev: 2 }, // 한강철교 남단!
       { x: -759.2, z: 44.4, y: 7.8, elev: 2 },  // 한강철교 북단!
-      { x: -621.5, z: -86.6, y: 5.4, elev: 1 },
-      { x: -575.0, z: -360.0, y: 5.0, elev: 1 },
-      { x: -517.3, z: -637.1, y: 4.8, elev: 1 },
+      { x: -698.6, z: -6.7, y: 3.6, elev: 1 },
+      { x: -659.7, z: -42.2, y: 0.64, elev: 0.5 },
+      { x: -636.2, z: -67.6, y: 0.64, elev: 0.5 },
+      { x: -621.5, z: -86.6, y: 0.64, elev: 0.5 },
+      { x: -604.2, z: -128.3, y: 0.64, elev: 0.5 },
+      { x: -575.0, z: -360.0, y: 0.55, elev: 0.5 },
+      { x: -549.9, z: -479.1, y: 0.48, elev: 0.5 },
+      { x: -528.8, z: -559.3, y: -6.8, elev: 0 },
+      { x: -517.3, z: -637.1, y: -6.8, elev: 0 },
       { x: -468.0, z: -740.0, y: -6.8, elev: 0 },
       { x: -418.8, z: -841.0, y: -6.8, elev: 0 },
       { x: -296.6, z: -981.2, y: -6.8, elev: 0 },
@@ -1167,15 +1179,18 @@ export const SEOUL_POIS = [
   { id: "poi-jonggak", name: "종각 · 보신각 · 종로타워", shortName: "종각", x: -296.6, z: -981.2, zoneId: "alpine-winter", kind: "station", color: "#0052A4" },
   { id: "poi-ddp", name: "DDP · 흥인지문 (동대문)", shortName: "DDP·동대문", x: 167.7, z: -899.1, zoneId: "alpine-winter", kind: "landmark", color: "#94a3b8" },
   { id: "poi-cityhall", name: "서울시청 · 덕수궁 · 을지로", shortName: "시청·을지로", x: -418.8, z: -841.0, zoneId: "alpine-winter", kind: "station", color: "#00A84D" },
-  { id: "poi-seoulstn", name: "서울역 · 숭례문", shortName: "서울역", x: -517.3, z: -637.1, zoneId: "tropical-lagoon", kind: "station", color: "#0052A4" },
+  { id: "poi-seoulstn", name: "서울역 · 역 앞 광장", shortName: "서울역", x: -504, z: -637.1, arrivalX: -494, arrivalZ: -638, zoneId: "tropical-lagoon", kind: "station", color: "#0052A4" },
+  { id: "poi-seoullo-7017", name: "서울로 7017 · 회현동 진입로", shortName: "서울로 7017", x: -431.2, z: -691, arrivalX: -430.1, arrivalZ: -690.8, zoneId: "tropical-lagoon", kind: "landmark", color: "#53cdb0" },
   { id: "poi-namsan", name: "남산 N서울타워", shortName: "남산타워", x: -208.4, z: -559.4, zoneId: "tropical-lagoon", kind: "landmark", color: "#ef4444" },
-  { id: "poi-yongsan", name: "용산역 · 아이파크몰", shortName: "용산", x: -621.5, z: -86.6, zoneId: "tropical-lagoon", kind: "station", color: "#0052A4" },
+  { id: "poi-yongsan", name: "용산역 · 아이파크몰", shortName: "용산역", x: -609, z: -75, arrivalX: -605.4, arrivalZ: -71, zoneId: "tropical-lagoon", kind: "station", color: "#0052A4" },
+  { id: "poi-yongsan-electronics", name: "용산전자상가 · 용산역 보행교", shortName: "용산역 보행교", x: -642.9, z: -128, arrivalX: -644, arrivalZ: -128, zoneId: "tropical-lagoon", kind: "landmark", color: "#53cdb0" },
 
   // 여의도 · 노량진 · 영등포 · 신도림 · 홍대 · 당산
   { id: "poi-yeouido", name: "여의도 · IFC · 파크원 · 더현대", shortName: "여의도", x: -1336.6, z: 95.5, zoneId: "sunlit-meadow", kind: "station", color: "#996CAC" },
   { id: "poi-assembly", name: "국회의사당 · KBS", shortName: "국회", x: -1447.9, z: -44.4, zoneId: "sunlit-meadow", kind: "landmark", color: "#14b8a6" },
   { id: "poi-63", name: "63스퀘어 · 한강공원", shortName: "63빌딩", x: -1054.1, z: 139.9, zoneId: "sunlit-meadow", kind: "landmark", color: "#eab308" },
-  { id: "poi-noryangjin", name: "노량진역 · 수산시장 · 한강철교", shortName: "노량진", x: -1024.1, z: 262.0, zoneId: "sunlit-meadow", kind: "station", color: "#0052A4" },
+  { id: "poi-noryangjin", name: "노량진역 · 노량진로", shortName: "노량진역", x: -1024.1, z: 265, arrivalX: -1031.1, arrivalZ: 271.2, zoneId: "sunlit-meadow", kind: "station", color: "#0052A4" },
+  { id: "poi-noryangjin-market", name: "노량진수산시장 · 시장 앞 광장", shortName: "노량진수산시장", x: -1090, z: 253, arrivalX: -1065.8, arrivalZ: 254.65, zoneId: "sunlit-meadow", kind: "landmark", color: "#53cdb0" },
   { id: "poi-ydp", name: "영등포역 · 경인로 정면", shortName: "영등포", x: -1624.0, z: 203.0, zoneId: "spooky-halloween", kind: "station", color: "#f472b6" },
   { id: "poi-times-square", name: "타임스퀘어 · 신세계백화점", shortName: "타임스퀘어", x: -1674.0, z: 198.0, zoneId: "spooky-halloween", kind: "landmark", color: "#38bdf8" },
   { id: "poi-ydp-rotary", name: "영등포로터리 · 서울교", shortName: "로터리", x: -1546.0, z: 169.0, zoneId: "spooky-halloween", kind: "landmark", color: "#34d399" },

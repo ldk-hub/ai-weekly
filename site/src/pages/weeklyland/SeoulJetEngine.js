@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { buildJetVisual } from "./SeoulJetVisuals.js";
 import { HanRiverFestivalFlight } from "./HanRiverFestivalFlight.js";
-import { sampleSeoulRiverCarve } from "./SeoulMapData.js";
+import { bearingDegFromDelta, normalizeDeg360 } from "./SeoulCompassAndWaypoint.js";
+import { getDistanceBeyondSeoulMap, sampleSeoulRiverCarve, SEOUL_WORLD_SIZE } from "./SeoulMapData.js";
 
 /**
  * 위클리 서울 3D — 도심 초음속 전투기 비행 엔진 (KAI KF-21 보라매 · KAI T-50B 블랙이글스)
@@ -16,7 +17,6 @@ import { sampleSeoulRiverCarve } from "./SeoulMapData.js";
 const MACH_1_KMH = 1225;
 const SONIC_WAKE_SECONDS = 1.28;
 const KMH_TO_UNIT_S = 1 / 12.2; // 1225 km/h ≈ 100.4 u/s (4600m 서울 도심을 ~45초에 쾌속 횡단)
-const CITY_SOFT_RADIUS = 1980;
 const MAX_ALTITUDE = 380;
 const MIN_WATER_CLEARANCE = 8.0;
 const MIN_GROUND_CLEARANCE = 12.0;
@@ -361,7 +361,6 @@ class JetContrailRibbon {
  */
 export function stepJetKinematics(state, input, dt, spec, env = {}) {
   const stepDt = Math.max(0.001, Math.min(dt, 0.05));
-  const groundY = Number.isFinite(env.groundY) ? env.groundY : 0;
   const waterLevel = Number.isFinite(env.waterLevel) ? env.waterLevel : -1.0;
   const colliders = env.landmarkColliders || [];
 
@@ -429,16 +428,6 @@ export function stepJetKinematics(state, input, dt, spec, env = {}) {
   state.pitch += (targetPitch - state.pitch) * Math.min(1, stepDt * 4.8);
   state.pitch = Math.max(-0.82, Math.min(0.82, state.pitch));
 
-  // 도심 경계(2050m 반경) 부드러운 자동 선회 복귀
-  const distCenter = Math.hypot(state.x, state.z);
-  state.perimeterWarning = distCenter > CITY_SOFT_RADIUS;
-  if (state.perimeterWarning) {
-    const toCenterHeading = Math.atan2(-state.x, -state.z);
-    let hDiff = ((toCenterHeading - state.heading + Math.PI) % (Math.PI * 2)) - Math.PI;
-    if (hDiff < -Math.PI) hDiff += Math.PI * 2;
-    state.heading += hDiff * Math.min(1, stepDt * 2.2);
-  }
-
   // 전진 속도 벡터 (로컬 +Z 기준)
   const speedU = state.kmh * KMH_TO_UNIT_S;
   const cosP = Math.cos(state.pitch);
@@ -451,6 +440,8 @@ export function stepJetKinematics(state, input, dt, spec, env = {}) {
   state.z += state.vz * stepDt;
 
   // GPWS 저고도 안전 보호 (한강 수면 8m / 지면 12m 최소 안전 고도)
+  const sampledGround = env.groundAt?.(state.x, state.z) ?? env.groundY;
+  const groundY = Number.isFinite(sampledGround) ? sampledGround : 0;
   const minSafeY = Math.max(waterLevel + MIN_WATER_CLEARANCE, groundY + MIN_GROUND_CLEARANCE);
   state.pullUpWarning = state.y < minSafeY + 12.0;
   if (state.y < minSafeY) {
@@ -496,6 +487,8 @@ export class SeoulJetEngine {
   constructor(scene, terrain, options = {}) {
     this.scene = scene;
     this.terrain = terrain;
+    this._sampleGround = (x, z) => this._groundY(x, z);
+    this._landingPoint = { x: 487.3, z: 622.7, heading: 0 };
     this.landmarkColliders = options.landmarkColliders || [];
     this.active = false;
     this.festivalFlight = null;
@@ -526,7 +519,6 @@ export class SeoulJetEngine {
       airbrake: false,
       smokeActive: false,
       pullUpWarning: false,
-      perimeterWarning: false,
       crossedMach1: false,
       sonicArmed: true,
       vaporTimer: 0,
@@ -595,8 +587,7 @@ export class SeoulJetEngine {
   }
 
   _groundY(x, z) {
-    if (!this.terrain?.getHeightAt) return 0;
-    const h = this.terrain.getHeightAt(x, z);
+    const h = this.terrain?.getFlightHeightAt?.(x, z) ?? this.terrain?.getHeightAt?.(x, z);
     return Number.isFinite(h) ? h : 0;
   }
 
@@ -605,6 +596,11 @@ export class SeoulJetEngine {
     this.festivalFlight = null;
     const gy = Number.isFinite(groundY) ? groundY : this._groundY(x, z);
     const startY = Math.max(this.terrain?.waterLevel ?? -1, gy) + 52;
+    const landSize = (this.terrain?.size ?? SEOUL_WORLD_SIZE) - 60;
+    if (Number.isFinite(x) && Number.isFinite(z) && !getDistanceBeyondSeoulMap(x, z, landSize)
+      && sampleSeoulRiverCarve(x, z) >= -0.05) {
+      this._landingPoint = { x, z, heading };
+    }
     Object.assign(this.state, {
       x: Number.isFinite(x) ? x : 487.3,
       y: startY,
@@ -620,7 +616,6 @@ export class SeoulJetEngine {
       abActive: false,
       airbrake: false,
       pullUpWarning: false,
-      perimeterWarning: false,
       crossedMach1: false,
       sonicArmed: true,
       vaporTimer: 0,
@@ -644,14 +639,12 @@ export class SeoulJetEngine {
     this._sonicFronts.visible = false;
     this._activeVisual.vaporCone.visible = false;
 
-    // 한강 한가운데 착륙 방지: 현재 위치가 수면이면 강남/여의도 안전 지면 좌표로 복귀
-    let lx = this.state.x;
-    let lz = this.state.z;
-    if (sampleSeoulRiverCarve(lx, lz) < -0.05) {
-      lx = 487.3;
-      lz = 622.7;
-    }
-    return { x: lx, y: Math.max(0.2, this._groundY(lx, lz)), z: lz };
+    const { x, z, heading } = this.state;
+    const landSize = (this.terrain?.size ?? SEOUL_WORLD_SIZE) - 60;
+    const returning = getDistanceBeyondSeoulMap(x, z, landSize) > 0 || sampleSeoulRiverCarve(x, z) < -0.05;
+    const land = returning ? this._landingPoint : { x, z, heading };
+    this.terrain?.updateFlightArea?.(x, z, false);
+    return { ...land, y: Math.max(0.2, this._groundY(land.x, land.z)), returning };
   }
 
   startFestivalFlight() {
@@ -690,7 +683,7 @@ export class SeoulJetEngine {
     s.altitude = s.y - waterLevel;
     s.abFuel = Math.min(100, s.abFuel + dt * 22);
     s.abActive = s.airbrake = s.crossedMach1 = s.bumpThisFrame = false;
-    s.pullUpWarning = s.perimeterWarning = s.inLowRiverSkim = false;
+    s.pullUpWarning = s.inLowRiverSkim = false;
     s.smokeActive = false;
     s.barrelRollTimer = s.barrelRollOffset = s.vaporTimer = 0;
   }
@@ -774,20 +767,23 @@ export class SeoulJetEngine {
   update(dt, input = {}, env = {}) {
     const stepDt = Math.max(0.001, Math.min(dt, 0.05));
     this._time += stepDt;
+    const s = this.state;
+    const size = this.terrain?.size ?? SEOUL_WORLD_SIZE;
+    const waterLevel = this.terrain?.waterLevel ?? -1;
+    this.terrain?.updateFlightArea?.(s.x, s.z, this.active, env.nightFactor ?? Number(Boolean(env.isNight)));
 
     if (this.festivalFlight) {
       this._followFestivalFlight(env.festivalDt ?? stepDt);
     } else if (this.active) {
-      const gy = this._groundY(this.state.x, this.state.z);
-      stepJetKinematics(this.state, input, stepDt, this.spec, {
-        groundY: gy,
-        waterLevel: this.terrain?.waterLevel ?? -1.0,
+      stepJetKinematics(s, input, stepDt, this.spec, {
+        groundAt: this._sampleGround,
+        waterLevel,
         landmarkColliders: this.landmarkColliders,
         presentationDt: env.presentationDt,
       });
-      this.state.inLowRiverSkim =
-        sampleSeoulRiverCarve(this.state.x, this.state.z) < -0.05 &&
-        this.state.y - (this.terrain?.waterLevel ?? -1.0) <= 22.0;
+      const outside = getDistanceBeyondSeoulMap(s.x, s.z, size) > 0;
+      s.inLowRiverSkim = s.y - waterLevel <= 22
+        && (outside ? this._groundY(s.x, s.z) < waterLevel : sampleSeoulRiverCarve(s.x, s.z) < -0.05);
     } else {
       // 비탑승 시 서울 상공 저공 순찰 비행
       const curveLen = Math.max(1000, this._patrolCurve.getLength());
@@ -875,7 +871,9 @@ export class SeoulJetEngine {
 
   getTelemetry() {
     const s = this.state;
-    const hdgDeg = (((s.heading * 180) / Math.PI) % 360 + 360) % 360;
+    const hdgDeg = normalizeDeg360(180 - (s.heading * 180) / Math.PI);
+    const mapDistance = getDistanceBeyondSeoulMap(s.x, s.z, this.terrain?.size ?? SEOUL_WORLD_SIZE);
+    const homeHeading = bearingDegFromDelta(this._landingPoint.x - s.x, this._landingPoint.z - s.z);
     return {
       active: this.active,
       specId: this.spec.id,
@@ -889,7 +887,7 @@ export class SeoulJetEngine {
       maxKmh: this.spec.maxKmh,
       mach: Number(s.mach.toFixed(2)),
       altitude: Math.round(s.altitude),
-      headingDeg: Math.round(hdgDeg),
+      headingDeg: Math.round(hdgDeg) % 360,
       pitchDeg: Math.round((s.pitch * 180) / Math.PI),
       bankDeg: Math.round(((s.bankRoll + s.barrelRollOffset) * 180) / Math.PI),
       abFuel: Math.round(s.abFuel),
@@ -897,7 +895,9 @@ export class SeoulJetEngine {
       airbrake: Boolean(s.airbrake),
       smokeActive: Boolean(s.smokeActive),
       pullUpWarning: Boolean(s.pullUpWarning),
-      perimeterWarning: Boolean(s.perimeterWarning),
+      outsideMap: mapDistance > 0,
+      outsideMapKm: mapDistance / 200,
+      homeHeadingDeg: Math.round(homeHeading) % 360,
       crossedMach1: Boolean(s.crossedMach1),
       sonicApproach: getSonicApproach(s),
       sonicProgress: s.vaporTimer > 0 ? 1 - s.vaporTimer / SONIC_WAKE_SECONDS : null,
