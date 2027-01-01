@@ -58,6 +58,8 @@ export class ParkCameraRig {
     this._right = new THREE.Vector3();
     this._smoothedUp = new THREE.Vector3(0, 1, 0);
     this._lookTarget = new THREE.Vector3();
+    this._jetChaseOffset = new THREE.Vector3();
+    this._hasJetChaseOffset = false;
 
     this.isOrbitDragging = false;
     this.isPanDragging = false;
@@ -152,6 +154,7 @@ export class ParkCameraRig {
 
   setMode(nextMode) {
     this.mode = nextMode;
+    this._hasJetChaseOffset = false;
     this.rideLookYaw = 0;
     this.targetRideLookYaw = 0;
     this.rideLookPitch = 0;
@@ -175,7 +178,7 @@ export class ParkCameraRig {
       this.camera.fov = 64;
       this.camera.updateProjectionMatrix();
     } else if (nextMode === "jet_chase") {
-      this.targetDistance = 13.4;
+      this.targetDistance = 17.6;
       this.targetPitch = 0.16;
       this._baseFov = 60;
       this.camera.fov = 60;
@@ -224,7 +227,7 @@ export class ParkCameraRig {
     return { forward: this._forward, right: this._right };
   }
 
-  _applyDynamicFovAndTrauma(stepDt) {
+  _applyDynamicFovAndTrauma(stepDt, fovOffset = 0) {
     const realStep = Math.max(stepDt, this._lastRealDt || stepDt);
     this._shakeTime += realStep;
     if (this._boostPadPunch > 0) {
@@ -244,9 +247,10 @@ export class ParkCameraRig {
     const dynamicBoost = isCarMode
       ? Math.min(1.15, Math.max(this.boostFovFactor, this._boostPadPunch * 0.85) + this._speedFovFactor * 0.22)
       : this.boostFovFactor;
-    const targetFov = Math.min(82, this._baseFov + extraFov * dynamicBoost);
+    const targetFov = Math.min(82, this._baseFov + extraFov * dynamicBoost + fovOffset);
     if (Number.isFinite(targetFov) && Math.abs(this.camera.fov - targetFov) > 0.05) {
-      this.camera.fov += (targetFov - this.camera.fov) * Math.min(1, stepDt * 8.5);
+      const blend = fovOffset ? 1 - Math.exp(-14 * stepDt) : Math.min(1, stepDt * 8.5);
+      this.camera.fov += (targetFov - this.camera.fov) * blend;
       this.camera.updateProjectionMatrix();
     }
   }
@@ -288,24 +292,38 @@ export class ParkCameraRig {
         return;
       }
 
-      // 3인칭 전투기 체이스 캠 (프레임률 독립 exponential smoothing + 선회 뱅킹 롤 + 애프터버너 풀백)
-      const behindDist = (this.targetDistance || 13.4) + abBoost * 1.8 + Math.min(1.2, (jetState.kmh || 600) / 1050);
-      const liftY = 5.0 - fwdY * 0.7;
-      const sideOffset = 2.3 + bank * 0.75;
-      const idealPos = this._tmpJetCam || (this._tmpJetCam = new THREE.Vector3());
-      idealPos.set(
-        jetState.x - fwdX * behindDist + Math.cos(heading) * sideOffset,
-        Math.max(4.5, jetState.y - fwdY * behindDist + liftY),
-        jetState.z - fwdZ * behindDist - Math.sin(heading) * sideOffset
+      const { smoothstep } = THREE.MathUtils;
+      const progress = jetState.sonicProgress;
+      const booming = Number.isFinite(progress);
+      const motion = this._reducedMotion ? 0 : this.shakeScale;
+      const anticipation = jetState.abActive && jetState.sonicArmed
+        ? smoothstep(jetState.mach, 0.87, 1.0) : 0;
+      const pushIn = motion * (booming ? 1 - smoothstep(progress, 0.025, 0.19) : anticipation);
+      const pullBack = motion * (booming ? smoothstep(progress, 0.035, 0.25) * (1 - smoothstep(progress, 0.30, 0.99)) : 0);
+
+      const behindDist = (this.targetDistance || 17.6) + abBoost * 1.4 - pushIn * 5.8 + pullBack * 9.6;
+      const liftY = 4.5 - fwdY * 0.7 - pushIn * 0.72 + pullBack * 2.65;
+      const sideOffset = 3.25 + bank * 0.75 + pullBack * 4.0;
+      const idealOffset = this._tmpJetCam ??= new THREE.Vector3();
+      idealOffset.set(
+        -fwdX * behindDist + Math.cos(heading) * sideOffset,
+        -fwdY * behindDist + liftY,
+        -fwdZ * behindDist - Math.sin(heading) * sideOffset,
       );
-      this.camera.position.lerp(idealPos, 1 - Math.exp(-7.5 * stepDt));
-      this.targetFocus.set(jetState.x + fwdX * 6.5, jetState.y + fwdY * 5.5 - 0.20, jetState.z + fwdZ * 6.5);
-      this.focus.lerp(this.targetFocus, 1 - Math.exp(-11.0 * stepDt));
+      // Smooth the offset around the jet so forward speed cannot widen the framing on its own.
+      if (this._hasJetChaseOffset) this._jetChaseOffset.lerp(idealOffset, 1 - Math.exp(-(booming ? 18 : 10) * stepDt));
+      else this._jetChaseOffset.copy(idealOffset);
+      this._hasJetChaseOffset = true;
+      this.camera.position.set(jetState.x, jetState.y, jetState.z).add(this._jetChaseOffset);
+      this.camera.position.y = Math.max(4.5, this.camera.position.y);
+      const lookAhead = 2.7 + pullBack * 1.95;
+      this.targetFocus.set(jetState.x + fwdX * lookAhead, jetState.y + fwdY * lookAhead, jetState.z + fwdZ * lookAhead);
+      this.focus.copy(this.targetFocus);
       const targetBank = this._reducedMotion ? 0 : THREE.MathUtils.clamp(bank * 0.24, -0.26, 0.26);
       this._bankRoll += (targetBank - this._bankRoll) * Math.min(1, stepDt * 6.0);
       this.camera.up.set(-Math.sin(this._bankRoll) * Math.cos(heading), Math.cos(this._bankRoll), Math.sin(this._bankRoll) * Math.sin(heading)).normalize();
       this.camera.lookAt(this.focus);
-      this._applyDynamicFovAndTrauma(stepDt);
+      this._applyDynamicFovAndTrauma(stepDt, pullBack * 10 - pushIn * 9);
       return;
     }
 
@@ -587,6 +605,8 @@ export class ParkCameraRig {
     // Skip interpolation on entry from a different district, then follow the moving pair.
     if (this.camera.position.distanceToSquared(desired) > 42 * 42) this.camera.position.copy(desired);
     else this.camera.position.lerp(desired, 1 - Math.exp(-9 * dt));
+    this._jetChaseOffset.set(this.camera.position.x - jet.x, this.camera.position.y - jet.y, this.camera.position.z - jet.z);
+    this._hasJetChaseOffset = true;
     toJet.set(jet.x, jet.y + 1.6, jet.z).sub(this.camera.position).normalize();
     this._lookTarget.copy(target).sub(this.camera.position).normalize().lerp(toJet, portrait ? 0.61 : 0.43).normalize();
     this.targetFocus.copy(this.camera.position).addScaledVector(this._lookTarget, 80);

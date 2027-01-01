@@ -1992,6 +1992,7 @@ class WeeklyLandApp {
       const scale = ["compact", "normal", "large"].includes(prefs.hudScale) ? prefs.hudScale : "normal";
       document.body.dataset.hudScale = scale;
       const reduceFlash = Boolean(prefs.reduceFlashing);
+      this._reduceFlashing = reduceFlash;
       document.body.classList.toggle("wl-reduce-flashing", reduceFlash);
       this.styleChain?.setReduceFlashing?.(reduceFlash);
 
@@ -3928,7 +3929,8 @@ class WeeklyLandApp {
 
     const isFlying = isFlyingNow;
     const jetWeather = { isNight, rainWetness: this._rainWetness, cameraPos: this.cameraRig.camera.position,
-      volumetric: this.perf.volumetric, cockpit: this.cameraRig.mode === "jet_cockpit", festivalDt };
+      volumetric: this.perf.volumetric, cockpit: this.cameraRig.mode === "jet_cockpit",
+      reduceFlashing: this._reduceFlashing, festivalDt };
     let jetTele = null;
     if (isFlying) {
       const gpSteer = gpState?.steerX || 0;
@@ -3957,16 +3959,10 @@ class WeeklyLandApp {
       jetTele = this.jet.getTelemetry();
       this.crowd.player.position.set(jetTele.x, jetTele.y, jetTele.z);
       this._updateJetHud(jetTele);
-      this.audio.updateJetEngine({
-        active: true,
-        speed01: Math.min(1, jetTele.kmh / 1450),
-        afterburner: jetTele.abActive,
-        mach: jetTele.mach,
-      });
       this.styleChain?.sampleJetFrame(dt, jetTele);
       if (jetTele.crossedMach1) {
         this.audio.playSonicBoom?.();
-        this.cameraRig.addTrauma(0.36);
+        this.cameraRig.addTrauma(0.22);
         this.styleChain?.addTrick(`SONIC BOOM M${jetTele.mach.toFixed(2)}`, 400, { tone: "amber" });
         this.hud?.showToast(`음속 돌파! MACH ${jetTele.mach.toFixed(2)}`, 2000);
       }
@@ -4079,6 +4075,7 @@ class WeeklyLandApp {
         ...this.jet.state,
         cockpitEye: jetTele.cockpitEye,
         rootMatrixWorld: jetTele.rootMatrixWorld,
+        sonicProgress: jetTele.sonicProgress,
       } : null,
       festivalTarget: this.jet?.festivalFlight ? this.atmosphere.fireworkShow.aim : null,
       panInput: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect" ? this.keys : null,

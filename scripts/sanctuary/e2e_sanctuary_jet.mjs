@@ -57,6 +57,40 @@ async function waitFrames(page, count = 8) {
   );
 }
 
+async function runSonicBoom(page) {
+  await page.keyboard.down("ShiftLeft");
+  try {
+    const close = await page.waitForFunction(() => {
+      const { jet, cameraRig } = window.__weeklyland;
+      const { mach, x, y, z } = jet.state;
+      if (mach < 0.95 || mach >= 1) return false;
+      const camera = cameraRig.camera.position;
+      return Math.hypot(camera.x - x, camera.y - y, camera.z - z);
+    }, null, { timeout: 65000, polling: "raf" });
+    const approachDistance = await close.jsonValue();
+    const release = await page.waitForFunction(() => {
+      const { jet, cameraRig, audio } = window.__weeklyland;
+      const { x, y, z } = jet.state;
+      const { mach, sonicProgress } = jet.getTelemetry();
+      const fronts = jet.group.getObjectByName("Sonic pressure fronts");
+      if (sonicProgress === null || sonicProgress < 0.26 || sonicProgress > 0.62 || !fronts?.visible) return false;
+      const camera = cameraRig.camera.position;
+      return {
+        mach, sonicProgress, distance: Math.hypot(camera.x - x, camera.y - y, camera.z - z),
+        fronts: fronts.geometry.instanceCount, audioTriggered: Number.isFinite(audio._lastBoomAt),
+      };
+    }, null, { timeout: 65000, polling: "raf" });
+    const burst = await release.jsonValue();
+    assert.ok(burst.distance > approachDistance + 8, "boom must pull the chase camera visibly back");
+    assert.equal(burst.fronts, 3, "all three pressure layers must render on the sonic event");
+    await page.screenshot({ path: path.join(outDir, "sonic-boom-kf21.png") });
+    await page.waitForFunction(() => window.__weeklyland.jet.state.kmh === 1350, null, { timeout: 20000 });
+    return { approachDistance, ...burst, topKmh: 1350 };
+  } finally {
+    await page.keyboard.up("ShiftLeft");
+  }
+}
+
 async function runDesktop(browser) {
   const { context, page, errors } = await openScene(browser, { viewport: { width: 1280, height: 720 } });
   try {
@@ -76,13 +110,15 @@ async function runDesktop(browser) {
     await page.keyboard.down("KeyD");
     await page.keyboard.down("ShiftLeft");
     await waitFrames(page, 14);
+    await page.waitForFunction(() => window.__weeklyland.jet.state.kmh >= 700, null, { timeout: 12000 });
     const kf21Stats = await page.evaluate(() => window.__omGame.getStats().jet);
     assert.equal(kf21Stats.specId, "kf21-boramae");
-    assert.ok(kf21Stats.kmh > 700, `KF-21 afterburner must accelerate above 700 km/h, got ${kf21Stats.kmh}`);
+    assert.ok(kf21Stats.kmh >= 700, `KF-21 afterburner must reach 700 km/h, got ${kf21Stats.kmh}`);
     await page.screenshot({ path: path.join(outDir, "01-desktop-kf21-day.png") });
     await page.keyboard.up("ShiftLeft");
     await page.keyboard.up("KeyD");
     await page.keyboard.up("KeyW");
+    const sonic = await runSonicBoom(page);
 
     // 2. 야간 전환 + T-50B 블랙이글스 교체 + 배럴롤/에어쇼 연막 ON
     await page.click("#btn-wl-night-toggle");
@@ -117,7 +153,7 @@ async function runDesktop(browser) {
     assert.equal(landed.camMode, "car_chase", "camera must return to car_chase");
     assert.deepEqual(errors, [], `desktop jet errors: ${errors.join("\n")}`);
 
-    return { kf21Stats, t50bStats, camMode, landed };
+    return { kf21Stats, sonic, t50bStats, camMode, landed };
   } finally {
     await context.close();
   }

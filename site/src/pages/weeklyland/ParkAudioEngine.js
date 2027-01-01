@@ -1478,18 +1478,36 @@ export class ParkAudioEngine {
     if (this._lastBoomAt && now - this._lastBoomAt < 1.8) return;
     this._lastBoomAt = now;
     this.duckMusic(1.5, 0.32);
+    const bus = this._bus("sfx");
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(115, now);
     osc.frequency.exponentialRampToValueAtTime(28, now + 0.55);
     g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.28, now + 0.025);
+    g.gain.linearRampToValueAtTime(0.20, now + 0.025);
     g.gain.exponentialRampToValueAtTime(0.0005, now + 0.65);
     osc.connect(g);
-    g.connect(this._bus("sfx"));
+    g.connect(bus);
     osc.start(now);
     osc.stop(now + 0.7);
+
+    if (!this._noiseBuffer) return;
+    const crack = ctx.createBufferSource();
+    crack.buffer = this._noiseBuffer;
+    const pressure = ctx.createBiquadFilter();
+    pressure.type = "bandpass";
+    pressure.frequency.setValueAtTime(980, now);
+    pressure.frequency.exponentialRampToValueAtTime(185, now + 0.25);
+    const accents = ctx.createGain();
+    accents.gain.setValueAtTime(0.001, now);
+    accents.gain.linearRampToValueAtTime(0.32, now + 0.006);
+    accents.gain.exponentialRampToValueAtTime(0.012, now + 0.065);
+    accents.gain.linearRampToValueAtTime(0.19, now + 0.082);
+    accents.gain.exponentialRampToValueAtTime(0.0005, now + 0.28);
+    crack.connect(pressure).connect(accents).connect(bus);
+    crack.start(now);
+    crack.stop(now + 0.30);
   }
 
   dispose() {

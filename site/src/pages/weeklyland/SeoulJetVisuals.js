@@ -27,8 +27,8 @@ function makeSkin(isKF, part) {
       const curve = body ? top - (0.138 + 0.125 * v * v) : fin
         ? v - (0.66 - u * 0.21) : v - (0.48 - u * 0.25 + 0.32 * u * u);
       const coat = isKF
-        ? (body && v > 0.845 ? 0x5c6268 : curve > 0 ? 0x899298 : 0x727e86)
-        : (curve > 0.125 ? 0xd9dbdd : curve > 0.105 ? 0x28292b : curve > -0.01 ? 0xf7bd22 : 0x242730);
+        ? (body && v > 0.845 ? 0x46515a : curve > 0 ? 0x73828a : 0x505e6a)
+        : (curve > 0.19 ? 0xe2e7ec : curve > 0.174 ? 0x252932 : curve > 0.035 ? 0xf0b923 : 0x1c242c);
       const seamX = Math.abs(((u * (body ? 8 : 4)) % 1) - 0.5);
       const bayY = (v * (body ? 9 : 6) + (body ? top * 2.1 : u * 0.45)) % 1;
       const hatch = Math.max(Math.abs(u - 0.55) * 4.8, Math.abs(v - 0.52) * 6.4);
@@ -40,10 +40,11 @@ function makeSkin(isKF, part) {
       const cloud = surfaceNoise(u, v, 12, 9, 7) - 0.5;
       const grain = surfaceNoise(u, v, 174, 240, 13) - 0.5;
       const grime = body ? Math.pow(1 - v, 7) * (0.07 + Math.abs(cloud) * 0.26) : 0;
-      out.rgb = coat;
+      const edgeTrim = (fin && v > 0.88) || (!body && !fin && v < 0.055);
+      out.rgb = edgeTrim ? (isKF ? 0x9aa8ae : 0xe4ae26) : coat;
       out.tint = 1 + cloud * (isKF ? 0.085 : 0.043) + grain * 0.025 - grime - (seam ? 0.25 : 0) + (fastener ? 0.11 : 0);
       out.depth = cloud * 0.014 + grain * 0.008 - (seam ? 0.066 : 0) + (fastener ? 0.024 : 0);
-      out.roughness = (isKF ? 0.54 : 0.32) + cloud * 0.16 + grain * 0.08 + (seam ? 0.21 : 0) + grime;
+      out.roughness = (edgeTrim ? 0.31 : isKF ? 0.54 : 0.30) + cloud * 0.16 + grain * 0.08 + (seam ? 0.21 : 0) + grime;
       if (!body && !fin) {
         const dx = (u - 0.68) * 1.35;
         const dy = (v - 0.34) * 1.1;
@@ -209,7 +210,7 @@ function addCockpit(root, spec, isKF, trim, glass) {
   group.add(mark);
 }
 
-function addNozzle(root, offset, isKF, metal, lining, glow) {
+function addNozzle(root, offset, isKF, metal, lining, lip, glow) {
   const { x, y, z } = offset;
   const r = isKF ? 0.335 : 0.368;
   const profile = [[r * 1.16, 0.51], [r * 1.07, 0.26], [r, -0.29], [r * 0.83, -0.29], [r * 0.72, 0.31]];
@@ -227,6 +228,8 @@ function addNozzle(root, offset, isKF, metal, lining, glow) {
   const petalGeo = mergeGeometries(petals);
   petals.forEach((g) => g.dispose());
   mesh(root, "Nozzle petals", petalGeo, lining);
+  mesh(root, "Heat-tinted nozzle lip", new THREE.RingGeometry(r * 0.80, r * 1.04, 32), lip,
+    x, y, z - 0.304).rotation.y = Math.PI;
   const core = mesh(root, "Recessed flame holder", new THREE.RingGeometry(r * 0.42, r * 0.64, 32), glow, x, y, z + 0.045, false);
   core.rotation.y = Math.PI;
   const throat = mesh(root, "Shadowed nozzle interior", new THREE.CircleGeometry(r * 0.75, 32), lining, x, y, z + 0.055, false);
@@ -237,23 +240,24 @@ function addNozzle(root, offset, isKF, metal, lining, glow) {
 export function buildJetVisual(spec, plumeShader, vaporShader) {
   const root = new THREE.Group();
   root.name = "SeoulJet_" + spec.id;
+  root.scale.setScalar(spec.modelScale ?? 1);
   const isKF = spec.twinEngine;
   const textures = [];
   const skinMats = ["fuselage", "wing", "tail"].map((part) => {
     const maps = makeSkin(isKF, part);
     textures.push(...Object.values(maps));
     return new THREE.MeshPhysicalMaterial({
-      ...maps, roughness: 1, metalness: isKF ? 0.29 : 0.10, envMapIntensity: isKF ? 0.8 : 1.0,
-      normalScale: new THREE.Vector2(0.68, 0.68), clearcoat: isKF ? 0.14 : 0.62, clearcoatRoughness: isKF ? 0.36 : 0.22,
+      ...maps, roughness: 1, metalness: isKF ? 0.31 : 0.10, envMapIntensity: isKF ? 0.94 : 1.0,
+      normalScale: new THREE.Vector2(0.64, 0.64), clearcoat: isKF ? 0.19 : 0.62, clearcoatRoughness: isKF ? 0.34 : 0.22,
     });
   });
   const [hull, wing, tail] = skinMats;
   const trim = new THREE.MeshStandardMaterial({ color: isKF ? 0x686e72 : 0x2c3036, roughness: 0.53, metalness: 0.30 });
   const duct = new THREE.MeshStandardMaterial({ color: 0x151c22, side: THREE.BackSide, roughness: 0.89, envMapIntensity: 0.35 });
   const glass = new THREE.MeshPhysicalMaterial({
-    color: isKF ? 0x514641 : 0x323e4b,
-    roughness: 0.17, metalness: 0.37, clearcoat: 0.9, clearcoatRoughness: 0.11,
-    iridescence: isKF ? 0.35 : 0.17, iridescenceIOR: 1.4, iridescenceThicknessRange: [220, 345],
+    color: isKF ? 0x4a392e : 0x263b50,
+    roughness: 0.14, metalness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.10,
+    iridescence: isKF ? 0.43 : 0.22, iridescenceIOR: 1.4, iridescenceThicknessRange: [220, 345],
     envMapIntensity: 1.18,
   });
   mesh(root, "Fuselage", loft(isKF ? KF_BODY : T_BODY, { halfLength: spec.lengthU * 0.5, chine: isKF ? 1 : 0.13 }), hull);
@@ -262,10 +266,23 @@ export function buildJetVisual(spec, plumeShader, vaporShader) {
   const span = spec.spanU / 2;
   const ailerons = [], stabilizers = [];
   const strobeMat = new THREE.MeshBasicMaterial({ color: 0xcbd6dd });
+  const formationMat = new THREE.MeshStandardMaterial({
+    color: isKF ? 0xa2b297 : 0xf3d280, emissive: isKF ? 0xa6d0b2 : 0xe9a43e, emissiveIntensity: 0.30, roughness: 0.41,
+  });
+  const engineShoulder = isKF ? loft([
+    [-5.35, 0.29, 0.28, 0.16], [-4.45, 0.41, 0.47, 0.26], [-3.25, 0.48, 0.57, 0.27],
+    [-1.7, 0.41, 0.54, 0.21], [-0.4, 0.22, 0.36, 0.12], [0.72, 0.03, 0.07, 0.04],
+  ], { sides: 24, chine: 0.72 }) : null;
+  if (!isKF) {
+    mesh(root, "Canopy-to-tail dorsal fairing", loft([
+      [-3.45, 0.13, 0.35, 0.08], [-2.35, 0.20, 0.37, 0.12], [-1.06, 0.24, 0.45, 0.12], [0.32, 0.042, 0.13, 0.06],
+    ], { sides: 24, baseY: 0.27 }), hull);
+  }
   const rail = new THREE.CapsuleGeometry(isKF ? 0.052 : 0.079, isKF ? 1.18 : 0.99, 4, 10);
   rail.rotateX(Math.PI * 0.5);
   for (const side of [-1, 1]) {
     addIntake(root, side, isKF, hull, trim, duct);
+    if (engineShoulder) mesh(root, "Blended engine shoulder", engineShoulder, hull, side * 0.64);
     const shape = (points) => points.map(([x, z]) => [side * x, -z]);
     mesh(root, "Leading-edge root extension", extrude(shape([
       [0.63, isKF ? 3.05 : 2.83], [1.13, 1.55], [1.61, 0.62], [0.81, -0.18],
@@ -275,6 +292,11 @@ export function buildJetVisual(spec, plumeShader, vaporShader) {
       [span - 0.050, isKF ? -2.50 : -2.06], [span * 0.87, isKF ? -2.35 : -2.01],
       [span * 0.53, isKF ? -2.10 : -1.76], [0.78, isKF ? -2.56 : -2.28],
     ]), 0.09, 0.033, false, side < 0), wing, 0, -0.015);
+    const stripeZ = isKF ? -1.56 : -1.27;
+    mesh(root, "Inset wing formation light", extrude(shape([
+      [span * 0.82, stripeZ + 0.18], [span * 0.96, stripeZ],
+      [span * 0.96, stripeZ - 0.084], [span * 0.82, stripeZ + 0.096],
+    ]), 0.009, 0.004), formationMat, 0, 0.034, 0, false);
     const z = isKF ? -2.24 : -1.92;
     ailerons.push(mesh(root, "Hinged flaperon", extrude(shape([
       [-span * 0.17, 0.095], [span * 0.17, -0.145], [span * 0.156, -0.39], [-span * 0.17, -0.30],
@@ -301,10 +323,11 @@ export function buildJetVisual(spec, plumeShader, vaporShader) {
   mesh(root, "Belly beacon lens", new THREE.SphereGeometry(0.078, 10, 8), beaconMat, 0, -0.43, 0.21, false);
   const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x646064, metalness: 0.78, roughness: 0.41 });
   const linerMat = new THREE.MeshStandardMaterial({ color: 0x413b3c, metalness: 0.55, roughness: 0.63 });
+  const nozzleLipMat = new THREE.MeshStandardMaterial({ color: 0x887262, metalness: 0.80, roughness: 0.33 });
   const glow = new THREE.MeshBasicMaterial({ color: 0xcb572d });
   const abMaterials = [];
   for (const offset of spec.nozzleOffsets) {
-    const nozzleEnd = addNozzle(root, offset, isKF, nozzleMat, linerMat, glow);
+    const nozzleEnd = addNozzle(root, offset, isKF, nozzleMat, linerMat, nozzleLipMat, glow);
     const length = isKF ? 2.3 : 2.8;
     const plumeGeo = new THREE.CylinderGeometry(isKF ? 0.256 : 0.29, 0.02, length, 20, 14, true);
     plumeGeo.translate(0, -length * 0.5, 0).rotateX(Math.PI * 0.5);
@@ -335,13 +358,14 @@ export function buildJetVisual(spec, plumeShader, vaporShader) {
   }
   const vaporMat = new THREE.ShaderMaterial({
     name: "Mach condensation", ...vaporShader,
-    uniforms: { uOpacity: { value: 0 }, uTime: { value: 0 } },
-    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { uOpacity: { value: 0 }, uTime: { value: 0 }, uProgress: { value: 0 } },
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
   });
-  const vaporGeo = new THREE.ConeGeometry(2.85, 3.8, 32, 8, true);
+  const vaporGeo = new THREE.ConeGeometry(3.55, 4.9, 56, 10, true);
   vaporGeo.rotateX(Math.PI * 0.5);
   const vaporCone = mesh(root, "Mach condensation cone", vaporGeo, vaporMat, 0, 0.05, -0.60, false);
   vaporCone.visible = false;
+  vaporCone.renderOrder = 17;
 
   return {
     root, textures, abMaterials, glow, ailerons, stabilizers, strobeMat, beaconMat,

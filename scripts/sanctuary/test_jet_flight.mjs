@@ -24,23 +24,38 @@ const jet = new SeoulJetEngine(scene, mockTerrain, {
 jet.enterJet(487, 622, 0.3, 2.5);
 assert.equal(jet.active, true);
 assert.ok(jet.getTelemetry().altitude >= 50, "spawn altitude must clear ground by ~50m");
+assert.equal(jet.getTelemetry().kmh, 600);
+assert.equal(jet.getTelemetry().maxKmh, 1350);
 assert.equal(jet.getParticleEmissionState().nozzlePositions.length, 2, "KF-21 must expose 2 nozzles");
+const modelScale = new THREE.Vector3().setFromMatrixScale(jet.getTelemetry().rootMatrixWorld);
+assert.ok(Math.abs(modelScale.x - 0.85) < 1e-6 && Math.abs(modelScale.z - modelScale.x) < 1e-6);
 
 const swapped = jet.cycleJet(1);
 assert.equal(swapped.id, "t50b-black-eagles");
+assert.equal(jet.getTelemetry().maxKmh, 1310);
 assert.equal(jet.getParticleEmissionState().nozzlePositions.length, 1, "T-50B must expose 1 nozzle");
+assert.ok(Math.abs(new THREE.Vector3().setFromMatrixScale(jet.getTelemetry().rootMatrixWorld).x - 0.86) < 1e-6);
 jet.cycleJet(1); // back to KF-21
 
 // 3. 피치 클램프 + 애프터버너 마하 1.0 돌파 검증
-let sawMach1 = false;
+let boomCount = 0;
+const pressureFronts = scene.getObjectByName("Sonic pressure fronts");
+assert.equal(pressureFronts.geometry.instanceCount, 3);
 for (let i = 0; i < 120; i++) {
   jet.update(1 / 30, { forward: true, afterburner: true }, { isNight: false });
   const t = jet.getTelemetry();
   assert.ok(t.pitchDeg <= 48 && t.pitchDeg >= -48, `pitch must clamp safely, got ${t.pitchDeg}`);
   assert.ok(Number.isFinite(t.x) && Number.isFinite(t.y) && Number.isFinite(t.z), "coords must stay finite");
-  if (t.mach >= 1.0) sawMach1 = true;
+  if (t.crossedMach1) {
+    boomCount++;
+    assert.equal(t.sonicProgress, 0);
+    assert.equal(pressureFronts.visible, true);
+  }
 }
-assert.equal(sawMach1, true, "afterburner must accelerate past Mach 1.0 (1225 km/h)");
+assert.equal(boomCount, 1, "afterburner must trigger one sonic boom during sustained acceleration");
+assert.equal(jet.getTelemetry().kmh, 1350);
+assert.equal(jet.getTelemetry().sonicProgress, null);
+assert.equal(pressureFronts.visible, false, "pressure fronts must expire after the shockwave");
 
 // 4. 에어브레이크 감속 + 배럴롤 & 연막 토글 검증
 const rollRes = jet.triggerBarrelRollAndSmoke();
@@ -64,6 +79,12 @@ stepJetKinematics(lowState, { backward: true }, 0.05, kf21, { groundY: 5, waterL
 assert.ok(lowState.y >= 17, `GPWS must hold >= 12m over ground (17m), got ${lowState.y}`);
 assert.equal(lowState.pullUpWarning, true, "GPWS pullUpWarning must trigger at low altitude");
 
+const nearMachState = { ...lowState, kmh: 1224, mach: 1224 / 1225, sonicArmed: false };
+stepJetKinematics(nearMachState, { afterburner: true }, 0.01, kf21);
+assert.equal(nearMachState.crossedMach1, false, "speed jitter around Mach 1 must not retrigger a boom");
+for (let i = 0; i < 20; i++) stepJetKinematics(nearMachState, { airbrake: true }, 0.02, kf21);
+assert.equal(nearMachState.sonicArmed, true, "falling below the rearm threshold permits another boom");
+
 // 6. 도심 경계 자동 복귀 + 고층 빌딩 반발 + 한강 착륙 안전 복귀 검증
 const edgeState = { ...lowState, x: 2250, y: 120, z: 0, heading: Math.PI * 0.5, pitch: 0 };
 stepJetKinematics(edgeState, {}, 0.05, kf21, { groundY: 0, waterLevel: -1 });
@@ -85,7 +106,7 @@ assert.equal(scene.children.length, 0, "dispose must remove jet group from scene
 console.log("[PASS] SeoulJetEngine KF-21 & T-50B unit tests passed", {
   kf21Ratio: Number((kf21.lengthU / kf21.spanU).toFixed(3)),
   t50bRatio: Number((t50b.lengthU / t50b.spanU).toFixed(3)),
-  sawMach1,
+  boomCount,
   brakedKmh: jet.getTelemetry().kmh,
   gpwsFloorY: Number(lowState.y.toFixed(2)),
 });

@@ -7,13 +7,14 @@ import { sampleSeoulRiverCarve } from "./SeoulMapData.js";
  * 위클리 서울 3D — 도심 초음속 전투기 비행 엔진 (KAI KF-21 보라매 · KAI T-50B 블랙이글스)
  *
  * 실측 레퍼런스 비례:
- * - KF-21 보라매: 전장 16.9m × 전폭 11.2m × 전고 4.7m (1.51:1) -> 스케일 11.8u × 7.8u × 3.2u
+ * - KF-21 보라매: 전장 16.9m × 전폭 11.2m × 전고 4.7m (1.51:1)
  *   특징: 차인(Chined) 스텔스 기수 로프트, 양측 캐럿 흡입구, LERX + 후퇴 주익, 약 22° 외경사 쌍수직미익, 쌍발 톱니 노즐
- * - T-50B 블랙이글스: 전장 13.14m × 전폭 9.45m × 전고 4.78m (1.39:1) -> 스케일 9.8u × 7.0u × 3.1u
+ * - T-50B 블랙이글스: 전장 13.14m × 전폭 9.45m × 전고 4.78m (1.39:1)
  *   특징: 유광 블랙/골드/화이트 도장, 계단식 복좌(Tandem) 캐노피, 단일 수직미익, 단발 애프터버너, 윙팁 스모크 캐니스터
  */
 
 const MACH_1_KMH = 1225;
+const SONIC_WAKE_SECONDS = 1.12;
 const KMH_TO_UNIT_S = 1 / 12.2; // 1225 km/h ≈ 100.4 u/s (4600m 서울 도심을 ~45초에 쾌속 횡단)
 const CITY_SOFT_RADIUS = 1980;
 const MAX_ALTITUDE = 380;
@@ -28,9 +29,10 @@ export const SEOUL_JET_SPECS = [
     lengthU: 11.8,
     spanU: 7.8,
     heightU: 3.2,
-    cruiseKmh: 680,
-    minKmh: 260,
-    maxKmh: 1480,
+    modelScale: 0.85,
+    cruiseKmh: 600,
+    minKmh: 240,
+    maxKmh: 1350,
     twinEngine: true,
     wingtipX: 3.9,
     wingtipZ: -2.05,
@@ -49,9 +51,10 @@ export const SEOUL_JET_SPECS = [
     lengthU: 9.8,
     spanU: 7.0,
     heightU: 3.1,
-    cruiseKmh: 640,
-    minKmh: 240,
-    maxKmh: 1420,
+    modelScale: 0.86,
+    cruiseKmh: 565,
+    minKmh: 220,
+    maxKmh: 1310,
     twinEngine: false,
     wingtipX: 3.5,
     wingtipZ: -1.65,
@@ -125,18 +128,82 @@ const VAPOR_SHADER = {
   fragmentShader: /* glsl */ `
     uniform float uOpacity;
     uniform float uTime;
+    uniform float uProgress;
     varying vec2 vUv;
     varying vec3 vNormal;
     varying vec3 vView;
     ${NOISE_GLSL}
     void main() {
-      float n = noiseJet(vec2(sin(vUv.x * 6.283) * 8.0, vUv.y * 7.0 + uTime * 3.5));
-      float edge = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 0.85);
-      float envelope = smoothstep(0.0, 0.34, vUv.y) * (1.0 - smoothstep(0.64, 1.0, vUv.y));
-      gl_FragColor = vec4(mix(vec3(0.60, 0.76, 0.86), vec3(0.97), n), n * edge * envelope * uOpacity);
+      float a = vUv.x * 6.283185;
+      vec2 direction = vec2(cos(a), sin(a));
+      float n = noiseJet(direction * 5.0 + vec2(vUv.y * 8.0 - uTime * 2.2));
+      float wisps = noiseJet(direction * 12.0 + vec2(vUv.y * 19.0 + uTime * 3.6));
+      float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 1.65);
+      float layers = 0.5 + 0.5 * sin(vUv.y * 23.0 - uProgress * 8.0 + n * 2.3);
+      float edgeFade = smoothstep(0.0, 0.08, vUv.y) * (1.0 - smoothstep(0.60, 1.0, vUv.y));
+      vec3 tint = mix(vec3(0.28, 0.53, 0.75), vec3(1.0, 1.13, 1.22), 0.55 + rim * 0.38);
+      float alpha = edgeFade * uOpacity * (0.18 + rim * 0.70) * (0.4 + 0.6 * layers) * (0.68 + 0.32 * wisps);
+      gl_FragColor = vec4(tint, alpha);
     }
   `,
 };
+
+function buildSonicFronts() {
+  const ring = new THREE.RingGeometry(0.74, 1, 64, 3);
+  const geometry = new THREE.InstancedBufferGeometry();
+  geometry.setIndex(ring.index);
+  geometry.setAttribute("position", ring.getAttribute("position"));
+  geometry.setAttribute("aLayer", new THREE.InstancedBufferAttribute(new Float32Array([0, 1, 2]), 1));
+  geometry.instanceCount = 3;
+  const material = new THREE.ShaderMaterial({
+    uniforms: { uProgress: { value: 0 }, uStrength: { value: 1 } },
+    vertexShader: /* glsl */ `
+      attribute float aLayer;
+      uniform float uProgress;
+      varying vec2 vDirection;
+      varying float vRadius;
+      varying float vPhase;
+      varying float vLayer;
+      void main() {
+        vLayer = aLayer;
+        float delay = aLayer * 0.095;
+        vPhase = clamp((uProgress - delay) / (1.0 - delay), 0.0, 1.0);
+        vRadius = length(position.xy);
+        vDirection = position.xy / max(vRadius, 0.001);
+        float spread = 3.3 + 11.6 * pow(vPhase, 0.72);
+        float curvedLip = (1.0 - vRadius) * spread * 0.62;
+        vec3 p = vec3(position.xy * spread, 1.5 - 1.75 * aLayer - 5.5 * vPhase + curvedLip);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uStrength;
+      varying vec2 vDirection;
+      varying float vRadius;
+      varying float vPhase;
+      varying float vLayer;
+      ${NOISE_GLSL}
+      void main() {
+        float n = noiseJet(vDirection * 9.0 + vec2(vLayer, vPhase * 2.8));
+        float radius = vRadius + (n - 0.5) * (0.018 + vPhase * 0.026);
+        float crest = smoothstep(0.89, 0.945, radius) * (1.0 - smoothstep(0.956, 1.0, radius));
+        float haze = smoothstep(0.74, 0.87, radius) * (1.0 - smoothstep(0.95, 1.0, radius));
+        float envelope = smoothstep(0.0, 0.12, vPhase) * (1.0 - smoothstep(0.32, 0.82, vPhase));
+        vec3 cool = mix(vec3(0.16, 0.43, 0.68), vec3(0.41, 0.52, 0.82), vLayer * 0.5);
+        vec3 tint = mix(cool, vec3(1.13, 1.28, 1.38), crest * 0.86);
+        float alpha = (0.23 * haze + 0.70 * crest) * envelope * uStrength * (0.69 + 0.31 * n);
+        gl_FragColor = vec4(tint, alpha);
+      }
+    `,
+    transparent: true, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true,
+  });
+  const fronts = new THREE.Mesh(geometry, material);
+  fronts.name = "Sonic pressure fronts";
+  fronts.visible = false;
+  fronts.frustumCulled = false;
+  fronts.renderOrder = 18;
+  return fronts;
+}
 
 const CONTRAIL_SHADER = {
   vertexShader: /* glsl */ `
@@ -320,15 +387,20 @@ export function stepJetKinematics(state, input, dt, spec, env = {}) {
     : airbrake
       ? spec.minKmh
       : spec.cruiseKmh;
-  const accelRate = abActive ? 420 : airbrake ? 360 : 210;
+  const accelRate = abActive ? 390 : airbrake ? 360 : 210;
   const diffKmh = targetKmh - state.kmh;
   state.kmh += Math.sign(diffKmh) * Math.min(Math.abs(diffKmh), accelRate * stepDt);
 
   const prevMach = state.mach;
   state.mach = state.kmh / MACH_1_KMH;
-  state.crossedMach1 = prevMach < 1.0 && state.mach >= 1.0;
-  if (state.crossedMach1) state.vaporTimer = 0.72;
-  else if (state.vaporTimer > 0) state.vaporTimer = Math.max(0, state.vaporTimer - stepDt);
+  if (state.mach <= 0.93 || state.sonicArmed === undefined) state.sonicArmed = true;
+  state.crossedMach1 = state.sonicArmed && prevMach < 1.0 && state.mach >= 1.0;
+  if (state.crossedMach1) {
+    state.sonicArmed = false;
+    state.vaporTimer = SONIC_WAKE_SECONDS;
+  } else if (state.vaporTimer > 0) {
+    state.vaporTimer = Math.max(0, state.vaporTimer - stepDt);
+  }
 
   // 요(Yaw) 회전 & 자동 뱅킹 롤 커플링
   const yawRate = 1.25 * (0.72 + 0.28 * Math.min(1, state.kmh / spec.cruiseKmh));
@@ -435,9 +507,9 @@ export class SeoulJetEngine {
       vx: 0,
       vy: 0,
       vz: 0,
-      speed: 55,
-      kmh: 680,
-      mach: 680 / MACH_1_KMH,
+      speed: this.spec.cruiseKmh * KMH_TO_UNIT_S,
+      kmh: this.spec.cruiseKmh,
+      mach: this.spec.cruiseKmh / MACH_1_KMH,
       heading: 0.4,
       pitch: 0,
       bankRoll: 0,
@@ -450,6 +522,7 @@ export class SeoulJetEngine {
       pullUpWarning: false,
       perimeterWarning: false,
       crossedMach1: false,
+      sonicArmed: true,
       vaporTimer: 0,
       bumpThisFrame: false,
       altitude: 135,
@@ -482,6 +555,10 @@ export class SeoulJetEngine {
     this._trailL = new JetContrailRibbon(this.group, 0xf1f5f9, 58, 0.22);
     this._trailR = new JetContrailRibbon(this.group, 0xf1f5f9, 58, 0.22);
     this._trailC = new JetContrailRibbon(this.group, 0xfef08a, 64, 0.52);
+    this._sonicFronts = buildSonicFronts();
+    this.group.add(this._sonicFronts);
+    this._sonicOrigin = new THREE.Vector3();
+    this._sonicVelocity = new THREE.Vector3();
 
     this._reducedMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     this._tmpRight = new THREE.Vector3();
@@ -492,7 +569,8 @@ export class SeoulJetEngine {
     this._tmpPatrolTan = new THREE.Vector3();
     this._euler = new THREE.Euler(0, 0, 0, "YXZ");
     this._nozzleWorldPool = [new THREE.Vector3(), new THREE.Vector3()];
-    this._reflExcluded = [this._trailL.mesh, this._trailR.mesh, this._trailC.mesh, ...this._visuals.map((v) => v.lightGroup)];
+    this._reflExcluded = [this._trailL.mesh, this._trailR.mesh, this._trailC.mesh, this._sonicFronts,
+      ...this._visuals.flatMap((v) => [v.lightGroup, v.vaporCone])];
     this._emitState = {
       active: false,
       abActive: false,
@@ -538,6 +616,7 @@ export class SeoulJetEngine {
       pullUpWarning: false,
       perimeterWarning: false,
       crossedMach1: false,
+      sonicArmed: true,
       vaporTimer: 0,
       bumpThisFrame: false,
       altitude: startY - (this.terrain?.waterLevel ?? -1),
@@ -556,6 +635,8 @@ export class SeoulJetEngine {
     this.state.airbrake = false;
     this.state.crossedMach1 = false;
     this.state.vaporTimer = 0;
+    this._sonicFronts.visible = false;
+    this._activeVisual.vaporCone.visible = false;
 
     // 한강 한가운데 착륙 방지: 현재 위치가 수면이면 강남/여의도 안전 지면 좌표로 복귀
     let lx = this.state.x;
@@ -652,6 +733,34 @@ export class SeoulJetEngine {
     v.stabilizers[1].rotation.x = pitch + roll * 0.15;
   }
 
+  _updateSonicWake(visual, wetness, reduceFlashing, cockpit) {
+    const state = this.state;
+    const fronts = this._sonicFronts;
+    const seconds = SONIC_WAKE_SECONDS - state.vaporTimer;
+    const progress = seconds / SONIC_WAKE_SECONDS;
+    if (state.crossedMach1) {
+      this._sonicOrigin.copy(visual.root.position);
+      this._sonicVelocity.set(state.vx, state.vy, state.vz);
+      fronts.quaternion.copy(visual.root.quaternion);
+    }
+    const visible = !this._reducedMotion && state.vaporTimer > 0;
+    fronts.visible = visible;
+    visual.vaporCone.visible = visible && !cockpit;
+    if (!visible) return;
+
+    const strength = reduceFlashing ? 0.44 : 1;
+    fronts.position.copy(this._sonicOrigin).addScaledVector(this._sonicVelocity, seconds * 0.74);
+    fronts.material.uniforms.uProgress.value = progress;
+    fronts.material.uniforms.uStrength.value = strength;
+    const vapor = visual.vaporMat.uniforms;
+    vapor.uProgress.value = progress;
+    vapor.uTime.value = this._time % 120;
+    vapor.uOpacity.value = strength * (0.80 + wetness * 0.20) * THREE.MathUtils.smoothstep(progress, 0, 0.075) *
+      (1 - THREE.MathUtils.smoothstep(progress, 0.24, 0.83));
+    const radius = 0.84 + progress * 0.67;
+    visual.vaporCone.scale.set(radius, radius, 1 + progress * 0.52);
+  }
+
   update(dt, input = {}, env = {}) {
     const stepDt = Math.max(0.001, Math.min(dt, 0.05));
     this._time += stepDt;
@@ -708,15 +817,7 @@ export class SeoulJetEngine {
     v.lightGroup.visible = Boolean(this.active && !this.festivalFlight && env.volumetric && !env.cockpit && (isNight || wetness > 0.4) && this.state.altitude < 115);
     v.landingBeamMat.uniforms.uOpacity.value = (0.06 + wetness * 0.17) * (1 - THREE.MathUtils.smoothstep(this.state.altitude, 65, 115));
 
-    const showVapor = !this._reducedMotion && this.state.vaporTimer > 0.01;
-    v.vaporCone.visible = showVapor;
-    if (showVapor) {
-      const vt = this.state.vaporTimer / 0.72;
-      v.vaporMat.uniforms.uOpacity.value = Math.sin(vt * Math.PI) * (0.64 + wetness * 0.28);
-      v.vaporMat.uniforms.uTime.value = this._time % 120;
-      const sc = 0.85 + (1.0 - vt) * 0.55;
-      v.vaporCone.scale.set(sc, sc, 1.0 + (1.0 - vt) * 0.25);
-    }
+    this._updateSonicWake(v, wetness, env.reduceFlashing, env.cockpit);
 
     // 윙팁 콘트레일 및 블랙이글스 연막 리본 업데이트
     this._tmpRight.set(1, 0, 0).applyQuaternion(v.root.quaternion).normalize();
@@ -774,6 +875,7 @@ export class SeoulJetEngine {
       y: s.y,
       z: s.z,
       kmh: Math.round(s.kmh),
+      maxKmh: this.spec.maxKmh,
       mach: Number(s.mach.toFixed(2)),
       altitude: Math.round(s.altitude),
       headingDeg: Math.round(hdgDeg),
@@ -786,6 +888,7 @@ export class SeoulJetEngine {
       pullUpWarning: Boolean(s.pullUpWarning),
       perimeterWarning: Boolean(s.perimeterWarning),
       crossedMach1: Boolean(s.crossedMach1),
+      sonicProgress: s.vaporTimer > 0 ? 1 - s.vaporTimer / SONIC_WAKE_SECONDS : null,
       inLowRiverSkim: Boolean(s.inLowRiverSkim),
       cockpitEye: this.spec.cockpitEye,
       rootQuaternion: this._activeVisual?.root.quaternion,
@@ -805,6 +908,8 @@ export class SeoulJetEngine {
     this._trailL.dispose();
     this._trailR.dispose();
     this._trailC.dispose();
+    this._sonicFronts.geometry.dispose();
+    this._sonicFronts.material.dispose();
     for (const v of this._visuals) {
       v.textures.forEach((texture) => texture.dispose());
       const geometries = new Set();
