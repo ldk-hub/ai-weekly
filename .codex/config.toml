@@ -1,0 +1,9 @@
+[mcp_servers.scrapling_public]
+command = "node"
+args = ["scripts/core/scrapling_mcp.js"]
+enabled_tools = ["make_request"]
+startup_timeout_sec = 90
+tool_timeout_sec = 35
+
+[mcp_servers.scrapling_public.env]
+SCRAPLING_INTERNAL_REQUESTS = "0"
