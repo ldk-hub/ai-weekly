@@ -110,6 +110,8 @@ async function checkGarage(browser, profile) {
     for (const id of ["cheongwadae", "samcheong", "seosulla"]) {
       assert.ok(await map.locator(`[data-mm-poi="poi-${id}"]`).isVisible());
     }
+    await page.locator("#wl-mm-search").fill("청와대");
+    assert.equal(await map.locator('[data-mm-search-poi="poi-cheongwadae"]').count(), 1, "the Blue House has one map entry");
     await page.locator("#wl-mm-search").fill("한강버스");
     const ferryResults = map.locator("[data-mm-search-dock]");
     assert.equal(await ferryResults.count(), 7, "all in-map ferry terminals are searchable");
@@ -150,6 +152,7 @@ async function checkWorld(browser) {
         hasModel(seoul.airliner, "Airliner_Fuselage") &&
         seoul.airliner.nearGroup.getObjectByName("Airliner_FanBlades_Port") &&
         seoul.airliner.nearGroup.getObjectByName("Airliner_CabinWindowPanes") &&
+        seoul.loadedHDDistrictIds.has("jongno_bukchon_cheongwadae") &&
         seoul.group.getObjectByName("JongmyoWestWall") && pedestrians.getStats().variantsLoaded;
     }, null, { timeout: 45000 });
     const harbor = await page.evaluate(async () => {
@@ -168,6 +171,8 @@ async function checkWorld(browser) {
         curve.getPoints(Math.ceil(length / 2)).every(p => terrain.getHeightAt(p.x, p.z) < terrain.waterLevel - 0.6 &&
           seoul._bridgePiers.every(pier => Math.hypot(p.x - pier.x, p.z - pier.z) >= pier.r + 3.5)));
       const main = seoul.group.getObjectByName("CheongWaDaeMainHall");
+      const blueHouseSpots = seoul.interactiveSpots.filter(spot => spot.id === "lm-cheongwadae" || spot.id === "hero-cheongwadae").length;
+      const overlappingBlueHouse = Boolean(seoul.group.getObjectByName("HD_Hero_hero-cheongwadae"));
       const palaceWallBlocks = seoul.group.getObjectByName("GyeongbokgungEastWall")?.count ?? 0;
       const jongmyoWallBlocks = seoul.group.getObjectByName("JongmyoWestWall")?.count ?? 0;
       return {
@@ -182,7 +187,7 @@ async function checkWorld(browser) {
         ferryStops: hangangBus.stops.map(dock => dock.stop.name),
         ferryLegs: ferryLegs.length,
         ferryClear,
-        heritage: { main: main?.position.toArray(), palaceWallBlocks, jongmyoWallBlocks },
+        heritage: { main: main?.position.toArray(), blueHouseSpots, overlappingBlueHouse, palaceWallBlocks, jongmyoWallBlocks },
         signals: window.__omGame.getStreetFlowStats(),
         pedestrians: pedestrians.total,
         crosswalkPedestrians: pedestrians.hubCrosswalkCount,
@@ -199,6 +204,8 @@ async function checkWorld(browser) {
     assert.equal(harbor.ferryLegs, 14);
     assert.equal(harbor.ferryClear, true);
     assert.deepEqual([harbor.heritage.main[0], harbor.heritage.main[2]], [-444.3, -1345.8]);
+    assert.equal(harbor.heritage.blueHouseSpots, 1, "streaming the district preserves a single Blue House");
+    assert.equal(harbor.heritage.overlappingBlueHouse, false);
     assert.ok(harbor.heritage.palaceWallBlocks > 400 && harbor.heritage.jongmyoWallBlocks > 650);
     assert.equal(harbor.signals.intersections.length, 3);
     assert.equal(harbor.signals.crosswalkCount, 12);

@@ -559,9 +559,11 @@ export class SeoulLandmarkEngine {
     if (this.loadedHDDistrictIds.has(hdData.district)) return { mounted: false, colliders: [], buildings: [] };
     this.loadedHDDistrictIds.add(hdData.district);
     const isJongno = hdData.district === "jongno_gwanghwamun";
+    // The Cheong Wa Dae exterior is mounted in _buildJongnoDistrict with its terrain foundations.
+    const heroDefs = getHeroDefsForDistrict(hdData.district).filter(hero => hero.id !== "hero-cheongwadae");
     const hdRes = buildSeoulHDDistrict(this.group, this.terrain, hdData, this.nightGlowMats, {
       districtId: hdData.district,
-      heroDefs: getHeroDefsForDistrict(hdData.district),
+      heroDefs,
       detailBuildingIds: isJongno ? JONGNO_HERITAGE_BUILDINGS : null,
     });
     if (isJongno) {
