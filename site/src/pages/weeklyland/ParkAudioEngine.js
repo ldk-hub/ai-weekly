@@ -16,10 +16,49 @@ const BIOME_BGM_SCALES = {
   "alpine-winter": { notes: [659.25, 783.99, 987.77, 1174.66, 987.77, 880.0, 783.99, 1046.5], stepSec: 0.52, type: "sine", vol: 0.015 },
 };
 
+export const AUDIO_PREFS_KEY = "wl-audio-prefs-v1";
+
+export function clampVolume(value, fallback = 0.85) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.min(1, Number(n.toFixed(2))));
+}
+
+export function readAudioPrefs() {
+  const def = { muted: false, master: 0.85, engine: 1.0, sfx: 1.0, ambience: 0.85 };
+  try {
+    if (typeof localStorage === "undefined") return def;
+    const raw = localStorage.getItem(AUDIO_PREFS_KEY);
+    if (!raw) return def;
+    const parsed = JSON.parse(raw);
+    return {
+      muted: Boolean(parsed?.muted),
+      master: clampVolume(parsed?.master, def.master),
+      engine: clampVolume(parsed?.engine, def.engine),
+      sfx: clampVolume(parsed?.sfx, def.sfx),
+      ambience: clampVolume(parsed?.ambience, def.ambience),
+    };
+  } catch {
+    return def;
+  }
+}
+
+export function writeAudioPrefs(prefs) {
+  try {
+    if (typeof localStorage === "undefined") return;
+    localStorage.setItem(AUDIO_PREFS_KEY, JSON.stringify(prefs));
+  } catch {}
+}
+
 export class ParkAudioEngine {
   constructor() {
     this.ctx = null;
     this.enabled = false;
+    this._prefs = readAudioPrefs();
+    this.masterGain = null;
+    this.engineBus = null;
+    this.sfxBus = null;
+    this.ambienceBus = null;
     this.windGain = null;
     this.windFilter = null;
     this.rainGain = null;
@@ -75,12 +114,69 @@ export class ParkAudioEngine {
     };
   }
 
+  getPreferences() {
+    return { ...this._prefs, enabled: Boolean(this.enabled) };
+  }
+
+  _bus(kind = "sfx") {
+    if (kind === "engine" && this.engineBus) return this.engineBus;
+    if (kind === "ambience" && this.ambienceBus) return this.ambienceBus;
+    if (this.sfxBus) return this.sfxBus;
+    if (this.masterGain) return this.masterGain;
+    return this.ctx?.destination || null;
+  }
+
+  _applyBusVolumes() {
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const master = this.enabled ? clampVolume(this._prefs.master, 0.85) : 0.0001;
+    this.masterGain.gain.setTargetAtTime(Math.max(0.0001, master), now, 0.04);
+    this.engineBus?.gain.setTargetAtTime(clampVolume(this._prefs.engine, 1.0), now, 0.04);
+    this.sfxBus?.gain.setTargetAtTime(clampVolume(this._prefs.sfx, 1.0), now, 0.04);
+    this.ambienceBus?.gain.setTargetAtTime(clampVolume(this._prefs.ambience, 0.85), now, 0.04);
+  }
+
+  setMasterVolume(vol01) {
+    this._prefs.master = clampVolume(vol01, 0.85);
+    writeAudioPrefs(this._prefs);
+    this._applyBusVolumes();
+    return this._prefs.master;
+  }
+
+  setChannelVolume(channel, vol01) {
+    if (!["engine", "sfx", "ambience"].includes(channel)) return 1.0;
+    this._prefs[channel] = clampVolume(vol01, 1.0);
+    writeAudioPrefs(this._prefs);
+    this._applyBusVolumes();
+    return this._prefs[channel];
+  }
+
+  /**
+   * Unlocks WebAudio on first user gesture (e.g. clicking Enter/Play) unless user explicitly saved muted=true.
+   */
+  unlockFromUserGesture({ respectSavedMute = true } = {}) {
+    if (respectSavedMute && this._prefs.muted) {
+      this.enabled = false;
+      return false;
+    }
+    this.enabled = true;
+    this._prefs.muted = false;
+    writeAudioPrefs(this._prefs);
+    this._ensureContext();
+    this._applyBusVolumes();
+    return true;
+  }
+
   toggle() {
     this.enabled = !this.enabled;
+    this._prefs.muted = !this.enabled;
+    writeAudioPrefs(this._prefs);
     if (this.enabled) {
       this._ensureContext();
+      this._applyBusVolumes();
     } else if (this.ctx) {
       const now = this.ctx.currentTime;
+      this.masterGain?.gain.setTargetAtTime(0.0001, now, 0.05);
       this.windGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       this.rainGain?.gain.setTargetAtTime(0.0001, now, 0.08);
       this.carEngineGain?.gain.setTargetAtTime(0.0001, now, 0.08);
@@ -98,9 +194,25 @@ export class ParkAudioEngine {
 
   _ensureContext() {
     if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
+      const AC = typeof window !== "undefined" ? (window.AudioContext || window.webkitAudioContext) : null;
       if (!AC) return null;
       this.ctx = new AC();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.enabled ? clampVolume(this._prefs.master, 0.85) : 0.0001;
+      this.masterGain.connect(this.ctx.destination);
+
+      this.engineBus = this.ctx.createGain();
+      this.engineBus.gain.value = clampVolume(this._prefs.engine, 1.0);
+      this.engineBus.connect(this.masterGain);
+
+      this.sfxBus = this.ctx.createGain();
+      this.sfxBus.gain.value = clampVolume(this._prefs.sfx, 1.0);
+      this.sfxBus.connect(this.masterGain);
+
+      this.ambienceBus = this.ctx.createGain();
+      this.ambienceBus.gain.value = clampVolume(this._prefs.ambience, 0.85);
+      this.ambienceBus.connect(this.masterGain);
+
       this._initNoiseLoops();
       this._loadCC0Manifest();
     }
@@ -146,7 +258,12 @@ export class ParkAudioEngine {
     const gain = this.ctx.createGain();
     gain.gain.value = 0.0001;
     src.connect(gain);
-    gain.connect(this.ctx.destination);
+    const busKind = trackId.startsWith("car_") || trackId.includes("engine")
+      ? "engine"
+      : trackId.includes("rain") || trackId.includes("ambience") || trackId.includes("wind")
+        ? "ambience"
+        : "sfx";
+    gain.connect(this._bus(busKind));
     src.start();
     this._loopNodes[trackId] = { src, gain };
   }
@@ -163,7 +280,7 @@ export class ParkAudioEngine {
     const g = this.ctx.createGain();
     g.gain.value = safeVol;
     src.connect(g);
-    g.connect(this.ctx.destination);
+    g.connect(this._bus("sfx"));
     src.start();
     return true;
   }
@@ -189,7 +306,7 @@ export class ParkAudioEngine {
     gain.gain.value = 0.0001;
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this._bus("ambience"));
     src.start();
     this.windFilter = filter;
     this.windGain = gain;
@@ -205,7 +322,7 @@ export class ParkAudioEngine {
     rGain.gain.value = 0.0001;
     rSrc.connect(rFilter);
     rFilter.connect(rGain);
-    rGain.connect(ctx.destination);
+    rGain.connect(this._bus("ambience"));
     rSrc.start();
     this.rainGain = rGain;
 
@@ -225,7 +342,7 @@ export class ParkAudioEngine {
     engOsc.connect(engFilter);
     engSub.connect(engFilter);
     engFilter.connect(engGain);
-    engGain.connect(ctx.destination);
+    engGain.connect(this._bus("engine"));
     engOsc.start();
     engSub.start();
     this.carEngineOsc = engOsc;
@@ -249,7 +366,7 @@ export class ParkAudioEngine {
     vvvfOsc.connect(vvvfFilter);
     vvvfHarm.connect(vvvfFilter);
     vvvfFilter.connect(vvvfGain);
-    vvvfGain.connect(ctx.destination);
+    vvvfGain.connect(this._bus("engine"));
     vvvfOsc.start();
     vvvfHarm.start();
     this.vvvfOsc = vvvfOsc;
@@ -269,7 +386,7 @@ export class ParkAudioEngine {
     sqGain.gain.value = 0.0001;
     sqSrc.connect(sqFilter);
     sqFilter.connect(sqGain);
-    sqGain.connect(ctx.destination);
+    sqGain.connect(this._bus("engine"));
     sqSrc.start();
     this.driftSquealFilter = sqFilter;
     this.driftSquealGain = sqGain;
@@ -293,7 +410,7 @@ export class ParkAudioEngine {
     gain.gain.linearRampToValueAtTime(0.055, now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.09);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this._bus("sfx"));
     osc.start(now);
     osc.stop(now + 0.1);
   }
@@ -318,7 +435,7 @@ export class ParkAudioEngine {
       g.gain.linearRampToValueAtTime(volume, t0 + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.22);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(this._bus("sfx"));
       osc.start(t0);
       osc.stop(t0 + 0.24);
     });
@@ -347,7 +464,7 @@ export class ParkAudioEngine {
       g.gain.exponentialRampToValueAtTime(0.0004, now + 0.72);
       osc.connect(f);
       f.connect(g);
-      g.connect(ctx.destination);
+      g.connect(this._bus("sfx"));
       osc.start(now + idx * 0.03);
       osc.stop(now + 0.75);
     });
@@ -367,7 +484,7 @@ export class ParkAudioEngine {
     g.gain.setValueAtTime(0.065, now);
     g.gain.exponentialRampToValueAtTime(0.0005, now + 0.36);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this._bus("sfx"));
     osc.start(now);
     osc.stop(now + 0.38);
   }
@@ -385,7 +502,7 @@ export class ParkAudioEngine {
     gain.gain.setValueAtTime(vol, now);
     gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.05);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this._bus("sfx"));
     osc.start(now);
     osc.stop(now + 0.055);
   }
@@ -407,7 +524,7 @@ export class ParkAudioEngine {
       g.gain.linearRampToValueAtTime(0.042, t0 + 0.018);
       g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.48);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(this._bus("sfx"));
       osc.start(t0);
       osc.stop(t0 + 0.5);
     });
@@ -429,7 +546,7 @@ export class ParkAudioEngine {
         g.gain.linearRampToValueAtTime(0.036, now + off + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0004, now + off + 0.15);
         osc.connect(g);
-        g.connect(ctx.destination);
+        g.connect(this._bus("sfx"));
         osc.start(now + off);
         osc.stop(now + off + 0.17);
       });
@@ -445,7 +562,7 @@ export class ParkAudioEngine {
         g.gain.linearRampToValueAtTime(0.028, t0 + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.22);
         osc.connect(g);
-        g.connect(ctx.destination);
+        g.connect(this._bus("sfx"));
         osc.start(t0);
         osc.stop(t0 + 0.24);
       });
@@ -561,7 +678,7 @@ export class ParkAudioEngine {
       g.gain.linearRampToValueAtTime(0.038, t0 + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.22);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(this._bus("sfx"));
       osc.start(t0);
       osc.stop(t0 + 0.24);
     });
@@ -588,7 +705,7 @@ export class ParkAudioEngine {
     g.gain.exponentialRampToValueAtTime(0.0004, now + 0.52);
     osc.connect(filter);
     filter.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this._bus("sfx"));
     osc.start(now);
     osc.stop(now + 0.55);
   }
@@ -611,7 +728,7 @@ export class ParkAudioEngine {
     g.gain.linearRampToValueAtTime(0.036, now + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0004, now + 0.16);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this._bus("sfx"));
     osc.start(now);
     osc.stop(now + 0.17);
   }
@@ -630,7 +747,7 @@ export class ParkAudioEngine {
     g.gain.setValueAtTime(0.025, now);
     g.gain.exponentialRampToValueAtTime(0.0004, now + 0.09);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this._bus("sfx"));
     osc.start(now);
     osc.stop(now + 0.1);
   }
@@ -652,7 +769,7 @@ export class ParkAudioEngine {
       g.gain.linearRampToValueAtTime(0.055, t0 + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.36);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(this._bus("sfx"));
       osc.start(t0);
       osc.stop(t0 + 0.38);
     });
@@ -682,7 +799,7 @@ export class ParkAudioEngine {
       g.gain.linearRampToValueAtTime(cfg.vol, t0 + 0.025);
       g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.42);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(this._bus("sfx"));
       osc.start(t0);
       osc.stop(t0 + 0.45);
     });
@@ -707,7 +824,7 @@ export class ParkAudioEngine {
     g.gain.exponentialRampToValueAtTime(0.0004, now + 0.22);
     src.connect(bp);
     bp.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this._bus("sfx"));
     src.start(now);
     src.stop(now + 0.24);
   }
@@ -733,7 +850,7 @@ export class ParkAudioEngine {
     thudG.gain.linearRampToValueAtTime(0.048 * safeImp, now + 0.008);
     thudG.gain.exponentialRampToValueAtTime(0.0004, now + 0.15);
     thud.connect(thudG);
-    thudG.connect(ctx.destination);
+    thudG.connect(this._bus("sfx"));
     thud.start(now);
     thud.stop(now + 0.16);
 
@@ -751,7 +868,7 @@ export class ParkAudioEngine {
       cg.gain.exponentialRampToValueAtTime(0.0004, now + 0.12 + safeImp * 0.08);
       crunch.connect(bp);
       bp.connect(cg);
-      cg.connect(ctx.destination);
+      cg.connect(this._bus("sfx"));
       crunch.start(now);
       crunch.stop(now + 0.22);
 
@@ -768,7 +885,7 @@ export class ParkAudioEngine {
         sg.gain.exponentialRampToValueAtTime(0.0004, now + 0.18);
         spark.connect(hp);
         hp.connect(sg);
-        sg.connect(ctx.destination);
+        sg.connect(this._bus("sfx"));
         spark.start(now + 0.02);
         spark.stop(now + 0.20);
       }
@@ -957,7 +1074,7 @@ export class ParkAudioEngine {
     g.gain.linearRampToValueAtTime(0.042, now + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0005, now + 0.20);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this._bus("sfx"));
     osc.start(now);
     osc.stop(now + 0.22);
   }
@@ -978,7 +1095,7 @@ export class ParkAudioEngine {
     g.gain.linearRampToValueAtTime(0.04 + safeImp * 0.03, now + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0005, now + 0.16);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this._bus("sfx"));
     osc.start(now);
     osc.stop(now + 0.18);
   }
@@ -1001,7 +1118,7 @@ export class ParkAudioEngine {
         g.gain.linearRampToValueAtTime(0.06, t0 + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.34);
         osc.connect(g);
-        g.connect(ctx.destination);
+        g.connect(this._bus("sfx"));
         osc.start(t0);
         osc.stop(t0 + 0.36);
       });
@@ -1015,7 +1132,7 @@ export class ParkAudioEngine {
     g.gain.linearRampToValueAtTime(0.055, now + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0005, now + 0.18);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this._bus("sfx"));
     osc.start(now);
     osc.stop(now + 0.2);
   }
@@ -1038,7 +1155,7 @@ export class ParkAudioEngine {
       g.gain.linearRampToValueAtTime(0.045, t0 + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.24);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(this._bus("sfx"));
       osc.start(t0);
       osc.stop(t0 + 0.26);
     });
@@ -1065,7 +1182,7 @@ export class ParkAudioEngine {
     g.gain.exponentialRampToValueAtTime(0.0005, now + 0.42);
     osc.connect(filter);
     filter.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this._bus("sfx"));
     osc.start(now);
     osc.stop(now + 0.45);
   }
@@ -1092,7 +1209,7 @@ export class ParkAudioEngine {
         g.gain.exponentialRampToValueAtTime(0.0005, t0 + dur);
         osc.connect(filter);
         filter.connect(g);
-        g.connect(ctx.destination);
+        g.connect(this._bus("sfx"));
         osc.start(t0);
         osc.stop(t0 + dur + 0.02);
       });
@@ -1118,7 +1235,7 @@ export class ParkAudioEngine {
       g.gain.linearRampToValueAtTime(0.052, t0 + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.48);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(this._bus("sfx"));
       osc.start(t0);
       osc.stop(t0 + 0.5);
     });
@@ -1151,7 +1268,7 @@ export class ParkAudioEngine {
       this.jetGain.gain.value = 0.0001;
       src.connect(this.jetFilter);
       this.jetFilter.connect(this.jetGain);
-      this.jetGain.connect(ctx.destination);
+      this.jetGain.connect(this._bus("engine"));
       src.start();
 
       this.jetWhineOsc = ctx.createOscillator();
@@ -1159,7 +1276,7 @@ export class ParkAudioEngine {
       this.jetWhineGain = ctx.createGain();
       this.jetWhineGain.gain.value = 0.0001;
       this.jetWhineOsc.connect(this.jetWhineGain);
-      this.jetWhineGain.connect(ctx.destination);
+      this.jetWhineGain.connect(this._bus("engine"));
       this.jetWhineOsc.start();
     }
     const now = ctx.currentTime;
@@ -1186,7 +1303,7 @@ export class ParkAudioEngine {
     g.gain.linearRampToValueAtTime(0.28, now + 0.025);
     g.gain.exponentialRampToValueAtTime(0.0005, now + 0.65);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this._bus("sfx"));
     osc.start(now);
     osc.stop(now + 0.7);
   }

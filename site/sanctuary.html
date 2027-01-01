@@ -240,20 +240,43 @@
             <span>채팅</span>
             <span class="wl-hud-unread" id="wl-chat-unread" hidden>0</span>
           </button>
-          <button type="button" class="wl-hud-btn" id="btn-wl-audio" title="사운드 켜기/끄기">
+          <button type="button" class="wl-hud-btn" id="btn-wl-audio" title="사운드 켜기/끄기 (M)">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
             <span id="wl-audio-label">음소거</span>
           </button>
-          <a href="https://github.com/ldk-hub" target="_blank" rel="noopener noreferrer" class="wl-hud-btn wl-gh-btn" title="ldk-hub GitHub 프로필로 이동" aria-label="ldk-hub GitHub 프로필로 이동 (새 탭)">
-            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-            <span>GitHub ↗</span>
-          </a>
-          <button type="button" class="wl-hud-btn wl-menu-trigger-btn" id="btn-wl-menu" aria-expanded="false" aria-controls="wl-game-menu" title="게임 메뉴 · 차고 · 그래픽 · 드론 · 세계 건설 (Esc)">
-            <span class="wl-stat-mono wl-fps-pill" id="wl-fps-badge">60 FPS</span>
+          <button type="button" class="wl-hud-btn wl-menu-trigger-btn" id="btn-wl-menu" aria-expanded="false" aria-controls="wl-game-menu" title="게임 메뉴 · 차고 · 사운드 · 그래픽 · 접근성 (Esc)">
             <span>메뉴</span>
             <kbd class="wl-keycap">Esc</kbd>
           </button>
         </nav>
+      </div>
+
+      <!-- Open-World Horizon Compass Strip & Active Waypoint Chip -->
+      <div class="wl-compass-bar" id="wl-compass-bar" aria-label="서울 오픈월드 나침반" hidden>
+        <div class="wl-compass-strip">
+          <div class="wl-compass-ticks" id="wl-compass-ticks" aria-hidden="true"></div>
+          <div class="wl-compass-markers" id="wl-compass-markers"></div>
+          <div class="wl-compass-center">
+            <span class="wl-compass-caret" aria-hidden="true"></span>
+            <span class="wl-stat-mono wl-compass-hdg" id="wl-compass-hdg">000°</span>
+          </div>
+        </div>
+        <div class="wl-compass-wp" id="wl-compass-wp" hidden>
+          <span>목적지 · 0m</span>
+          <button type="button" class="wl-compass-wp-clear" id="btn-compass-wp-clear" aria-label="목적지 핀 해제">×</button>
+        </div>
+      </div>
+
+      <!-- Arcade Style Chain Combo HUD (Drift / Near Miss / Air Time / Sonic Boom / Low Flyby) -->
+      <div class="wl-style-chain" id="wl-style-chain" role="status" aria-live="polite" hidden>
+        <div class="wl-style-top">
+          <span class="wl-style-label" id="wl-style-label">DRIFT</span>
+          <strong class="wl-style-mult" id="wl-style-mult">×1</strong>
+        </div>
+        <div class="wl-style-score-row">
+          <strong class="wl-stat-mono wl-style-points" id="wl-style-points">+0</strong>
+        </div>
+        <div class="wl-style-timer-track"><div class="wl-style-timer-fill" id="wl-style-timer-fill"></div></div>
       </div>
 
       <!-- Subway Line Selector Popover (Outside #wl-topbar so zero clipping) -->
@@ -289,6 +312,7 @@
           <div>
             <strong class="wl-gm-title">게임 메뉴</strong>
             <span class="wl-stat-mono" id="wl-park-stat">드라이버 1 · AI 차량 44</span>
+            <span class="wl-stat-mono wl-fps-pill" id="wl-fps-badge">60 FPS</span>
           </div>
           <button type="button" class="wl-hud-btn" id="btn-game-menu-close">닫기</button>
         </div>
@@ -346,12 +370,48 @@
         </div>
 
         <div class="wl-gm-section">
+          <div class="wl-gm-label">사운드 · 감각 · 접근성</div>
+          <div class="wl-ux-controls">
+            <label class="wl-ux-range-row" for="opt-ux-master-vol">
+              <span>마스터 볼륨 <strong class="wl-stat-mono" id="wl-ux-master-val">85%</strong></span>
+              <input type="range" id="opt-ux-master-vol" min="0" max="100" step="5" value="85" />
+            </label>
+            <div class="wl-ux-chip-row" role="group" aria-label="사운드 채널 온오프">
+              <button type="button" class="wl-hud-btn is-active" data-audio-bus="engine" aria-pressed="true">엔진음</button>
+              <button type="button" class="wl-hud-btn is-active" data-audio-bus="sfx" aria-pressed="true">효과음</button>
+              <button type="button" class="wl-hud-btn is-active" data-audio-bus="ambience" aria-pressed="true">도시 환경음</button>
+            </div>
+            <div class="wl-ux-seg-row">
+              <span>화면 흔들림</span>
+              <div class="wl-ux-seg-group" role="group" aria-label="화면 흔들림 강도">
+                <button type="button" class="wl-hud-btn" data-ux-shake="0">끔</button>
+                <button type="button" class="wl-hud-btn" data-ux-shake="0.5">50%</button>
+                <button type="button" class="wl-hud-btn is-active" data-ux-shake="1">100%</button>
+              </div>
+            </div>
+            <div class="wl-ux-seg-row">
+              <span>HUD 크기</span>
+              <div class="wl-ux-seg-group" role="group" aria-label="HUD 크기 조절">
+                <button type="button" class="wl-hud-btn" data-ux-hud-scale="compact">90%</button>
+                <button type="button" class="wl-hud-btn is-active" data-ux-hud-scale="normal">100%</button>
+                <button type="button" class="wl-hud-btn" data-ux-hud-scale="large">115%</button>
+              </div>
+            </div>
+            <label class="wl-ux-toggle-row" for="opt-ux-reduce-flash">
+              <span>화면 플래시 감소</span>
+              <input type="checkbox" id="opt-ux-reduce-flash" />
+            </label>
+          </div>
+        </div>
+
+        <div class="wl-gm-section">
           <div class="wl-gm-label">조작 키</div>
           <div class="wl-gm-keys">
             <span><kbd>WASD</kbd> 주행</span>
             <span><kbd>Q</kbd> 드리프트</span>
             <span><kbd>Shift</kbd> 니트로</span>
             <span><kbd>Space</kbd> 점프</span>
+            <span><kbd>V</kbd> 시점</span>
             <span><kbd>C</kbd> 차량</span>
             <span><kbd>F</kbd> 제트기</span>
             <span><kbd>G</kbd> 그랑프리</span>
@@ -418,7 +478,7 @@
             <div id="wl-mm-search-results" class="wl-mm-search-results" role="listbox" hidden></div>
           </div>
           <div class="wl-minimap-canvas-wrap">
-            <canvas id="wl-minimap-canvas" class="wl-minimap-canvas" width="240" height="240" title="클릭한 서울 지점으로 즉시 이동"></canvas>
+            <canvas id="wl-minimap-canvas" class="wl-minimap-canvas" width="240" height="240" title="클릭 즉시 이동 · 우클릭(Shift+클릭) 웨이포인트 핀"></canvas>
             <span class="wl-minimap-compass-n" aria-hidden="true">N</span>
           </div>
           <div class="wl-minimap-legend">
@@ -819,22 +879,13 @@
             <span class="wl-stat-mono wl-car-nitro-readout">N2O <strong id="wl-car-nitro-pct">100%</strong></span>
           </div>
         </div>
-        <div class="wl-car-bars">
-          <div class="wl-car-bar-row">
-            <span class="wl-car-bar-lbl">RPM</span>
-            <div class="wl-car-track"><div class="wl-car-fill is-rpm" id="wl-car-rpm-fill" style="width:14%"></div></div>
-          </div>
-          <div class="wl-car-bar-row">
-            <span class="wl-car-bar-lbl">NITRO</span>
-            <div class="wl-car-track"><div class="wl-car-fill is-nitro" id="wl-car-nitro-fill" style="width:100%"></div></div>
-          </div>
-        </div>
         <div class="wl-car-actions">
-          <span class="wl-car-status-pill" id="wl-car-status">Q 드리프트 · LIM 130</span>
+          <span class="wl-car-status-pill" id="wl-car-status">드리프트 Q · 제한 130</span>
           <div class="wl-car-key-row">
             <button type="button" class="wl-hud-btn is-nitro-btn" id="btn-car-nitro" title="니트로 부스터 발사 (Shift)"><kbd>Shift</kbd> 니트로</button>
             <button type="button" class="wl-hud-btn" id="btn-car-drift" title="사이드 브레이크 드리프트 (Q 길게 누름)"><kbd>Q</kbd> 드리프트</button>
             <button type="button" class="wl-hud-btn" id="btn-car-jump" title="유압 점프 / 2단 점프 (Space)"><kbd>Space</kbd> 점프</button>
+            <button type="button" class="wl-hud-btn" id="btn-car-cam" title="자동차 시점 전환: 체이스 · 보닛 · 와이드 (V)"><kbd>V</kbd> <span id="wl-car-cam-label">시점</span></button>
             <button type="button" class="wl-hud-btn" id="btn-car-greet" title="경적 및 교감 인사 (H)"><kbd>H</kbd></button>
             <button type="button" class="wl-hud-btn" id="btn-car-swap" title="차량 변경 (C)"><kbd>C</kbd></button>
           </div>
@@ -842,8 +893,24 @@
       </aside>
 
       <div class="wl-jet-reticle" id="wl-jet-reticle" aria-hidden="true" hidden>
-        <div class="wl-jet-horizon" id="wl-jet-horizon"></div>
+        <div class="wl-jet-tape is-left">
+          <span class="wl-jet-tape-tag">IAS</span>
+          <strong class="wl-stat-mono" id="wl-jet-tape-ias">680</strong>
+        </div>
+        <div class="wl-jet-horizon" id="wl-jet-horizon">
+          <svg class="wl-jet-ladder-svg" viewBox="0 0 220 140" width="220" height="140">
+            <g stroke="rgba(125,211,252,0.7)" stroke-width="1.5" fill="none">
+              <path d="M56 32 H92 V39 M164 32 H128 V39" />
+              <path d="M36 70 H88 M132 70 H184" stroke-width="2" />
+              <path d="M56 108 H92 V101 M164 108 H128 V101" stroke-dasharray="6 4" />
+            </g>
+          </svg>
+        </div>
         <div class="wl-jet-crosshair"></div>
+        <div class="wl-jet-tape is-right">
+          <span class="wl-jet-tape-tag">ALT</span>
+          <strong class="wl-stat-mono" id="wl-jet-tape-alt">52</strong>
+        </div>
         <div class="wl-jet-alert" id="wl-jet-alert" hidden>PULL UP</div>
       </div>
 
@@ -1068,12 +1135,20 @@
           <div class="wl-stick-knob" id="wl-touch-knob"></div>
         </div>
       </div>
-      <div class="wl-mobile-actions" id="wl-mobile-actions" aria-label="모바일 빠른 조작">
-        <button type="button" class="wl-hud-panel wl-mob-btn is-nitro" id="btn-mob-boost">부스터</button>
-        <button type="button" class="wl-hud-panel wl-mob-btn is-drift" id="btn-mob-drift">드리프트</button>
-        <button type="button" class="wl-hud-panel wl-mob-btn" id="btn-mob-jump">점프</button>
-        <button type="button" class="wl-hud-panel wl-mob-btn" id="btn-mob-greet">인사</button>
-        <button type="button" class="wl-hud-panel wl-mob-btn" id="btn-mob-season">날씨</button>
+      <div class="wl-mobile-actions" id="wl-mobile-actions" data-mob-mode="car" aria-label="모바일 빠른 조작">
+        <!-- Car Mode Touch Buttons -->
+        <button type="button" class="wl-hud-panel wl-mob-btn is-nitro" data-mob-for="car" id="btn-mob-boost">부스터</button>
+        <button type="button" class="wl-hud-panel wl-mob-btn is-drift" data-mob-for="car" id="btn-mob-drift">드리프트</button>
+        <button type="button" class="wl-hud-panel wl-mob-btn" data-mob-for="car" id="btn-mob-jump">점프</button>
+        <button type="button" class="wl-hud-panel wl-mob-btn" data-mob-for="car" id="btn-mob-cam">시점</button>
+        <!-- Jet Mode Touch Buttons -->
+        <button type="button" class="wl-hud-panel wl-mob-btn is-nitro" data-mob-for="jet" id="btn-mob-jet-ab" hidden>버너</button>
+        <button type="button" class="wl-hud-panel wl-mob-btn" data-mob-for="jet" id="btn-mob-jet-brake" hidden>감속</button>
+        <button type="button" class="wl-hud-panel wl-mob-btn is-drift" data-mob-for="jet" id="btn-mob-jet-roll" hidden>연막</button>
+        <button type="button" class="wl-hud-panel wl-mob-btn" data-mob-for="jet" id="btn-mob-jet-cam" hidden>조종석</button>
+        <button type="button" class="wl-hud-panel wl-mob-btn is-danger" data-mob-for="jet" id="btn-mob-jet-land" hidden>착륙</button>
+        <!-- Common Quick Actions -->
+        <button type="button" class="wl-hud-panel wl-mob-btn" data-mob-for="car" id="btn-mob-greet">인사</button>
         <button type="button" class="wl-hud-panel wl-mob-btn is-accent" id="btn-mob-chat">
           <span>채팅</span>
           <span class="wl-mob-badge" id="wl-mob-chat-badge" hidden>1</span>

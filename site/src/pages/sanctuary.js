@@ -39,6 +39,11 @@ import { SeoulLandmarkEngine } from "./weeklyland/SeoulLandmarkEngine.js";
 import { SeoulSubwayEngine } from "./weeklyland/SeoulSubwayEngine.js";
 import { SCENIC_JUMP_PRESETS, searchSeoulStations, getStationMeta } from "./weeklyland/SeoulSubwaySim.js";
 import { SeoulMinimap } from "./weeklyland/SeoulMinimap.js";
+import { SEOUL_POIS } from "./weeklyland/SeoulMapData.js";
+import { UiScreenStack } from "./weeklyland/UiScreenStack.js";
+import { StyleChainHud } from "./weeklyland/StyleChainHud.js";
+import { SeoulCompassAndWaypoint } from "./weeklyland/SeoulCompassAndWaypoint.js";
+import { GamepadController } from "./weeklyland/GamepadController.js";
 import { SeoulVehicleEngine, SEOUL_CARS } from "./weeklyland/SeoulVehicleEngine.js";
 import { SeoulJetEngine } from "./weeklyland/SeoulJetEngine.js";
 import { SeoulPedestrianEngine } from "./weeklyland/SeoulPedestrianEngine.js";
@@ -347,10 +352,13 @@ class WeeklyLandApp {
         this.cameraRig.triggerHitStop?.(0.042, 0.18);
         this.cameraRig.addTrauma(0.28);
         this.craft?.feedback("medium", pos, "DRIFT MINI-BOOST!");
+        this.styleChain?.addTrick("DRIFT BOOST", 250, { tone: "amber" });
         this.rally?.recordDriftBoost(pos, (msg) => this.hud?.showToast(msg, 1800));
-        this.hud?.showToast("⚡ 드리프트 탈출 미니부스트! (+12% 니트로)", 1800);
+        this.hud?.showToast("드리프트 탈출 미니부스트 (+12% 니트로)", 1800);
       },
       onNearMiss: (ev) => {
+        this.audio.playCoinCombo?.(2);
+        this.styleChain?.addTrick("NEAR MISS", 150, { tone: "cyan" });
         this.rally?.recordNearMiss(ev?.position, this.craft, (msg) => this.hud?.showToast(msg, 2000));
       },
       onCollide: (impact) => {
@@ -359,6 +367,7 @@ class WeeklyLandApp {
           if (heavy) this.cameraRig.triggerHitStop?.(0.065, 0.15);
           this.cameraRig.addTrauma(Math.min(heavy ? 0.56 : 0.30, impact * 0.022));
           this.audio.playCarCollide(Math.min(1, impact / 22));
+          if (impact > 11.5) this.styleChain?.breakChain("CRASH · 체인 종료");
         }
       },
       onWaterSplash: (pos) => {
@@ -412,10 +421,79 @@ class WeeklyLandApp {
       canvasId: "wl-minimap-canvas",
       hangangBus: this.seoul.hangangBus,
       onTeleport: (tx, tz, label) => this.teleportTo(tx, tz, label),
+      onSetWaypoint: (wx, wz, label) => {
+        this.compass?.setWaypoint(wx, wz, label);
+        this.audio.playClick(760);
+        this.hud?.showToast(`웨이포인트 설정: ${label}`, 2200);
+      },
       onBoardSubway: (lineId, stationCode) => this.boardAttraction("subway", lineId, { stationCode }),
       onExpandChange: (isExp) => {
         if (isExp && this.chat && !this.chat.collapsed) this.chat.setCollapsed(true);
       },
+    });
+    this._carCameraMode = "car_chase";
+    this.screenStack = new UiScreenStack({
+      fallbackFocusEl: this.canvas,
+      onChange: () => this._syncModalOpenClass(),
+    });
+    this.styleChain = new StyleChainHud({
+      onBank: (total) => {
+        if (this.craft?.state && total > 0) {
+          this.craft.state.score += total;
+          this.craft._saveState?.();
+          this._updateQuestUi();
+        }
+      },
+    });
+    this.compass = new SeoulCompassAndWaypoint(this.scene, this.terrain, {
+      onArrive: (wp) => {
+        this.audio.playMissionFanfare?.();
+        this.hud?.showToast(`목적지 도착: ${wp.label}`, 2600);
+        this.minimap?.setWaypoint(null);
+      },
+      onWaypointChange: (wp) => this.minimap?.setWaypoint(wp),
+    });
+    this.compass.setPois(SEOUL_POIS);
+    this.gamepad = new GamepadController({
+      onConnect: () => this.hud?.showToast("게임패드 연결됨 — 아날로그 주행·메뉴 탐색 활성화", 2600),
+      onMenuToggle: () => this._handleEscapeAction(),
+      onUiMove: (delta) => {
+        if (!this.hasEntered) {
+          const modal = document.getElementById("wl-welcome-modal");
+          if (modal && !modal.hidden) {
+            const btns = [...modal.querySelectorAll("button:not([disabled]):not([hidden]), a[href]:not([hidden])")];
+            if (btns.length) {
+              const idx = btns.indexOf(document.activeElement);
+              btns[(idx < 0 ? 0 : idx + delta + btns.length) % btns.length]?.focus?.();
+            }
+          }
+          return;
+        }
+        this.screenStack.moveFocus(delta);
+      },
+      onUiAccept: () => {
+        if (!this.hasEntered) {
+          const el = document.activeElement;
+          if (el && document.getElementById("wl-welcome-modal")?.contains(el)) el.click?.();
+          else document.getElementById("btn-wl-enter-park")?.click?.();
+          return;
+        }
+        this.screenStack.activateFocused();
+      },
+      onUiBack: () => this._handleEscapeAction(),
+      onJump: () => {
+        if (this.jet?.active) this._triggerJetBarrelRoll();
+        else if (this.vehicle?.active) this._carHudHold.jumpPulse = true;
+      },
+      onCycleCamera: () => {
+        if (this.jet?.active) this.toggleJetCamera();
+        else if (this.vehicle?.active) this.cycleCarCamera();
+      },
+      onCycleVehicle: () => {
+        if (this.jet?.active) this.cycleSeoulJet();
+        else this.cycleSeoulCar();
+      },
+      onToggleMap: () => this.minimap?.toggleExpand(),
     });
     if (this.seoul?.osmBuildings?.length) {
       this.minimap.setOSMBuildings(this.seoul.osmBuildings);
@@ -523,7 +601,11 @@ class WeeklyLandApp {
       onToggleDrone: () => this.toggleDroneCamera(),
       onToggleArchitect: () => this.toggleArchitectMode(),
       onChangeAvatar: () => this.cycleSeoulCar(),
-      onToggleAudio: () => this.audio.toggle(),
+      onToggleAudio: () => {
+        const enabled = this.audio.toggle();
+        this._syncAudioUi();
+        return enabled;
+      },
       onTurboBoost: () => this._triggerCoasterTurbo(),
     });
 
@@ -581,9 +663,11 @@ class WeeklyLandApp {
     this._bindJetControls();
     this._bindQuestPanel();
     this._bindWelcomeGate();
+    this._bindUxPreferences();
     this._bindMobileControls();
     this._bindKeyboardAndPick();
     this._bindResize();
+    this._syncAudioUi();
 
     this._syncModalOpenClass();
     this._updateQuestUi();
@@ -611,21 +695,33 @@ class WeeklyLandApp {
     this._syncRealmUi(this.activeStageId);
 
     const modal = document.getElementById("wl-stage-modal");
+    const openStageModal = () => {
+      if (!modal) return;
+      modal.hidden = false;
+      this.screenStack?.push("stage-modal", {
+        element: modal,
+        trapFocus: true,
+        close: () => { modal.hidden = true; },
+      });
+    };
+    const closeStageModal = () => {
+      if (!modal) return;
+      modal.hidden = true;
+      this.screenStack?.remove("stage-modal");
+    };
     document.getElementById("btn-wl-stage")?.addEventListener("click", () => {
       this._closeTopbarMoreDrawer();
       if (modal) {
-        modal.hidden = !modal.hidden;
-        this._syncModalOpenClass();
+        if (modal.hidden) openStageModal();
+        else closeStageModal();
       }
     });
     document.getElementById("btn-stage-close")?.addEventListener("click", () => {
-      if (modal) modal.hidden = true;
-      this._syncModalOpenClass();
+      closeStageModal();
     });
     modal?.addEventListener("click", (ev) => {
       if (ev.target === modal) {
-        modal.hidden = true;
-        this._syncModalOpenClass();
+        closeStageModal();
       }
     });
 
@@ -634,8 +730,7 @@ class WeeklyLandApp {
       btn.addEventListener("click", () => {
         const zid = btn.dataset.compassZone;
         this.travelToRealm(zid);
-        if (modal) modal.hidden = true;
-        this._syncModalOpenClass();
+        closeStageModal();
       });
     });
   }
@@ -664,7 +759,7 @@ class WeeklyLandApp {
         if (closeOnSelect) {
           const modal = document.getElementById("wl-stage-modal");
           if (modal) modal.hidden = true;
-          this._syncModalOpenClass();
+          this.screenStack?.remove("stage-modal");
         }
       });
     });
@@ -823,10 +918,21 @@ class WeeklyLandApp {
       const open = pop.hidden;
       if (open) this._closeGamePopovers({ keep: "quest" });
       pop.hidden = !open;
-      if (!pop.hidden) this._updateQuestUi();
+      if (open) {
+        this._updateQuestUi();
+        this.screenStack?.push("quest-popover", {
+          element: pop,
+          trapFocus: true,
+          isModal: false,
+          close: () => { pop.hidden = true; },
+        });
+      } else {
+        this.screenStack?.remove("quest-popover");
+      }
     });
     document.getElementById("btn-quest-close")?.addEventListener("click", () => {
       if (pop) pop.hidden = true;
+      this.screenStack?.remove("quest-popover");
     });
   }
 
@@ -1311,6 +1417,7 @@ class WeeklyLandApp {
       subPop.hidden = true;
       subBtn?.setAttribute("aria-expanded", "false");
       subBtn?.classList.remove("is-active");
+      this.screenStack?.remove("subway-popover", { restoreFocus: false });
     }
     const menu = document.getElementById("wl-game-menu");
     const menuBtn = document.getElementById("btn-wl-menu");
@@ -1318,14 +1425,17 @@ class WeeklyLandApp {
       menu.hidden = true;
       menuBtn?.setAttribute("aria-expanded", "false");
       menuBtn?.classList.remove("is-active");
+      this.screenStack?.remove("game-menu", { restoreFocus: false });
     }
     const perf = document.getElementById("wl-perf-panel");
     if (keep !== "menu" && keep !== "perf" && perf && !perf.hidden) {
       perf.hidden = true;
+      this.screenStack?.remove("perf-panel", { restoreFocus: false });
     }
     const quest = document.getElementById("wl-quest-popover");
     if (keep !== "quest" && quest && !quest.hidden) {
       quest.hidden = true;
+      this.screenStack?.remove("quest-popover", { restoreFocus: false });
     }
   }
 
@@ -1405,6 +1515,20 @@ class WeeklyLandApp {
       subPop.hidden = !open;
       subBtn.setAttribute("aria-expanded", String(open));
       subBtn.classList.toggle("is-active", open);
+      if (open) {
+        this.screenStack?.push("subway-popover", {
+          element: subPop,
+          trapFocus: true,
+          isModal: false,
+          close: () => {
+            subPop.hidden = true;
+            subBtn.setAttribute("aria-expanded", "false");
+            subBtn.classList.remove("is-active");
+          },
+        });
+      } else {
+        this.screenStack?.remove("subway-popover");
+      }
     });
     subPop?.querySelectorAll("[data-wl-ride]").forEach((btn) => {
       btn.addEventListener("click", () => this._closeGamePopovers());
@@ -1426,11 +1550,27 @@ class WeeklyLandApp {
       menu.hidden = !open;
       menuBtn?.setAttribute("aria-expanded", String(open));
       menuBtn?.classList.toggle("is-active", open);
-      if (!open) {
+      if (open) {
+        this.screenStack?.push("game-menu", {
+          element: menu,
+          trapFocus: true,
+          isModal: false,
+          close: () => {
+            menu.hidden = true;
+            menuBtn?.setAttribute("aria-expanded", "false");
+            menuBtn?.classList.remove("is-active");
+            const perf = document.getElementById("wl-perf-panel");
+            if (perf) perf.hidden = true;
+          },
+        });
+      } else {
         const perf = document.getElementById("wl-perf-panel");
         if (perf) perf.hidden = true;
+        this.screenStack?.remove("perf-panel", { restoreFocus: false });
+        this.screenStack?.remove("game-menu");
       }
     };
+    this._setGameMenuOpen = setMenuOpen;
     menuBtn?.addEventListener("click", (ev) => {
       ev.stopPropagation();
       setMenuOpen(Boolean(menu?.hidden));
@@ -1524,7 +1664,7 @@ class WeeklyLandApp {
     this._syncModalOpenClass();
 
     if (this.jet?.active) this.toggleJetMode(false, { silent: true });
-    if (!this.vehicle?.active || this.cameraRig.mode !== "car_chase") {
+    if (!this.vehicle?.active || !this._isCarCameraMode()) {
       this.toggleDriveMode(true, { silent: true });
     }
     this.vehicle?.teleportTo(RALLY_START_POSE.x, RALLY_START_POSE.z, RALLY_START_POSE.heading);
@@ -1663,7 +1803,11 @@ class WeeklyLandApp {
     setT("wl-finish-drift", String(snap.driftBoosts || 0));
     setT("wl-finish-nearmiss", String(snap.nearMisses || 0));
     modal.hidden = false;
-    this._syncModalOpenClass();
+    this.screenStack?.push("rally-finish", {
+      element: modal,
+      trapFocus: true,
+      close: () => { modal.hidden = true; },
+    });
   }
 
   _toggleCinemaHud() {
@@ -1691,6 +1835,9 @@ class WeeklyLandApp {
       }
     }
     this._syncModalOpenClass();
+    // Auto-unlock studio CC0 audio on first user play gesture unless user explicitly saved mute
+    this.audio.unlockFromUserGesture?.({ respectSavedMute: true });
+    this._syncAudioUi();
     this.audio.playClick(720);
 
     const pal = STAGE_PALETTES[this.activeStageId] || STAGE_PALETTES["gangnam-jamsil"];
@@ -1731,6 +1878,11 @@ class WeeklyLandApp {
     this.chat?.updateZoneLabel(pal.shortName || pal.name);
     const mobPad = document.getElementById("wl-mobile-pad");
     if (mobPad && mode !== "drone") mobPad.hidden = false;
+    this.compass?.update(0, {
+      visible: mode !== "rally" && mode !== "subway",
+      playerPos: this.crowd.player.position,
+      headingDeg: (((-this.cameraRig.targetAzimuth * 180) / Math.PI) % 360 + 360) % 360,
+    });
     this.canvas.focus?.();
   }
 
@@ -1769,6 +1921,113 @@ class WeeklyLandApp {
     document.getElementById("btn-car-jump")?.addEventListener("click", () => {
       if (this.vehicle?.active) this._carHudHold.jumpPulse = true;
     });
+    document.getElementById("btn-car-cam")?.addEventListener("click", () => this.cycleCarCamera());
+    document.getElementById("btn-mob-cam")?.addEventListener("click", () => this.cycleCarCamera());
+  }
+
+  _isCarCameraMode(mode = this.cameraRig?.mode) {
+    return mode === "car_chase" || mode === "car_hood" || mode === "car_far";
+  }
+
+  cycleCarCamera() {
+    if (!this.vehicle?.active) return;
+    const order = ["car_chase", "car_hood", "car_far"];
+    const labels = { car_chase: "체이스", car_hood: "보닛", car_far: "와이드" };
+    const idx = order.indexOf(this._carCameraMode);
+    this._carCameraMode = order[(idx + 1) % order.length];
+    this.cameraRig.setMode(this._carCameraMode);
+    const lbl = document.getElementById("wl-car-cam-label");
+    if (lbl) lbl.textContent = labels[this._carCameraMode] || "시점";
+    this.audio?.playClick(740);
+    this.hud?.showToast(`카메라 시점: ${labels[this._carCameraMode]}`, 1500);
+  }
+
+  _syncAudioUi() {
+    const prefs = this.audio?.getPreferences?.() || { enabled: false, master: 0.85, engine: 1, sfx: 1, ambience: 0.85 };
+    const on = Boolean(prefs.enabled);
+    const lbl = document.getElementById("wl-audio-label");
+    if (lbl) lbl.textContent = on ? "소리" : "음소거";
+    document.getElementById("btn-wl-audio")?.classList.toggle("is-active", on);
+
+    const volSlider = document.getElementById("opt-ux-master-vol");
+    const volVal = document.getElementById("wl-ux-master-val");
+    const pct = Math.round((prefs.master ?? 0.85) * 100);
+    if (volSlider) volSlider.value = String(pct);
+    if (volVal) volVal.textContent = `${pct}%`;
+
+    document.querySelectorAll("[data-audio-bus]").forEach((btn) => {
+      const ch = btn.dataset.audioBus;
+      const active = (prefs[ch] ?? 1) > 0.05;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  _bindUxPreferences() {
+    const UX_KEY = "wl-ux-prefs-v1";
+    const defaults = { shakeScale: 1, hudScale: "normal", reduceFlashing: false };
+    let prefs = { ...defaults };
+    try {
+      const raw = localStorage.getItem(UX_KEY);
+      if (raw) prefs = { ...defaults, ...JSON.parse(raw) };
+    } catch {}
+
+    const save = () => {
+      try { localStorage.setItem(UX_KEY, JSON.stringify(prefs)); } catch {}
+    };
+    const apply = () => {
+      const shake = Number.isFinite(Number(prefs.shakeScale)) ? Math.max(0, Math.min(1, Number(prefs.shakeScale))) : 1;
+      this.cameraRig?.setShakeScale?.(shake);
+      const scale = ["compact", "normal", "large"].includes(prefs.hudScale) ? prefs.hudScale : "normal";
+      document.body.dataset.hudScale = scale;
+      const reduceFlash = Boolean(prefs.reduceFlashing);
+      document.body.classList.toggle("wl-reduce-flashing", reduceFlash);
+      this.styleChain?.setReduceFlashing?.(reduceFlash);
+
+      document.querySelectorAll("[data-ux-shake]").forEach((b) => {
+        b.classList.toggle("is-active", Math.abs(Number(b.dataset.uxShake) - shake) < 0.05);
+      });
+      document.querySelectorAll("[data-ux-hud-scale]").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.uxHudScale === scale);
+      });
+      const flashEl = document.getElementById("opt-ux-reduce-flash");
+      if (flashEl) flashEl.checked = reduceFlash;
+    };
+
+    document.getElementById("opt-ux-master-vol")?.addEventListener("input", (ev) => {
+      const v = Number(ev.target.value) / 100;
+      this.audio?.setMasterVolume?.(v);
+      if (v > 0 && !this.audio?.enabled) this.audio?.unlockFromUserGesture?.({ respectSavedMute: false });
+      this._syncAudioUi();
+    });
+    document.querySelectorAll("[data-audio-bus]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ch = btn.dataset.audioBus;
+        const cur = this.audio?.getPreferences?.()?.[ch] ?? 1;
+        this.audio?.setChannelVolume?.(ch, cur > 0.05 ? 0 : (ch === "ambience" ? 0.85 : 1.0));
+        this._syncAudioUi();
+      });
+    });
+    document.querySelectorAll("[data-ux-shake]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        prefs.shakeScale = Number(btn.dataset.uxShake);
+        save();
+        apply();
+      });
+    });
+    document.querySelectorAll("[data-ux-hud-scale]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        prefs.hudScale = btn.dataset.uxHudScale;
+        save();
+        apply();
+      });
+    });
+    document.getElementById("opt-ux-reduce-flash")?.addEventListener("change", (ev) => {
+      prefs.reduceFlashing = Boolean(ev.target.checked);
+      save();
+      apply();
+    });
+    apply();
   }
 
   _bindJetControls() {
@@ -1778,9 +2037,12 @@ class WeeklyLandApp {
       else this.toggleJetMode();
     });
     document.getElementById("btn-jet-land")?.addEventListener("click", () => this.toggleJetMode(false));
+    document.getElementById("btn-mob-jet-land")?.addEventListener("click", () => this.toggleJetMode(false));
     document.getElementById("btn-jet-swap")?.addEventListener("click", () => this.cycleSeoulJet());
     document.getElementById("btn-jet-cam")?.addEventListener("click", () => this.toggleJetCamera());
+    document.getElementById("btn-mob-jet-cam")?.addEventListener("click", () => this.toggleJetCamera());
     document.getElementById("btn-jet-roll")?.addEventListener("click", () => this._triggerJetBarrelRoll());
+    document.getElementById("btn-mob-jet-roll")?.addEventListener("click", () => this._triggerJetBarrelRoll());
     document.getElementById("btn-jet-festival-flight")?.addEventListener("click", () => {
       if (this.jet?.festivalFlight) this._endFestivalFlight("직접 조종으로 전환했습니다.");
       else this._watchHanRiverFlight();
@@ -1797,6 +2059,8 @@ class WeeklyLandApp {
     };
     bindJetHold("btn-jet-ab", "afterburner");
     bindJetHold("btn-jet-brake", "airbrake");
+    bindJetHold("btn-mob-jet-ab", "afterburner");
+    bindJetHold("btn-mob-jet-brake", "airbrake");
   }
 
   _triggerJetBarrelRoll() {
@@ -1804,6 +2068,7 @@ class WeeklyLandApp {
     this._endFestivalFlight();
     const res = this.jet.triggerBarrelRollAndSmoke();
     this.audio?.playClick(860);
+    this.styleChain?.addTrick("BARREL ROLL", 200, { tone: "cyan" });
     this.hud?.showToast(
       res.smokeActive ? "배럴롤 기동! 에어쇼 연막 ON" : "배럴롤 기동! 에어쇼 연막 OFF",
       1800
@@ -1877,6 +2142,20 @@ class WeeklyLandApp {
     }
   }
 
+  _syncMobileModeButtons() {
+    const wrap = document.getElementById("wl-mobile-actions");
+    if (!wrap) return;
+    const mode = this.jet?.active
+      ? "jet"
+      : this.crowd?.player?.riding
+        ? "subway"
+        : "car";
+    wrap.dataset.mobMode = mode;
+    wrap.querySelectorAll("[data-mob-for]").forEach((btn) => {
+      btn.hidden = btn.dataset.mobFor !== mode;
+    });
+  }
+
   _syncJetHudVisibility() {
     const active = Boolean(this.hasEntered && this.jet?.active && (this.cameraRig.mode === "jet_chase" || this.cameraRig.mode === "jet_cockpit"));
     document.querySelector(".wl-stage-shell")?.classList.toggle("is-jet-mode", active);
@@ -1889,17 +2168,14 @@ class WeeklyLandApp {
       topBtn.classList.toggle("is-active", active);
       topBtn.setAttribute("aria-pressed", active ? "true" : "false");
     }
-    const mobBoost = document.getElementById("btn-mob-boost");
-    const mobDrift = document.getElementById("btn-mob-drift");
-    const mobJump = document.getElementById("btn-mob-jump");
-    if (active) {
-      if (mobBoost) { mobBoost.hidden = false; mobBoost.textContent = "버너"; }
-      if (mobDrift) { mobDrift.hidden = false; mobDrift.textContent = "배럴롤"; }
-      if (mobJump) mobJump.textContent = "감속";
-    } else {
-      if (mobBoost) mobBoost.textContent = "부스터";
-      if (mobDrift) mobDrift.textContent = "드리프트";
-      if (mobJump) mobJump.textContent = "점프";
+    this._syncMobileModeButtons();
+    if (!active && !this.vehicle?.active) {
+      const fx = document.getElementById("wl-speed-fx");
+      if (fx) {
+        fx.classList.remove("is-active", "is-in-water");
+        fx.style.setProperty("--fx-boost", "0");
+        fx.style.setProperty("--fx-drift", "0");
+      }
     }
     const btnCam = document.getElementById("btn-jet-cam");
     if (btnCam && !active) btnCam.innerHTML = "<kbd>V</kbd> 조종석";
@@ -1919,6 +2195,9 @@ class WeeklyLandApp {
       status: document.getElementById("wl-jet-status"),
       horizon: document.getElementById("wl-jet-horizon"),
       alert: document.getElementById("wl-jet-alert"),
+      tapeIas: document.getElementById("wl-jet-tape-ias"),
+      tapeAlt: document.getElementById("wl-jet-tape-alt"),
+      fx: document.getElementById("wl-speed-fx"),
     };
     const h = this._jetHud;
     setHudText(h.badge, tele.name);
@@ -1926,6 +2205,8 @@ class WeeklyLandApp {
     setHudText(h.mach, tele.mach.toFixed(2));
     setHudText(h.alt, String(tele.altitude));
     setHudText(h.hdg, `${String(tele.headingDeg).padStart(3, "0")}°`);
+    setHudText(h.tapeIas, String(tele.kmh));
+    setHudText(h.tapeAlt, String(tele.altitude));
     const course = this.jet.festivalFlight;
     if (h.abFill) h.abFill.style.width = `${course ? Math.round(course.progress * 100) : tele.abFuel}%`;
     setHudText(h.abLabel, course ? "코스" : "AB");
@@ -1934,7 +2215,17 @@ class WeeklyLandApp {
       h.hud.classList.toggle("is-warning", tele.pullUpWarning || tele.perimeterWarning);
     }
     if (h.horizon) {
-      h.horizon.style.transform = `rotate(${(-tele.bankDeg * 0.45).toFixed(1)}deg)`;
+      const pitchShift = Math.max(-22, Math.min(22, ((this.jet?.state?.pitch || 0) * 180 / Math.PI) * 0.7));
+      h.horizon.style.transform = `translateY(${pitchShift.toFixed(1)}px) rotate(${(-tele.bankDeg * 0.55).toFixed(1)}deg)`;
+    }
+    if (h.fx) {
+      const jetHigh = Boolean(tele.abActive || tele.mach >= 0.92);
+      h.fx.classList.toggle("is-active", jetHigh);
+      h.fx.classList.remove("is-in-water");
+      const glow = tele.mach >= 1.0 ? 1.0 : tele.abActive ? 0.78 : Math.max(0, (tele.mach - 0.85) * 3.5);
+      const glowStr = Math.min(1, glow).toFixed(2);
+      if (h.fx.style.getPropertyValue("--fx-boost") !== glowStr) h.fx.style.setProperty("--fx-boost", glowStr);
+      if (h.fx.style.getPropertyValue("--fx-drift") !== "0") h.fx.style.setProperty("--fx-drift", "0");
     }
     const alertTxt = tele.pullUpWarning ? "PULL UP" : tele.perimeterWarning ? "TURN BACK" : tele.mach >= 1.0 ? `MACH ${tele.mach.toFixed(2)}` : "";
     if (h.alert) {
@@ -1976,7 +2267,7 @@ class WeeklyLandApp {
       const p = this.crowd.player.position;
       this.vehicle.enterCar(p.x, p.z, this.vehicle.state.heading || Math.PI);
       if (this.crowd?.player?.root) this.crowd.player.root.visible = false;
-      this.cameraRig.setMode("car_chase");
+      this.cameraRig.setMode(this._carCameraMode || "car_chase");
       this.cameraRig.targetAzimuth = this.vehicle.state.heading + Math.PI;
       this.cameraRig.azimuth = this.cameraRig.targetAzimuth;
       if (!silent) {
@@ -2007,14 +2298,11 @@ class WeeklyLandApp {
   }
 
   _syncCarHudVisibility() {
-    const active = Boolean(this.hasEntered && this.vehicle?.active && this.cameraRig.mode === "car_chase");
+    const active = Boolean(this.hasEntered && this.vehicle?.active && this._isCarCameraMode());
     const hud = document.getElementById("wl-car-hud");
     if (hud) hud.hidden = !active;
-    const mobBoost = document.getElementById("btn-mob-boost");
-    if (mobBoost) mobBoost.hidden = !active;
-    const mobDrift = document.getElementById("btn-mob-drift");
-    if (mobDrift) mobDrift.hidden = !active;
-    if (!active) {
+    this._syncMobileModeButtons();
+    if (!active && !this.jet?.active) {
       const fx = document.getElementById("wl-speed-fx");
       if (fx) {
         fx.classList.remove("is-active", "is-in-water");
@@ -2358,10 +2646,23 @@ class WeeklyLandApp {
   _bindPerfOptimizer() {
     const panel = document.getElementById("wl-perf-panel");
     document.getElementById("btn-wl-perf")?.addEventListener("click", () => {
-      if (panel) panel.hidden = !panel.hidden;
+      if (!panel) return;
+      const open = panel.hidden;
+      panel.hidden = !open;
+      if (open) {
+        this.screenStack?.push("perf-panel", {
+          element: panel,
+          trapFocus: true,
+          isModal: false,
+          close: () => { panel.hidden = true; },
+        });
+      } else {
+        this.screenStack?.remove("perf-panel");
+      }
     });
     document.getElementById("btn-perf-close")?.addEventListener("click", () => {
       if (panel) panel.hidden = true;
+      this.screenStack?.remove("perf-panel");
     });
 
     document.querySelectorAll("[data-perf-preset]").forEach((btn) => {
@@ -2854,7 +3155,12 @@ class WeeklyLandApp {
     this._renderSubwayStationList(document.getElementById("wl-sub-station-search")?.value || "");
     this._renderSubwayRecords();
     modal.hidden = false;
-    this._syncModalOpenClass();
+    this.screenStack?.push("subway-modal", {
+      element: modal,
+      trapFocus: true,
+      autoFocus: !focusSearch,
+      close: () => { modal.hidden = true; },
+    });
     if (focusSearch) {
       setTimeout(() => document.getElementById("wl-sub-station-search")?.focus(), 40);
     }
@@ -2863,8 +3169,7 @@ class WeeklyLandApp {
   _closeSubwayModal() {
     const modal = document.getElementById("wl-subway-modal");
     if (modal) modal.hidden = true;
-    this._syncModalOpenClass();
-    this.canvas?.focus?.();
+    this.screenStack?.remove("subway-modal");
   }
 
   _renderSubwayStationList(query = "") {
@@ -3264,6 +3569,8 @@ class WeeklyLandApp {
         this.toggleJetMode();
       } else if (down && code === "KeyV" && !ev?.repeat && this.jet?.active) {
         this.toggleJetCamera();
+      } else if (down && code === "KeyV" && !ev?.repeat && this.vehicle?.active && this.worldState.mode === "guest") {
+        this.cycleCarCamera();
       } else if (down && code === "KeyQ" && !ev?.repeat && this.jet?.active) {
         this._triggerJetBarrelRoll();
       } else if (down && code === "KeyC" && this.worldState.mode === "guest") {
@@ -3279,45 +3586,7 @@ class WeeklyLandApp {
       } else if (down && code === "KeyE" && this.worldState.mode === "guest" && this.nearbySpot) {
         this._triggerInteraction(this.nearbySpot);
       } else if (down && code === "Escape") {
-        const subModal = document.getElementById("wl-subway-modal");
-        const finishModal = document.getElementById("wl-rally-finish-modal");
-        const stageModal = document.getElementById("wl-stage-modal");
-        const questPop = document.getElementById("wl-quest-popover");
-        const subPop = document.getElementById("wl-subway-popover");
-        const perfPop = document.getElementById("wl-perf-panel");
-        const gameMenu = document.getElementById("wl-game-menu");
-        const topbar = document.getElementById("wl-topbar");
-        if (subModal && !subModal.hidden) {
-          this._closeSubwayModal();
-        } else if (finishModal && !finishModal.hidden) {
-          finishModal.hidden = true;
-          this._syncModalOpenClass();
-        } else if (stageModal && !stageModal.hidden) {
-          stageModal.hidden = true;
-          this._syncModalOpenClass();
-        } else if (subPop && !subPop.hidden) {
-          this._closeGamePopovers();
-        } else if (perfPop && !perfPop.hidden) {
-          perfPop.hidden = true;
-        } else if (gameMenu && !gameMenu.hidden) {
-          this._closeGamePopovers();
-        } else if (questPop && !questPop.hidden) {
-          questPop.hidden = true;
-        } else if (topbar?.classList.contains("is-more-open")) {
-          this._closeTopbarMoreDrawer();
-        } else if (this.dashboard.isOpen()) {
-          this.dashboard.close();
-          this._syncModalOpenClass();
-        } else if (this.crowd.player.riding) {
-          this.leaveAttraction();
-        } else if (this.minimap?.expanded) {
-          this.minimap.toggleExpand(false);
-        } else if (gameMenu) {
-          this._closeGamePopovers({ keep: "menu" });
-          gameMenu.hidden = false;
-          document.getElementById("btn-wl-menu")?.setAttribute("aria-expanded", "true");
-          document.getElementById("btn-wl-menu")?.classList.add("is-active");
-        }
+        this._handleEscapeAction();
       }
     };
 
@@ -3487,8 +3756,11 @@ class WeeklyLandApp {
     this._updateFpsAndAutoGuard(rawDt);
 
     // Track continuous spatial biome blending & auto-morph theme on realm entry!
+    const gpState = this.gamepad?.poll(realDt, {
+      uiActive: !this.hasEntered || (this.screenStack?.size || 0) > 0,
+    });
     const isFlyingNow = Boolean(this.hasEntered && this.jet?.active);
-    const atmoCenter = (this.cameraRig.mode === "car_chase" || isFlyingNow) ? this.crowd.player.position : this.cameraRig.focus;
+    const atmoCenter = (this._isCarCameraMode() || isFlyingNow) ? this.crowd.player.position : this.cameraRig.focus;
     const biomeState = getDominantZoneAt(atmoCenter.x, atmoCenter.z, this.activeStageId);
     if (this.hasEntered && biomeState.zoneId !== this.activeStageId) {
       this._onEnterRealm(biomeState.zoneId);
@@ -3571,16 +3843,17 @@ class WeeklyLandApp {
     this.flatRide.update(dt, isNight, this.cameraRig.camera.position);
     this.pavilion.update(isNight, this.cameraRig.camera.position);
 
-    const isDriving = Boolean(this.hasEntered && this.vehicle?.active && this.cameraRig.mode === "car_chase");
+    const isDriving = Boolean(this.hasEntered && this.vehicle?.active && this._isCarCameraMode());
     let carTele = null;
     if (isDriving) {
+      const gpSteer = gpState?.steerX || 0;
       const carInput = {
-        forward: this.keys.forward || (this.keys.analogY || 0) > 0.18,
-        backward: this.keys.backward || (this.keys.analogY || 0) < -0.18,
-        left: this.keys.left || (this.keys.analogX || 0) < -0.18,
-        right: this.keys.right || (this.keys.analogX || 0) > 0.18,
-        boost: this.keys.sprint || this._carHudHold.boost,
-        drift: this.keys.drift || this._carHudHold.drift,
+        forward: this.keys.forward || (this.keys.analogY || 0) > 0.18 || (gpState?.throttle || 0) > 0.12,
+        backward: this.keys.backward || (this.keys.analogY || 0) < -0.18 || (gpState?.brake || 0) > 0.12,
+        left: this.keys.left || (this.keys.analogX || 0) < -0.18 || gpSteer < -0.16,
+        right: this.keys.right || (this.keys.analogX || 0) > 0.18 || gpSteer > 0.16,
+        boost: this.keys.sprint || this._carHudHold.boost || Boolean(gpState?.boost),
+        drift: this.keys.drift || this._carHudHold.drift || Boolean(gpState?.drift),
         jump: this.keys.jump || this._carHudHold.jumpPulse,
       };
       this._carHudHold.jumpPulse = false;
@@ -3588,6 +3861,7 @@ class WeeklyLandApp {
       carTele = this.vehicle.getTelemetry();
       this.crowd.player.position.set(this.vehicle.state.x, this.vehicle.state.y, this.vehicle.state.z);
       this._updateCarHud(carTele);
+      this.styleChain?.sampleVehicleFrame(dt, carTele);
       this.audio.updateCarEngine({
         active: true,
         rpm01: carTele.rpm01,
@@ -3645,15 +3919,17 @@ class WeeklyLandApp {
       volumetric: this.perf.volumetric, cockpit: this.cameraRig.mode === "jet_cockpit", festivalDt };
     let jetTele = null;
     if (isFlying) {
+      const gpSteer = gpState?.steerX || 0;
+      const gpPitch = gpState?.stickY || 0;
       const jetInput = {
-        forward: this.keys.forward || (this.keys.analogY || 0) > 0.18,
-        backward: this.keys.backward || (this.keys.analogY || 0) < -0.18,
-        left: this.keys.left || (this.keys.analogX || 0) < -0.18,
-        right: this.keys.right || (this.keys.analogX || 0) > 0.18,
-        analogX: this.keys.analogX || 0,
-        analogY: this.keys.analogY || 0,
-        afterburner: this.keys.sprint || this._jetHudHold.afterburner,
-        airbrake: this.keys.jump || this._jetHudHold.airbrake,
+        forward: this.keys.forward || (this.keys.analogY || 0) > 0.18 || gpPitch > 0.18,
+        backward: this.keys.backward || (this.keys.analogY || 0) < -0.18 || gpPitch < -0.18,
+        left: this.keys.left || (this.keys.analogX || 0) < -0.18 || gpSteer < -0.18,
+        right: this.keys.right || (this.keys.analogX || 0) > 0.18 || gpSteer > 0.18,
+        analogX: Math.abs(gpSteer) > Math.abs(this.keys.analogX || 0) ? gpSteer : (this.keys.analogX || 0),
+        analogY: Math.abs(gpPitch) > Math.abs(this.keys.analogY || 0) ? gpPitch : (this.keys.analogY || 0),
+        afterburner: this.keys.sprint || this._jetHudHold.afterburner || Boolean(gpState?.boost) || (gpState?.throttle || 0) > 0.4,
+        airbrake: this.keys.jump || this._jetHudHold.airbrake || (gpState?.brake || 0) > 0.4,
       };
       if (this.jet.festivalFlight) {
         const steering = jetInput.forward || jetInput.backward || jetInput.left || jetInput.right ||
@@ -3675,9 +3951,11 @@ class WeeklyLandApp {
         afterburner: jetTele.abActive,
         mach: jetTele.mach,
       });
+      this.styleChain?.sampleJetFrame(dt, jetTele);
       if (jetTele.crossedMach1) {
         this.audio.playSonicBoom?.();
         this.cameraRig.addTrauma(0.36);
+        this.styleChain?.addTrick(`SONIC BOOM M${jetTele.mach.toFixed(2)}`, 400, { tone: "amber" });
         this.hud?.showToast(`음속 돌파! MACH ${jetTele.mach.toFixed(2)}`, 2000);
       }
       if (this.jet.state.bumpThisFrame) {
@@ -3784,7 +4062,7 @@ class WeeklyLandApp {
     this.cameraRig.update(dt, {
       playerPos: this.crowd.player.position,
       rideSeat,
-      carState: this.vehicle?.active && (this.cameraRig.mode === "car_chase" || this.cameraRig.mode === "title_showcase") ? this.vehicle.state : null,
+      carState: this.vehicle?.active && (this._isCarCameraMode() || this.cameraRig.mode === "title_showcase") ? this.vehicle.state : null,
       jetState: isFlying && jetTele ? {
         ...this.jet.state,
         cockpitEye: jetTele.cockpitEye,
@@ -3853,6 +4131,26 @@ class WeeklyLandApp {
     });
     if (this.hasEntered) {
       this._updateProximityPrompt();
+      this.styleChain?.update(realDt);
+      const compassPos = this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect"
+        ? this.cameraRig.focus
+        : this.crowd.player.position;
+      const compassHdgDeg = isFlying && jetTele
+        ? jetTele.headingDeg
+        : (((-this.cameraRig.azimuth * 180) / Math.PI) % 360 + 360) % 360;
+      const rallyRunning = this.rally?.phase === "countdown" || this.rally?.phase === "racing";
+      const showCompass = Boolean(
+        this.hasEntered &&
+        !this.crowd.player.riding &&
+        !rallyRunning &&
+        !this.jet?.festivalFlight &&
+        this.worldState.mode === "guest"
+      );
+      this.compass?.update(realDt, {
+        visible: showCompass,
+        playerPos: compassPos,
+        headingDeg: compassHdgDeg,
+      });
       // Avoid sampling every train when the map is hidden. Keep the expanded map
       // at the scene frame rate, and draw the small overview at most 30 times/s.
       const mapStep = 1 / 30;
@@ -3931,6 +4229,34 @@ class WeeklyLandApp {
     this.terrain.setReflectionExclusions(list);
   }
 
+  _handleEscapeAction() {
+    if (this.screenStack?.size > 0) {
+      this.screenStack.pop();
+      return;
+    }
+    const topbar = document.getElementById("wl-topbar");
+    if (topbar?.classList.contains("is-more-open")) {
+      this._closeTopbarMoreDrawer();
+      return;
+    }
+    if (this.dashboard?.isOpen()) {
+      this.dashboard.close();
+      this._syncModalOpenClass();
+      return;
+    }
+    if (this.crowd?.player?.riding) {
+      this.leaveAttraction();
+      return;
+    }
+    if (this.minimap?.expanded) {
+      this.minimap.toggleExpand(false);
+      return;
+    }
+    if (this.hasEntered && typeof this._setGameMenuOpen === "function") {
+      this._setGameMenuOpen(true);
+    }
+  }
+
   dispose() {
     if (this._disposed) return;
     this._disposed = true;
@@ -3938,6 +4264,9 @@ class WeeklyLandApp {
       cancelAnimationFrame(this._rafId);
       this._rafId = 0;
     }
+    this.screenStack?.dispose?.();
+    this.gamepad?.dispose?.();
+    this.compass?.dispose?.();
     this.volumetrics?.dispose?.();
     this.particles?.dispose?.();
     this.jet?.dispose?.();

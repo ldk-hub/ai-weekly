@@ -69,6 +69,7 @@ export class ParkCameraRig {
     this._justDragged = false;
 
     this.trauma = 0;
+    this.shakeScale = 1.0;
     this.hitStopTimer = 0;
     this.hitStopScale = 0.16;
     this.traumaDecay = 1.9;
@@ -86,8 +87,13 @@ export class ParkCameraRig {
     this._bindEvents();
   }
 
+  setShakeScale(scale01 = 1.0) {
+    const s = Number(scale01);
+    this.shakeScale = Number.isFinite(s) ? Math.max(0, Math.min(1, s)) : 1.0;
+  }
+
   addTrauma(amount = 0.25) {
-    if (this._reducedMotion) return;
+    if (this._reducedMotion || this.shakeScale <= 0.001) return;
     const safe = Number.isFinite(amount) ? amount : 0;
     this.trauma = Math.max(0, Math.min(1, this.trauma + safe));
   }
@@ -184,6 +190,16 @@ export class ParkCameraRig {
       this._baseFov = 56;
       this.camera.fov = 56;
       this.camera.updateProjectionMatrix();
+    } else if (nextMode === "car_hood") {
+      this._baseFov = 68;
+      this.camera.fov = 68;
+      this.camera.updateProjectionMatrix();
+    } else if (nextMode === "car_far") {
+      this.targetDistance = 8.4;
+      this.targetPitch = 0.225;
+      this._baseFov = 54;
+      this.camera.fov = 54;
+      this.camera.updateProjectionMatrix();
     } else if (nextMode === "ride_chase") {
       this._baseFov = 58;
       this.camera.fov = 58;
@@ -215,16 +231,17 @@ export class ParkCameraRig {
       this._boostPadPunch = Math.max(0, this._boostPadPunch - realStep * 1.45);
     }
     if (this.trauma > 0) {
-      const shake = this.trauma * this.trauma;
+      const shake = this.trauma * this.trauma * this.shakeScale;
       if (shake > 0.001 && !this._reducedMotion) {
-        const amp = (this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin" || this.mode === "jet_cockpit") ? 0.06 : 0.28;
+        const amp = (this.mode === "ride_pov" || this.mode === "ride_windshield" || this.mode === "ride_cabin" || this.mode === "jet_cockpit" || this.mode === "car_hood") ? 0.06 : 0.28;
         this.camera.position.x += Math.sin(this._shakeTime * 47.0) * amp * shake;
         this.camera.position.y += Math.cos(this._shakeTime * 53.0) * amp * 0.75 * shake;
         this.camera.position.z += Math.sin(this._shakeTime * 41.0) * amp * 0.6 * shake;
       }
     }
-    const extraFov = this.mode === "ride_windshield" ? 10 : this.mode === "ride_pov" ? 6 : this.mode === "ride_cabin" ? 2 : this.mode === "car_chase" ? 18 : this.mode === "jet_chase" ? 18 : this.mode === "jet_cockpit" ? 8 : this.mode === "ride_chase" ? 10 : this.mode === "guest_third" ? 6 : 0;
-    const dynamicBoost = this.mode === "car_chase"
+    const extraFov = this.mode === "ride_windshield" ? 10 : this.mode === "ride_pov" ? 6 : this.mode === "ride_cabin" ? 2 : this.mode === "car_chase" ? 18 : this.mode === "car_hood" ? 14 : this.mode === "car_far" ? 15 : this.mode === "jet_chase" ? 18 : this.mode === "jet_cockpit" ? 8 : this.mode === "ride_chase" ? 10 : this.mode === "guest_third" ? 6 : 0;
+    const isCarMode = this.mode === "car_chase" || this.mode === "car_hood" || this.mode === "car_far";
+    const dynamicBoost = isCarMode
       ? Math.min(1.15, Math.max(this.boostFovFactor, this._boostPadPunch * 0.85) + this._speedFovFactor * 0.22)
       : this.boostFovFactor;
     const targetFov = Math.min(82, this._baseFov + extraFov * dynamicBoost);
@@ -341,7 +358,40 @@ export class ParkCameraRig {
       return;
     }
 
-    if (this.mode === "car_chase" && carState) {
+    if (this.mode === "car_hood" && carState) {
+      if (!Number.isFinite(carState.x) || !Number.isFinite(carState.y) || !Number.isFinite(carState.z)) {
+        return;
+      }
+      const rawSpeed = Number.isFinite(carState.speed) ? carState.speed : 0;
+      const speed01 = Math.min(1, Math.abs(rawSpeed) / 48);
+      this._speedFovFactor += (speed01 - this._speedFovFactor) * Math.min(1, stepDt * 6.5);
+      const heading = Number.isFinite(carState.heading) ? carState.heading : 0;
+      const driftAngle = Number.isFinite(carState.driftAngle) ? carState.driftAngle : 0;
+      const fwdX = Math.sin(heading);
+      const fwdZ = Math.cos(heading);
+      this.azimuth = heading + Math.PI;
+      this.targetAzimuth = this.azimuth;
+
+      const eyeX = carState.x + fwdX * 0.92;
+      const eyeY = carState.y + 1.24;
+      const eyeZ = carState.z + fwdZ * 0.92;
+      this.camera.position.set(eyeX, eyeY, eyeZ);
+
+      const lookYaw = heading + driftAngle * 0.42;
+      const lx = Math.sin(lookYaw);
+      const lz = Math.cos(lookYaw);
+      this.focus.set(eyeX + lx * 32, eyeY - 0.55 + (carState.bodyPitch || 0) * 4.5, eyeZ + lz * 32);
+      const targetBank = this._reducedMotion
+        ? 0
+        : THREE.MathUtils.clamp((carState.bodyRoll || 0) * 0.35 + driftAngle * 0.04, -0.045, 0.045);
+      this._bankRoll += (targetBank - this._bankRoll) * Math.min(1, stepDt * 10);
+      this.camera.up.set(Math.sin(this._bankRoll), Math.cos(this._bankRoll), 0).normalize();
+      this.camera.lookAt(this.focus);
+      this._applyDynamicFovAndTrauma(stepDt);
+      return;
+    }
+
+    if ((this.mode === "car_chase" || this.mode === "car_far") && carState) {
       if (!Number.isFinite(carState.x) || !Number.isFinite(carState.y) || !Number.isFinite(carState.z)) {
         return;
       }

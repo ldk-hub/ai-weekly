@@ -23,13 +23,15 @@ const ZOOM_STEPS = [
  * - 3-step zoom toggle: 전체 1x -> 권역 3x -> 동네 7x
  */
 export class SeoulMinimap {
-  constructor({ canvasId = "wl-minimap-canvas", hangangBus = null, onTeleport = null, onBoardSubway = null, onExpandChange = null } = {}) {
+  constructor({ canvasId = "wl-minimap-canvas", hangangBus = null, onTeleport = null, onSetWaypoint = null, onBoardSubway = null, onExpandChange = null } = {}) {
     this.canvas = document.getElementById(canvasId);
     this.ctx = this.canvas ? this.canvas.getContext("2d") : null;
     this.onTeleport = onTeleport;
+    this.onSetWaypoint = onSetWaypoint;
     this.onBoardSubway = onBoardSubway;
     this.onExpandChange = onExpandChange;
     this.hangangBus = hangangBus;
+    this.waypoint = null;
     this.collapsed = false;
     this.expanded = false;
     this._zoomIdx = 1;
@@ -378,8 +380,12 @@ export class SeoulMinimap {
     if (dock) this.onTeleport?.(dock.land.x, dock.land.z, "한강버스 " + dock.stop.name + " 선착장");
   }
 
+  setWaypoint(wp = null) {
+    this.waypoint = wp && Number.isFinite(wp.x) && Number.isFinite(wp.z) ? wp : null;
+  }
+
   _bindEvents() {
-    this.canvas.addEventListener("click", (ev) => {
+    const resolveCanvasTarget = (ev) => {
       const rect = this.canvas.getBoundingClientRect();
       const nx = (ev.clientX - rect.left) / Math.max(1, rect.width);
       const ny = (ev.clientY - rect.top) / Math.max(1, rect.height);
@@ -392,15 +398,33 @@ export class SeoulMinimap {
         const distance = Math.hypot(dock.stop.x - target.x, dock.stop.z - target.z);
         if (distance < dockDist) { dockHit = dock; dockDist = distance; }
       }
-      if (dockHit) return this._goToDock(dockHit);
+      if (dockHit) return { dock: dockHit, x: dockHit.land.x, z: dockHit.land.z, label: `한강버스 ${dockHit.stop.name}` };
       let poiHit = null;
       let poiDist = 95;
       for (const poi of SEOUL_POIS) {
         const distance = Math.hypot(poi.x - target.x, poi.z - target.z);
         if (distance < poiDist) { poiHit = poi; poiDist = distance; }
       }
-      if (poiHit) return this._goToPoi(poiHit);
-      this.onTeleport?.(target.x, target.z, `서울 (${Math.round(target.x)}, ${Math.round(target.z)})`);
+      if (poiHit) return { poi: poiHit, x: poiHit.arrivalX ?? poiHit.x, z: poiHit.arrivalZ ?? poiHit.z + 18, label: poiHit.name };
+      return { x: target.x, z: target.z, label: `서울 (${Math.round(target.x)}, ${Math.round(target.z)})` };
+    };
+
+    this.canvas.addEventListener("click", (ev) => {
+      const hit = resolveCanvasTarget(ev);
+      if (ev.shiftKey && this.onSetWaypoint) {
+        this.onSetWaypoint(hit.x, hit.z, hit.label);
+        return;
+      }
+      if (hit.dock) return this._goToDock(hit.dock);
+      if (hit.poi) return this._goToPoi(hit.poi);
+      this.onTeleport?.(hit.x, hit.z, hit.label);
+    });
+
+    this.canvas.addEventListener("contextmenu", (ev) => {
+      if (!this.onSetWaypoint) return;
+      ev.preventDefault();
+      const hit = resolveCanvasTarget(ev);
+      this.onSetWaypoint(hit.x, hit.z, hit.label);
     });
 
     document.querySelectorAll("[data-mm-poi]").forEach((btn) => {
@@ -639,6 +663,28 @@ export class SeoulMinimap {
     ctx.font = "700 9px 'JetBrains Mono', sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(barMeters >= 1000 ? `${barMeters / 1000} km` : `${barMeters} m`, 12, outH - 12);
+
+    if (this.waypoint && playerPos) {
+      const [px, py] = toOut(playerPos.x, playerPos.z);
+      const [wx, wy] = toOut(this.waypoint.x, this.waypoint.z);
+      ctx.save();
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.72)";
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(wx, wy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.translate(wx, wy);
+      ctx.rotate(Math.PI * 0.25);
+      ctx.fillStyle = "#facc15";
+      ctx.strokeStyle = "#08121c";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-4.5, -4.5, 9, 9);
+      ctx.strokeRect(-4.5, -4.5, 9, 9);
+      ctx.restore();
+    }
 
     if (playerPos) {
       const [px, py] = toOut(playerPos.x, playerPos.z);

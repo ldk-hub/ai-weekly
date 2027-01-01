@@ -6131,3 +6131,444 @@ body.wl-park-page .header-container {
     max-width: 58px;
   }
 }
+
+/* ============================================================================
+ * Game UI/UX & Game Feel Upgrade (2027-01):
+ * Safe-Area Variables, Open-World Compass Strip, Style Chain HUD,
+ * Jet Avionics Ladder/Tapes, UX Accessibility Controls & HUD Scale
+ * ============================================================================ */
+:root {
+  --wl-safe-top: env(safe-area-inset-top, 0px);
+  --wl-safe-right: env(safe-area-inset-right, 0px);
+  --wl-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --wl-safe-left: env(safe-area-inset-left, 0px);
+  --wl-hud-scale: 1;
+}
+
+body[data-hud-scale="compact"] {
+  --wl-hud-scale: 0.9;
+}
+
+body[data-hud-scale="normal"] {
+  --wl-hud-scale: 1;
+}
+
+body[data-hud-scale="large"] {
+  --wl-hud-scale: 1.12;
+}
+
+/* Safe-area anchoring on corner HUDs */
+.wl-topbar {
+  top: max(8px, var(--wl-safe-top));
+  left: max(10px, var(--wl-safe-left));
+  right: max(10px, var(--wl-safe-right));
+}
+
+.wl-minimap-dock {
+  top: calc(max(8px, var(--wl-safe-top)) + 48px);
+  right: max(10px, var(--wl-safe-right));
+}
+
+.wl-car-hud {
+  bottom: max(14px, var(--wl-safe-bottom));
+  transform: translateX(-50%) scale(var(--wl-hud-scale));
+  transform-origin: bottom center;
+}
+
+.wl-jet-hud {
+  bottom: max(16px, var(--wl-safe-bottom));
+  transform: translateX(-50%) scale(var(--wl-hud-scale));
+  transform-origin: bottom center;
+}
+
+/* Open-World Horizon Compass Strip */
+.wl-compass-bar {
+  position: absolute;
+  top: calc(max(8px, var(--wl-safe-top)) + 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.wl-compass-bar[hidden] {
+  display: none;
+}
+
+.wl-compass-strip {
+  position: relative;
+  width: min(380px, calc(100vw - 380px));
+  min-width: 240px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(7, 11, 20, 0.72);
+  border: 1px solid rgba(148, 197, 255, 0.24);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(4, 9, 20, 0.34);
+}
+
+.wl-compass-ticks,
+.wl-compass-markers {
+  position: absolute;
+  inset: 0;
+}
+
+.wl-compass-tick {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  font-family: var(--wl-font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(148, 163, 184, 0.78);
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+
+.wl-compass-tick.is-major {
+  color: #f8fafc;
+  font-weight: 800;
+  font-size: 10px;
+}
+
+.wl-compass-pin {
+  position: absolute;
+  bottom: 2px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid color-mix(in srgb, var(--pin-col, #38bdf8) 55%, transparent);
+  font-size: 9px;
+  line-height: 1.1;
+  color: #f1f5f9;
+  white-space: nowrap;
+}
+
+.wl-compass-pin.is-waypoint {
+  background: rgba(250, 204, 21, 0.22);
+  border-color: rgba(250, 204, 21, 0.88);
+  color: #fef08a;
+}
+
+.wl-compass-pin.is-edge {
+  opacity: 0.78;
+}
+
+.wl-compass-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pin-col, #38bdf8);
+  flex-shrink: 0;
+}
+
+.wl-compass-pin b {
+  font-weight: 700;
+}
+
+.wl-compass-pin em {
+  font-style: normal;
+  font-family: var(--wl-font-mono);
+  font-size: 8.5px;
+  color: #cbd5e1;
+}
+
+.wl-compass-center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.wl-compass-caret {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #22d3ee;
+}
+
+.wl-compass-hdg {
+  font-size: 9px;
+  font-weight: 800;
+  color: #e2e8f0;
+  background: rgba(7, 11, 20, 0.88);
+  padding: 0 4px;
+  border-radius: 4px;
+  line-height: 1.2;
+}
+
+.wl-compass-wp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  color: #fef08a;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+.wl-compass-wp[hidden] {
+  display: none;
+}
+
+.wl-compass-wp-clear {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(250, 204, 21, 0.22);
+  color: #fef08a;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Arcade Style Chain Combo HUD */
+.wl-style-chain {
+  position: absolute;
+  top: calc(max(8px, var(--wl-safe-top)) + 90px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  min-width: 176px;
+  padding: 7px 12px 6px;
+  border-radius: 10px;
+  background: rgba(7, 11, 20, 0.84);
+  border: 1px solid rgba(34, 211, 238, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(4, 9, 20, 0.42);
+  pointer-events: none;
+  text-align: center;
+}
+
+.wl-style-chain[hidden] {
+  display: none;
+}
+
+.wl-style-chain[data-tone="amber"] {
+  border-color: rgba(250, 204, 21, 0.78);
+}
+
+.wl-style-chain[data-tone="emerald"] {
+  border-color: rgba(52, 211, 153, 0.82);
+}
+
+.wl-style-chain[data-tone="danger"] {
+  border-color: rgba(248, 113, 113, 0.85);
+}
+
+.wl-style-chain.is-pop {
+  animation: wlStylePop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes wlStylePop {
+  0% { transform: translateX(-50%) scale(0.92); }
+  65% { transform: translateX(-50%) scale(1.06); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+.wl-style-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wl-style-label {
+  font-family: var(--wl-font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e2e8f0;
+}
+
+.wl-style-mult {
+  font-family: var(--wl-font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: #facc15;
+}
+
+.wl-style-points {
+  font-size: 18px;
+  font-weight: 800;
+  color: #38bdf8;
+  line-height: 1.15;
+}
+
+.wl-style-chain[data-tone="amber"] .wl-style-points { color: #facc15; }
+.wl-style-chain[data-tone="emerald"] .wl-style-points { color: #34d399; }
+.wl-style-chain[data-tone="danger"] .wl-style-points { color: #f87171; }
+
+.wl-style-timer-track {
+  margin-top: 5px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+
+.wl-style-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #22d3ee, #facc15);
+  transition: width 0.08s linear;
+}
+
+/* Jet Avionics Pitch Ladder & IAS/ALT Side Tapes */
+.wl-jet-reticle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wl-jet-ladder-svg {
+  display: block;
+  width: 220px;
+  height: 140px;
+  overflow: visible;
+}
+
+.wl-jet-tape {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(7, 13, 24, 0.56);
+  border: 1px solid rgba(125, 211, 252, 0.36);
+  color: #bae6fd;
+  pointer-events: none;
+}
+
+.wl-jet-tape.is-left {
+  right: calc(50% + 124px);
+}
+
+.wl-jet-tape.is-right {
+  left: calc(50% + 124px);
+}
+
+.wl-jet-tape-tag {
+  font-family: var(--wl-font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: rgba(186, 230, 253, 0.78);
+}
+
+.wl-jet-tape strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+/* Game Menu Audio & UX Accessibility Controls */
+.wl-ux-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wl-ux-range-row,
+.wl-ux-toggle-row,
+.wl-ux-seg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--wl-game-ink);
+}
+
+.wl-ux-range-row input[type="range"] {
+  width: 126px;
+  accent-color: var(--wl-game-cyan);
+}
+
+.wl-ux-chip-row,
+.wl-ux-seg-group {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.wl-ux-chip-row .wl-hud-btn,
+.wl-ux-seg-group .wl-hud-btn {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+/* Reduce Flashing Accessibility Mode */
+body.wl-reduce-flashing .wl-speed-fx,
+body.wl-reduce-flashing .wl-style-chain.is-pop {
+  animation: none !important;
+  transition: none !important;
+}
+
+body.wl-reduce-flashing .wl-speed-fx {
+  opacity: 0.25 !important;
+}
+
+/* Hide compass & style chain during cinema mode, title modal, or menu */
+.wl-stage-shell.is-cinema-hud .wl-compass-bar,
+.wl-stage-shell.is-cinema-hud .wl-style-chain,
+.wl-stage-shell:has(#wl-welcome-modal:not([hidden]):not(.is-exiting)) .wl-compass-bar,
+.wl-stage-shell:has(#wl-welcome-modal:not([hidden]):not(.is-exiting)) .wl-style-chain {
+  display: none !important;
+}
+
+/* Responsive layout refinements for 768px and 390x844 mobile */
+@media (max-width: 768px) {
+  .wl-compass-bar {
+    display: none !important;
+  }
+
+  .wl-style-chain {
+    top: calc(max(8px, var(--wl-safe-top)) + 116px);
+    min-width: 144px;
+    padding: 5px 10px;
+  }
+
+  .wl-jet-tape {
+    display: none;
+  }
+
+  .wl-car-hud,
+  .wl-jet-hud {
+    transform: none;
+  }
+
+  .wl-mobile-pad {
+    bottom: max(16px, var(--wl-safe-bottom));
+    left: max(14px, var(--wl-safe-left));
+  }
+
+  .wl-mobile-actions {
+    bottom: max(16px, var(--wl-safe-bottom));
+    right: max(12px, var(--wl-safe-right));
+  }
+}
