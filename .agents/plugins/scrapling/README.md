@@ -35,6 +35,12 @@
 
 ---
 
+## Codex 설정
+
+프로젝트에서 Codex를 열면 `.codex/config.toml`의 `scrapling_public`이 `make_request`를 등록합니다. 실행 스크립트는 `.tmp/sanctuary-ui-tools/venv`에 설치된 Scrapling을 우선 사용합니다. 새 체크아웃에서는 [uv](https://docs.astral.sh/uv/getting-started/installation/)의 `uvx`를 PATH에 두면 스크립트가 Scrapling 0.5.4를 실행합니다.
+
+프로젝트 스킬은 [Scrapling 0.5.4](https://github.com/D4Vinci/Scrapling/tree/6877d2df11ac4b006ce55cb0f5f10a5f06b25615/agent-skill/Scrapling-Skill)와 [Hallmark 2.0.0](https://github.com/Nutlope/hallmark/tree/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/skills/hallmark)에서 가져왔습니다.
+
 ## 🚀 빠른 시작 (Quick Start)
 
 ### 1. 스텔스 브라우저 바이너리 설치
