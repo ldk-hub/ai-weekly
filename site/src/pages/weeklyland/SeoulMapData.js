@@ -1141,7 +1141,6 @@ export const SEOUL_POIS = [
   { id: "poi-express-bus", name: "고속터미널 · 센트럴시티", shortName: "고속터미널", x: 86.5, z: 470.6, zoneId: "gangnam-jamsil", kind: "station", color: "#BDB092" },
   { id: "poi-nodeul", name: "노들섬 복합문화공간", shortName: "노들섬", x: -738.1, z: 186.5, zoneId: "sunlit-meadow", kind: "landmark", color: "#34d399" },
   { id: "poi-national-museum", name: "국립중앙박물관 · 거울못", shortName: "국립박물관", x: -347.8, z: 46.6, zoneId: "tropical-lagoon", kind: "landmark", color: "#fbbf24" },
-  { id: "poi-cheongwadae", name: "청와대 본관 · 녹지원", shortName: "청와대", x: -445.0, z: -1345.3, zoneId: "alpine-winter", kind: "landmark", color: "#0ea5e9" },
   { id: "poi-changdeokgung", name: "창덕궁 · 종묘", shortName: "창덕궁·종묘", x: -158.9, z: -1185.5, zoneId: "alpine-winter", kind: "landmark", color: "#f59e0b" },
   { id: "poi-deoksugung", name: "덕수궁 대한문 · 석조전", shortName: "덕수궁", x: -439.7, z: -883.6, zoneId: "alpine-winter", kind: "landmark", color: "#fbbf24" },
   { id: "poi-myeongdong", name: "명동성당 · 명동거리", shortName: "명동성당", x: -224.2, z: -828.1, zoneId: "alpine-winter", kind: "landmark", color: "#f43f5e" },
