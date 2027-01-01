@@ -6040,11 +6040,11 @@ body.wl-park-page .header-container {
   }
 
   .wl-stage-shell.is-jet-mode .wl-zone-banner {
-    top: 176px;
+    top: calc(178px + max(8px, var(--wl-safe-top)));
   }
 
   .wl-stage-shell.is-festival-flight .sc-festival-banner {
-    top: 180px;
+    top: calc(172px + max(8px, var(--wl-safe-top)));
   }
 
   .wl-jet-btn {
@@ -6688,7 +6688,7 @@ body.wl-reduce-flashing .wl-speed-fx {
 
   /* Mobile Minimap Dock: top-right below HUD, full-width drawer when expanded */
   .wl-minimap-dock {
-    top: calc(max(8px, var(--wl-safe-top)) + 100px);
+    top: var(--wl-radar-top);
     right: max(8px, var(--wl-safe-right));
     left: auto;
     bottom: auto;
@@ -6699,7 +6699,6 @@ body.wl-reduce-flashing .wl-speed-fx {
   }
 
   .wl-minimap-dock.is-collapsed {
-    top: calc(max(8px, var(--wl-safe-top)) + 100px);
     right: max(8px, var(--wl-safe-right));
     left: auto;
     bottom: auto;
@@ -6722,11 +6721,6 @@ body.wl-reduce-flashing .wl-speed-fx {
     width: min(100%, 248px);
     aspect-ratio: 1 / 1;
     margin: 0 auto;
-  }
-
-  .wl-stage-shell.is-jet-mode .wl-minimap-dock,
-  .wl-stage-shell.is-jet-mode .wl-minimap-dock.is-collapsed {
-    top: calc(max(8px, var(--wl-safe-top)) + 148px);
   }
 
   /* Mobile Stage Modal */
