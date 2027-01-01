@@ -1440,15 +1440,15 @@ export class ParkAudioEngine {
     const now = ctx.currentTime;
     if (this._lastBoomAt && now - this._lastBoomAt < 1.8) return;
     this._lastBoomAt = now;
-    this.duckMusic(1.5, 0.32);
+    this.duckMusic(1.1, 0.23);
     const bus = this._bus("sfx");
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(115, now);
-    osc.frequency.exponentialRampToValueAtTime(28, now + 0.55);
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(139, now);
+    osc.frequency.exponentialRampToValueAtTime(35, now + 0.50);
     g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.20, now + 0.025);
+    g.gain.linearRampToValueAtTime(0.29, now + 0.028);
     g.gain.exponentialRampToValueAtTime(0.0005, now + 0.65);
     osc.connect(g);
     g.connect(bus);
@@ -1460,17 +1460,18 @@ export class ParkAudioEngine {
     crack.buffer = this._noiseBuffer;
     const pressure = ctx.createBiquadFilter();
     pressure.type = "bandpass";
-    pressure.frequency.setValueAtTime(980, now);
-    pressure.frequency.exponentialRampToValueAtTime(185, now + 0.25);
+    pressure.Q.value = 0.62;
+    pressure.frequency.setValueAtTime(1780, now);
+    pressure.frequency.exponentialRampToValueAtTime(245, now + 0.31);
     const accents = ctx.createGain();
     accents.gain.setValueAtTime(0.001, now);
-    accents.gain.linearRampToValueAtTime(0.32, now + 0.006);
-    accents.gain.exponentialRampToValueAtTime(0.012, now + 0.065);
-    accents.gain.linearRampToValueAtTime(0.19, now + 0.082);
-    accents.gain.exponentialRampToValueAtTime(0.0005, now + 0.28);
+    accents.gain.linearRampToValueAtTime(0.49, now + 0.005);
+    accents.gain.exponentialRampToValueAtTime(0.018, now + 0.055);
+    accents.gain.linearRampToValueAtTime(0.31, now + 0.084);
+    accents.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
     crack.connect(pressure).connect(accents).connect(bus);
     crack.start(now);
-    crack.stop(now + 0.30);
+    crack.stop(now + 0.36);
   }
 
   dispose() {

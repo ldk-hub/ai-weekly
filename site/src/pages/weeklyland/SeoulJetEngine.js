@@ -14,12 +14,17 @@ import { sampleSeoulRiverCarve } from "./SeoulMapData.js";
  */
 
 const MACH_1_KMH = 1225;
-const SONIC_WAKE_SECONDS = 1.12;
+const SONIC_WAKE_SECONDS = 1.28;
 const KMH_TO_UNIT_S = 1 / 12.2; // 1225 km/h ≈ 100.4 u/s (4600m 서울 도심을 ~45초에 쾌속 횡단)
 const CITY_SOFT_RADIUS = 1980;
 const MAX_ALTITUDE = 380;
 const MIN_WATER_CLEARANCE = 8.0;
 const MIN_GROUND_CLEARANCE = 12.0;
+
+function getSonicApproach(state) {
+  return state.abActive && state.sonicArmed
+    ? THREE.MathUtils.smoothstep(state.mach, 0.80, 0.99) : 0;
+}
 
 export const SEOUL_JET_SPECS = [
   {
@@ -166,13 +171,13 @@ function buildSonicFronts() {
       varying float vLayer;
       void main() {
         vLayer = aLayer;
-        float delay = aLayer * 0.095;
+        float delay = aLayer * 0.113;
         vPhase = clamp((uProgress - delay) / (1.0 - delay), 0.0, 1.0);
         vRadius = length(position.xy);
         vDirection = position.xy / max(vRadius, 0.001);
-        float spread = 3.3 + 11.6 * pow(vPhase, 0.72);
-        float curvedLip = (1.0 - vRadius) * spread * 0.62;
-        vec3 p = vec3(position.xy * spread, 1.5 - 1.75 * aLayer - 5.5 * vPhase + curvedLip);
+        float spread = 2.4 + 13.4 * (1.0 - pow(max(1.0 - vPhase, 0.0001), 1.65));
+        float curvedLip = (1.0 - vRadius) * spread * 0.94;
+        vec3 p = vec3(position.xy * spread * vec2(1.0, 0.84), 1.65 - 2.15 * aLayer - 6.3 * vPhase + curvedLip);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       }
     `,
@@ -184,14 +189,14 @@ function buildSonicFronts() {
       varying float vLayer;
       ${NOISE_GLSL}
       void main() {
-        float n = noiseJet(vDirection * 9.0 + vec2(vLayer, vPhase * 2.8));
-        float radius = vRadius + (n - 0.5) * (0.018 + vPhase * 0.026);
-        float crest = smoothstep(0.89, 0.945, radius) * (1.0 - smoothstep(0.956, 1.0, radius));
+        float n = noiseJet(vDirection * 13.0 + vec2(vLayer, vPhase * 3.1));
+        float radius = vRadius + (n - 0.5) * (0.028 + vPhase * 0.045);
+        float crest = smoothstep(0.91, 0.949, radius) * (1.0 - smoothstep(0.958, 0.988, radius));
         float haze = smoothstep(0.74, 0.87, radius) * (1.0 - smoothstep(0.95, 1.0, radius));
-        float envelope = smoothstep(0.0, 0.12, vPhase) * (1.0 - smoothstep(0.32, 0.82, vPhase));
-        vec3 cool = mix(vec3(0.16, 0.43, 0.68), vec3(0.41, 0.52, 0.82), vLayer * 0.5);
-        vec3 tint = mix(cool, vec3(1.13, 1.28, 1.38), crest * 0.86);
-        float alpha = (0.23 * haze + 0.70 * crest) * envelope * uStrength * (0.69 + 0.31 * n);
+        float envelope = smoothstep(0.0, 0.07, vPhase) * (1.0 - smoothstep(0.29, 0.86, vPhase));
+        vec3 cool = mix(vec3(0.09, 0.40, 0.62), vec3(0.39, 0.47, 0.67), vLayer * 0.5);
+        vec3 tint = mix(cool, vec3(0.98, 1.19, 1.34), crest * 0.82);
+        float alpha = (0.30 * haze + 0.70 * crest) * envelope * uStrength * (0.56 + 0.44 * n);
         gl_FragColor = vec4(tint, alpha);
       }
     `,
@@ -399,7 +404,8 @@ export function stepJetKinematics(state, input, dt, spec, env = {}) {
     state.sonicArmed = false;
     state.vaporTimer = SONIC_WAKE_SECONDS;
   } else if (state.vaporTimer > 0) {
-    state.vaporTimer = Math.max(0, state.vaporTimer - stepDt);
+    const fxDt = Number.isFinite(env.presentationDt) ? Math.max(stepDt, Math.min(env.presentationDt, 0.12)) : stepDt;
+    state.vaporTimer = Math.max(0, state.vaporTimer - fxDt);
   }
 
   // 요(Yaw) 회전 & 자동 뱅킹 롤 커플링
@@ -743,22 +749,26 @@ export class SeoulJetEngine {
       this._sonicVelocity.set(state.vx, state.vy, state.vz);
       fronts.quaternion.copy(visual.root.quaternion);
     }
-    const visible = !this._reducedMotion && state.vaporTimer > 0;
-    fronts.visible = visible;
-    visual.vaporCone.visible = visible && !cockpit;
-    if (!visible) return;
+    const breaking = state.vaporTimer > 0;
+    const approach = this._reducedMotion ? 0 : getSonicApproach(state);
+    const strength = reduceFlashing || this._reducedMotion ? 0.46 : 1;
+    fronts.visible = !this._reducedMotion && breaking;
+    if (fronts.visible) {
+      fronts.position.copy(this._sonicOrigin).addScaledVector(this._sonicVelocity, seconds * 0.78);
+      fronts.material.uniforms.uProgress.value = progress;
+      fronts.material.uniforms.uStrength.value = strength;
+    }
 
-    const strength = reduceFlashing ? 0.44 : 1;
-    fronts.position.copy(this._sonicOrigin).addScaledVector(this._sonicVelocity, seconds * 0.74);
-    fronts.material.uniforms.uProgress.value = progress;
-    fronts.material.uniforms.uStrength.value = strength;
+    visual.vaporCone.visible = !cockpit && (breaking || approach > 0.20);
+    if (!visual.vaporCone.visible) return;
     const vapor = visual.vaporMat.uniforms;
-    vapor.uProgress.value = progress;
+    vapor.uProgress.value = breaking ? progress : 0;
     vapor.uTime.value = this._time % 120;
-    vapor.uOpacity.value = strength * (0.80 + wetness * 0.20) * THREE.MathUtils.smoothstep(progress, 0, 0.075) *
-      (1 - THREE.MathUtils.smoothstep(progress, 0.24, 0.83));
-    const radius = 0.84 + progress * 0.67;
-    visual.vaporCone.scale.set(radius, radius, 1 + progress * 0.52);
+    const visibility = breaking ? (1 - THREE.MathUtils.smoothstep(progress, 0.17, 0.76)) * 0.94 : approach * 0.32;
+    vapor.uOpacity.value = strength * (0.79 + wetness * 0.21) * visibility;
+    const spread = breaking && !this._reducedMotion ? progress : 0;
+    const radius = breaking ? 0.87 + spread * 0.76 : 0.61 + approach * 0.26;
+    visual.vaporCone.scale.set(radius, radius, 0.93 + spread * 0.58);
   }
 
   update(dt, input = {}, env = {}) {
@@ -773,6 +783,7 @@ export class SeoulJetEngine {
         groundY: gy,
         waterLevel: this.terrain?.waterLevel ?? -1.0,
         landmarkColliders: this.landmarkColliders,
+        presentationDt: env.presentationDt,
       });
       this.state.inLowRiverSkim =
         sampleSeoulRiverCarve(this.state.x, this.state.z) < -0.05 &&
@@ -810,9 +821,9 @@ export class SeoulJetEngine {
       mat.uniforms.uThrottle.value += (throttle - mat.uniforms.uThrottle.value) * Math.min(1, stepDt * 9);
     }
     v.glow.color.setHex(this.state.abActive ? 0xffaf66 : 0x6b493a).multiplyScalar(this.state.abActive ? 3.2 : 0.44);
-    const strobeOn = !this._reducedMotion && this._time % 1.7 < 0.13;
+    const strobeOn = !this._reducedMotion && !env.reduceFlashing && this._time % 1.7 < 0.13;
     v.strobeMat.color.setHex(0xdaebff).multiplyScalar(strobeOn ? 2.5 : 0.46);
-    const beaconOn = !this._reducedMotion && this._time % 1.4 < 0.18;
+    const beaconOn = !this._reducedMotion && !env.reduceFlashing && this._time % 1.4 < 0.18;
     v.beaconMat.color.setHex(0xd74133).multiplyScalar(beaconOn ? 2.3 : 0.43);
     v.lightGroup.visible = Boolean(this.active && !this.festivalFlight && env.volumetric && !env.cockpit && (isNight || wetness > 0.4) && this.state.altitude < 115);
     v.landingBeamMat.uniforms.uOpacity.value = (0.06 + wetness * 0.17) * (1 - THREE.MathUtils.smoothstep(this.state.altitude, 65, 115));
@@ -888,6 +899,7 @@ export class SeoulJetEngine {
       pullUpWarning: Boolean(s.pullUpWarning),
       perimeterWarning: Boolean(s.perimeterWarning),
       crossedMach1: Boolean(s.crossedMach1),
+      sonicApproach: getSonicApproach(s),
       sonicProgress: s.vaporTimer > 0 ? 1 - s.vaporTimer / SONIC_WAKE_SECONDS : null,
       inLowRiverSkim: Boolean(s.inLowRiverSkim),
       cockpitEye: this.spec.cockpitEye,

@@ -29,6 +29,16 @@ assert.equal(jet.getTelemetry().maxKmh, 1350);
 assert.equal(jet.getParticleEmissionState().nozzlePositions.length, 2, "KF-21 must expose 2 nozzles");
 const modelScale = new THREE.Vector3().setFromMatrixScale(jet.getTelemetry().rootMatrixWorld);
 assert.ok(Math.abs(modelScale.x - 0.85) < 1e-6 && Math.abs(modelScale.z - modelScale.x) < 1e-6);
+const { position: wingPosition, uv: wingUv } = scene.getObjectByName("SeoulJet_kf21-boramae")
+  .getObjectByName("Swept wing").geometry.attributes;
+const wingHeight = (include) => {
+  const values = [];
+  for (let i = 0; i < wingUv.count; i++) {
+    if (include(wingUv.getX(i))) values.push(wingPosition.getY(i));
+  }
+  return Math.max(...values) - Math.min(...values);
+};
+assert.ok(wingHeight((u) => u > 0.93) < wingHeight((u) => u < 0.1) * 0.58, "outer wing must taper to a thin edge");
 
 const swapped = jet.cycleJet(1);
 assert.equal(swapped.id, "t50b-black-eagles");
@@ -39,13 +49,15 @@ jet.cycleJet(1); // back to KF-21
 
 // 3. 피치 클램프 + 애프터버너 마하 1.0 돌파 검증
 let boomCount = 0;
+let maxApproach = 0;
 const pressureFronts = scene.getObjectByName("Sonic pressure fronts");
 assert.equal(pressureFronts.geometry.instanceCount, 3);
 for (let i = 0; i < 120; i++) {
-  jet.update(1 / 30, { forward: true, afterburner: true }, { isNight: false });
+  jet.update(1 / 30, { forward: true, afterburner: true }, { isNight: false, presentationDt: 1 / 30 });
   const t = jet.getTelemetry();
   assert.ok(t.pitchDeg <= 48 && t.pitchDeg >= -48, `pitch must clamp safely, got ${t.pitchDeg}`);
   assert.ok(Number.isFinite(t.x) && Number.isFinite(t.y) && Number.isFinite(t.z), "coords must stay finite");
+  if (t.sonicApproach > maxApproach) maxApproach = t.sonicApproach;
   if (t.crossedMach1) {
     boomCount++;
     assert.equal(t.sonicProgress, 0);
@@ -53,6 +65,7 @@ for (let i = 0; i < 120; i++) {
   }
 }
 assert.equal(boomCount, 1, "afterburner must trigger one sonic boom during sustained acceleration");
+assert.ok(maxApproach >= 0.48, `sonicApproach must ramp before Mach 1, got ${maxApproach}`);
 assert.equal(jet.getTelemetry().kmh, 1350);
 assert.equal(jet.getTelemetry().sonicProgress, null);
 assert.equal(pressureFronts.visible, false, "pressure fronts must expire after the shockwave");

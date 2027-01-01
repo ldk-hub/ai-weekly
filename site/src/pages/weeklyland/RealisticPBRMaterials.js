@@ -1526,6 +1526,11 @@ export function createSeoulGradeShader() {
       uSnowAmount: { value: 0 },
       uVignette: { value: 0.16 },
       uContrast: { value: 1.027 },
+      uSonicCenter: { value: new THREE.Vector2(0.5, 0.5) },
+      uSonicPhase: { value: 0 },
+      uSonicStrength: { value: 0 },
+      uSonicMotion: { value: 0 },
+      uSonicAspect: { value: 1 },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -1545,6 +1550,11 @@ export function createSeoulGradeShader() {
       uniform float uSnowAmount;
       uniform float uVignette;
       uniform float uContrast;
+      uniform vec2 uSonicCenter;
+      uniform float uSonicPhase;
+      uniform float uSonicStrength;
+      uniform float uSonicMotion;
+      uniform float uSonicAspect;
       varying vec2 vUv;
 
       float gradeHash(vec2 p) {
@@ -1563,25 +1573,48 @@ export function createSeoulGradeShader() {
         float sunset = clamp(uSunsetFactor, 0.0, 1.0);
         float snow = clamp(uSnowAmount, 0.0, 1.0);
 
-        vec4 baseTex = texture2D(tDiffuse, vUv);
+        vec2 sceneUv = vUv;
+        vec2 sonicFringe = vec2(0.0);
+        float compression = 0.0;
+        float pressureRim = 0.0;
+        if (uSonicStrength > 0.001) {
+          float impulse = uSonicStrength * (1.0 - smoothstep(0.23, 0.92, uSonicPhase));
+          vec2 pressure = vUv - uSonicCenter;
+          vec2 aspect = max(vec2(uSonicAspect, 1.0 / uSonicAspect), vec2(1.0));
+          float radius = length(pressure * aspect);
+          float wave = mix(0.10, 1.38, 1.0 - pow(max(1.0 - clamp(uSonicPhase, 0.0, 1.0), 0.0001), 2.1));
+          float band = (radius - wave) / (0.065 + 0.044 * uSonicPhase);
+          float front = exp(-band * band);
+          float wake = exp(-(band + 1.45) * (band + 1.45));
+          float motion = impulse * uSonicMotion;
+          vec2 push = pressure / max(radius, 0.001);
+          sceneUv = clamp(vUv + push * ((front - 0.62 * wake) * 0.052 * motion), 0.0, 1.0);
+          sonicFringe = push * front * 0.0065 * motion;
+          compression = wake * motion;
+          pressureRim = front * motion + edgeMask * impulse * (1.0 - uSonicMotion) * 0.23;
+        }
+        vec4 baseTex = texture2D(tDiffuse, sceneUv);
         vec3 col = baseTex.rgb;
 
         // 1. Subtle physical corner lens dispersion (0.0007 resting, ramping cleanly with speed boost)
         vec2 dir = radial > 0.0001 ? centered / radial : vec2(0.0);
         float shift = (0.00045 + boost * 0.0022) * edgeMask;
-        float caMix = (0.17 + boost * 0.38) * (1.0 - uFlight * 0.70);
-        float rSample = texture2D(tDiffuse, clamp(vUv + dir * shift, 0.0, 1.0)).r;
-        float bSample = texture2D(tDiffuse, clamp(vUv - dir * shift, 0.0, 1.0)).b;
+        float caMix = max((0.17 + boost * 0.38) * (1.0 - uFlight * 0.70), pressureRim * 0.58);
+        vec2 separation = dir * shift + sonicFringe;
+        float rSample = texture2D(tDiffuse, clamp(sceneUv + separation, 0.0, 1.0)).r;
+        float bSample = texture2D(tDiffuse, clamp(sceneUv - separation, 0.0, 1.0)).b;
         col.r = mix(col.r, rSample, caMix);
         col.b = mix(col.b, bSample, caMix);
+        col *= 1.0 - compression * 0.31;
+        col += vec3(0.055, 0.19, 0.29) * pressureRim * 0.43;
 
         // 2. Optical film Halation (warm crimson-amber emulsion halo around bright highlights, strongest at night/sunset)
         float halWeight = 0.025 + night * 0.045 + sunset * 0.037 + uFestival * 0.07;
         vec2 hOff = vec2(0.0032, 0.0056);
-        vec3 h1 = texture2D(tDiffuse, clamp(vUv + vec2( hOff.x,  0.0), 0.0, 1.0)).rgb;
-        vec3 h2 = texture2D(tDiffuse, clamp(vUv + vec2(-hOff.x,  0.0), 0.0, 1.0)).rgb;
-        vec3 h3 = texture2D(tDiffuse, clamp(vUv + vec2( 0.0,  hOff.y), 0.0, 1.0)).rgb;
-        vec3 h4 = texture2D(tDiffuse, clamp(vUv + vec2( 0.0, -hOff.y), 0.0, 1.0)).rgb;
+        vec3 h1 = texture2D(tDiffuse, clamp(sceneUv + vec2( hOff.x,  0.0), 0.0, 1.0)).rgb;
+        vec3 h2 = texture2D(tDiffuse, clamp(sceneUv + vec2(-hOff.x,  0.0), 0.0, 1.0)).rgb;
+        vec3 h3 = texture2D(tDiffuse, clamp(sceneUv + vec2( 0.0,  hOff.y), 0.0, 1.0)).rgb;
+        vec3 h4 = texture2D(tDiffuse, clamp(sceneUv + vec2( 0.0, -hOff.y), 0.0, 1.0)).rgb;
         vec3 avgBlur = (h1 + h2 + h3 + h4) * 0.25;
         float blurPeak = max(avgBlur.r, max(avgBlur.g, avgBlur.b));
         float halMask = smoothstep(1.03, 2.3, blurPeak);

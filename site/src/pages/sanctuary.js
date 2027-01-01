@@ -2065,10 +2065,18 @@ class WeeklyLandApp {
       const el = document.getElementById(id);
       if (!el) return;
       const setOn = (on) => { this._jetHudHold[key] = on; };
-      el.addEventListener("pointerdown", (e) => { e.stopPropagation(); setOn(true); });
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        e.stopPropagation();
+        try { el.setPointerCapture?.(e.pointerId); } catch {}
+        setOn(true);
+      });
       el.addEventListener("pointerup", () => setOn(false));
-      el.addEventListener("pointerleave", () => setOn(false));
+      el.addEventListener("pointerleave", (e) => {
+        if (!el.hasPointerCapture?.(e.pointerId)) setOn(false);
+      });
       el.addEventListener("pointercancel", () => setOn(false));
+      el.addEventListener("lostpointercapture", () => setOn(false));
     };
     bindJetHold("btn-jet-ab", "afterburner");
     bindJetHold("btn-jet-brake", "airbrake");
@@ -2132,7 +2140,7 @@ class WeeklyLandApp {
       if (!silent) {
         this.audio?.playClick(820);
         this.hud?.showToast(
-          `${this.jet.spec.name} 출격! W 상승 · S 하강 · A/D 선회 · Shift 애프터버너 · Q 배럴롤/연막 · C 기체교체 · V 조종석 · F 착륙`,
+          `${this.jet.spec.name} 출격 · Shift 또는 버너를 길게 눌러 음속 돌파 · W/S 상승·하강 · A/D 선회`,
           4800
         );
       }
@@ -2221,6 +2229,8 @@ class WeeklyLandApp {
     setHudText(h.tapeIas, String(tele.kmh));
     setHudText(h.tapeAlt, String(tele.altitude));
     const course = this.jet.festivalFlight;
+    const sonicImpact = tele.sonicProgress !== null;
+    const approachingMach = tele.sonicApproach >= 0.48;
     if (h.abFill) h.abFill.style.width = `${course ? Math.round(course.progress * 100) : tele.abFuel}%`;
     setHudText(h.abLabel, course ? "코스" : "AB");
     if (h.hud) {
@@ -2235,21 +2245,26 @@ class WeeklyLandApp {
       const jetHigh = Boolean(tele.abActive || tele.mach >= 0.92);
       h.fx.classList.toggle("is-active", jetHigh);
       h.fx.classList.remove("is-in-water");
-      const glow = tele.mach >= 1.0 ? 1.0 : tele.abActive ? 0.78 : Math.max(0, (tele.mach - 0.85) * 3.5);
+      const glow = sonicImpact ? 1 - tele.sonicProgress * 0.55 : tele.abActive ? 0.38 + tele.sonicApproach * 0.16 : 0.28;
       const glowStr = Math.min(1, glow).toFixed(2);
       if (h.fx.style.getPropertyValue("--fx-boost") !== glowStr) h.fx.style.setProperty("--fx-boost", glowStr);
       if (h.fx.style.getPropertyValue("--fx-drift") !== "0") h.fx.style.setProperty("--fx-drift", "0");
     }
-    const alertTxt = tele.pullUpWarning ? "PULL UP" : tele.perimeterWarning ? "TURN BACK" : tele.mach >= 1.0 ? `MACH ${tele.mach.toFixed(2)}` : "";
+    const flightWarning = tele.pullUpWarning ? "PULL UP" : tele.perimeterWarning ? "TURN BACK" : "";
+    const alertTxt = flightWarning || (sonicImpact ? "음속 돌파" : approachingMach ? "마하 1 접근"
+      : tele.mach >= 1.0 ? `MACH ${tele.mach.toFixed(2)}` : "");
     if (h.alert) {
       h.alert.hidden = !alertTxt;
+      h.alert.classList.toggle("is-sonic", !flightWarning && (approachingMach || sonicImpact));
       if (alertTxt) setHudText(h.alert, alertTxt);
     }
     const statusTxt = course ? "한강 축제 관람 비행" : tele.pullUpWarning
       ? "저고도 주의 · W 상승"
       : tele.perimeterWarning
         ? "도심 경계 · 자동 복귀 선회"
-        : tele.abActive
+        : approachingMach
+          ? "마하 1 접근 · 버너 유지"
+          : tele.abActive
           ? "애프터버너 가동"
           : tele.smokeActive
             ? "에어쇼 연막 ON · Q 토글"
@@ -3930,7 +3945,7 @@ class WeeklyLandApp {
     const isFlying = isFlyingNow;
     const jetWeather = { isNight, rainWetness: this._rainWetness, cameraPos: this.cameraRig.camera.position,
       volumetric: this.perf.volumetric, cockpit: this.cameraRig.mode === "jet_cockpit",
-      reduceFlashing: this._reduceFlashing, festivalDt };
+      reduceFlashing: this._reduceFlashing, festivalDt, presentationDt: rawDt };
     let jetTele = null;
     if (isFlying) {
       const gpSteer = gpState?.steerX || 0;
@@ -3962,7 +3977,7 @@ class WeeklyLandApp {
       this.styleChain?.sampleJetFrame(dt, jetTele);
       if (jetTele.crossedMach1) {
         this.audio.playSonicBoom?.();
-        this.cameraRig.addTrauma(0.22);
+        this.cameraRig.addTrauma(0.42);
         this.styleChain?.addTrick(`SONIC BOOM M${jetTele.mach.toFixed(2)}`, 400, { tone: "amber" });
         this.hud?.showToast(`음속 돌파! MACH ${jetTele.mach.toFixed(2)}`, 2000);
       }
@@ -4055,7 +4070,7 @@ class WeeklyLandApp {
     }
     const craftStats = this.craft?.getStats() || preStats;
     const boostFov01 = isFlying && jetTele
-      ? (jetTele.abActive ? 1.0 : Math.min(0.55, jetTele.kmh / 1350))
+      ? (jetTele.abActive ? 0.57 : Math.min(0.40, jetTele.kmh / jetTele.maxKmh))
       : isDriving && carTele
         ? (carTele.boosting ? 1.0 : Math.min(0.45, carTele.kmh / 260))
       : craftStats.boostActive
@@ -4075,12 +4090,32 @@ class WeeklyLandApp {
         ...this.jet.state,
         cockpitEye: jetTele.cockpitEye,
         rootMatrixWorld: jetTele.rootMatrixWorld,
+        sonicApproach: jetTele.sonicApproach,
         sonicProgress: jetTele.sonicProgress,
       } : null,
       festivalTarget: this.jet?.festivalFlight ? this.atmosphere.fireworkShow.aim : null,
       panInput: this.cameraRig.mode === "drone" || this.cameraRig.mode === "architect" ? this.keys : null,
+      presentationDt: rawDt,
     });
     this.cameraRig.camera.updateMatrixWorld();
+    if (this.gradePass?.uniforms) {
+      const uniforms = this.gradePass.uniforms;
+      const phase = jetTele?.sonicProgress;
+      uniforms.uSonicStrength.value = phase == null ? 0 : (this._reduceFlashing ? 0.46 : 1);
+      if (phase != null) {
+        const camera = this.cameraRig.camera;
+        const screen = this._tmpSonicCenter ??= new THREE.Vector3();
+        screen.set(jetTele.x, jetTele.y, jetTele.z).project(camera);
+        const center = uniforms.uSonicCenter.value.set(0.5, 0.5);
+        if (this.cameraRig.mode === "jet_chase" && screen.z > -1 && screen.z < 1) {
+          center.set(THREE.MathUtils.clamp(screen.x * 0.5 + 0.5, 0.18, 0.82),
+            THREE.MathUtils.clamp(screen.y * 0.5 + 0.5, 0.18, 0.82));
+        }
+        uniforms.uSonicPhase.value = phase;
+        uniforms.uSonicMotion.value = this.cameraRig.getMotionScale();
+        uniforms.uSonicAspect.value = Math.max(0.35, camera.aspect);
+      }
+    }
     this._syncSunLighting(skyState.sunDir, atmoCenter, { flight: isFlying, rain: isRaining, night: isNight });
 
     // Codex P1 #9: 카메라 갱신 직후 God-ray 투영 및 MotionBlur 속도 계산(1프레임 지연 제거 + 비활성 패스 카피 스킵)

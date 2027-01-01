@@ -65,27 +65,32 @@ async function runSonicBoom(page) {
       const { mach, x, y, z } = jet.state;
       if (mach < 0.95 || mach >= 1) return false;
       const camera = cameraRig.camera.position;
-      return Math.hypot(camera.x - x, camera.y - y, camera.z - z);
+      return { distance: Math.hypot(camera.x - x, camera.y - y, camera.z - z), fov: cameraRig.camera.fov };
     }, null, { timeout: 65000, polling: "raf" });
-    const approachDistance = await close.jsonValue();
+    const approach = await close.jsonValue();
     const release = await page.waitForFunction(() => {
-      const { jet, cameraRig, audio } = window.__weeklyland;
+      const { jet, cameraRig, audio, gradePass } = window.__weeklyland;
       const { x, y, z } = jet.state;
       const { mach, sonicProgress } = jet.getTelemetry();
       const fronts = jet.group.getObjectByName("Sonic pressure fronts");
-      if (sonicProgress === null || sonicProgress < 0.26 || sonicProgress > 0.62 || !fronts?.visible) return false;
+      if (sonicProgress === null || sonicProgress < 0.20 || sonicProgress > 0.54 || !fronts?.visible) return false;
       const camera = cameraRig.camera.position;
       return {
         mach, sonicProgress, distance: Math.hypot(camera.x - x, camera.y - y, camera.z - z),
+        fov: cameraRig.camera.fov,
+        refraction: gradePass.uniforms.uSonicStrength.value * gradePass.uniforms.uSonicMotion.value,
         fronts: fronts.geometry.instanceCount, audioTriggered: Number.isFinite(audio._lastBoomAt),
       };
     }, null, { timeout: 65000, polling: "raf" });
     const burst = await release.jsonValue();
-    assert.ok(burst.distance > approachDistance + 8, "boom must pull the chase camera visibly back");
+    assert.ok(burst.distance > approach.distance + 10, JSON.stringify({ approach, burst }));
+    assert.ok(burst.fov > approach.fov + 11, "the field of view must widen on the pressure hit");
+    assert.ok(burst.refraction > 0.8, "the scene must render the pressure-wave refraction");
     assert.equal(burst.fronts, 3, "all three pressure layers must render on the sonic event");
     await page.screenshot({ path: path.join(outDir, "sonic-boom-kf21.png") });
     await page.waitForFunction(() => window.__weeklyland.jet.state.kmh === 1350, null, { timeout: 20000 });
-    return { approachDistance, ...burst, topKmh: 1350 };
+    await page.waitForFunction(() => window.__weeklyland.gradePass.uniforms.uSonicStrength.value === 0);
+    return { approach, ...burst, topKmh: 1350 };
   } finally {
     await page.keyboard.up("ShiftLeft");
   }
@@ -104,6 +109,7 @@ async function runDesktop(browser) {
     assert.equal(kf21Hud.overflowX, 0, "desktop jet overflowX must be 0");
     assert.equal(kf21Hud.clipped.length, 0, `desktop jet clipped: ${JSON.stringify(kf21Hud.clipped)}`);
     assert.equal(kf21Hud.overlaps.length, 0, `desktop jet overlaps: ${JSON.stringify(kf21Hud.overlaps)}`);
+    await page.screenshot({ path: path.join(outDir, "kf21-cruise-detail.png") });
 
     // 상승 + 우측 뱅킹 + 애프터버너 가동 -> 마하 가속 캡처
     await page.keyboard.down("KeyW");
@@ -159,6 +165,31 @@ async function runDesktop(browser) {
   }
 }
 
+async function runTouchSonicBoom(page, context) {
+  const button = page.locator("#btn-mob-jet-ab");
+  await button.waitFor({ state: "visible" });
+  const bounds = await button.boundingBox();
+  const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+  try {
+    await page.waitForFunction(() => window.__weeklyland.jet.state.abActive);
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ ...point, y: point.y - bounds.height * 0.8 }],
+    });
+    await page.waitForFunction(() => {
+      const app = window.__weeklyland;
+      return app.jet.state.mach >= 1 && app.gradePass.uniforms.uSonicStrength.value > 0;
+    }, null, { timeout: 65000 });
+    await page.screenshot({ path: path.join(outDir, "portrait-sonic-boom.png") });
+  } finally {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
+  }
+  await page.waitForFunction(() => !window.__weeklyland.jet.state.abActive);
+}
+
 async function runMobile(browser, orientation, viewport) {
   const { context, page, errors } = await openScene(browser, {
     viewport,
@@ -188,6 +219,7 @@ async function runMobile(browser, orientation, viewport) {
     assert.equal(mobHud.overflowX, 0, `mobile jet overflowX must be 0, got ${mobHud.overflowX}`);
     assert.equal(mobHud.clipped.length, 0, `mobile jet clipped: ${JSON.stringify(mobHud.clipped)}`);
     assert.equal(mobHud.overlaps.length, 0, `mobile jet overlaps: ${JSON.stringify(mobHud.overlaps)}`);
+    if (orientation === "portrait") await runTouchSonicBoom(page, context);
     await page.tap("#btn-minimap-toggle");
     await page.tap("#btn-minimap-expand");
     await page.locator("#wl-mm-search").waitFor({ state: "visible" });
@@ -217,7 +249,7 @@ async function runMobile(browser, orientation, viewport) {
     assert.ok(dockDistance < 1, `map selection must reach the dock, distance: ${dockDistance}`);
     assert.deepEqual(errors, [], `mobile jet errors: ${errors.join("\n")}`);
 
-    return { mobHud, dockDistance, errors: errors.length };
+    return { mobHud, dockDistance, touchBoom: orientation === "portrait", errors: errors.length };
   } finally {
     await context.close();
   }

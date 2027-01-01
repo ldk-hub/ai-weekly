@@ -5869,6 +5869,19 @@ body.wl-park-page .header-container {
   display: none;
 }
 
+.wl-jet-alert.is-sonic {
+  background: #0e293c;
+  border: 1px solid #7edcff;
+  color: #e6f8ff;
+}
+
+#btn-jet-ab,
+#btn-jet-brake,
+#btn-mob-jet-ab,
+#btn-mob-jet-brake {
+  touch-action: none;
+}
+
 .wl-jet-hud {
   position: absolute;
   left: 50%;
@@ -6457,6 +6470,12 @@ body[data-hud-scale="large"] {
   100% { transform: translateX(-50%) scale(1); }
 }
 
+@keyframes wlStylePopMobile {
+  0% { transform: scale(0.92); }
+  65% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
 .wl-style-top {
   display: flex;
   align-items: center;
@@ -6636,6 +6655,14 @@ body.wl-reduce-flashing .wl-speed-fx {
     transform: none;
     min-width: 136px;
     padding: 5px 9px;
+  }
+
+  .wl-style-chain.is-pop {
+    animation-name: wlStylePopMobile;
+  }
+
+  .wl-stage-shell.is-jet-mode .wl-style-chain {
+    top: calc(max(8px, var(--wl-safe-top)) + 144px);
   }
 
   .wl-jet-tape {
