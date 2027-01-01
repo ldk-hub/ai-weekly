@@ -72,9 +72,13 @@ export function isInsideYeongdeungpoHD(x, z, pad = 0) {
   );
 }
 /** 교량 주행 상판 높이 오프셋 및 진입 경사로 길이(SSOT: 물리·랜드마크·도로 리본·분수 공용) */
-export const SEOUL_BRIDGE_DECK_OFFSET = 4.2;
+// The tallest cruise-vessel antenna is about 4.5 world units above the hull
+// origin. Allow for bobbing and the full depth of the concrete box girder.
+export const SEOUL_NAVIGATION_CLEARANCE = 5.1;
+export const SEOUL_BRIDGE_DECK_OFFSET = 7.1;
 export const SEOUL_BRIDGE_DECK_Y = SEOUL_WATER_LEVEL + SEOUL_BRIDGE_DECK_OFFSET;
-export const SEOUL_BRIDGE_RAMP_LEN = 40;
+export const SEOUL_BRIDGE_RAMP_LEN = 68;
+export const SEOUL_BRIDGE_SIDEWALK = 0.78;
 
 // Single uniform distortion-free affine projection shared with scripts/sanctuary/fetch_seoul_osm.mjs
 export const SEOUL_PROJECTION = {
@@ -250,15 +254,15 @@ export const SEOUL_HILLS = [
 export const SEOUL_BRIDGES = [
   { id: "bridge-yanghwa", name: "양화대교", x1: -1626.9, z1: -465.7, x2: -1755.1, z2: -230.9, width: 10.6, color: 0x0ea5e9, style: "yanghwa_twin_arch" },
   { id: "bridge-seogang", name: "서강대교", x1: -1229.5, z1: -396.9, x2: -1333.1, z2: -117.7, width: 10.4, color: 0xdc2626, style: "seogang_nielsen" },
-  { id: "bridge-mapo", name: "마포대교", x1: -1014.8, z1: -279.7, x2: -1151.9, z2: -17.4, width: 11.4, color: 0x475569, style: "haunched_girder" },
+  { id: "bridge-mapo", name: "마포대교", x1: -1014.8, z1: -279.7, x2: -1151.9, z2: -17.4, width: 11.4, lanes: 10, color: 0x475569, style: "haunched_girder" },
   { id: "bridge-wonhyo", name: "원효대교", x1: -870.9, z1: -138.0, x2: -1014.6, z2: 135.7, width: 10.4, color: 0xd97706, style: "wonhyo_cantilever" },
   { id: "bridge-hangang-rail", name: "한강철교 (1호선)", x1: -759.2, z1: 44.4, x2: -865.2, z2: 233.1, width: 8.6, color: 0x1d4ed8, style: "truss" },
   { id: "bridge-hangang", name: "한강대교", x1: -696.1, z1: 85.5, x2: -755.7, z2: 299.7, width: 11.2, color: 0x64748b, style: "hangang_twin_arch" },
   { id: "bridge-dongjak", name: "동작대교", x1: -314.3, z1: 226.4, x2: -347.8, z2: 506.2, width: 10.8, color: 0x3b82f6, style: "dongjak_6arch" },
   { id: "bridge-banpo", name: "반포대교 · 잠수교", x1: -62.7, z1: 110.1, x2: -81.5, z2: 372.0, width: 11.4, color: 0x38bdf8, style: "banpo_double_rainbow" },
-  { id: "bridge-hannam", name: "한남대교", x1: 194.2, z1: -128.8, x2: 282.5, z2: 93.2, width: 11.8, color: 0x64748b, style: "haunched_girder" },
+  { id: "bridge-hannam", name: "한남대교", x1: 194.2, z1: -128.8, x2: 282.5, z2: 93.2, width: 11.8, lanes: 12, color: 0x64748b, style: "haunched_girder" },
   { id: "bridge-dongho", name: "동호대교", x1: 345.3, z1: -357.5, x2: 432.6, z2: -66.6, width: 10.8, color: 0xd97706, style: "dongho_warren" },
-  { id: "bridge-seongsu", name: "성수대교", x1: 550.2, z1: -467.4, x2: 656.8, z2: -122.1, width: 10.8, color: 0x0d9488, style: "seongsu_gerber" },
+  { id: "bridge-seongsu", name: "성수대교", x1: 550.2, z1: -467.4, x2: 656.8, z2: -122.1, width: 10.8, lanes: 8, color: 0x0d9488, style: "seongsu_gerber" },
   { id: "bridge-yeongdong", name: "영동대교", x1: 952.9, z1: -212.9, x2: 1064.6, z2: 75.7, width: 10.8, color: 0x64748b, style: "haunched_girder" },
   { id: "bridge-cheongdam", name: "청담대교", x1: 1133.7, z1: -121.3, x2: 1220.5, z2: 237.0, width: 10.8, color: 0x475569, style: "cheongdam_double_rail" },
   { id: "bridge-jamsil", name: "잠실대교", x1: 1591.8, z1: -97.5, x2: 1656.2, z2: 177.6, width: 11.4, color: 0x64748b, style: "jamsil_weir" },
@@ -267,6 +271,12 @@ export const SEOUL_BRIDGES = [
   { id: "bridge-seoulgyo", name: "서울교", x1: -1510.0, z1: 136.0, x2: -1450.0, z2: 94.0, width: 10.6, color: 0x64748b, style: "saetgang_girder" },
   { id: "bridge-yeouigyo", name: "여의교", x1: -1355.0, z1: 155.0, x2: -1330.0, z2: 265.0, width: 9.4, color: 0x64748b, style: "saetgang_girder" },
   { id: "bridge-daebanggyo", name: "대방교", x1: -1180.0, z1: 170.0, x2: -1135.0, z2: 255.0, width: 9.2, color: 0x64748b, style: "saetgang_girder" },
+];
+
+export const SEOUL_RAIL_BRIDGES = [
+  { id: "hangang-rail", line: 1, x1: -865.2, z1: 233.1, x2: -759.2, z2: 44.4, y: 7.8, color: 0x26548c, name: "한강철교 · 1호선" },
+  { id: "dangsan-rail", line: 2, x1: -1704.5, z1: -217.8, x2: -1550.6, z2: -464.1, y: 8.6, color: 0x15803d, name: "당산철교 · 2호선" },
+  { id: "jamsil-rail", line: 2, x1: 1672.4, z1: -202.4, x2: 1815.9, z2: 80.3, y: 8.6, color: 0x7b8ea3, name: "잠실철교 · 2호선" },
 ];
 
 let _activeResolvedBridges = null;
@@ -281,7 +291,6 @@ function _smoothstep01(t) {
  * 평탄 구간([deckStart, deckEnd])과 양단 경사로([rampStart, rampEnd])를 해석한다.
  */
 export function resolveSeoulBridgeSpans(getHeightAt, waterLevel = SEOUL_WATER_LEVEL) {
-  const deckY = waterLevel + SEOUL_BRIDGE_DECK_OFFSET;
   const waterThresh = waterLevel + 0.45;
   const resolved = [];
 
@@ -312,28 +321,27 @@ export function resolveSeoulBridgeSpans(getHeightAt, waterLevel = SEOUL_WATER_LE
 
     let deckStart;
     let deckEnd;
-    let rampLen;
     const isSaetgang = br.style === "saetgang_girder";
-    const thisDeckY = isSaetgang ? waterLevel + 2.4 : deckY;
+    const doubleDeckAllowance = br.style === "cheongdam_double_rail" || br.style === "banpo_double_rainbow" ? 1.15 : 0;
+    const thisDeckY = waterLevel + (isSaetgang ? 4.1 : SEOUL_BRIDGE_DECK_OFFSET + doubleDeckAllowance);
     if (innerStart !== null) {
-      deckStart = innerStart - 6;
-      deckEnd = innerEnd + 6;
-      rampLen = isSaetgang ? Math.min(28, len * 0.30) : SEOUL_BRIDGE_RAMP_LEN;
+      deckStart = innerStart - 4;
+      deckEnd = innerEnd + 4;
     } else {
-      // 샛강 등 지형 해상도상 평탄한 교량도 양단 경사로를 갖춘 완만한 고가 교량으로 연결
-      rampLen = Math.min(28, len * 0.28);
-      deckStart = Math.max(rampLen, len * 0.25);
-      deckEnd = Math.min(len - rampLen, len * 0.75);
+      deckStart = len * 0.30;
+      deckEnd = len * 0.70;
     }
 
+    const rampLen = isSaetgang ? 38 : SEOUL_BRIDGE_RAMP_LEN + doubleDeckAllowance * 10;
     const rampStart = deckStart - rampLen;
     const rampEnd = deckEnd + rampLen;
     const sx = br.x1 + ux * rampStart;
     const sz = br.z1 + uz * rampStart;
     const ex = br.x1 + ux * rampEnd;
     const ez = br.z1 + uz * rampEnd;
-    const hStart = Math.max(waterLevel + 0.35, getHeightAt(sx, sz));
-    const hEnd = Math.max(waterLevel + 0.35, getHeightAt(ex, ez));
+    const hStart = Math.max(waterLevel + 0.14, getHeightAt(sx, sz));
+    const hEnd = Math.max(waterLevel + 0.14, getHeightAt(ex, ez));
+    const navigation = resolveNavigationSpan(br.x1, br.z1, ux, uz, deckStart, deckEnd, getHeightAt, waterLevel);
 
     const hw = br.width * 0.5 + 4;
     const minX = Math.min(sx, ex) - hw;
@@ -355,6 +363,7 @@ export function resolveSeoulBridgeSpans(getHeightAt, waterLevel = SEOUL_WATER_LE
       rampLen,
       hStart,
       hEnd,
+      navigation,
       minX,
       maxX,
       minZ,
@@ -364,6 +373,56 @@ export function resolveSeoulBridgeSpans(getHeightAt, waterLevel = SEOUL_WATER_LE
 
   _activeResolvedBridges = resolved;
   return resolved;
+}
+
+/** Locate the main channel, including where bridges cross islands such as Nodeulseom. */
+export function resolveNavigationSpan(x, z, ux, uz, start, end, ground, waterLevel) {
+  let deepestRunStart = start;
+  let deepestRunEnd = end;
+  let longest = 0;
+  let wetStart = null;
+  for (let s = start; s <= end + 2; s += 2) {
+    if (s <= end && ground(x + ux * s, z + uz * s) < waterLevel - 0.85) {
+      wetStart ??= s;
+    } else if (wetStart !== null) {
+      if (s - wetStart > longest) {
+        deepestRunStart = wetStart;
+        deepestRunEnd = Math.min(end, s);
+        longest = s - wetStart;
+      }
+      wetStart = null;
+    }
+  }
+  const center = (deepestRunStart + deepestRunEnd) * 0.5;
+  const halfWidth = Math.min(42, (deepestRunEnd - deepestRunStart) * 0.34);
+  return { center, start: center - halfWidth, end: center + halfWidth };
+}
+
+export function getBridgePierStations(start, end, spanCount, navigation) {
+  const stations = [start, end];
+  const spacing = (end - start) / spanCount;
+  for (let i = 1; i < spanCount; i++) {
+    const s = start + spacing * i;
+    if (s < navigation.start - 8 || s > navigation.end + 8) stations.push(s);
+  }
+  if (navigation.start > start + 7) stations.push(navigation.start);
+  if (navigation.end < end - 7) stations.push(navigation.end);
+  return stations.sort((a, b) => a - b);
+}
+
+export function resolveRailBridgePiers(bridge, ground, waterLevel) {
+  const length = Math.hypot(bridge.x2 - bridge.x1, bridge.z2 - bridge.z1);
+  const ux = (bridge.x2 - bridge.x1) / length;
+  const uz = (bridge.z2 - bridge.z1) / length;
+  const navigation = resolveNavigationSpan(bridge.x1, bridge.z1, ux, uz, 0, length, ground, waterLevel);
+  return getBridgePierStations(0, length, Math.max(4, Math.round(length / 34)), navigation)
+    .map((s) => ({ s, x: bridge.x1 + ux * s, z: bridge.z1 + uz * s, r: 5 }));
+}
+
+export function getJamsuDeckHeight(bridge, s, waterLevel) {
+  const distance = Math.max(bridge.navigation.start - s, s - bridge.navigation.end, 0);
+  const rise = _smoothstep01(1 - distance / 33);
+  return waterLevel + 1.1 + rise * (SEOUL_NAVIGATION_CLEARANCE + 0.65 - 1.1);
 }
 
 export function getActiveResolvedBridges() {
@@ -383,7 +442,7 @@ export function evalBridgeElevationAtS(rb, s) {
 }
 
 /** 월드 (x, z)가 해석된 교량 본선 또는 진입 경사로 위에 있으면 해당 주행 높이를 반환 */
-export function sampleResolvedBridgesHeight(resolvedBridges, x, z, pad = 2.6) {
+export function sampleResolvedBridgesHeight(resolvedBridges, x, z, pad = 0.2, ceiling = Infinity, walking = false) {
   if (!resolvedBridges || !resolvedBridges.length) return null;
   let best = null;
   for (const rb of resolvedBridges) {
@@ -391,11 +450,13 @@ export function sampleResolvedBridgesHeight(resolvedBridges, x, z, pad = 2.6) {
     const rx = x - rb.x1;
     const rz = z - rb.z1;
     const s = rx * rb.ux + rz * rb.uz;
-    if (s < rb.rampStart - 1.5 || s > rb.rampEnd + 1.5) continue;
+    if (s < rb.rampStart - 0.18 || s > rb.rampEnd + 0.18) continue;
     const perp = Math.abs(rx * -rb.uz + rz * rb.ux);
-    if (perp > rb.width * 0.5 + pad) continue;
-    const y = evalBridgeElevationAtS(rb, Math.max(rb.rampStart, Math.min(rb.rampEnd, s)));
-    if (y !== null && (best === null || y > best)) best = y;
+    const hw = rb.width * 0.5;
+    if (perp > hw + (walking ? SEOUL_BRIDGE_SIDEWALK : 0) + pad) continue;
+    const y = evalBridgeElevationAtS(rb, Math.max(rb.rampStart, Math.min(rb.rampEnd, s)))
+      + 0.14 + (walking && perp > hw ? 0.11 : 0);
+    if (y <= ceiling && (best === null || y > best)) best = y;
   }
   return best;
 }

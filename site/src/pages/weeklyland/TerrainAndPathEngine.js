@@ -66,7 +66,7 @@ export class TerrainAndPathEngine {
     this.walkEdges = new Map();
     this._resolvedBridges = [];
     this._pathDeckSegments = [];
-    this._externalDeckSegments = [];
+    this._externalDeckSegments = new Map();
     this._deckGrid = new Map();
     this._deckCell = 40;
     this._deckStamp = 0;
@@ -80,8 +80,8 @@ export class TerrainAndPathEngine {
 
     this._initHeights(terrainConfig);
     this._flattenTerrainAlongRoads(pathsConfig);
-    this._refreshResolvedBridges();
     this._buildTerrainMesh();
+    this._refreshResolvedBridges();
     this._buildWaterMesh();
     this.rebuildPaths(pathsConfig, { hasRealOSMRoads: this.hasRealOSMRoads });
   }
@@ -359,7 +359,7 @@ export class TerrainAndPathEngine {
     const cBank = new THREE.Color(0x6e747c); // Han River concrete embankment edge
     const cBed = new THREE.Color(0x14334a);
     const cPlaza = new THREE.Color(0x8e8a82);
-    const cUrban = new THREE.Color(0x666c75); // HD UrbanBase와 톤을 맞춘 sRGB 서울 화강석·콘크리트 도심 기저색
+    const cUrban = new THREE.Color(0x898882);
     const tmp = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
@@ -430,7 +430,7 @@ export class TerrainAndPathEngine {
 
   _refreshResolvedBridges() {
     this._resolvedBridges = resolveSeoulBridgeSpans(
-      (x, z) => this.getHeightAt(x, z),
+      (x, z) => this.getExactSurfaceHeightAt(x, z),
       this.waterLevel
     );
   }
@@ -443,8 +443,9 @@ export class TerrainAndPathEngine {
    * OSM 수상 교량 등 외부 고가 주행 세그먼트를 지형 공용 덱 인덱스에 등록한다.
    * @param {Array<{ax:number, az:number, ay:number, bx:number, bz:number, by:number, halfW:number}>} segments
    */
-  registerExternalDeckSegments(segments = []) {
-    this._externalDeckSegments = Array.isArray(segments) ? segments : [];
+  registerExternalDeckSegments(segments = [], source = "osm") {
+    if (segments.length) this._externalDeckSegments.set(source, segments);
+    else this._externalDeckSegments.delete(source);
     this._rebuildDeckGrid();
   }
 
@@ -466,6 +467,7 @@ export class TerrainAndPathEngine {
           bz: s.bz,
           by: s.by,
           halfW: s.halfW || 4,
+          pedestrian: Boolean(s.pedestrian),
           minX,
           maxX,
           minZ,
@@ -487,7 +489,7 @@ export class TerrainAndPathEngine {
       }
     };
     insert(this._pathDeckSegments);
-    insert(this._externalDeckSegments);
+    for (const segments of this._externalDeckSegments.values()) insert(segments);
     this._deckGrid = grid;
     this._deckStamp = 0;
   }
@@ -496,8 +498,8 @@ export class TerrainAndPathEngine {
    * 17개 한강·샛강 교량(양단 경사로 포함) + 수상 간선도로(강변북로·올림픽대로·테헤란로 등) +
    * OSM 수상 교량 상판 위의 연속 주행 높이를 O(1) 공간 격자로 조회한다.
    */
-  getBridgeDeckHeightAt(x, z, pad = 2.4) {
-    let best = sampleResolvedBridgesHeight(this._resolvedBridges, x, z, pad);
+  getBridgeDeckHeightAt(x, z, pad = 0.2, ceiling = Infinity, walking = false) {
+    let best = sampleResolvedBridgesHeight(this._resolvedBridges, x, z, pad, ceiling, walking);
     if (this._deckGrid.size > 0) {
       const gx = Math.floor(x / this._deckCell);
       const gz = Math.floor(z / this._deckCell);
@@ -508,6 +510,7 @@ export class TerrainAndPathEngine {
         for (const seg of list) {
           if (seg.stamp === stamp) continue;
           seg.stamp = stamp;
+          if (seg.pedestrian && !walking) continue;
           if (x < seg.minX || x > seg.maxX || z < seg.minZ || z > seg.maxZ) continue;
           const dx = seg.bx - seg.ax;
           const dz = seg.bz - seg.az;
@@ -521,16 +524,10 @@ export class TerrainAndPathEngine {
           // 원형 엔드캡 돌출(halfW)이 앞뒤 인접 세그먼트 경사로 높이를 조기 스냅하지 않도록 축 방향 경계를 0.35m로 제한
           if (proj < -0.35 || proj > len + 0.35) continue;
           const perp = Math.abs(rx * -uz + rz * ux);
-          if (perp <= seg.halfW + 1.4) {
+          if (perp <= seg.halfW + pad) {
             const t = Math.max(0, Math.min(1, proj / len));
-            let y = seg.ay + (seg.by - seg.ay) * t;
-            if (perp > seg.halfW) {
-              const hDry = this.getHeightAt(x, z);
-              if (hDry >= this.waterLevel + 0.35 && y > hDry) {
-                y = y + (hDry - y) * ((perp - seg.halfW) / 1.4);
-              }
-            }
-            if (best === null || y > best) best = y;
+            const y = seg.ay + (seg.by - seg.ay) * t;
+            if (y <= ceiling && (best === null || y > best)) best = y;
           }
         }
       }
@@ -541,13 +538,10 @@ export class TerrainAndPathEngine {
   /**
    * 지형 + 모든 교량/경사로/수상 간선도로를 통합한 연속 주행 가능 높이를 반환한다.
    */
-  getWalkableHeightAt(x, z) {
-    const h = this.getHeightAt(x, z);
-    const deckY = this.getBridgeDeckHeightAt(x, z);
-    if (deckY !== null) {
-      return Math.max(h, deckY);
-    }
-    return Math.max(this.waterLevel + 0.15, h);
+  getWalkableHeightAt(x, z, previousY = Infinity) {
+    const h = this.getExactSurfaceHeightAt(x, z);
+    const deckY = this.getBridgeDeckHeightAt(x, z, 0.18, previousY + 0.62, true);
+    return Math.max(this.waterLevel + 0.15, h, deckY ?? -Infinity);
   }
 
   applyBrush(wx, wz, radius = 18, strength = 0.5, brushMode = "raise") {
@@ -585,8 +579,8 @@ export class TerrainAndPathEngine {
     this.waterLevel = terrainConfig?.waterLevel ?? SEOUL_WATER_LEVEL;
     if (this.waterMesh) this.waterMesh.position.y = this.waterLevel;
     this._initHeights(terrainConfig);
-    this._refreshResolvedBridges();
     this._syncGeometryFromHeights();
+    this._refreshResolvedBridges();
     this.rebuildPaths(pathsConfig || []);
   }
 

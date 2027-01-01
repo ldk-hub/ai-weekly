@@ -21,7 +21,6 @@ import {
   SEOUL_WORLD_SIZE,
   SEOUL_WORLD_RES,
   SEOUL_WATER_LEVEL,
-  SEOUL_BRIDGE_DECK_OFFSET,
 } from "../../site/src/pages/weeklyland/SeoulMapData.js";
 
 const R = 1.65;
@@ -230,7 +229,6 @@ assert.equal(computeSubSteps(500, 0.05), 8);
     },
   };
 
-  const targetDeckY = waterLevel + SEOUL_BRIDGE_DECK_OFFSET;
   for (const rb of resolved) {
     let prevY = null;
     let maxStep = 0;
@@ -247,7 +245,7 @@ assert.equal(computeSubSteps(500, 0.05), 8);
       }
       prevY = y;
     }
-    const expectedDeckY = rb.style === "saetgang_girder" ? (waterLevel + 2.4) : targetDeckY;
+    const expectedDeckY = rb.deckY;
     assert.ok(maxY >= expectedDeckY - 0.01, `${rb.id}: must reach deck height ${expectedDeckY}, got ${maxY}`);
     assert.ok(maxStep <= 0.35, `${rb.id}: ramp must be smooth (maxStep=${maxStep.toFixed(2)}m per 2m)`);
   }
@@ -271,12 +269,15 @@ assert.equal(computeSubSteps(500, 0.05), 8);
 
   const riverPts = [];
   for (let x = 0; x <= 120; x += 4) riverPts.push([x, 0]);
-  const wetRes = computeRampedPolylineElevations(riverPts, (x) => (x >= 44 && x <= 76 ? -2.5 : 0), waterLevel);
+  const smallBridgeDeckY = waterLevel + 4.2;
+  const wetRes = computeRampedPolylineElevations(riverPts, (x) => (x >= 44 && x <= 76 ? -2.5 : 0), waterLevel, {
+    deckY: smallBridgeDeckY, rampLen: 40,
+  });
   assert.equal(wetRes.hasElevated, true, "water-crossing polyline must elevate");
   for (let i = 1; i < wetRes.elev.length; i++) {
     assert.ok(Math.abs(wetRes.elev[i] - wetRes.elev[i - 1]) <= 0.55, `smooth polyline ramp at i=${i}`);
   }
-  assert.ok(wetRes.elev[Math.floor(riverPts.length / 2)] >= targetDeckY - 0.01, "mid-river must be at deckY");
+  assert.ok(wetRes.elev[Math.floor(riverPts.length / 2)] >= smallBridgeDeckY - 0.01, "mid-river must be at deckY");
   assert.equal(wetRes.elev[0], 0, "dry approach start stays flush at 0");
   assert.equal(wetRes.elev[wetRes.elev.length - 1], 0, "dry approach end stays flush at 0");
 

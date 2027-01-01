@@ -67,7 +67,7 @@ function getRoadKey(road) {
   const cls = road.tier ?? road.cls ?? 0;
   const br = road.isBridge ? 1 : road.bridge ? 1 : 0;
   const ow = road.oneway ? 1 : 0;
-  return `${cls}|${br}|${ow}`;
+  return `${cls}|${road.cls ?? cls}|${br}|${ow}|${Math.round((road.w || 0) * 4)}`;
 }
 
 function getRoadPts(road) {
@@ -296,6 +296,38 @@ export function subdividePolylineForTerrain(pts, maxSegLen = 10, shouldSubdivide
   return out;
 }
 
+/** Cut only the submerged portions of a surface way and keep both banks. */
+export function splitStreetOnDryLand(pts, sampleWater) {
+  const dense = subdividePolylineForTerrain(pts, 7);
+  if (!dense.some(([x, z]) => sampleWater(x, z) < -0.55)) return [pts];
+  const pieces = [];
+  let piece = [];
+  let prev = null;
+  let wasDry = false;
+  for (const p of dense) {
+    const dry = sampleWater(p[0], p[1]) >= -0.55;
+    if (prev && dry !== wasDry) {
+      let land = dry ? p : prev;
+      let water = dry ? prev : p;
+      for (let step = 0; step < 6; step++) {
+        const mid = [(land[0] + water[0]) * 0.5, (land[1] + water[1]) * 0.5];
+        if (sampleWater(mid[0], mid[1]) >= -0.55) land = mid;
+        else water = mid;
+      }
+      piece.push(land);
+      if (!dry) {
+        if (piece.length > 1) pieces.push(piece);
+        piece = [];
+      }
+    }
+    if (dry) piece.push(p);
+    prev = p;
+    wasDry = dry;
+  }
+  if (piece.length > 1) pieces.push(piece);
+  return pieces;
+}
+
 function normalizeGeo(rawGeo) {
   const g = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo;
   for (const attr of Object.keys(g.attributes)) {
@@ -426,6 +458,7 @@ export function buildCleanRoadRibbonGeo(
     yJitter = 0,
     uvScale = 0.12,
     maxMiter = 1.65,
+    halfWidths = null,
     addSkirt = false,
     skirtDepth = 0.55,
     isBridge = false,
@@ -438,6 +471,15 @@ export function buildCleanRoadRibbonGeo(
 
   const n = pts.length;
   const hw = Math.max(0.25, Number(halfW) || 1.5);
+  const sourceIndices = [];
+  if (elevFn || halfWidths) {
+    let source = 0;
+    for (const [x, z] of pts) {
+      while (source < rawPts.length - 1 && (rawPts[source]?.[0] !== x || rawPts[source]?.[1] !== z)) source++;
+      sourceIndices.push(source);
+    }
+  }
+  const widthAt = (i) => Math.max(0.25, halfWidths?.[sourceIndices[i]] ?? hw);
   const segDirs = [];
   const segRight = [];
   const cumDist = new Float64Array(n);
@@ -455,7 +497,7 @@ export function buildCleanRoadRibbonGeo(
   }
 
   const sampleCenterY = (x, z, idx) => {
-    if (elevFn) return Number(elevFn(x, z, idx)) + effYOff;
+    if (elevFn) return Number(elevFn(x, z, sourceIndices[idx])) + effYOff;
     if (groundHFn) return Number(groundHFn(x, z)) + effYOff;
     return effYOff;
   };
@@ -467,12 +509,12 @@ export function buildCleanRoadRibbonGeo(
     }
     const gL = Number(groundHFn(lx, lz)) + effYOff;
     const gR = Number(groundHFn(rx, rz)) + effYOff;
-    const maxTilt = hw * 0.16;
+    const maxTilt = widthAt(idx) * 0.16;
     // Slight adaptive lift on steeper side slopes prevents terrain triangle poke-through
     const crossSlope = Math.abs(gL - gR) / Math.max(0.5, hw * 2);
     const slopeLift = crossSlope > 0.04 ? Math.min(0.24, crossSlope * 1.4) : 0;
-    const yL = Math.max(cy - maxTilt, Math.min(cy + maxTilt, gL)) + slopeLift;
-    const yR = Math.max(cy - maxTilt, Math.min(cy + maxTilt, gR)) + slopeLift;
+    const yL = Math.max(gL - 0.035, cy - maxTilt, Math.min(cy + maxTilt, gL)) + slopeLift;
+    const yR = Math.max(gR - 0.035, cy - maxTilt, Math.min(cy + maxTilt, gR)) + slopeLift;
     return [yL, yR];
   };
 
@@ -493,7 +535,13 @@ export function buildCleanRoadRibbonGeo(
     const vx = l1[0] - l0[0];
     const vz = l1[2] - l0[2];
     const crossY = vz * ux - vx * uz;
-    const nrm = [0, 1, 0];
+    const dy = (l1[1] + r1[1] - l0[1] - r0[1]) * 0.5;
+    const crossRise = (r0[1] + r1[1] - l0[1] - l1[1]) * 0.5;
+    const signedY = Math.abs(crossY);
+    const normalX = (uz * dy - vz * crossRise) * Math.sign(crossY);
+    const normalZ = (vx * crossRise - ux * dy) * Math.sign(crossY);
+    const length = Math.hypot(normalX, signedY, normalZ);
+    const nrm = length > 1e-5 ? [normalX / length, signedY / length, normalZ / length] : [0, 1, 0];
     if (crossY >= 0) {
       pushTri(l0, l1, r1, nrm, [0, v0], [0, v1], [1, v1]);
       pushTri(l0, r1, r0, nrm, [0, v0], [1, v1], [1, v0]);
@@ -532,8 +580,10 @@ export function buildCleanRoadRibbonGeo(
     const [r0x, r0z] = segRight[i];
     const a = pts[i];
     const b = pts[i + 1];
-    segLeftPts[i] = [[a[0] - r0x * hw, a[1] - r0z * hw], [b[0] - r0x * hw, b[1] - r0z * hw]];
-    segRightPts[i] = [[a[0] + r0x * hw, a[1] + r0z * hw], [b[0] + r0x * hw, b[1] + r0z * hw]];
+    const aWidth = widthAt(i);
+    const bWidth = widthAt(i + 1);
+    segLeftPts[i] = [[a[0] - r0x * aWidth, a[1] - r0z * aWidth], [b[0] - r0x * bWidth, b[1] - r0z * bWidth]];
+    segRightPts[i] = [[a[0] + r0x * aWidth, a[1] + r0z * aWidth], [b[0] + r0x * bWidth, b[1] + r0z * bWidth]];
   }
 
   for (let i = 1; i < n - 1; i++) {
@@ -553,7 +603,8 @@ export function buildCleanRoadRibbonGeo(
         mx /= mLen;
         mz /= mLen;
         const cosHalf = Math.max(1 / maxMiter, mx * r0x + mz * r0z);
-        const miterW = Math.min(hw * maxMiter, hw / cosHalf);
+        const cornerWidth = widthAt(i);
+        const miterW = Math.min(cornerWidth * maxMiter, cornerWidth / cosHalf);
         const lx = cx - mx * miterW;
         const lz = cz - mz * miterW;
         const rx = cx + mx * miterW;
@@ -617,6 +668,7 @@ export function buildCleanRoadRibbonGeo(
     const center = [sc.cx, cy, sc.cz];
     const [r0x, r0z] = segRight[i - 1];
     const [r1x, r1z] = segRight[i];
+    const cornerWidth = widthAt(i);
     // Choose outer normal side
     const side = sc.crossY >= 0 ? 1 : -1;
     const a0 = Math.atan2(r0z * side, r0x * side);
@@ -628,10 +680,10 @@ export function buildCleanRoadRibbonGeo(
     for (let s = 0; s < steps; s++) {
       const ang0 = a0 + (da * s) / steps;
       const ang1 = a0 + (da * (s + 1)) / steps;
-      const p0x = sc.cx + Math.cos(ang0) * hw;
-      const p0z = sc.cz + Math.sin(ang0) * hw;
-      const p1x = sc.cx + Math.cos(ang1) * hw;
-      const p1z = sc.cz + Math.sin(ang1) * hw;
+      const p0x = sc.cx + Math.cos(ang0) * cornerWidth;
+      const p0z = sc.cz + Math.sin(ang0) * cornerWidth;
+      const p1x = sc.cx + Math.cos(ang1) * cornerWidth;
+      const p1z = sc.cz + Math.sin(ang1) * cornerWidth;
       const p0 = [p0x, cy, p0z];
       const p1 = [p1x, cy, p1z];
       const ux = p0[0] - center[0];
@@ -653,6 +705,38 @@ export function buildCleanRoadRibbonGeo(
   geo.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   return normalizeGeo(geo);
+}
+
+/** Paved sidewalk strips stop at carriageways instead of running across junctions. */
+export function buildRoadsideWalkways(road, pts, halfW, walkWidth, height, streetIndex) {
+  const walkingGeos = [];
+  const offset = halfW + walkWidth * 0.5 + 0.02;
+  const canIntersect = (other) => other !== road && !other.isBridge && !other.bridge;
+  for (const side of [-1, 1]) {
+    let strip = [];
+    const flush = () => {
+      const g = buildCleanRoadRibbonGeo(strip, walkWidth * 0.5, {
+        groundHFn: height, yOff: 0.235, uvScale: 0.5, maxMiter: 1.45, addSkirt: true, skirtDepth: 0.15,
+      });
+      if (g) walkingGeos.push(g);
+      strip = [];
+    };
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[Math.max(0, i - 1)];
+      const b = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = b[0] - a[0];
+      const dz = b[1] - a[1];
+      const len = Math.hypot(dx, dz);
+      if (len < 0.15) continue;
+      const x = pts[i][0] - (dz / len) * offset * side;
+      const z = pts[i][1] + (dx / len) * offset * side;
+      const blocked = streetIndex.clearance(x, z, canIntersect) < walkWidth * 0.52;
+      if (blocked) flush();
+      else strip.push([x, z]);
+    }
+    flush();
+  }
+  return walkingGeos;
 }
 
 /**
@@ -961,11 +1045,10 @@ export function buildIntersectionPolygonGeo(
 
   for (let cIdx = 0; cIdx < clusters.length; cIdx++) {
     const group = clusters[cIdx];
-    let sumX = 0, sumZ = 0, maxR = 0;
+    let sumX = 0, sumZ = 0;
     for (const nd of group) {
       sumX += nd.x;
       sumZ += nd.z;
-      maxR = Math.max(maxR, Math.max(1.4, Math.min(5.8, Number(nd.r) || 2.8)));
     }
     const gcx = sumX / group.length;
     const gcz = sumZ / group.length;
@@ -976,49 +1059,44 @@ export function buildIntersectionPolygonGeo(
       const cx = ix.x;
       const cz = ix.z;
       const baseR = Math.max(1.4, Math.min(5.8, Number(ix.r) || 2.8));
-      const searchR = baseR + 4.5;
+      const major = isMajorNode(ix);
       const list = segGrid.get(`${Math.floor(cx / cell)},${Math.floor(cz / cell)}`) || [];
       const armDirs = [];
-
-      let addedForNode = 0;
       for (let s = 0; s < list.length; s++) {
         const seg = list[s];
-        const da = Math.hypot(seg.ax - cx, seg.az - cz);
-        const db = Math.hypot(seg.bx - cx, seg.bz - cz);
-        if (da > searchR && db > searchR) continue;
-        let ux, uz;
-        if (da <= db) {
-          const dx = seg.bx - seg.ax;
-          const dz = seg.bz - seg.az;
-          const len = Math.hypot(dx, dz);
-          if (len < 0.25) continue;
-          ux = dx / len;
-          uz = dz / len;
-        } else {
-          const dx = seg.ax - seg.bx;
-          const dz = seg.az - seg.bz;
-          const len = Math.hypot(dx, dz);
-          if (len < 0.25) continue;
-          ux = dx / len;
-          uz = dz / len;
+        const dx = seg.bx - seg.ax;
+        const dz = seg.bz - seg.az;
+        const len = Math.hypot(dx, dz);
+        if (len < 0.25) continue;
+        const ux = dx / len;
+        const uz = dz / len;
+        const along = Math.max(0, Math.min(len, (cx - seg.ax) * ux + (cz - seg.az) * uz));
+        const x = seg.ax + ux * along;
+        const z = seg.az + uz * along;
+        const tolerance = major ? Math.min(1.65, seg.hw * 0.65 + 0.25) : 0.62;
+        if (Math.hypot(x - cx, z - cz) > tolerance) continue;
+        for (const [side, available] of [[-1, along], [1, len - along]]) {
+          if (available < 0.22 || armDirs.some((d) => (d.ux * ux + d.uz * uz) * side > 0.94)) continue;
+          const reach = Math.min(available + 0.10, major ? Math.min(3.2, Math.max(baseR * 0.65, seg.hw + 0.20)) : seg.hw + 0.22);
+          armDirs.push({ x, z, ux: ux * side, uz: uz * side, hw: seg.hw, reach });
         }
-        if (armDirs.some((d) => d.ux * ux + d.uz * uz > 0.94)) continue;
-        armDirs.push({ ux, uz, hw: seg.hw });
-
-        const reach = Math.min(3.2, Math.max(baseR * 0.72, seg.hw + 0.30));
+      }
+      if (!major && group.length === 1 && armDirs.length === 2
+        && armDirs[0].ux * armDirs[1].ux + armDirs[0].uz * armDirs[1].uz < -0.96) continue;
+      for (const { x, z, ux, uz, hw, reach } of armDirs) {
         const rx = -uz;
         const rz = ux;
-        const edgeW = seg.hw + armPad;
-        ringPts.push([cx + ux * reach - rx * edgeW, cz + uz * reach - rz * edgeW]);
-        ringPts.push([cx + ux * reach + rx * edgeW, cz + uz * reach + rz * edgeW]);
-        addedForNode += 2;
+        const edgeW = hw + armPad;
+        ringPts.push([x + ux * reach - rx * edgeW, z + uz * reach - rz * edgeW]);
+        ringPts.push([x + ux * reach + rx * edgeW, z + uz * reach + rz * edgeW]);
       }
 
-      if (addedForNode < 4) {
+      if (armDirs.length === 1 || !roadList.length) {
+        const radius = armDirs[0] ? Math.min(baseR, armDirs[0].hw + 0.12) : baseR;
         const sides = 6;
         for (let k = 0; k < sides; k++) {
           const ang = (k / sides) * Math.PI * 2;
-          ringPts.push([cx + Math.cos(ang) * baseR, cz + Math.sin(ang) * baseR]);
+          ringPts.push([cx + Math.cos(ang) * radius, cz + Math.sin(ang) * radius]);
         }
       }
     }

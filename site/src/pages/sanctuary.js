@@ -1263,15 +1263,7 @@ class WeeklyLandApp {
             ogAssets,
           },
           { name: "ai_traffic_active", pass: (carTele.aiTrafficCount || 0) >= 25 },
-          {
-            name: "walking_mode_removed",
-            pass:
-              app.cameraRig?.mode !== "guest_third" &&
-              (app.crowd?.getGuestCount?.() || 0) === 0 &&
-              !document.getElementById("btn-wl-enter-walk") &&
-              !document.getElementById("btn-car-exit") &&
-              !document.getElementById("btn-wl-drive-toggle"),
-          },
+          { name: "walking_entry_ready", pass: Boolean(document.getElementById("btn-wl-enter-walk") && document.getElementById("btn-wl-walk")) },
           { name: "wide_roads_active", pass: paths.length >= 16 && minRoadW >= 9.5 },
           { name: "no_jump_ramps", pass: !app.vehicle?._ramps?.length },
           { name: "collectibles_finite", pass: Boolean(craftStats.collectiblesFinite) },
@@ -1397,6 +1389,7 @@ class WeeklyLandApp {
     document.getElementById("btn-wl-enter-jet")?.addEventListener("click", () => this._enterPark("jet"));
     document.getElementById("btn-wl-enter-night")?.addEventListener("click", () => this._enterPark("night_drive"));
     document.getElementById("btn-wl-enter-drone")?.addEventListener("click", () => this._enterPark("drone"));
+    document.getElementById("btn-wl-enter-walk")?.addEventListener("click", () => this._enterPark("walk"));
 
     // Live title-screen Time-of-Day quick preview (낮 · 노을 · 야간)
     const timeBtns = document.querySelectorAll("[data-title-time]");
@@ -1612,6 +1605,11 @@ class WeeklyLandApp {
 
     // Close drone/architect menu automatically after mode jump
     document.getElementById("btn-wl-drone")?.addEventListener("click", () => setMenuOpen(false));
+    document.getElementById("btn-wl-walk")?.addEventListener("click", () => {
+      setMenuOpen(false);
+      this._closeTopbarMoreDrawer();
+      this.toggleWalkMode();
+    });
     document.getElementById("btn-wl-firework")?.addEventListener("click", () => setMenuOpen(false));
     document.getElementById("btn-wl-firework-flight")?.addEventListener("click", () => setMenuOpen(false));
     document.getElementById("btn-wl-architect")?.addEventListener("click", () => setMenuOpen(false));
@@ -1863,6 +1861,8 @@ class WeeklyLandApp {
       this.boardAttraction("subway", "subway-line-2", { stationCode: "214", dir: 1 });
     } else if (mode === "jet") {
       this.toggleJetMode(true, { silent: false });
+    } else if (mode === "walk") {
+      this.toggleWalkMode();
     } else {
       if (mode === "night_drive") {
         this.atmosphere.setTimeMode("night");
@@ -1929,6 +1929,7 @@ class WeeklyLandApp {
     });
     document.getElementById("btn-car-cam")?.addEventListener("click", () => this.cycleCarCamera());
     document.getElementById("btn-mob-cam")?.addEventListener("click", () => this.cycleCarCamera());
+    document.getElementById("btn-mob-resume-car")?.addEventListener("click", () => this.toggleWalkMode());
   }
 
   _isCarCameraMode(mode = this.cameraRig?.mode) {
@@ -2170,8 +2171,11 @@ class WeeklyLandApp {
       ? "jet"
       : this.crowd?.player?.riding
         ? "subway"
-        : "car";
+        : this.cameraRig?.mode === "guest_third" ? "walk" : "car";
     wrap.dataset.mobMode = mode;
+    const walkButton = document.getElementById("btn-wl-walk");
+    walkButton?.setAttribute("aria-pressed", String(mode === "walk"));
+    setHudText(walkButton?.querySelector("span"), mode === "walk" ? "차량 탑승" : "보행");
     wrap.querySelectorAll("[data-mob-for]").forEach((btn) => {
       btn.hidden = btn.dataset.mobFor !== mode;
     });
@@ -2272,6 +2276,37 @@ class WeeklyLandApp {
     setHudText(h.status, statusTxt);
   }
 
+  toggleWalkMode() {
+    if (!this.hasEntered) return this._enterPark("walk");
+    if (this.cameraRig.mode === "guest_third") {
+      this.toggleDriveMode(true);
+      this.canvas.focus?.();
+      return;
+    }
+    if (this.jet?.active) this.toggleJetMode(false, { silent: true });
+    if (this.crowd.player.riding) this.leaveAttraction();
+    if (this.worldState.mode === "architect") {
+      this.worldState.setMode("guest");
+      this.architect.setActive(false);
+    }
+    this.rally?.stop();
+    this._updateRallyHud(this.rally?.getState?.());
+    this.toggleDriveMode(false, { silent: true });
+    this.cameraRig.setMode("guest_third");
+    const player = this.crowd.player;
+    this.cameraRig.focusOn(new THREE.Vector3(player.position.x, player.position.y + 1.5, player.position.z), 6.8);
+    this.cameraRig.targetAzimuth = player.facing + Math.PI;
+    this.cameraRig.azimuth = this.cameraRig.targetAzimuth;
+    this.cameraRig.targetPitch = 0.30;
+    player.root.visible = true;
+    this._syncCarHudVisibility();
+    this.hud.syncMode(this.worldState.mode, this.cameraRig.mode);
+    this.hud.showToast("도보 탐방 · WASD 이동 · Shift 달리기 · B 차량 탑승", 3300);
+    const mobilePad = document.getElementById("wl-mobile-pad");
+    if (mobilePad) mobilePad.hidden = false;
+    this.canvas.focus?.();
+  }
+
   toggleDriveMode(forceDrive, { silent = false } = {}) {
     if (!this.vehicle) return;
     const next = typeof forceDrive === "boolean" ? forceDrive : true;
@@ -2293,7 +2328,8 @@ class WeeklyLandApp {
         this.hud.updateRideTelemetry(null);
       }
       const p = this.crowd.player.position;
-      this.vehicle.enterCar(p.x, p.z, this.vehicle.state.heading || Math.PI);
+      const walking = this.cameraRig.mode === "guest_third";
+      this.vehicle.enterCar(p.x, p.z, walking ? this.crowd.player.facing : this.vehicle.state.heading || Math.PI, walking ? p.y : Infinity);
       if (this.crowd?.player?.root) this.crowd.player.root.visible = false;
       this.cameraRig.setMode(this._carCameraMode || "car_chase");
       this.cameraRig.targetAzimuth = this.vehicle.state.heading + Math.PI;
@@ -2305,7 +2341,7 @@ class WeeklyLandApp {
     } else {
       if (this.vehicle.active) {
         const dropPos = this.vehicle.exitCar();
-        this.crowd.setSpawnPosition(dropPos.x, dropPos.z, Math.PI);
+        this.crowd.setSpawnPosition(dropPos.x, dropPos.z, this.vehicle.state.heading, dropPos.y);
       }
       if (this.crowd?.player?.root) this.crowd.player.root.visible = false;
       this.audio.updateCarEngine({ active: false });
@@ -3465,6 +3501,7 @@ class WeeklyLandApp {
         else if (code === "KeyG") { ev?.preventDefault(); this._enterPark("rally"); }
         else if (code === "Digit2") { ev?.preventDefault(); this._enterPark("subway"); }
         else if (code === "KeyF") { ev?.preventDefault(); this._enterPark("jet"); }
+        else if (code === "KeyB") { ev?.preventDefault(); this._enterPark("walk"); }
         return;
       }
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
@@ -3563,6 +3600,11 @@ class WeeklyLandApp {
 
       if (down && code === "KeyM" && !ev?.repeat && !this.crowd?.player?.riding) {
         this.minimap?.toggleExpand();
+        return;
+      }
+      if (down && code === "KeyB" && !ev?.repeat) {
+        ev?.preventDefault();
+        this.toggleWalkMode();
         return;
       }
 
@@ -3923,9 +3965,20 @@ class WeeklyLandApp {
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || 640;
 
-    this.crowd.player.root.visible = false;
-    this.crowd.update(dt, null, basis, this.subway, this.flatRide, this.cameraRig.camera, w, h, {
+    const walking = this.hasEntered && this.cameraRig.mode === "guest_third";
+    this.crowd.player.root.visible = walking;
+    const walkInput = walking ? {
+      forward: this.keys.forward,
+      backward: this.keys.backward,
+      left: this.keys.left,
+      right: this.keys.right,
+      sprint: this.keys.sprint,
+      analogX: this.keys.analogX || gpState?.steerX || 0,
+      analogY: this.keys.analogY || (gpState?.throttle || 0) - (gpState?.brake || 0),
+    } : null;
+    this.crowd.update(dt, walkInput, basis, this.subway, this.flatRide, this.cameraRig.camera, w, h, {
       isRaining: this.atmosphere.isRaining(),
+      constrainPlayer: walking ? this._constrainWalker ??= (position, heading) => this.vehicle?.constrainWalking(position, heading) : undefined,
     });
 
     if (this._rallyGoFlashTimer > 0) {

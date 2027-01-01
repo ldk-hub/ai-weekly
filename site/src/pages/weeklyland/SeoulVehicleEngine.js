@@ -748,15 +748,27 @@ export class SeoulVehicleEngine {
     this._skidMesh.instanceMatrix.needsUpdate = true;
   }
 
-  _groundY(x, z) {
+  _groundY(x, z, previousY = Infinity) {
     if (!this.terrain) return 0.31;
     const wl = this.terrain.waterLevel + 0.18;
     if (typeof this.terrain.getExactSurfaceHeightAt === "function") {
-      const deckY = this.terrain.getBridgeDeckHeightAt?.(x, z) ?? null;
-      const baseH = deckY !== null ? Math.max(this.terrain.getHeightAt(x, z), deckY) : this.terrain.getExactSurfaceHeightAt(x, z);
+      const deckY = this.terrain.getBridgeDeckHeightAt?.(x, z, 0.2, previousY + 0.62) ?? -Infinity;
+      const baseH = Math.max(this.terrain.getExactSurfaceHeightAt(x, z), deckY);
       return Math.max(wl, baseH) + 0.31;
     }
     return Math.max(wl, this.terrain.getWalkableHeightAt(x, z)) + 0.31;
+  }
+
+  constrainWalking(position, heading) {
+    const walker = this._walkingCollisionState ??= { speed: 0, x: 0, y: 0, z: 0, heading: 0 };
+    walker.x = position.x;
+    walker.y = position.y;
+    walker.z = position.z;
+    walker.heading = heading;
+    resolveCarCollisions(this._collisionIndex, walker, 0.32);
+    resolveBridgeGuardrails(this.terrain?.getResolvedBridges?.(), walker, 0.22, true);
+    position.x = walker.x;
+    position.z = walker.z;
   }
 
   _buildCollisionWorld(osmBuildings = [], extraColliders = []) {
@@ -1867,9 +1879,9 @@ export class SeoulVehicleEngine {
     this._syncVisualTransform();
   }
 
-  enterCar(x, z, heading = -Math.PI * 0.38) {
+  enterCar(x, z, heading = -Math.PI * 0.38, previousY = Infinity) {
     this.active = true;
-    const gy = this._groundY(x, z);
+    const gy = this._groundY(x, z, previousY);
     this.state.x = x; this.state.y = gy; this.state.z = z;
     this.state.vy = 0; this.state.speed = 0; this.state.heading = heading; this.state.velHeading = heading;
     this.state.grounded = true; this.state.coyoteTimer = 0.12; this.state.jumpsUsed = 0;
@@ -1887,7 +1899,7 @@ export class SeoulVehicleEngine {
     this.active = false;
     this.state.speed = 0; this.state.boosting = false; this.state.drifting = false;
     if (this._carRoot) this._carRoot.visible = false;
-    return new THREE.Vector3(this.state.x, this._groundY(this.state.x, this.state.z), this.state.z);
+    return new THREE.Vector3(this.state.x, this._groundY(this.state.x, this.state.z, this.state.y), this.state.z);
   }
 
   teleportTo(x, z, heading = Math.PI) {
@@ -2055,7 +2067,7 @@ export class SeoulVehicleEngine {
           : { x: 487.3, y: this._groundY(487.3, 622.7), z: 622.7, heading: -Math.PI * 0.38 };
         this.state.x = safe.x;
         this.state.z = safe.z;
-        this.state.y = this._groundY(safe.x, safe.z) + 0.35;
+        this.state.y = this._groundY(safe.x, safe.z, safe.y) + 0.35;
         this.state.heading = safe.heading;
         this.state.velHeading = safe.heading;
         this.state.vy = 0;
@@ -2083,7 +2095,7 @@ export class SeoulVehicleEngine {
     let collidedAny = false;
 
     for (let step = 0; step < subSteps; step++) {
-      const baseGround = this._groundY(this.state.x, this.state.z);
+      const baseGround = this._groundY(this.state.x, this.state.z, this.state.y);
       const col = resolveCarCollisions(this._collisionIndex, this.state, PLAYER_RADIUS);
       if (col.hit) {
         collidedAny = true;
@@ -2115,7 +2127,7 @@ export class SeoulVehicleEngine {
       );
 
       // 서브스텝 이동 직후 위치의 경사로/상판 높이를 즉시 반영해 고속 오르막 진입 시 상판 파고듦 방지
-      const postGround = Math.max(this._groundY(this.state.x, this.state.z), col.roofY);
+      const postGround = Math.max(this._groundY(this.state.x, this.state.z, this.state.y), col.roofY);
       if (this.state.y < postGround) {
         this.state.y = postGround;
         if (this.state.vy < 0) this.state.vy = 0;
@@ -2141,7 +2153,7 @@ export class SeoulVehicleEngine {
 
       // Splash into Han River / Seokchon Lake and initiate auto-respawn timer! (bridges remain drivable!)
       const waterY = this.terrain?.waterLevel ?? -0.8;
-      if (this.state.y <= waterY + 1.05 && isWaterAt(this.terrain, this.state.x, this.state.z)) {
+      if (this.state.y <= waterY + 1.05 && isWaterAt(this.terrain, this.state.x, this.state.z, this.state.y)) {
         this.state.inWater = true;
         this.state.respawnTimer = 1.05;
         this.state.speed *= 0.16;
@@ -2179,7 +2191,7 @@ export class SeoulVehicleEngine {
     this._safeSaveAccum += dt;
     const safeWaterY = this.terrain?.waterLevel ?? -0.8;
     const onDryOrBridge =
-      !isWaterAt(this.terrain, this.state.x, this.state.z) &&
+      !isWaterAt(this.terrain, this.state.x, this.state.z, this.state.y) &&
       ((this.terrain?.getHeightAt?.(this.state.x, this.state.z) ?? 0) >= safeWaterY + 0.55 ||
         this.terrain?.getBridgeDeckHeightAt?.(this.state.x, this.state.z) != null);
     if (!this.state.inWater && this.state.grounded && !collidedAny && this._safeSaveAccum >= 0.35 && onDryOrBridge) {
@@ -2259,8 +2271,8 @@ export class SeoulVehicleEngine {
     if (s.grounded && !s.inWater && this.terrain) {
       const fx = Math.sin(s.heading);
       const fz = Math.cos(s.heading);
-      const hFront = this._groundY(s.x + fx * 1.4, s.z + fz * 1.4);
-      const hBack = this._groundY(s.x - fx * 1.4, s.z - fz * 1.4);
+      const hFront = this._groundY(s.x + fx * 1.4, s.z + fz * 1.4, s.y);
+      const hBack = this._groundY(s.x - fx * 1.4, s.z - fz * 1.4, s.y);
       slopePitch = THREE.MathUtils.clamp(-Math.atan2(hFront - hBack, 2.8), -0.22, 0.22);
     }
     this._chassisPivot.position.y = s.bounceOffset;

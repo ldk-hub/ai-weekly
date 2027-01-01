@@ -7,7 +7,7 @@ import {
   getRealisticSteelTrussMat,
   getRealisticBallastMat,
 } from "./RealisticPBRMaterials.js";
-import { SEOUL_SUBWAY_LINES, getClearanceToSeoulRoads, isInsideAnyHDDistrict, sampleSeoulRiverCarve } from "./SeoulMapData.js";
+import { SEOUL_SUBWAY_LINES, SEOUL_RAIL_BRIDGES, SEOUL_WATER_LEVEL, getClearanceToSeoulRoads, isInsideAnyHDDistrict, resolveRailBridgePiers, sampleSeoulRiverCarve } from "./SeoulMapData.js";
 import {
   SUBWAY_M_PER_UNIT,
   SPEED_MULTIPLIERS,
@@ -1192,13 +1192,8 @@ export class SeoulSubwayEngine {
     this.group.add(root);
 
     this._buildElevatedViaductsAndPortals(root, sampled);
-    if (lineDef.id === "subway-line-1") {
-      this._buildSteelTrussBridge(root, -865.2, 233.1, -759.2, 44.4, 7.8, 0x26548c, "한강철교 · 1호선");
-    } else if (lineDef.id === "subway-line-2") {
-      // 당산철교 (Dangsan Railway Bridge — iconic emerald steel Warren truss!)
-      this._buildSteelTrussBridge(root, -1704.5, -217.8, -1550.6, -464.1, 8.6, 0x15803d, "당산철교 · 2호선");
-      // 잠실철교 (Jamsil Railway Bridge — authentic metallic silver-slate double-deck steel truss!)
-      this._buildSteelTrussBridge(root, 1672.4, -202.4, 1815.9, 80.3, 8.6, 0x7b8ea3, "잠실철교 · 2호선");
+    for (const bridge of SEOUL_RAIL_BRIDGES) {
+      if (lineDef.id === `subway-line-${bridge.line}`) this._buildSteelTrussBridge(root, bridge);
     }
 
     for (let si = 0; si < sampled.stationStops.length; si++) {
@@ -1381,7 +1376,8 @@ export class SeoulSubwayEngine {
         }
       }
 
-      if (idx % 4 === 0 && !f.isBridge) pierPoints.push(f);
+      const waterLevel = this.terrain?.waterLevel ?? SEOUL_WATER_LEVEL;
+      if (idx % 4 === 0 && this._groundY(f.pos.x, f.pos.z) > waterLevel + 0.35) pierPoints.push(f);
       if (idx % 3 === 0) catenaryPoints.push(f);
     }
 
@@ -1399,18 +1395,33 @@ export class SeoulSubwayEngine {
     if (pierPoints.length) {
       const centerPiers = [];
       const portalPiers = [];
+      const clearance = (x, z) => this.terrain?.streetIndex?.clearance(x, z) ?? getClearanceToSeoulRoads(x, z);
       for (const f of pierPoints) {
-        const roadClear = getClearanceToSeoulRoads(f.pos.x, f.pos.z);
-        const onRoadCorridor = roadClear < 5.5 || isInsideAnyHDDistrict(f.pos.x, f.pos.z, 2);
-        if (onRoadCorridor) portalPiers.push(f);
-        else centerPiers.push(f);
+        const centerY = this._groundY(f.pos.x, f.pos.z);
+        if (f.pos.y - centerY < 2.4) continue;
+        if (clearance(f.pos.x, f.pos.z) >= 1.65) {
+          centerPiers.push(f);
+          continue;
+        }
+        const findFoot = (side) => {
+          for (let span = Math.max(deckW * 0.64, 3.8); span <= 13; span += 0.75) {
+            const offset = side * span;
+            const x = f.pos.x + f.right.x * offset;
+            const z = f.pos.z + f.right.z * offset;
+            if (clearance(x, z) > 1.35 && f.pos.y - this._groundY(x, z) > 2.4) return offset;
+          }
+          return null;
+        };
+        const left = findFoot(-1);
+        const right = findFoot(1);
+        if (left !== null && right !== null) portalPiers.push({ f, left, right });
       }
 
       if (centerPiers.length) {
         const colInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.68, 0.85, 1, 8), pierMat, centerPiers.length);
         const capInst = new THREE.InstancedMesh(new THREE.BoxGeometry(deckW * 0.92, 0.95, 1.85), pierMat, centerPiers.length);
         centerPiers.forEach((f, idx) => {
-          const baseY = this.terrain ? this.terrain.getHeightAt(f.pos.x, f.pos.z) - 2.0 : -3.0;
+          const baseY = this._groundY(f.pos.x, f.pos.z) - 1.5;
           const h = Math.max(1.5, f.pos.y - 1.1 - baseY);
           dummy.position.set(f.pos.x, baseY + h * 0.5, f.pos.z);
           dummy.rotation.set(0, Math.atan2(f.tangent.x, f.tangent.z), 0);
@@ -1418,7 +1429,7 @@ export class SeoulSubwayEngine {
           dummy.updateMatrix();
           colInst.setMatrixAt(idx, dummy.matrix);
 
-          dummy.position.set(f.pos.x, f.pos.y - 1.25, f.pos.z);
+          dummy.position.set(f.pos.x, f.pos.y - 1.42, f.pos.z);
           dummy.scale.set(1, 1, 1);
           dummy.updateMatrix();
           capInst.setMatrixAt(idx, dummy.matrix);
@@ -1429,36 +1440,34 @@ export class SeoulSubwayEngine {
       }
 
       if (portalPiers.length) {
-        const halfSpan = Math.max(deckW * 0.56, 6.6);
-        const beamW = halfSpan * 2 + 1.9;
         const pColInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.05, 1, 1.35), pierMat, portalPiers.length * 2);
-        const pBeamInst = new THREE.InstancedMesh(new THREE.BoxGeometry(beamW, 1.15, 1.65), pierMat, portalPiers.length);
+        const pBeamInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.82, 1.65), pierMat, portalPiers.length);
         const pFootInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.65, 0.75, 1.95), pierMat, portalPiers.length * 2);
         let ci = 0;
-        portalPiers.forEach((f, idx) => {
+        portalPiers.forEach(({ f, left, right }, idx) => {
           const yaw = Math.atan2(f.tangent.x, f.tangent.z);
-          const baseY = this.terrain ? this.terrain.getHeightAt(f.pos.x, f.pos.z) - 2.0 : -3.0;
-          const beamY = f.pos.y - 1.35;
-          const h = Math.max(2.0, beamY - baseY);
+          const beamY = f.pos.y - 1.40;
+          const offset = (left + right) * 0.5;
 
-          dummy.position.set(f.pos.x, beamY, f.pos.z);
+          dummy.position.set(f.pos.x + f.right.x * offset, beamY, f.pos.z + f.right.z * offset);
           dummy.rotation.set(0, yaw, 0);
-          dummy.scale.set(1, 1, 1);
+          dummy.scale.set(right - left + 1.25, 1, 1);
           dummy.updateMatrix();
           pBeamInst.setMatrixAt(idx, dummy.matrix);
 
-          for (const side of [-halfSpan, halfSpan]) {
+          for (const side of [left, right]) {
             const lx = f.pos.x + f.right.x * side;
             const lz = f.pos.z + f.right.z * side;
-            const lbY = this.terrain ? this.terrain.getHeightAt(lx, lz) - 2.0 : baseY;
-            const lh = Math.max(2.0, beamY - lbY);
+            const ground = this._groundY(lx, lz);
+            const lbY = ground - 1.5;
+            const lh = beamY - lbY;
             dummy.position.set(lx, lbY + lh * 0.5, lz);
             dummy.rotation.set(0, yaw, 0);
             dummy.scale.set(1, lh, 1);
             dummy.updateMatrix();
             pColInst.setMatrixAt(ci, dummy.matrix);
 
-            dummy.position.set(lx, Math.max(lbY + 1.8, (this.terrain ? this.terrain.getHeightAt(lx, lz) : 0) + 0.1), lz);
+            dummy.position.set(lx, ground - 0.22, lz);
             dummy.scale.set(1, 1, 1);
             dummy.updateMatrix();
             pFootInst.setMatrixAt(ci, dummy.matrix);
@@ -1468,6 +1477,8 @@ export class SeoulSubwayEngine {
         pColInst.instanceMatrix.needsUpdate = true;
         pBeamInst.instanceMatrix.needsUpdate = true;
         pFootInst.instanceMatrix.needsUpdate = true;
+        pColInst.name = "SubwayPortalColumns";
+        pBeamInst.name = "SubwayPortalBeams";
         root.add(pColInst, pBeamInst, pFootInst);
       }
     }
@@ -1586,8 +1597,10 @@ export class SeoulSubwayEngine {
    * True Multi-Span Warren/Pratt Steel Truss Han River Railway Bridge!
    * Used for 한강철교 (Line 1), 당산철교 (Line 2), and 잠실철교 (Line 2).
    */
-  _buildSteelTrussBridge(root, x1, z1, x2, z2, deckY, colorHex, title) {
+  _buildSteelTrussBridge(root, bridge) {
+    const { x1, z1, x2, z2, y: deckY, color: colorHex, name: title } = bridge;
     const g = new THREE.Group();
+    g.name = bridge.id;
     const dx = x2 - x1;
     const dz = z2 - z1;
     const len = Math.hypot(dx, dz);
@@ -1608,6 +1621,7 @@ export class SeoulSubwayEngine {
 
     const steelMembers = [];
     const pierMembers = [];
+    const columns = [];
     for (const sx of [-trussW * 0.5, trussW * 0.5]) {
       steelMembers.push({ x: sx, y: trussH, z: 0, rx: 0, sx: 0.55, sy: 0.55, sz: len });
       steelMembers.push({ x: sx, y: 0, z: 0, rx: 0, sx: 0.65, sy: 0.65, sz: len });
@@ -1622,15 +1636,19 @@ export class SeoulSubwayEngine {
     for (let i = 0; i <= bays; i++) {
       const z = -len * 0.5 + i * bayLen;
       steelMembers.push({ x: 0, y: trussH, z, rx: 0, sx: trussW + 0.4, sy: 0.45, sz: 0.45 });
-      // End abutments (i===0, i===bays) + uniform intermediate river piers with wide footing caissons!
-      if (i === 0 || i === bays || i % 2 === 0) {
-        const pierH = deckY + 6.5;
-        const isEnd = i === 0 || i === bays;
-        pierMembers.push({ x: 0, y: -pierH * 0.5, z, rx: 0, sx: trussW * (isEnd ? 1.28 : 1.05), sy: pierH, sz: isEnd ? 4.2 : 2.8 });
-        // Hammerhead coping cap right under truss deck + riverbed footing caisson
-        pierMembers.push({ x: 0, y: -0.65, z, rx: 0, sx: trussW * 1.32, sy: 1.15, sz: isEnd ? 4.8 : 3.5 });
-        pierMembers.push({ x: 0, y: -(deckY + 0.6), z, rx: 0, sx: trussW * 1.38, sy: 2.2, sz: isEnd ? 5.4 : 4.2 });
-      }
+    }
+    const waterLevel = this.terrain?.waterLevel ?? SEOUL_WATER_LEVEL;
+    const groundAt = (x, z) => this.terrain?.getExactSurfaceHeightAt?.(x, z) ?? 0;
+    for (const pier of resolveRailBridgePiers(bridge, groundAt, waterLevel)) {
+      const ground = groundAt(pier.x, pier.z);
+      const isEnd = pier.s < 0.1 || pier.s > len - 0.1;
+      const z = pier.s - len * 0.5;
+      const base = ground - deckY - 0.9;
+      const top = -0.9;
+      if (base >= top) continue;
+      columns.push({ x: 0, y: (base + top) * 0.5, z, rx: 0, sx: trussW * (isEnd ? 1.10 : 0.88), sy: top - base, sz: isEnd ? 4.3 : 3.1 });
+      pierMembers.push({ x: 0, y: -0.66, z, rx: 0, sx: trussW * 1.18, sy: 0.92, sz: isEnd ? 4.6 : 3.5 });
+      pierMembers.push({ x: 0, y: base + 0.45, z, rx: 0, sx: trussW * 1.26, sy: 1.0, sz: isEnd ? 5.1 : 3.9 });
     }
     const unitBox = new THREE.BoxGeometry(1, 1, 1);
     const dummy = new THREE.Object3D();
@@ -1645,6 +1663,19 @@ export class SeoulSubwayEngine {
     }
     steelInst.instanceMatrix.needsUpdate = true;
     g.add(steelInst);
+    if (columns.length) {
+      const columnInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.44, 0.50, 1, 8), pierMat, columns.length);
+      columns.forEach((m, i) => {
+        dummy.position.set(m.x, m.y, m.z);
+        dummy.rotation.set(0, Math.PI / 8, 0);
+        dummy.scale.set(m.sx, m.sy, m.sz);
+        dummy.updateMatrix();
+        columnInst.setMatrixAt(i, dummy.matrix);
+      });
+      columnInst.instanceMatrix.needsUpdate = true;
+      columnInst.name = "RailBridgeCutwaterPiers";
+      g.add(columnInst);
+    }
     if (pierMembers.length > 0) {
       const pierInst = new THREE.InstancedMesh(unitBox, pierMat, pierMembers.length);
       for (let i = 0; i < pierMembers.length; i++) {

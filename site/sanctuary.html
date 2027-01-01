@@ -348,6 +348,9 @@
         <div class="wl-gm-section">
           <div class="wl-gm-label">카메라 · 도구</div>
           <div class="wl-gm-tool-grid">
+            <button type="button" class="wl-hud-btn" id="btn-wl-walk" title="보행과 차량 전환 (B)" aria-pressed="false">
+              <span>보행</span>
+            </button>
             <button type="button" class="wl-hud-btn" id="btn-wl-drone" title="드론 조망 카메라 전환">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
               <span>드론 시점</span>
@@ -1021,6 +1024,7 @@
             </div>
 
             <div class="wl-title-secondary-row">
+              <button type="button" class="wl-hud-btn" id="btn-wl-enter-walk">도보 탐방</button>
               <button type="button" class="wl-hud-btn wl-welcome-night-btn" id="btn-wl-enter-night">야간 프리런</button>
               <button type="button" class="wl-hud-btn" id="btn-wl-enter-drone">드론 조망</button>
             </div>
@@ -1143,6 +1147,7 @@
         <button type="button" class="wl-hud-panel wl-mob-btn is-drift" data-mob-for="car" id="btn-mob-drift">드리프트</button>
         <button type="button" class="wl-hud-panel wl-mob-btn" data-mob-for="car" id="btn-mob-jump">점프</button>
         <button type="button" class="wl-hud-panel wl-mob-btn" data-mob-for="car" id="btn-mob-cam">시점</button>
+        <button type="button" class="wl-hud-panel wl-mob-btn" data-mob-for="walk" id="btn-mob-resume-car" hidden>차량 탑승</button>
         <!-- Jet Mode Touch Buttons -->
         <button type="button" class="wl-hud-panel wl-mob-btn is-nitro" data-mob-for="jet" id="btn-mob-jet-ab" aria-label="버너를 길게 눌러 음속 돌파" hidden>버너</button>
         <button type="button" class="wl-hud-panel wl-mob-btn" data-mob-for="jet" id="btn-mob-jet-brake" hidden>감속</button>

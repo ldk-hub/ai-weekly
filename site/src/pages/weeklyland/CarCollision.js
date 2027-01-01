@@ -4,6 +4,8 @@
  * - 균일 격자 공간 인덱스로 근방 후보만 검사
  */
 
+import { SEOUL_BRIDGE_SIDEWALK, evalBridgeElevationAtS } from "./SeoulMapData.js";
+
 const DEFAULT_CELL = 24;
 
 function pointSegment(px, pz, ax, az, bx, bz) {
@@ -137,7 +139,7 @@ export function resolveCarCollisions(index, state, radius = 1.65) {
  * - 점프(Space)로 난간 상단(deckY + 1.25)을 넘기면 월담을 허용한다.
  * @returns {{hit:boolean, impact:number}}
  */
-export function resolveBridgeGuardrails(resolvedBridges, state, radius = 1.05) {
+export function resolveBridgeGuardrails(resolvedBridges, state, radius = 1.05, walking = false) {
   const result = { hit: false, impact: 0 };
   if (!Array.isArray(resolvedBridges) || !resolvedBridges.length) return result;
 
@@ -153,12 +155,13 @@ export function resolveBridgeGuardrails(resolvedBridges, state, radius = 1.05) {
     const rx = state.x - rb.x1;
     const rz = state.z - rb.z1;
     const s = rx * rb.ux + rz * rb.uz;
-    if (s < rb.deckStart - 1 || s > rb.deckEnd + 1) continue;
-    if (state.y < rb.deckY - 0.8 || state.y > rb.deckY + 1.25) continue;
+    const deckY = evalBridgeElevationAtS(rb, s);
+    if (deckY === null || s < rb.deckStart || s > rb.deckEnd) continue;
+    if (state.y < deckY - 0.48 || state.y > deckY + 1.39) continue;
 
     const lat = rx * -rb.uz + rz * rb.ux;
     const absLat = Math.abs(lat);
-    const halfW = (rb.width || 10.6) * 0.5;
+    const halfW = (rb.width || 10.6) * 0.5 + (walking ? SEOUL_BRIDGE_SIDEWALK : 0);
     const maxLat = Math.max(0.8, halfW - 0.05 - radius);
     if (absLat <= maxLat || absLat > halfW + 0.65) continue;
 
@@ -197,12 +200,12 @@ export function resolveBridgeGuardrails(resolvedBridges, state, radius = 1.05) {
 }
 
 /** 수면 판정 (다리·경사로·수상 고가도로·육지는 false). terrain: getHeightAt / getWalkableHeightAt / getBridgeDeckHeightAt / waterLevel */
-export function isWaterAt(terrain, x, z) {
+export function isWaterAt(terrain, x, z, previousY = Infinity) {
   if (!terrain?.getHeightAt) return false;
-  if (terrain.getBridgeDeckHeightAt && terrain.getBridgeDeckHeightAt(x, z) !== null) return false;
+  if (terrain.getBridgeDeckHeightAt && terrain.getBridgeDeckHeightAt(x, z, 0.2, previousY + 0.62) !== null) return false;
   const water = terrain.waterLevel ?? -0.6;
   if (terrain.getHeightAt(x, z) >= water + 0.15) return false;
-  const walk = terrain.getWalkableHeightAt ? terrain.getWalkableHeightAt(x, z) : water;
+  const walk = terrain.getWalkableHeightAt ? terrain.getWalkableHeightAt(x, z, previousY) : water;
   return walk <= water + 0.16;
 }
 

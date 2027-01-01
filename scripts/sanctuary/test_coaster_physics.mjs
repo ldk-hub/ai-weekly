@@ -105,11 +105,11 @@ const hangangRail = SEOUL_BRIDGES.find((b) => b.id === "bridge-hangang-rail");
 assert.ok(hangangRail, "Hangang Rail Bridge (Line 1) must be defined");
 assert.equal(isOnSeoulBridge((hangangRail.x1 + hangangRail.x2) * 0.5, (hangangRail.z1 + hangangRail.z2) * 0.5, 0.5), false, "Railway-only Hangang Rail Bridge must not be treated as road bridge");
 
-// 1.3 Walking mode buttons remain removed
+// 1.3 Walking is available from the welcome screen and in-game menu.
 const sanctuaryHtml = fs.readFileSync(path.join(rootDir, "site/sanctuary.html"), "utf8");
-assert.equal(sanctuaryHtml.includes("btn-wl-enter-walk"), false, "Walking entry button must stay removed");
-assert.equal(sanctuaryHtml.includes("btn-car-exit"), false, "Exit-to-walk button must stay removed");
-assert.equal(sanctuaryHtml.includes("btn-wl-drive-toggle"), false, "Walk/drive toggle button must stay removed");
+assert.ok(sanctuaryHtml.includes('id="btn-wl-enter-walk"'), "Walking entry must be visible on the welcome screen");
+assert.ok(sanctuaryHtml.includes('id="btn-wl-walk"'), "Players must be able to switch to walking in-game");
+assert.ok(sanctuaryHtml.includes('id="btn-mob-resume-car"'), "Touch players must be able to return to driving");
 assert.equal(sanctuaryHtml.includes("subway-line-2"), true, "Line 2 boarding button must exist in sanctuary.html");
 
 // 1.4 Verify real OSM v3 baked dataset (13,500+ spaced buildings, 43 Line 2 stations, landmaskRLE)

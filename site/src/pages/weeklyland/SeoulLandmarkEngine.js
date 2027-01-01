@@ -32,6 +32,9 @@ import { SeoulWaterwayRibbon } from "./SeoulWaterwayRibbon.js";
 import { getHeroDefsForDistrict } from "./SeoulDistrictHeroRegistry.js";
 import {
   SEOUL_BRIDGES,
+  SEOUL_RAIL_BRIDGES,
+  SEOUL_BRIDGE_SIDEWALK,
+  SEOUL_NAVIGATION_CLEARANCE,
   SEOUL_WORLD_SIZE,
   SEOUL_HD_DISTRICTS,
   getHanRiverCenterZ,
@@ -40,7 +43,12 @@ import {
   sampleSeoulRiverCarve,
   resolveSeoulBridgeSpans,
   evalBridgeElevationAtS,
+  getBridgePierStations,
+  getJamsuDeckHeight,
+  resolveRailBridgePiers,
 } from "./SeoulMapData.js";
+import { buildCleanRoadRibbonGeo } from "./SeoulRoadGeometry.js";
+import { buildStreetIndex, collectStreetDeck, resolveBridgeAccess, unpackOSMRoad } from "./SeoulStreetLayout.js";
 import { buildRealOSMSeoulDistricts } from "./SeoulOSMBuilder.js";
 import { buildSeoulUrbanInfill, instanceGLBProp, mountDistrictNeonSigns } from "./SeoulUrbanBlocks.js";
 import { buildYeongdeungpoHDDistrict } from "./YeongdeungpoHDBuilder.js";
@@ -212,6 +220,11 @@ export class SeoulLandmarkEngine {
     this._bridgeInstancedBatches = [];
     this._bridgeLampMats = [];
     this._bridgeCableMats = [];
+    this.streetIndex = buildStreetIndex([
+      ...(this.osmData?.roads || []).map(unpackOSMRoad),
+      ...(this.yeongdeungpoHD?.roads || []),
+    ]);
+    if (this.terrain) this.terrain.streetIndex = this.streetIndex;
     this.searchlightAnchors = [];
     this._vesselNavMats = { red: [], green: [], white: [], cabin: [] };
     this._airNavMats = { red: [], green: [], beacon: [], strobe: [], cabin: [] };
@@ -1559,22 +1572,21 @@ export class SeoulLandmarkEngine {
     });
   }
 
-  _createBridgeDeckTexture() {
-    if (this._bridgeDeckTex) return this._bridgeDeckTex;
+  _createBridgeDeckTexture(lanes) {
     if (typeof document === "undefined") return null;
     const c = document.createElement("canvas");
     c.width = 512;
     c.height = 256;
     const ctx = c.getContext("2d");
     // Realistic multi-lane Korean Han River bridge tarmac
-    ctx.fillStyle = "#363e4a";
+    ctx.fillStyle = "#34373c";
     ctx.fillRect(0, 0, 512, 256);
     for (let i = 0; i < 2200; i++) {
-      const gx = (i * 79) % 512;
-      const gy = (i * 157) % 256;
+      const gx = (i * 79 + ((i * 13) >> 5)) % 512;
+      const gy = (i * 157 + ((i * 23) >> 4)) % 256;
       const v = 38 + (i % 24);
       ctx.fillStyle = `rgba(${v},${v + 3},${v + 7},0.35)`;
-      ctx.fillRect(gx, gy, 2, 2);
+      ctx.fillRect(gx, gy, i % 7 === 0 ? 2 : 1, 1);
     }
     // Outer concrete shoulder / barrier curb edge
     ctx.fillStyle = "#a3adb8";
@@ -1588,13 +1600,11 @@ export class SeoulLandmarkEngine {
     ctx.fillStyle = "#facc15";
     ctx.fillRect(247, 0, 6, 256);
     ctx.fillRect(259, 0, 6, 256);
-    // Dashed white lane dividers (4-lane per direction visual density)
-    ctx.fillStyle = "rgba(241,245,249,0.9)";
-    for (let y = 14; y < 256; y += 64) {
-      ctx.fillRect(102, y, 5, 30);
-      ctx.fillRect(175, y, 5, 30);
-      ctx.fillRect(332, y, 5, 30);
-      ctx.fillRect(405, y, 5, 30);
+    ctx.fillStyle = "rgba(233,235,234,0.88)";
+    for (let lane = 1; lane < lanes; lane++) {
+      if (lane === lanes / 2) continue;
+      const x = 32 + lane * (448 / lanes);
+      for (let y = 14; y < 256; y += 64) ctx.fillRect(x - 2, y, 4, 30);
     }
     // Subtle metallic steel expansion joint stripe across deck
     ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
@@ -1607,7 +1617,6 @@ export class SeoulLandmarkEngine {
     tex.wrapS = THREE.ClampToEdgeWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.anisotropy = 8;
-    this._bridgeDeckTex = tex;
     return tex;
   }
 
@@ -1615,14 +1624,14 @@ export class SeoulLandmarkEngine {
    * Generates a single continuous multi-part bridge deck + side girders + underside + barriers
    * from rampStart..rampEnd with uninterrupted metric UVs and +Y/outward normals (zero UV stretch!).
    */
-  _buildContinuousBridgeStructure(parent, rb, roadMat, pierMat, accentMat, lampPoleMat, lampGlowMat, waterY) {
+  _buildContinuousBridgeStructure(parent, rb, roadMat, pierMat, accentMat, waterY) {
     const hw = rb.width * 0.5;
     const deckOffset = 0.14;
     const deckThick = 0.56;
     const girderH = 1.05;
     const girderHW = hw * 0.86;
-    const barrierW = 0.44;
-    const barrierH = 0.78;
+    const barrierW = 0.16;
+    const barrierH = 0.20;
     const sStart = rb.rampStart;
     const sEnd = rb.rampEnd;
     const totalLen = Math.max(4, sEnd - sStart);
@@ -1632,6 +1641,8 @@ export class SeoulLandmarkEngine {
     const deckPos = [], deckNor = [], deckUv = [];
     const bodyPos = [], bodyNor = [], bodyUv = [];
     const railPos = [], railNor = [], railUv = [];
+    const walkPos = [], walkNor = [], walkUv = [];
+    const railMembers = [];
 
     const pushTri = (pArr, nArr, uArr, a, b, c, nrm, ua, ub, uc) => {
       pArr.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
@@ -1695,8 +1706,23 @@ export class SeoulLandmarkEngine {
       const rh0 = barrierH * rampFactor0;
       const rh1 = barrierH * rampFactor1;
       for (const side of [-1, 1]) {
-        const ix = side * (hw - 0.05);
-        const ox = side * (hw + barrierW);
+        const ix = side * (hw + SEOUL_BRIDGE_SIDEWALK - 0.05);
+        const ox = side * (hw + SEOUL_BRIDGE_SIDEWALK + barrierW);
+        const wi0 = [side * hw, y0 + 0.11, s0];
+        const wi1 = [side * hw, y1 + 0.11, s1];
+        const wo0 = [ix, y0 + 0.11, s0];
+        const wo1 = [ix, y1 + 0.11, s1];
+        const [wl0, wr0, wl1, wr1] = side > 0 ? [wi0, wo0, wi1, wo1] : [wo0, wi0, wo1, wi1];
+        pushTri(walkPos, walkNor, walkUv, wl0, wl1, wr1, [0, upY, upZ], [0, v0], [0, v1], [1, v1]);
+        pushTri(walkPos, walkNor, walkUv, wl0, wr1, wr0, [0, upY, upZ], [0, v0], [1, v1], [1, v0]);
+        if (s1 < rb.deckStart || s0 > rb.deckEnd) continue;
+        const railX = (ix + ox) * 0.5;
+        const railY = (y0 + y1) * 0.5;
+        railMembers.push(
+          { x: railX, y: railY + 0.46, z: (s0 + s1) * 0.5, width: 0.065, height: 0.07, len: nLen + 0.02, pitch: -Math.atan2(dy, ds) },
+          { x: railX, y: railY + 0.82, z: (s0 + s1) * 0.5, width: 0.095, height: 0.08, len: nLen + 0.02, pitch: -Math.atan2(dy, ds) },
+          { x: railX, y: y0 + 0.49, z: s0, width: 0.095, height: 0.72, len: 0.085, pitch: 0 },
+        );
         const bI0 = [ix, y0 - 0.08, s0], bI1 = [ix, y1 - 0.08, s1];
         const bO0 = [ox, y0 - 0.08, s0], bO1 = [ox, y1 - 0.08, s1];
         const tI0 = [ix, y0 + rh0, s0], tI1 = [ix, y1 + rh1, s1];
@@ -1731,7 +1757,24 @@ export class SeoulLandmarkEngine {
     };
     parent.add(mkMesh(deckPos, deckNor, deckUv, roadMat, true));
     parent.add(mkMesh(bodyPos, bodyNor, bodyUv, pierMat, true));
-    parent.add(mkMesh(railPos, railNor, railUv, accentMat, true));
+    parent.add(mkMesh(railPos, railNor, railUv, pierMat, true));
+    const walkMesh = mkMesh(walkPos, walkNor, walkUv, pierMat, true);
+    walkMesh.name = "BridgeSidewalks";
+    parent.add(walkMesh);
+    if (railMembers.length) {
+      const rails = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), brushedMetalMat(0xaeb9c6), railMembers.length);
+      rails.name = "BridgePedestrianRailings";
+      const dummy = new THREE.Object3D();
+      railMembers.forEach((rail, i) => {
+        dummy.position.set(rail.x, rail.y, rail.z);
+        dummy.rotation.set(rail.pitch, 0, 0);
+        dummy.scale.set(rail.width, rail.height, rail.len);
+        dummy.updateMatrix();
+        rails.setMatrixAt(i, dummy.matrix);
+      });
+      rails.instanceMatrix.needsUpdate = true;
+      parent.add(rails);
+    }
 
     // Grounded concrete wing-wall abutments anchored cleanly into both riverbanks (zero floating ends!)
     for (const sEndPt of [rb.rampStart + 3.0, rb.rampEnd - 3.0]) {
@@ -1749,13 +1792,8 @@ export class SeoulLandmarkEngine {
     // Real Han River Flared Cutwater Piers (확대기초 푸팅 + 8각 유수분리형 이중 교각 + 해머헤드 코핑 캡!)
     const spanLen = Math.max(8, rb.deckEnd - rb.deckStart);
     const pierCount = rb.style === "saetgang_girder" ? 3 : Math.max(5, Math.min(9, Math.round(spanLen / 34)));
-    const pierStep = spanLen / pierCount;
     const isWonhyo = rb.style === "wonhyo_cantilever";
-    const pierPositionsS = [];
-    // Uniform water-span piers (deckStart..deckEnd) + tall elevated approach viaduct piers (leaving bank roads open!)
-    for (let i = 0; i <= pierCount; i++) {
-      pierPositionsS.push(rb.deckStart + i * pierStep);
-    }
+    const pierPositionsS = getBridgePierStations(rb.deckStart, rb.deckEnd, pierCount, rb.navigation);
     if (rb.rampLen >= 34) {
       pierPositionsS.push(rb.rampStart + rb.rampLen * 0.55, rb.rampEnd - rb.rampLen * 0.55);
     }
@@ -1767,11 +1805,9 @@ export class SeoulLandmarkEngine {
       const gh = this.terrain ? this.terrain.getHeightAt(wx, wz) : 0;
       const ey = evalY(s);
       const clear = ey - deckThick - girderH - gh;
-      if (s < rb.deckStart - 2 || s > rb.deckEnd + 2) {
-        if (clear < 1.35) continue; // Keep bank expressways unobstructed under touchdown slopes
-      }
       const inWater = gh < waterY + 0.35;
-      const pierBot = Math.min(gh - 1.2, waterY - 5.2);
+      if (!inWater && (clear < 1.35 || this.streetIndex.clearance(wx, wz) < 2.4)) continue;
+      const pierBot = inWater ? Math.min(gh - 1.2, waterY - 5.2) : gh - 1.2;
       const pierTop = ey - deckThick - girderH + 0.12;
       const pH = Math.max(2.0, pierTop - pierBot);
 
@@ -1797,11 +1833,13 @@ export class SeoulLandmarkEngine {
         parent.add(col);
         const cosY = Math.cos(rb.yaw);
         const sinY = Math.sin(rb.yaw);
-        this._bridgePiers.push({
-          x: rb.x1 + sx * cosY + s * sinY,
-          z: rb.z1 - sx * sinY + s * cosY,
-          r: 2.3,
-        });
+        if (inWater) {
+          this._bridgePiers.push({
+            x: rb.x1 + sx * cosY + s * sinY,
+            z: rb.z1 - sx * sinY + s * cosY,
+            r: 2.3,
+          });
+        }
       }
       // Cross strut tie beam between twin columns (adds real civil-engineering silhouette above water!)
       if (pH > 4.2) {
@@ -1814,6 +1852,7 @@ export class SeoulLandmarkEngine {
         const footing = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.94, 2.4, 3.8), footingMat);
         footing.position.set(0, waterY - 0.45, s);
         parent.add(footing);
+        this._bridgePiers.push({ x: wx, z: wz, r: Math.max(2.3, colSpan) });
       }
     }
 
@@ -1824,7 +1863,7 @@ export class SeoulLandmarkEngine {
     for (let s = rb.deckStart + 12; s < rb.deckEnd - 10; s += lampStep) {
       const ly = evalY(s);
       for (const side of [-1, 1]) {
-        const px = side * (hw + barrierW * 0.5);
+        const px = side * (hw + SEOUL_BRIDGE_SIDEWALK + barrierW * 0.5);
         const wx = rb.x1 + px * cosY + s * sinY;
         const wz = rb.z1 - px * sinY + s * cosY;
         this._bridgeLampMats.push({ px: wx, py: ly, pz: wz, yaw: rb.yaw, side });
@@ -1856,17 +1895,21 @@ export class SeoulLandmarkEngine {
   _buildHanRiverBridges() {
     const waterY = this.terrain?.waterLevel ?? -0.8;
     const pierMat = getRealisticBridgeConcreteMat(0xc4ccd6, { repeatX: 3, repeatY: 2 });
-    const bridgeTex = this._createBridgeDeckTexture();
     const bridgeArchEmit = createBridgeArchEmissiveMap();
-    const roadMat = registerRainWetMaterial(
-      new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        ...(bridgeTex ? { map: bridgeTex } : {}),
-        roughness: 0.80,
-        metalness: 0.08,
-      }),
-      { dryRough: 0.80, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.35 }
-    );
+    const asphalt = getRealisticRoadPBRSet();
+    const roadMats = new Map();
+    const materialForLanes = (lanes) => {
+      if (!roadMats.has(lanes)) {
+        roadMats.set(lanes, registerRainWetMaterial(
+          new THREE.MeshStandardMaterial({
+            map: this._createBridgeDeckTexture(lanes), normalMap: asphalt.normalMap, roughnessMap: asphalt.roughnessMap,
+            normalScale: new THREE.Vector2(0.38, 0.38), roughness: 0.84, metalness: 0.05,
+          }),
+          { dryRough: 0.84, wetRough: 0.16, dryEnv: 1.0, wetEnv: 2.35 }
+        ));
+      }
+      return roadMats.get(lanes);
+    };
     const lampPoleMat = brushedMetalMat(0x475569);
     const lampGlowMat = pbrMat(0xfff4d6, 0.2, 0.1, { emissive: 0xffd27d, emissiveIntensity: 0.95 });
     const cableMat = brushedMetalMat(0xe2e8f0);
@@ -1876,6 +1919,34 @@ export class SeoulLandmarkEngine {
 
     const resolvedBridges = this.terrain?.getResolvedBridges?.()
       || resolveSeoulBridgeSpans((x, z) => (this.terrain ? this.terrain.getHeightAt(x, z) : 0), waterY);
+    const ground = (x, z) => this.terrain?.getExactSurfaceHeightAt?.(x, z) ?? 0;
+    this.bridgeAccess = resolveBridgeAccess(resolvedBridges, this.streetIndex, ground, waterY);
+    if (this.terrain) {
+      this.terrain.bridgeAccessIndex = buildStreetIndex(this.bridgeAccess
+        .filter(({ points }) => points.length > 1)
+        .flatMap(({ points, halfWidths }) => points.slice(1).map((point, i) => ({
+          pts: [points[i], point], w: 2 * Math.max(halfWidths[i], halfWidths[i + 1]),
+        }))));
+    }
+    const accessDecks = [];
+    for (const access of this.bridgeAccess) {
+      if (!access.points.length) continue;
+      const halfW = access.width * 0.5;
+      const geometry = buildCleanRoadRibbonGeo(access.points, halfW, {
+        elevFn: (_x, _z, i) => access.heights[i], halfWidths: access.halfWidths,
+        yOff: 0, uvScale: 1 / 16, isBridge: true, bridgeThickness: 0.36,
+      });
+      if (!geometry) continue;
+      const mesh = new THREE.Mesh(geometry, materialForLanes(2));
+      mesh.name = `${access.bridgeId}_Approach_${access.side}`;
+      mesh.receiveShadow = true;
+      this.group.add(mesh);
+      accessDecks.push(...collectStreetDeck(access.points, access.heights, access.halfWidths));
+    }
+    this.terrain?.registerExternalDeckSegments?.(accessDecks, "major-bridge-approaches");
+    for (const railBridge of SEOUL_RAIL_BRIDGES) {
+      this._bridgePiers.push(...resolveRailBridgePiers(railBridge, ground, waterY).filter((p) => ground(p.x, p.z) < waterY + 0.1));
+    }
 
     for (const rb of resolvedBridges) {
       const spanLen = Math.max(8, rb.deckEnd - rb.deckStart);
@@ -1883,6 +1954,7 @@ export class SeoulLandmarkEngine {
       const deckTopY = rb.deckY + 0.14;
 
       const g = new THREE.Group();
+      g.name = rb.id;
       g.position.set(rb.x1, 0, rb.z1);
       g.rotation.y = rb.yaw;
 
@@ -1906,7 +1978,7 @@ export class SeoulLandmarkEngine {
         : baseAccent;
       if (accent !== baseAccent) this.nightGlowMats.push(accent);
 
-      this._buildContinuousBridgeStructure(g, rb, roadMat, pierMat, accent, lampPoleMat, lampGlowMat, waterY);
+      this._buildContinuousBridgeStructure(g, rb, materialForLanes(rb.lanes || (rb.style === "saetgang_girder" ? 4 : 6)), pierMat, accent, waterY);
 
       // Helper: single bowstring tied arch with hangers & overhead wind bracing
       const addTiedArch = (centerS, archR, nielsenX = false) => {
@@ -2085,16 +2157,34 @@ export class SeoulLandmarkEngine {
         }
       } else if (rb.style === "banpo_double_rainbow") {
         // 반포대교 상층(+4.6u) + 잠수교 하층(+1.55u) + 이중 포탈 기둥 + 7색 달빛무지개 LED 스트립!
-        const jamsuY = waterY + 1.55;
-        const lowerDeck = new THREE.Mesh(new THREE.BoxGeometry(rb.width * 0.92, 0.56, spanLen * 0.96), pierMat);
-        lowerDeck.position.set(0, jamsuY, spanMid);
+        const stations = [rb.deckStart, rb.navigation.start, rb.navigation.end, rb.deckEnd];
+        for (let s = rb.deckStart + 2.5; s < rb.deckEnd; s += 2.5) {
+          if (stations.every((p) => Math.abs(s - p) > 0.3)) stations.push(s);
+        }
+        stations.sort((a, b) => a - b);
+        const lowerY = stations.map((s) => getJamsuDeckHeight(rb, s, waterY));
+        const width = rb.width * 0.40;
+        const lowerDeckGeo = buildCleanRoadRibbonGeo(stations.map((s) => [0, s]), width, {
+          elevFn: (_x, _z, i) => lowerY[i], yOff: 0, uvScale: 1 / 16, isBridge: true, bridgeThickness: 0.42,
+        });
+        const lowerDeck = new THREE.Mesh(lowerDeckGeo, materialForLanes(2));
+        lowerDeck.name = "JamsuNavigationArch";
+        lowerDeck.receiveShadow = true;
         g.add(lowerDeck);
+        const lowerPts = stations.map((s) => [rb.x1 + rb.ux * s, rb.z1 + rb.uz * s]);
+        this.terrain?.registerExternalDeckSegments?.(collectStreetDeck(lowerPts, lowerY, width), "jamsu-lower");
+        // Keep river traffic inside the raised navigation span of the lower deck.
+        for (let s = rb.deckStart; s <= rb.deckEnd; s += 4.5) {
+          if (getJamsuDeckHeight(rb, s, waterY) - 0.42 >= waterY + SEOUL_NAVIGATION_CLEARANCE) continue;
+          this._bridgePiers.push({ x: rb.x1 + rb.ux * s, z: rb.z1 + rb.uz * s, r: 2.7 });
+        }
         // Upper-to-lower portal tie columns
         const nCols = 8;
         const cStep = (spanLen * 0.88) / nCols;
-        const cH = Math.max(1.2, deckTopY - 1.5 - jamsuY);
         for (let ci = 0; ci <= nCols; ci++) {
           const cz = spanMid - spanLen * 0.44 + ci * cStep;
+          const jamsuY = getJamsuDeckHeight(rb, cz, waterY);
+          const cH = Math.max(0.45, deckTopY - 1.5 - jamsuY);
           for (const sx of [-rb.width * 0.38, rb.width * 0.38]) {
             const col = new THREE.Mesh(new THREE.BoxGeometry(0.72, cH, 0.95), pierMat);
             col.position.set(sx, jamsuY + cH * 0.5, cz);
@@ -2136,10 +2226,12 @@ export class SeoulLandmarkEngine {
         }
         g.add(lowerRail);
       } else if (rb.style === "jamsil_weir") {
-        // 잠실대교 + 바로 옆 잠실수중보(물보라 석축 라인)
-        const weir = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.0, spanLen * 0.92), pbrMat(0xcbd5e1, 0.5, 0.1));
-        weir.position.set(rb.width * 0.95, waterY + 0.12, spanMid);
-        g.add(weir);
+        const mat = pbrMat(0xcbd5e1, 0.5, 0.1);
+        for (const [start, end] of [[rb.deckStart, rb.navigation.start], [rb.navigation.end, rb.deckEnd]]) {
+          const weir = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1, end - start), mat);
+          weir.position.set(rb.width * 0.95, waterY - 0.65, (start + end) * 0.5);
+          g.add(weir);
+        }
       }
 
       this.group.add(g);

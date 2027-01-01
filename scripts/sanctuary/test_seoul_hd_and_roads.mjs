@@ -13,6 +13,11 @@ import {
   sampleSeoulRiverCarve,
   resolveSeoulBridgeSpans,
   evalBridgeElevationAtS,
+  getBridgePierStations,
+  getJamsuDeckHeight,
+  SEOUL_NAVIGATION_CLEARANCE,
+  SEOUL_RAIL_BRIDGES,
+  resolveRailBridgePiers,
 } from "../../site/src/pages/weeklyland/SeoulMapData.js";
 import {
   cleanPolyline,
@@ -20,12 +25,15 @@ import {
   filterMicroRoadStubs,
   stitchRoadPolylines,
   subdividePolylineForTerrain,
+  splitStreetOnDryLand,
   buildCleanRoadRibbonGeo,
   buildIntersectionPolygonGeo,
   snapToSidewalkCurb,
   detectRoadIntersections,
   isSegmentCoveredByMajorBridge,
 } from "../../site/src/pages/weeklyland/SeoulRoadGeometry.js";
+import { buildStreetIndex, collectStreetDeck, resolveBridgeAccess, unpackOSMRoad } from "../../site/src/pages/weeklyland/SeoulStreetLayout.js";
+import { TerrainAndPathEngine } from "../../site/src/pages/weeklyland/TerrainAndPathEngine.js";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { createYukaCrowdController } from "../../site/src/pages/weeklyland/SeoulPedestrianEngine.js";
@@ -216,6 +224,12 @@ installOSMLandmask(osmWorld);
   );
   assert.ok(localPairGeo && localPairGeo.attributes.position.count >= 6, "local pair must emit separate pads");
   assertAllUpwardTriangles(localPairGeo, "localPairPads", false);
+  const phantomPad = buildIntersectionPolygonGeo(
+    [{ x: 0, z: 0, r: 1.8, tier: "local" }],
+    [{ tier: "local", w: 2, pts: [[-3, 2], [3, 2]] }],
+    () => 0,
+  );
+  assert.equal(phantomPad, null, "a nearby unconnected street must not create a pad across a sidewalk");
   const lp = localPairGeo.attributes.position.array;
   for (let i = 0; i < lp.length; i += 9) {
     const tMinX = Math.min(lp[i], lp[i + 3], lp[i + 6]);
@@ -352,6 +366,59 @@ const getH = (x, z) => {
 };
 const rbs = resolveSeoulBridgeSpans(getH, SEOUL_WATER_LEVEL);
 assert.equal(rbs.length, SEOUL_BRIDGES.filter((b) => b.style !== "truss").length);
+
+{
+  const ydp = JSON.parse(fs.readFileSync(path.join(rootDir, "site/public/data/yeongdeungpo_hd.json"), "utf8"));
+  const index = buildStreetIndex([...osmWorld.roads.map(unpackOSMRoad), ...ydp.roads]);
+  const accesses = resolveBridgeAccess(rbs, index, getH, SEOUL_WATER_LEVEL);
+  assert.equal(accesses.length, rbs.length * 2, "each real road bridge needs two land connections");
+  for (const access of accesses) {
+    assert.ok(index.clearance(...access.end) <= 0.01, `${access.bridgeId}: the merge must reach mapped asphalt`);
+    assert.ok(getH(...access.end) > SEOUL_WATER_LEVEL, `${access.bridgeId}: the merge must reach land`);
+    const points = access.points;
+    for (let i = 1; i < points.length; i++) {
+      const dx = points[i][0] - points[i - 1][0];
+      const dz = points[i][1] - points[i - 1][1];
+      assert.ok(Number.isFinite(access.heights[i]) && Math.abs(access.heights[i] - access.heights[i - 1]) / Math.hypot(dx, dz) < 0.25,
+        `${access.bridgeId}: the merge must avoid a sudden step`);
+    }
+  }
+
+  const bans = rbs.find((bridge) => bridge.id === "bridge-banpo");
+  const neededY = SEOUL_WATER_LEVEL + SEOUL_NAVIGATION_CLEARANCE;
+  assert.ok(getJamsuDeckHeight(bans, bans.navigation.center, SEOUL_WATER_LEVEL) - 0.42 >= neededY);
+  assert.ok(getJamsuDeckHeight(bans, bans.deckStart, SEOUL_WATER_LEVEL) < neededY, "the bank side of Jamsu Bridge keeps a low profile");
+  for (const rb of rbs.filter(({ style }) => style !== "saetgang_girder")) {
+    const soffit = rb.deckY + 0.14 - (rb.style === "cheongdam_double_rail" ? 2.675 : 1.61);
+    assert.ok(soffit >= neededY, `${rb.id}: navigation clearance`);
+    const piers = getBridgePierStations(rb.deckStart, rb.deckEnd, 8, rb.navigation);
+    assert.ok(piers.every((s) => s <= rb.navigation.start || s >= rb.navigation.end), `${rb.id}: navigation span is obstructed`);
+  }
+  for (const railBridge of SEOUL_RAIL_BRIDGES) {
+    const piers = resolveRailBridgePiers(railBridge, getH, SEOUL_WATER_LEVEL);
+    assert.ok(piers.some((pier, i) => i > 0 && pier.s - piers[i - 1].s > 28), `${railBridge.id}: rail piers leave a navigation opening`);
+  }
+
+  const travel = Object.assign(Object.create(TerrainAndPathEngine.prototype), {
+    waterLevel: SEOUL_WATER_LEVEL,
+    getExactSurfaceHeightAt: () => 0,
+    _resolvedBridges: [],
+    _pathDeckSegments: [],
+    _externalDeckSegments: new Map(),
+    _deckCell: 40,
+  });
+  travel.registerExternalDeckSegments(collectStreetDeck([[-6, 0], [6, 0]], [3.6, 3.6], 2), "viaduct");
+  travel.registerExternalDeckSegments(collectStreetDeck([[0, -6], [0, 6]], [1.8, 1.8], 0.6, true), "walkway");
+  assert.equal(travel.getBridgeDeckHeightAt(0, 0), 3.6);
+  assert.equal(travel.getWalkableHeightAt(0, 0, 1.8), 1.8);
+  assert.equal(travel.getWalkableHeightAt(0, 0, 0.15), 0, "street-level travelers must pass under both decks");
+  assert.equal(travel.getBridgeDeckHeightAt(0, 0, 0.2, 2.4), null, "cars cannot climb onto the footbridge");
+  assert.equal(travel.getBridgeDeckHeightAt(0, 3), null, "deck queries must stop at the rendered edge");
+
+  const banks = splitStreetOnDryLand([[0, 0], [33, 0]], (x) => x > 10 && x < 25 ? -2 : 0);
+  assert.equal(banks.length, 2, "a surface road crossing a broad channel retains a connection on each bank");
+  assert.ok(banks[0].at(-1)[0] <= 10 && banks[1][0][0] >= 25);
+}
 
 // Validate outer seoul_osm_world.json buildings stay clear of rally start, checkpoints & turbo pads
 {

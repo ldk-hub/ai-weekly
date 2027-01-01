@@ -5,6 +5,7 @@ import {
   ARCHETYPE_NAMES,
   getArchitecturalPBRMaterial,
   getRealisticBallastMat,
+  getRealisticRoadPBRSet,
   getSeoulGranitePavementSet,
   enhanceRoadPBRMaterial,
   registerRainWetMaterial,
@@ -19,13 +20,16 @@ import {
 import {
   stitchRoadPolylines,
   subdividePolylineForTerrain,
+  splitStreetOnDryLand,
   buildCleanRoadRibbonGeo,
+  buildRoadsideWalkways,
   buildIntersectionPolygonGeo,
   snapToSidewalkCurb,
   isSegmentCoveredByMajorBridge,
   isWaterBridgeRedundantWithMajor,
   isStrayDeepRiverBridge,
 } from "./SeoulRoadGeometry.js";
+import { buildStreetIndex, collectStreetDeck, isStreetLink, resolveStreetGrade, roadHalfWidth } from "./SeoulStreetLayout.js";
 
 const _gltfLoader = new GLTFLoader();
 const _activeDistricts = new Map(); // districtId -> { group, bounds, stats }
@@ -198,17 +202,18 @@ function getSharedBusInfoTex() {
 function getSharedHDResources(nightGlowMats = []) {
   if (_sharedHDRes) return _sharedHDRes;
   const graniteSet = getSeoulGranitePavementSet();
-  const urbanBaseMat = enhanceRoadPBRMaterial(
+  const asphaltSet = getRealisticRoadPBRSet();
+  const curbMat = enhanceRoadPBRMaterial(
     registerRainWetMaterial(
       new THREE.MeshStandardMaterial({
-        color: 0x8e959e,
+        color: 0xb5b2a9,
         map: graniteSet.map,
         normalMap: graniteSet.normalMap,
         normalScale: new THREE.Vector2(0.42, 0.42),
         roughness: 0.90,
         metalness: 0.03,
         polygonOffset: true,
-        polygonOffsetFactor: 0,
+        polygonOffsetFactor: -1,
       }),
       { dryRough: 0.90, wetRough: 0.34, dryEnv: 0.75, wetEnv: 1.65 }
     ),
@@ -235,13 +240,6 @@ function getSharedHDResources(nightGlowMats = []) {
     { dryRough: 0.84, wetRough: 0.24, dryEnv: 0.9, wetEnv: 1.9 }
   );
 
-  const curbMat = new THREE.MeshStandardMaterial({
-    color: 0x434b56,
-    roughness: 0.90,
-    metalness: 0.04,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-  });
 
   const ixTex = createHDRoadTexture("local");
   const ixMat = enhanceRoadPBRMaterial(
@@ -284,10 +282,15 @@ function getSharedHDResources(nightGlowMats = []) {
   ];
   for (const [k, rough, metal, pof] of roadSpecs) {
     const tex = createHDRoadTexture(k === "overpass" ? "pedestrian" : k);
+    const isSidewalk = k === "pedestrian" || k === "overpass";
+    const materialSet = isSidewalk ? graniteSet : asphaltSet;
     roadMats[k] = enhanceRoadPBRMaterial(
       registerRainWetMaterial(
         new THREE.MeshStandardMaterial({
           map: tex,
+          normalMap: materialSet.normalMap,
+          roughnessMap: materialSet.roughnessMap,
+          normalScale: new THREE.Vector2(0.35, 0.35),
           color: tex ? 0xffffff : 0x303640,
           roughness: rough,
           metalness: metal,
@@ -298,7 +301,7 @@ function getSharedHDResources(nightGlowMats = []) {
         { dryRough: rough, wetRough: Math.max(0.14, rough - 0.64), dryEnv: 1.0, wetEnv: 2.4 }
       ),
       {
-        isSidewalk: k === "pedestrian" || k === "overpass",
+        isSidewalk,
         puddleThreshold: k.startsWith("brt") || k.startsWith("arterial") ? 0.54 : 0.58,
       }
     );
@@ -326,7 +329,6 @@ function getSharedHDResources(nightGlowMats = []) {
 
   _sharedHDRes = {
     mats: {
-      urbanBase: urbanBaseMat,
       park: parkMat,
       plaza: plazaMat,
       curb: curbMat,
@@ -991,39 +993,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   const interactiveSpots = [];
   const dummy = new THREE.Object3D();
 
-  // 0. Subtle Urban Concrete District Base (scale UVs directly instead of cloning textures/materials 21×!)
-  const ucx = (bounds.minX + bounds.maxX) * 0.5;
-  const ucz = (bounds.minZ + bounds.maxZ) * 0.5;
-  const spanW = bounds.maxX - bounds.minX + 8;
-  const spanD = bounds.maxZ - bounds.minZ + 8;
-  const urbanBaseGeo = new THREE.PlaneGeometry(spanW, spanD, 48, 48);
-  urbanBaseGeo.rotateX(-Math.PI / 2);
-  const basePos = urbanBaseGeo.attributes.position;
-  for (let i = 0; i < basePos.count; i++) {
-    const wx = ucx + basePos.getX(i);
-    const wz = ucz + basePos.getZ(i);
-    const rawH = rawGroundH(wx, wz);
-    const isWet = sampleSeoulRiverCarve(wx, wz) < -0.05 || rawH < waterLevel + 0.25;
-    const slopeT = THREE.MathUtils.clamp((rawH - 0.35) / 2.65, 0, 1);
-    const slopeSink = slopeT * slopeT * (3 - 2 * slopeT) * 1.05;
-    const wy = isWet ? waterLevel - 1.5 : rawH > 3.0 ? rawH - 1.05 : gy(wx, wz) + 0.02 - slopeSink;
-    basePos.setY(i, wy);
-  }
-  basePos.needsUpdate = true;
-  urbanBaseGeo.computeVertexNormals();
-  const ubUv = urbanBaseGeo.attributes.uv;
-  const repX = Math.max(12, Math.round(spanW / 24));
-  const repZ = Math.max(12, Math.round(spanD / 24));
-  for (let i = 0; i < ubUv.count; i++) {
-    ubUv.setXY(i, ubUv.getX(i) * repX, ubUv.getY(i) * repZ);
-  }
-  ubUv.needsUpdate = true;
-  const urbanBase = new THREE.Mesh(urbanBaseGeo, SM.urbanBase);
-  urbanBase.position.set(ucx, 0, ucz);
-  urbanBase.receiveShadow = true;
-  urbanBase.name = `HD_${districtId}_UrbanBase`;
-  group.add(urbanBase);
-
+  // The shared terrain spans district boundaries. Paving is limited to mapped streets and plazas.
   // 1. Real OSM Parks & Green Plazas
   const parkGeos = [];
   for (const p of hdData.parks || []) {
@@ -1077,6 +1047,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     overpass: [],
   };
   const curbGeos = [];
+  const roadDecks = [];
   const overpassPillars = [];
   const overpassRails = [];
 
@@ -1089,17 +1060,11 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     ) {
       continue;
     }
-    // Skip non-bridge HD roads dipping into deep Han River water (e.g., Mapo/Yeouido bank edge artifacts)
     if (!r.bridge && r.tier !== "overpass") {
-      const wetCnt = r.pts.filter(([px, pz]) => sampleSeoulRiverCarve(px, pz) < -0.55).length;
-      if (wetCnt > 0 && wetCnt >= Math.max(1, Math.floor(r.pts.length * 0.4))) {
-        continue;
+      for (const pts of splitStreetOnDryLand(r.pts, sampleSeoulRiverCarve)) {
+        filteredRawRoads.push({ ...r, pts, isBridge: false });
       }
-      if (wetCnt > 0) {
-        const dryPts = r.pts.filter(([px, pz]) => sampleSeoulRiverCarve(px, pz) >= -0.45);
-        if (dryPts.length < 2) continue;
-        r.pts = dryPts;
-      }
+      continue;
     }
     // Skip OSM elevated pedestrian/bike overpasses (`tier === "overpass"`) that are actually
     // Han River bridge sidewalks, bridge approach walkways, or Seokchon Lake spans — our 18 primary
@@ -1132,11 +1097,10 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
       const nearSeokchon = r.pts.some(([px, pz]) => Math.hypot((px - 1806) * 0.72, pz - 378) < 58);
       const crossesDeepHanRiver = deepRiverPts >= Math.max(2, Math.ceil(r.pts.length * 0.22));
       if (
-        bridgeLen < 14.0 ||
+        bridgeLen < 1.8 ||
         nearSeokchon ||
         crossesDeepHanRiver ||
-        isSegmentCoveredByMajorBridge(r.pts, resolvedBridges, 14.0, 12.0) ||
-        isWaterBridgeRedundantWithMajor(r.pts, resolvedBridges, sampleSeoulRiverCarve, { lateralPad: 90, endPad: 42 }) ||
+        isWaterBridgeRedundantWithMajor(r.pts, resolvedBridges, sampleSeoulRiverCarve, { lateralPad: 20, endPad: 6 }) ||
         isStrayDeepRiverBridge(r.pts, sampleSeoulRiverCarve)
       ) {
         continue;
@@ -1145,6 +1109,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     filteredRawRoads.push({ ...r, isBridge: Boolean(r.bridge) });
   }
   const stitchedRoads = stitchRoadPolylines(filteredRawRoads, { tol: 0.65, minDot: 0.35 });
+  const streetIndex = buildStreetIndex(stitchedRoads);
 
   const exactGy = (x, z) => {
     if (!terrain) return 0;
@@ -1156,45 +1121,50 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     const r = stitchedRoads[rIdx];
     let key = "local";
     let yOff = 0.145;
-    if (r.tier === "overpass") { key = "overpass"; yOff = 1.85; }
+    if (r.tier === "overpass") { key = "overpass"; }
     else if (r.tier === "pedestrian" || (districtId === "jongno_gwanghwamun" && r.name === "서순라길")) {
       key = "pedestrian"; yOff = 0.145;
     }
+    else if (isStreetLink(r)) { key = "arterial_oneway"; yOff = 0.198; }
     else if (r.tier === "brt_arterial") { key = r.oneway ? "brt_oneway" : "brt_twoway"; yOff = 0.218; }
     else if (r.tier === "arterial") { key = r.oneway ? "arterial_oneway" : "arterial_twoway"; yOff = 0.198; }
     else if (r.tier === "collector") { key = "collector"; yOff = 0.175; }
 
+    const gradeCandidate = r.isBridge || r.tier === "overpass" || isStreetLink(r);
     const pts = subdividePolylineForTerrain(r.pts, 3.5, (ax, az, bx, bz) => {
       const ha = rawGroundH(ax, az);
       const hb = rawGroundH(bx, bz);
       const dist = Math.hypot(bx - ax, bz - az) || 1;
-      return Math.abs(ha - hb) / dist > 0.035 || ha > 1.2 || hb > 1.2;
+      return gradeCandidate || Math.abs(ha - hb) / dist > 0.035 || ha > 1.2 || hb > 1.2;
     });
-    const halfW = Math.max(0.6, (r.w || 1.8) * 0.5);
+    const halfW = roadHalfWidth(r);
     const isSloped = pts.some(([px, pz]) => rawGroundH(px, pz) > 1.2);
-    const yJitter = r.tier === "overpass" ? 0 : ((rIdx % 7) - 3) * 0.0025;
+    const heights = gradeCandidate ? resolveStreetGrade(r, pts, exactGy, resolvedBridges) : null;
 
     const rg = buildCleanRoadRibbonGeo(pts, halfW, {
+      elevFn: heights ? (_x, _z, i) => heights[i] : null,
       groundHFn: isSloped ? exactGy : gy,
-      yOff: isSloped && r.tier !== "overpass" ? 0.15 : yOff,
-      yJitter,
+      yOff: heights ? 0 : isSloped ? 0.15 : yOff,
       uvScale: r.tier === "local" ? 0.18 : 0.12,
       maxMiter: 1.6,
       addSkirt: isSloped || r.tier === "overpass",
       skirtDepth: r.tier === "overpass" ? 0.35 : 0.45,
-      isBridge: r.isBridge && r.tier !== "overpass",
+      isBridge: Boolean(heights),
       bridgeThickness: 0.48,
     });
     if (rg) roadBuckets[key].push(rg);
+    if (rg && heights) roadDecks.push(...collectStreetDeck(pts, heights, halfW, key === "overpass"));
 
     // Collect steel support pillars & translucent glass railings for elevated pedestrian overpasses
-    if (r.tier === "overpass" && pts.length >= 2) {
+    if (key === "overpass" && heights && pts.length >= 2) {
       let acc = 0;
-      const pushPillar = (x, z) => {
+      const pushPillar = (i) => {
+        const [x, z] = pts[i];
         const base = gy(x, z);
-        overpassPillars.push({ x, base, top: base + yOff - 0.15, z });
+        if (heights[i] - base > 0.95 && streetIndex.clearance(x, z) > 0.72) {
+          overpassPillars.push({ x, base, top: heights[i] - 0.32, z });
+        }
       };
-      pushPillar(pts[0][0], pts[0][1]);
       for (let i = 0; i < pts.length - 1; i++) {
         const a = pts[i];
         const b = pts[i + 1];
@@ -1204,31 +1174,27 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
         if (segLen < 0.3) continue;
         acc += segLen;
         if (acc >= 18) {
-          pushPillar(b[0], b[1]);
+          pushPillar(i + 1);
           acc = 0;
         }
         const rx = (-dz / segLen) * (halfW - 0.06);
         const rz = (dx / segLen) * (halfW - 0.06);
         const mx = (a[0] + b[0]) * 0.5;
         const mz = (a[1] + b[1]) * 0.5;
-        const my = gy(mx, mz) + yOff + 0.52;
+        const my = (heights[i] + heights[i + 1]) * 0.5 + 0.43;
         const ry = Math.atan2(dx, dz);
         overpassRails.push({ x: mx - rx, y: my, z: mz - rz, len: segLen + 0.15, ry });
         overpassRails.push({ x: mx + rx, y: my, z: mz + rz, len: segLen + 0.15, ry });
       }
-      pushPillar(pts[pts.length - 1][0], pts[pts.length - 1][1]);
     }
 
-    if ((r.tier === "brt_arterial" || r.tier === "arterial") && !r.isBridge) {
-      const cg = buildCleanRoadRibbonGeo(pts, halfW + 0.14, {
-        groundHFn: isSloped ? exactGy : gy,
-        yOff: 0.115,
-        uvScale: 0.15,
-        maxMiter: 1.6,
-      });
-      if (cg) curbGeos.push(cg);
+    if (!heights && !isStreetLink(r) && !["motorway", "trunk"].includes(r.cls)
+      && (r.tier === "brt_arterial" || r.tier === "arterial" || r.tier === "collector" || r.cls === "residential")) {
+      const walkPts = subdividePolylineForTerrain(pts, 3.8, () => true);
+      curbGeos.push(...buildRoadsideWalkways(r, walkPts, halfW, r.tier === "collector" || r.cls === "residential" ? 0.44 : 0.62, exactGy, streetIndex));
     }
   }
+  terrain?.registerExternalDeckSegments?.(roadDecks, districtId);
 
   // Slender steel support pillars & translucent glass railings for HD overpasses (close-range detailGroup)
   if (overpassPillars.length) {
@@ -1264,6 +1230,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     for (const g of curbGeos) g.dispose();
     if (cm) {
       const m = new THREE.Mesh(cm, SM.curb);
+      m.name = `HD_${districtId}_Sidewalks`;
       m.receiveShadow = true;
       group.add(m);
     }
@@ -1393,6 +1360,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
 
   // 4. Real OSM Buildings (8 Batched PBR Draw Calls + Korean Villa Pitched Roofs/Oktap + Rooftop Mechanicals + Colliders)
   const archBuckets = ARCHETYPE_NAMES.map(() => []);
+  const renderedBuildings = [];
   const villaIdx = ARCHETYPE_NAMES.indexOf("korean_villa");
   const beaconSpots = [];
   const roofUnitSpots = [];
@@ -1426,10 +1394,12 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     const pts = b.pts;
     if (!Array.isArray(pts) || pts.length < 3) continue;
     if (intrudesMajorBridge(pts, b.cx, b.cz)) continue;
+    if (terrain?.bridgeAccessIndex && pts.some(([x, z]) => terrain.bridgeAccessIndex.clearance(x, z) < 0.65)) continue;
 
     const baseY = gy(b.cx, b.cz);
     if (options.detailBuildingIds?.has(b.id)) {
       colliders.push({ pts, topY: baseY + b.h });
+      renderedBuildings.push(b);
       continue;
     }
     const minH = Math.max(0, Math.min(b.h - 0.8, b.minH || 0));
@@ -1446,6 +1416,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     } catch {
       continue;
     }
+    renderedBuildings.push(b);
     geo.rotateX(-Math.PI / 2);
     geo.translate(0, baseY + minH - (minH === 0 ? 1.0 : 0), 0);
 
@@ -2141,7 +2112,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
   const stats = {
     active: true,
     district: districtId,
-    buildings: hdData.buildings.filter((b) => b.isHero !== 1).length,
+    buildings: renderedBuildings.length,
     roads: hdData.roads.length,
     intersections: (hdData.intersections || []).length,
     railways: (hdData.railways || []).length,
@@ -2159,7 +2130,7 @@ export function buildSeoulHDDistrict(parentGroup, terrain, hdData, nightGlowMats
     detailGroup,
     colliders,
     furnitureObstacles: snappedFurnitureObstacles,
-    buildings: hdData.buildings,
+    buildings: renderedBuildings,
     interactiveSpots,
     readyPromise,
     stats,
