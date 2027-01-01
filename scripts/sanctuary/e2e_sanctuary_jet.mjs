@@ -201,6 +201,12 @@ async function runMobile(browser, orientation, viewport) {
     await page.locator("#wl-mm-search").fill("여의도 선착장");
     const dock = page.locator('[data-mm-search-dock="yeouido"]');
     await dock.waitFor({ state: "visible" });
+    if (orientation === "landscape") {
+      const canvas = page.locator("#wl-minimap-canvas");
+      await canvas.scrollIntoViewIfNeeded();
+      const bounds = await canvas.boundingBox();
+      assert.ok(bounds?.height >= 100 && bounds.width >= 100, "landscape search must leave a usable map canvas");
+    }
     await page.screenshot({ path: path.join(outDir, `${orientation}-map-after-landing.png`) });
     await dock.tap();
     const dockDistance = await page.evaluate(() => {

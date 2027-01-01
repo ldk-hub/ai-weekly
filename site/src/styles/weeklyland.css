@@ -6788,6 +6788,14 @@ body.wl-reduce-flashing .wl-speed-fx {
     overscroll-behavior: contain;
   }
 
+  .wl-minimap-canvas-wrap {
+    flex-shrink: 0;
+  }
+
+  .wl-minimap-dock.is-expanded .wl-minimap-canvas-wrap {
+    width: min(100%, 38dvh);
+  }
+
   .wl-mm-search-wrap {
     flex: 0 0 auto;
     flex-direction: column;
