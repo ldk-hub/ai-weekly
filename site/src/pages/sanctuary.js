@@ -3957,12 +3957,6 @@ class WeeklyLandApp {
       jetTele = this.jet.getTelemetry();
       this.crowd.player.position.set(jetTele.x, jetTele.y, jetTele.z);
       this._updateJetHud(jetTele);
-      this.audio.updateJetEngine({
-        active: true,
-        speed01: Math.min(1, jetTele.kmh / 1450),
-        afterburner: jetTele.abActive,
-        mach: jetTele.mach,
-      });
       this.styleChain?.sampleJetFrame(dt, jetTele);
       if (jetTele.crossedMach1) {
         this.audio.playSonicBoom?.();
